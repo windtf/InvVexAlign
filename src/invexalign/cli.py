@@ -11,18 +11,17 @@ import json
 import os
 import pathlib
 import sys
-import time
 from collections.abc import Sequence
 
 from . import __version__
 from .bundle import BundleError, damaged, read, write
 from .case import CaseError, load
-from .engines import ENGINES, replay_on
+from .engines import ENGINES
 from .graph import START
 from .recheck import recheck
 from .replay import replay
 from .solver import Solver, SolverMissing, find_bitwuzla, find_z3
-from .verify import DIFFERENT, EQUIVALENT, Settings, verify
+from .verify import DIFFERENT, EQUIVALENT
 
 STATUS = {EQUIVALENT: 0, DIFFERENT: 1}
 UNDECIDED_STATUS, ERROR_STATUS = 2, 3
@@ -94,33 +93,19 @@ def _verify(options: argparse.Namespace) -> int:
     case = load(options.case)
     solver, second = _solvers(options)
     try:
-        from .lift import IMAGE_BASES, lift, versions
-    except ImportError as problem:
-        raise LiftMissing(f"reading binaries needs angr ({problem}). Run `make setup`, or install invexalign[lift].") from problem
-    started = time.perf_counter()
-    functions = []
-    for side, base in zip((case.left, case.right), IMAGE_BASES, strict=True):
-        side.check_binary()
-        functions.append(lift(side.binary, side.symbol, side.abi, base))
-    budget = case.solver.budget
-    if options.timeout is not None:
-        budget = type(budget)(max(1, round(options.timeout * 1000)), budget.memory_mb)
-    settings = Settings(
-        solver=solver,
+        from .lift import versions
+        from .run import run
+    except ImportError as missing:
+        raise LiftMissing(f"reading binaries needs angr ({missing}). Run `make setup`, or install invexalign[lift].") from missing
+    outcome = run(
+        case,
+        solver,
         second=second,
-        budget=budget,
-        quick=case.solver.quick,
         jobs=options.jobs,
-        plan=case.tests,
-        limits=case.search.limits,
-        learn_from_failures=case.search.learn_from_failures,
-        rounds=case.search.rounds,
+        timeout_ms=None if options.timeout is None else max(1, round(options.timeout * 1000)),
+        engines=_engines(options),
+        note=(lambda _: None) if options.quiet else (lambda text: print(f"  {text}", file=sys.stderr)),
     )
-    lifted = time.perf_counter() - started
-    note = (lambda _: None) if options.quiet else (lambda text: print(f"  {text}", file=sys.stderr))
-    replayer = replay_on(_engines(options), (case.left.binary, case.right.binary))
-    outcome = verify(case.problem(*functions), settings, replayer, note)
-    outcome.seconds = {"lifting": lifted, **outcome.seconds}
     folder = options.out or pathlib.Path("runs") / case.name
     write(outcome, case, folder, versions())
     print(f"{outcome.verdict}: {outcome.reason}")

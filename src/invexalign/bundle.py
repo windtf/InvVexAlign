@@ -62,6 +62,8 @@ class BundleError(ValueError):
 
 def write(outcome: Outcome, case: Case, folder: pathlib.Path, versions: Mapping[str, str] | None = None) -> None:
     """Write all the evidence for one run, replacing an earlier bundle."""
+    if outcome.verdict == EQUIVALENT and case.memory.mode != "symbolic":
+        raise AssertionError("the bounded memory mode cannot prove equivalence")
     if folder.exists() and any(folder.iterdir()) and not (folder / "manifest.json").is_file():
         raise BundleError(f"{folder} is not empty and is not an earlier result, so it is left alone")
     scratch = folder.with_name(folder.name + ".partial")
@@ -314,6 +316,7 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
             for side, p in zip(("left", "right"), problem.parties, strict=True)
         },
         "memory mode": case.memory.mode,
+        **({"bounded listing": outcome.diagnosis} if outcome.diagnosis else {}),
         "seed": settings.plan.seed,
         "versions": {
             "invexalign": __version__,
