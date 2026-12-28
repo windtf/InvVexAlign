@@ -62,12 +62,12 @@
       }
     },
     "aarch64/bitflip_mutants.so": {
-      "sha256": "b1df0daa7c011dc43225179e32533c2410888c8c0c73727119a5c07c5e40d927",
+      "sha256": "5117edd824b2d1f5ecc353ac743aed2b5234d4b29bf3d43263a6274de3d9f777",
       "source": "bitflip_mutants.c",
-      "source_sha256": "eb952cfb98a2acc723931ad8c4e878da5ff99b402133c815b53d117b9e3f819c",
+      "source_sha256": "a0e3143043e2ee59d866a2bebae986d302552f88be975a5e2fd48d3e65c21580",
       "symbols": {
         "flip_pairs_dead_syscall": {
-          "address": 66648,
+          "address": 66644,
           "size": 68
         },
         "flip_pairs_low_half": {
@@ -80,20 +80,20 @@
         },
         "flip_pairs_past_end": {
           "address": 66508,
-          "size": 56
+          "size": 52
         },
         "flip_pairs_skip_odd": {
           "address": 66392,
           "size": 48
         },
         "flip_pairs_syscall": {
-          "address": 66564,
+          "address": 66560,
           "size": 84
         }
       }
     },
     "aarch64/harness": {
-      "sha256": "8cde27837b3a0ef824690a82753575f1afc1e8ff9f76dfab95f428d6a3a6e9ca",
+      "sha256": "18966f8a013697d969ec54aa58a94e2075bb5fdbf5f6af18bbb6e2883fb9e533",
       "source": "harness.c bitflip.c bitflip_mutants.c mix.c"
     },
     "aarch64/mix.so": {
@@ -186,9 +186,9 @@
       }
     },
     "x86_64/bitflip_mutants.so": {
-      "sha256": "278e642b1947bcd366e6866199741fbb5300adefe07d9673e11fd88026735ad2",
+      "sha256": "aac7269bb7e716a08e1ba27bde998cdc7d77822fa6cf78072734e5ed8b09dc18",
       "source": "bitflip_mutants.c",
-      "source_sha256": "eb952cfb98a2acc723931ad8c4e878da5ff99b402133c815b53d117b9e3f819c",
+      "source_sha256": "a0e3143043e2ee59d866a2bebae986d302552f88be975a5e2fd48d3e65c21580",
       "symbols": {
         "flip_pairs_dead_syscall": {
           "address": 5232,
@@ -204,7 +204,7 @@
         },
         "flip_pairs_past_end": {
           "address": 5088,
-          "size": 49
+          "size": 51
         },
         "flip_pairs_skip_odd": {
           "address": 4976,
@@ -217,7 +217,7 @@
       }
     },
     "x86_64/harness": {
-      "sha256": "7a97da3ffb8232a77981415364f9fd9bf145e0829b553cc0b6f520409e9a453d",
+      "sha256": "9c5a345c18945048940ad9d1f58e5dd17f55a2b34ab07fe6b0d31a85e6ca95bd",
       "source": "harness.c bitflip.c bitflip_mutants.c mix.c"
     },
     "x86_64/mix.so": {

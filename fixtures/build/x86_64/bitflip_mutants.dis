@@ -74,10 +74,9 @@ Disassembly of section .text:
     1403:      	addq	$0x8, %rdi
     1407:      	addl	$-0x2, %esi
     140a:      	jne	0x1400 <flip_pairs_past_end+0x20>
-    140c:      	movl	(%rdi), %eax
-    140e:      	movl	%eax, (%rdi)
-    1410:      	retq
-    1411:      	nopw	%cs:(%rax,%rax)
+    140c:      	movl	$0x0, (%rdi)
+    1412:      	retq
+    1413:      	nopw	%cs:(%rax,%rax)
 
 0000000000001420 <flip_pairs_syscall>:
     1420:      	cmpl	$0x9c40, %esi           # imm = 0x9C40

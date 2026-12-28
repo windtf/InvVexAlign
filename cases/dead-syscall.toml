@@ -13,7 +13,7 @@ arguments = { B = "rdi", N = "esi" }
 
 [right]
 binary = "../fixtures/build/x86_64/bitflip_mutants.so"
-sha256 = "278e642b1947bcd366e6866199741fbb5300adefe07d9673e11fd88026735ad2"
+sha256 = "aac7269bb7e716a08e1ba27bde998cdc7d77822fa6cf78072734e5ed8b09dc18"
 symbol = "flip_pairs_dead_syscall"
 isa = "x86_64"
 abi = "sysv"

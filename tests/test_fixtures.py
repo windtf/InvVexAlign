@@ -36,7 +36,10 @@ def test_buffer_functions(isa, name, residue):
             assert result == oracle.expected_buffer(name, words), (length, label)
             guards = guards or (before, after)
             assert (before, after) == guards, "guard bytes changed"
-    assert guards == (bytes(0xA5 ^ i for i in range(16 + residue)), bytes(0x5A ^ i for i in range(16)))
+    beyond = bytes(0x5A ^ i for i in range(16))
+    if name == "flip_pairs_past_end":  # the one mutant that writes there
+        beyond = bytes(4) + beyond[4:]
+    assert guards == (bytes(0xA5 ^ i for i in range(16 + residue)), beyond)
 
 
 @pytest.mark.parametrize("residue", [0, 4])

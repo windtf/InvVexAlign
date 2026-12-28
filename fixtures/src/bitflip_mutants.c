@@ -73,7 +73,7 @@ void flip_pairs_magic(uint32_t *a, uint32_t n) {
     }
 }
 
-/* Correct output, but rewrites the word just past the end with its own value. */
+/* Correct output, but also clears the word just past the end. */
 void flip_pairs_past_end(uint32_t *a, uint32_t n) {
     if (n % 2 == 1) {
         *a = ~*a;
@@ -85,7 +85,7 @@ void flip_pairs_past_end(uint32_t *a, uint32_t n) {
         a += 2;
         n -= 2;
     }
-    *(volatile uint32_t *)a = *(volatile uint32_t *)a;
+    *(volatile uint32_t *)a = 0;
 }
 
 /* Correct output, but issues a system call for one particular length. */

@@ -13,7 +13,7 @@ arguments = { B = "rdi", N = "esi" }
 
 [right]
 binary = "../fixtures/build/aarch64/bitflip_mutants.so"
-sha256 = "b1df0daa7c011dc43225179e32533c2410888c8c0c73727119a5c07c5e40d927"
+sha256 = "5117edd824b2d1f5ecc353ac743aed2b5234d4b29bf3d43263a6274de3d9f777"
 symbol = "flip_pairs_dead_syscall"
 isa = "aarch64"
 abi = "aapcs64"

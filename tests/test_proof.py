@@ -163,7 +163,7 @@ SHORT = (("at most eight words", ule(toy.N_, bv(8, 32))),)
 @pytest.mark.parametrize(
     ("change", "kind", "words"),
     [
-        ({"right": toy.lost_successor()}, "successor", "always takes one of its 1 exits"),
+        ({"right": toy.lost_successor()}, "successor", "always takes an exit that is known"),
         ({"right": toy.past_the_end()}, "safety", "outside the public region"),
         ({"right": toy.calls_out(40000)}, "unsupported", "!syscall@+0"),
         ({"right": toy.calls_out(4)}, "unsupported", "!syscall@+0"),

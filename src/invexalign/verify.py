@@ -4,8 +4,9 @@
 2. Run both functions on concrete inputs. A visible difference ends it here.
 3. Propose alignments from the traces, best first. For each, learn invariants,
    keep the ones that prove themselves, and check every obligation afresh.
-4. If none works, look for an input that reaches the failure from function
-   entry. It may show a real difference, or be the run the traces lacked.
+4. When that fails, look for an input that reaches the failure from function
+   entry. It may show a real difference, or be a run that the traces lacked. In
+   that case start again from 3 with one more trace.
 
 Only two things lead to a definite verdict: a complete set of answered
 obligations, or a run of both functions that ends differently.
@@ -163,10 +164,11 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
     held_out = [p for p in outcome.pairs if p.sample.split == HELD_OUT]
     attempts: list[Attempt] = []
     for number in range(settings.rounds):
-        attempts = []
+        attempts, asked = [], set()
         outcome.candidates = []
+        news: list[Pair] = []
         proposals = candidates(problem, training, held_out, settings.limits)
-        while True:
+        while not (news and settings.learn_from_failures):
             with clock("alignment"):
                 candidate = next(proposals, None)
             if candidate is None:
@@ -187,16 +189,17 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
                 outcome.reason = f"all {len(attempt.checked)} obligations hold"
                 return outcome
             candidate.outcome = f"not proved: {explain(attempt.failures, attempt)[1]}"
-        with clock("counterexample search"):
-            found = _inputs_from(attempts, problem, settings, f"found-{number}")
-            fresh = [p for s in found if (p := observe(problem, s, settings.plan.limit)) is not None]
-        outcome.pairs += fresh
-        if judge(outcome, fresh, replay):
-            outcome.attempt = _best(attempts)
-            return outcome
-        short = [p for p in fresh if len(p.left.snapshots) + len(p.right.snapshots) < LONGEST_LESSON]
-        news = [p for p in short if any(rejection(a.graph, [(p, explore(a.graph, *p.paths))]) for a in attempts)]
-        if not news or not settings.learn_from_failures:
+            with clock("counterexample search"):
+                found = _inputs_from(attempt, problem, settings, asked, f"found-{number}-{len(attempts)}")
+                fresh = [p for s in found if (p := observe(problem, s, settings.plan.limit)) is not None]
+            outcome.pairs += fresh
+            if judge(outcome, fresh, replay):
+                outcome.attempt = attempt
+                return outcome
+            # A run that the graph does not describe is one the traces had missed.
+            short = [p for p in fresh if len(p.left.snapshots) + len(p.right.snapshots) < LONGEST_LESSON]
+            news = [p for p in short if rejection(attempt.graph, [(p, explore(attempt.graph, *p.paths))])]
+        if not (news and settings.learn_from_failures):
             break
         note(f"learning from {len(news)} inputs that the traces had missed")
         training = [*training, *news]
@@ -269,26 +272,24 @@ def _inputs(values: Mapping[str, int]) -> str:
     return ", ".join(f"{name} = {value if value < 1 << 16 else hex(value)}" for name, value in values.items())
 
 
-def _inputs_from(attempts: Sequence[Attempt], problem: Problem, settings: Settings, name: str) -> list[Sample]:
-    """Entry-level inputs that reach the refuted obligations of failed attempts."""
+def _inputs_from(attempt: Attempt, problem: Problem, settings: Settings, asked: set[tuple], name: str) -> list[Sample]:
+    """Entry-level inputs that reach the refuted obligations of a failed attempt."""
     found: list[Sample] = []
-    asked: set[tuple] = set()
-    for attempt in attempts:
-        for checked in attempt.failures:
-            obligation = checked.obligation
-            about = (
-                obligation.kind,
-                obligation.refs.get("instruction"),
-                str(obligation.refs.get("left")),
-                str(obligation.refs.get("right")),
-                obligation.refs.get("fact"),
-            )
-            if checked.answer.status != SAT or obligation.expect == SAT or about in asked:
-                continue
-            asked.add(about)
-            sample = entry_samples(problem, attempt.graph, obligation, settings.solver, settings.quick, settings.jobs, f"{name}-{len(found)}")
-            if sample is not None:
-                found.append(sample)
+    for checked in attempt.failures:
+        obligation = checked.obligation
+        about = (
+            obligation.kind,
+            obligation.refs.get("instruction"),
+            str(obligation.refs.get("left")),
+            str(obligation.refs.get("right")),
+            obligation.refs.get("fact"),
+        )
+        if checked.answer.status != SAT or obligation.expect == SAT or about in asked:
+            continue
+        asked.add(about)
+        sample = entry_samples(problem, attempt.graph, obligation, settings.solver, settings.quick, settings.jobs, f"{name}-{len(found)}")
+        if sample is not None:
+            found.append(sample)
     return found
 
 

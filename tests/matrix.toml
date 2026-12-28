@@ -1,0 +1,198 @@
+# What every case in cases/ has to give, and which row of the brief's test matrix
+# it serves. tests/test_matrix.py checks this, and tools/benchmark.py counts it
+# for each pairing of instruction sets.
+#
+# kind and reason say why a verdict is UNKNOWN, or why a case is refused.
+
+# ---------------------------------------------------- T01, a function with a result
+
+[minimal]
+serves = "T01"
+verdict = "EQUIVALENT"
+
+[mix-x86]
+serves = "T01"
+verdict = "EQUIVALENT"
+
+[mix-cross]
+serves = "T01"
+verdict = "EQUIVALENT"
+
+[mix-one-bit]
+serves = "T01"
+verdict = "DIFFERENT"
+
+[mix-one-bit-cross]
+serves = "T01"
+verdict = "DIFFERENT"
+
+[mix-one-bit-rare]
+serves = "T01"
+verdict = "DIFFERENT"
+inputs = { X = 0x1badb002 }
+
+[mix-one-bit-rare-cross]
+serves = "T01"
+verdict = "DIFFERENT"
+inputs = { X = 0x1badb002 }
+
+# ------------------------------------------- T04, memory at a symbolic address (M1)
+
+[step-x86]
+serves = "T04"
+verdict = "EQUIVALENT"
+
+[step-cross]
+serves = "T04"
+verdict = "EQUIVALENT"
+
+[step-low-half]
+serves = "T04"
+verdict = "DIFFERENT"
+
+[step-low-half-cross]
+serves = "T04"
+verdict = "DIFFERENT"
+
+[overlap-x86]
+serves = "T04"
+verdict = "EQUIVALENT"
+
+[overlap-cross]
+serves = "T04"
+verdict = "EQUIVALENT"
+
+[guarded-store-x86]
+serves = "T04"
+verdict = "EQUIVALENT"
+
+[guarded-store-cross]
+serves = "T04"
+verdict = "EQUIVALENT"
+
+# ------------------------------------------------- T05, 256 and 257 destinations
+
+[poke-257-x86]
+serves = "T05"
+verdict = "EQUIVALENT"
+
+[poke-257-cross]
+serves = "T05"
+verdict = "EQUIVALENT"
+
+[poke-256-bounded]
+serves = "T05"
+verdict = "UNKNOWN"
+kind = "bounded"
+reason = "listed every address of 4 symbolic accesses, and found no difference"
+
+[poke-257-bounded]
+serves = "T05"
+verdict = "UNKNOWN"
+kind = "addresses"
+reason = "more than 256 possible addresses"
+
+# ------------------------------------------------------- T06, the bit-flip pair
+
+[bitflip-x86]
+serves = "T06"
+verdict = "EQUIVALENT"
+
+[bitflip-cross]
+serves = "T06"
+verdict = "EQUIVALENT"
+
+[dead-syscall]
+serves = "T06"
+verdict = "EQUIVALENT"
+
+[dead-syscall-cross]
+serves = "T06"
+verdict = "EQUIVALENT"
+
+# ----------------------------------------------- T07, mutants of the bit-flip pair
+
+[wrong-mask]
+serves = "T07"
+verdict = "DIFFERENT"
+inputs = { N = 2 }
+
+[wrong-mask-cross]
+serves = "T07"
+verdict = "DIFFERENT"
+inputs = { N = 2 }
+
+[skip-odd]
+serves = "T07"
+verdict = "DIFFERENT"
+inputs = { N = 1 }
+
+[skip-odd-cross]
+serves = "T07"
+verdict = "DIFFERENT"
+inputs = { N = 1 }
+
+[magic-value]
+serves = "T07"
+verdict = "DIFFERENT"
+
+[magic-value-cross]
+serves = "T07"
+verdict = "DIFFERENT"
+
+# --------------------------------------------- T08, a graph that misses something
+
+[even-only]
+serves = "T08"
+verdict = "UNKNOWN"
+kind = "coverage"
+reason = "N = 1"
+
+[even-only-cross]
+serves = "T08"
+verdict = "UNKNOWN"
+kind = "coverage"
+reason = "N = 1"
+
+# ------------------------------------------- T09, whatever has to block the claim
+
+[rare-syscall]
+serves = "T09"
+verdict = "UNKNOWN"
+kind = "unsupported"
+reason = "N = 40000: !syscall@"
+
+[rare-syscall-cross]
+serves = "T09"
+verdict = "UNKNOWN"
+kind = "unsupported"
+reason = "N = 40000: !svc@"
+
+[past-the-end]
+serves = "T09"
+verdict = "UNKNOWN"
+kind = "safety"
+reason = "store of 4 bytes"
+
+[past-the-end-cross]
+serves = "T09"
+verdict = "UNKNOWN"
+kind = "safety"
+reason = "store of 4 bytes"
+
+[empty-contract]
+serves = "T09"
+verdict = "UNKNOWN"
+kind = "contract"
+reason = "no input shows that some input satisfies the contract"
+
+[too-little-time]
+serves = "T09"
+verdict = "UNKNOWN"
+kind = "timeout"
+reason = "time limit of 100 ms"
+
+[invalid]
+serves = "T09"
+verdict = "refused"
+reason = "unknown setting: contract.buffer.alignment"

@@ -61,48 +61,47 @@ Disassembly of section .text:
    103ec:      	mvn	x8, x8
    103f0:      	str	x8, [x0], #0x8
    103f4:      	b.ne	0x103e4 <flip_pairs_past_end+0x18>
-   103f8:      	ldr	w8, [x0]
-   103fc:      	str	w8, [x0]
-   10400:      	ret
+   103f8:      	str	wzr, [x0]
+   103fc:      	ret
 
-0000000000010404 <flip_pairs_syscall>:
-   10404:      	mov	w8, #0x9c40             // =40000
-   10408:      	mov	x9, x0
-   1040c:      	cmp	w1, w8
-   10410:      	b.eq	0x10434 <flip_pairs_syscall+0x30>
-   10414:      	tbnz	w1, #0x0, 0x10440 <flip_pairs_syscall+0x3c>
-   10418:      	cbz	w1, 0x10430 <flip_pairs_syscall+0x2c>
-   1041c:      	ldr	x8, [x9]
-   10420:      	subs	w1, w1, #0x2
-   10424:      	mvn	x8, x8
-   10428:      	str	x8, [x9], #0x8
-   1042c:      	b.ne	0x1041c <flip_pairs_syscall+0x18>
-   10430:      	ret
-   10434:      	mov	w8, #0xac               // =172
-   10438:      	svc	#0
-   1043c:      	tbz	w1, #0x0, 0x10418 <flip_pairs_syscall+0x14>
-   10440:      	ldr	w8, [x9]
-   10444:      	sub	w1, w1, #0x1
-   10448:      	mvn	w8, w8
-   1044c:      	str	w8, [x9], #0x4
-   10450:      	cbnz	w1, 0x1041c <flip_pairs_syscall+0x18>
-   10454:      	b	0x10430 <flip_pairs_syscall+0x2c>
+0000000000010400 <flip_pairs_syscall>:
+   10400:      	mov	w8, #0x9c40             // =40000
+   10404:      	mov	x9, x0
+   10408:      	cmp	w1, w8
+   1040c:      	b.eq	0x10430 <flip_pairs_syscall+0x30>
+   10410:      	tbnz	w1, #0x0, 0x1043c <flip_pairs_syscall+0x3c>
+   10414:      	cbz	w1, 0x1042c <flip_pairs_syscall+0x2c>
+   10418:      	ldr	x8, [x9]
+   1041c:      	subs	w1, w1, #0x2
+   10420:      	mvn	x8, x8
+   10424:      	str	x8, [x9], #0x8
+   10428:      	b.ne	0x10418 <flip_pairs_syscall+0x18>
+   1042c:      	ret
+   10430:      	mov	w8, #0xac               // =172
+   10434:      	svc	#0
+   10438:      	tbz	w1, #0x0, 0x10414 <flip_pairs_syscall+0x14>
+   1043c:      	ldr	w8, [x9]
+   10440:      	sub	w1, w1, #0x1
+   10444:      	mvn	w8, w8
+   10448:      	str	w8, [x9], #0x4
+   1044c:      	cbnz	w1, 0x10418 <flip_pairs_syscall+0x18>
+   10450:      	b	0x1042c <flip_pairs_syscall+0x2c>
 
-0000000000010458 <flip_pairs_dead_syscall>:
-   10458:      	mov	x9, x0
-   1045c:      	tst	x0, #0x3
-   10460:      	b.eq	0x1046c <flip_pairs_dead_syscall+0x14>
-   10464:      	mov	w8, #0xac               // =172
-   10468:      	svc	#0
-   1046c:      	tbz	w1, #0x0, 0x10480 <flip_pairs_dead_syscall+0x28>
-   10470:      	ldr	w8, [x9]
-   10474:      	sub	w1, w1, #0x1
-   10478:      	mvn	w8, w8
-   1047c:      	str	w8, [x9], #0x4
-   10480:      	cbz	w1, 0x10498 <flip_pairs_dead_syscall+0x40>
-   10484:      	ldr	x8, [x9]
-   10488:      	subs	w1, w1, #0x2
-   1048c:      	mvn	x8, x8
-   10490:      	str	x8, [x9], #0x8
-   10494:      	b.ne	0x10484 <flip_pairs_dead_syscall+0x2c>
-   10498:      	ret
+0000000000010454 <flip_pairs_dead_syscall>:
+   10454:      	mov	x9, x0
+   10458:      	tst	x0, #0x3
+   1045c:      	b.eq	0x10468 <flip_pairs_dead_syscall+0x14>
+   10460:      	mov	w8, #0xac               // =172
+   10464:      	svc	#0
+   10468:      	tbz	w1, #0x0, 0x1047c <flip_pairs_dead_syscall+0x28>
+   1046c:      	ldr	w8, [x9]
+   10470:      	sub	w1, w1, #0x1
+   10474:      	mvn	w8, w8
+   10478:      	str	w8, [x9], #0x4
+   1047c:      	cbz	w1, 0x10494 <flip_pairs_dead_syscall+0x40>
+   10480:      	ldr	x8, [x9]
+   10484:      	subs	w1, w1, #0x2
+   10488:      	mvn	x8, x8
+   1048c:      	str	x8, [x9], #0x8
+   10490:      	b.ne	0x10480 <flip_pairs_dead_syscall+0x2c>
+   10494:      	ret

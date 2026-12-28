@@ -146,7 +146,7 @@ class Rules:
                 yield Obligation(
                     f"exits-{party.label}{_file(location)}",
                     "exits",
-                    f"the block at {party.label} {location} always takes one of its {len(block.exits)} exits",
+                    f"{party.label}'s block {location} always takes an exit that is known",
                     (),
                     (none,),
                     refs={"side": party.label, "location": location},
