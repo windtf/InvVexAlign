@@ -26,7 +26,7 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 
-from .contract import WITNESS, Fact, Party, Problem, Region
+from .contract import Fact, Party, Problem, Region
 from .graph import END, START, Exploration, Graph, Node
 from .isa import FLAGS
 from .loops import loop_locations
@@ -42,13 +42,11 @@ from .terms import (
     extract,
     low,
     mask,
-    ne,
     or_,
     postorder,
     read,
     rebuild,
     scaled,
-    select,
     show,
     signed,
     sub,
@@ -486,7 +484,7 @@ def _equal_but_for(problem: Problem, pending: Sequence[Piece]) -> Iterator[Fact]
             other = write(other, piece.address.term, read(left, piece.address.term, piece.size))
         where = ", ".join(f"[{piece.address.text}]" for piece in pending)
         text = f"public memory is equal, but for {pending[0].size} bytes at {where}"
-        yield Fact("heap", eq(left, other), text, violation=ne(select(left, WITNESS), select(other, WITNESS)))
+        yield Fact("heap", eq(left, other), text)
 
 
 def _words(problem: Problem, pending: Sequence[Piece]) -> tuple[list[Value], list[Value]]:

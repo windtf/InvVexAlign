@@ -415,9 +415,9 @@ def test_memory_is_compared_at_every_address():
 
 @pytest.fixture(scope="module")
 def saved(tmp_path_factory):
-    """The evidence for two of the proofs: one looks up constants, and in the other an instruction has two accesses."""
+    """The evidence for three of the proofs. One looks up constants, in one an instruction has two accesses, and in one a function is late with a store."""
     folder = tmp_path_factory.mktemp("memory")
-    for name in ("ones", "through the stack"):
+    for name in ("ones", "through the stack", "total"):
         bundle.write(outcome(name), CASES[name](), folder / name.replace(" ", "-"))
     return folder
 
@@ -427,7 +427,7 @@ def relift(some, side):
     return lift.lift(party.binary, party.symbol, party.abi, some.problem.parties[side == "right"].function.image[0], some.case.contract)
 
 
-@pytest.mark.parametrize("name", ["ones", "through-the-stack"])
+@pytest.mark.parametrize("name", ["ones", "through-the-stack", "total"])
 def test_the_evidence_holds_the_same_functions_and_survives_a_full_recheck(saved, name, bitwuzla):
     folder = saved / name
     made = outcome(name.replace("-", " "))

@@ -437,7 +437,7 @@ def _read(folder: pathlib.Path) -> Bundle:
         names = {graph.node_name(n): n for n in graph.nodes}
         edges = {graph.edge_name(e): e for e in graph.edges}
         for name, entry in saved["nodes"].items():
-            invariants[names[name]] = tuple(_fact(problem, reader, f) for f in entry["kept"])
+            invariants[names[name]] = tuple(Fact(f["kind"], reader.read(f["term"]), f["text"]) for f in entry["kept"])
         for rank in saved["ranks"]:
             terms = {names[n]: (t["text"], reader.read(t["term"])) for n, t in rank["terms"].items()}
             falls = {edges[e]: amount for e, amount in rank["falls"].items()}
@@ -459,9 +459,3 @@ def _symbols(problem: Problem) -> dict[str, Term]:
         found |= {str(t.param): t for t in map(party.initially, party.abi.registers)}
         found[str(party.return_address.param)] = party.return_address
     return found
-
-
-def _fact(problem: Problem, reader: Reader, entry: Mapping[str, str]) -> Fact:
-    term = reader.read(entry["term"])
-    equal = problem.heaps_equal()
-    return equal if term is equal.term else Fact(entry["kind"], term, entry["text"])
