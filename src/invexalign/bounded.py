@@ -31,7 +31,7 @@ from .contract import Contract, Party, Problem, Region
 from .rules import Obligation
 from .semantics import FLAG_OPERATION, Translator, Untranslatable, location
 from .smtlib import Assertion
-from .solver import SAT, UNSAT
+from .solver import SAT
 from .terms import Term
 from .traces import FOUND, Sample, observe
 from .verify import UNDECIDED, Outcome, Replayer, Settings, check, judge
@@ -342,7 +342,7 @@ def _questions(problem: Problem, listing: Listing) -> Iterator[Obligation]:
     known = (*here, *(Assertion(c, f"contract: {text}") for text, c in problem.contract.assume))
 
     def ask(name: str, kind: str, purpose: str, *situation: Assertion) -> Obligation:
-        return Obligation(f"bounded-{listing.size}-{name}", kind, purpose, known, situation, UNSAT, {"bytes": listing.size})
+        return Obligation(f"bounded-{listing.size}-{name}", kind, purpose, known, situation, refs={"bytes": listing.size})
 
     for party, ways in zip(problem.parties, listing.ways, strict=True):
         side = party.label

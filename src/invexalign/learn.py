@@ -24,9 +24,32 @@ from dataclasses import dataclass
 from .contract import Fact, Party, Problem, Region
 from .graph import END, START, Exploration, Graph, Node
 from .isa import FLAGS
-from .machine import EXIT, PUBLIC, STACK, Check
+from .machine import ENTRY, EXIT, PUBLIC, STACK, Check
 from .modular import Relation, relations
-from .terms import TRUE, Term, add, bv, demanded, eq, evaluate, extract, low, mask, or_, postorder, read, scaled, show, signed, sub, ule, ult, var, variables, zext
+from .terms import (
+    TRUE,
+    Term,
+    add,
+    bv,
+    demanded,
+    eq,
+    evaluate,
+    extract,
+    low,
+    mask,
+    or_,
+    postorder,
+    read,
+    scaled,
+    show,
+    signed,
+    sub,
+    ule,
+    ult,
+    var,
+    variables,
+    zext,
+)
 from .traces import Pair
 
 NUMBER, POINTER, FRAME = "number", "pointer", "stack pointer"
@@ -111,6 +134,19 @@ def lane_widths(party: Party) -> tuple[int, ...]:
     return tuple(sorted({t.sort for t in pieces if t.sort in (8, 16, 32, 64)})) or (32,)  # type: ignore[type-var, arg-type]
 
 
+def _lanes(party: Party, live: Mapping[str, int], width: int) -> list[tuple[str, int, Value]]:
+    """The live pieces of some width in a function's vector registers, each with its register and position."""
+    found = []
+    for name, bits in party.abi.registers.items():
+        if bits <= 64 or name not in live or f"{party.label}.{name}" not in party.moving:
+            continue
+        for at in range(0, bits, width):
+            if live[name] >> at & mask(width):
+                shown = f"{party.label}.{name.replace('ymm', 'xmm') if at < 128 else name}"
+                found.append((name, at, Value(f"{shown}[{at + width - 1}:{at}]", extract(at + width - 1, at, party.now(name)))))
+    return found
+
+
 def loop_addresses(problem: Problem, index: int, *, plain: bool = False) -> list[Value]:
     """Addresses that one side computes on the fly inside a loop.
 
@@ -141,7 +177,10 @@ class Vocabulary:
         self._widths = [lane_widths(p) for p in problem.parties]
         self._slots = [self._stack_slots(index, pairs) for index in (0, 1)]
         self._addresses = [loop_addresses(problem, index) for index in (0, 1)]
-        self.inputs = [Value(i.name, zext(var(i.name, i.bits), 64)) for i in problem.contract.inputs]
+        # An input that neither function reads explains nothing.
+        sides = list(zip(problem.parties, self._live, strict=True))
+        needed = {i.name for i in problem.contract.inputs if any(p.abi.view(p.arguments[i.name])[0] in live[ENTRY] for p, live in sides)}
+        self.inputs = [Value(i.name, zext(var(i.name, i.bits), 64)) for i in problem.contract.inputs if i.name in needed]
         #: Entry values of whatever the functions overwrite and must put back.
         self.saved = [v for index in (0, 1) for v in self._saved(index)]
         #: Every address that some loop reads or writes, also those that are just a register.
@@ -183,19 +222,8 @@ class Vocabulary:
 
     def lanes(self, node: Node, width: int) -> list[Value]:
         """The live pieces of that width in the vector registers of both sides."""
-        found = []
-        for index, party in enumerate(self.problem.parties):
-            if width not in self._widths[index]:
-                continue
-            live = self._live[index].get(node[index], {})
-            for name, bits in party.abi.registers.items():
-                if bits <= 64 or name not in live or f"{party.label}.{name}" not in party.moving:
-                    continue
-                for at in range(0, bits, width):
-                    if live[name] >> at & mask(width):
-                        shown = f"{party.label}.{name.replace('ymm', 'xmm') if at < 128 else name}"
-                        found.append(Value(f"{shown}[{at + width - 1}:{at}]", extract(at + width - 1, at, party.now(name))))
-        return found
+        sides = [(p, live, at) for p, live, at, widths in zip(self.problem.parties, self._live, node, self._widths, strict=True) if width in widths]
+        return [value for party, live, at in sides for _, _, value in _lanes(party, live.get(at, {}), width)]
 
     def places(self, node: Node) -> list[Value]:
         """The addresses of both sides' loops, as far as their parts are live at a node."""
@@ -212,6 +240,53 @@ class Vocabulary:
             stale = party.moving - {f"{party.label}.{name}" for name in self._live[index].get(node[index], {})}
             sides.append([a for a in addresses[index] if not stale & variables(a.term).keys()])
         return sides[0], sides[1]
+
+
+def loose_bits(problem: Problem, index: int, pairs: Sequence[Pair], most: int = 100) -> dict[str, int]:
+    """How many live vector bits nothing accounts for, at each location of a loop.
+
+    A proof has to say something about every lane that is still needed. That is easy
+    while the lane keeps its value, follows a counter, or can be found in memory.
+    """
+    party = problem.parties[index]
+    live = live_bits(party, problem.contract.returns is not None)
+    states: dict[str, list[dict[str, object]]] = {at: [] for at in loop_locations(party) if _lanes(party, live[at], 8)}
+    values: dict[tuple[str, str], list[set[int]]] = defaultdict(list)
+    for pair in pairs:
+        seen: dict[tuple[str, str], set[int]] = defaultdict(set)
+        for here in (pair.left, pair.right)[index].snapshots:
+            if here.location not in states:
+                continue
+            for name in live[here.location]:
+                seen[here.location, name].add(here.registers[name])
+            if len(states[here.location]) < most:
+                own = {f"{party.label}.{name}": value for name, value in (*here.registers.items(), *here.memory.items())}
+                states[here.location].append({**pair.ghosts, **own})
+        for key, found in seen.items():
+            values[key].append(found)
+    places = loop_addresses(problem, index, plain=True)
+    loose = {}
+    for at, rows in states.items():
+        changing = {name: bits for name, bits in live[at].items() if any(len(found) > 1 for found in values[at, name])}
+        stale = party.moving - {f"{party.label}.{name}" for name in live[at]}
+        near = [p for p in places if not stale & variables(p.term).keys()]
+        counters = [party.now(name) for name, bits in party.abi.registers.items() if bits == 64 and name in changing]
+        left = dict(changing)
+        for width in lane_widths(party):
+            lanes = _lanes(party, changing, width)
+            table = [[1, *(evaluate(c, state) & mask(width) for c in counters), *(evaluate(lane.term, state) for _, _, lane in lanes)] for state in rows]  # type: ignore[operator]
+            explained = {last for r in relations(table, 1 + len(counters) + len(lanes), width) if r.bits == width and (last := _last(r)) is not None}
+            for column, (name, start, lane) in enumerate(lanes, start=1 + len(counters)):
+                if column in explained or _where_in_memory(problem, near, lane, rows):
+                    left[name] &= ~(mask(width) << start)
+        loose[at] = sum(bits.bit_count() for name, bits in left.items() if party.abi.registers[name] > 64)
+    return loose
+
+
+def _last(relation: Relation) -> int | None:
+    """The column that a relation gives a value for, if it does."""
+    column = max(i for i, c in enumerate(relation.coefficients) if c)
+    return column if relation.coefficients[column] == 1 else None
 
 
 # --------------------------------------------------------------------- facts
@@ -280,19 +355,34 @@ def _unexplained(values: Sequence[Value], table: Sequence[Sequence[int]], facts:
 def _in_memory(problem: Problem, places: Sequence[Value], values: Sequence[Value], states: Sequence[Mapping[str, object]]) -> list[Fact]:
     """Values that are the same as what memory holds at a fixed distance from some address."""
     facts = []
+    inputs = {i.name for i in problem.contract.inputs}
     for value in values:
-        size = value.term.sort // 8  # type: ignore[operator]
-        party = next(p for p in problem.parties if any(name.startswith(f"{p.label}.") for name in variables(value.term)))
-        heap = var(f"{party.label}.{PUBLIC}", "Heap")
-        choices = [(place, distance) for distance in sorted(range(-NEARBY, NEARBY + 1, size), key=abs) for place in places]
-        for state in states:
-            wanted = evaluate(value.term, state).to_bytes(size, "little")  # type: ignore[union-attr]
-            memory, at = state[heap.param], {place.text: evaluate(place.term, state) for place in places}  # type: ignore[index]
-            choices = [(p, d) for p, d in choices if all(memory[(at[p.text] + d + i) % 2**64] == byte for i, byte in enumerate(wanted))]  # type: ignore[index, operator]
-        for place, distance in choices[:MEMORY_FACTS]:
+        if inputs.issuperset(variables(value.term)):
+            continue
+        heap = _own_heap(problem, value)
+        for place, distance in _where_in_memory(problem, places, value, states)[:MEMORY_FACTS]:
             text, address = sum_of([(1, place)], distance, 64)
-            facts.append(Fact("memory", eq(value.term, read(heap, address, size)), f"{value.text} = {heap.param}[{text}]"))
+            facts.append(Fact("memory", eq(value.term, read(heap, address, value.term.sort // 8)), f"{value.text} = {heap.param}[{text}]"))  # type: ignore[operator]
     return facts
+
+
+def _own_heap(problem: Problem, value: Value) -> Term:
+    """The public memory of the function that a value belongs to."""
+    party = next(p for p in problem.parties if any(name.startswith(f"{p.label}.") for name in variables(value.term)))
+    return var(f"{party.label}.{PUBLIC}", "Heap")
+
+
+def _where_in_memory(problem: Problem, places: Sequence[Value], value: Value, states: Sequence[Mapping[str, object]]) -> list[tuple[Value, int]]:
+    """The places, with a distance from each, where memory holds a value in every state. Close ones come first."""
+    size, heap = value.term.sort // 8, _own_heap(problem, value).param  # type: ignore[operator]
+    choices = [(place, distance) for distance in sorted(range(-NEARBY, NEARBY + 1, size), key=abs) for place in places]
+    for state in states:
+        if not choices:
+            break
+        wanted = evaluate(value.term, state).to_bytes(size, "little")  # type: ignore[union-attr]
+        memory, at = state[heap], {place.text: evaluate(place.term, state) for place in places}  # type: ignore[index]
+        choices = [(p, d) for p, d in choices if all(memory[(at[p.text] + d + i) % 2**64] == byte for i, byte in enumerate(wanted))]  # type: ignore[index, operator]
+    return choices
 
 
 def _half(text: str, width: int = 32) -> str:

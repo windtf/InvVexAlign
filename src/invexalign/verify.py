@@ -18,6 +18,7 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
+from .aliasing import Layout, settle
 from .contract import STRICT, Fact, Problem
 from .graph import START, Graph, Node, explore, graph_checks
 from .learn import Vocabulary, candidate_facts, states_at_nodes
@@ -62,6 +63,8 @@ class Checked:
     text: str
     answer: Answer
     second: Answer | None = None
+    #: Where the addresses lie, if the question is written for that.
+    layout: Layout | None = None
 
     @property
     def conflict(self) -> bool:
@@ -144,14 +147,13 @@ Replayer = Callable[[Problem, Sample, Mismatch], list[dict]]
 
 
 def check(obligations: Sequence[Obligation], settings: Settings) -> list[Checked]:
-    """Ask every obligation in a fresh solver process."""
-    texts = [o.text() for o in obligations]
-    answers = in_parallel(settings.jobs, lambda text: settings.solver.run_text(text, settings.budget), texts)
-    seconds: Sequence[Answer | None] = [None] * len(texts)
-    if settings.second is not None:
-        second = settings.second
-        seconds = in_parallel(settings.jobs, lambda text: second.run_text(text, settings.budget), texts)
-    return [Checked(*parts) for parts in zip(obligations, texts, answers, seconds, strict=True)]
+    """Ask every obligation in a fresh solver process. Some turn into two questions."""
+    asked = in_parallel(settings.jobs, lambda o: settle(o, settings.solver, settings.budget), obligations)
+    checked = [Checked(s.obligation, s.text, s.answer, layout=s.layout) for parts in asked for s in parts]
+    if (second := settings.second) is not None:
+        for c, answer in zip(checked, in_parallel(settings.jobs, lambda c: second.run_text(c.text, settings.budget), checked), strict=True):
+            c.second = answer
+    return checked
 
 
 def verify(problem: Problem, settings: Settings, replay: Replayer | None = None, note: Callable[[str], None] = lambda _: None) -> Outcome:

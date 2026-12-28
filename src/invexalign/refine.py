@@ -14,11 +14,12 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
+from .aliasing import settle
 from .contract import Fact, Problem
 from .graph import END, START, Edge, Exploration, Graph, Node
 from .learn import Value, Vocabulary
-from .rules import Rank, Rules, loops_without_rank
-from .smtlib import Assertion, script
+from .rules import Obligation, Rank, Rules, loops_without_rank, with_laws
+from .smtlib import Assertion
 from .solver import SAT, UNSAT, Budget, Solver, in_parallel
 from .terms import Term, evaluate, low, or_, sub, substitute
 from .traces import Pair
@@ -48,21 +49,13 @@ def refine(problem: Problem, graph: Graph, candidates: Mapping[Node, Sequence[Fa
     while pending:
         result.rounds += 1
         rules = Rules(problem, graph, result.invariants)
-        asked = [(edge, facts) for edge in pending if (facts := result.invariants[edge.target])]
-        queries = [_question(rules, edge, facts) for edge, facts in asked]
-        answers = in_parallel(jobs, lambda text: solver.run_text(text, budget), queries)
+        asked = [(edge, part) for edge in pending for part in _parts(result.invariants[edge.target])]
+        answers = in_parallel(jobs, lambda item, rules=rules: _broken(rules, *item, solver, budget), asked)
         weaker: set[Node] = set()
         again: set[Edge] = set()
-        for (edge, facts), answer in zip(asked, answers, strict=True):
-            if answer.status == UNSAT:
+        for (edge, _), (broken, reason) in zip(asked, answers, strict=True):
+            if not broken:
                 continue
-            if answer.status == SAT:
-                broken = [f for f, violated in zip(facts, answer.values, strict=True) if violated]
-                reason = f"can fail after {graph.edge_name(edge)}"
-                if not broken:
-                    raise AssertionError("the solver's model breaks no fact")
-            else:
-                broken, reason = _one_by_one(rules, edge, facts, solver, budget, jobs), f"no answer in time for {graph.edge_name(edge)}"
             kept = [f for f in result.invariants[edge.target] if f not in broken]
             result.dropped += [Dropped(edge.target, f, reason) for f in broken if f in result.invariants[edge.target]]
             result.invariants[edge.target] = tuple(kept)
@@ -72,19 +65,37 @@ def refine(problem: Problem, graph: Graph, candidates: Mapping[Node, Sequence[Fa
     return result
 
 
-def _question(rules: Rules, edge: Edge, facts: Sequence[Fact]) -> str:
-    """Can any of the facts fail after this edge? If so, which?"""
+def _parts(facts: Sequence[Fact]) -> list[list[Fact]]:
+    """Facts to ask about together. A question about all of memory is hard enough alone."""
+    heaps = [[f] for f in facts if f.kind == "heap"]
+    others = [f for f in facts if f.kind != "heap"]
+    return [*heaps, others] if others else heaps
+
+
+def _broken(rules: Rules, edge: Edge, facts: Sequence[Fact], solver: Solver, budget: Budget) -> tuple[list[Fact], str]:
+    """Which of the facts may fail after an edge, and why."""
+    name = rules.graph.edge_name(edge)
+    if len(facts) == 1:
+        found = settle(with_laws(rules.preserves(edge, facts[0])), solver, budget)
+        if all(part.answer.status == UNSAT for part in found):
+            return [], ""
+        return list(facts), f"can fail after {name}" if found[-1].answer.status == SAT else f"no answer in time for {name}"
     after = rules.after(edge)
     failures = [substitute(f.violation, after) for f in facts]
-    return script([*rules.known(edge.source), *rules.along(edge), Assertion(or_(*failures), "goal: some fact fails")], want=failures)
-
-
-def _one_by_one(rules: Rules, edge: Edge, facts: Sequence[Fact], solver: Solver, budget: Budget, jobs: int) -> list[Fact]:
-    """After a timeout, ask about each fact alone and give up on the hard ones."""
-    after = rules.after(edge)
-    queries = [script([*rules.known(edge.source), *rules.along(edge), Assertion(substitute(f.violation, after))]) for f in facts]
-    answers = in_parallel(jobs, lambda text: solver.run_text(text, budget), queries)
-    return [f for f, answer in zip(facts, answers, strict=True) if answer.status != UNSAT]
+    known, run = tuple(rules.known(edge.source)), tuple(rules.along(edge))
+    question = with_laws(Obligation("facts", "preservation", f"after {name}, all facts hold", known, run, Assertion(or_(*failures), "goal: some fact fails")))
+    answer = solver.check(question.assertions, budget, want=failures)
+    if answer.status == UNSAT:
+        return [], ""
+    if answer.status == SAT:
+        broken = [f for f, violated in zip(facts, answer.values, strict=True) if violated]
+        if not broken:
+            raise AssertionError("the solver's model breaks no fact")
+        return broken, f"can fail after {name}"
+    # After a timeout, ask about each half and give up on the facts that are hard alone.
+    half = len(facts) // 2
+    parts = [_broken(rules, edge, part, solver, budget) for part in (facts[:half], facts[half:])]
+    return [f for broken, _ in parts for f in broken], "; ".join(dict.fromkeys(reason for _, reason in parts if reason))
 
 
 # ------------------------------------------------------------- minimisation

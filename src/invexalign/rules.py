@@ -27,9 +27,10 @@ strict safety says more. **rank** is always a separate claim.
 from __future__ import annotations
 
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import pairwise
 
+from . import floats
 from .contract import REFERENCE, Fact, Party, Problem
 from .graph import END, START, Edge, Graph, Node, compatible, components, is_prefix
 from .machine import PUBLIC, STACK, Path, Runner
@@ -60,12 +61,19 @@ class Obligation:
     purpose: str
     #: The contract and the invariant that the question takes for granted.
     known: tuple[Assertion, ...]
-    #: The runs it asks about, and what should be impossible after them.
-    situation: tuple[Assertion, ...]
+    #: The runs it asks about.
+    run: tuple[Assertion, ...]
+    #: What should be impossible after them. Without it, the runs themselves should be.
+    goal: Assertion | None = None
     expect: str = UNSAT
     refs: Mapping[str, object] = field(default_factory=dict)
     #: The node whose state the terms are about, if there is one.
     node: Node | None = None
+
+    @property
+    def situation(self) -> tuple[Assertion, ...]:
+        """The runs and what happens after them."""
+        return (*self.run, self.goal) if self.goal else self.run
 
     @property
     def assertions(self) -> tuple[Assertion, ...]:
@@ -139,6 +147,9 @@ class Rules:
     # .................................................................... rules
 
     def all(self, ranks: Sequence[Rank] = ()) -> Iterator[Obligation]:
+        yield from map(with_laws, self._all(ranks))
+
+    def _all(self, ranks: Sequence[Rank]) -> Iterator[Obligation]:
         yield from self.entry()
         yield from self.exits()
         for node in self.graph.nodes:
@@ -152,10 +163,10 @@ class Rules:
 
     def entry(self) -> Iterator[Obligation]:
         known = tuple(self.known(START, safety=True))
-        yield Obligation("entry-contract", "entry", "some input satisfies the contract", known, (), SAT, node=START)
+        yield Obligation("entry-contract", "entry", "some input satisfies the contract", known, (), expect=SAT, node=START)
         for index, (text, term) in enumerate(self.problem.contract.must_admit):
             wanted = Assertion(term, f"the contract must allow this: {text}")
-            yield Obligation(f"entry-admits-{index}", "entry", f"the contract allows inputs with {text}", known, (wanted,), SAT, node=START)
+            yield Obligation(f"entry-admits-{index}", "entry", f"the contract allows inputs with {text}", known, (), wanted, SAT, node=START)
 
     def exits(self) -> Iterator[Obligation]:
         for party in self.problem.parties:
@@ -168,7 +179,8 @@ class Rules:
                     "exits",
                     f"{party.label}'s block {location} always takes an exit that is known",
                     (),
-                    (none,),
+                    (),
+                    none,
                     refs={"side": party.label, "location": location},
                 )
 
@@ -191,7 +203,8 @@ class Rules:
                 "safety",
                 f"{party.label} does not fault at {hazard.at}, where {hazard.fault}, on the way from {name}",
                 known,
-                (*run, Assertion(hazard.condition, f"goal: {party.label} faults at {hazard.at}")),
+                tuple(run),
+                Assertion(hazard.condition, f"goal: {party.label} faults at {hazard.at}"),
                 refs={"node": name, "side": party.label, "path": list(prefix), "instruction": hazard.at},
                 node=node,
             )
@@ -205,7 +218,8 @@ class Rules:
                 "safety",
                 f"{text} on the way from {name}",
                 known,
-                (*run, Assertion(goal, f"goal: not so: {text}")),
+                tuple(run),
+                Assertion(goal, f"goal: not so: {text}"),
                 refs={"node": name, "side": party.label, "path": list(prefix), "instruction": access.at},
                 node=node,
             )
@@ -222,7 +236,8 @@ class Rules:
                 "stack",
                 f"{text} on the way from {name}",
                 tuple(self.known(node)),
-                (*self.follows(runner, prefix), Assertion(goal, f"goal: not so: {text}")),
+                tuple(self.follows(runner, prefix)),
+                Assertion(goal, f"goal: not so: {text}"),
                 refs={"node": name, "side": party.label, "path": list(prefix), "instruction": access.at},
                 node=node,
             )
@@ -242,21 +257,23 @@ class Rules:
             )
 
     def preservation(self, edge: Edge) -> Iterator[Obligation]:
-        name, target = self.graph.edge_name(edge), self.graph.node_name(edge.target)
-        after = self.after(edge)
-        known, run = tuple(self.known(edge.source)), self.along(edge)
-        kind = "output" if edge.target == END else "preservation"
         for number, fact in enumerate(self.goals(edge)):
-            goal = Assertion(substitute(fact.violation, after), f"goal: afterwards it is not true that {fact.text}")
-            yield Obligation(
-                f"{kind}-{name}-{number}",
-                kind,
-                f"after {name}, at {target}: {fact.text}",
-                known,
-                (*run, goal),
-                refs={"edge": name, "node": target, "fact": fact.text, "about": fact.kind},
-                node=edge.source,
-            )
+            yield self.preserves(edge, fact, number)
+
+    def preserves(self, edge: Edge, fact: Fact, number: int = 0) -> Obligation:
+        """That one fact holds after an edge."""
+        name, target = self.graph.edge_name(edge), self.graph.node_name(edge.target)
+        kind = "output" if edge.target == END else "preservation"
+        return Obligation(
+            f"{kind}-{name}-{number}",
+            kind,
+            f"after {name}, at {target}: {fact.text}",
+            tuple(self.known(edge.source)),
+            tuple(self.along(edge)),
+            Assertion(substitute(fact.violation, self.after(edge)), f"goal: afterwards it is not true that {fact.text}"),
+            refs={"edge": name, "node": target, "fact": fact.text, "about": fact.kind},
+            node=edge.source,
+        )
 
     def frame(self, edge: Edge) -> Iterator[Obligation]:
         name = self.graph.edge_name(edge)
@@ -272,7 +289,8 @@ class Rules:
                 "frame",
                 f"along {name}, {party.label} changes no public byte outside {where}",
                 tuple(self.known(edge.source, safety=True)),
-                (*self.follows(runner, path), goal),
+                tuple(self.follows(runner, path)),
+                goal,
                 refs={"edge": name, "side": party.label},
                 node=edge.source,
             )
@@ -302,10 +320,17 @@ class Rules:
                 "rank",
                 purpose,
                 tuple(self.known(edge.source)),
-                (*self.along(edge), Assertion(goal, note)),
+                tuple(self.along(edge)),
+                Assertion(goal, note),
                 refs={"edge": name, "rank": text},
                 node=edge.source,
             )
+
+
+def with_laws(obligation: Obligation) -> Obligation:
+    """Add what is true of the operations that a question mentions."""
+    laws = tuple(Assertion(term, f"law: {text}") for text, term in floats.laws(a.term for a in obligation.assertions))
+    return replace(obligation, known=(*obligation.known, *laws)) if laws else obligation
 
 
 def loops_without_rank(graph: Graph, ranks: Sequence[Rank]) -> list[list[Edge]]:

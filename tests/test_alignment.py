@@ -66,7 +66,7 @@ def test_every_edge_has_rows_to_show(paper):
 
 def test_ranking_prefers_moments_that_move_forward_together(paper):
     problem, training, _ = paper
-    texts = [p.text for _, p in predicates(problem, training)]
+    texts = [p.text for memory in (True, False) for _, p in predicates(problem, training, memory)]
     assert texts.index("L.i = N - R.r and public memory is equal") < texts.index("L.i = R.r")
 
 

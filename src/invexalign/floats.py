@@ -1,11 +1,12 @@
 """Floating-point arithmetic as operations that proofs leave open.
 
-A proof never looks inside an addition or a conversion. It knows only that the
-same operation on the same bits, in the same rounding mode, gives the same bits.
-That is true of any processor whose control register does not change, so the
-proofs hold whatever the mode is and whatever the processor does with special
-values. What a proof cannot do is use a law of arithmetic: even ``a + b = b + a``
-is false when both are NaNs with different payloads.
+A proof never looks inside an addition or a conversion. It knows that the same
+operation on the same bits, in the same rounding mode, gives the same bits, and
+beyond that only a few :func:`laws`: the order of two summands or factors does not
+matter unless both are NaNs, and an integer never turns into a NaN. All of this is
+true of every processor of the family, whatever the rounding mode is. Other laws
+that seem familiar are false: ``(a + b) + c`` is not ``a + (b + c)``, and
+``a + 0`` is not ``a`` if ``a`` is a negative zero.
 
 Moving, comparing and negating numbers is exact, so those are ordinary
 bitvector formulas.
@@ -17,11 +18,11 @@ fit is converted, so those operations come once for each.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from math import isqrt
 
-from .terms import Term, and_, apply, bv, bvand, bvor, bvxor, eq, extract, ite, not_, operation, or_, ult
+from .terms import Term, and_, apply, bv, bvand, bvor, bvxor, eq, extract, ite, not_, operation, or_, postorder, ult
 
 #: Rounding modes, as VEX and MXCSR number them.
 NEAREST, DOWN, UP, ZERO = range(4)
@@ -339,3 +340,23 @@ def negated(a: Term) -> Term:
 def absolute(a: Term) -> Term:
     f = _format(a)
     return bvand(a, bv(f.sign - 1, f.bits))
+
+
+# ------------------------------------------------------------------------ laws
+
+_COMMUTATIVE = {f"{family}.{name}{width}" for family in FAMILY.values() for name in ("add", "mul") for width in _FORMATS}
+_CONVERSIONS = {f"int{bits}-to-float{width}" for bits in (32, 64) for width in _FORMATS}
+
+
+def laws(terms: Iterable[Term]) -> Iterator[tuple[str, Term]]:
+    """What is true of the operations that some terms mention, besides that they are functions."""
+    for term in postorder(*terms):
+        if term.op != "apply":
+            continue
+        if term.param in _COMMUTATIVE:
+            mode, a, b = term.args
+            if a is not b:
+                swapped = apply(term.param, mode, b, a)
+                yield f"the order of the operands of {term.param} matters only if both are NaNs", or_(and_(is_nan(a), is_nan(b)), eq(term, swapped))
+        elif term.param in _CONVERSIONS:
+            yield f"{term.param} never gives a NaN", not_(is_nan(term))

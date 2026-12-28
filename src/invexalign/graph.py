@@ -14,7 +14,7 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
-from itertools import pairwise
+from itertools import chain, pairwise
 
 from .machine import ENTRY, EXIT, Function, Path
 
@@ -73,6 +73,11 @@ class Graph:
         found = {n for e in self.edges for n in (e.source, e.target)}
         middle = sorted(found - {START, END})
         return tuple(n for n in (START, *middle, END) if n in found)
+
+    @property
+    def size(self) -> int:
+        """How much it takes to write the graph down: every edge, and every block on its paths."""
+        return sum(1 + sum(e.steps) for e in self.edges)
 
     def out(self, node: Node) -> tuple[Edge, ...]:
         return tuple(e for e in self.edges if e.source == node)
@@ -218,46 +223,49 @@ def simplify(
     Coverage has to prove the dropped ones impossible. Nodes with more ``weight``
     go first, and among equals the one that is easiest to remove.
     """
-    current = set(edges)
+    out: dict[Node, set[Edge]] = defaultdict(set)
+    for edge in edges:
+        out[edge.source].add(edge)
+    runs = [(_Run(a), _Run(b)) for a, b in dict.fromkeys(observed)]
     history: list[dict] = []
+    fresh = set(out)
     while True:
-        extended = {e for e in current for shorter in current if shorter != e and shorter.source == e.source and shorter.begins(e)}
+        # Only a node with new edges can have edges that extend others.
+        extended = {e for node in fresh for e in out[node] for shorter in out[node] if shorter != e and shorter.begins(e)}
+        fresh.clear()
         if extended:
-            current -= extended
+            for edge in extended:
+                out[edge.source].remove(edge)
             history.append({"step": "drop edges that extend a shorter one", "edges": len(extended)})
-            continue
-        node = _removable(current, weight)
-        if node is None or len(current) > limit:
-            return Simplification(make_graph(current), history)
-        before = [e for e in current if e.target == node]
-        after = [e for e in current if e.source == node]
+        into: dict[Node, list[Edge]] = defaultdict(list)
+        for edge in chain.from_iterable(out.values()):
+            into[edge.target].append(edge)
+        choices = [n for n in {*into, *(n for n, leaving in out.items() if leaving)} - {START, END} if all(e.source != n for e in into[n])]
+        if not choices or sum(map(len, out.values())) > limit:
+            return Simplification(make_graph(chain.from_iterable(out.values())), history)
+        node = min(choices, key=lambda n: (-weight(n), len(into[n]) * len(out[n]), n))
+        before, after = into[node], out.pop(node, set())
         joined = {a.then(b) for a in before for b in after}
-        seen = _taken(joined, observed)
-        current = (current - set(before) - set(after)) | seen
+        seen = {e for e in joined if any(a.has(e.left) and b.has(e.right) for a, b in runs)}
+        for edge in before:
+            out[edge.source].discard(edge)
+        for edge in seen:
+            out[edge.source].add(edge)
+            fresh.add(edge.source)
         history.append({"step": "remove node", "node": list(node), "in": len(before), "out": len(after), "joined": len(joined), "observed": len(seen)})
 
 
-def _removable(edges: set[Edge], weight: Callable[[Node], int]) -> Node | None:
-    """The cheapest node to remove that has no edge to itself."""
-    into: dict[Node, int] = defaultdict(int)
-    out: dict[Node, int] = defaultdict(int)
-    looping = set()
-    for edge in edges:
-        out[edge.source] += 1
-        into[edge.target] += 1
-        if edge.source == edge.target:
-            looping.add(edge.source)
-    choices = (into.keys() | out.keys()) - looping - {START, END}
-    return min(choices, key=lambda n: (-weight(n), into[n] * out[n], n), default=None)
+class _Run:
+    """The locations that a trace visits, with an index of where each one is."""
 
+    def __init__(self, trace: Path):
+        self.trace = trace
+        self.starts: dict[str, list[int]] = defaultdict(list)
+        for i, location in enumerate(trace):
+            self.starts[location].append(i)
 
-def _taken(edges: set[Edge], observed: Sequence[tuple[Path, Path]]) -> set[Edge]:
-    """The edges whose two paths both occur in some pair of traces."""
-
-    def occurs(path: Path, trace: Path) -> bool:
-        return any(trace[i : i + len(path)] == path for i in range(len(trace) - len(path) + 1))
-
-    return {e for e in edges if any(occurs(e.left, a) and occurs(e.right, b) for a, b in observed)}
+    def has(self, path: Path) -> bool:
+        return any(self.trace[i : i + len(path)] == path for i in self.starts.get(path[0], ()))
 
 
 # --------------------------------------------------------- walking a graph

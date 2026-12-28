@@ -62,7 +62,8 @@ def model(problem: Problem) -> Iterator[str]:
     else:
         yield "The buffer and the stacks are ordinary memory: valid accesses do not fault, at any alignment."
     if abstract := [o.name for o in operations(*(term for p in problem.parties for term in p.function.terms))]:
-        yield f"All that a proof knows about {', '.join(abstract)} is that equal operands and rounding modes give equal results."
+        names = ", ".join(abstract)
+        yield f"All that a proof knows about {names} is that equal operands and rounding modes give equal results, and the laws that a query states."
     yield "Nothing else runs: no other thread, signal or device touches the memory or the registers."
     yield "Timing, faults and other side channels are not compared."
 
