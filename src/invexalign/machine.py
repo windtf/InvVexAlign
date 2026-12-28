@@ -27,6 +27,15 @@ from .terms import BOOL, FALSE, HEAP, TRUE, HeapValue, Term, and_, evaluate, ite
 ENTRY, EXIT = "entry", "exit"
 PUBLIC, STACK = "public", "stack"
 
+#: Two of the ``!`` locations stand for a condition that has to be ruled out.
+#: The others name something that the lifter does not support.
+MISALIGNED_STACK, UNEXPECTED_FLAGS = CONDITIONS = "!misaligned-stack", "!unexpected-flags"
+
+
+def in_words(location: str) -> str:
+    """``!syscall@+0x19`` as ``syscall at +0x19``."""
+    return location.removeprefix("!").replace("@", " at ")
+
 
 class Unsupported(Exception):
     """The code does something this tool does not model."""
@@ -124,6 +133,12 @@ class Function:
     def successors(self, location: str) -> tuple[str, ...]:
         block = self.blocks.get(location)
         return tuple(leave.target for leave in block.exits) if block else ()
+
+    @property
+    def unsupported(self) -> tuple[str, ...]:
+        """What the lifter could not take in, such as ``syscall at +0x19``."""
+        targets = dict.fromkeys(leave.target for block in self.blocks.values() for leave in block.exits)
+        return tuple(in_words(t) for t in targets if t.startswith("!") and not t.startswith(CONDITIONS))
 
     def written(self) -> set[str]:
         """Registers that some block changes, plus the regions stored to."""
@@ -426,7 +441,7 @@ def run(
             trace.status, trace.detail = RETURNED, ""
             return trace
         if here.location not in function.blocks:
-            trace.status, trace.detail = UNSUPPORTED, here.location
+            trace.status, trace.detail = UNSUPPORTED, in_words(here.location)
             return trace
     return trace
 

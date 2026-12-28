@@ -27,7 +27,7 @@ from angr.state_plugins.plugin import SimStatePlugin
 
 from . import terms as t
 from .isa import Abi
-from .machine import EXIT, PUBLIC, STACK, Exit, Load, Store, merge_exits
+from .machine import EXIT, MISALIGNED_STACK, PUBLIC, STACK, UNEXPECTED_FLAGS, Exit, Load, Store, merge_exits
 from .terms import Term
 
 #: The register in which VEX records which operation last set the flags.
@@ -213,7 +213,7 @@ class SymbolicMemory(SimStatePlugin):
         return self.translate(self.state.scratch.guard)
 
     def _region(self, addr: Any) -> str:
-        """A first guess at the region. Test runs correct it, and the proof checks it."""
+        """The region as far as this block can tell. The proof has to confirm it."""
         return STACK if self.stack.param in t.variables(self.translate(addr)) else PUBLIC
 
 
@@ -256,7 +256,7 @@ class RecordingEngine(HeavyVEXMixin):
         super()._handle_vex_stmt_IMark(stmt)
         if stmt.addr in self.aligned_stack_at:
             stack = self._register(self.abi.stack_pointer)
-            self._side_exit(stack[3:0] != 0, "!misaligned-stack", "Ijk_Boring")
+            self._side_exit(stack[3:0] != 0, MISALIGNED_STACK, "Ijk_Boring")
 
     def _perform_vex_stmt_Exit(self, guard: Any, target: Any, jumpkind: str) -> None:
         self._side_exit(guard != 0, target, jumpkind)
@@ -397,7 +397,7 @@ def execute(
         # An extra exit makes the proof confirm it.
         expected = t.or_(*(t.eq(before, t.bv(k, 64)) for k in flag_operations if k is not None))
         exits = [Exit(t.and_(expected, e.guard), e.target, e.registers, e.after) for e in exits]
-        exits.append(Exit(t.not_(expected), f"!unexpected-flags@{location(irsb.addr, code.start)}", {}, 0))
+        exits.append(Exit(t.not_(expected), f"{UNEXPECTED_FLAGS}@{location(irsb.addr, code.start)}", {}, 0))
     return Effect(final.events, merge_exits(exits), operations)
 
 

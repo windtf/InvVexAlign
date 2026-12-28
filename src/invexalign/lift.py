@@ -117,10 +117,19 @@ class _Lifter:
 
     def _block(self, address: int, code: _Code, effect: Effect | None) -> Block:
         name = self._name(address)
-        lines = tuple((self._name(i.address), f"{i.mnemonic} {i.op_str}".strip()) for i in code.instructions)
+        lines = tuple((self._name(i.address), self._text(i, code)) for i in code.instructions)
         if effect is None:
             return Block(name, lines, exits=(Exit(TRUE, f"!{self.refused[address]}@{name}", {}, 0),))
         return Block(name, lines, effect.events, effect.exits)
+
+    def _text(self, line: listing.Instruction, code: _Code) -> str:
+        """An instruction as people read it, with branch targets named like blocks."""
+        text = f"{line.mnemonic} {line.op_str}".strip()
+        if line is code.instructions[-1]:
+            for target in code.targets:
+                if text.endswith(f"{target:#x}"):
+                    return text.removesuffix(f"{target:#x}").removesuffix("#") + self._name(target)
+        return text
 
     # .......................................................... control flow
 

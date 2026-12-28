@@ -92,13 +92,6 @@ def bench(request):
     return Bench(request.param)
 
 
-def refusals(function) -> list[str]:
-    """Why some instructions could not be used."""
-    found = [leave.target.partition("@")[0] for b in function.blocks.values() for leave in b.exits if leave.target.startswith("!")]
-    # These two do not refuse an instruction. They are questions for the proof.
-    return [f.removeprefix("!") for f in found if f not in ("!misaligned-stack", "!unexpected-flags")]
-
-
 def groups():
     for name, every in samples.SAMPLES.items():
         about = collections.defaultdict(list)
@@ -114,7 +107,7 @@ def test_lifted_code_does_what_the_emulator_does(bench, some):
     exhaustive = 0
     for sample in some:
         function = bench.lift(sample.name)
-        assert refusals(function) == [], sample
+        assert function.unsupported == (), sample
         draw = random.Random(sample.name)
         seen = set()
         for number in itertools.count():
@@ -141,7 +134,7 @@ def test_lifted_code_does_what_the_emulator_does(bench, some):
     ("bench", "sample"), [pytest.param(i, s, id=f"{i}-{s.name}") for i, every in samples.SAMPLES.items() for s in every if s.refused], indirect=["bench"]
 )
 def test_it_says_why_it_refuses(bench, sample):
-    assert refusals(bench.lift(sample.name)) == [sample.refused]
+    assert [found.partition(" at ")[0] for found in bench.lift(sample.name).unsupported] == [sample.refused]
 
 
 def test_every_accepted_instruction_has_a_sample(bench):

@@ -107,8 +107,8 @@ def test_mutants_are_told_apart_and_replayed(name, bitwuzla):
 @pytest.mark.parametrize(
     ("name", "kind", "reason"),
     [
-        ("past-the-end", "safety", "load of 4 bytes at +0x2c touches 0x500000000004, outside the buffer and the stack"),
-        ("rare-syscall-cross", "unsupported", "an instruction that is not supported: !svc@"),
+        ("past-the-end", "safety", "store of 4 bytes at +0x2c touches 0x500000000004, outside the buffer and the stack"),
+        ("rare-syscall-cross", "unsupported", "an instruction that is not supported: svc at +"),
     ],
 )
 def test_it_says_what_stopped_it(name, kind, reason, bitwuzla):

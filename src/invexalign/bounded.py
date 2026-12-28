@@ -195,10 +195,8 @@ def _sizes(case: Case) -> list[int]:
 def _explore(project: angr.Project, party: Party, problem: Problem, listing: Listing, limit: int, steps: int) -> Iterator[Way]:
     """Let angr follow every path of one function."""
     function = party.function
-    refused = [leave.target for block in function.blocks.values() for leave in block.exits if leave.target.startswith("!")]
-    # These two are questions for a proof, and not instructions that angr would guess about.
-    if refused := [name for name in refused if not name.startswith(("!misaligned-stack", "!unexpected-flags"))]:
-        raise GaveUp("unsupported", f"bounded memory mode: {function.symbol} has an instruction that is not supported: {refused[0]}")
+    if function.unsupported:
+        raise GaveUp("unsupported", f"bounded memory mode: {function.symbol} has an instruction that is not supported: {function.unsupported[0]}")
     translate = Translator(())
     for item in _symbols(problem, listing):
         translate.variables[str(item.param)] = item
