@@ -1,0 +1,159 @@
+"""The prose says what the files say: quotes, commands, counts and links."""
+
+import json
+import pathlib
+import re
+import shlex
+import tomllib
+
+import pytest
+from samples import SAMPLES
+
+from invexalign.cli import main
+from invexalign.instructions import accepted
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+PROOFS = ["bitflip-x86", "bitflip-cross"]
+PAGES = ["README.md", "docs/benchmark.md", *(f"proofs/{name}.md" for name in PROOFS)]
+FENCE = re.compile(r"^```(\w+)(?: from=(\S+))?\n(.*?)^```$", re.MULTILINE | re.DOTALL)
+WORDS = {"seven": 7, "eight": 8, "twelve": 12}
+
+
+def text(page: str) -> str:
+    return (ROOT / page).read_text()
+
+
+def fences(page: str, language: str) -> list[str]:
+    return [body for kind, _, body in FENCE.findall(text(page)) if kind == language]
+
+
+def quotes(quote: str, source: str) -> bool:
+    """Whether the source has these lines. A line of dots stands for lines left out."""
+    at = 0
+    for piece in re.split(r"^\.\.\.\n", quote, flags=re.MULTILINE):
+        found = ("\n" + source).find("\n" + piece, at)
+        if found < 0:
+            return False
+        at = found + len(piece)
+    return True
+
+
+def number(word: str) -> int:
+    return WORDS.get(word.lower()) or int(word.replace(",", ""))
+
+
+def test_a_quote_has_whole_lines_in_order():
+    source = "one\ntwo\nthree\n"
+    assert quotes("one\ntwo\n", source) and quotes("one\n...\nthree\n", source) and quotes("...\ntwo\n...\n", source)
+    assert not any(quotes(wrong, source) for wrong in ("two\none\n", "one\nthree\n", "three\n...\none\n", "wo\n", "tw\n"))
+
+
+# ------------------------------------------------------ the two annotated proofs
+
+
+@pytest.mark.parametrize("name", PROOFS)
+def test_the_committed_proof_still_holds(name, bitwuzla, capsys):
+    assert main(["recheck", str(ROOT / "proofs" / name), "--regenerate"]) == 0
+    said = capsys.readouterr().out
+    assert said.startswith("ACCEPTED: EQUIVALENT") and "lifted again and gave the same semantics" in said
+
+
+@pytest.mark.parametrize("name", PROOFS)
+def test_the_page_quotes_its_files(name):
+    quoted = [(file, body) for _, file, body in FENCE.findall(text(f"proofs/{name}.md")) if file]
+    assert len(quoted) >= 5
+    for file, body in quoted:
+        assert quotes(body, text(f"proofs/{name}/{file}")), f"{file} does not say\n{body}"
+
+
+@pytest.mark.parametrize("name", PROOFS)
+def test_the_page_shows_all_of_both_functions(name):
+    """Two columns of instructions, without the padding."""
+    [listing] = fences(f"proofs/{name}.md", "text")
+    head, _, *rows = listing.splitlines()
+    middle = head.index("R, ")
+    for side, column in ("left", slice(0, middle)), ("right", slice(middle, None)):
+        shown = [tuple(row[column].split(maxsplit=1)) for row in rows if row[column].strip()]
+        blocks = json.loads(text(f"proofs/{name}/functions/{side}.json"))["blocks"].values()
+        code = sorted(((at, what) for block in blocks for at, what in block["instructions"] if "nop" not in what), key=lambda line: int(line[0], 16))
+        assert [(at, what.rstrip()) for at, what in shown] == code
+
+
+@pytest.mark.parametrize("name", PROOFS)
+def test_the_page_lists_the_facts_and_the_counts(name):
+    page = text(f"proofs/{name}.md")
+    node = json.loads(text(f"proofs/{name}/invariants.json"))["nodes"]["n1"]
+    table = page[page.index("| Fact |") :].split("\n\n")[0].splitlines()[2:]
+    assert sorted(fact for row in table for fact in re.findall(r"`([^`]+)`", row.split("|")[1])) == sorted(fact["text"] for fact in node["kept"])
+
+    index = json.loads(text(f"proofs/{name}/obligations/index.json"))["obligations"]
+    counted = {
+        r"(\w+) facts (?:about n1|are enough)": len(node["kept"]),
+        r"(\d+) (?:files in `obligations/`|questions got)": len(index),
+        r"(\w+) such questions show": sum(q["kind"] == "coverage" for q in index),
+        r"Another (\d+) guesses": len(node["implied"]),
+    }
+    for pattern, count in counted.items():
+        assert all(number(word) == count for word in re.findall(pattern, page)), pattern
+
+
+@pytest.mark.parametrize("name", PROOFS)
+def test_the_page_gives_trace_rows_for_every_edge(name):
+    page = text(f"proofs/{name}.md")
+    edges = {edge["name"]: edge["examples"] for edge in json.loads(text(f"proofs/{name}/alignment.json"))["edges"]}
+    assert set(re.findall(r"\be\d+\b", page)) == set(edges)
+    rows = re.findall(r"^\| (e\d+) \|.*\| (\d+) \| (\d+)–(\d+) \| (\d+)–(\d+) \|$", page, re.MULTILINE)
+    assert [edge for edge, *_ in rows] == sorted(edges)
+    for edge, length, *numbers in rows:
+        a, b, c, d = map(int, numbers)
+        assert any(e["test"].startswith(f"training-{length}-") and (e["left rows"], e["right rows"]) == ([a, b], [c, d]) for e in edges[edge]), edge
+
+
+# --------------------------------------------------------------------- README
+
+
+def test_the_readme_shows_the_minimal_case():
+    assert text("cases/minimal.toml") in fences("README.md", "toml")
+
+
+def test_the_readme_counts_right():
+    page = text("README.md")
+    names = re.search(r"(\d+) instruction names on x86-64 and (\d+) on AArch64", page)
+    assert [number(n) for n in names.groups()] == [len(accepted("x86_64")), len(accepted("aarch64"))]
+    samples = re.search(r"the tests run ([\d,]+) small functions", page)
+    assert number(samples[1]) == sum(not sample.refused for isa in SAMPLES for sample in SAMPLES[isa])
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_a_shown_command_prints_what_is_shown(page, bitwuzla, capsys, monkeypatch, tmp_path):
+    monkeypatch.chdir(ROOT)
+    for shown in fences(page, "console"):
+        command, expected = shown.split("\n", 1)
+        program, *arguments = shlex.split(command.removeprefix("$ "))
+        assert program == "aligncheck"
+        if "--out" in arguments:
+            kept = arguments[arguments.index("--out") + 1]
+            arguments[arguments.index("--out") + 1] = str(tmp_path / "out")
+            expected = expected.replace(kept, str(tmp_path / "out"))
+        assert main(arguments) == 0
+        said = capsys.readouterr()
+        timeless = [re.sub(r"\(\d+\.\d s\)", "(some time)", part) for part in (expected, said.err + said.out)]
+        assert quotes(*timeless), f"{command} printed\n{said.err + said.out}"
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_what_a_page_names_exists(page):
+    prose = text(page)
+    here = (ROOT / page).parent
+    for link in re.findall(r"\]\(([^)#]+)[^)]*\)", prose):
+        assert link.startswith("https://") or (here / link).exists(), link
+    for path in re.findall(r"(?<![\w/-])((?:cases|tests|tools|proofs)/[\w./*-]+)", prose):
+        assert list(ROOT.glob(path.rstrip("."))), path
+    targets = re.findall(r"^([a-z-]+):", text("Makefile"), re.MULTILINE)
+    assert set(re.findall(r"make ([a-z-]+)", "\n".join(fences(page, "bash") + re.findall(r"`(make [a-z-]+)`", prose)))) <= set(targets)
+
+
+def test_the_benchmark_covers_every_case():
+    page = text("docs/benchmark.md")
+    rows = tomllib.loads(text("tests/matrix.toml"))
+    assert set(re.findall(r"^\| `([\w-]+)` \| T\d+ ", page, re.MULTILINE)) == set(rows)

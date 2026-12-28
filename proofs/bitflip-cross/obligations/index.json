@@ -1,0 +1,1451 @@
+{
+ "solver": {
+  "name": "bitwuzla",
+  "version": "0.11.1",
+  "options": []
+ },
+ "second solver": null,
+ "budget": {
+  "timeout_ms": 60000,
+  "memory_mb": 4096
+ },
+ "graph checks": {
+  "the graph has an edge from the start": [],
+  "every edge advances a function": [],
+  "every path is in the control flow": [],
+  "every cycle advances the left function": [],
+  "every cycle advances the right function": []
+ },
+ "obligations": [
+  {
+   "id": "entry-contract",
+   "file": "entry-contract.smt2",
+   "sha256": "e023f2eceffa28f48da1352244891f28c3df89960a447a30a4a81db205e685bd",
+   "logic": "QF_ABV",
+   "kind": "entry",
+   "purpose": "some input satisfies the contract",
+   "about": {},
+   "expected": "sat",
+   "actual": "sat",
+   "detail": "",
+   "seconds": 0.0082
+  },
+  {
+   "id": "entry-admits-0",
+   "file": "entry-admits-0.smt2",
+   "sha256": "4779b1cb534ca06e9ee4b75b527ead941b149a723c812d1002a31c6cedc340fb",
+   "logic": "QF_ABV",
+   "kind": "entry",
+   "purpose": "the contract allows inputs with a length of zero",
+   "about": {},
+   "expected": "sat",
+   "actual": "sat",
+   "detail": "",
+   "seconds": 0.006
+  },
+  {
+   "id": "entry-admits-1",
+   "file": "entry-admits-1.smt2",
+   "sha256": "d89b128b98f03a295f8a6c11ffbc24de83cad82ecd7bfe0e3ced190d508cb414",
+   "logic": "QF_ABV",
+   "kind": "entry",
+   "purpose": "the contract allows inputs with an odd length",
+   "about": {},
+   "expected": "sat",
+   "actual": "sat",
+   "detail": "",
+   "seconds": 0.0114
+  },
+  {
+   "id": "entry-admits-2",
+   "file": "entry-admits-2.smt2",
+   "sha256": "6b88a763018bf90f7c1c8f05d8b1bc2145654ad29f22ee5ec2d9f96bc1c88d15",
+   "logic": "QF_ABV",
+   "kind": "entry",
+   "purpose": "the contract allows inputs with an even length above zero",
+   "about": {},
+   "expected": "sat",
+   "actual": "sat",
+   "detail": "",
+   "seconds": 0.009
+  },
+  {
+   "id": "exits-L-0x0",
+   "file": "exits-L-0x0.smt2",
+   "sha256": "b5f4acdc9fb026f9ea50f59f4b6eead92055765f0dad2c274cdfe5d68afaa5df",
+   "logic": "QF_BV",
+   "kind": "exits",
+   "purpose": "L's block +0x0 always takes an exit that is known",
+   "about": {
+    "side": "L",
+    "location": "+0x0"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.003
+  },
+  {
+   "id": "exits-L-0x10",
+   "file": "exits-L-0x10.smt2",
+   "sha256": "1b83870f20ced5d3a8fb0b60779e258c1c3fd596417115e780b81cf5921a2b7b",
+   "logic": "QF_BV",
+   "kind": "exits",
+   "purpose": "L's block +0x10 always takes an exit that is known",
+   "about": {
+    "side": "L",
+    "location": "+0x10"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.005
+  },
+  {
+   "id": "exits-R-0x0",
+   "file": "exits-R-0x0.smt2",
+   "sha256": "d24bc54d3a6ca034a2ea52c27707b583d3d482eeac80b4f56d99c97fb1713ffe",
+   "logic": "QF_BV",
+   "kind": "exits",
+   "purpose": "R's block +0x0 always takes an exit that is known",
+   "about": {
+    "side": "R",
+    "location": "+0x0"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0046
+  },
+  {
+   "id": "exits-R-0x14",
+   "file": "exits-R-0x14.smt2",
+   "sha256": "f4011dd15a660b0a2ae0caa4b32347c87658dfff7f6cddfc4025972fc86d8d9e",
+   "logic": "QF_BV",
+   "kind": "exits",
+   "purpose": "R's block +0x14 always takes an exit that is known",
+   "about": {
+    "side": "R",
+    "location": "+0x14"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0046
+  },
+  {
+   "id": "exits-R-0x18",
+   "file": "exits-R-0x18.smt2",
+   "sha256": "19daaa17dbf9254257ef36abc5662c89108b4e028fd19c0b8253ca44ed0be201",
+   "logic": "QF_BV",
+   "kind": "exits",
+   "purpose": "R's block +0x18 always takes an exit that is known",
+   "about": {
+    "side": "R",
+    "location": "+0x18"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0051
+  },
+  {
+   "id": "safety-start-L2-0",
+   "file": "safety-start-L2-0.smt2",
+   "sha256": "dc985278bca010d6af153d49067caeec94fe7522650e3384f79e9265d3dfa4e9",
+   "logic": "QF_ABV",
+   "kind": "safety",
+   "purpose": "L's 8-byte load at +0x1b stays in the stack region on the way from start",
+   "about": {
+    "node": "start",
+    "side": "L",
+    "path": [
+     "entry",
+     "+0x0",
+     "+0x1b"
+    ],
+    "instruction": "+0x1b"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0077
+  },
+  {
+   "id": "safety-start-L4-0",
+   "file": "safety-start-L4-0.smt2",
+   "sha256": "ef298b621746221cb317e8a0433166c8806298d11e15231fafdab9ee43503044",
+   "logic": "QF_ABV",
+   "kind": "safety",
+   "purpose": "L's 4-byte load at +0x10 stays in the public region on the way from start",
+   "about": {
+    "node": "start",
+    "side": "L",
+    "path": [
+     "entry",
+     "+0x0",
+     "+0x4",
+     "+0x10"
+    ],
+    "instruction": "+0x10"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.011
+  },
+  {
+   "id": "safety-start-L4-1",
+   "file": "safety-start-L4-1.smt2",
+   "sha256": "1ba26dc58a630b31344b81599dde4387c325ff582e9f3c4774ea2c97c0ed59ff",
+   "logic": "QF_ABV",
+   "kind": "safety",
+   "purpose": "L's 4-byte store at +0x10 stays in the public region on the way from start",
+   "about": {
+    "node": "start",
+    "side": "L",
+    "path": [
+     "entry",
+     "+0x0",
+     "+0x4",
+     "+0x10"
+    ],
+    "instruction": "+0x10"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.01
+  },
+  {
+   "id": "safety-start-L5-0",
+   "file": "safety-start-L5-0.smt2",
+   "sha256": "fddecbec3fa0cadf718fbfeed854d04d9f82324ca98ad2e3ef46468e9bb30a0e",
+   "logic": "QF_ABV",
+   "kind": "safety",
+   "purpose": "L's 8-byte load at +0x1b stays in the stack region on the way from start",
+   "about": {
+    "node": "start",
+    "side": "L",
+    "path": [
+     "entry",
+     "+0x0",
+     "+0x4",
+     "+0x10",
+     "+0x1b"
+    ],
+    "instruction": "+0x1b"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0091
+  },
+  {
+   "id": "safety-start-R3-0",
+   "file": "safety-start-R3-0.smt2",
+   "sha256": "638426a2535d7e18aa35265e751b7eac056f550c7a6ce02a84e33f6f8e2a9b80",
+   "logic": "QF_ABV",
+   "kind": "safety",
+   "purpose": "R's 4-byte load at +0x4 stays in the public region on the way from start",
+   "about": {
+    "node": "start",
+    "side": "R",
+    "path": [
+     "entry",
+     "+0x0",
+     "+0x4"
+    ],
+    "instruction": "+0x4"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0109
+  },
+  {
+   "id": "safety-start-R3-1",
+   "file": "safety-start-R3-1.smt2",
+   "sha256": "d1d361523220db4c8d3d1f54d9d40b0d2d09b015d630dbb33ced627a282adf6e",
+   "logic": "QF_ABV",
+   "kind": "safety",
+   "purpose": "R's 4-byte store at +0x10 stays in the public region on the way from start",
+   "about": {
+    "node": "start",
+    "side": "R",
+    "path": [
+     "entry",
+     "+0x0",
+     "+0x4"
+    ],
+    "instruction": "+0x10"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0092
+  },
+  {
+   "id": "coverage-start-0",
+   "file": "coverage-start-0.smt2",
+   "sha256": "33d57c65b87b09d76d7d0be8ada347b8dad29a0f6f59875133560480fcd3e5d6",
+   "logic": "QF_ABV",
+   "kind": "coverage",
+   "purpose": "no state at start makes L take entry -> +0x0 -> +0x1b -> exit while R takes entry -> +0x0 -> +0x4",
+   "about": {
+    "node": "start",
+    "left": [
+     "entry",
+     "+0x0",
+     "+0x1b",
+     "exit"
+    ],
+    "right": [
+     "entry",
+     "+0x0",
+     "+0x4"
+    ]
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0073
+  },
+  {
+   "id": "coverage-start-1",
+   "file": "coverage-start-1.smt2",
+   "sha256": "67c4a3d1c13a3d6bb58744989db736526e6f6d24240d8fa89d74847ad80a1e7f",
+   "logic": "QF_ABV",
+   "kind": "coverage",
+   "purpose": "no state at start makes L take entry -> +0x0 -> +0x1b -> exit while R takes entry -> +0x0 -> +0x14 -> +0x18",
+   "about": {
+    "node": "start",
+    "left": [
+     "entry",
+     "+0x0",
+     "+0x1b",
+     "exit"
+    ],
+    "right": [
+     "entry",
+     "+0x0",
+     "+0x14",
+     "+0x18"
+    ]
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0061
+  },
+  {
+   "id": "coverage-start-2",
+   "file": "coverage-start-2.smt2",
+   "sha256": "e7b7bc792d5fbfa8fa59587d63edcfbdcb65d085fbda739089842a6d1cc298d1",
+   "logic": "QF_ABV",
+   "kind": "coverage",
+   "purpose": "no state at start makes L take entry -> +0x0 -> +0x4 -> +0x10 while R takes entry -> +0x0 -> +0x14 -> +0x2c",
+   "about": {
+    "node": "start",
+    "left": [
+     "entry",
+     "+0x0",
+     "+0x4",
+     "+0x10"
+    ],
+    "right": [
+     "entry",
+     "+0x0",
+     "+0x14",
+     "+0x2c"
+    ]
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0083
+  },
+  {
+   "id": "coverage-start-3",
+   "file": "coverage-start-3.smt2",
+   "sha256": "d0a435d9d30977f102f2809c2035f954693f85afa67d3324d3cd00aa0672e705",
+   "logic": "QF_ABV",
+   "kind": "coverage",
+   "purpose": "no state at start makes L take entry -> +0x0 -> +0x4 -> +0x10 -> +0x10 while R takes entry -> +0x0 -> +0x4 -> +0x14 -> +0x2c",
+   "about": {
+    "node": "start",
+    "left": [
+     "entry",
+     "+0x0",
+     "+0x4",
+     "+0x10",
+     "+0x10"
+    ],
+    "right": [
+     "entry",
+     "+0x0",
+     "+0x4",
+     "+0x14",
+     "+0x2c"
+    ]
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0062
+  },
+  {
+   "id": "coverage-start-4",
+   "file": "coverage-start-4.smt2",
+   "sha256": "bef305fc5f833c42b7bd65d1dc065f4d334cb393daf1e8318d14107cd34888b4",
+   "logic": "QF_ABV",
+   "kind": "coverage",
+   "purpose": "no state at start makes L take entry -> +0x0 -> +0x4 -> +0x10 -> +0x1b -> exit while R takes entry -> +0x0 -> +0x4 -> +0x14 -> +0x18",
+   "about": {
+    "node": "start",
+    "left": [
+     "entry",
+     "+0x0",
+     "+0x4",
+     "+0x10",
+     "+0x1b",
+     "exit"
+    ],
+    "right": [
+     "entry",
+     "+0x0",
+     "+0x4",
+     "+0x14",
+     "+0x18"
+    ]
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0071
+  },
+  {
+   "id": "safety-n1-L0-0",
+   "file": "safety-n1-L0-0.smt2",
+   "sha256": "31cee42f3fe8f9605d507fb6afe2c93ce142d2a67d4b9c4f37ebac11f4e4a7a9",
+   "logic": "QF_ABV",
+   "kind": "safety",
+   "purpose": "L's 4-byte load at +0x10 stays in the public region on the way from n1",
+   "about": {
+    "node": "n1",
+    "side": "L",
+    "path": [
+     "+0x10"
+    ],
+    "instruction": "+0x10"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.078
+  },
+  {
+   "id": "safety-n1-L0-1",
+   "file": "safety-n1-L0-1.smt2",
+   "sha256": "90d3afb98e1cf761283a299d0e838a2546f903df1bc6271873e3106643753d62",
+   "logic": "QF_ABV",
+   "kind": "safety",
+   "purpose": "L's 4-byte store at +0x10 stays in the public region on the way from n1",
+   "about": {
+    "node": "n1",
+    "side": "L",
+    "path": [
+     "+0x10"
+    ],
+    "instruction": "+0x10"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0801
+  },
+  {
+   "id": "safety-n1-L1-0",
+   "file": "safety-n1-L1-0.smt2",
+   "sha256": "a346d016685c9b38e691e201795ae76c035639c2a24c14e18aa1bc4af1e3f015",
+   "logic": "QF_ABV",
+   "kind": "safety",
+   "purpose": "L's 4-byte load at +0x10 stays in the public region on the way from n1",
+   "about": {
+    "node": "n1",
+    "side": "L",
+    "path": [
+     "+0x10",
+     "+0x10"
+    ],
+    "instruction": "+0x10"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.3625
+  },
+  {
+   "id": "safety-n1-L1-1",
+   "file": "safety-n1-L1-1.smt2",
+   "sha256": "13fc31611159d7c90afa5f4953d71ebdd4c68b0c4fcf56b5f6c041121821e9af",
+   "logic": "QF_ABV",
+   "kind": "safety",
+   "purpose": "L's 4-byte store at +0x10 stays in the public region on the way from n1",
+   "about": {
+    "node": "n1",
+    "side": "L",
+    "path": [
+     "+0x10",
+     "+0x10"
+    ],
+    "instruction": "+0x10"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.3658
+  },
+  {
+   "id": "safety-n1-L2-0",
+   "file": "safety-n1-L2-0.smt2",
+   "sha256": "9333e00bd1db0a5f2e69c731f16360fd1ffbd09ae7d6c4faf6ea8b9229b1e633",
+   "logic": "QF_ABV",
+   "kind": "safety",
+   "purpose": "L's 8-byte load at +0x1b stays in the stack region on the way from n1",
+   "about": {
+    "node": "n1",
+    "side": "L",
+    "path": [
+     "+0x10",
+     "+0x10",
+     "+0x1b"
+    ],
+    "instruction": "+0x1b"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0085
+  },
+  {
+   "id": "safety-n1-R0-0",
+   "file": "safety-n1-R0-0.smt2",
+   "sha256": "f5fb193d7c9ffda2fb74b022c62cbb4f3e893ee158bc88599dc6b290a653a580",
+   "logic": "QF_ABV",
+   "kind": "safety",
+   "purpose": "R's 8-byte load at +0x18 stays in the public region on the way from n1",
+   "about": {
+    "node": "n1",
+    "side": "R",
+    "path": [
+     "+0x18"
+    ],
+    "instruction": "+0x18"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.2962
+  },
+  {
+   "id": "safety-n1-R0-1",
+   "file": "safety-n1-R0-1.smt2",
+   "sha256": "f6db6c8e09ee7ce7ff76ea1538868bc39303f94a5d0c49735cfb679780e7044c",
+   "logic": "QF_ABV",
+   "kind": "safety",
+   "purpose": "R's 8-byte store at +0x24 stays in the public region on the way from n1",
+   "about": {
+    "node": "n1",
+    "side": "R",
+    "path": [
+     "+0x18"
+    ],
+    "instruction": "+0x24"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.2952
+  },
+  {
+   "id": "coverage-n1-0",
+   "file": "coverage-n1-0.smt2",
+   "sha256": "2cb09f6881c839049d43c765154d476e85322d22b1b174869030a0b64fac010a",
+   "logic": "QF_ABV",
+   "kind": "coverage",
+   "purpose": "no state at n1 makes L take +0x10 -> +0x1b while R takes no step",
+   "about": {
+    "node": "n1",
+    "left": [
+     "+0x10",
+     "+0x1b"
+    ],
+    "right": [
+     "+0x18"
+    ]
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0039
+  },
+  {
+   "id": "coverage-n1-1",
+   "file": "coverage-n1-1.smt2",
+   "sha256": "1e2017f4a2aa675c2b43ff4626a301918f27ba9d0bacf994ff720db920af48f6",
+   "logic": "QF_ABV",
+   "kind": "coverage",
+   "purpose": "no state at n1 makes L take +0x10 -> +0x10 -> +0x10 while R takes +0x18 -> +0x2c",
+   "about": {
+    "node": "n1",
+    "left": [
+     "+0x10",
+     "+0x10",
+     "+0x10"
+    ],
+    "right": [
+     "+0x18",
+     "+0x2c"
+    ]
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0105
+  },
+  {
+   "id": "coverage-n1-2",
+   "file": "coverage-n1-2.smt2",
+   "sha256": "0338dedf267d8672b2ee02e62624c33e049c6691c9f724edfc67dccae437c5cf",
+   "logic": "QF_ABV",
+   "kind": "coverage",
+   "purpose": "no state at n1 makes L take +0x10 -> +0x10 -> +0x1b -> exit while R takes +0x18 -> +0x18",
+   "about": {
+    "node": "n1",
+    "left": [
+     "+0x10",
+     "+0x10",
+     "+0x1b",
+     "exit"
+    ],
+    "right": [
+     "+0x18",
+     "+0x18"
+    ]
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0091
+  },
+  {
+   "id": "preservation-e0-0",
+   "file": "preservation-e0-0.smt2",
+   "sha256": "f8bd385a015df9c0ace53d26b92b119f3584790a08e360505880e5b6004f3b45",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e0, at n1: L.rsp = L.rsp0",
+   "about": {
+    "edge": "e0",
+    "node": "n1",
+    "fact": "L.rsp = L.rsp0",
+    "about": "linear"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0034
+  },
+  {
+   "id": "preservation-e0-1",
+   "file": "preservation-e0-1.smt2",
+   "sha256": "a44d6972935330c9daaa7c47186c777fb673c13bd3ba104640695d48ad8cd192",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e0, at n1: L.rcx < N",
+   "about": {
+    "edge": "e0",
+    "node": "n1",
+    "fact": "L.rcx < N",
+    "about": "order"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.005
+  },
+  {
+   "id": "preservation-e0-2",
+   "file": "preservation-e0-2.smt2",
+   "sha256": "7ea0762e52908e820079297f7cfefbebea7d6237ab001747245f2d3f168a10b9",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e0, at n1: L.rax = N",
+   "about": {
+    "edge": "e0",
+    "node": "n1",
+    "fact": "L.rax = N",
+    "about": "linear"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0037
+  },
+  {
+   "id": "preservation-e0-3",
+   "file": "preservation-e0-3.smt2",
+   "sha256": "c233e333c7d6b00b95f9c131d6c80977047913b10df107b11e25f4e500f6c1a7",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e0, at n1: N + L.rcx = 0 (mod 2)",
+   "about": {
+    "edge": "e0",
+    "node": "n1",
+    "fact": "N + L.rcx = 0 (mod 2)",
+    "about": "congruence"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0067
+  },
+  {
+   "id": "preservation-e0-4",
+   "file": "preservation-e0-4.smt2",
+   "sha256": "cdd2df2db2f90b9c46ae67f52aeff770713b3820fa5d9706df1a432557eaca57",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e0, at n1: R.x1 = N - L.rcx (mod 2^32)",
+   "about": {
+    "edge": "e0",
+    "node": "n1",
+    "fact": "R.x1 = N - L.rcx (mod 2^32)",
+    "about": "congruence"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0069
+  },
+  {
+   "id": "preservation-e0-5",
+   "file": "preservation-e0-5.smt2",
+   "sha256": "a3a7368e26da689f297d6a4ca63c23d22e40bc2ba4d7aa190db1c6f190af97dc",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e0, at n1: public memory is equal",
+   "about": {
+    "edge": "e0",
+    "node": "n1",
+    "fact": "public memory is equal",
+    "about": "heap"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0042
+  },
+  {
+   "id": "preservation-e0-6",
+   "file": "preservation-e0-6.smt2",
+   "sha256": "53db70ab95d4450e7a874172fd0f9d9b7cca6613e1c5e550bfa6e474b3662000",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e0, at n1: L.rdi + 4*L.rcx = R.x0",
+   "about": {
+    "edge": "e0",
+    "node": "n1",
+    "fact": "L.rdi + 4*L.rcx = R.x0",
+    "about": "distance"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0033
+  },
+  {
+   "id": "preservation-e1-0",
+   "file": "preservation-e1-0.smt2",
+   "sha256": "35b0f32eae9db0debe55600eaffd6b15dcb7ecc6f6b923aee7a59cfc144a2b53",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e1, at n1: L.rsp = L.rsp0",
+   "about": {
+    "edge": "e1",
+    "node": "n1",
+    "fact": "L.rsp = L.rsp0",
+    "about": "linear"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0034
+  },
+  {
+   "id": "preservation-e1-1",
+   "file": "preservation-e1-1.smt2",
+   "sha256": "e7a18501be0665174e4225543f1ae3177919c2cf7d06705f9d9c91a1535a0f5a",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e1, at n1: L.rcx < N",
+   "about": {
+    "edge": "e1",
+    "node": "n1",
+    "fact": "L.rcx < N",
+    "about": "order"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0069
+  },
+  {
+   "id": "preservation-e1-2",
+   "file": "preservation-e1-2.smt2",
+   "sha256": "ad20092ffef4c5699a237cae4bfc81854b88618c14f8054a67997540d044e269",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e1, at n1: L.rax = N",
+   "about": {
+    "edge": "e1",
+    "node": "n1",
+    "fact": "L.rax = N",
+    "about": "linear"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0031
+  },
+  {
+   "id": "preservation-e1-3",
+   "file": "preservation-e1-3.smt2",
+   "sha256": "55d34eb824bb88ba37d03bf71f3552970ff1e594de332002294ef5609a558778",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e1, at n1: N + L.rcx = 0 (mod 2)",
+   "about": {
+    "edge": "e1",
+    "node": "n1",
+    "fact": "N + L.rcx = 0 (mod 2)",
+    "about": "congruence"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0058
+  },
+  {
+   "id": "preservation-e1-4",
+   "file": "preservation-e1-4.smt2",
+   "sha256": "7eb648d8be2e1fce545948e389874421a087e04a1f6dd86d7b3c76bcd275057a",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e1, at n1: R.x1 = N - L.rcx (mod 2^32)",
+   "about": {
+    "edge": "e1",
+    "node": "n1",
+    "fact": "R.x1 = N - L.rcx (mod 2^32)",
+    "about": "congruence"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0075
+  },
+  {
+   "id": "preservation-e1-5",
+   "file": "preservation-e1-5.smt2",
+   "sha256": "76612d788650f8529110115f62bd7c3d5780c6b5875606af23eefa3a4c8bb5c1",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e1, at n1: public memory is equal",
+   "about": {
+    "edge": "e1",
+    "node": "n1",
+    "fact": "public memory is equal",
+    "about": "heap"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0044
+  },
+  {
+   "id": "preservation-e1-6",
+   "file": "preservation-e1-6.smt2",
+   "sha256": "6d8312c996a56a90cb5ce98c7391da460a2e950baa21b49601e1c40d30671a65",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e1, at n1: L.rdi + 4*L.rcx = R.x0",
+   "about": {
+    "edge": "e1",
+    "node": "n1",
+    "fact": "L.rdi + 4*L.rcx = R.x0",
+    "about": "distance"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.003
+  },
+  {
+   "id": "frame-e1-L",
+   "file": "frame-e1-L.smt2",
+   "sha256": "66eaf2676c979fe3f1e77e0307b7e02283eeb7683f932e7db8e2b2707194c789",
+   "logic": "QF_ABV",
+   "kind": "frame",
+   "purpose": "along e1, L changes no public byte outside the buffer",
+   "about": {
+    "edge": "e1",
+    "side": "L"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0188
+  },
+  {
+   "id": "frame-e1-R",
+   "file": "frame-e1-R.smt2",
+   "sha256": "38d1c768bd71b38e81475e5e27d73c09ef4549a3fda7854cbfc7f4a30681dccb",
+   "logic": "QF_ABV",
+   "kind": "frame",
+   "purpose": "along e1, R changes no public byte outside the buffer",
+   "about": {
+    "edge": "e1",
+    "side": "R"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.016
+  },
+  {
+   "id": "output-e2-0",
+   "file": "output-e2-0.smt2",
+   "sha256": "8758918f73909b94d614b3445855d6b1568092fa7b5a68b219cf16143970f6f4",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e2, at end: every byte of buffer is equal",
+   "about": {
+    "edge": "e2",
+    "node": "end",
+    "fact": "every byte of buffer is equal",
+    "about": "output memory"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0029
+  },
+  {
+   "id": "output-e2-1",
+   "file": "output-e2-1.smt2",
+   "sha256": "878681563f0cc4b4bf460180a5ad87d00a5f78a9299c5a4a9a1963f23cdad523",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e2, at end: L returns to its caller",
+   "about": {
+    "edge": "e2",
+    "node": "end",
+    "fact": "L returns to its caller",
+    "about": "return"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0032
+  },
+  {
+   "id": "output-e2-2",
+   "file": "output-e2-2.smt2",
+   "sha256": "61e993fb946a3647f31a92e96a99620e702604abd5e4f8e973fe0a18891e4185",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e2, at end: L restores the stack pointer",
+   "about": {
+    "edge": "e2",
+    "node": "end",
+    "fact": "L restores the stack pointer",
+    "about": "stack"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0032
+  },
+  {
+   "id": "output-e2-3",
+   "file": "output-e2-3.smt2",
+   "sha256": "ee7af430d3b609c04a9e711879b3e3b3b26bc3fbc68d62856a15d6ea12949557",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e2, at end: L leaves d = 1",
+   "about": {
+    "edge": "e2",
+    "node": "end",
+    "fact": "L leaves d = 1",
+    "about": "callee-saved"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0028
+  },
+  {
+   "id": "output-e2-4",
+   "file": "output-e2-4.smt2",
+   "sha256": "f999d94c66cac05056d800ff99fc280d5eb70c8e7e24a2933476c0431f7491b8",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e2, at end: R returns to its caller",
+   "about": {
+    "edge": "e2",
+    "node": "end",
+    "fact": "R returns to its caller",
+    "about": "return"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0037
+  },
+  {
+   "id": "output-e3-0",
+   "file": "output-e3-0.smt2",
+   "sha256": "599294eb40faf5754ef210ab00b5a76aef00269c1c819d0a9a100031aa917e4f",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e3, at end: every byte of buffer is equal",
+   "about": {
+    "edge": "e3",
+    "node": "end",
+    "fact": "every byte of buffer is equal",
+    "about": "output memory"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.003
+  },
+  {
+   "id": "output-e3-1",
+   "file": "output-e3-1.smt2",
+   "sha256": "e9a866381924c24fb371995df85f77b908c2496a43deb6fddeef6fafb0412676",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e3, at end: L returns to its caller",
+   "about": {
+    "edge": "e3",
+    "node": "end",
+    "fact": "L returns to its caller",
+    "about": "return"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0028
+  },
+  {
+   "id": "output-e3-2",
+   "file": "output-e3-2.smt2",
+   "sha256": "f1736d788eb3b57c251fb6c550d1da34a969090cf82476a1391abc258d587b85",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e3, at end: L restores the stack pointer",
+   "about": {
+    "edge": "e3",
+    "node": "end",
+    "fact": "L restores the stack pointer",
+    "about": "stack"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0031
+  },
+  {
+   "id": "output-e3-3",
+   "file": "output-e3-3.smt2",
+   "sha256": "d4c0f487074eca1fe942d617e211cb41dfd003e46f63c54c3294793198488467",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e3, at end: L leaves d = 1",
+   "about": {
+    "edge": "e3",
+    "node": "end",
+    "fact": "L leaves d = 1",
+    "about": "callee-saved"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0033
+  },
+  {
+   "id": "output-e3-4",
+   "file": "output-e3-4.smt2",
+   "sha256": "bd42541c543f4dc9c639f8f73e5ccb0426b9b2365ebb4afa1bb996aaf7b3fb11",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e3, at end: R returns to its caller",
+   "about": {
+    "edge": "e3",
+    "node": "end",
+    "fact": "R returns to its caller",
+    "about": "return"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0028
+  },
+  {
+   "id": "frame-e3-L",
+   "file": "frame-e3-L.smt2",
+   "sha256": "740984725b183df4cdb3ad3359d6af47e6978b8ffec1c36a7b2e7ff3ad6cc5a6",
+   "logic": "QF_ABV",
+   "kind": "frame",
+   "purpose": "along e3, L changes no public byte outside the buffer",
+   "about": {
+    "edge": "e3",
+    "side": "L"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0209
+  },
+  {
+   "id": "frame-e3-R",
+   "file": "frame-e3-R.smt2",
+   "sha256": "b1c177c5caadc2368c237e9024e93f9e0bf4a35f674e9a9751df2d04296957c6",
+   "logic": "QF_ABV",
+   "kind": "frame",
+   "purpose": "along e3, R changes no public byte outside the buffer",
+   "about": {
+    "edge": "e3",
+    "side": "R"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0193
+  },
+  {
+   "id": "preservation-e4-0",
+   "file": "preservation-e4-0.smt2",
+   "sha256": "14e45aa0d951a45406a1c255e336974d5a1643693082c24d522663e229954121",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e4, at n1: L.rsp = L.rsp0",
+   "about": {
+    "edge": "e4",
+    "node": "n1",
+    "fact": "L.rsp = L.rsp0",
+    "about": "linear"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0043
+  },
+  {
+   "id": "preservation-e4-1",
+   "file": "preservation-e4-1.smt2",
+   "sha256": "67b1680b0afba9042c5a0553802883277cefc17da8e6caf0b6083384bd5dc7e4",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e4, at n1: L.rcx < N",
+   "about": {
+    "edge": "e4",
+    "node": "n1",
+    "fact": "L.rcx < N",
+    "about": "order"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0096
+  },
+  {
+   "id": "preservation-e4-2",
+   "file": "preservation-e4-2.smt2",
+   "sha256": "c4f8e52061496790630c2273e18f784d0e2a22896d20ab379de8b9fbbc9e5629",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e4, at n1: L.rax = N",
+   "about": {
+    "edge": "e4",
+    "node": "n1",
+    "fact": "L.rax = N",
+    "about": "linear"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.004
+  },
+  {
+   "id": "preservation-e4-3",
+   "file": "preservation-e4-3.smt2",
+   "sha256": "8de1041651c6715e162e732258fc2d5aafd167caf96953ef039d5969a4f190af",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e4, at n1: N + L.rcx = 0 (mod 2)",
+   "about": {
+    "edge": "e4",
+    "node": "n1",
+    "fact": "N + L.rcx = 0 (mod 2)",
+    "about": "congruence"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.009
+  },
+  {
+   "id": "preservation-e4-4",
+   "file": "preservation-e4-4.smt2",
+   "sha256": "9d976a8cd44d2d74dc5f95b697605e192bad27e8a621a18e0ba53ddf3e7505a4",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e4, at n1: R.x1 = N - L.rcx (mod 2^32)",
+   "about": {
+    "edge": "e4",
+    "node": "n1",
+    "fact": "R.x1 = N - L.rcx (mod 2^32)",
+    "about": "congruence"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.083
+  },
+  {
+   "id": "preservation-e4-5",
+   "file": "preservation-e4-5.smt2",
+   "sha256": "409462d81c4416071ca504ac9b792f8a85f7ec7b080978c893469cc15d752976",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e4, at n1: public memory is equal",
+   "about": {
+    "edge": "e4",
+    "node": "n1",
+    "fact": "public memory is equal",
+    "about": "heap"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.342
+  },
+  {
+   "id": "preservation-e4-6",
+   "file": "preservation-e4-6.smt2",
+   "sha256": "fc9c44ee7bbdb4b3e6168a366dd5946b3d5b36e57d17f057907719558736ccd8",
+   "logic": "QF_ABV",
+   "kind": "preservation",
+   "purpose": "after e4, at n1: L.rdi + 4*L.rcx = R.x0",
+   "about": {
+    "edge": "e4",
+    "node": "n1",
+    "fact": "L.rdi + 4*L.rcx = R.x0",
+    "about": "distance"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0043
+  },
+  {
+   "id": "frame-e4-L",
+   "file": "frame-e4-L.smt2",
+   "sha256": "4d64e3dfb6ea6bc2be5d120b75572615df1a8b4adf6e30e67b9ab7f27377439d",
+   "logic": "QF_ABV",
+   "kind": "frame",
+   "purpose": "along e4, L changes no public byte outside the buffer",
+   "about": {
+    "edge": "e4",
+    "side": "L"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 1.3719
+  },
+  {
+   "id": "frame-e4-R",
+   "file": "frame-e4-R.smt2",
+   "sha256": "73a99c0b77ff9610a450dc39ec36f9dbc013b9dc1f73afe03b7a90d0ea095247",
+   "logic": "QF_ABV",
+   "kind": "frame",
+   "purpose": "along e4, R changes no public byte outside the buffer",
+   "about": {
+    "edge": "e4",
+    "side": "R"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.8453
+  },
+  {
+   "id": "output-e5-0",
+   "file": "output-e5-0.smt2",
+   "sha256": "b051401fce08f24aa4a0037e7fbb7c39f6a9337ba019724fbaa31c8c526817ec",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e5, at end: every byte of buffer is equal",
+   "about": {
+    "edge": "e5",
+    "node": "end",
+    "fact": "every byte of buffer is equal",
+    "about": "output memory"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.5035
+  },
+  {
+   "id": "output-e5-1",
+   "file": "output-e5-1.smt2",
+   "sha256": "7c130609cec0e144193a8e0cf51aeb4b35dc73dc4b05b3ef4735a3690f684aab",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e5, at end: L returns to its caller",
+   "about": {
+    "edge": "e5",
+    "node": "end",
+    "fact": "L returns to its caller",
+    "about": "return"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0049
+  },
+  {
+   "id": "output-e5-2",
+   "file": "output-e5-2.smt2",
+   "sha256": "ffcb9aeec3c4fee077b19d3815caf0675c6e5fe71dc9ff091b48f73fbbf616b7",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e5, at end: L restores the stack pointer",
+   "about": {
+    "edge": "e5",
+    "node": "end",
+    "fact": "L restores the stack pointer",
+    "about": "stack"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0046
+  },
+  {
+   "id": "output-e5-3",
+   "file": "output-e5-3.smt2",
+   "sha256": "6ab19d0dc7fca097c7b0f01bc141a9337e388f3105a8d56dce07d23a525f78f2",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e5, at end: L leaves d = 1",
+   "about": {
+    "edge": "e5",
+    "node": "end",
+    "fact": "L leaves d = 1",
+    "about": "callee-saved"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0032
+  },
+  {
+   "id": "output-e5-4",
+   "file": "output-e5-4.smt2",
+   "sha256": "e3c3e440180f1d926d893611fe3e8ecf8fb3fb22a3d18395d04963619a332e29",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e5, at end: R returns to its caller",
+   "about": {
+    "edge": "e5",
+    "node": "end",
+    "fact": "R returns to its caller",
+    "about": "return"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0038
+  },
+  {
+   "id": "frame-e5-L",
+   "file": "frame-e5-L.smt2",
+   "sha256": "6bdba3f4f4c85086327c0024fde72152eeb6225643473cb5fc32d0ac5f8c2bdf",
+   "logic": "QF_ABV",
+   "kind": "frame",
+   "purpose": "along e5, L changes no public byte outside the buffer",
+   "about": {
+    "edge": "e5",
+    "side": "L"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.7684
+  },
+  {
+   "id": "frame-e5-R",
+   "file": "frame-e5-R.smt2",
+   "sha256": "da55dd3689a42074081feaed490e7bbb511dd1746fab1ca41fd957d94a3bc38c",
+   "logic": "QF_ABV",
+   "kind": "frame",
+   "purpose": "along e5, R changes no public byte outside the buffer",
+   "about": {
+    "edge": "e5",
+    "side": "R"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.4865
+  },
+  {
+   "id": "rank0-e4-floor",
+   "file": "rank0-e4-floor.smt2",
+   "sha256": "9ccd511d252efcbce53d1427e73704654cdd15100cfba0764a4e924286a8352b",
+   "logic": "QF_ABV",
+   "kind": "rank",
+   "purpose": "before e4, N - L.rcx is at least 2",
+   "about": {
+    "edge": "e4",
+    "rank": "N - L.rcx"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0094
+  },
+  {
+   "id": "rank0-e4-falls",
+   "file": "rank0-e4-falls.smt2",
+   "sha256": "a7f5e18109f397280815a5ea9498edf4a7ae863e573222144cfb7b8da2fc5535",
+   "logic": "QF_ABV",
+   "kind": "rank",
+   "purpose": "along e4, N - L.rcx falls",
+   "about": {
+    "edge": "e4",
+    "rank": "N - L.rcx"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.3393
+  }
+ ]
+}

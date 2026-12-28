@@ -1,0 +1,578 @@
+{
+ "predicate": "L.rdi + 4*L.rcx = R.x0 and public memory is equal",
+ "nodes": {
+  "start": [
+   "entry",
+   "entry"
+  ],
+  "n1": [
+   "+0x10",
+   "+0x18"
+  ],
+  "end": [
+   "exit",
+   "exit"
+  ]
+ },
+ "edges": [
+  {
+   "name": "e0",
+   "from": "start",
+   "to": "n1",
+   "left": [
+    "entry",
+    "+0x0",
+    "+0x4",
+    "+0x10"
+   ],
+   "right": [
+    "entry",
+    "+0x0",
+    "+0x14",
+    "+0x18"
+   ],
+   "conditions": {
+    "left": [
+     "L.rsi[31:0] != 0"
+    ],
+    "right": [
+     "R.x1[0:0] = 0",
+     "R.x1[31:0] != 0"
+    ]
+   },
+   "times seen": 24,
+   "examples": [
+    {
+     "test": "training-2-0-random",
+     "left rows": [
+      0,
+      3
+     ],
+     "right rows": [
+      0,
+      3
+     ]
+    },
+    {
+     "test": "training-2-0-zeros",
+     "left rows": [
+      0,
+      3
+     ],
+     "right rows": [
+      0,
+      3
+     ]
+    },
+    {
+     "test": "training-2-0-ones",
+     "left rows": [
+      0,
+      3
+     ],
+     "right rows": [
+      0,
+      3
+     ]
+    },
+    {
+     "test": "training-2-0-alternating",
+     "left rows": [
+      0,
+      3
+     ],
+     "right rows": [
+      0,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "e1",
+   "from": "start",
+   "to": "n1",
+   "left": [
+    "entry",
+    "+0x0",
+    "+0x4",
+    "+0x10",
+    "+0x10"
+   ],
+   "right": [
+    "entry",
+    "+0x0",
+    "+0x4",
+    "+0x14",
+    "+0x18"
+   ],
+   "conditions": {
+    "left": [
+     "L.rsi[31:0] != 0",
+     "L.rsi[31:0] != 1"
+    ],
+    "right": [
+     "R.x1[0:0] != 0",
+     "R.x1[31:0] != 1"
+    ]
+   },
+   "times seen": 24,
+   "examples": [
+    {
+     "test": "training-3-0-random",
+     "left rows": [
+      0,
+      4
+     ],
+     "right rows": [
+      0,
+      4
+     ]
+    },
+    {
+     "test": "training-3-0-zeros",
+     "left rows": [
+      0,
+      4
+     ],
+     "right rows": [
+      0,
+      4
+     ]
+    },
+    {
+     "test": "training-3-0-ones",
+     "left rows": [
+      0,
+      4
+     ],
+     "right rows": [
+      0,
+      4
+     ]
+    },
+    {
+     "test": "training-3-0-alternating",
+     "left rows": [
+      0,
+      4
+     ],
+     "right rows": [
+      0,
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "e2",
+   "from": "start",
+   "to": "end",
+   "left": [
+    "entry",
+    "+0x0",
+    "+0x1b",
+    "exit"
+   ],
+   "right": [
+    "entry",
+    "+0x0",
+    "+0x14",
+    "+0x2c",
+    "exit"
+   ],
+   "conditions": {
+    "left": [
+     "L.rsi[31:0] = 0"
+    ],
+    "right": [
+     "R.x1[0:0] = 0",
+     "R.x1[31:0] = 0"
+    ]
+   },
+   "times seen": 8,
+   "examples": [
+    {
+     "test": "training-0-0-random",
+     "left rows": [
+      0,
+      3
+     ],
+     "right rows": [
+      0,
+      4
+     ]
+    },
+    {
+     "test": "training-0-0-zeros",
+     "left rows": [
+      0,
+      3
+     ],
+     "right rows": [
+      0,
+      4
+     ]
+    },
+    {
+     "test": "training-0-0-ones",
+     "left rows": [
+      0,
+      3
+     ],
+     "right rows": [
+      0,
+      4
+     ]
+    },
+    {
+     "test": "training-0-0-alternating",
+     "left rows": [
+      0,
+      3
+     ],
+     "right rows": [
+      0,
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "e3",
+   "from": "start",
+   "to": "end",
+   "left": [
+    "entry",
+    "+0x0",
+    "+0x4",
+    "+0x10",
+    "+0x1b",
+    "exit"
+   ],
+   "right": [
+    "entry",
+    "+0x0",
+    "+0x4",
+    "+0x14",
+    "+0x2c",
+    "exit"
+   ],
+   "conditions": {
+    "left": [
+     "L.rsi[31:0] != 0",
+     "L.rsi[31:0] = 1"
+    ],
+    "right": [
+     "R.x1[0:0] != 0",
+     "R.x1[31:0] = 1"
+    ]
+   },
+   "times seen": 8,
+   "examples": [
+    {
+     "test": "training-1-0-random",
+     "left rows": [
+      0,
+      5
+     ],
+     "right rows": [
+      0,
+      5
+     ]
+    },
+    {
+     "test": "training-1-0-zeros",
+     "left rows": [
+      0,
+      5
+     ],
+     "right rows": [
+      0,
+      5
+     ]
+    },
+    {
+     "test": "training-1-0-ones",
+     "left rows": [
+      0,
+      5
+     ],
+     "right rows": [
+      0,
+      5
+     ]
+    },
+    {
+     "test": "training-1-0-alternating",
+     "left rows": [
+      0,
+      5
+     ],
+     "right rows": [
+      0,
+      5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "e4",
+   "from": "n1",
+   "to": "n1",
+   "left": [
+    "+0x10",
+    "+0x10",
+    "+0x10"
+   ],
+   "right": [
+    "+0x18",
+    "+0x18"
+   ],
+   "conditions": {
+    "left": [
+     "L.rax != L.rcx + 1",
+     "L.rax != L.rcx + 2"
+    ],
+    "right": [
+     "R.x1[31:0] != 2"
+    ]
+   },
+   "times seen": 64,
+   "examples": [
+    {
+     "test": "training-4-0-random",
+     "left rows": [
+      3,
+      5
+     ],
+     "right rows": [
+      3,
+      4
+     ]
+    },
+    {
+     "test": "training-4-0-zeros",
+     "left rows": [
+      3,
+      5
+     ],
+     "right rows": [
+      3,
+      4
+     ]
+    },
+    {
+     "test": "training-4-0-ones",
+     "left rows": [
+      3,
+      5
+     ],
+     "right rows": [
+      3,
+      4
+     ]
+    },
+    {
+     "test": "training-4-0-alternating",
+     "left rows": [
+      3,
+      5
+     ],
+     "right rows": [
+      3,
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "e5",
+   "from": "n1",
+   "to": "end",
+   "left": [
+    "+0x10",
+    "+0x10",
+    "+0x1b",
+    "exit"
+   ],
+   "right": [
+    "+0x18",
+    "+0x2c",
+    "exit"
+   ],
+   "conditions": {
+    "left": [
+     "L.rax != L.rcx + 1",
+     "L.rax = L.rcx + 2"
+    ],
+    "right": [
+     "R.x1[31:0] = 2"
+    ]
+   },
+   "times seen": 48,
+   "examples": [
+    {
+     "test": "training-2-0-random",
+     "left rows": [
+      3,
+      6
+     ],
+     "right rows": [
+      3,
+      5
+     ]
+    },
+    {
+     "test": "training-2-0-zeros",
+     "left rows": [
+      3,
+      6
+     ],
+     "right rows": [
+      3,
+      5
+     ]
+    },
+    {
+     "test": "training-2-0-ones",
+     "left rows": [
+      3,
+      6
+     ],
+     "right rows": [
+      3,
+      5
+     ]
+    },
+    {
+     "test": "training-2-0-alternating",
+     "left rows": [
+      3,
+      6
+     ],
+     "right rows": [
+      3,
+      5
+     ]
+    }
+   ]
+  }
+ ],
+ "simplification": [
+  {
+   "step": "remove node",
+   "node": [
+    "+0x10",
+    "entry"
+   ],
+   "in": 1,
+   "out": 1,
+   "joined": 1,
+   "observed": 1
+  },
+  {
+   "step": "remove node",
+   "node": [
+    "+0x1b",
+    "exit"
+   ],
+   "in": 1,
+   "out": 1,
+   "joined": 1,
+   "observed": 1
+  },
+  {
+   "step": "drop edges that extend a shorter one",
+   "edges": 1
+  },
+  {
+   "step": "remove node",
+   "node": [
+    "exit",
+    "+0x14"
+   ],
+   "in": 1,
+   "out": 1,
+   "joined": 1,
+   "observed": 1
+  },
+  {
+   "step": "drop edges that extend a shorter one",
+   "edges": 1
+  },
+  {
+   "step": "remove node",
+   "node": [
+    "+0x1b",
+    "+0x14"
+   ],
+   "in": 1,
+   "out": 1,
+   "joined": 1,
+   "observed": 1
+  },
+  {
+   "step": "remove node",
+   "node": [
+    "exit",
+    "+0x2c"
+   ],
+   "in": 1,
+   "out": 1,
+   "joined": 1,
+   "observed": 1
+  },
+  {
+   "step": "remove node",
+   "node": [
+    "+0x10",
+    "+0x0"
+   ],
+   "in": 1,
+   "out": 2,
+   "joined": 2,
+   "observed": 2
+  },
+  {
+   "step": "remove node",
+   "node": [
+    "+0x10",
+    "+0x14"
+   ],
+   "in": 2,
+   "out": 1,
+   "joined": 2,
+   "observed": 2
+  },
+  {
+   "step": "remove node",
+   "node": [
+    "+0x10",
+    "+0x4"
+   ],
+   "in": 1,
+   "out": 2,
+   "joined": 2,
+   "observed": 2
+  },
+  {
+   "step": "remove node",
+   "node": [
+    "+0x1b",
+    "+0x2c"
+   ],
+   "in": 2,
+   "out": 1,
+   "joined": 2,
+   "observed": 2
+  }
+ ],
+ "tried": [
+  {
+   "predicate": "L.rdi + 4*L.rcx = R.x0 and public memory is equal",
+   "score": 0.7258,
+   "outcome": "proved"
+  }
+ ]
+}

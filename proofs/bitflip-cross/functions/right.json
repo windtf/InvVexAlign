@@ -1,0 +1,219 @@
+{
+ "isa": "aarch64",
+ "symbol": "flip_pairs",
+ "address": 268501612,
+ "image": [
+  268435456,
+  268570624
+ ],
+ "notes": [],
+ "blocks": {
+  "entry": {
+   "instructions": [],
+   "define": [],
+   "events": [],
+   "exits": [
+    {
+     "target": "+0x0",
+     "guard": "true",
+     "after": 0,
+     "registers": {}
+    }
+   ]
+  },
+  "+0x0": {
+   "instructions": [
+    [
+     "+0x0",
+     "tbz w1, #0, +0x14"
+    ]
+   ],
+   "define": [],
+   "events": [],
+   "exits": [
+    {
+     "target": "+0x14",
+     "guard": "(= ((_ extract 0 0) x1) #b0)",
+     "after": 0,
+     "registers": {}
+    },
+    {
+     "target": "+0x4",
+     "guard": "(not (= ((_ extract 0 0) x1) #b0))",
+     "after": 0,
+     "registers": {}
+    }
+   ]
+  },
+  "+0x4": {
+   "instructions": [
+    [
+     "+0x4",
+     "ldr w8, [x0]"
+    ],
+    [
+     "+0x8",
+     "sub w1, w1, #1"
+    ],
+    [
+     "+0xc",
+     "mvn w8, w8"
+    ],
+    [
+     "+0x10",
+     "str w8, [x0], #4"
+    ]
+   ],
+   "define": [],
+   "events": [
+    {
+     "kind": "load",
+     "at": "+0x4",
+     "region": "public",
+     "address": "x0",
+     "size": 4,
+     "result": "load0"
+    },
+    {
+     "kind": "store",
+     "at": "+0x10",
+     "region": "public",
+     "address": "x0",
+     "size": 4,
+     "value": "(bvnot load0)"
+    }
+   ],
+   "exits": [
+    {
+     "target": "+0x14",
+     "guard": "true",
+     "after": 2,
+     "registers": {
+      "x0": "(bvadd x0 #x0000000000000004)",
+      "x1": "((_ zero_extend 32) (bvsub ((_ extract 31 0) x1) #x00000001))",
+      "x8": "((_ zero_extend 32) (bvnot load0))"
+     }
+    }
+   ]
+  },
+  "+0x14": {
+   "instructions": [
+    [
+     "+0x14",
+     "cbz w1, +0x2c"
+    ]
+   ],
+   "define": [],
+   "events": [],
+   "exits": [
+    {
+     "target": "+0x2c",
+     "guard": "(= ((_ extract 31 0) x1) #x00000000)",
+     "after": 0,
+     "registers": {}
+    },
+    {
+     "target": "+0x18",
+     "guard": "(not (= ((_ extract 31 0) x1) #x00000000))",
+     "after": 0,
+     "registers": {}
+    }
+   ]
+  },
+  "+0x18": {
+   "instructions": [
+    [
+     "+0x18",
+     "ldr x8, [x0]"
+    ],
+    [
+     "+0x1c",
+     "subs w1, w1, #2"
+    ],
+    [
+     "+0x20",
+     "mvn x8, x8"
+    ],
+    [
+     "+0x24",
+     "str x8, [x0], #8"
+    ],
+    [
+     "+0x28",
+     "b.ne +0x18"
+    ]
+   ],
+   "define": [
+    "(define-fun $0 () (_ BitVec 32) ((_ extract 31 0) x1))"
+   ],
+   "events": [
+    {
+     "kind": "load",
+     "at": "+0x18",
+     "region": "public",
+     "address": "x0",
+     "size": 8,
+     "result": "load0"
+    },
+    {
+     "kind": "store",
+     "at": "+0x24",
+     "region": "public",
+     "address": "x0",
+     "size": 8,
+     "value": "(bvnot load0)"
+    }
+   ],
+   "exits": [
+    {
+     "target": "+0x18",
+     "guard": "(not (= $0 #x00000002))",
+     "after": 2,
+     "registers": {
+      "x0": "(bvadd x0 #x0000000000000008)",
+      "x1": "((_ zero_extend 32) (bvsub $0 #x00000002))",
+      "x8": "(bvnot load0)",
+      "cc_op": "#x0000000000000003",
+      "cc_dep1": "((_ zero_extend 32) $0)",
+      "cc_dep2": "#x0000000000000002",
+      "cc_ndep": "#x0000000000000000"
+     }
+    },
+    {
+     "target": "+0x2c",
+     "guard": "(= $0 #x00000002)",
+     "after": 2,
+     "registers": {
+      "x0": "(bvadd x0 #x0000000000000008)",
+      "x1": "((_ zero_extend 32) (bvsub $0 #x00000002))",
+      "x8": "(bvnot load0)",
+      "cc_op": "#x0000000000000003",
+      "cc_dep1": "((_ zero_extend 32) $0)",
+      "cc_dep2": "#x0000000000000002",
+      "cc_ndep": "#x0000000000000000"
+     }
+    }
+   ]
+  },
+  "+0x2c": {
+   "instructions": [
+    [
+     "+0x2c",
+     "ret"
+    ]
+   ],
+   "define": [],
+   "events": [],
+   "exits": [
+    {
+     "target": "exit",
+     "guard": "true",
+     "after": 0,
+     "registers": {
+      "pc": "x30"
+     }
+    }
+   ]
+  }
+ }
+}
