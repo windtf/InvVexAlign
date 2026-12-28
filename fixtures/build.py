@@ -49,12 +49,15 @@ CFLAGS = [
 ]
 LINK = ["-nostdlib", "-fuse-ld=lld", "-Wl,--build-id=none"]
 
+#: Each library with its source, and with flags of its own if it has any.
 LIBRARIES = {
-    "bitflip": "bitflip.c",
-    "bitflip_mutants": "bitflip_mutants.c",
-    "step": "step.c",
-    "mix": "mix.c",
-    "alias": "alias.c",
+    "bitflip": ["bitflip.c"],
+    # Built for size, a loop starts with its test instead of ending with it.
+    "bitflip_small": ["bitflip.c", "-Oz"],
+    "bitflip_mutants": ["bitflip_mutants.c"],
+    "step": ["step.c"],
+    "mix": ["mix.c"],
+    "alias": ["alias.c"],
 }
 HARNESS = ["harness.c", "bitflip.c", "bitflip_mutants.c", "mix.c"]
 
@@ -86,10 +89,10 @@ def build(output: pathlib.Path) -> dict:
         folder = output / isa
         folder.mkdir(parents=True, exist_ok=True)
         base = [clang, f"--target={triple}", *CFLAGS]
-        for name, source in LIBRARIES.items():
+        for name, (source, *flags) in LIBRARIES.items():
             library = folder / f"{name}.so"
             # Relative source paths keep the build folder out of the output.
-            run([*base, *LINK, "-shared", source, "-o", str(library)])
+            run([*base, *flags, *LINK, "-shared", source, "-o", str(library)])
             listing = run([objdump, "-d", "--no-show-raw-insn", str(library)])
             listing = re.sub(r"^.*:\s+file format", f"{name}.so:\tfile format", listing, flags=re.M)
             (folder / f"{name}.dis").write_text(listing.strip() + "\n")
@@ -103,6 +106,7 @@ def build(output: pathlib.Path) -> dict:
                 "source": source,
                 "source_sha256": sha256(SOURCES / source),
                 "symbols": symbols,
+                **({"further cflags": flags} if flags else {}),
             }
         library = folder / "samples.so"
         run([clang, f"--target={triple}", *LINK, "-shared", "-x", "assembler", "-", "-o", str(library)], samples.source(isa))

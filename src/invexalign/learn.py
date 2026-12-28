@@ -9,6 +9,7 @@ proved, so a bad guess costs time and never soundness. The templates are:
   including the ones that only fix low bits (alignment, parity);
 * unsigned order between values of the same kind, and small lower bounds;
 * "the upper half is zero" for 64-bit registers that hold 32-bit numbers;
+* which kinds of instruction may have set the flags;
 * equality of public memory.
 """
 
@@ -20,12 +21,15 @@ from dataclasses import dataclass
 
 from .contract import Fact, Party, Problem
 from .graph import END, START, Exploration, Graph, Node
+from .isa import FLAGS
 from .machine import EXIT, PUBLIC, STACK, Load
 from .modular import Relation, relations
-from .terms import TRUE, Term, add, bv, eq, evaluate, extract, low, read, scaled, show, signed, sub, ule, ult, var, variables, zext
+from .terms import TRUE, Term, add, bv, eq, evaluate, extract, low, or_, read, scaled, show, signed, sub, ule, ult, var, variables, zext
 from .traces import Pair
 
 NUMBER, POINTER, FRAME = "number", "pointer", "stack pointer"
+#: Code multiplies by small numbers. A relation with a larger one is a coincidence between too few test runs.
+LARGEST_FACTOR = 1 << 16
 LOWER_BOUNDS = (1, 2, 4, 8, 16)
 PARITIES = (1, 2, 3, 4)
 
@@ -191,6 +195,7 @@ def candidate_facts(problem: Problem, vocabulary: Vocabulary, node: Node, states
             facts.append(Fact("range", eq(extract(63, 32, value.term), bv(0, 32)), f"{value.text} < 2^32"))
     facts += _order(values, kinds, table)
     facts += _order(halves, [NUMBER] * len(halves), half_table)
+    facts += _flags(values, table)
     unique = {f.term: f for f in reversed(facts) if f.term is not TRUE}
     return [f for f in reversed(unique.values()) if all(evaluate(f.term, state) for state in states)]
 
@@ -259,7 +264,7 @@ def _relation(values: Sequence[Value], relation: Relation) -> Fact | None:
     bits = relation.bits
     constant, *coefficients = (signed(c, bits) if bits > 1 else c for c in relation.coefficients)
     parts = [(c, v) for c, v in zip(coefficients, values, strict=True) if c]
-    if not parts:
+    if not parts or max(abs(c) for c, _ in parts) > LARGEST_FACTOR:
         return None
     last, value = parts[-1]
     if bits == 1 and len(parts) == 1:
@@ -322,6 +327,17 @@ def _order(values: Sequence[Value], kinds: Sequence[str], table: Sequence[Sequen
                 facts.append(Fact("order", ult(a.term, b.term), f"{a.text} < {b.text}"))
             elif all(row[i] <= row[j] for row in table):  # type: ignore[operator]
                 facts.append(Fact("order", ule(a.term, b.term), f"{a.text} <= {b.text}"))
+    return facts
+
+
+def _flags(values: Sequence[Value], table: Sequence[Sequence[object]]) -> list[Fact]:
+    """Which kinds of instruction may have set the flags, where it is not always the same one."""
+    facts = []
+    for column, value in enumerate(values):
+        kinds = sorted({row[column] for row in table})  # type: ignore[type-var]
+        if value.text.endswith(f".{FLAGS[0]}") and len(kinds) > 1:
+            which = or_(*(eq(value.term, bv(kind, 64)) for kind in kinds))  # type: ignore[arg-type]
+            facts.append(Fact("flags", which, f"{value.text} is {' or '.join(map(str, kinds))}"))
     return facts
 
 

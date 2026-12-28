@@ -65,20 +65,20 @@
   "capstone": "5.0.9"
  },
  "started on": "Linux x86_64",
- "finished": "2026-12-28T07:15:35+00:00",
+ "finished": "2026-12-28T08:39:12+00:00",
  "seconds": {
-  "lifting": 0.068,
+  "lifting": 0.069,
   "contract": 0.025,
-  "concrete runs": 0.14,
-  "alignment": 0.057,
-  "learning": 0.029,
-  "refinement": 1.274,
-  "ranking": 0.402,
-  "proof": 1.897
+  "concrete runs": 0.145,
+  "alignment": 0.074,
+  "learning": 0.03,
+  "refinement": 1.346,
+  "ranking": 0.419,
+  "proof": 1.95
  },
  "peak memory MB": {
   "verifier": 163,
-  "largest solver process": 28
+  "largest solver process": 27
  },
  "counters": {
   "tests": {
@@ -103,6 +103,6 @@
   },
   "obligations that hold": 76,
   "solver calls": 107,
-  "solver seconds": 8.312
+  "solver seconds": 8.819
  }
 }

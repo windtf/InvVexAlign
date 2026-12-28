@@ -48,6 +48,17 @@ def words():
     )
 
 
+def words_tested_below():
+    """The same, but tested at the bottom of the loop, as compilers like it. Without any words the loop is skipped."""
+    item, following = add(A, shl(I, bv(2, 64))), add(I, bv(1, 64))
+    return function(
+        "words_tested_below",
+        Block("+0", exits=branch(eq(COUNT, bv(0, 32)), "+2", "+1", i=bv(0, 64))),
+        Block("+1", events=flip("+1", item, 4), exits=branch(ult(following, zext(COUNT, 64)), "+1", "+2", after=2, i=following)),
+        Block("+2", exits=go(EXIT, pc=RA)),
+    )
+
+
 def pairs(value_mask=None, skip_odd=False):
     odd = () if skip_odd else flip("+1", P, 4)
     return function(

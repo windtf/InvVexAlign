@@ -1,5 +1,7 @@
 """T06 to T10 on the paper's example: right verdicts, for the right reasons."""
 
+import re
+
 import pytest
 import toy
 
@@ -55,6 +57,22 @@ def test_every_kind_of_obligation_is_present_and_holds(proof):
     kinds = {c.obligation.kind for c in proof.attempt.checked}
     assert kinds == {"entry", "exits", "safety", "coverage", "preservation", "frame", "output", "rank"}
     assert all(c.holds for c in proof.attempt.checked)
+
+
+def test_a_loop_tested_at_the_bottom_matches_one_tested_at_the_top(bitwuzla):
+    """With one word, both come past their loop once, but never at matching moments."""
+    outcome = verify(toy.problem(left=toy.words_tested_below()), Settings(bitwuzla))
+    assert (outcome.verdict, outcome.attempt.terminates) == (EQUIVALENT, True), outcome.reason
+    assert outcome.attempt.candidate.text == "L.a + 4*L.i = R.p and public memory is equal"
+
+
+def test_a_handful_of_runs_does_not_lead_to_wild_equations(bitwuzla):
+    """Few points fit many equations. Those with huge factors are chance, and slow the solver down."""
+    few = TestPlan(training=(4, 5), held_out=(6,), residues=(4,), patterns=("random",))
+    outcome = decide(bitwuzla, plan=few)
+    assert outcome.verdict == EQUIVALENT
+    guessed = [d.fact.text for d in (*outcome.attempt.refined.dropped, *outcome.attempt.refined.implied)]
+    assert guessed and not [text for text in guessed if re.search(r"\d{6,}\*", text)]
 
 
 # ------------------------------------------------------------ T07, differences
@@ -137,6 +155,10 @@ def test_training_on_even_lengths_only_never_gives_a_proof(bitwuzla):
     assert "for example with" in outcome.reason
     example = next(p for p in outcome.pairs if p.sample.split == FOUND)
     assert example.sample.inputs["N"] % 2 == 1
+    # One odd length is enough to see that no other graph from these runs can work either.
+    tried = [c.outcome for c in outcome.candidates]
+    assert sum(text.startswith("not proved") for text in tried) == 1
+    assert f"rejected: it does not describe {example.sample.id}, an input that the solver found" in tried
 
 
 def test_the_missed_input_repairs_the_graph(bitwuzla):

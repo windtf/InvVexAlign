@@ -114,6 +114,8 @@ class _Table:
     columns: list[list[int]]
     #: Positions inside a loop.
     looping: list[int]
+    #: Whether the trace comes to one of them twice.
+    round: bool
 
 
 def _tabulate(problem: Problem, index: int, items: Sequence[Value], pair: Pair, loops: frozenset[str]) -> _Table:
@@ -126,7 +128,8 @@ def _tabulate(problem: Problem, index: int, items: Sequence[Value], pair: Pair, 
         known: dict[int, object] = {}
         for column, item in zip(columns, items, strict=True):
             column.append(evaluate(item.term, environment, known))  # type: ignore[arg-type]
-    return _Table(columns, [i for i, s in enumerate(trace.snapshots) if s.location in loops])
+    visits = [s.location for s in trace.snapshots if s.location in loops]
+    return _Table(columns, [i for i, s in enumerate(trace.snapshots) if s.location in loops], len(set(visits)) < len(visits))
 
 
 def _memory_ids(pair: Pair) -> tuple[list[int], list[int]]:
@@ -156,7 +159,9 @@ def _representatives(pairs: Sequence[Pair], limit: int = 24) -> list[Pair]:
 
 
 def predicates(problem: Problem, pairs: Sequence[Pair]) -> list[tuple[float, Predicate]]:
-    """All predicates that match something in every pair with loops, best first.
+    """All predicates that match something in every pair that goes round both loops, best first.
+
+    If no pair does, one that comes past both loops will do.
 
     The score rewards a long chain of matches that moves forward on both sides,
     covers much of both loops, and leaves few stray matches beside it.
@@ -167,7 +172,7 @@ def predicates(problem: Problem, pairs: Sequence[Pair]) -> list[tuple[float, Pre
     items = [quantities(problem, 0), quantities(problem, 1)]
     chosen = _representatives(pairs)
     tables = [(p, *(_tabulate(problem, n, items[n], p, loops[n]) for n in (0, 1))) for p in chosen]
-    tables = [t for t in tables if t[1].looping and t[2].looping]
+    tables = [t for t in tables if t[1].round and t[2].round] or [t for t in tables if t[1].looping and t[2].looping]
     memory = {id(p): _memory_ids(p) for p, _, _ in tables}
     found = []
     for x in _useful(items[0], [t[1] for t in tables]):

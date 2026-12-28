@@ -102,6 +102,15 @@ verdict = "EQUIVALENT"
 serves = "T06"
 verdict = "EQUIVALENT"
 
+# One loop ends with its test, the other starts with it.
+[bitflip-small-x86]
+serves = "T06"
+verdict = "EQUIVALENT"
+
+[bitflip-small-cross]
+serves = "T06"
+verdict = "EQUIVALENT"
+
 [dead-syscall]
 serves = "T06"
 verdict = "EQUIVALENT"

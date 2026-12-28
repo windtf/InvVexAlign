@@ -209,7 +209,7 @@ A misspelt setting is an error. [`cases/invalid.toml`](cases/invalid.toml) shows
 | T03 | the paper's trace of length five, then the real binaries | `tests/test_alignment.py`, `tests/test_matrix.py` |
 | T04 | symbolic addresses, overlap, guarded stores, forks | `cases/step-*`, `cases/overlap-*`, `cases/guarded-store-*`, `tests/test_semantics.py`, `tests/test_instructions.py` |
 | T05 | 256 and 257 addresses | `cases/poke-*`, `tests/test_bounded.py` |
-| T06 | both bit-flip proofs | `cases/bitflip-*`, `tests/test_matrix.py` |
+| T06 | both bit-flip proofs, and the same with one side compiled for size | `cases/bitflip-*`, `tests/test_matrix.py` |
 | T07 | half flipped, first word skipped | `cases/wrong-mask*`, `cases/skip-odd*` |
 | T08 | missing edge, edge without progress | `cases/even-only*`, `tests/test_matrix.py`, `tests/test_proof.py` |
 | T09 | timeout, unsupported code, lost successor, empty contract, stray store | `cases/too-little-time.toml`, `cases/rare-syscall*`, `cases/empty-contract.toml`, `cases/past-the-end*`, `tests/test_matrix.py` |

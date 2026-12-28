@@ -28,7 +28,7 @@
    "expected": "sat",
    "actual": "sat",
    "detail": "",
-   "seconds": 0.0082
+   "seconds": 0.0097
   },
   {
    "id": "entry-admits-0",
@@ -41,7 +41,7 @@
    "expected": "sat",
    "actual": "sat",
    "detail": "",
-   "seconds": 0.006
+   "seconds": 0.0067
   },
   {
    "id": "entry-admits-1",
@@ -54,7 +54,7 @@
    "expected": "sat",
    "actual": "sat",
    "detail": "",
-   "seconds": 0.0114
+   "seconds": 0.0111
   },
   {
    "id": "entry-admits-2",
@@ -67,7 +67,7 @@
    "expected": "sat",
    "actual": "sat",
    "detail": "",
-   "seconds": 0.009
+   "seconds": 0.0078
   },
   {
    "id": "exits-L-0x0",
@@ -83,7 +83,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.003
+   "seconds": 0.005
   },
   {
    "id": "exits-L-0x10",
@@ -99,7 +99,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.005
+   "seconds": 0.0034
   },
   {
    "id": "exits-R-0x0",
@@ -115,7 +115,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0046
+   "seconds": 0.0051
   },
   {
    "id": "exits-R-0x14",
@@ -131,7 +131,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0046
+   "seconds": 0.0035
   },
   {
    "id": "exits-R-0x18",
@@ -147,7 +147,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0051
+   "seconds": 0.0036
   },
   {
    "id": "safety-start-L2-0",
@@ -169,7 +169,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0077
+   "seconds": 0.0139
   },
   {
    "id": "safety-start-L4-0",
@@ -192,7 +192,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.011
+   "seconds": 0.0103
   },
   {
    "id": "safety-start-L4-1",
@@ -215,7 +215,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.01
+   "seconds": 0.0116
   },
   {
    "id": "safety-start-L5-0",
@@ -239,7 +239,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0091
+   "seconds": 0.0132
   },
   {
    "id": "safety-start-R3-0",
@@ -261,7 +261,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0109
+   "seconds": 0.0097
   },
   {
    "id": "safety-start-R3-1",
@@ -283,7 +283,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0092
+   "seconds": 0.0113
   },
   {
    "id": "coverage-start-0",
@@ -309,7 +309,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0073
+   "seconds": 0.0066
   },
   {
    "id": "coverage-start-1",
@@ -336,7 +336,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0061
+   "seconds": 0.0074
   },
   {
    "id": "coverage-start-2",
@@ -363,7 +363,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0083
+   "seconds": 0.0077
   },
   {
    "id": "coverage-start-3",
@@ -392,7 +392,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0062
+   "seconds": 0.0068
   },
   {
    "id": "coverage-start-4",
@@ -422,7 +422,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0071
+   "seconds": 0.0062
   },
   {
    "id": "safety-n1-L0-0",
@@ -442,7 +442,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.078
+   "seconds": 0.0792
   },
   {
    "id": "safety-n1-L0-1",
@@ -462,7 +462,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0801
+   "seconds": 0.0808
   },
   {
    "id": "safety-n1-L1-0",
@@ -483,7 +483,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.3625
+   "seconds": 0.3841
   },
   {
    "id": "safety-n1-L1-1",
@@ -504,7 +504,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.3658
+   "seconds": 0.3775
   },
   {
    "id": "safety-n1-L2-0",
@@ -526,7 +526,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0085
+   "seconds": 0.0087
   },
   {
    "id": "safety-n1-R0-0",
@@ -546,7 +546,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.2962
+   "seconds": 0.3074
   },
   {
    "id": "safety-n1-R0-1",
@@ -566,7 +566,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.2952
+   "seconds": 0.3077
   },
   {
    "id": "coverage-n1-0",
@@ -588,7 +588,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0039
+   "seconds": 0.0053
   },
   {
    "id": "coverage-n1-1",
@@ -612,7 +612,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0105
+   "seconds": 0.0108
   },
   {
    "id": "coverage-n1-2",
@@ -637,7 +637,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0091
+   "seconds": 0.0106
   },
   {
    "id": "preservation-e0-0",
@@ -655,7 +655,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0034
+   "seconds": 0.0036
   },
   {
    "id": "preservation-e0-1",
@@ -673,7 +673,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.005
+   "seconds": 0.006
   },
   {
    "id": "preservation-e0-2",
@@ -691,7 +691,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0037
+   "seconds": 0.0035
   },
   {
    "id": "preservation-e0-3",
@@ -709,7 +709,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0067
+   "seconds": 0.0075
   },
   {
    "id": "preservation-e0-4",
@@ -727,7 +727,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0069
+   "seconds": 0.0077
   },
   {
    "id": "preservation-e0-5",
@@ -745,7 +745,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0042
+   "seconds": 0.0034
   },
   {
    "id": "preservation-e0-6",
@@ -763,7 +763,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0033
+   "seconds": 0.0047
   },
   {
    "id": "preservation-e1-0",
@@ -781,7 +781,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0034
+   "seconds": 0.004
   },
   {
    "id": "preservation-e1-1",
@@ -799,7 +799,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0069
+   "seconds": 0.0068
   },
   {
    "id": "preservation-e1-2",
@@ -817,7 +817,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0031
+   "seconds": 0.0034
   },
   {
    "id": "preservation-e1-3",
@@ -835,7 +835,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0058
+   "seconds": 0.007
   },
   {
    "id": "preservation-e1-4",
@@ -853,7 +853,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0075
+   "seconds": 0.0071
   },
   {
    "id": "preservation-e1-5",
@@ -889,7 +889,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.003
+   "seconds": 0.0033
   },
   {
    "id": "frame-e1-L",
@@ -905,7 +905,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0188
+   "seconds": 0.0206
   },
   {
    "id": "frame-e1-R",
@@ -921,7 +921,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.016
+   "seconds": 0.0179
   },
   {
    "id": "output-e2-0",
@@ -939,7 +939,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0029
+   "seconds": 0.0047
   },
   {
    "id": "output-e2-1",
@@ -957,7 +957,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0032
+   "seconds": 0.0035
   },
   {
    "id": "output-e2-2",
@@ -993,7 +993,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0028
+   "seconds": 0.0033
   },
   {
    "id": "output-e2-4",
@@ -1011,7 +1011,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0037
+   "seconds": 0.0026
   },
   {
    "id": "output-e3-0",
@@ -1029,7 +1029,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.003
+   "seconds": 0.0031
   },
   {
    "id": "output-e3-1",
@@ -1047,7 +1047,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0028
+   "seconds": 0.004
   },
   {
    "id": "output-e3-2",
@@ -1065,7 +1065,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0031
+   "seconds": 0.0029
   },
   {
    "id": "output-e3-3",
@@ -1083,7 +1083,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0033
+   "seconds": 0.0029
   },
   {
    "id": "output-e3-4",
@@ -1101,7 +1101,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0028
+   "seconds": 0.0032
   },
   {
    "id": "frame-e3-L",
@@ -1117,7 +1117,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0209
+   "seconds": 0.0187
   },
   {
    "id": "frame-e3-R",
@@ -1133,7 +1133,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0193
+   "seconds": 0.0209
   },
   {
    "id": "preservation-e4-0",
@@ -1151,7 +1151,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0043
+   "seconds": 0.0031
   },
   {
    "id": "preservation-e4-1",
@@ -1169,7 +1169,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0096
+   "seconds": 0.0102
   },
   {
    "id": "preservation-e4-2",
@@ -1187,7 +1187,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.004
+   "seconds": 0.0044
   },
   {
    "id": "preservation-e4-3",
@@ -1205,7 +1205,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.009
+   "seconds": 0.008
   },
   {
    "id": "preservation-e4-4",
@@ -1223,7 +1223,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.083
+   "seconds": 0.0872
   },
   {
    "id": "preservation-e4-5",
@@ -1241,7 +1241,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.342
+   "seconds": 0.364
   },
   {
    "id": "preservation-e4-6",
@@ -1259,7 +1259,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0043
+   "seconds": 0.0053
   },
   {
    "id": "frame-e4-L",
@@ -1275,7 +1275,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 1.3719
+   "seconds": 1.3879
   },
   {
    "id": "frame-e4-R",
@@ -1291,7 +1291,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.8453
+   "seconds": 0.9527
   },
   {
    "id": "output-e5-0",
@@ -1309,7 +1309,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.5035
+   "seconds": 0.5303
   },
   {
    "id": "output-e5-1",
@@ -1327,7 +1327,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0049
+   "seconds": 0.0057
   },
   {
    "id": "output-e5-2",
@@ -1345,7 +1345,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0046
+   "seconds": 0.0053
   },
   {
    "id": "output-e5-3",
@@ -1363,7 +1363,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0032
+   "seconds": 0.0043
   },
   {
    "id": "output-e5-4",
@@ -1381,7 +1381,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0038
+   "seconds": 0.0045
   },
   {
    "id": "frame-e5-L",
@@ -1397,7 +1397,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.7684
+   "seconds": 0.8126
   },
   {
    "id": "frame-e5-R",
@@ -1413,7 +1413,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.4865
+   "seconds": 0.5052
   },
   {
    "id": "rank0-e4-floor",
@@ -1429,7 +1429,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.0094
+   "seconds": 0.011
   },
   {
    "id": "rank0-e4-falls",
@@ -1445,7 +1445,7 @@
    "expected": "unsat",
    "actual": "unsat",
    "detail": "",
-   "seconds": 0.3393
+   "seconds": 0.4297
   }
  ]
 }

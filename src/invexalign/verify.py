@@ -168,6 +168,7 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
     training = [p for p in outcome.pairs if p.sample.split == TRAINING]
     held_out = [p for p in outcome.pairs if p.sample.split == HELD_OUT]
     attempts: list[Attempt] = []
+    solved: list[Pair] = []  # runs on inputs that the solver found
     for number in range(settings.rounds):
         attempts, asked = [], set()
         outcome.candidates = []
@@ -180,6 +181,11 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
                 break
             outcome.candidates.append(candidate)
             if candidate.outcome.startswith("rejected"):
+                continue
+            assert candidate.graph is not None
+            # A graph that misses one of these runs cannot be proved. The search starts again and learns from the run.
+            if news := _undescribed(candidate.graph, solved):
+                candidate.outcome = f"rejected: it does not describe {news[0].sample.id}, an input that the solver found"
                 continue
             if len(attempts) == settings.limits.candidates:
                 candidate.outcome = "not tried: the limit on proof attempts was reached"
@@ -204,7 +210,8 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
                 return outcome
             # A run that the graph does not describe is one the traces had missed.
             short = [p for p in fresh if len(p.left.snapshots) + len(p.right.snapshots) < LONGEST_LESSON]
-            news = [p for p in short if rejection(attempt.graph, [(p, explore(attempt.graph, *p.paths))])]
+            news = _undescribed(attempt.graph, short)
+            solved += short
         if not (news and settings.learn_from_failures):
             break
         note(f"learning from {len(news)} inputs that the traces had missed")
@@ -238,6 +245,10 @@ def attempt_proof(problem: Problem, candidate: Candidate, training: Sequence[Pai
     with clock("proof"):
         checked = check(list(Rules(problem, graph, refined.invariants).all(ranks)), settings)
     return Attempt(candidate, graph, refined, ranks, checks, checked)
+
+
+def _undescribed(graph: Graph, pairs: Sequence[Pair]) -> list[Pair]:
+    return [p for p in pairs if rejection(graph, [(p, explore(graph, *p.paths))])]
 
 
 def _best(attempts: Sequence[Attempt]) -> Attempt | None:

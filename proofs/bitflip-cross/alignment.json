@@ -571,7 +571,7 @@
  "tried": [
   {
    "predicate": "L.rdi + 4*L.rcx = R.x0 and public memory is equal",
-   "score": 0.7258,
+   "score": 0.7308,
    "outcome": "proved"
   }
  ]

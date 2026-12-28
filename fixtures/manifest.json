@@ -92,6 +92,24 @@
         }
       }
     },
+    "aarch64/bitflip_small.so": {
+      "further cflags": [
+        "-Oz"
+      ],
+      "sha256": "1bba3fe62ba2a36849883266ff6013f46889bb8b9b91f970b9ca4cb136db16b9",
+      "source": "bitflip.c",
+      "source_sha256": "a7a3941d2ce5f10838024a1c9990c90623fc218b50d4fe5b72f33af36b56903e",
+      "symbols": {
+        "flip_pairs": {
+          "address": 66156,
+          "size": 48
+        },
+        "flip_words": {
+          "address": 66124,
+          "size": 32
+        }
+      }
+    },
     "aarch64/harness": {
       "sha256": "18966f8a013697d969ec54aa58a94e2075bb5fdbf5f6af18bbb6e2883fb9e533",
       "source": "harness.c bitflip.c bitflip_mutants.c mix.c"
@@ -213,6 +231,24 @@
         "flip_pairs_syscall": {
           "address": 5152,
           "size": 77
+        }
+      }
+    },
+    "x86_64/bitflip_small.so": {
+      "further cflags": [
+        "-Oz"
+      ],
+      "sha256": "0aa122f2a6c34397e95128064d34be45094a004ff36aecfef02114932cd419eb",
+      "source": "bitflip.c",
+      "source_sha256": "a7a3941d2ce5f10838024a1c9990c90623fc218b50d4fe5b72f33af36b56903e",
+      "symbols": {
+        "flip_pairs": {
+          "address": 4702,
+          "size": 33
+        },
+        "flip_words": {
+          "address": 4684,
+          "size": 18
         }
       }
     },
