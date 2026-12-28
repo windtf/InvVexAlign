@@ -1,0 +1,4 @@
+*.so binary
+fixtures/build/*/harness binary
+*.dis linguist-generated
+fixtures/manifest.json linguist-generated

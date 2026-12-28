@@ -1,0 +1,24 @@
+step.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000010278 <step_2x32>:
+   10278:      	ldr	w8, [x0]
+   1027c:      	mvn	w8, w8
+   10280:      	str	w8, [x0]
+   10284:      	ldr	w8, [x0, #0x4]
+   10288:      	mvn	w8, w8
+   1028c:      	str	w8, [x0, #0x4]
+   10290:      	ret
+
+0000000000010294 <step_1x64>:
+   10294:      	ldr	x8, [x0]
+   10298:      	mvn	x8, x8
+   1029c:      	str	x8, [x0]
+   102a0:      	ret
+
+00000000000102a4 <step_1x64_low_half>:
+   102a4:      	ldr	x8, [x0]
+   102a8:      	eor	x8, x8, #0xffffffff
+   102ac:      	str	x8, [x0]
+   102b0:      	ret

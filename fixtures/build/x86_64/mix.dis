@@ -1,0 +1,40 @@
+mix.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+00000000000012a0 <mix_xor>:
+    12a0:      	movl	%edi, %eax
+    12a2:      	xorl	%esi, %eax
+    12a4:      	retq
+    12a5:      	nopw	%cs:(%rax,%rax)
+
+00000000000012b0 <mix_add>:
+    12b0:      	leal	(%rsi,%rdi), %eax
+    12b3:      	movl	%esi, %ecx
+    12b5:      	andl	%edi, %ecx
+    12b7:      	addl	%ecx, %ecx
+    12b9:      	subl	%ecx, %eax
+    12bb:      	retq
+    12bc:      	nopl	(%rax)
+
+00000000000012c0 <mix_one_bit>:
+    12c0:      	leal	(%rsi,%rdi), %eax
+    12c3:      	movl	%esi, %ecx
+    12c5:      	andl	%edi, %ecx
+    12c7:      	addl	%ecx, %ecx
+    12c9:      	subl	%ecx, %eax
+    12cb:      	xorl	$0x20000, %eax          # imm = 0x20000
+    12d0:      	retq
+    12d1:      	nopw	%cs:(%rax,%rax)
+
+00000000000012e0 <mix_one_bit_rare>:
+    12e0:      	leal	(%rsi,%rdi), %ecx
+    12e3:      	movl	%esi, %eax
+    12e5:      	andl	%edi, %eax
+    12e7:      	addl	%eax, %eax
+    12e9:      	subl	%eax, %ecx
+    12eb:      	xorl	%eax, %eax
+    12ed:      	cmpl	$0x1badb002, %edi       # imm = 0x1BADB002
+    12f3:      	sete	%al
+    12f6:      	xorl	%ecx, %eax
+    12f8:      	retq

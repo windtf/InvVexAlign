@@ -1,0 +1,31 @@
+mix.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+000000000001029c <mix_xor>:
+   1029c:      	eor	w0, w1, w0
+   102a0:      	ret
+
+00000000000102a4 <mix_add>:
+   102a4:      	and	w8, w1, w0
+   102a8:      	add	w9, w1, w0
+   102ac:      	sub	w0, w9, w8, lsl #1
+   102b0:      	ret
+
+00000000000102b4 <mix_one_bit>:
+   102b4:      	and	w8, w1, w0
+   102b8:      	add	w9, w1, w0
+   102bc:      	sub	w8, w9, w8, lsl #1
+   102c0:      	eor	w0, w8, #0x20000
+   102c4:      	ret
+
+00000000000102c8 <mix_one_bit_rare>:
+   102c8:      	mov	w8, #0xb002             // =45058
+   102cc:      	and	w9, w1, w0
+   102d0:      	add	w10, w1, w0
+   102d4:      	movk	w8, #0x1bad, lsl #16
+   102d8:      	sub	w9, w10, w9, lsl #1
+   102dc:      	cmp	w0, w8
+   102e0:      	cset	w8, eq
+   102e4:      	eor	w0, w9, w8
+   102e8:      	ret

@@ -1,0 +1,33 @@
+bitflip.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000000001250 <flip_words>:
+    1250:      	testl	%esi, %esi
+    1252:      	je	0x126b <flip_words+0x1b>
+    1254:      	movl	%esi, %eax
+    1256:      	xorl	%ecx, %ecx
+    1258:      	nopl	(%rax,%rax)
+    1260:      	notl	(%rdi,%rcx,4)
+    1263:      	incq	%rcx
+    1266:      	cmpq	%rcx, %rax
+    1269:      	jne	0x1260 <flip_words+0x10>
+    126b:      	retq
+    126c:      	nopl	(%rax)
+
+0000000000001270 <flip_pairs>:
+    1270:      	testb	$0x1, %sil
+    1274:      	je	0x127e <flip_pairs+0xe>
+    1276:      	notl	(%rdi)
+    1278:      	addq	$0x4, %rdi
+    127c:      	decl	%esi
+    127e:      	testl	%esi, %esi
+    1280:      	je	0x129c <flip_pairs+0x2c>
+    1282:      	movl	%esi, %eax
+    1284:      	xorl	%ecx, %ecx
+    1286:      	nopw	%cs:(%rax,%rax)
+    1290:      	notq	(%rdi,%rcx,4)
+    1294:      	addq	$0x2, %rcx
+    1298:      	cmpl	%ecx, %eax
+    129a:      	jne	0x1290 <flip_pairs+0x20>
+    129c:      	retq

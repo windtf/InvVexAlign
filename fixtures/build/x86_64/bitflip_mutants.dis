@@ -1,0 +1,128 @@
+bitflip_mutants.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000000001330 <flip_pairs_low_half>:
+    1330:      	testb	$0x1, %sil
+    1334:      	je	0x133e <flip_pairs_low_half+0xe>
+    1336:      	notl	(%rdi)
+    1338:      	addq	$0x4, %rdi
+    133c:      	decl	%esi
+    133e:      	testl	%esi, %esi
+    1340:      	je	0x1363 <flip_pairs_low_half+0x33>
+    1342:      	movl	%esi, %eax
+    1344:      	xorl	%ecx, %ecx
+    1346:      	movl	$0xffffffff, %edx       # imm = 0xFFFFFFFF
+    134b:      	nopl	(%rax,%rax)
+    1350:      	movq	(%rdi,%rcx,4), %rsi
+    1354:      	xorq	%rdx, %rsi
+    1357:      	movq	%rsi, (%rdi,%rcx,4)
+    135b:      	addq	$0x2, %rcx
+    135f:      	cmpl	%ecx, %eax
+    1361:      	jne	0x1350 <flip_pairs_low_half+0x20>
+    1363:      	retq
+    1364:      	nopw	%cs:(%rax,%rax)
+
+0000000000001370 <flip_pairs_skip_odd>:
+    1370:      	testl	$0xfffffffe, %esi       # imm = 0xFFFFFFFE
+    1376:      	je	0x139c <flip_pairs_skip_odd+0x2c>
+    1378:      	movl	%esi, %eax
+    137a:      	andl	$0x1, %eax
+    137d:      	leaq	(%rdi,%rax,4), %rax
+    1381:      	andl	$-0x2, %esi
+    1384:      	xorl	%ecx, %ecx
+    1386:      	nopw	%cs:(%rax,%rax)
+    1390:      	notq	(%rax,%rcx,4)
+    1394:      	addq	$0x2, %rcx
+    1398:      	cmpl	%ecx, %esi
+    139a:      	jne	0x1390 <flip_pairs_skip_odd+0x20>
+    139c:      	retq
+    139d:      	nopl	(%rax)
+
+00000000000013a0 <flip_pairs_magic>:
+    13a0:      	testb	$0x1, %sil
+    13a4:      	je	0x13ae <flip_pairs_magic+0xe>
+    13a6:      	notl	(%rdi)
+    13a8:      	addq	$0x4, %rdi
+    13ac:      	decl	%esi
+    13ae:      	testl	%esi, %esi
+    13b0:      	je	0x13da <flip_pairs_magic+0x3a>
+    13b2:      	movabsq	$0x1badb0021badb002, %rax # imm = 0x1BADB0021BADB002
+    13bc:      	movl	%esi, %ecx
+    13be:      	xorl	%edx, %edx
+    13c0:      	movq	(%rdi,%rdx,4), %rsi
+    13c4:      	cmpq	%rax, %rsi
+    13c7:      	notq	%rsi
+    13ca:      	cmoveq	%rax, %rsi
+    13ce:      	movq	%rsi, (%rdi,%rdx,4)
+    13d2:      	addq	$0x2, %rdx
+    13d6:      	cmpl	%edx, %ecx
+    13d8:      	jne	0x13c0 <flip_pairs_magic+0x20>
+    13da:      	retq
+    13db:      	nopl	(%rax,%rax)
+
+00000000000013e0 <flip_pairs_past_end>:
+    13e0:      	testb	$0x1, %sil
+    13e4:      	je	0x13ee <flip_pairs_past_end+0xe>
+    13e6:      	notl	(%rdi)
+    13e8:      	addq	$0x4, %rdi
+    13ec:      	decl	%esi
+    13ee:      	testl	%esi, %esi
+    13f0:      	je	0x140c <flip_pairs_past_end+0x2c>
+    13f2:      	nopw	%cs:(%rax,%rax)
+    1400:      	notq	(%rdi)
+    1403:      	addq	$0x8, %rdi
+    1407:      	addl	$-0x2, %esi
+    140a:      	jne	0x1400 <flip_pairs_past_end+0x20>
+    140c:      	movl	(%rdi), %eax
+    140e:      	movl	%eax, (%rdi)
+    1410:      	retq
+    1411:      	nopw	%cs:(%rax,%rax)
+
+0000000000001420 <flip_pairs_syscall>:
+    1420:      	cmpl	$0x9c40, %esi           # imm = 0x9C40
+    1426:      	je	0x1434 <flip_pairs_syscall+0x14>
+    1428:      	testb	$0x1, %sil
+    142c:      	jne	0x1441 <flip_pairs_syscall+0x21>
+    142e:      	testl	%esi, %esi
+    1430:      	jne	0x144d <flip_pairs_syscall+0x2d>
+    1432:      	jmp	0x146c <flip_pairs_syscall+0x4c>
+    1434:      	movl	$0x27, %eax
+    1439:      	syscall
+    143b:      	testb	$0x1, %sil
+    143f:      	je	0x142e <flip_pairs_syscall+0xe>
+    1441:      	notl	(%rdi)
+    1443:      	addq	$0x4, %rdi
+    1447:      	decl	%esi
+    1449:      	testl	%esi, %esi
+    144b:      	je	0x146c <flip_pairs_syscall+0x4c>
+    144d:      	movl	%esi, %eax
+    144f:      	xorl	%ecx, %ecx
+    1451:      	nopw	%cs:(%rax,%rax)
+    1460:      	notq	(%rdi,%rcx,4)
+    1464:      	addq	$0x2, %rcx
+    1468:      	cmpl	%ecx, %eax
+    146a:      	jne	0x1460 <flip_pairs_syscall+0x40>
+    146c:      	retq
+    146d:      	nopl	(%rax)
+
+0000000000001470 <flip_pairs_dead_syscall>:
+    1470:      	testb	$0x3, %dil
+    1474:      	je	0x147d <flip_pairs_dead_syscall+0xd>
+    1476:      	movl	$0x27, %eax
+    147b:      	syscall
+    147d:      	testb	$0x1, %sil
+    1481:      	je	0x148b <flip_pairs_dead_syscall+0x1b>
+    1483:      	notl	(%rdi)
+    1485:      	addq	$0x4, %rdi
+    1489:      	decl	%esi
+    148b:      	testl	%esi, %esi
+    148d:      	je	0x14ac <flip_pairs_dead_syscall+0x3c>
+    148f:      	movl	%esi, %eax
+    1491:      	xorl	%ecx, %ecx
+    1493:      	nopw	%cs:(%rax,%rax)
+    14a0:      	notq	(%rdi,%rcx,4)
+    14a4:      	addq	$0x2, %rcx
+    14a8:      	cmpl	%ecx, %eax
+    14aa:      	jne	0x14a0 <flip_pairs_dead_syscall+0x30>
+    14ac:      	retq

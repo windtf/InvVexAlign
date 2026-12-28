@@ -1,0 +1,39 @@
+alias.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+00000000000102c4 <store_then_load>:
+   102c4:      	str	w3, [x0, w1, uxtw]
+   102c8:      	ldr	w0, [x0, w2, uxtw]
+   102cc:      	ret
+
+00000000000102d0 <store_if>:
+   102d0:      	tbz	w3, #0x0, 0x102d8 <store_if+0x8>
+   102d4:      	str	w3, [x0, w1, uxtw]
+   102d8:      	ldr	w0, [x0, w2, uxtw]
+   102dc:      	ret
+
+00000000000102e0 <poke_256>:
+   102e0:      	and	x8, x1, #0xff
+   102e4:      	ldrb	w9, [x0, x8]
+   102e8:      	mvn	w9, w9
+   102ec:      	strb	w9, [x0, x8]
+   102f0:      	ret
+
+00000000000102f4 <poke_257>:
+   102f4:      	ubfx	w8, w1, #8, #1
+   102f8:      	and	w9, w1, #0xff
+   102fc:      	add	x8, x8, x9
+   10300:      	ldrb	w9, [x0, x8]
+   10304:      	mvn	w9, w9
+   10308:      	strb	w9, [x0, x8]
+   1030c:      	ret
+
+0000000000010310 <poke_257_alt>:
+   10310:      	ubfx	w8, w1, #8, #1
+   10314:      	and	x9, x1, #0xff
+   10318:      	add	x8, x0, x8
+   1031c:      	ldrb	w10, [x8, x9]
+   10320:      	mvn	w10, w10
+   10324:      	strb	w10, [x8, x9]
+   10328:      	ret

@@ -1,0 +1,40 @@
+alias.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+00000000000012d0 <store_then_load>:
+    12d0:      	movl	%esi, %eax
+    12d2:      	movl	%ecx, (%rdi,%rax)
+    12d5:      	movl	%edx, %eax
+    12d7:      	movl	(%rdi,%rax), %eax
+    12da:      	retq
+    12db:      	nopl	(%rax,%rax)
+
+00000000000012e0 <store_if>:
+    12e0:      	testb	$0x1, %cl
+    12e3:      	je	0x12ea <store_if+0xa>
+    12e5:      	movl	%esi, %eax
+    12e7:      	movl	%ecx, (%rdi,%rax)
+    12ea:      	movl	%edx, %eax
+    12ec:      	movl	(%rdi,%rax), %eax
+    12ef:      	retq
+
+00000000000012f0 <poke_256>:
+    12f0:      	movzbl	%sil, %eax
+    12f4:      	notb	(%rdi,%rax)
+    12f7:      	retq
+    12f8:      	nopl	(%rax,%rax)
+
+0000000000001300 <poke_257>:
+    1300:      	movzbl	%sil, %eax
+    1304:      	btl	$0x8, %esi
+    1308:      	adcq	$0x0, %rax
+    130c:      	notb	(%rdi,%rax)
+    130f:      	retq
+
+0000000000001310 <poke_257_alt>:
+    1310:      	btl	$0x8, %esi
+    1314:      	adcq	$0x0, %rdi
+    1318:      	movzbl	%sil, %eax
+    131c:      	notb	(%rdi,%rax)
+    131f:      	retq

@@ -1,0 +1,21 @@
+step.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000000001280 <step_2x32>:
+    1280:      	notl	(%rdi)
+    1282:      	notl	0x4(%rdi)
+    1285:      	retq
+    1286:      	nopw	%cs:(%rax,%rax)
+
+0000000000001290 <step_1x64>:
+    1290:      	notq	(%rdi)
+    1293:      	retq
+    1294:      	nopw	%cs:(%rax,%rax)
+
+00000000000012a0 <step_1x64_low_half>:
+    12a0:      	movq	(%rdi), %rax
+    12a3:      	movl	$0xffffffff, %ecx       # imm = 0xFFFFFFFF
+    12a8:      	xorq	%rax, %rcx
+    12ab:      	movq	%rcx, (%rdi)
+    12ae:      	retq

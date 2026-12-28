@@ -1,0 +1,27 @@
+bitflip.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+000000000001024c <flip_words>:
+   1024c:      	cbz	w1, 0x10268 <flip_words+0x1c>
+   10250:      	mov	w8, w1
+   10254:      	ldr	w9, [x0]
+   10258:      	subs	x8, x8, #0x1
+   1025c:      	mvn	w9, w9
+   10260:      	str	w9, [x0], #0x4
+   10264:      	b.ne	0x10254 <flip_words+0x8>
+   10268:      	ret
+
+000000000001026c <flip_pairs>:
+   1026c:      	tbz	w1, #0x0, 0x10280 <flip_pairs+0x14>
+   10270:      	ldr	w8, [x0]
+   10274:      	sub	w1, w1, #0x1
+   10278:      	mvn	w8, w8
+   1027c:      	str	w8, [x0], #0x4
+   10280:      	cbz	w1, 0x10298 <flip_pairs+0x2c>
+   10284:      	ldr	x8, [x0]
+   10288:      	subs	w1, w1, #0x2
+   1028c:      	mvn	x8, x8
+   10290:      	str	x8, [x0], #0x8
+   10294:      	b.ne	0x10284 <flip_pairs+0x18>
+   10298:      	ret
