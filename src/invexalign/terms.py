@@ -8,11 +8,13 @@ Terms are interned. Two structurally equal terms are the same object, so
 sharing survives all the way to the printed query, and ``is`` means equal.
 
 The constructors fold constants, also inside an if-then-else that only picks
-between constants, and drop trivially neutral arguments. That keeps conditions
-that come from processor flags readable. They do no other rewriting: whatever
-happens here is trusted, so there should be little of it. Folding and evaluation
-share one definition of each operator, which the tests compare with an
-independent reference and with Bitwuzla itself.
+between constants. They drop neutral arguments, take bits straight from where
+they come from, and solve an equation with a constant, so that ``x + 1 = 3``
+becomes ``x = 2``. That keeps conditions that come from processor flags
+readable. They do no other rewriting: whatever happens here is trusted, so there
+should be little of it. The tests build random terms and check that no value
+changes. Folding and evaluation share one definition of each operator, which the
+tests compare with an independent reference and with Bitwuzla itself.
 """
 
 from __future__ import annotations
