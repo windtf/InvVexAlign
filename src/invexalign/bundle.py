@@ -17,9 +17,9 @@ from __future__ import annotations
 import datetime
 import hashlib
 import json
+import os
 import pathlib
 import platform
-import resource
 import shutil
 from collections import Counter
 from collections.abc import Iterable, Mapping
@@ -34,6 +34,7 @@ from .machine import PUBLIC, STACK, Function
 from .picture import draw
 from .rules import Invariants, Rank, Rules
 from .smtlib import Printer, Reader, logic_of
+from .solver import peak_memory
 from .terms import Term, show, var
 from .traces import Pair, pair_to_json
 from .verify import DIFFERENT, EQUIVALENT, Attempt, Checked, Outcome
@@ -152,7 +153,6 @@ def _alignment(outcome: Outcome) -> dict:
         "predicate": attempt.candidate.text,
         "nodes": {graph.node_name(n): list(n) for n in graph.nodes},
         "edges": edges,
-        "problems": attempt.structure,
         "simplification": attempt.candidate.history,
         "tried": tried,
     }
@@ -223,6 +223,7 @@ def _obligations(folder: pathlib.Path, checked: list[Checked], outcome: Outcome)
         "solver": {"name": solver.name, "version": solver.version, "options": list(solver.options)},
         "second solver": {"name": settings.second.name, "version": settings.second.version} if settings.second else None,
         "budget": {"timeout_ms": settings.budget.timeout_ms, "memory_mb": settings.budget.memory_mb},
+        "graph checks": outcome.attempt.checks if outcome.attempt else {},
         "obligations": entries,
     }
     _save(folder / "index.json", index)
@@ -282,7 +283,6 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
         {"claim": CLAIM, "status": "proved" if proved else "refuted" if refuted else "not proved"},
         {"claim": TERMINATION, "status": "proved" if attempt and attempt.terminates else "not proved"},
     ]
-    usage = [resource.getrusage(who).ru_maxrss // 1024 for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)]
     counters: dict[str, Any] = {
         "tests": dict(Counter(p.sample.split for p in outcome.pairs)),
         "training states": sum(len(e.visits) for _, e in attempt.candidate.explored) if attempt else 0,
@@ -311,6 +311,7 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
                 "isa": p.function.isa,
                 "abi": p.abi.name,
                 "sha256": getattr(case, side).sha256,
+                "unsupported": list(p.function.unsupported),
                 "notes": list(p.function.notes),
             }
             for side, p in zip(("left", "right"), problem.parties, strict=True)
@@ -327,7 +328,7 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
         "started on": f"{platform.system()} {platform.machine()}",
         "finished": datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds"),
         "seconds": {phase: round(s, 3) for phase, s in outcome.seconds.items()},
-        "peak memory MB": {"verifier": usage[0], "largest solver process": usage[1]},
+        "peak memory MB": {"verifier": peak_memory(os.getpid()), "largest solver process": settings.solver.peak_mb},
         "counters": counters,
     }
 

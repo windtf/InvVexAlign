@@ -160,13 +160,13 @@ reason = "N = 1"
 serves = "T09"
 verdict = "UNKNOWN"
 kind = "unsupported"
-reason = "N = 40000: !syscall@"
+reason = "N = 40000: syscall at +"
 
 [rare-syscall-cross]
 serves = "T09"
 verdict = "UNKNOWN"
 kind = "unsupported"
-reason = "N = 40000: !svc@"
+reason = "N = 40000: svc at +"
 
 [past-the-end]
 serves = "T09"

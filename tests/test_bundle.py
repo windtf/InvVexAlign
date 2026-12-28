@@ -84,6 +84,7 @@ def test_each_query_is_described_in_the_index(proved):
         assert hashlib.sha256(text.encode()).hexdigest() == entry["sha256"]
         assert f"(set-logic {entry['logic']})" in text
         assert entry["purpose"] and entry["expected"] == entry["actual"]
+    assert len(index["graph checks"]) == 5 and not any(index["graph checks"].values())
 
 
 def test_every_retained_edge_points_at_trace_rows(proved):
@@ -182,6 +183,7 @@ FORGERIES = {
     "a rank deleted": (edit_json("invariants.json", lambda d: d["ranks"].clear()), "belongs to no rule"),
     "a weaker contract": (edit_json("case.json", lambda d: d["contract"].update(assume={"short": "(bvult N #x00000009)"})), "is not the query"),
     "a wrong answer in the index": (edit_json("obligations/index.json", lambda d: d["obligations"][-1].update(actual="sat")), "but the bundle says sat"),
+    "a graph check left out": (edit_json("obligations/index.json", lambda d: d["graph checks"].popitem()), "the graph checks in the index"),
     "a bounded run dressed up as a proof": (edit_json("case.json", lambda d: d.update(memory={"mode": "bounded"})), "bounded memory mode cannot prove"),
 }  # fmt: skip
 

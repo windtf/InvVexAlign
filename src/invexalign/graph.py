@@ -5,8 +5,8 @@ and says "from this pair of states, these two finite runs belong together". A
 path lists every location visited, both ends included, so it records which
 branch the last block took. A path of one location is an empty run.
 
-Nothing here is trusted by the proof except :func:`structural_problems`. A graph
-that pairs the wrong things fails its obligations later.
+Nothing here is trusted by the proof except :func:`graph_checks`. A graph that
+pairs the wrong things fails its obligations later.
 """
 
 from __future__ import annotations
@@ -100,30 +100,35 @@ def make_graph(edges: Iterable[Edge]) -> Graph:
 # ---------------------------------------------------------- structural checks
 
 
-def structural_problems(graph: Graph, left: Function, right: Function) -> list[str]:
-    """Reasons why no proof over this graph would mean anything.
+def graph_checks(graph: Graph, left: Function, right: Function) -> dict[str, list[str]]:
+    """What a proof needs from its graph that no solver query covers.
 
-    These are the checks that no solver query covers: every path is a real path,
-    every edge moves at least one side, and no cycle leaves one side standing
-    still, since such a walk could go on for ever while that function is stuck.
+    Each check comes with the problems it found, and one problem is enough to
+    void the proof. The last two matter for the induction: a walk that leaves one
+    function standing still could go on for ever while that function is stuck.
     """
-    found = []
-    if START not in graph.nodes:
-        found.append("the graph has no edge from the start")
-    for edge in graph.edges:
-        if edge.steps == (0, 0):
-            found.append(f"{graph.edge_name(edge)} takes no step on either side")
-        for side, function, path in (("left", left, edge.left), ("right", right, edge.right)):
-            for here, there in pairwise(path):
-                if there not in function.successors(here):
-                    found.append(f"{graph.edge_name(edge)}: {here} does not lead to {there} in the {side} function")
-    for index, side in enumerate(("left", "right")):
-        still = [e for e in graph.edges if e.steps[index] == 0]
-        cycle = find_cycle(still)
-        if cycle:
-            names = " -> ".join(graph.node_name(n) for n in cycle)
-            found.append(f"the cycle {names} never advances the {side} function")
-    return found
+    sides = (("left", left), ("right", right))
+    checks = {
+        "the graph has an edge from the start": [] if START in graph.nodes else ["the graph has no edge from the start"],
+        "every edge advances a function": [f"{graph.edge_name(e)} takes no step on either side" for e in graph.edges if e.steps == (0, 0)],
+        "every path is in the control flow": [
+            f"{graph.edge_name(edge)}: {here} does not lead to {there} in the {side} function"
+            for edge in graph.edges
+            for (side, function), path in zip(sides, (edge.left, edge.right), strict=True)
+            for here, there in pairwise(path)
+            if there not in function.successors(here)
+        ],
+    }
+    for index, (side, _) in enumerate(sides):
+        cycle = find_cycle([e for e in graph.edges if e.steps[index] == 0])
+        names = " -> ".join(graph.node_name(n) for n in cycle or ())
+        checks[f"every cycle advances the {side} function"] = [f"the cycle {names} never advances the {side} function"] if cycle else []
+    return checks
+
+
+def structural_problems(graph: Graph, left: Function, right: Function) -> list[str]:
+    """Reasons why no proof over this graph would mean anything."""
+    return [problem for problems in graph_checks(graph, left, right).values() for problem in problems]
 
 
 def find_cycle(edges: Sequence[Edge]) -> list[Node] | None:

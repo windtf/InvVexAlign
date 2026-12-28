@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 from collections.abc import Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -23,6 +24,9 @@ from .terms import Term
 
 PINNED_BITWUZLA = "0.11.1"
 SAT, UNSAT, UNKNOWN, ERROR = "sat", "unsat", "unknown", "error"
+
+#: Seconds a solver may run over its own time limit before it is stopped.
+GRACE = 10.0
 
 _ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -58,6 +62,9 @@ class Solver:
     limits: tuple[str, str] = ("", "")
     calls: int = field(default=0, compare=False)
     seconds: float = field(default=0.0, compare=False)
+    #: The most memory that one process was seen to use, or 0 if that is not known.
+    peak_mb: int = field(default=0, compare=False)
+    _lock: threading.Lock = field(default_factory=threading.Lock, compare=False, repr=False)
 
     def run_file(self, path: str | os.PathLike[str], budget: Budget) -> Answer:
         command = [self.path, *self.options]
@@ -68,30 +75,32 @@ class Solver:
             command.append(memory_flag.format(mb=budget.memory_mb))
         command.append(os.fspath(path))
         started = time.perf_counter()
+        memory = 0
         try:
-            # The solver has its own clock. This one catches a solver that ignores it.
-            done = subprocess.run(command, capture_output=True, text=True, timeout=budget.timeout_ms / 1000 + 10)
+            with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as process:
+                output, complaint, memory = _outcome(process, started + budget.timeout_ms / 1000 + GRACE)
         except subprocess.TimeoutExpired:
             answer = Answer(UNKNOWN, time.perf_counter() - started, "the solver did not stop at its time limit")
         except OSError as problem:
             answer = Answer(ERROR, time.perf_counter() - started, str(problem))
         else:
-            answer = self._read(done, time.perf_counter() - started, budget)
-        self.calls += 1
-        self.seconds += answer.seconds
+            answer = self._read(output.strip(), complaint.strip(), process.returncode, time.perf_counter() - started, budget)
+        with self._lock:
+            self.calls += 1
+            self.seconds += answer.seconds
+            self.peak_mb = max(self.peak_mb, memory)
         return answer
 
     @staticmethod
-    def _read(done: subprocess.CompletedProcess[str], seconds: float, budget: Budget) -> Answer:
-        output, complaint = done.stdout.strip(), done.stderr.strip()
+    def _read(output: str, complaint: str, code: int, seconds: float, budget: Budget) -> Answer:
         first, _, rest = output.partition("\n")
         if "error" in complaint.lower() or "error" in output.lower():
             return Answer(ERROR, seconds, (complaint or output)[:400])
         if first == UNKNOWN:
             limit = seconds * 1000 >= budget.timeout_ms * 0.9
             return Answer(UNKNOWN, seconds, f"time limit of {budget.timeout_ms} ms" if limit else "solver gave up")
-        if first not in (SAT, UNSAT) or done.returncode != 0:
-            return Answer(ERROR, seconds, f"exit code {done.returncode} after printing {output[:200]!r} {complaint[:200]}".rstrip())
+        if first not in (SAT, UNSAT) or code != 0:
+            return Answer(ERROR, seconds, f"exit code {code} after printing {output[:200]!r} {complaint[:200]}".rstrip())
         if first == UNSAT or not rest.strip():
             return Answer(first, seconds)
         return Answer(first, seconds, values=tuple(value_of(pair[1]) for pair in parse(rest)[0]))
@@ -104,6 +113,37 @@ class Solver:
 
     def check(self, assertions: Sequence[Assertion], budget: Budget, want: Sequence[Term] = ()) -> Answer:
         return self.run_text(script(assertions, want=want), budget)
+
+
+def _outcome(process: subprocess.Popen[str], deadline: float) -> tuple[str, str, int]:
+    """What a process prints, and the most memory it was seen to use, in MB.
+
+    The solver has its own clock. The deadline is for one that ignores it.
+    """
+    pause, memory = 0.005, 0
+    while True:
+        try:
+            return *process.communicate(timeout=pause), memory
+        except subprocess.TimeoutExpired:
+            memory = max(memory, peak_memory(process.pid))
+            if time.perf_counter() > deadline:
+                process.kill()
+                raise
+            pause = min(2 * pause, 0.05)
+
+
+def peak_memory(pid: int) -> int:
+    """The most memory a running process has used so far, in MB, or 0 if Linux does not say.
+
+    The usage that the system reports for a finished child will not do: it
+    counts what this program used itself just before it started the child.
+    """
+    try:
+        status = pathlib.Path(f"/proc/{pid}/status").read_text()
+    except OSError:
+        return 0
+    found = re.search(r"^VmHWM:\s+(\d+) kB", status, re.MULTILINE)
+    return round(int(found[1]) / 1024) if found else 0
 
 
 def in_parallel(jobs: int, function, items: Iterable) -> list:

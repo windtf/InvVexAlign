@@ -1,9 +1,11 @@
 """T09 and T11: only a clean answer from the pinned solver counts as one."""
 
+import os
 import stat
 
 import pytest
 
+from invexalign import solver
 from invexalign.solver import ERROR, SAT, UNKNOWN, UNSAT, Budget, Solver, SolverMissing, find_bitwuzla
 
 HARD = """(set-logic QF_BV)
@@ -42,12 +44,18 @@ def test_reading_the_answer(tmp_path, body, status):
 
 
 def test_a_solver_that_ignores_its_time_limit(tmp_path, monkeypatch):
-    import subprocess
-
-    real = subprocess.run
-    monkeypatch.setattr(subprocess, "run", lambda *a, timeout, **k: real(*a, timeout=0.2, **k))
+    monkeypatch.setattr(solver, "GRACE", 0.2)
     answer = fake(tmp_path, "exec sleep 5").run_text("", Budget(timeout_ms=1))
     assert answer.status == UNKNOWN and "time limit" in answer.detail
+
+
+def test_it_measures_the_memory_of_the_solver_and_not_its_own(tmp_path):
+    ballast = bytearray(200 << 20)
+    small, large = fake(tmp_path, "sleep 0.2; echo sat"), fake(tmp_path, "exec python3 -c 'b = bytearray(90 << 20); import time; time.sleep(0.3)'", "large")
+    small.run_text("", Budget())
+    large.run_text("", Budget())
+    assert 0 < small.peak_mb < 40 and 90 <= large.peak_mb < 160 < solver.peak_memory(os.getpid())
+    assert len(ballast) and solver.peak_memory(2**30) == 0
 
 
 def test_time_limit(bitwuzla):

@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 
 from .bundle import TERMINATION, Bundle, BundleError, damaged, digest, read
 from .case import CaseError
-from .graph import structural_problems
+from .graph import graph_checks
 from .machine import Function
 from .rules import Rules, loops_without_rank
 from .smtlib import SyntaxProblem, read_script
@@ -116,9 +116,12 @@ def _queries(bundle: Bundle, solver: Solver, second: Solver | None, budget: Budg
 def _proof(bundle: Bundle, report: Report) -> None:
     """Check that these queries are exactly the ones an equivalence proof needs."""
     problem, graph = bundle.problem, bundle.graph
-    if wrong := structural_problems(graph, *(p.function for p in problem.parties)):
+    checks = graph_checks(graph, *(p.function for p in problem.parties))
+    if wrong := [found for problems in checks.values() for found in problems]:
         report.problems += wrong
         return
+    if bundle.index.get("graph checks") != checks:
+        report.problems.append("the graph checks in the index are not the ones that this graph passes")
     if bundle.case.memory.mode != "symbolic":
         report.problems.append("the bounded memory mode cannot prove equivalence")
     needed = {o.id: o for o in Rules(problem, graph, bundle.invariants).all(bundle.ranks)}

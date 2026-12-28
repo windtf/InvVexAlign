@@ -19,9 +19,9 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from .contract import Fact, Problem
-from .graph import START, Graph, Node, explore, structural_problems
+from .graph import START, Graph, Node, explore, graph_checks
 from .learn import Vocabulary, candidate_facts, states_at_nodes
-from .machine import RETURNED, UNFINISHED, UNSAFE, UNSUPPORTED
+from .machine import RETURNED, UNFINISHED, UNSAFE, UNSUPPORTED, in_words
 from .refine import Refined, find_ranks, minimise, refine
 from .rules import Obligation, Rank, Rules, loops_without_rank
 from .search import Candidate, Limits, candidates, rejection
@@ -81,8 +81,13 @@ class Attempt:
     graph: Graph
     refined: Refined
     ranks: list[Rank]
-    structure: list[str]
+    #: Each check of the graph itself, and the problems it found.
+    checks: dict[str, list[str]]
     checked: list[Checked]
+
+    @property
+    def structure(self) -> list[str]:
+        return [problem for problems in self.checks.values() for problem in problems]
 
     @property
     def failures(self) -> list[Checked]:
@@ -218,7 +223,7 @@ def attempt_proof(problem: Problem, candidate: Candidate, training: Sequence[Pai
     """Learn invariants for one graph and check the complete set of obligations."""
     graph = candidate.graph
     assert graph is not None
-    structure = structural_problems(graph, problem.parties[0].function, problem.parties[1].function)
+    checks = graph_checks(graph, problem.parties[0].function, problem.parties[1].function)
     labels = (problem.parties[0].label, problem.parties[1].label)
     with clock("learning"):
         vocabulary = Vocabulary(problem, training)
@@ -231,7 +236,7 @@ def attempt_proof(problem: Problem, candidate: Candidate, training: Sequence[Pai
         ranks, _ = find_ranks(problem, graph, refined.invariants, vocabulary, candidate.explored, settings.solver, settings.quick)
     with clock("proof"):
         checked = check(list(Rules(problem, graph, refined.invariants).all(ranks)), settings)
-    return Attempt(candidate, graph, refined, ranks, structure, checked)
+    return Attempt(candidate, graph, refined, ranks, checks, checked)
 
 
 def _best(attempts: Sequence[Attempt]) -> Attempt | None:
@@ -320,7 +325,7 @@ def explain(failures: Sequence[Checked], attempt: Attempt | None) -> tuple[str, 
             for side in ("left", "right"):
                 last = obligation.refs[side][-1]  # type: ignore[index]
                 if last.startswith("!"):
-                    return "unsupported", f"unsupported behaviour may be reached: {last}"
+                    return "unsupported", f"unsupported behaviour may be reached: {in_words(last)}"
             return "coverage", f"incomplete coverage, cannot show that {obligation.purpose}"
     return obligation.kind, f"cannot show that {obligation.purpose}"
 
