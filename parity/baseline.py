@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Run InvVexAlign as it was before this work on all 59 cases.
+"""Run InvVexAlign as it was before this work on all 59 comparisons.
 
-    .venv/bin/python parity/baseline.py
+    .venv/bin/python parity/baseline.py            print what comes out
+    .venv/bin/python parity/baseline.py --record   and write baseline/before.json
 
-This takes the source of revision 3c0375c out of the repository's history, so it
-keeps giving the same answers after the tool has moved on. For each case it
-records the first instruction that the tool refuses in each function, what
-stands in the way of writing the reference's contract as a case file, and the
-verdict on the nearest contract that such a file can express.
+The source comes from revision 3c0375c in the repository's history, so the answers stay the
+same after the tool has moved on. The theorem comes from contracts.toml. The old case files
+can state it for one comparison only. For each other one this program offers the old tool the
+closest statement of the exact theorem, records how it is turned down, and reports
+``contract_unrepresentable``.
+
+A second run on a contract that the old tool does accept shows the first instruction that stops
+it. That is a diagnosis. It says nothing about the theorem, and its verdict never counts.
 """
 
 from __future__ import annotations
 
+import argparse
 import io
 import json
 import logging
@@ -22,13 +27,19 @@ import tarfile
 import tempfile
 import time
 
-HERE = pathlib.Path(__file__).resolve().parent
-REVISION = "3c0375c129e2c1b26c59370b9be8ffba927670d3afd52e1197de93f0f39c2ae8"
-RESULTS = HERE / "baseline" / "invexalign.json"
-SECONDS_PER_QUERY = 20
+import contracts
+import rebuild
 
-FIXED = {"base": 0x601080, "count": 128, "stride": 4}
-FIXED_MESSAGE = "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input"
+HERE = pathlib.Path(__file__).resolve().parent
+REVISION = json.loads((HERE / "frozen.json").read_text())["revisions"]["before"]["id"]
+RESULTS = HERE / "baseline" / "before.json"
+SECONDS_PER_QUERY = 20
+UNREPRESENTABLE = "contract_unrepresentable"
+
+#: Names of the parameters in the old case files, and the registers that hold them.
+PARAMETERS = {"paper_example": {"B": "rdi", "N": "rsi"}, "strlen": {"S": "rdi"}, "aplas17": {"N": "edi"}, "tsvc": {"N": "rdi"}}
+FIXED = "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
+ANYWHERE = "The old contracts allow reads from a declared buffer only. The theorem allows them anywhere."
 
 
 def old_source(folder: pathlib.Path) -> None:
@@ -39,60 +50,62 @@ def old_source(folder: pathlib.Path) -> None:
     sys.path.insert(0, str(folder / "src"))
 
 
-def side(case: dict, which: str, arguments: dict[str, str]) -> dict:
-    here = case[which]
-    return {"binary": here["binary"], "sha256": here["sha256"], "symbol": here["function"], "isa": "x86_64", "abi": "sysv", "arguments": arguments}
+def _assumptions(case: contracts.Contract, parameters: dict[str, str]) -> dict[str, str]:
+    """The assumption of the theorem, about the parameters instead of the registers that hold them."""
+    names = {register: name for name, register in parameters.items()}
+    return {what: " ".join(_renamed(formula, names)) for what, formula in case.assume_smt.items() if "rsp" not in formula}
 
 
-def contracts(name: str) -> tuple[dict, str, dict | None]:
-    """The reference's contract, what the old tool lacks for it, and the nearest one that it can read.
+def _renamed(formula: str, names: dict[str, str]) -> list[str]:
+    return ["".join(names.get(part, part) for part in _split(word)) for word in formula.split()]
 
-    Only the running example fits as it is.
-    """
-    if name == "paper_example":
-        assume = {
-            "N is below 268435455": "(bvult N #x000000000fffffff)",
-            "B is below 1152921504606846975": "(bvult B #x0fffffffffffffff)",
-        }
+
+def _split(word: str) -> list[str]:
+    closing = len(word) - len(word.rstrip(")"))
+    return [word[: len(word) - closing], ")" * closing]
+
+
+def statements(case: contracts.Contract) -> tuple[dict, str, dict | None]:
+    """For the old tool: the theorem as closely as its files can state it, what is lost, and a contract to diagnose with."""
+    family = contracts.family(case.id)
+    assume = _assumptions(case, PARAMETERS[family])
+    if family == "paper_example":
         return {"inputs": {"B": 64, "N": 64}, "assume": assume, "buffer": {"base": "B", "count": "N", "stride": 4}}, "", None
-    if name == "strlen":
-        text = {"base": "S", "count": 4096, "stride": 1, "access": "read-only"}
-        ends = {"the string ends": "(= (select Heap S) #x00)"}
-        near = {"inputs": {"S": 64}, "returns": 64, "buffer": text}
-        return {**near, "assume": ends}, "a contract cannot speak about what is in memory, so it cannot say that the string ends", near
-    if name == "aplas17":
-        near = {"inputs": {"N": 32}, "returns": 32}
-        return {"inputs": {"N": 32}, "assume": {"N is at most 144": "(bvule N #x00000090)"}, "buffer": FIXED}, FIXED_MESSAGE, near
-    few = {"N is at most 15": "(bvule N #x000000000000000f)"}
-    near = {"inputs": {"N": 64}, "returns": 32, "assume": few}
-    return {**near, "buffer": FIXED}, FIXED_MESSAGE, near
+    if family == "strlen":
+        near = {"inputs": {"S": 64}, "returns": 64, "buffer": {"base": "S", "count": 4096, "stride": 1, "access": "read-only"}}
+        return {"inputs": {"S": 64}, "returns": 64, "buffer": {"base": 0, "count": 1 << 64, "stride": 1, "access": "read-only"}}, ANYWHERE, near
+    first = min(case.arrays, key=lambda array: array.address)
+    buffer = {"base": first.address, "count": first.count, "stride": first.stride}
+    # Without a buffer the old tool insists on a result, so the diagnosis compares eax, which the theorem does not.
+    if family == "aplas17":
+        return {"inputs": {"N": 32}, "buffer": buffer}, FIXED, {"inputs": {"N": 32}, "returns": 32}
+    return {"inputs": {"N": 64}, "assume": assume, "buffer": buffer}, FIXED, {"inputs": {"N": 64}, "returns": 32, "assume": assume}
 
 
-ARGUMENTS = {"paper_example": {"B": "rdi", "N": "rsi"}, "strlen": {"S": "rdi"}, "aplas17": {"N": "edi"}}
-
-
-def first_refusal(project, function, case: dict, which: str) -> dict | None:
-    """The first instruction that the tool would not take, with its bytes and its VEX operations."""
+def first_refusal(project, function) -> dict | None:
+    """The first instruction that the old tool would not take, with its bytes and its VEX operations."""
     if not function.unsupported:
         return None
     reason, _, offset = function.unsupported[0].partition(" at +")
     address = function.address + int(offset, 16)
     line = next(project.arch.capstone.disasm(project.loader.memory.load(address, 16), address, 1))
     irsb = project.factory.block(address, size=line.size, opt_level=0).vex
-    statements = {type(s).__name__ for s in irsb.statements} - {"IMark", "AbiHint", "NoOp"}
+    statements_ = {type(s).__name__ for s in irsb.statements} - {"IMark", "AbiHint", "NoOp"}
     return {
         "reason": reason,
         "address": hex(address),
         "offset": f"+{offset}",
         "bytes": line.bytes.hex(),
         "instruction": f"{line.mnemonic} {line.op_str}".strip(),
-        "vex": sorted({*irsb.operations, *statements}),
+        "vex": sorted({*irsb.operations, *statements_}),
     }
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--record", action="store_true")
+    record = parser.parse_args().record
     logging.disable(logging.ERROR)
-    cases = json.loads((HERE / "manifest.json").read_text())["cases"]
     rows = {}
     with tempfile.TemporaryDirectory() as scratch:
         old_source(pathlib.Path(scratch))
@@ -102,33 +115,44 @@ def main() -> int:
         from invexalign.solver import find_bitwuzla
 
         solver = find_bitwuzla(str(HERE.parent / ".tools" / "bitwuzla" / "bin" / "bitwuzla"))
-        for name, case in cases.items():
-            started = time.perf_counter()
-            row: dict = {"refused": {}, "contract": ""}
-            exact, missing, near = contracts(name)
-            arguments = ARGUMENTS.get(name, {"N": "rdi"})
+        for name in contracts.names():
+            case = contracts.contract(name)
             whole = {"schema": 1, "name": name.replace("_", "-"), "solver": {"timeout_ms": 1000 * SECONDS_PER_QUERY}}
-            whole |= {which: side(case, which, arguments) for which in ("left", "right")}
+            for which, program in (("left", case.left), ("right", case.right)):
+                path = f"binaries/{program.image}"
+                side = {"binary": path, "sha256": rebuild.sha256(HERE / path), "symbol": program.function, "isa": case.isa, "abi": case.abi}
+                whole[which] = side | {"arguments": PARAMETERS[contracts.family(name)]}
+
+            def attempt(contract: dict, whole: dict = whole) -> tuple[dict, dict]:
+                started = time.perf_counter()
+                found = from_mapping({**whole, "contract": contract}, HERE)
+                stops = {}
+                for which in ("left", "right"):
+                    here = getattr(found, which)
+                    project = open_binary(here.binary, here.abi, 0x400000)
+                    if refusal := first_refusal(project, lift_symbol(project, here.symbol, here.abi)):
+                        stops[which] = refusal
+                outcome = run(found, solver)
+                return {"verdict": outcome.verdict, "reason": outcome.reason, "seconds": round(time.perf_counter() - started, 1)}, stops
+
+            exact, lost, near = statements(case)
+            row: dict = {"contract": {"version": case.version, "sha256": case.digest}}
             try:
-                found = from_mapping({**whole, "contract": exact}, HERE)
+                answer, stops = attempt(exact)
+                row |= {"outcome": answer["verdict"], **{key: answer[key] for key in ("reason", "seconds")}}
             except CaseError as problem:
-                row["contract"] = f"{missing} ({problem})"
-                found = from_mapping({**whole, "contract": near}, HERE)
-            for which in ("left", "right"):
-                here = getattr(found, which)
-                project = open_binary(here.binary, here.abi, 0x400000)
-                function = lift_symbol(project, here.symbol, here.abi)
-                if refusal := first_refusal(project, function, case, which):
-                    row["refused"][which] = refusal
-            outcome = run(found, solver)
-            row |= {"verdict": outcome.verdict, "reason": outcome.reason, "on the reference's contract": not row["contract"]}
-            row["seconds"] = round(time.perf_counter() - started, 1)
+                if near is None:
+                    raise
+                diagnosis, stops = attempt(near)
+                row |= {"outcome": UNREPRESENTABLE, "reason": lost, "the old tool says": str(problem)}
+                row["diagnosis on another contract"] = {"contract": near, **diagnosis}
+            row["first unsupported instruction"] = stops
             rows[name] = row
-            print(f"baseline: {name:14} {row['verdict']:10} {row['reason'][:110]}", flush=True)
+            print(f"baseline: {name:14} {row['outcome']:26} {row['reason'][:100]}", flush=True)
         tools = versions() | {"bitwuzla": solver.version}
-    RESULTS.parent.mkdir(exist_ok=True)
-    text = json.dumps({"revision": REVISION, "versions": tools, "seconds per query": SECONDS_PER_QUERY, "cases": rows}, indent=2)
-    RESULTS.write_text(text + "\n")
+    if record:
+        found = {"schema": 2, "revision": REVISION, "versions": tools, "seconds per query": SECONDS_PER_QUERY, "cases": rows}
+        RESULTS.write_text(json.dumps(found, indent=1) + "\n")
     return 0
 
 

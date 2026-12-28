@@ -1,0 +1,2268 @@
+{
+ "schema": 2,
+ "revision": "3c0375c129e2c1b26c59370b9be8ffba927670d3afd52e1197de93f0f39c2ae8",
+ "versions": {
+  "python": "3.13.18",
+  "angr": "10.0.10",
+  "pyvex": "10.0.10",
+  "archinfo": "10.0.10",
+  "cle": "10.0.10",
+  "capstone": "5.0.9",
+  "bitwuzla": "0.11.1"
+ },
+ "seconds per query": 20,
+ "cases": {
+  "paper_example": {
+   "contract": {
+    "version": 1,
+    "sha256": "6838fcf6d5403f6553f3492a77e92230b3a899a2c6b23ba49551c429d40cb442"
+   },
+   "outcome": "EQUIVALENT",
+   "reason": "all 88 obligations hold",
+   "seconds": 10.2,
+   "first unsupported instruction": {}
+  },
+  "strlen": {
+   "contract": {
+    "version": 1,
+    "sha256": "818f8a5e43694f8d0cc9ff8c8024c290174f98781f23b3bea93d7df254157348"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts allow reads from a declared buffer only. The theorem allows them anywhere.",
+   "the old tool says": "contract.buffer.base must be a string, not 0",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "S": 64
+     },
+     "returns": 64,
+     "buffer": {
+      "base": "S",
+      "count": 4096,
+      "stride": 1,
+      "access": "read-only"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in func_1 with S = 0x1df8b8d706f0: load of 8 bytes at +0x48 touches 0x1df8b8d716f0, outside the public region",
+    "seconds": 1.0
+   },
+   "first unsupported instruction": {}
+  },
+  "aplas17": {
+   "contract": {
+    "version": 1,
+    "sha256": "6eaa175dcbafa09dfb11a9374bb6b1e92e1ca5ed8b3d3984f94d501107bae448"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 32
+     },
+     "returns": 32
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in sum_positive with N = 3: load of 4 bytes at +0x3f touches 0x7fff0782d6a4, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "left": {
+     "reason": "load-from-fixed-address",
+     "address": "0x40055e",
+     "offset": "+0x28",
+     "bytes": "8b051c0b2000",
+     "instruction": "mov eax, dword ptr [rip + 0x200b1c]",
+     "vex": [
+      "Iop_32Uto64",
+      "Iop_Add64",
+      "Put",
+      "WrTmp"
+     ]
+    },
+    "right": {
+     "reason": "load-from-fixed-address",
+     "address": "0x40053a",
+     "offset": "+0x4",
+     "bytes": "8b0d400b2000",
+     "instruction": "mov ecx, dword ptr [rip + 0x200b40]",
+     "vex": [
+      "Iop_32Uto64",
+      "Iop_Add64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s000-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "850a7db796e7de06b444746b1a70ccdb402f624434874b50237e10b27d584afe"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s000 with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+    "seconds": 0.1
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x6030be",
+     "offset": "+0xe",
+     "bytes": "660f6f0dbae9ffff",
+     "instruction": "movdqa xmm1, xmmword ptr [rip - 0x1646]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s000-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "f0c2a4dfbdba3a16d21865b546c679491df6f1d3b41da33abe7b51d07f25122c"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s000 with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x603100",
+     "offset": "+0x30",
+     "bytes": "660f6f0578ebffff",
+     "instruction": "movdqa xmm0, xmmword ptr [rip - 0x1488]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s1112-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "faeedbe681863d59ceb44d2934c9471ecd326ddc3745105234ff1c41ed193d1c"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s1112 with N = 3: load of 4 bytes at +0xe touches 0x6012dc, outside the public region",
+    "seconds": 0.1
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x60344a",
+     "offset": "+0x1a",
+     "bytes": "660f6f0d2ee6ffff",
+     "instruction": "movdqa xmm1, xmmword ptr [rip - 0x19d2]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s1112-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "6a9fef4bedc1dee8e8bf580482e20b116c866f389d2216f39fc8202daa2da3ac"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s1112 with N = 3: load of 4 bytes at +0xe touches 0x6012dc, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x60344d",
+     "offset": "+0x4d",
+     "bytes": "660f6f052be8ffff",
+     "instruction": "movdqa xmm0, xmmword ptr [rip - 0x17d5]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s112-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "a16ef2ad67a84879a1a75709db4af268525370c4f3083ac1a3b66cd72f5bbab5"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s112 with N = 3: load of 4 bytes at +0x13 touches 0x6012dc, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqu",
+     "address": "0x6031f0",
+     "offset": "+0x50",
+     "bytes": "f3410f6f0433",
+     "instruction": "movdqu xmm0, xmmword ptr [r11 + rsi]",
+     "vex": [
+      "Iop_Add64",
+      "Iop_Shl64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s112-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "52b86e63a622393bfb87d9bbfd6808c78f4a92a2ec4cba1c78070a05eaa87361"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s112 with N = 3: load of 4 bytes at +0x13 touches 0x6012dc, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {}
+  },
+  "s121-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "eda63066d466ef6b35c17fdd347413f545e38564f88424b62572477951788f37"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s121 with N = 3: load of 4 bytes at +0x20 touches 0x601280, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqu",
+     "address": "0x603532",
+     "offset": "+0x32",
+     "bytes": "f30f6f8284106000",
+     "instruction": "movdqu xmm0, xmmword ptr [rdx + 0x601084]",
+     "vex": [
+      "Iop_Add64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s121-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "5bbe6625cba9e2cff66fe1d02b2b30cf313588283ac2b6b3bf8229b7effaa6a0"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s121 with N = 3: load of 4 bytes at +0x20 touches 0x601280, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqu",
+     "address": "0x603590",
+     "offset": "+0x40",
+     "bytes": "f30f6f04b584106000",
+     "instruction": "movdqu xmm0, xmmword ptr [rsi*4 + 0x601084]",
+     "vex": [
+      "Iop_Add64",
+      "Iop_Shl64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s1221-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "f71aa1505b1eae808dc4f8f890a2e59aef50ec0dd928cdb8347753d131144906"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s1221 with N = 3: load of 4 bytes at +0x1c touches 0x601290, outside the public region",
+    "seconds": 0.1
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x603bef",
+     "offset": "+0xf",
+     "bytes": "660f6f0589d4ffff",
+     "instruction": "movdqa xmm0, xmmword ptr [rip - 0x2b77]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s1221-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "e9656982de7d1c15c0b7e2434ed09b7ceb005e74b9084f44300c5282c0d12d5f"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s1221 with N = 3: load of 4 bytes at +0x1c touches 0x601290, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x603970",
+     "offset": "+0x30",
+     "bytes": "660f6f04bd90126000",
+     "instruction": "movdqa xmm0, xmmword ptr [rdi*4 + 0x601290]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Iop_Shl64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s122-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "e0e5f99e556829c6427915d13c94da88f4957acf383c2d68ba3558a50b611418"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s122 with N = 3: load of 4 bytes at +0x24 touches 0x6012dc, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "load-from-fixed-address",
+     "address": "0x603601",
+     "offset": "+0x31",
+     "bytes": "010d7ddaffff",
+     "instruction": "add dword ptr [rip - 0x2583], ecx",
+     "vex": [
+      "Iop_32Uto64",
+      "Iop_64to32",
+      "Iop_Add32",
+      "Iop_Add64",
+      "Put",
+      "Store",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s122-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "5b2cefe20ff0eec5883565533da9ecf0ebdae336c5aaf22ae7af1c564f14ccb2"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s122 with N = 3: load of 4 bytes at +0x24 touches 0x6012dc, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {}
+  },
+  "s1251-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "dac811d60901f09baf14405f963c2c5ba8822892a5efce1554e27ffe41bf2d1b"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s1251 with N = 3: load of 4 bytes at +0x1b touches 0x601480, outside the public region",
+    "seconds": 0.1
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x603e40",
+     "offset": "+0x20",
+     "bytes": "660f6f8080126000",
+     "instruction": "movdqa xmm0, xmmword ptr [rax + 0x601280]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s1251-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "130a03c3bf91d07956e9d052ad0dd94d2f32fd365a150086bda8bc329de332ad"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s1251 with N = 3: load of 4 bytes at +0x1b touches 0x601480, outside the public region",
+    "seconds": 0.3
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x603ce0",
+     "offset": "+0x40",
+     "bytes": "660f6f048d80146000",
+     "instruction": "movdqa xmm0, xmmword ptr [rcx*4 + 0x601480]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Iop_Shl64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s127-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "3f9e0c9d50c747144a4730ac7dff54ee15baca78e665f94a99a17c747a289819"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s127 with N = 3: load of 4 bytes at +0x20 touches 0x601280, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x603812",
+     "offset": "+0x32",
+     "bytes": "660f6f8280126000",
+     "instruction": "movdqa xmm0, xmmword ptr [rdx + 0x601280]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s127-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "9f24f32d4229fe3155cf7560ee91aca5cf0985654e18fb1fcfeb3fa3da5f6c41"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s127 with N = 3: load of 4 bytes at +0x20 touches 0x601280, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {}
+  },
+  "s1281-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "4a8ca016b5660b37d2e94d5bc7e05a5d398d667bdead52716c53cae72e1a0bfa"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s1281 with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+    "seconds": 0.1
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "pcmpeqd",
+     "address": "0x6041ce",
+     "offset": "+0xe",
+     "bytes": "660f76d2",
+     "instruction": "pcmpeqd xmm2, xmm2",
+     "vex": [
+      "Iop_CmpEQ32x4",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s1281-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "52f2284e2f15ddb00265c2683fa0ce8091abb9baf1dd512571c9ff8c86249c07"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s1281 with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "pcmpeqd",
+     "address": "0x603e22",
+     "offset": "+0x32",
+     "bytes": "660f76c0",
+     "instruction": "pcmpeqd xmm0, xmm0",
+     "vex": [
+      "Iop_CmpEQ32x4",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s1351-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "a25dcd75da3828e46ca5687328e0d3a12b80b17f28085636c397a3f6d4981d73"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s1351 with N = 3: load of 4 bytes at +0xc touches 0x601480, outside the public region",
+    "seconds": 0.1
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x604554",
+     "offset": "+0x14",
+     "bytes": "660f6f8080126000",
+     "instruction": "movdqa xmm0, xmmword ptr [rax + 0x601280]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s1351-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "150719098125cbb3593e6e0c450069d600e34b7215703e531da925e02d49d905"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s1351 with N = 3: load of 4 bytes at +0xc touches 0x601480, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x604050",
+     "offset": "+0x60",
+     "bytes": "660f6f048d90126000",
+     "instruction": "movdqa xmm0, xmmword ptr [rcx*4 + 0x601290]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Iop_Shl64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s162-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "9c738f1bd44a9685919c1cd8a94dcf8d4a5071995c46a07509212a7d5fc7d16f"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s162 with N = 3: load of 4 bytes at +0x20 touches 0x601280, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqu",
+     "address": "0x6039b2",
+     "offset": "+0x32",
+     "bytes": "f30f6f8a84106000",
+     "instruction": "movdqu xmm1, xmmword ptr [rdx + 0x601084]",
+     "vex": [
+      "Iop_Add64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s162-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "60378e0dcf3de03a423cc284a180fbbd69b9bc4a83f1cd886e6a7eea56c5a79f"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s162 with N = 3: load of 4 bytes at +0x20 touches 0x601280, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqu",
+     "address": "0x6036e0",
+     "offset": "+0x40",
+     "bytes": "f30f6f04b584106000",
+     "instruction": "movdqu xmm0, xmmword ptr [rsi*4 + 0x601084]",
+     "vex": [
+      "Iop_Add64",
+      "Iop_Shl64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s173-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "1329ce0780c8630e2c72e451cb8ee21e6d62c76014a68a165f830c1fe4ae3545"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s173 with N = 3: load of 4 bytes at +0x1f touches 0x601280, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x603aa8",
+     "offset": "+0x38",
+     "bytes": "660f6f8080106000",
+     "instruction": "movdqa xmm0, xmmword ptr [rax + 0x601080]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s173-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "91f48dcc29522d099a2de3d59bef39d5c02e8676905f595c2a5690f0a4019517"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s173 with N = 3: load of 4 bytes at +0x1f touches 0x601280, outside the public region",
+    "seconds": 0.3
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x603820",
+     "offset": "+0xa0",
+     "bytes": "660f6f048d80126000",
+     "instruction": "movdqa xmm0, xmmword ptr [rcx*4 + 0x601280]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Iop_Shl64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s176-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "e024130ff4369f1346f68d92f417bfbe4b5f4dda0f7ad1525a5dc3c8a65a1204"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s176 with N = 3: load of 4 bytes at +0x3e touches 0x601480, outside the public region",
+    "seconds": 0.4
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movd",
+     "address": "0x604bcf",
+     "offset": "+0x8f",
+     "bytes": "660f6e5424e4",
+     "instruction": "movd xmm2, dword ptr [rsp - 0x1c]",
+     "vex": [
+      "Iop_32UtoV128",
+      "Iop_Add64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s176-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "064074015e399677e1c49dbf7f84299dffb130d80e98296250b35dd6e26df378"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s176 with N = 3: load of 4 bytes at +0x3e touches 0x601480, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {}
+  },
+  "s2244-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "38c910c6c7fd3c478ebc2612a509f31f34741ba21c1b94ca61a5dad0f0d603eb"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s2244 with N = 3: load of 4 bytes at +0x20 touches 0x601280, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x603cd2",
+     "offset": "+0x32",
+     "bytes": "660f6f8280126000",
+     "instruction": "movdqa xmm0, xmmword ptr [rdx + 0x601280]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s2244-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "ef9f6a78236bafbeff175f78d43220582433d5e0ca1e7afe3a90412e78d54b6b"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s2244 with N = 3: load of 4 bytes at +0x20 touches 0x601280, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x603b10",
+     "offset": "+0x40",
+     "bytes": "660f6f04b580126000",
+     "instruction": "movdqa xmm0, xmmword ptr [rsi*4 + 0x601280]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Iop_Shl64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s243-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "becabd8cdd7db5eda86d16ecc79de6f660adb031d8de115ff1ff4d6b4ccfb428"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s243 with N = 3: load of 4 bytes at +0x20 touches 0x601680, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {}
+  },
+  "s243-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "993538c3c896f16f7d1024623d59d71db5581d7f0975af43f5b100250608fe63"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s243 with N = 3: load of 4 bytes at +0x20 touches 0x601680, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x603a00",
+     "offset": "+0x40",
+     "bytes": "660f6f04b578166000",
+     "instruction": "movdqa xmm0, xmmword ptr [rsi*4 + 0x601678]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Iop_Shl64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s251-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "12dbb690f86a27f2daac5a46359113eab98aa55a4b753f391af8554504b13768"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s251 with N = 3: load of 4 bytes at +0x1b touches 0x601480, outside the public region",
+    "seconds": 0.1
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x603de0",
+     "offset": "+0x20",
+     "bytes": "660f6f8080146000",
+     "instruction": "movdqa xmm0, xmmword ptr [rax + 0x601480]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s251-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "b82e550a49dda8f69036865df34068cff2986da62b4c9f1f7b89964f8774bcf2"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s251 with N = 3: load of 4 bytes at +0x1b touches 0x601480, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x603c00",
+     "offset": "+0x30",
+     "bytes": "660f6f048d80166000",
+     "instruction": "movdqa xmm0, xmmword ptr [rcx*4 + 0x601680]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Iop_Shl64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s3251-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "3533ebaffa3dbd0afde5e742c7f8b48bb6bac867bee10cf3457e1bd088b507a7"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s3251 with N = 3: load of 4 bytes at +0x20 touches 0x601480, outside the public region",
+    "seconds": 0.4
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x603ec6",
+     "offset": "+0x36",
+     "bytes": "660f6f8e80146000",
+     "instruction": "movdqa xmm1, xmmword ptr [rsi + 0x601480]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s3251-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "3146541146a4b600dcf517b114355db0a059904eb1e207a26c4fe14b19dcedac"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s3251 with N = 3: load of 4 bytes at +0x20 touches 0x601480, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "load-from-fixed-address",
+     "address": "0x603d9b",
+     "offset": "+0xb",
+     "bytes": "8b0ddfd2ffff",
+     "instruction": "mov ecx, dword ptr [rip - 0x2d21]",
+     "vex": [
+      "Iop_32Uto64",
+      "Iop_Add64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s351-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "cefb6efbb6d6ffbc0318652ea3a97595850772a970014c96ce9d74026f0e1208"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "unsupported behaviour in s351 with N = 3: load-from-fixed-address at +0x0",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "left": {
+     "reason": "load-from-fixed-address",
+     "address": "0x6036d8",
+     "offset": "+0x0",
+     "bytes": "8b0da2ddffff",
+     "instruction": "mov ecx, dword ptr [rip - 0x225e]",
+     "vex": [
+      "Iop_32Uto64",
+      "Iop_Add64",
+      "Put",
+      "WrTmp"
+     ]
+    },
+    "right": {
+     "reason": "load-from-fixed-address",
+     "address": "0x6042f3",
+     "offset": "+0x3",
+     "bytes": "8b0d87d1ffff",
+     "instruction": "mov ecx, dword ptr [rip - 0x2e79]",
+     "vex": [
+      "Iop_32Uto64",
+      "Iop_Add64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s351-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "7a314afe768ae0ee8ff498974d5ba8542e33bf25a6d0849db53577cd2f2750d7"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "unsupported behaviour in s351 with N = 3: load-from-fixed-address at +0x0",
+    "seconds": 0.1
+   },
+   "first unsupported instruction": {
+    "left": {
+     "reason": "load-from-fixed-address",
+     "address": "0x6036d8",
+     "offset": "+0x0",
+     "bytes": "8b0da2ddffff",
+     "instruction": "mov ecx, dword ptr [rip - 0x225e]",
+     "vex": [
+      "Iop_32Uto64",
+      "Iop_Add64",
+      "Put",
+      "WrTmp"
+     ]
+    },
+    "right": {
+     "reason": "load-from-fixed-address",
+     "address": "0x603f9d",
+     "offset": "+0xd",
+     "bytes": "8b15ddd4ffff",
+     "instruction": "mov edx, dword ptr [rip - 0x2b23]",
+     "vex": [
+      "Iop_32Uto64",
+      "Iop_Add64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s452-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "9dbe569a1aa8e51b25c31398b676f105fd6a70362b7f295ee1f75c5f43d49a18"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "unsupported behaviour in s452 with N = 3: pxor at +0x17",
+    "seconds": 0.1
+   },
+   "first unsupported instruction": {
+    "left": {
+     "reason": "pxor",
+     "address": "0x603781",
+     "offset": "+0x17",
+     "bytes": "660fefd2",
+     "instruction": "pxor xmm2, xmm2",
+     "vex": [
+      "Iop_XorV128",
+      "Put",
+      "WrTmp"
+     ]
+    },
+    "right": {
+     "reason": "movdqa",
+     "address": "0x60458e",
+     "offset": "+0xe",
+     "bytes": "660f6f2d0ad5ffff",
+     "instruction": "movdqa xmm5, xmmword ptr [rip - 0x2af6]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s452-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "f6dbcf81818633a2ed6a0f980d5f641484091914c1526770c181d739fa979874"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "unsupported behaviour in s452 with N = 3: pxor at +0x17",
+    "seconds": 0.1
+   },
+   "first unsupported instruction": {
+    "left": {
+     "reason": "pxor",
+     "address": "0x603781",
+     "offset": "+0x17",
+     "bytes": "660fefd2",
+     "instruction": "pxor xmm2, xmm2",
+     "vex": [
+      "Iop_XorV128",
+      "Put",
+      "WrTmp"
+     ]
+    },
+    "right": {
+     "reason": "cvtsi2ss",
+     "address": "0x6040d0",
+     "offset": "+0x10",
+     "bytes": "f30f2a048580126000",
+     "instruction": "cvtsi2ss xmm0, dword ptr [rax*4 + 0x601280]",
+     "vex": [
+      "Iop_64to32",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_F64toF32",
+      "Iop_I32StoF64",
+      "Iop_Shl64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s453-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "3a436fb6216044d92306d0728854c7dfff08eef09cf76697b0c7d37557799778"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s453 with N = 3: load of 4 bytes at +0x1c touches 0x601280, outside the public region",
+    "seconds": 0.1
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x604a9e",
+     "offset": "+0xe",
+     "bytes": "660f6f1d1ad0ffff",
+     "instruction": "movdqa xmm3, xmmword ptr [rip - 0x2fe6]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "s453-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "f9bba2eaa700891a8e452d70f359e45cd92cbcde28f82b9716fce2b2b57b280c"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in s453 with N = 3: load of 4 bytes at +0x1c touches 0x601280, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {}
+  },
+  "sum1d-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "0c8fdf177316ab910815507578d77cdf90989d38e5f4f2673f23ed6c89fb9700"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in sum1d with N = 3: load of 4 bytes at +0x20 touches 0x601080, outside the public region",
+    "seconds": 0.1
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "pxor",
+     "address": "0x60305e",
+     "offset": "+0xe",
+     "bytes": "660fefc0",
+     "instruction": "pxor xmm0, xmm0",
+     "vex": [
+      "Iop_XorV128",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "sum1d-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "dea1bfb245fb90db29d2ed174bd449d3e7c9915b191513498c540cdb7beb4efb"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in sum1d with N = 3: load of 4 bytes at +0x20 touches 0x601080, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "pxor",
+     "address": "0x603070",
+     "offset": "+0x30",
+     "bytes": "660fefc0",
+     "instruction": "pxor xmm0, xmm0",
+     "vex": [
+      "Iop_XorV128",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "vdotr-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "15a82100de86a1bfed6e2efe39ea3aa1f7bf38ff5d2d5edf00c008a03a10f15c"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in vdotr with N = 3: load of 4 bytes at +0x20 touches 0x601080, outside the public region",
+    "seconds": 0.1
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "pxor",
+     "address": "0x60482e",
+     "offset": "+0xe",
+     "bytes": "660fefc9",
+     "instruction": "pxor xmm1, xmm1",
+     "vex": [
+      "Iop_XorV128",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "vdotr-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "c6d203fabb991727a4920c8b792a97e4ead3751da39136f6a1198d850979667f"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in vdotr with N = 3: load of 4 bytes at +0x20 touches 0x601080, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "pxor",
+     "address": "0x6045a0",
+     "offset": "+0x30",
+     "bytes": "660fefc0",
+     "instruction": "pxor xmm0, xmm0",
+     "vex": [
+      "Iop_XorV128",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "vpvpv-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "7c56c24d800d7a3cbaf5a6e9ecddabf15bf7455f3f34fbac220cc59488abf7b6"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in vpvpv with N = 3: load of 4 bytes at +0x1b touches 0x601480, outside the public region",
+    "seconds": 0.1
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x6047a0",
+     "offset": "+0x20",
+     "bytes": "660f6f8080126000",
+     "instruction": "movdqa xmm0, xmmword ptr [rax + 0x601280]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "vpvpv-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "aa7c7b3c247e2491d59baf83169ebb3b1be6487c1c603a42a7599500291e037d"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in vpvpv with N = 3: load of 4 bytes at +0x1b touches 0x601480, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x604420",
+     "offset": "+0x30",
+     "bytes": "660f6f048d80146000",
+     "instruction": "movdqa xmm0, xmmword ptr [rcx*4 + 0x601480]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Iop_Shl64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "vpv-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "c78d9cac594646102d4ca91ef886b2fa03c8cce1aa937a63c56dd8d31670ab85"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in vpv with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+    "seconds": 0.1
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x604650",
+     "offset": "+0x20",
+     "bytes": "660f6f8080106000",
+     "instruction": "movdqa xmm0, xmmword ptr [rax + 0x601080]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "vpv-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "3cd75996cb3495f690613d221b9a2c56f656873057fd1cf08e20d7a170318209"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in vpv with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+    "seconds": 0.3
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x604170",
+     "offset": "+0x30",
+     "bytes": "660f6f048d90126000",
+     "instruction": "movdqa xmm0, xmmword ptr [rcx*4 + 0x601290]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Iop_Shl64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "vpvts-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "0209f0f6c0ed70c0d828cc5d2aa8653c2ea85c0725f85699ea8ac18fe4820a66"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in vpvts with N = 3: load of 4 bytes at +0x1d touches 0x601280, outside the public region",
+    "seconds": 0.1
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movd",
+     "address": "0x604734",
+     "offset": "+0x14",
+     "bytes": "660f6e5424f4",
+     "instruction": "movd xmm2, dword ptr [rsp - 0xc]",
+     "vex": [
+      "Iop_32UtoV128",
+      "Iop_Add64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "vpvts-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "3d8c8b63b7e1f0090b3c1931767fb731b805cd355c1c937a9437703bc65944f6"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in vpvts with N = 3: load of 4 bytes at +0x1d touches 0x601280, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movd",
+     "address": "0x604360",
+     "offset": "+0x30",
+     "bytes": "660f6ec6",
+     "instruction": "movd xmm0, esi",
+     "vex": [
+      "Iop_32UtoV128",
+      "Iop_64to32",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "vpvtv-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "aa411a5db324599d464dc125804a3726422be6181ac8b25043a4fa4750c57bde"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in vpvtv with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+    "seconds": 0.1
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x6046f0",
+     "offset": "+0x20",
+     "bytes": "660f6f8080126000",
+     "instruction": "movdqa xmm0, xmmword ptr [rax + 0x601280]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "vpvtv-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "b6530c44f2752d79e993a0792b264783c8fae79c043f81041e32e2a682749510"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in vpvtv with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x6042b0",
+     "offset": "+0x30",
+     "bytes": "660f6f048d80146000",
+     "instruction": "movdqa xmm0, xmmword ptr [rcx*4 + 0x601480]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Iop_Shl64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "vtv-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "b8d6b6de75f81731229e58f1e6feb24adb1272732ee0cfe6e35181c56f6cc12b"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in vtv with N = 3: load of 4 bytes at +0x1b touches 0x601080, outside the public region",
+    "seconds": 0.1
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x6046a0",
+     "offset": "+0x20",
+     "bytes": "660f6f8080106000",
+     "instruction": "movdqa xmm0, xmmword ptr [rax + 0x601080]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "vtv-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "6026ccd11fd70a0622353205345bc18a2386a14f6e71de6b8df8f87a4122cebc"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in vtv with N = 3: load of 4 bytes at +0x1b touches 0x601080, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x604210",
+     "offset": "+0x30",
+     "bytes": "660f6f048d90126000",
+     "instruction": "movdqa xmm0, xmmword ptr [rcx*4 + 0x601290]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Iop_Shl64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "vtvtv-gcc": {
+   "contract": {
+    "version": 1,
+    "sha256": "7b5b5f8d1320c32dfc88c1e972014f6195362b2822a32bf9d70445501407a4d9"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in vtvtv with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+    "seconds": 0.1
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x6047f0",
+     "offset": "+0x20",
+     "bytes": "660f6f8080126000",
+     "instruction": "movdqa xmm0, xmmword ptr [rax + 0x601280]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  },
+  "vtvtv-llvm": {
+   "contract": {
+    "version": 1,
+    "sha256": "1144b46f3333dbf997cfba5c26ad4b6f0d88b3342115a14a7a2ba61326c30e50"
+   },
+   "outcome": "contract_unrepresentable",
+   "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses.",
+   "the old tool says": "contract.buffer.base must be a string, not 6295680",
+   "diagnosis on another contract": {
+    "contract": {
+     "inputs": {
+      "N": 64
+     },
+     "returns": 32,
+     "assume": {
+      "count is at most 15": "(bvule N #x000000000000000f)"
+     }
+    },
+    "verdict": "UNKNOWN",
+    "reason": "safety failure in vtvtv with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+    "seconds": 0.2
+   },
+   "first unsupported instruction": {
+    "right": {
+     "reason": "movdqa",
+     "address": "0x6044d0",
+     "offset": "+0x30",
+     "bytes": "660f6f048d80146000",
+     "instruction": "movdqa xmm0, xmmword ptr [rcx*4 + 0x601480]",
+     "vex": [
+      "Exit",
+      "Iop_Add64",
+      "Iop_And64",
+      "Iop_CmpNE64",
+      "Iop_Shl64",
+      "Put",
+      "WrTmp"
+     ]
+    }
+   }
+  }
+ }
+}

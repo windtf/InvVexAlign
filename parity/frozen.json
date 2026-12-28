@@ -1,0 +1,34 @@
+{
+ "revisions": {
+  "before": {
+   "id": "3c0375c129e2c1b26c59370b9be8ffba927670d3afd52e1197de93f0f39c2ae8",
+   "paths": [],
+   "files": 351
+  },
+  "reviewed": {
+   "id": "6364664cf9b9b4179f0c50521e15ab970bb1b0670f1c02753ada0f1662a956a1",
+   "paths": [
+    "parity",
+    "docs/parity.md",
+    "tests/test_parity.py"
+   ],
+   "files": 118
+  }
+ },
+ "files": {
+  "parity/binaries/tsvc-gcc-O1": "0e1c7c388405d08afbcbf7faf26b505bceda4d02695967d22ca39f8f7e73dac4",
+  "parity/binaries/tsvc-gcc-O3": "c85d9aa7fbeb4b1ce547aea26cdb4e88bd9aa56f3bcaeb5cafb875ebfb3da6cf",
+  "parity/binaries/tsvc-clang-O3": "d1cde74b51d64660ad005801f2882d3eec8790f75a513f5709f30aac2fe0736f",
+  "parity/binaries/paper_example-gcc-O1": "54c51ba5b48a81e37cd90fdf292834f7ff52c2083d9fadf878aecd99618b47fe",
+  "parity/binaries/strlen-gcc-O1": "3f9b6cf2142c03ae8e40fb0cbf0767efc4532fcefdc66fe247795ba2173f1bda",
+  "parity/binaries/aplas17-gcc-O0": "6aa5308e6812e1659b1f0e81d3948594659434a88a4d55976aa4852bc20d33dc",
+  "parity/binaries/aplas17-gcc-O1": "f831236888cd9e8a9530e80e21985fad21d68e577b19df94b63d5aefac4673cb",
+  "parity/benchmarks.json": "e2a2d84af046956b150c6daa44e9cd2f3593780c53079a6741ca8e0d33aba133",
+  "parity/manifest.json": "f533c9f0ed5ab5a68b8a749af1bbbfa17d5e7611a55dcdb278afaa659738c63d",
+  "parity/baseline/suite.json": "cde2b089dfa6333e87669d847e04fb6baa294e79270c60b5e44424b5be837391",
+  "parity/baseline/invexalign.json": "81ebdbc75c00935e09250ec19ba96ef060c0d5507139627003f924ef0fd51121",
+  "parity/baseline/checker.json": "7224d6a8005bec0be2ef7fd33e202463a4fbc620d2d798bcce7f61e6496053eb",
+  "parity/toolchain.json": "e4cd307120c59ca30270e14a4470fe41119a2f1654bb783e9b6e9b8f10fac857",
+  "parity/archive/index.json": "759c2e559f81035d5e974c0ebb466ec220f365c6323c0a62f3da0a82a95c70df"
+ }
+}
