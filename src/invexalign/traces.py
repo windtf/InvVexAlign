@@ -9,10 +9,11 @@ each other's memory.
 from __future__ import annotations
 
 import random
-from collections.abc import Iterator, Mapping
+from collections.abc import Collection, Iterator, Mapping
 from dataclasses import dataclass, field
+from functools import cached_property
 
-from .contract import Party, Problem
+from .contract import REFERENCE, Party, Problem, Region
 from .machine import ENTRY, PUBLIC, RETURNED, STACK, Layout, Path, Trace, run
 from .terms import HeapValue, evaluate, mask
 
@@ -28,13 +29,13 @@ class TestPlan:
     __test__ = False  # not a test case, whatever pytest makes of the name
 
     seed: int = 20190622
-    #: Values of the region's count, for functions over a buffer.
+    #: Values for the number of items in a region, for functions over a buffer.
     training: tuple[int, ...] = (0, 1, 2, 3, 4, 5, 8, 9)
     held_out: tuple[int, ...] = (6, 7, 12, 13, 21, 32)
-    #: Buffer addresses to try, modulo 8.
+    #: Addresses to try for a buffer, modulo 8.
     residues: tuple[int, ...] = (0, 4)
     patterns: tuple[str, ...] = PATTERNS
-    #: Number of random inputs per split, for functions without a buffer.
+    #: Number of random inputs per split, for functions whose memory is always the same size.
     samples: int = 24
     #: Values to draw from for particular inputs, where random ones would mostly
     #: break the contract.
@@ -50,7 +51,8 @@ class Sample:
     id: str
     split: str
     inputs: Mapping[str, int]
-    contents: bytes = b""
+    #: The bytes of each region at entry, by name.
+    contents: Mapping[str, bytes] = field(default_factory=dict)
     seed: str = ""
     #: Values for particular entry registers, by state variable (``L.rax``).
     #: Any register not listed gets junk that depends only on the seed.
@@ -71,6 +73,23 @@ class Pair:
     def paths(self) -> tuple[Path, Path]:
         return tuple(s.location for s in self.left.snapshots), tuple(s.location for s in self.right.snapshots)
 
+    @cached_property
+    def memories(self) -> tuple[list[int], list[int]]:
+        """A number for public memory at each step of both runs, the same for equal memories."""
+        numbers: dict[tuple, int] = {}
+        found = []
+        for trace in (self.left, self.right):
+            start = last = trace.snapshots[0].memory[PUBLIC]  # both runs start from the same
+            here = numbers.setdefault((), 0)
+            steps = []
+            for snapshot in trace.snapshots:
+                memory = snapshot.memory[PUBLIC]
+                if memory is not last:
+                    here, last = numbers.setdefault(tuple((a, memory[a]) for a in memory.differences(start)), len(numbers)), memory
+                steps.append(here)
+            found.append(steps)
+        return found[0], found[1]
+
     def environment(self, labels: tuple[str, str], i: int, j: int) -> dict[str, object]:
         """Values of all state variables when the runs stand at ``i`` and ``j``."""
         found = dict(self.ghosts)
@@ -87,31 +106,60 @@ def plan_samples(problem: Problem, plan: TestPlan) -> list[Sample]:
 
 def _samples(problem: Problem, plan: TestPlan, split: str, counts: tuple[int, ...]) -> Iterator[Sample]:
     contract = problem.contract
-    region = contract.region
     draw = random.Random(f"{plan.seed}/{split}")
-    if region is None:
+    bases = [str(r.base.param) for r in contract.regions if not r.base.is_const]
+    lengths = list(dict.fromkeys(str(r.count.param) for r in contract.regions if not r.count.is_const))
+    if not bases:
         for number in range(plan.samples):
             corner = number % 3 != 2
             values = {i.name: (draw.choice(CORNERS) if corner else draw.getrandbits(64)) & mask(i.bits) for i in contract.inputs}
-            values |= _chosen(plan, draw)
-            yield Sample(f"{split}-{number}", split, values, seed=f"{plan.seed}/{split}/{number}")
+            # Every other test has nothing special about its memory.
+            pattern = "random" if number % 2 == 0 else plan.patterns[number // 2 % len(plan.patterns)]
+            if contract.regions:
+                chosen, again = _in_turn(plan, number)
+                values |= chosen
+                pattern = "random" if again % 2 == 0 else plan.patterns[number % len(plan.patterns)]
+            else:
+                values |= _chosen(plan, draw)
+            yield Sample(f"{split}-{number}", split, values, _contents(contract.regions, values, pattern, draw), f"{plan.seed}/{split}/{number}")
         return
-    base = str(region.base.param)
-    sizes = [int(region.count.value)] if region.count.is_const else counts
+    sizes = counts if lengths else [int(contract.regions[0].count.value)]
     for size in sizes:
         for residue in plan.residues:
             for pattern in plan.patterns:
                 name = f"{split}-{size}-{residue}-{pattern}"
                 values = {i.name: draw.getrandbits(i.bits) for i in contract.inputs} | _chosen(plan, draw)
-                values[base] = (draw.randrange(0x10000000, 0x700000000000) & ~0xF) + residue
-                if not region.count.is_const:
-                    values[str(region.count.param)] = size
-                contents = _fill(pattern, size * region.stride, draw)
-                yield Sample(name, split, values, contents, seed=f"{plan.seed}/{name}")
+                for base in dict.fromkeys(bases):
+                    values[base] = (draw.randrange(0x10000000, 0x700000000000) & ~0xF) + residue
+                for place, length in enumerate(lengths):
+                    values[length] = size if place == 0 else draw.choice(counts)
+                yield Sample(name, split, values, _contents(contract.regions, values, pattern, draw), f"{plan.seed}/{name}")
+
+
+def extent(region: Region, inputs: Mapping[str, int]) -> range:
+    """The addresses of a region, for given inputs."""
+    first, count = evaluate(region.base, inputs), evaluate(region.count, inputs)
+    return range(first, first + count * region.stride)  # type: ignore[operator, arg-type]
+
+
+def _contents(regions: tuple[Region, ...], inputs: Mapping[str, int], pattern: str, draw: random.Random) -> dict[str, bytes]:
+    return {r.name: _fill(pattern, len(extent(r, inputs)), draw) for r in regions}
 
 
 def _chosen(plan: TestPlan, draw: random.Random) -> dict[str, int]:
     return {name: draw.choice(pool) for name, pool in plan.values.items()}
+
+
+def _in_turn(plan: TestPlan, number: int) -> tuple[dict[str, int], int]:
+    """Every value of the first pool in turn, then the same with the next value of the second, and so on.
+
+    Also how often all combinations have been used before.
+    """
+    values = {}
+    for name, pool in plan.values.items():
+        number, place = divmod(number, len(pool))
+        values[name] = pool[place]
+    return values, number
 
 
 def _fill(pattern: str, size: int, draw: random.Random) -> bytes:
@@ -142,7 +190,12 @@ def prepare(problem: Problem, party: Party, sample: Sample) -> Setup:
     """Put a sample's inputs where the calling convention says they go."""
     abi = party.abi
     draw = random.Random(f"{sample.seed}/{party.label}")
-    registers = {name: draw.getrandbits(64) for name in abi.registers}
+    registers = {name: draw.getrandbits(64) for name, bits in abi.registers.items() if bits == 64 and name not in abi.shared}
+    # Later additions to the register file have a source of their own, so that the older tests stay the same.
+    more = random.Random(f"{sample.seed}/{party.label}/more")
+    registers |= {name: more.getrandbits(bits) for name, bits in abi.registers.items() if name not in registers}
+    both = random.Random(f"{sample.seed}/shared")
+    registers |= {name: both.randrange(count) for name, count in abi.shared.items()}
     depth = problem.contract.stack
     stack0 = (draw.randrange(0x7FF000000000, 0x7FFFFF000000) & ~0xF) + abi.stack_residue
     return_address = draw.randrange(0x10000, 0x7F0000000000)
@@ -162,15 +215,14 @@ def prepare(problem: Problem, party: Party, sample: Sample) -> Setup:
     else:
         stack = {stack0 + i: b for i, b in enumerate(return_address.to_bytes(abi.return_slot, "little"))}
     noise = draw.getrandbits(32)
-    region = problem.contract.region
     public: dict[int, int] = {}
-    ranges: tuple[tuple[int, int, bool], ...] = ()
-    if region is not None:
-        base = sample.inputs[str(region.base.param)]
-        public = {base + i: b for i, b in enumerate(sample.contents)}
-        ranges = ((base, base + len(sample.contents), region.writable),)
+    ranges = []
+    for region in problem.contract.regions:
+        place, contents = extent(region, sample.inputs), sample.contents[region.name]
+        public |= {address % 2**64: b for address, b in zip(place, contents, strict=True)}
+        ranges.append((place.start, place.stop, region.writable))
     layout = {
-        PUBLIC: ranges,
+        PUBLIC: tuple(ranges),
         STACK: ((stack0 - depth, stack0, True), (stack0 - depth, stack0 + abi.return_slot, False)),
     }
     memory = {PUBLIC: HeapValue(public), STACK: HeapValue(stack, lambda a: (a * 2654435761 ^ noise) >> 13 & 0xFF)}
@@ -213,13 +265,13 @@ def compare(problem: Problem, pair: Pair) -> Mismatch | None:
     if pair.left.status != RETURNED or pair.right.status != RETURNED:
         return None
     left, right = pair.left.last, pair.right.last
-    region = problem.contract.region
-    if region is not None and region.observable:
-        ours, theirs = left.memory[PUBLIC], right.memory[PUBLIC]
-        base = pair.sample.inputs[str(region.base.param)]
-        for address in ours.differences(theirs):
-            if base <= address < base + len(pair.sample.contents):
-                return Mismatch(f"byte {address - base} of {region.name}", ours[address], theirs[address], address)
+    everything = problem.contract.profile == REFERENCE
+    places = [(r, extent(r, pair.sample.inputs)) for r in problem.contract.regions if r.observable or everything]
+    ours, theirs = left.memory[PUBLIC], right.memory[PUBLIC]
+    for address in ours.differences(theirs) if places else ():
+        for region, place in places:
+            if address in place:
+                return Mismatch(f"byte {address - place.start} of {region.name}", ours[address], theirs[address], address)
     if problem.contract.returns is not None:
         keep = mask(problem.contract.returns)
         a, b = (t.registers[p.abi.result] & keep for t, p in zip((left, right), problem.parties, strict=True))
@@ -228,8 +280,8 @@ def compare(problem: Problem, pair: Pair) -> Mismatch | None:
     return None
 
 
-def trace_to_json(trace: Trace, abi_registers: tuple[str, ...]) -> dict:
-    """A trace with full registers at entry and only the changes after that."""
+def trace_to_json(trace: Trace, names: Collection[str]) -> dict:
+    """A trace with the named registers at entry and only the changes after that."""
     rows = []
     before: Mapping[str, int] = {}
     heaps: Mapping[str, HeapValue] = trace.snapshots[0].memory
@@ -237,7 +289,7 @@ def trace_to_json(trace: Trace, abi_registers: tuple[str, ...]) -> dict:
     for index, here in enumerate(trace.snapshots):
         visits[here.location] = visits.get(here.location, 0) + 1
         row: dict = {"row": index, "at": here.location, "visit": visits[here.location]}
-        row["registers"] = {n: hex(v) for n, v in here.registers.items() if n in (*abi_registers, "pc") and before.get(n) != v}
+        row["registers"] = {n: hex(v) for n, v in here.registers.items() if n in names and before.get(n) != v}
         for region, heap in here.memory.items():
             if changed := heap.differences(heaps[region]):
                 row[f"{region} writes"] = {hex(a): f"{heap[a]:02x}" for a in changed}
@@ -252,13 +304,32 @@ def pair_to_json(problem: Problem, pair: Pair) -> dict:
         "test": sample.id,
         "split": sample.split,
         "inputs": {name: hex(value) for name, value in sample.inputs.items()},
-        "contents": sample.contents.hex(),
-        "left": trace_to_json(pair.left, problem.parties[0].abi.registers),
-        "right": trace_to_json(pair.right, problem.parties[1].abi.registers),
+        "contents": contents_to_json(sample.contents),
+        "left": trace_to_json(pair.left, _shown(problem.parties[0])),
+        "right": trace_to_json(pair.right, _shown(problem.parties[1])),
     }
+
+
+def _shown(party: Party) -> set[str]:
+    """The registers worth writing down: all the ordinary ones, and the others if the function uses them."""
+    abi = party.abi
+    return {"pc"} | {name for name, bits in abi.registers.items() if (bits == 64 and name not in abi.shared) or name in party.function.used}
+
+
+def contents_to_json(contents: Mapping[str, bytes]) -> str | dict[str, str]:
+    """The memory of a sample. A lone buffer needs no name."""
+    if not contents.keys() - {"buffer"}:
+        return contents.get("buffer", b"").hex()
+    return {name: data.hex() for name, data in contents.items()}
+
+
+def contents_from_json(problem: Problem, saved: str | Mapping[str, str]) -> dict[str, bytes]:
+    if isinstance(saved, str):
+        return {r.name: bytes.fromhex(saved) for r in problem.contract.regions}
+    return {name: bytes.fromhex(data) for name, data in saved.items()}
 
 
 __all__ = [
     "ENTRY", "FOUND", "HELD_OUT", "PATTERNS", "TRAINING", "Mismatch", "Pair", "Sample", "Setup", "TestPlan",
-    "compare", "observe", "pair_to_json", "plan_samples", "prepare",
+    "compare", "contents_from_json", "contents_to_json", "extent", "observe", "pair_to_json", "plan_samples", "prepare",
 ]  # fmt: skip

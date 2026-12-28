@@ -13,7 +13,7 @@ import importlib.metadata
 import logging
 import pathlib
 import platform
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from itertools import zip_longest
 from typing import Any
@@ -25,7 +25,7 @@ from .case import CaseError
 from .isa import Abi
 from .machine import ENTRY, Block, Exit, Function, entry_block
 from .semantics import Effect, Refused, execute, location
-from .terms import TRUE
+from .terms import TRUE, Term
 
 #: Where position-independent images go, left and right. They differ, so that two
 #: functions which return an address of their own never agree by accident.
@@ -34,14 +34,19 @@ IMAGE_BASES = (0x400000, 0x10000000)
 _ARCHITECTURES = {"x86_64": "AMD64", "aarch64": "AARCH64"}
 
 
-def lift(binary: pathlib.Path, symbol: str, abi: Abi, base: int = IMAGE_BASES[0]) -> Function:
+def lift(binary: pathlib.Path, symbol: str, abi: Abi, base: int = IMAGE_BASES[0], memory: Mapping[str, range] | None = None) -> Function:
     """Read one function from an ELF file."""
-    return lift_symbol(open_binary(binary, abi, base), symbol, abi)
+    return lift_symbol(open_binary(binary, abi, base), symbol, abi, memory)
 
 
-def lift_symbol(project: angr.Project, symbol: str, abi: Abi) -> Function:
-    """Read one function from an image that is already open."""
-    return _Lifter(project, symbol, abi).function()
+def lift_symbol(project: angr.Project, symbol: str, abi: Abi, memory: Mapping[str, range] | None = None) -> Function:
+    """Read one function from an image that is already open.
+
+    ``memory`` names the ranges at fixed addresses that the contract speaks about.
+    Code that uses any other fixed address is refused, unless it only reads
+    bytes that nothing can write.
+    """
+    return _Lifter(project, symbol, abi, memory or {}).function()
 
 
 def versions() -> dict[str, str]:
@@ -76,8 +81,9 @@ class _Code:
 
 
 class _Lifter:
-    def __init__(self, project: angr.Project, symbol: str, abi: Abi):
+    def __init__(self, project: angr.Project, symbol: str, abi: Abi, memory: Mapping[str, range]):
         self.project = project
+        self.memory = memory
         self.abi = abi
         self.image = project.loader.main_object
         self.symbol = symbol
@@ -85,6 +91,11 @@ class _Lifter:
         if found is None or not found.is_function or found.is_import or not found.size:
             raise CaseError(f"{self.image.binary} has no function {symbol!r} of known size")
         self.code = range(found.rebased_addr, found.rebased_addr + found.size)
+        #: The parts of the image that nothing may write, because proofs take their contents for granted.
+        self.fixed = tuple((s.min_addr, s.max_addr + 1) for s in self.image.segments if not s.is_writable or s.is_executable)
+        for name, place in memory.items():
+            if any(first < place.stop and place.start < end for first, end in self.fixed):
+                raise CaseError(f"{name} at {place.start:#x} lies over code or constants of {self.image.binary}")
         #: Instructions that cannot be used, by address, and why.
         self.refused: dict[int, str] = {}
         self.notes: set[str] = set()
@@ -111,6 +122,7 @@ class _Lifter:
             image=(self.image.min_addr, self.image.max_addr + 1),
             address=self.code.start,
             notes=tuple(sorted(self.notes)),
+            fixed=self.fixed if self.memory else (),
         )
 
     def _name(self, address: int) -> str:
@@ -204,9 +216,10 @@ class _Lifter:
     # ............................................................. semantics
 
     def _effects(self, blocks: dict[int, _Code]) -> dict[int, Effect]:
-        """Execute every block, tracking which operation may have set the flags."""
+        """Execute every block, tracking which operation may have set the flags and what may point into the frame."""
         addresses = {self._name(address): address for address in blocks}
         operations: dict[int, frozenset[int | None]] = {self.code.start: frozenset((None,))}
+        frames: dict[int, frozenset[str]] = {self.code.start: frozenset((self.abi.stack_pointer,))}
         effects: dict[int, Effect] = {}
         waiting = [self.code.start]
         while waiting:
@@ -214,15 +227,35 @@ class _Lifter:
             block = blocks[address]
             if block.irsb is None:
                 continue
-            aligned = [i.address for i in block.instructions if listing.stack_pointer_is_base(self.abi.isa, i)]
-            effect = execute(self.project, self.abi, block.irsb, self.code, self._constant, operations[address], aligned)
+            effect = execute(
+                self.project,
+                self.abi,
+                block.irsb,
+                self.code,
+                self._constant,
+                operations[address],
+                [i.address for i in block.instructions if listing.stack_pointer_is_base(self.abi.isa, i)],
+                ordinary=self._ordinary,
+                frame=frames[address],
+                aligned_at=frozenset(i.address for i in block.instructions if listing.needs_alignment(self.abi.isa, i)),
+            )
             effects[address] = effect
-            for name, found in effect.flag_operations.items():
-                target = addresses.get(name)
-                if target is not None and not (target in operations and found <= operations[target]):
+            for leave in effect.exits:
+                target = addresses.get(leave.target)
+                if target is None:
+                    continue
+                found = effect.flag_operations.get(leave.target, frozenset())
+                kept = {name for name in frames[address] if name not in leave.registers}
+                frame = kept | {name for name, value in leave.registers.items() if _points_into(value, frames[address])}
+                if target not in operations or not (found <= operations[target] and frame <= frames[target]):
                     operations[target] = operations.get(target, frozenset()) | found
+                    frames[target] = frames.get(target, frozenset()) | frame
                     waiting.append(target)
         return effects
+
+    def _ordinary(self, address: int, size: int) -> bool:
+        """Whether a range at a fixed address belongs to the memory that the contract names."""
+        return any(address in place and address + size - 1 in place for place in self.memory.values())
 
     def _constant(self, address: int, size: int) -> bytes | None:
         """The bytes of a range of the image that is never written."""
@@ -231,3 +264,18 @@ class _Lifter:
             return None
         self.notes.add(f"reads {size} constant bytes of its own image at {address:#x}")
         return bytes(self.project.loader.memory.load(address, size))
+
+
+def _points_into(value: Term, frame: frozenset[str]) -> bool:
+    """Whether a value looks like an address in the function's own stack frame.
+
+    This is a guess, which decides in which heap an access is modelled. The
+    proof has to show that the access really stays in the frame.
+    """
+    if value.op == "var":
+        return value.param in frame
+    if value.op in ("bvadd", "ite"):
+        return any(_points_into(part, frame) for part in value.args)
+    if value.op in ("bvsub", "bvand"):
+        return _points_into(value.args[0], frame)
+    return False

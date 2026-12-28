@@ -120,7 +120,7 @@ def contract(**changes):
     reader = Reader({"B": B_, "N": N_})
     settings = {
         "inputs": INPUTS,
-        "region": Region("buffer", base=B_, count=N_, stride=4, align=4),
+        "regions": (Region("buffer", base=B_, count=N_, stride=4, align=4),),
         "must_admit": tuple((text, reader.read(text)) for text in ADMIT),
     }
     return Contract(**{**settings, **changes})

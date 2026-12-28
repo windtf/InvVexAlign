@@ -1,0 +1,341 @@
+"""Floating-point arithmetic as operations that proofs leave open.
+
+A proof never looks inside an addition or a conversion. It knows only that the
+same operation on the same bits, in the same rounding mode, gives the same bits.
+That is true of any processor whose control register does not change, so the
+proofs hold whatever the mode is and whatever the processor does with special
+values. What a proof cannot do is use a law of arithmetic: even ``a + b = b + a``
+is false when both are NaNs with different payloads.
+
+Moving, comparing and negating numbers is exact, so those are ordinary
+bitvector formulas.
+
+The other half of this module computes the operations for concrete runs. The two
+instruction sets differ in which NaN comes out and in how a number that does not
+fit is converted, so those operations come once for each.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from math import isqrt
+
+from .terms import Term, and_, apply, bv, bvand, bvor, bvxor, eq, extract, ite, not_, operation, or_, ult
+
+#: Rounding modes, as VEX and MXCSR number them.
+NEAREST, DOWN, UP, ZERO = range(4)
+MODE_BITS = 2
+
+
+@dataclass(frozen=True)
+class Format:
+    """An IEEE 754 interchange format."""
+
+    bits: int
+    fraction: int
+
+    @property
+    def exponent(self) -> int:
+        return self.bits - self.fraction - 1
+
+    @property
+    def bias(self) -> int:
+        return (1 << self.exponent - 1) - 1
+
+    @property
+    def infinity(self) -> int:
+        return (1 << self.exponent) - 1 << self.fraction
+
+    @property
+    def sign(self) -> int:
+        return 1 << self.bits - 1
+
+    @property
+    def quiet(self) -> int:
+        return 1 << self.fraction - 1
+
+    def is_nan(self, x: int) -> bool:
+        return x & ~self.sign > self.infinity
+
+    def is_signalling(self, x: int) -> bool:
+        return self.is_nan(x) and not x & self.quiet
+
+    def is_infinite(self, x: int) -> bool:
+        return x & ~self.sign == self.infinity
+
+    def unpack(self, x: int) -> tuple[int, int]:
+        """A finite number as an integer times a power of two."""
+        field, fraction = (x & ~self.sign) >> self.fraction, x & (1 << self.fraction) - 1
+        magnitude = fraction | (1 << self.fraction if field else 0)
+        return -magnitude if x & self.sign else magnitude, max(field, 1) - self.bias - self.fraction
+
+    def round(self, mode: int, negative: bool, magnitude: int, power: int, inexact: bool = False) -> int:
+        """The number closest to ``magnitude * 2**power``, or a little more than that if ``inexact``."""
+        sign = self.sign if negative else 0
+        if magnitude == 0:
+            return sign
+        # Two spare bits: one for the half, one for everything below it.
+        shift = max(magnitude.bit_length() - (self.fraction + 1), 1 - self.bias - self.fraction - power) - 2
+        if shift > 0:
+            inexact |= bool(magnitude & (1 << shift) - 1)
+            kept = magnitude >> shift
+        else:
+            kept = magnitude << -shift
+        kept = kept << 1 | inexact
+        power += shift + 2
+        rest, kept = kept & 7, kept >> 3
+        up = {NEAREST: rest > 4 or (rest == 4 and kept & 1), DOWN: negative and rest, UP: not negative and rest, ZERO: False}[mode]
+        kept += bool(up)
+        if kept >> self.fraction + 1:
+            kept, power = kept >> 1, power + 1
+        field = power + self.bias + self.fraction if kept >> self.fraction else 0
+        if field >= (1 << self.exponent) - 1:
+            overflows = mode == NEAREST or (mode == UP and not negative) or (mode == DOWN and negative)
+            return sign | (self.infinity if overflows else self.infinity - 1)
+        return sign | field << self.fraction | kept & (1 << self.fraction) - 1
+
+
+F32, F64 = Format(32, 23), Format(64, 52)
+_FORMATS = {32: F32, 64: F64}
+
+
+# ------------------------------------------------------------ concrete results
+
+
+@dataclass(frozen=True)
+class _Rules:
+    """What an instruction set does with NaNs and with integers that do not fit."""
+
+    name: str
+    #: The sign of the NaN that an invalid operation makes.
+    negative_nan: bool
+    #: Whether a signalling NaN wins over a quiet one, wherever it stands.
+    signalling_first: bool
+    #: Whether a conversion to an integer goes to the nearest one that fits.
+    saturates: bool
+
+    def invalid(self, f: Format) -> int:
+        return f.infinity | f.quiet | (f.sign if self.negative_nan else 0)
+
+    def nan(self, f: Format, *operands: int) -> int | None:
+        """The NaN that comes out, if one went in."""
+        nans = [x for x in operands if f.is_nan(x)]
+        if self.signalling_first:
+            nans.sort(key=lambda x: not f.is_signalling(x))
+        return nans[0] | f.quiet if nans else None
+
+    def to_integer(self, f: Format, bits: int, mode: int, x: int) -> int:
+        """Convert to a signed integer."""
+        lowest, highest = -(1 << bits - 1), (1 << bits - 1) - 1
+        if f.is_nan(x):
+            return 0 if self.saturates else 1 << bits - 1
+        beyond = lowest - 1 if x & f.sign else highest + 1
+        value = beyond if f.is_infinite(x) else _to_integer(f, mode, x)
+        if not lowest <= value <= highest:
+            value = (lowest if value < lowest else highest) if self.saturates else lowest
+        return value & (1 << bits) - 1
+
+
+_X86 = _Rules("x86", negative_nan=True, signalling_first=False, saturates=False)
+_ARM = _Rules("arm", negative_nan=False, signalling_first=True, saturates=True)
+
+
+def _to_integer(f: Format, mode: int, x: int) -> int:
+    value, power = f.unpack(x)
+    if power >= 0:
+        return value << power
+    whole, rest, half = value >> -power, value & (1 << -power) - 1, 1 << -power - 1
+    match mode:
+        case 0:
+            return whole + (rest > half or (rest == half and whole & 1))
+        case 1:
+            return whole
+        case 2:
+            return whole + bool(rest)
+    return whole + (value < 0 and bool(rest))
+
+
+def _sum(rules: _Rules, f: Format, mode: int, a: int, b: int) -> int:
+    if (nan := rules.nan(f, a, b)) is not None:
+        return nan
+    if f.is_infinite(a) or f.is_infinite(b):
+        if f.is_infinite(a) and f.is_infinite(b) and a != b:
+            return rules.invalid(f)
+        return a if f.is_infinite(a) else b
+    (x, p), (y, q) = f.unpack(a), f.unpack(b)
+    low = min(p, q)
+    total = (x << p - low) + (y << q - low)
+    if total == 0:  # the sign of zero
+        negative = bool(a & b & f.sign) or (bool((a | b) & f.sign) and mode == DOWN)
+        return f.sign if negative else 0
+    return f.round(mode, total < 0, abs(total), low)
+
+
+def _difference(rules: _Rules, f: Format, mode: int, a: int, b: int) -> int:
+    nan = rules.nan(f, a, b)
+    return _sum(rules, f, mode, a, b ^ f.sign) if nan is None else nan
+
+
+def _product(rules: _Rules, f: Format, mode: int, a: int, b: int) -> int:
+    if (nan := rules.nan(f, a, b)) is not None:
+        return nan
+    sign = (a ^ b) & f.sign
+    if f.is_infinite(a) or f.is_infinite(b):
+        return rules.invalid(f) if not a & ~f.sign or not b & ~f.sign else sign | f.infinity
+    (x, p), (y, q) = f.unpack(a), f.unpack(b)
+    return f.round(mode, bool(sign), abs(x * y), p + q)
+
+
+def _quotient(rules: _Rules, f: Format, mode: int, a: int, b: int) -> int:
+    if (nan := rules.nan(f, a, b)) is not None:
+        return nan
+    sign = (a ^ b) & f.sign
+    if f.is_infinite(a) or f.is_infinite(b):
+        return rules.invalid(f) if f.is_infinite(a) and f.is_infinite(b) else sign | (f.infinity if f.is_infinite(a) else 0)
+    (x, p), (y, q) = f.unpack(a), f.unpack(b)
+    if y == 0:
+        return rules.invalid(f) if x == 0 else sign | f.infinity
+    whole, rest = divmod(abs(x) << 2 * f.bits, abs(y))
+    return f.round(mode, bool(sign), whole, p - q - 2 * f.bits, inexact=bool(rest))
+
+
+def _root(rules: _Rules, f: Format, mode: int, a: int) -> int:
+    if (nan := rules.nan(f, a)) is not None:
+        return nan
+    if not a & ~f.sign:
+        return a
+    if a & f.sign:
+        return rules.invalid(f)
+    if f.is_infinite(a):
+        return a
+    x, p = f.unpack(a)
+    x, p = x << 2 * f.bits + (p & 1), p - 2 * f.bits - (p & 1)
+    root = isqrt(x)
+    return f.round(mode, False, root, p // 2, inexact=root * root != x)
+
+
+def _resized(rules: _Rules, old: Format, new: Format, mode: int, a: int) -> int:
+    sign = new.sign if a & old.sign else 0
+    if old.is_nan(a):
+        fraction = a & (1 << old.fraction) - 1
+        shift = new.fraction - old.fraction
+        return sign | new.infinity | new.quiet | (fraction << shift if shift > 0 else fraction >> -shift)
+    if old.is_infinite(a):
+        return sign | new.infinity
+    x, p = old.unpack(a)
+    return new.round(mode, bool(sign), abs(x), p)
+
+
+def _from_integer(f: Format, bits: int, mode: int, x: int) -> int:
+    value = x - (1 << bits) if x >> bits - 1 else x
+    return f.round(mode, value < 0, abs(value), 0)
+
+
+# -------------------------------------------------------------- the operations
+
+_BINARY: dict[str, Callable] = {"add": _sum, "sub": _difference, "mul": _product, "div": _quotient}
+
+
+def _define() -> None:
+    for rules in (_X86, _ARM):
+        for width, f in _FORMATS.items():
+            for name, meaning in _BINARY.items():
+                operation(f"{rules.name}.{name}{width}", (MODE_BITS, width, width), width, _with(meaning, rules, f))
+            operation(f"{rules.name}.sqrt{width}", (MODE_BITS, width), width, _with(_root, rules, f))
+            for bits in (32, 64):
+                operation(f"{rules.name}.float{width}-to-int{bits}", (MODE_BITS, width), bits, _with(rules.to_integer, f, bits))
+    for width, f in _FORMATS.items():
+        for bits in (32, 64):
+            operation(f"int{bits}-to-float{width}", (MODE_BITS, bits), width, _with(_from_integer, f, bits))
+    operation("float64-to-float32", (MODE_BITS, 64), 32, _with(_resized, _X86, F64, F32))
+    operation("float32-to-float64", (32,), 64, _with(_resized, _X86, F32, F64, NEAREST))
+
+
+def _with(meaning: Callable[..., int], *first: object) -> Callable[..., int]:
+    return lambda *rest: meaning(*first, *rest)
+
+
+_define()
+
+#: The name that an operation has on each instruction set.
+FAMILY = {"x86_64": "x86", "aarch64": "arm"}
+
+#: Integers that every float of a width holds exactly need no rounding mode.
+_EXACT = bv(NEAREST, MODE_BITS)
+
+
+def arithmetic(isa: str, name: str, mode: Term, *operands: Term) -> Term:
+    """``add``, ``sub``, ``mul``, ``div`` or ``sqrt``."""
+    return apply(f"{FAMILY[isa]}.{name}{operands[0].sort}", mode, *operands)
+
+
+def from_integer(mode: Term, x: Term, width: int) -> Term:
+    """Convert a signed integer."""
+    exact = x.sort == 32 and width == 64
+    return apply(f"int{x.sort}-to-float{width}", _EXACT if exact else mode, x)
+
+
+def to_integer(isa: str, mode: Term, x: Term, bits: int) -> Term:
+    """Convert to a signed integer. Going through a wider format first changes nothing."""
+    if x.op == "apply" and x.param == "float32-to-float64":
+        x = x.args[0]
+    return apply(f"{FAMILY[isa]}.float{x.sort}-to-int{bits}", mode, x)
+
+
+def widen(x: Term) -> Term:
+    return apply("float32-to-float64", x)
+
+
+def narrow(mode: Term, x: Term) -> Term:
+    """Round to 32 bits. An integer that 64 bits hold exactly is rounded only here."""
+    if x.op == "apply" and x.param == "int32-to-float64":
+        return from_integer(mode, x.args[1], 32)
+    return apply("float64-to-float32", mode, x)
+
+
+# ------------------------------------------------------------ exact operations
+
+
+def _format(x: Term) -> Format:
+    return _FORMATS[x.sort]  # type: ignore[index]
+
+
+def is_nan(x: Term) -> Term:
+    f = _format(x)
+    return ult(bv(f.infinity, f.bits), bvand(x, bv(f.sign - 1, f.bits)))
+
+
+def _both_zero(a: Term, b: Term) -> Term:
+    f = _format(a)
+    return eq(bvand(bvor(a, b), bv(f.sign - 1, f.bits)), bv(0, f.bits))
+
+
+def unordered(a: Term, b: Term) -> Term:
+    return or_(is_nan(a), is_nan(b))
+
+
+def equal(a: Term, b: Term) -> Term:
+    return and_(not_(unordered(a, b)), or_(eq(a, b), _both_zero(a, b)))
+
+
+def less(a: Term, b: Term) -> Term:
+    """``a < b``, which is false if either is a NaN."""
+    top = _format(a).bits - 1
+    negative_a, negative_b = (eq(extract(top, top, x), bv(1, 1)) for x in (a, b))
+    below = ite(negative_a, ite(negative_b, ult(b, a), not_(_both_zero(a, b))), and_(not_(negative_b), ult(a, b)))
+    return and_(not_(unordered(a, b)), below)
+
+
+def less_or_equal(a: Term, b: Term) -> Term:
+    return or_(less(a, b), equal(a, b))
+
+
+def negated(a: Term) -> Term:
+    f = _format(a)
+    return bvxor(a, bv(f.sign, f.bits))
+
+
+def absolute(a: Term) -> Term:
+    f = _format(a)
+    return bvand(a, bv(f.sign - 1, f.bits))

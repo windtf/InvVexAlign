@@ -33,7 +33,8 @@ def run(
     for side in sides:
         side.check_binary()
     projects = [open_binary(side.binary, side.abi, base) for side, base in zip(sides, IMAGE_BASES, strict=True)]
-    problem = case.problem(*(lift_symbol(project, side.symbol, side.abi) for project, side in zip(projects, sides, strict=True)))
+    memory = case.contract.fixed
+    problem = case.problem(*(lift_symbol(project, side.symbol, side.abi, memory) for project, side in zip(projects, sides, strict=True)))
     lifted = time.perf_counter() - started
     budget = case.solver.budget
     settings = Settings(

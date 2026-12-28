@@ -134,7 +134,7 @@ def _recheck(options: argparse.Namespace) -> int:
         def lifter(bundle, side):  # type: ignore[no-untyped-def]
             entry = getattr(bundle.case, side)
             base = bundle.problem.parties[side == "right"].function.image[0]
-            return lift(bundle.folder / "functions" / f"{side}.bin", entry.symbol, entry.abi, base)
+            return lift(bundle.folder / "functions" / f"{side}.bin", entry.symbol, entry.abi, base, bundle.case.contract.fixed)
 
     report = recheck(options.folder, solver, second=second, jobs=options.jobs, lifter=lifter)
     for problem in report.problems:
@@ -157,8 +157,10 @@ def _replay(options: argparse.Namespace) -> int:
         raise BundleError(f"cannot read {options.file}")
     saved, lines = replay(options.file, _engines(options))
     print("inputs: " + ", ".join(f"{name} = {value}" for name, value in saved["inputs"].items()))
-    if saved["contents"]:
-        print(f"buffer: {saved['contents']}")
+    contents = saved["contents"] if isinstance(saved["contents"], dict) else {"buffer": saved["contents"]}
+    for name, data in contents.items():
+        if data:
+            print(f"{name}: {data}")
     for line in lines:
         mark = {True: "as recorded", False: "NOT AS RECORDED", None: ""}[line.matches]
         print(f"  {line.side:5} on {line.engine:8} {line.outcome}  {mark}".rstrip())

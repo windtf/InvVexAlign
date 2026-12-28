@@ -13,13 +13,13 @@ import platform
 import struct
 import subprocess
 import sys
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 
 from .contract import Party, Problem
 from .machine import PUBLIC, RETURNED, STACK, run
 from .terms import mask
-from .traces import Sample, Setup, prepare
+from .traces import Sample, Setup, extent, prepare
 from .verify import AGREES, DISAGREES, SKIPPED, Mismatch, Replayer
 
 PAGE = 4096
@@ -30,7 +30,8 @@ class Observed:
     """What one function did on one engine."""
 
     returned: bool
-    buffer: bytes = b""
+    #: What is in each region of the contract afterwards.
+    memory: Mapping[str, bytes] = field(default_factory=dict)
     result: int = 0
     detail: str = ""
 
@@ -42,14 +43,14 @@ class Skip(Exception):
 def lifted(problem: Problem, party: Party, setup: Setup, sample: Sample, binary: pathlib.Path) -> Observed:
     """The lifted semantics themselves, for reference."""
     trace = run(party.function, setup.registers, setup.memory, setup.layout, limit=1 << 20, caller=setup.return_address)
-    base = _base(problem, sample)
-    buffer = bytes(trace.last.memory[PUBLIC][base + i] for i in range(len(sample.contents)))
-    return Observed(trace.status == RETURNED, buffer, trace.last.registers[party.abi.result], trace.detail)
+    heap = trace.last.memory[PUBLIC]
+    memory = {name: bytes(heap[address] for address in place) for name, place in _places(problem, sample).items()}
+    return Observed(trace.status == RETURNED, memory, trace.last.registers[party.abi.result], trace.detail)
 
 
-def _base(problem: Problem, sample: Sample) -> int:
-    region = problem.contract.region
-    return sample.inputs[str(region.base.param)] if region else 0
+def _places(problem: Problem, sample: Sample) -> dict[str, range]:
+    """Where each region of the contract is."""
+    return {r.name: extent(r, sample.inputs) for r in problem.contract.regions}
 
 
 # ------------------------------------------------------------------- unicorn
@@ -98,15 +99,20 @@ def unicorn(problem: Problem, party: Party, setup: Setup, sample: Sample, binary
             place(base + address, data, size)
         first, last, _ = setup.layout[STACK][1]
         place(first, bytes(setup.memory[STACK][a] for a in range(first, last)), last - first)
-        buffer = _base(problem, sample)
-        if sample.contents:
-            place(buffer, sample.contents, len(sample.contents))
+        regions = _places(problem, sample)
+        for name, where in regions.items():
+            if where:
+                place(where.start, sample.contents[name], len(where))
         place(setup.return_address, b"", 1)
     except uc.UcError as problem_:
         raise Skip(f"unicorn cannot map these addresses: {problem_}") from problem_
 
+    if party.abi.isa == "aarch64":  # allow vector instructions
+        machine.reg_write(names.UC_ARM64_REG_CPACR_EL1, 3 << 20)
     for name, value in setup.registers.items():
-        if hasattr(names, prefix + name.upper()):
+        if name == "sseround":
+            machine.reg_write(names.UC_X86_REG_MXCSR, 0x1F80 | value << 13)
+        elif hasattr(names, prefix + name.upper()):
             machine.reg_write(getattr(names, prefix + name.upper()), value)
 
     strays: list[str] = []
@@ -127,7 +133,7 @@ def unicorn(problem: Problem, party: Party, setup: Setup, sample: Sample, binary
         return Observed(False, detail="did not return in time")
     if strays:
         return Observed(False, detail=strays[0])
-    after = bytes(machine.mem_read(buffer, len(sample.contents))) if sample.contents else b""
+    after = {name: bytes(machine.mem_read(where.start, len(where))) if where else b"" for name, where in regions.items()}
     return Observed(True, after, machine.reg_read(getattr(names, prefix + party.abi.result.upper())))
 
 
@@ -141,12 +147,12 @@ def native(problem: Problem, party: Party, setup: Setup, sample: Sample, binary:
     """
     if platform.machine() != party.abi.isa or platform.system() != "Linux":
         raise Skip(f"this machine does not run {party.abi.isa} Linux code")
+    regions = _places(problem, sample)
     request = {
         "library": str(binary.resolve()),
         "symbol": party.function.symbol,
         "arguments": [setup.registers[r] for r in party.abi.arguments],
-        "base": _base(problem, sample),
-        "contents": sample.contents.hex(),
+        "regions": {name: {"base": place.start, "contents": sample.contents[name].hex()} for name, place in regions.items()},
     }
     child = pathlib.Path(__file__).with_name("native_call.py")
     try:
@@ -159,8 +165,8 @@ def native(problem: Problem, party: Party, setup: Setup, sample: Sample, binary:
         raise Skip(done.stderr.strip().splitlines()[-1] if done.stderr.strip() else "the native call could not be set up")
     reply = json.loads(done.stdout)
     if not reply["guards intact"]:
-        return Observed(False, detail="a byte next to the buffer changed")
-    return Observed(True, bytes.fromhex(reply["contents"]), reply["result"])
+        return Observed(False, detail="a byte next to a region changed")
+    return Observed(True, {name: bytes.fromhex(contents) for name, contents in reply["regions"].items()}, reply["result"])
 
 
 ENGINES = {"lifted": lifted, "unicorn": unicorn, "native": native}
@@ -194,11 +200,11 @@ def _compare(problem: Problem, expected: Observed, seen: Observed) -> str:
         return f"returned: {expected.returned} when lifted, {seen.returned} here ({seen.detail or expected.detail})"
     if not expected.returned:
         return ""
-    region, returns = problem.contract.region, problem.contract.returns
-    if region is not None:
-        for i, (a, b) in enumerate(zip(expected.buffer, seen.buffer, strict=True)):
+    returns = problem.contract.returns
+    for name, contents in expected.memory.items():
+        for i, (a, b) in enumerate(zip(contents, seen.memory[name], strict=True)):
             if a != b:
-                return f"byte {i} of {region.name} is {a:#04x} when lifted and {b:#04x} here"
+                return f"byte {i} of {name} is {a:#04x} when lifted and {b:#04x} here"
     if returns is not None and (expected.result ^ seen.result) & mask(returns):
         return f"the return value is {expected.result & mask(returns):#x} when lifted and {seen.result & mask(returns):#x} here"
     return ""

@@ -6,17 +6,22 @@ whole argument:
 
 * **entry**: the contract can be met, and allows the inputs it says it allows.
 * **exits**: the exits of each block cover every case, so no successor is lost.
-* **safety**: every access on every path stays inside its region. Each access
-  is checked knowing only what was decided before it, and never using the fact
-  that the other function also got this far.
+* **safety**: every access on every path stays inside its region, and the
+  processor never faults. Each access is checked knowing only what was decided
+  before it, and never using the fact that the other function also got this far.
 * **coverage**: any pair of runs that no edge describes is impossible.
 * **preservation**: after an edge, the invariant of its target holds.
 * **frame**: an edge changes no public byte outside the writable buffer.
 * **output**: when both have returned, the contract's exit conditions hold.
+* **stack**: an access that is modelled in a function's private stack really
+  lies in its frame.
 * **rank**: a number falls on every loop, so both functions stop.
 
-The first seven prove that if one function returns, the other returns with the
-same observable result. The last one is a separate claim.
+Under a strict contract, all of these but the last prove that if one function
+returns, the other returns with the same observable result. Under the reference
+contract, **safety** and **frame** are a claim of their own, because they need
+assumptions that the reference does not make. **stack** is only needed there:
+strict safety says more. **rank** is always a separate claim.
 """
 
 from __future__ import annotations
@@ -25,14 +30,25 @@ from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from itertools import pairwise
 
-from .contract import Fact, Party, Problem
+from .contract import REFERENCE, Fact, Party, Problem
 from .graph import END, START, Edge, Graph, Node, compatible, components, is_prefix
-from .machine import PUBLIC, Path, Runner
+from .machine import PUBLIC, STACK, Path, Runner
 from .smtlib import Assertion, script
 from .solver import SAT, UNSAT
 from .terms import TRUE, Term, and_, bv, not_, or_, substitute, ule, ult
 
 Invariants = Mapping[Node, tuple[Fact, ...]]
+
+#: The three things that a proof can claim. The second is only a claim of its
+#: own under the reference contract. A strict one makes it part of the first.
+EQUIVALENCE, SAFETY, TERMINATION = "equivalence", "safety", "termination"
+
+
+def claim_of(kind: str, profile: str) -> str:
+    """Which claim an obligation of some kind belongs to."""
+    if kind == "rank":
+        return TERMINATION
+    return SAFETY if profile == REFERENCE and kind in ("safety", "frame") else EQUIVALENCE
 
 
 @dataclass(frozen=True)
@@ -83,15 +99,19 @@ class Rules:
         self.problem = problem
         self.graph = graph
         self.invariants = {**invariants, START: problem.at_entry}
-        contract = [*problem.assumptions(), *(Assertion(f.term, f"always: {f.text}") for f in problem.everywhere)]
-        self._always = contract
+        self.reference = problem.contract.profile == REFERENCE
+        always = [Assertion(f.term, f"always: {f.text}") for f in problem.everywhere]
+        self._always = [*(problem.premises() if self.reference else problem.assumptions()), *always]
+        #: What the safety claim takes for granted.
+        self._environment = [*problem.assumptions(), *always]
 
     # .............................................................. ingredients
 
-    def known(self, node: Node) -> list[Assertion]:
+    def known(self, node: Node, *, safety: bool = False) -> list[Assertion]:
         """All that is assumed at a node: the contract and the node's invariant."""
         where = "at entry" if node == START else f"invariant of {self.graph.node_name(node)}"
-        return [*self._always, *(Assertion(f.term, f"{where}: {f.text}") for f in self.invariants[node])]
+        always = self._environment if safety else self._always
+        return [*always, *(Assertion(f.term, f"{where}: {f.text}") for f in self.invariants[node])]
 
     def follows(self, runner: Runner, path: Path) -> list[Assertion]:
         """The branch conditions for one side to follow a path."""
@@ -131,7 +151,7 @@ class Rules:
         yield from self.termination(ranks)
 
     def entry(self) -> Iterator[Obligation]:
-        known = tuple(self.known(START))
+        known = tuple(self.known(START, safety=True))
         yield Obligation("entry-contract", "entry", "some input satisfies the contract", known, (), SAT, node=START)
         for index, (text, term) in enumerate(self.problem.contract.must_admit):
             wanted = Assertion(term, f"the contract must allow this: {text}")
@@ -160,12 +180,24 @@ class Rules:
                 yield from self._safe(node, party, runner, prefix, number)
 
     def _safe(self, node: Node, party: Party, runner: Runner, prefix: Path, number: int) -> Iterator[Obligation]:
-        accesses = runner.visit(prefix).accesses
-        if not accesses:
+        visit = runner.visit(prefix)
+        if not visit.accesses and not visit.hazards:
             return
-        known, run = tuple(self.known(node)), self.follows(runner, prefix)
+        known, run = tuple(self.known(node, safety=True)), self.follows(runner, prefix)
         name = self.graph.node_name(node)
-        for position, access in enumerate(accesses):
+        for position, hazard in enumerate(visit.hazards):
+            yield Obligation(
+                f"fault-{name}-{party.label}{number}-{position}",
+                "safety",
+                f"{party.label} does not fault at {hazard.at}, where {hazard.fault}, on the way from {name}",
+                known,
+                (*run, Assertion(hazard.condition, f"goal: {party.label} faults at {hazard.at}")),
+                refs={"node": name, "side": party.label, "path": list(prefix), "instruction": hazard.at},
+                node=node,
+            )
+        if self.reference:
+            yield from self._framed(node, party, runner, prefix, number)
+        for position, access in enumerate(visit.accesses):
             text = f"{party.label}'s {access.size}-byte {access.kind} at {access.at} stays in the {access.region} region"
             goal = and_(access.condition, not_(self.problem.permits(party, access)))
             yield Obligation(
@@ -174,6 +206,23 @@ class Rules:
                 f"{text} on the way from {name}",
                 known,
                 (*run, Assertion(goal, f"goal: not so: {text}")),
+                refs={"node": name, "side": party.label, "path": list(prefix), "instruction": access.at},
+                node=node,
+            )
+
+    def _framed(self, node: Node, party: Party, runner: Runner, prefix: Path, number: int) -> Iterator[Obligation]:
+        name = self.graph.node_name(node)
+        for position, access in enumerate(runner.visit(prefix).accesses):
+            if access.region != STACK:
+                continue
+            text = f"{party.label}'s {access.size}-byte {access.kind} at {access.at} lies in its own stack frame"
+            goal = and_(access.condition, not_(self.problem.in_frame(party, access)))
+            yield Obligation(
+                f"stack-{name}-{party.label}{number}-{position}",
+                "stack",
+                f"{text} on the way from {name}",
+                tuple(self.known(node)),
+                (*self.follows(runner, prefix), Assertion(goal, f"goal: not so: {text}")),
                 refs={"node": name, "side": party.label, "path": list(prefix), "instruction": access.at},
                 node=node,
             )
@@ -216,12 +265,13 @@ class Rules:
             before, after = runner.symbol(PUBLIC, "Heap"), runner.after(path)[1].memory[PUBLIC]
             if after is before:
                 continue
-            goal = Assertion(self.problem.outside_changed(before, after), "goal: a byte outside the buffer changed")
+            where = "the regions" if any(r.name != "buffer" for r in self.problem.contract.regions) else "the buffer"
+            goal = Assertion(self.problem.outside_changed(before, after), f"goal: a byte outside {where} changed")
             yield Obligation(
                 f"frame-{name}-{party.label}",
                 "frame",
-                f"along {name}, {party.label} changes no public byte outside the buffer",
-                tuple(self.known(edge.source)),
+                f"along {name}, {party.label} changes no public byte outside {where}",
+                tuple(self.known(edge.source, safety=True)),
                 (*self.follows(runner, path), goal),
                 refs={"edge": name, "side": party.label},
                 node=edge.source,

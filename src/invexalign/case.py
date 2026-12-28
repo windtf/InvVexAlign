@@ -4,6 +4,9 @@ A case is TOML. ``[left]``, ``[right]`` and ``[contract]`` say what is claimed.
 ``[tests]``, ``[search]``, ``[solver]`` and ``[memory]`` say how hard to try, and
 can only ever turn an answer into UNKNOWN. Unknown keys are errors, so a
 misspelt assumption is never silently dropped.
+
+Schema 1 knows one buffer, whose base is an argument. Schema 2 adds any number of
+``[[contract.regions]]``, also at fixed addresses, and the contract's profile.
 """
 
 from __future__ import annotations
@@ -14,10 +17,11 @@ import re
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass, field, fields
+from itertools import combinations, pairwise
 from typing import Any
 
 from . import isa
-from .contract import Contract, Input, Party, Problem, Region
+from .contract import PROFILES, STRICT, Contract, Input, Party, Problem, Region
 from .machine import Function
 from .search import Limits
 from .smtlib import Reader, SyntaxProblem
@@ -25,7 +29,7 @@ from .solver import Budget
 from .terms import BOOL, Term, bv, var
 from .traces import PATTERNS, TestPlan
 
-SCHEMA = 1
+SCHEMAS = (1, 2)
 
 
 class CaseError(ValueError):
@@ -169,13 +173,13 @@ _NAMES = {int: "an integer", str: "a string", bool: "true or false", list: "a li
 def from_mapping(data: Mapping[str, Any], folder: pathlib.Path) -> Case:
     top = _Table(data, "")
     schema = top.take("schema", int, required=True)
-    if schema != SCHEMA:
-        raise CaseError(f"schema {schema} is not supported, this version reads schema {SCHEMA}")
+    if schema not in SCHEMAS:
+        raise CaseError(f"schema {schema} is not supported, this version reads {' and '.join(map(str, SCHEMAS))}")
     name = top.take("name", str, required=True)
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name):
         raise CaseError(f"name must be lower-case words joined by dashes, not {name!r}")
     title = top.take("title", str, name)
-    contract = _contract(top.table("contract"))
+    contract = _contract(top.table("contract"), schema)
     left, right = (_side(top.table(side), folder, contract) for side in ("left", "right"))
     case = Case(
         name=name,
@@ -227,7 +231,7 @@ def _side(table: _Table, folder: pathlib.Path, contract: Contract) -> Side:
     return side
 
 
-def _contract(table: _Table) -> Contract:
+def _contract(table: _Table, schema: int) -> Contract:
     widths = table.take("inputs", dict, required=True)
     inputs = []
     for name, bits in widths.items():
@@ -237,7 +241,15 @@ def _contract(table: _Table) -> Contract:
             raise CaseError(f"{table.name('inputs')}.{name}: an input is 8, 16, 32 or 64 bits wide and not called L or R")
         inputs.append(Input(name, bits))
     symbols = {i.name: var(i.name, i.bits) for i in inputs}
-    region = _region(table.table("buffer"), symbols) if "buffer" in table.data else None
+    regions, apart, profile = [], (), STRICT
+    if "buffer" in table.data:
+        regions.append(_region(table.table("buffer"), symbols, "buffer"))
+    if schema >= 2:
+        regions += _regions(table, symbols)
+        apart = _apart(table, [r.name for r in regions])
+        profile = table.take("profile", str, STRICT)
+        if profile not in PROFILES:
+            raise CaseError(f"{table.name('profile')} must be {' or '.join(PROFILES)}")
     returns = table.take("returns", int)
     if returns is not None and returns not in (8, 16, 32, 64):
         raise CaseError(f"{table.name('returns')} must be 8, 16, 32 or 64 bits")
@@ -246,13 +258,15 @@ def _contract(table: _Table) -> Contract:
         raise CaseError(f"{table.name('stack')} must be a multiple of 16 bytes, up to 1 GiB")
     contract = Contract(
         inputs=tuple(inputs),
-        region=region,
+        regions=tuple(regions),
         returns=returns,
         assume=_conditions(table, "assume", symbols),
         must_admit=_conditions(table, "must_admit", symbols),
         stack=stack,
+        apart=apart,
+        profile=profile,
     )
-    if region is None and returns is None:
+    if not regions and returns is None:
         raise CaseError("the contract has no output: give it a buffer or a return value")
     table.done()
     return contract
@@ -272,9 +286,38 @@ def _conditions(table: _Table, key: str, symbols: Mapping[str, Term]) -> tuple[t
     return tuple(found)
 
 
-def _region(table: _Table, symbols: Mapping[str, Term]) -> Region:
-    base = table.take("base", str, required=True)
-    if base not in symbols or symbols[base].sort != 64:
+def _regions(table: _Table, symbols: Mapping[str, Term]) -> list[Region]:
+    found: list[Region] = []
+    for number, entry in enumerate(table.take("regions", list, [])):
+        where = _Table(entry, f"{table.name('regions')}[{number}]")
+        name = where.take("name", str, required=True)
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", name) or name in ("stack", *(r.name for r in found)):
+            raise CaseError(f"{where.name('name')} must be a new name in lower-case letters, digits and _, not {name!r}")
+        found.append(_region(where, symbols, name))
+    places = sorted((place.start, place.stop, r.name) for r in found if (place := r.place) is not None)
+    for (_, end, one), (start, _, other) in pairwise(places):
+        if start < end:
+            raise CaseError(f"{table.name('regions')}: {one} and {other} overlap")
+    return found
+
+
+def _apart(table: _Table, names: list[str]) -> tuple[tuple[str, str], ...]:
+    """``separate = true``, or a list of pairs of regions that do not overlap."""
+    value = table.data.pop("separate", False)
+    if isinstance(value, bool):
+        return tuple(combinations(names, 2)) if value else ()
+    if not isinstance(value, list) or any(not isinstance(pair, list) or len(pair) != 2 or not {*pair} <= {*names} for pair in value):
+        raise CaseError(f"{table.name('separate')} must be true, false or a list of pairs of regions")
+    return tuple((one, other) for one, other in value)
+
+
+def _region(table: _Table, symbols: Mapping[str, Term], name: str) -> Region:
+    address = table.take("address", int) if name != "buffer" else None
+    base = table.take("base", str, required=address is None)
+    if address is not None:
+        if base is not None or not 0 < address < 1 << 64:
+            raise CaseError(f"{table.name('address')} must be a positive 64-bit number, and there is no base then")
+    elif base not in symbols or symbols[base].sort != 64:
         raise CaseError(f"{table.name('base')} must name a 64-bit input")
     count = table.data.pop("count", None)
     if isinstance(count, str) and count in symbols and count != base:
@@ -291,9 +334,11 @@ def _region(table: _Table, symbols: Mapping[str, Term]) -> Region:
     access = table.take("access", str, "read-write")
     if access not in ("read-write", "read-only"):
         raise CaseError(f"{table.name('access')} must be read-write or read-only")
+    if address is not None and address % align:
+        raise CaseError(f"{table.name('address')} is not a multiple of {align}")
     region = Region(
-        name="buffer",
-        base=symbols[base],
+        name=name,
+        base=symbols[base] if address is None else bv(address, 64),
         count=size,
         stride=stride,
         align=align,
@@ -320,8 +365,9 @@ def _tests(table: _Table, contract: Contract) -> TestPlan:
         raise CaseError(f"{table.name('patterns')}: unknown pattern {min(unknown)!r}, choose from {', '.join(PATTERNS)}")
     if any(not 0 <= r < 8 for r in plan.residues):
         raise CaseError(f"{table.name('residues')} are addresses modulo 8")
-    if contract.region is not None and any(r % min(contract.region.align, 8) for r in plan.residues):
-        raise CaseError(f"{table.name('residues')} must respect the {contract.region.align}-byte alignment in the contract")
+    for region in contract.regions:
+        if not region.base.is_const and any(r % min(region.align, 8) for r in plan.residues):
+            raise CaseError(f"{table.name('residues')} must respect the {region.align}-byte alignment in the contract")
     if any(c < 0 for c in (*plan.training, *plan.held_out)) or plan.samples < 1 or plan.limit < 1:
         raise CaseError(f"{table.where}: sizes and limits must be positive")
     table.done()
@@ -330,11 +376,11 @@ def _tests(table: _Table, contract: Contract) -> TestPlan:
 
 def _pools(table: _Table, contract: Contract) -> dict[str, tuple[int, ...]]:
     """``values = { I = [0, 4] }``: what to try for an input that is not the buffer."""
-    region = contract.region
     widths = {i.name: i.bits for i in contract.inputs}
-    if region is not None:
+    for region in contract.regions:
         for term in (region.base, region.count):
-            widths.pop(str(term.param), None)
+            if not term.is_const:
+                widths.pop(str(term.param), None)
     pools = table.table("values")
     for name, values in pools.data.items():
         if name not in widths:

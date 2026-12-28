@@ -12,7 +12,7 @@ pairs the wrong things fails its obligations later.
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from itertools import pairwise
 
@@ -206,14 +206,17 @@ class Simplification:
     history: list[dict] = field(default_factory=list)
 
 
-def simplify(edges: Iterable[Edge], observed: Sequence[tuple[Path, Path]], limit: int = 200) -> Simplification:
+def simplify(
+    edges: Iterable[Edge], observed: Sequence[tuple[Path, Path]], limit: int = 200, weight: Callable[[Node], int] = lambda _: 0
+) -> Simplification:
     """Reduce a graph the way the paper does, until nothing changes.
 
     An edge whose paths extend another edge from the same node is redundant.
     A node that is not on a loop of its own can be removed by joining each edge
     into it with each edge out of it. Joined edges that no training pair ever
     takes are dropped here, so every edge that is left has rows to point at.
-    Coverage has to prove the dropped ones impossible.
+    Coverage has to prove the dropped ones impossible. Nodes with more ``weight``
+    go first, and among equals the one that is easiest to remove.
     """
     current = set(edges)
     history: list[dict] = []
@@ -223,7 +226,7 @@ def simplify(edges: Iterable[Edge], observed: Sequence[tuple[Path, Path]], limit
             current -= extended
             history.append({"step": "drop edges that extend a shorter one", "edges": len(extended)})
             continue
-        node = _removable(current)
+        node = _removable(current, weight)
         if node is None or len(current) > limit:
             return Simplification(make_graph(current), history)
         before = [e for e in current if e.target == node]
@@ -234,7 +237,7 @@ def simplify(edges: Iterable[Edge], observed: Sequence[tuple[Path, Path]], limit
         history.append({"step": "remove node", "node": list(node), "in": len(before), "out": len(after), "joined": len(joined), "observed": len(seen)})
 
 
-def _removable(edges: set[Edge]) -> Node | None:
+def _removable(edges: set[Edge], weight: Callable[[Node], int]) -> Node | None:
     """The cheapest node to remove that has no edge to itself."""
     into: dict[Node, int] = defaultdict(int)
     out: dict[Node, int] = defaultdict(int)
@@ -245,7 +248,7 @@ def _removable(edges: set[Edge]) -> Node | None:
         if edge.source == edge.target:
             looping.add(edge.source)
     choices = (into.keys() | out.keys()) - looping - {START, END}
-    return min(choices, key=lambda n: (into[n] * out[n], n), default=None)
+    return min(choices, key=lambda n: (-weight(n), into[n] * out[n], n), default=None)
 
 
 def _taken(edges: set[Edge], observed: Sequence[tuple[Path, Path]]) -> set[Edge]:

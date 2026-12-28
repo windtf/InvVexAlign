@@ -18,12 +18,12 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
-from .contract import Fact, Problem
+from .contract import STRICT, Fact, Problem
 from .graph import START, Graph, Node, explore, graph_checks
 from .learn import Vocabulary, candidate_facts, states_at_nodes
 from .machine import ASTRAY, UNFINISHED, UNSAFE, UNSUPPORTED, in_words
 from .refine import Refined, find_ranks, minimise, refine
-from .rules import Obligation, Rank, Rules, loops_without_rank
+from .rules import EQUIVALENCE, SAFETY, TERMINATION, Obligation, Rank, Rules, claim_of, loops_without_rank
 from .search import Candidate, Limits, candidates, rejection
 from .solver import SAT, UNSAT, Answer, Budget, Solver, in_parallel
 from .traces import HELD_OUT, TRAINING, Mismatch, Pair, Sample, TestPlan, compare, observe, plan_samples
@@ -84,24 +84,33 @@ class Attempt:
     #: Each check of the graph itself, and the problems it found.
     checks: dict[str, list[str]]
     checked: list[Checked]
+    profile: str = STRICT
 
     @property
     def structure(self) -> list[str]:
         return [problem for problems in self.checks.values() for problem in problems]
 
+    def open(self, claim: str) -> list[Checked]:
+        """The obligations of a claim that are refuted or have no answer."""
+        return [c for c in self.checked if not c.holds and claim_of(c.obligation.kind, self.profile) == claim]
+
     @property
     def failures(self) -> list[Checked]:
-        """Unanswered or refuted obligations of the equivalence claim."""
-        return [c for c in self.checked if not c.holds and c.obligation.kind != "rank"]
+        """What the equivalence claim still lacks."""
+        return self.open(EQUIVALENCE)
 
     @property
     def proved(self) -> bool:
         return not self.structure and not self.failures
 
     @property
+    def safe(self) -> bool:
+        """Both functions stay inside the memory they are given, and nothing faults."""
+        return self.proved and not self.open(SAFETY)
+
+    @property
     def terminates(self) -> bool:
-        ranked = all(c.holds for c in self.checked if c.obligation.kind == "rank")
-        return self.proved and ranked and not loops_without_rank(self.graph, self.ranks)
+        return self.proved and not self.open(TERMINATION) and not loops_without_rank(self.graph, self.ranks)
 
 
 @dataclass
@@ -197,7 +206,7 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
                 candidate.outcome = "proved"
                 outcome.attempt = attempt
                 outcome.verdict, outcome.kind = EQUIVALENT, "proof"
-                outcome.reason = f"all {len(attempt.checked)} obligations hold"
+                outcome.reason = _what_holds(attempt)
                 return outcome
             candidate.outcome = f"not proved: {explain(attempt.failures, attempt)[1]}"
             with clock("counterexample search"):
@@ -244,7 +253,17 @@ def attempt_proof(problem: Problem, candidate: Candidate, training: Sequence[Pai
         ranks, _ = find_ranks(problem, graph, refined.invariants, vocabulary, candidate.explored, settings.solver, settings.quick)
     with clock("proof"):
         checked = check(list(Rules(problem, graph, refined.invariants).all(ranks)), settings)
-    return Attempt(candidate, graph, refined, ranks, checks, checked)
+    return Attempt(candidate, graph, refined, ranks, checks, checked, problem.contract.profile)
+
+
+def _what_holds(attempt: Attempt) -> str:
+    """The reason for a verdict of EQUIVALENT."""
+    if all(c.holds for c in attempt.checked):
+        return f"all {len(attempt.checked)} obligations hold"
+    needed = sum(claim_of(c.obligation.kind, attempt.profile) == EQUIVALENCE for c in attempt.checked)
+    others = len(attempt.checked) - needed
+    failed = sum(not c.holds for c in attempt.checked)
+    return f"all {needed} obligations of the equivalence claim hold, but not {failed} of the {others} for other claims"
 
 
 def _undescribed(graph: Graph, pairs: Sequence[Pair]) -> list[Pair]:
@@ -317,7 +336,7 @@ def _inputs_from(attempt: Attempt, problem: Problem, settings: Settings, asked: 
 
 # ----------------------------------------------------------------- explaining
 
-_IMPORTANCE = ("entry", "exits", "safety", "coverage", "frame", "preservation", "output")
+_IMPORTANCE = ("entry", "exits", "safety", "stack", "coverage", "frame", "preservation", "output")
 
 
 def explain(failures: Sequence[Checked], attempt: Attempt | None) -> tuple[str, str]:
@@ -336,8 +355,8 @@ def explain(failures: Sequence[Checked], attempt: Attempt | None) -> tuple[str, 
             return "contract", f"the contract is vacuous or too narrow, no input shows that {obligation.purpose}"
         case "exits":
             return "successor", f"a successor is missing, it is not true that {obligation.purpose}"
-        case "safety":
-            return "safety", f"safety failure, cannot show that {obligation.purpose}"
+        case "safety" | "stack":
+            return obligation.kind, f"safety failure, cannot show that {obligation.purpose}"
         case "coverage":
             for side in ("left", "right"):
                 last = obligation.refs[side][-1]  # type: ignore[index]

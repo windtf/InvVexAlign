@@ -40,7 +40,7 @@ def test_which_buffers_the_contract_allows(bitwuzla, base, count, answer):
 
 @pytest.mark.parametrize(("base", "runs"), [(TOP - 24, True), (TOP - 20, False), (TOP - 16, False), (0x1002, False)])
 def test_concrete_runs_respect_the_same_boundary(base, runs):
-    pair = observe(toy.problem(), Sample("edge", FOUND, {"B": base, "N": 5}, bytes(20)), 100)
+    pair = observe(toy.problem(), Sample("edge", FOUND, {"B": base, "N": 5}, {"buffer": bytes(20)}), 100)
     assert (pair is not None) == runs
     if runs:
         assert pair.left.status == pair.right.status == RETURNED
@@ -85,11 +85,12 @@ def test_the_two_calling_conventions():
     assert (SYSV.result, SYSV.return_slot, SYSV.stack_residue, SYSV.link_register) == ("rax", 8, 8, None)
     assert (AAPCS64.result, AAPCS64.return_slot, AAPCS64.stack_residue, AAPCS64.link_register) == ("x0", 0, 0, "x30")
     assert set(SYSV.callee_saved) == {"rbx", "rbp", "r12", "r13", "r14", "r15"}
-    assert set(AAPCS64.callee_saved) == {f"x{n}" for n in range(19, 30)}
+    assert set(AAPCS64.callee_saved) == {f"x{n}" for n in range(19, 30)} | {f"d{n}" for n in range(8, 16)}
     assert SYSV.view("esi") == ("rsi", 32) and SYSV.view("r9d") == ("r9", 32) and SYSV.view("rdi") == ("rdi", 64)
     assert AAPCS64.view("w1") == ("x1", 32)
-    with pytest.raises(ValueError, match="not an integer register"):
-        SYSV.view("xmm0")
+    assert SYSV.view("xmm3") == ("ymm3", 128) and AAPCS64.view("d8") == ("q8", 64) and AAPCS64.view("s0") == ("q0", 32)
+    with pytest.raises(ValueError, match="not a register"):
+        SYSV.view("zmm0")
     with pytest.raises(ValueError, match="no support for ABI"):
         find("x86_64", "win64")
 

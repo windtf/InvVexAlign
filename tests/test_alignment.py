@@ -34,7 +34,7 @@ def paper_rows(path: Path) -> dict[int, int]:
 def test_the_length_five_trace_of_figure_4(paper):
     problem, _, _ = paper
     words = bytes(range(20))
-    pair = observe(problem, Sample("figure-4", TRAINING, {"B": 0x100000, "N": 5}, words, seed="figure-4"), 100)
+    pair = observe(problem, Sample("figure-4", TRAINING, {"B": 0x100000, "N": 5}, {"buffer": words}, seed="figure-4"), 100)
     left, right = (paper_rows(p) for p in pair.paths)
     assert [pair.right.snapshots[p].registers["r"] for p in right][1:4] == [4, 2, 0]
     assert [hex(pair.right.snapshots[p].registers["a"]) for p in right][:4] == ["0x100000", "0x100004", "0x10000c", "0x100014"]
@@ -142,7 +142,7 @@ def test_edges_that_are_not_real_runs_are_refused():
 
 def test_a_run_that_no_edge_describes_is_noticed():
     problem = toy.problem()
-    pair = observe(problem, Sample("odd", HELD_OUT, {"B": 0x100000, "N": 3}, bytes(12)), 100)
+    pair = observe(problem, Sample("odd", HELD_OUT, {"B": 0x100000, "N": 3}, {"buffer": bytes(12)}), 100)
     walk = explore(make_graph([EVEN, LOOP, DONE]), *pair.paths)
     assert not walk.accepted and walk.stuck == (START, (0, 0))
     assert explore(make_graph([ODD, EVEN, LOOP, DONE]), *pair.paths).accepted

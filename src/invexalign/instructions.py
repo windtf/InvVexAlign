@@ -26,7 +26,7 @@ _REGISTER, _IMMEDIATE, _MEMORY = 1, 2, 3
 
 def accepted(isa: str) -> frozenset[str]:
     """The names of all instructions that the tool supports in some form."""
-    return {"x86_64": _X86 | _X86_CONDITIONAL.keys(), "aarch64": _ARM}[isa]
+    return {"x86_64": _X86 | _X86_CONDITIONAL.keys() | _X86_VECTOR, "aarch64": _ARM}[isa]
 
 
 def refusal(isa: str, instruction: Instruction) -> str | None:
@@ -45,6 +45,21 @@ _X86 = frozenset(
     """.split()
 )
 
+#: SSE, on 128-bit registers.
+_X86_VECTOR = frozenset(
+    """
+    movd movq movdqa movdqu movaps movups movss movhlps movlhps
+    paddd psubd pmulld pcmpeqd pcmpgtd pminsd pmaxsd phaddd
+    pand pandn por pxor andps andnps orps xorps
+    pslld psrld psrad pslldq psrldq pshufd shufps
+    punpckldq punpckhdq punpcklqdq punpckhqdq unpcklps unpckhps palignr
+    addss subss mulss divss addps subps mulps divps
+    cvtsi2ss cvttss2si cvtdq2ps cvttps2dq
+    """.split()
+)
+#: Vector instructions that take 16 bytes from any address. The others fault if it is not a multiple of 16.
+_X86_ANYWHERE = frozenset("movdqu movups".split())
+
 #: Which flags each condition looks at, by the suffix of jcc, setcc and cmovcc.
 _X86_CONDITIONS = {
     "o": "OF", "no": "OF", "b": "CF", "ae": "CF", "e": "ZF", "ne": "ZF", "be": "CF ZF", "a": "CF ZF", "s": "SF", "ns": "SF",
@@ -57,6 +72,7 @@ _X86_REGISTERS = frozenset(
     + ["sil", "dil", "bpl", "spl"]
     + [f"r{n}{narrow}" for n in range(8, 16) for narrow in ("", "d", "w", "b")]
 )
+_X86_VECTOR_REGISTERS = frozenset(f"xmm{n}" for n in range(16))
 
 
 #: Every jcc, setcc and cmovcc, and its condition.
@@ -67,13 +83,14 @@ def _refuse_x86(instruction: Instruction) -> str | None:
     name = instruction.mnemonic
     if name in ("nop", "repz ret"):  # padding may carry any prefix, and the second is a plain ret
         return None
-    if name not in _X86 and name not in _X86_CONDITIONAL:
+    if name not in _X86 and name not in _X86_CONDITIONAL and name not in _X86_VECTOR:
         return name.replace(" ", "-")
     lock_or_repeat, segment, _, address_size = instruction.prefix
     if lock_or_repeat or segment or address_size:
         return f"{name}-with-prefix"
     kinds = [operand.type for operand in instruction.operands]
-    if any(o.type == _REGISTER and instruction.reg_name(o.reg) not in _X86_REGISTERS for o in instruction.operands):
+    known = _X86_REGISTERS | _X86_VECTOR_REGISTERS if name in _X86_VECTOR else _X86_REGISTERS
+    if any(o.type == _REGISTER and instruction.reg_name(o.reg) not in known for o in instruction.operands):
         return f"{name}-with-special-register"
     if name == "xchg" and _MEMORY in kinds:
         return "atomic-xchg"
@@ -120,6 +137,13 @@ def _refuse_arm(instruction: Instruction) -> str | None:
     if not _ARM_REGISTERS.issuperset(moved):
         return f"{name}-with-special-register"
     return None
+
+
+def needs_alignment(isa: str, instruction: Instruction) -> bool:
+    """Whether an instruction faults if its vector operand in memory is misaligned."""
+    if isa != "x86_64" or instruction.mnemonic not in _X86_VECTOR - _X86_ANYWHERE:
+        return False
+    return any(o.type == _MEMORY and o.size >= 16 for o in instruction.operands)
 
 
 def stack_pointer_is_base(isa: str, instruction: Instruction) -> bool:

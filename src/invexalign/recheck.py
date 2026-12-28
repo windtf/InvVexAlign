@@ -13,14 +13,14 @@ agrees with the saved result. Neither shows that the lifter is infallible.
 from __future__ import annotations
 
 import pathlib
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 
-from .bundle import TERMINATION, Bundle, BundleError, damaged, digest, read
+from .bundle import CLAIMS, Bundle, BundleError, damaged, digest, read
 from .case import CaseError
 from .graph import graph_checks
 from .machine import Function
-from .rules import Rules, loops_without_rank
+from .rules import EQUIVALENCE, TERMINATION, Rules, claim_of, loops_without_rank
 from .smtlib import SyntaxProblem, read_script
 from .solver import SAT, UNSAT, Budget, Solver, in_parallel
 from .verify import DIFFERENT, EQUIVALENT
@@ -106,7 +106,7 @@ def _queries(bundle: Bundle, solver: Solver, second: Solver | None, budget: Budg
             settled = answer.status in (SAT, UNSAT)
             if settled and entry["actual"] in (SAT, UNSAT) and answer.status != entry["actual"]:
                 report.problems.append(f"{name}{entry['id']} is {answer.status}, but the bundle says {entry['actual']}")
-            elif not name and report.verdict == EQUIVALENT and answer.status != entry["expected"]:
+            elif not name and report.verdict == EQUIVALENT and answer.status != entry["expected"] and entry["actual"] == entry["expected"]:
                 report.problems.append(f"{entry['id']} needs {entry['expected']} and got {answer.status} ({answer.detail or 'no detail'})")
             elif not name:
                 report.confirmed += answer.status == entry["actual"]
@@ -132,6 +132,17 @@ def _proof(bundle: Bundle, report: Report) -> None:
         saved = (bundle.folder / "obligations" / entries[name]["file"]).read_text()
         if saved != needed[name].text() or entries[name]["expected"] != needed[name].expect:
             report.problems.append(f"{name} is not the query that the graph and invariants call for")
-    claims = {c["claim"]: c["status"] for c in bundle.result["claims"]}
-    if claims.get(TERMINATION) == "proved" and loops_without_rank(graph, bundle.ranks):
+    _claims(bundle, entries, report)
+
+
+def _claims(bundle: Bundle, entries: Mapping[str, Mapping], report: Report) -> None:
+    """Check that each claim marked as proved has all of its obligations behind it."""
+    profile = bundle.problem.contract.profile
+    said = {name for name, text in CLAIMS.items() if {"claim": text, "status": "proved"} in bundle.result["claims"]}
+    if EQUIVALENCE not in said:
+        report.problems.append("the verdict is EQUIVALENT, but the claim is not marked as proved")
+    for name in said | {EQUIVALENCE}:
+        belongs = [e for e in entries.values() if claim_of(e["kind"], profile) == name]
+        report.problems += [f"{e['id']} is open, but {name} is claimed" for e in belongs if e["actual"] != e["expected"]]
+    if TERMINATION in said and loops_without_rank(bundle.graph, bundle.ranks):
         report.problems.append("termination is claimed, but a loop has no falling rank")

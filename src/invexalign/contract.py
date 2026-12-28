@@ -5,20 +5,31 @@ it to two functions and their calling conventions, and from there on every
 statement is a :class:`Fact`: a Boolean term over the two machine states.
 
 Extents are computed in a width that cannot overflow (65 bits for a 64-bit base
-and a 32-bit count of 4-byte words), so a buffer that wraps around the end of
+and a 32-bit count of 4-byte words), so a region that wraps around the end of
 the address space is excluded and not silently folded.
+
+A contract has one of two profiles, which differ in what the equivalence claim
+may take for granted. Under ``strict``, it is about calls that respect the whole
+contract: the stack pointer is aligned, and the regions, the private stacks and
+the code do not overlap. The claim includes that both functions stay inside the
+memory they are given.
+
+``reference`` is the contract of the PLDI 2019 checker. The only assumptions are
+the ones about the inputs, and a function's own stack frame is an array of its
+own, whatever the addresses. Public memory is compared at every address. That
+the functions stay inside their memory is then a separate claim, with the
+assumptions that it needs.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 
 from .isa import Abi
 from .machine import PUBLIC, STACK, Access, Function, Runner
 from .smtlib import Assertion
 from .terms import (
-    FALSE,
     TRUE,
     Term,
     add,
@@ -35,6 +46,7 @@ from .terms import (
     read,
     scaled,
     select,
+    sub,
     ule,
     ult,
     var,
@@ -45,6 +57,8 @@ from .terms import (
 #: The one address at which a goal about whole heaps is tested. It is free, so
 #: an unsatisfiable query rules out a difference at every address.
 WITNESS = var("k", 64)
+
+STRICT, REFERENCE = PROFILES = "strict", "reference"
 
 
 @dataclass(frozen=True)
@@ -73,15 +87,24 @@ class Input:
 
 @dataclass(frozen=True)
 class Region:
-    """The caller-visible buffer: ``count`` items of ``stride`` bytes at ``base``."""
+    """Memory that the caller can see: ``count`` items of ``stride`` bytes at ``base``."""
 
     name: str
+    #: An input, or a constant for memory at a fixed address.
     base: Term
     count: Term
     stride: int
     align: int
     writable: bool = True
     observable: bool = True
+
+    @property
+    def place(self) -> range | None:
+        """The addresses of a region that is always in one place."""
+        if not (self.base.is_const and self.count.is_const):
+            return None
+        first = int(self.base.value)
+        return range(first, first + int(self.count.value) * self.stride)
 
     @property
     def width(self) -> int:
@@ -108,7 +131,7 @@ class Region:
 @dataclass(frozen=True)
 class Contract:
     inputs: tuple[Input, ...]
-    region: Region | None = None
+    regions: tuple[Region, ...] = ()
     #: Width of the return value, or None for a function that returns nothing.
     returns: int | None = None
     #: Extra conditions on the inputs, as (text, term).
@@ -117,6 +140,17 @@ class Contract:
     must_admit: tuple[tuple[str, Term], ...] = ()
     #: Private stack bytes each function may use below its entry stack pointer.
     stack: int = 4096
+    #: Pairs of regions that do not overlap, by name. Any others may.
+    apart: tuple[tuple[str, str], ...] = ()
+    profile: str = STRICT
+
+    def region(self, name: str) -> Region:
+        return next(r for r in self.regions if r.name == name)
+
+    @property
+    def fixed(self) -> dict[str, range]:
+        """The regions at fixed addresses."""
+        return {r.name: place for r in self.regions if (place := r.place) is not None}
 
 
 # -------------------------------------------------------------------- problem
@@ -138,12 +172,19 @@ class Party:
         return frozenset(f"{self.label}.{name}" for name in self.function.written())
 
     def now(self, name: str) -> Term:
-        return var(f"{self.label}.{name}", 64)
+        return var(f"{self.label}.{name}", self.abi.registers.get(name, 64))
 
     def initially(self, register: str) -> Term:
         """A register's value at entry. If nothing writes it, that is its value everywhere."""
         name = f"{self.label}.{register}"
-        return var(name if name not in self.moving else f"{name}0", 64)
+        return var(name if name not in self.moving else f"{name}0", self.abi.registers[register])
+
+    @property
+    def kept(self) -> dict[str, tuple[str, int]]:
+        """What the function has to leave as it found it: each name, its register and how many low bits."""
+        link = self.abi.link_register
+        names = (self.abi.stack_pointer, *self.abi.callee_saved, *((link,) if link else ()))
+        return {name: self.abi.view(name) for name in names}
 
     @property
     def stack0(self) -> Term:
@@ -176,17 +217,23 @@ class Problem:
 
     def assumptions(self) -> list[Assertion]:
         """The contract, as conditions on the inputs and the two environments."""
-        found = [Assertion(term, f"contract: {text}") for text, term in self.contract.assume]
-        region = self.contract.region
-        if region is not None:
+        contract = self.contract
+        found = self.premises()
+        for region in contract.regions:
             _, end = region.bounds()
             if region.align > 1:
                 bits = region.align.bit_length() - 1
                 found.append(Assertion(eq(low(region.base, bits), bv(0, bits)), f"contract: {region.name} is {region.align}-byte aligned"))
             found.append(Assertion(ult(end, bv(1 << 64, region.width)), f"contract: {region.name} does not wrap around the address space"))
+        for one, other in contract.apart:
+            found.append(Assertion(_apart(contract.region(one), contract.region(other)), f"contract: {one} and {other} do not overlap"))
         for party in self.parties:
             found += self._environment(party)
-        return found
+        return [a for a in found if a.term is not TRUE]
+
+    def premises(self) -> list[Assertion]:
+        """What the contract says about the inputs alone."""
+        return [Assertion(term, f"contract: {text}") for text, term in self.contract.assume]
 
     def _environment(self, party: Party) -> Iterator[Assertion]:
         abi, stack0, side = party.abi, party.stack0, party.label
@@ -201,8 +248,10 @@ class Problem:
         if last > first:
             outside = or_(ule(highest, bv(first, 64)), ule(bv(last, 64), lowest))
             yield Assertion(outside, f"{side}: private stack is disjoint from the code image")
-        region = self.contract.region
-        if region is not None:
+        for region in self.contract.regions:
+            place = region.place
+            if place is not None and first <= place.start and place.stop <= last:
+                continue  # inside the image, so the line above covers it
             yield Assertion(region.avoids(lowest, highest), f"{side}: {region.name} is disjoint from the private stack")
             if last > first:
                 yield Assertion(region.avoids(bv(first, 64), bv(last, 64)), f"{side}: {region.name} is disjoint from the code image")
@@ -217,14 +266,28 @@ class Problem:
                 register, width = party.abi.view(name)
                 held = low(party.now(register), min(width, item.bits))
                 yield Fact("argument", eq(held, var(item.name, item.bits)), f"{party.label}.{name} = {item.name}")
-            for register in (party.abi.stack_pointer, *party.abi.callee_saved, party.abi.link_register):
-                if register:
-                    yield Fact("abi", eq(party.now(register), party.initially(register)), f"{party.label}.{register} has its entry value")
+            for name, (register, width) in party.kept.items():
+                same = eq(low(party.now(register), width), low(party.initially(register), width))
+                yield Fact("abi", same, f"{party.label}.{name} has its entry value")
             if party.abi.return_slot:
                 stack = var(f"{party.label}.{STACK}", "Heap")
                 yield Fact("abi", eq(read(stack, party.stack0, 8), party.return_address), f"{party.label}: the return address is on the stack")
             for register, value in party.abi.fixed.items():
                 yield Fact("abi", eq(party.now(register), bv(value, 64)), f"{party.label}.{register} = {value}")
+        yield from self._shared_facts()
+
+    def _shared_facts(self) -> Iterator[Fact]:
+        """Modes that the caller has set, which are the same for both functions if they have the same ISA."""
+        users: dict[tuple[str, str], list[Party]] = {}
+        for party in self.parties:
+            for register, count in party.abi.shared.items():
+                if register in party.function.used:
+                    yield Fact("abi", ult(party.now(register), bv(count, 64)), f"{party.label}.{register} < {count}")
+                    users.setdefault((party.abi.isa, register), []).append(party)
+        for (_, register), found in users.items():
+            if len(found) == 2:
+                left, right = found
+                yield Fact("abi", eq(right.now(register), left.now(register)), f"{right.label}.{register} = {left.label}.{register}")
 
     def _exit_facts(self) -> Iterator[Fact]:
         yield self._output_memory()
@@ -237,8 +300,10 @@ class Problem:
             yield Fact("return", eq(party.now("pc"), party.return_address), f"{side} returns to its caller")
             popped = add(party.stack0, bv(abi.return_slot, 64))
             yield Fact("stack", eq(party.now(abi.stack_pointer), popped), f"{side} restores the stack pointer")
-            for register in abi.callee_saved:
-                yield Fact("callee-saved", eq(party.now(register), party.initially(register)), f"{side} preserves {register}")
+            for name in abi.callee_saved:
+                register, width = abi.view(name)
+                same = eq(low(party.now(register), width), low(party.initially(register), width))
+                yield Fact("callee-saved", same, f"{side} preserves {name}")
             for register, value in abi.fixed.items():
                 yield Fact("callee-saved", eq(party.now(register), bv(value, 64)), f"{side} leaves {register} = {value}")
 
@@ -249,37 +314,58 @@ class Problem:
     def _output_memory(self) -> Fact:
         """Equality of every observable byte."""
         left, right = self.heaps
-        region = self.contract.region
-        if region is None:
+        regions = self.contract.regions
+        if not regions or self.contract.profile == REFERENCE:
             return self.heaps_equal("public memory is equal")
-        if not region.observable:
+        seen = [r for r in regions if r.observable]
+        if not seen:
             return Fact("output memory", TRUE, "nothing in memory is observable")
-        observable = region.contains(WITNESS, 1)
+        observable = or_(*(r.contains(WITNESS, 1) for r in seen))
         differs = and_(observable, ne(select(left, WITNESS), select(right, WITNESS)))
-        return Fact("output memory", eq(left, right), f"every byte of {region.name} is equal", violation=differs)
+        return Fact("output memory", eq(left, right), f"every byte of {listed(seen)} is equal", violation=differs)
 
     # ................................................................ safety
 
     def permits(self, party: Party, access: Access) -> Term:
         """The condition for an access to be allowed by the contract."""
         if access.region == PUBLIC:
-            region = self.contract.region
-            if region is None or (access.kind == "store" and not region.writable):
-                return FALSE
-            return region.contains(access.address, access.size)
+            open_ = [r for r in self.contract.regions if r.writable or access.kind == "load"]
+            return or_(*(r.contains(access.address, access.size) for r in open_))
         first = zext(add(party.stack0, bv(-self.contract.stack, 64)), 65)
         slot = party.abi.return_slot if access.kind == "load" else 0
         end = add(zext(party.stack0, 65), bv(slot, 65))
         address = zext(access.address, 65)
         return and_(ule(first, address), ule(add(address, bv(access.size, 65)), end))
 
+    def in_frame(self, party: Party, access: Access) -> Term:
+        """Whether an access lies in the function's own stack frame, counting from the stack pointer at entry.
+
+        Unlike :meth:`permits`, this says nothing about where the frame is.
+        """
+        depth = self.contract.stack
+        slot = party.abi.return_slot if access.kind == "load" else 0
+        offset = sub(access.address, add(party.stack0, bv(-depth, 64)))
+        return ule(offset, bv(depth + slot - access.size, 64))
+
     def outside_changed(self, before: Term, after: Term) -> Term:
-        """Some byte outside the writable public region is different."""
+        """Some byte outside the writable public regions is different."""
         changed = ne(select(before, WITNESS), select(after, WITNESS))
-        region = self.contract.region
-        if region is None or not region.writable:
-            return changed
-        return and_(not_(region.contains(WITNESS, 1)), changed)
+        inside = [r.contains(WITNESS, 1) for r in self.contract.regions if r.writable]
+        return and_(*(not_(i) for i in inside), changed)
 
 
-__all__ = ["WITNESS", "Contract", "Fact", "Input", "Party", "Problem", "Region", "extract", "implies"]
+def _apart(one: Region, other: Region) -> Term:
+    """Two regions have no byte in common."""
+    width = max(one.width, other.width)
+    first, end = (zext(x, width) for x in one.bounds())
+    start, stop = (zext(x, width) for x in other.bounds())
+    return or_(eq(first, end), eq(start, stop), ule(end, start), ule(stop, first))
+
+
+def listed(regions: Iterable[Region]) -> str:
+    """The names of some regions, for a sentence."""
+    *rest, last = (r.name for r in regions)
+    return f"{', '.join(rest)} and {last}" if rest else last
+
+
+__all__ = ["PROFILES", "REFERENCE", "STRICT", "WITNESS", "Contract", "Fact", "Input", "Party", "Problem", "Region", "extract", "implies"]

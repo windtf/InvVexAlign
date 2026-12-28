@@ -2,7 +2,11 @@
 
 There are three kinds of sort: ``Bool``, fixed-width bitvectors, and the byte
 heap ``Array(BitVec(64), BitVec(8))``. There is no integer or real sort, so a
-query built from these terms cannot leave ``QF_ABV``.
+query built from these terms cannot leave ``QF_AUFBV``.
+
+Floating-point arithmetic appears as functions that a proof knows nothing about,
+except that equal arguments give equal results. Such a function is a
+:class:`Operation`. A concrete run computes it, a solver never does.
 
 Terms are interned. Two structurally equal terms are the same object, so
 sharing survives all the way to the printed query, and ``is`` means equal.
@@ -20,6 +24,7 @@ tests compare with an independent reference and with Bitwuzla itself.
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Iterator, Mapping
+from dataclasses import dataclass
 from typing import Final
 
 BOOL: Final = "Bool"
@@ -182,6 +187,29 @@ _COMPARISON: dict[str, Callable[[int, int, int], bool]] = {
 }
 
 
+@dataclass(frozen=True)
+class Operation:
+    """A function on bitvectors that proofs treat as unknown but fixed."""
+
+    name: str
+    arguments: tuple[int, ...]
+    result: int
+    #: What it computes, for concrete runs only.
+    meaning: Callable[..., int]
+
+
+#: Every operation that a formula may mention, by name.
+OPERATIONS: dict[str, Operation] = {}
+
+
+def operation(name: str, arguments: tuple[int, ...], result: int, meaning: Callable[..., int]) -> Operation:
+    """Make an operation known, so that formulas can mention it and be read back."""
+    if name in OPERATIONS:
+        raise ValueError(f"there is already an operation {name}")
+    OPERATIONS[name] = Operation(name, arguments, result, meaning)
+    return OPERATIONS[name]
+
+
 def _apply(op: str, param: object, sort: Sort, argument_sorts: tuple[Sort, ...], values: tuple) -> object:
     """The meaning of every operator, on concrete values."""
     if op in _ARITHMETIC:
@@ -218,6 +246,8 @@ def _apply(op: str, param: object, sort: Sort, argument_sorts: tuple[Sort, ...],
             return values[0][values[1]]
         case "store":
             return values[0].stored(values[1], values[2])
+        case "apply":
+            return OPERATIONS[param].meaning(*values)  # type: ignore[index]
     raise ValueError(f"unknown operator {op}")
 
 
@@ -471,8 +501,22 @@ def concat(*parts: Term) -> Term:
     result = parts[0]
     _width(result)
     for part in parts[1:]:
-        result = _node("concat", _width(result) + _width(part), (result, part))
+        # Two neighbouring pieces of one value are one piece.
+        if (whole := _rejoined(result, part)) is not None:
+            result = whole
+        elif result.op == "concat" and (whole := _rejoined(result.args[1], part)) is not None:
+            result = concat(result.args[0], whole)
+        else:
+            result = _node("concat", _width(result) + _width(part), (result, part))
     return result
+
+
+def _rejoined(upper: Term, lower: Term) -> Term | None:
+    """What two pieces were taken from, if they were next to each other there."""
+    if upper.op != "extract" or lower.op != "extract" or upper.args[0] is not lower.args[0]:
+        return None
+    (high, middle), (end, start) = upper.param, lower.param  # type: ignore[misc]
+    return extract(high, start, upper.args[0]) if end + 1 == middle else None
 
 
 def extract(high: int, low_: int, a: Term) -> Term:
@@ -485,12 +529,20 @@ def extract(high: int, low_: int, a: Term) -> Term:
     if a.op == "extract":
         start = a.param[1]  # type: ignore[index]
         return extract(start + high, start + low_, a.args[0])
-    if a.op == "zero_extend":
+    if a.op in ("zero_extend", "sign_extend"):
         inner = a.args[0]
         if high < inner.sort:  # type: ignore[operator]
             return extract(high, low_, inner)
-        if low_ >= inner.sort:  # type: ignore[operator]
+        if low_ >= inner.sort and a.op == "zero_extend":  # type: ignore[operator]
             return bv(0, high - low_ + 1)
+    if a.op == "concat":
+        upper, lower = a.args
+        split = _width(lower)
+        if low_ >= split:
+            return extract(high - split, low_ - split, upper)
+        if high < split:
+            return extract(high, low_, lower)
+        return concat(extract(high - split, 0, upper), extract(split - 1, low_, lower))
     return _node("extract", high - low_ + 1, (a,), (high, low_))
 
 
@@ -530,6 +582,17 @@ def rotate_right(a: Term, amount: Term) -> Term:
     size = bv(width, width)
     turn = urem(amount, size) if width & (width - 1) else bvand(amount, bv(width - 1, width))
     return bvor(lshr(a, turn), shl(a, sub(size, turn)))
+
+
+# ----------------------------------------------------------------- operations
+
+
+def apply(name: str, *args: Term) -> Term:
+    """An operation's result. It stays as it is even if every argument is a constant."""
+    known = OPERATIONS.get(name)
+    if known is None or known.arguments != tuple(a.sort for a in args):
+        raise SortError(f"no operation {name} on {[a.sort for a in args]}")
+    return _make("apply", known.result, args, name)
 
 
 # ----------------------------------------------------------------------- heap
@@ -591,6 +654,44 @@ def postorder(*roots: Term) -> Iterator[Term]:
 def variables(*roots: Term) -> dict[str, Term]:
     """Free variables by name, in order of first use."""
     return {t.param: t for t in postorder(*roots) if t.op == "var"}  # type: ignore[misc]
+
+
+def demanded(wanted: Iterable[tuple[Term, int]]) -> dict[str, int]:
+    """Which bits of each variable can matter for the given bits of some terms, as a mask."""
+    masks: dict[int, int] = {}
+    roots = []
+    for term, bits in wanted:
+        masks[id(term)] = masks.get(id(term), 0) | bits
+        roots.append(term)
+    found: dict[str, int] = {}
+    for term in reversed(list(postorder(*roots))):
+        if not (here := masks.get(id(term), 0)):
+            continue
+        if term.op == "var":
+            found[term.param] = here  # type: ignore[index]
+        for argument, bits in zip(term.args, _asked_of_arguments(term, here), strict=True):
+            masks[id(argument)] = masks.get(id(argument), 0) | bits
+    return found
+
+
+def _asked_of_arguments(term: Term, here: int) -> list[int]:
+    """The bits of each argument that some bits of a term depend on."""
+    everything = [mask(a.sort) if isinstance(a.sort, int) else 1 for a in term.args]
+    match term.op:
+        case "extract":
+            return [here << term.param[1]]  # type: ignore[index]
+        case "concat":
+            split = term.args[1].sort
+            return [here >> split, here & mask(split)]  # type: ignore[operator, arg-type]
+        case "zero_extend":
+            return [here & everything[0]]
+        case "bvand" | "bvor" | "bvxor" | "bvnot":
+            return [here for _ in term.args]
+        case "ite" if isinstance(term.sort, int):
+            return [1, here, here]
+        case "bvadd" | "bvsub" | "bvmul" | "bvneg":  # carries only go up
+            return [mask(here.bit_length()) for _ in term.args]
+    return everything
 
 
 def evaluate(term: Term, environment: Mapping[str, object], known: dict[int, object] | None = None) -> object:
@@ -655,8 +756,12 @@ def rebuild(term: Term, args: tuple[Term, ...]) -> Term:
             return store(*args)
         case "extract":
             return extract(*term.param, *args)  # type: ignore[misc]
+        case "concat":
+            return concat(*args)
         case "zero_extend":
             return zext(*args, term.sort)  # type: ignore[arg-type]
+        case "apply":
+            return apply(term.param, *args)  # type: ignore[arg-type]
     return _node(term.op, term.sort, args, term.param)
 
 
@@ -714,7 +819,7 @@ def show(term: Term, limit: int = 400) -> str:
         if sign:
             text = f" {sign} ".join(parts)
             return text if alone else f"({text})"
-        return f"{parts[0]}[{parts[1]}]" if t.op == "select" else f"{t.op}({', '.join(parts)})"
+        return f"{parts[0]}[{parts[1]}]" if t.op == "select" else f"{t.param if t.op == 'apply' else t.op}({', '.join(parts)})"
 
     text = walk(term, 0, True)
     return text if len(text) <= limit else text[: limit - 1] + "…"

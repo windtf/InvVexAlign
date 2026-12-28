@@ -17,11 +17,13 @@ from .machine import PUBLIC
 from .rules import Obligation, Rules
 from .smtlib import Assertion, script
 from .solver import SAT, Budget, Solver, in_parallel
-from .terms import Term, add, and_, bv, mask, select, substitute, ule, ult, var, variables
-from .traces import FOUND, Sample
+from .terms import Term, add, and_, bv, eq, mask, select, substitute, ule, ult, var, variables
+from .traces import FOUND, Sample, extent
 
-#: How far to look. A longer walk or a longer buffer may exist and be missed.
+#: How far to look. A longer walk or a longer region may exist and be missed.
 EDGES, WALKS, ITEMS, LARGEST = 5, 40, 24, 1 << 20
+#: The most bytes of memory to ask the solver for.
+BYTES = 1 << 16
 
 
 def walks(graph: Graph, node: Node) -> Iterator[Edge | None]:
@@ -42,8 +44,8 @@ def entry_samples(problem: Problem, graph: Graph, obligation: Obligation, solver
     if obligation.node is None:
         return None
     rules = Rules(problem, graph, {})
-    region = problem.contract.region
-    entry = [*rules.known(START), *_at_most(region, LARGEST // region.stride if region else 0)]
+    regions = problem.contract.regions
+    entry = [*rules.known(START), *(a for r in regions for a in _at_most(r, LARGEST // r.stride))]
     situations = []
     for walk in walks(graph, obligation.node):
         if walk is None:
@@ -56,18 +58,21 @@ def entry_samples(problem: Problem, graph: Graph, obligation: Obligation, solver
     def ask(*wishes: Assertion) -> Sample | None:
         queries = [script([*entry, *wishes, *s], want=want) for s in situations]
         answers = in_parallel(jobs, lambda text: solver.run_text(text, budget), queries)
-        return next((_sample(problem, want, a.values, name) for a in answers if a.status == SAT), None)
+        for situation, answer in zip(situations, answers, strict=True):
+            if answer.status == SAT:
+                return _sample(problem, [*entry, *wishes, *situation], want, answer.values, solver, budget, name)
+        return None
 
     # The nicest input comes first, and one at strange addresses only if there is no other.
-    ordinary = _ordinary(problem)
-    if (nice := ask(*_at_most(region, ITEMS), *ordinary)) or not (strange := ask()):
+    ordinary, short = _ordinary(problem), [a for r in regions for a in _at_most(r, ITEMS)]
+    if (nice := ask(*short, *ordinary)) or not (strange := ask()):
         return nice
     return ask(*ordinary) or strange
 
 
-def _at_most(region: Region | None, items: int) -> list[Assertion]:
-    """A limit on the length of the buffer, unless its count is too narrow to reach it."""
-    if region is None or items > mask(region.count.sort):  # type: ignore[arg-type]
+def _at_most(region: Region, items: int) -> list[Assertion]:
+    """A limit on the length of a region, unless its count is fixed or too narrow to reach it."""
+    if region.count.is_const or items > mask(region.count.sort):  # type: ignore[arg-type]
         return []
     return [Assertion(ule(region.count, bv(items, region.count.sort)))]  # type: ignore[arg-type]
 
@@ -78,43 +83,41 @@ def _ordinary(problem: Problem) -> list[Assertion]:
     def between(low: int, address: Term, high: int) -> Term:
         return and_(ule(bv(low, 64), address), ult(address, bv(high, 64)))
 
-    region = problem.contract.region
-    found = [between(0x10000, region.base, 1 << 46)] if region else []
+    regions = problem.contract.regions
+    found = [between(0x10000, r.base, 1 << 46) for r in regions if not r.base.is_const]
     for party in problem.parties:
         caller = party.return_address
         found += [between(1 << 46, party.stack0, (1 << 47) - 4096), between(0x10000, caller, 1 << 46)]
-        if region:
-            found.append(region.avoids(caller, add(caller, bv(1, 64))))
+        found += [region.avoids(caller, add(caller, bv(1, 64))) for region in regions]
     return [Assertion(term) for term in found]
 
 
 def _wanted(problem: Problem, assertions: Sequence[Assertion]) -> list[Term]:
+    """The inputs, and every register that the question mentions."""
     labels = tuple(f"{p.label}." for p in problem.parties)
     inputs = [var(i.name, i.bits) for i in problem.contract.inputs]
     used = variables(*(a.term for a in assertions))
-    registers = [term for name, term in used.items() if name.startswith(labels) and term.sort == 64]
-    region = problem.contract.region
-    cells = []
-    if region is not None:
-        heap = problem.runners[0].symbol(PUBLIC, "Heap")
-        cells = [select(heap, add(region.base, bv(i, 64))) for i in range(ITEMS * region.stride)]
-    return [*inputs, *registers, *cells]
+    return [*inputs, *(term for name, term in used.items() if name.startswith(labels) and isinstance(term.sort, int))]
 
 
-def _sample(problem: Problem, want: Sequence[Term], values: Sequence[int | bool], name: str) -> Sample:
-    inputs, registers, cells = {}, {}, []
+def _sample(
+    problem: Problem, question: Sequence[Assertion], want: Sequence[Term], values: Sequence[int | bool], solver: Solver, budget: Budget, name: str
+) -> Sample | None:
+    """The input that a model describes. Only now is it known how much memory there is, so ask again for all of it."""
     names = {i.name for i in problem.contract.inputs}
-    for term, value in zip(want, values, strict=True):
-        if term.op == "select":
-            cells.append(value)
-        elif term.param in names:
-            inputs[str(term.param)] = int(value)
-        else:
-            registers[str(term.param)] = int(value)
-    contents = b""
-    region = problem.contract.region
-    if region is not None:
-        count = region.count.value if region.count.is_const else inputs[str(region.count.param)]
-        size = count * region.stride
-        contents = bytes(cells)[:size].ljust(size, b"\0")
-    return Sample(name, FOUND, inputs, contents, seed=name, registers=registers)
+    found = {str(term.param): int(value) for term, value in zip(want, values, strict=True)}
+    inputs = {n: v for n, v in found.items() if n in names}
+    heap = problem.runners[0].symbol(PUBLIC, "Heap")
+    places = {r.name: extent(r, inputs) for r in problem.contract.regions}
+    if sum(map(len, places.values())) > BYTES:
+        return None
+    cells = [select(heap, bv(address, 64)) for place in places.values() for address in place]
+    contents: dict[str, bytes] = {}
+    if cells:
+        same = [Assertion(eq(term, bv(int(value), term.sort))) for term, value in zip(want, values, strict=True)]  # type: ignore[arg-type]
+        answer = solver.check([*question, *same], budget, want=cells)
+        if answer.status != SAT:
+            return None
+        data = iter(answer.values)
+        contents = {name_: bytes(int(next(data)) for _ in place) for name_, place in places.items()}
+    return Sample(name, FOUND, inputs, contents, seed=name, registers={n: v for n, v in found.items() if n not in names})

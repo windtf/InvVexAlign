@@ -51,7 +51,7 @@ def test_a_minimal_case_and_its_defaults(folder):
     assert (case.left.abi, case.right.abi) == (SYSV, AAPCS64)
     assert case.left.binary == folder / "left.so"
     case.left.check_binary()
-    assert case.contract.region.writable and case.contract.region.observable
+    assert [(r.name, r.writable, r.observable) for r in case.contract.regions] == [("buffer", True, True)]
     assert case.contract.returns is None
     assert (case.memory.mode, case.memory.max_targets) == ("symbolic", 256)
     assert (case.tests.seed, case.solver.timeout_ms) == (20190622, 60_000)
@@ -81,7 +81,7 @@ def put(path, value):
 
 
 BAD = {
-    "a newer schema": (put("schema", 2), "schema 2 is not supported"),
+    "a newer schema": (put("schema", 3), "schema 3 is not supported"),
     "no schema": (put("schema", None), "schema is missing"),
     "a name with spaces": (put("name", "Bit flip"), "name must be"),
     "an unknown top-level key": (put("contracts", {}), "unknown setting: contracts"),
@@ -91,7 +91,7 @@ BAD = {
     "an ABI of another ISA": (put("left.abi", "aapcs64"), "no support for ABI"),
     "a short digest": (put("left.sha256", "abc"), "64 lower-case hex digits"),
     "a missing argument": (put("left.arguments", {"B": "rdi"}), "must name a register for each of B, N"),
-    "a register of the other ISA": (put("left.arguments.B", "x0"), "not an integer register"),
+    "a register of the other ISA": (put("left.arguments.B", "x0"), "not a register of x86_64"),
     "half a register for a 64-bit input": (put("left.arguments.B", "edi"), "holds 32 bits"),
     "a register that carries no argument": (put("left.arguments.B", "rbx"), "not a free argument register"),
     "one register for two inputs": (put("left.arguments", {"B": "rdi", "N": "edi"}), "not a free argument register"),

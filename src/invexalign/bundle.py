@@ -22,36 +22,49 @@ import pathlib
 import platform
 import shutil
 from collections import Counter
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from typing import Any
 
 from . import __version__
 from .case import Case, from_mapping
-from .contract import Fact, Problem
+from .contract import REFERENCE, Fact, Problem
 from .graph import END, START, Edge, Graph, Node, make_graph
-from .machine import PUBLIC, STACK, Function
+from .machine import PUBLIC, STACK, Check, Function
 from .picture import draw
-from .rules import Invariants, Rank, Rules
-from .smtlib import Printer, Reader, logic_of
+from .rules import EQUIVALENCE, SAFETY, TERMINATION, Invariants, Rank, Rules
+from .smtlib import Printer, Reader, logic_of, operations
 from .solver import peak_memory
 from .terms import Term, show, var
-from .traces import Pair, pair_to_json
+from .traces import Pair, contents_to_json, extent, pair_to_json
 from .verify import DIFFERENT, EQUIVALENT, Attempt, Checked, Outcome
 
 SCHEMA = 1
 
-CLAIM = "if either function returns, the other returns too, with the same observable result"
-TERMINATION = "both functions return"
+#: What each claim says. Under a strict contract, the safety of all accesses is part of the first.
+CLAIMS = {
+    EQUIVALENCE: "if either function returns, the other returns too, with the same observable result",
+    SAFETY: "both functions access only the memory that the contract names, and nothing faults",
+    TERMINATION: "both functions return",
+}
 
-#: What a verdict rests on besides the contract in the case file.
-MODEL = (
-    "The lifted semantics in functions/ describe what the processor does for these instructions.",
-    "Code is immutable, and the image is loaded at the address recorded in functions/.",
-    "The buffer and the stacks are ordinary memory: valid accesses do not fault, at any alignment.",
-    "Nothing else runs: no other thread, signal or device touches the memory or the registers.",
-    "Timing, faults and other side channels are not compared.",
-)
+
+def model(problem: Problem) -> Iterator[str]:
+    """What a verdict rests on besides the contract in the case file."""
+    events = [e for p in problem.parties for b in p.function.blocks.values() for e in b.events]
+    yield "The lifted semantics in functions/ describe what the processor does for these instructions."
+    yield "Code is immutable, and the image is loaded at the address recorded in functions/."
+    if problem.contract.profile == REFERENCE:
+        yield "The memory accesses of both functions do not fault. Whether they stay in the named memory is a separate claim."
+        yield "The stack frame of each function is an array of its own, apart from public memory, whatever the stack pointer is."
+    elif any(isinstance(e, Check) for e in events):
+        yield "The named memory and the stacks are ordinary memory: a valid access does not fault, unless its instruction needs an aligned address."
+    else:
+        yield "The buffer and the stacks are ordinary memory: valid accesses do not fault, at any alignment."
+    if abstract := [o.name for o in operations(*(term for p in problem.parties for term in p.function.terms))]:
+        yield f"All that a proof knows about {', '.join(abstract)} is that equal operands and rounding modes give equal results."
+    yield "Nothing else runs: no other thread, signal or device touches the memory or the registers."
+    yield "Timing, faults and other side channels are not compared."
 
 
 class BundleError(ValueError):
@@ -240,7 +253,7 @@ def _counterexample(outcome: Outcome, case: Case) -> dict:
             "binary": getattr(case, side).binary.name,
             "sha256": getattr(case, side).sha256,
             "symbol": party.function.symbol,
-            "registers at entry": {name: hex(first.registers[name]) for name in party.abi.registers},
+            "registers at entry": {name: hex(first.registers[name]) for name, bits in party.abi.registers.items() if bits == 64 or name in party.function.used},
             "return address": hex(example.pair.ghosts[str(party.return_address.param)]),  # type: ignore[arg-type]
             "output": _output(problem, example.pair, trace.last.memory[PUBLIC], trace.last.registers[party.abi.result]),
         }
@@ -249,7 +262,7 @@ def _counterexample(outcome: Outcome, case: Case) -> dict:
         "schema": SCHEMA,
         "test": sample.id,
         "inputs": {name: hex(value) for name, value in sample.inputs.items()},
-        "contents": sample.contents.hex(),
+        "contents": contents_to_json(sample.contents),
         **sides,
         "first difference": {
             "what": mismatch.what,
@@ -265,10 +278,9 @@ def _counterexample(outcome: Outcome, case: Case) -> dict:
 def _output(problem: Problem, pair: Pair, memory: Any, result: int) -> dict:
     """What the caller can see after one function returned."""
     found = {}
-    region = problem.contract.region
-    if region is not None and region.observable:
-        base = pair.sample.inputs[str(region.base.param)]
-        found["buffer"] = bytes(memory[base + i] for i in range(len(pair.sample.contents))).hex()
+    for region in problem.contract.regions:
+        if region.observable or problem.contract.profile == REFERENCE:
+            found[region.name] = bytes(memory[address] for address in extent(region, pair.sample.inputs)).hex()
     if problem.contract.returns is not None:
         found["return value"] = hex(result & ((1 << problem.contract.returns) - 1))
     return found
@@ -279,10 +291,16 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
     checked = attempt.checked if attempt else outcome.preliminary
     proved = outcome.verdict == EQUIVALENT
     refuted = outcome.verdict == DIFFERENT
+    strict = problem.contract.profile != REFERENCE
+    settled = {EQUIVALENCE: proved, SAFETY: attempt is not None and attempt.safe, TERMINATION: attempt is not None and attempt.terminates}
     claims = [
-        {"claim": CLAIM, "status": "proved" if proved else "refuted" if refuted else "not proved"},
-        {"claim": TERMINATION, "status": "proved" if attempt and attempt.terminates else "not proved"},
+        {"claim": text, "status": "proved" if settled[name] else "refuted" if refuted and name == EQUIVALENCE else "not proved"}
+        for name, text in CLAIMS.items()
+        if name != SAFETY or not strict
     ]
+    named = {"contract profile": problem.contract.profile} if not strict else {}
+    assumed = [a.note for a in (problem.assumptions() if strict else problem.premises())]
+    further = [a.note for a in problem.assumptions() if a.note not in assumed]
     counters: dict[str, Any] = {
         "tests": dict(Counter(p.sample.split for p in outcome.pairs)),
         "training states": sum(len(e.visits) for _, e in attempt.candidate.explored) if attempt else 0,
@@ -304,7 +322,9 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
         "kind": outcome.kind,
         "reason": outcome.reason,
         "claims": claims,
-        "assumptions": [*(a.note for a in problem.assumptions()), *MODEL],
+        **named,
+        "assumptions": [*assumed, *model(problem)],
+        **({"further assumptions of the claims about memory": further} if further else {}),
         "functions": {
             side: {
                 "symbol": p.function.symbol,
