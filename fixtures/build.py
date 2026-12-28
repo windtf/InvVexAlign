@@ -22,6 +22,8 @@ import subprocess
 import sys
 import tempfile
 
+import samples
+
 HERE = pathlib.Path(__file__).resolve().parent
 SOURCES = HERE / "src"
 OUTPUT = HERE / "build"
@@ -65,8 +67,8 @@ def tool(name: str) -> str:
     sys.exit(f"fixtures: cannot find {name}; install clang, lld and llvm (version 18)")
 
 
-def run(command: list[str]) -> str:
-    return subprocess.run(command, check=True, capture_output=True, text=True, cwd=SOURCES).stdout
+def run(command: list[str], text: str | None = None) -> str:
+    return subprocess.run(command, check=True, capture_output=True, text=True, cwd=SOURCES, input=text).stdout
 
 
 def sha256(path: pathlib.Path) -> str:
@@ -102,6 +104,9 @@ def build(output: pathlib.Path) -> dict:
                 "source_sha256": sha256(SOURCES / source),
                 "symbols": symbols,
             }
+        library = folder / "samples.so"
+        run([clang, f"--target={triple}", *LINK, "-shared", "-x", "assembler", "-", "-o", str(library)], samples.source(isa))
+        files[f"{isa}/samples.so"] = {"sha256": sha256(library), "source": "../samples.py", "source_sha256": sha256(HERE / "samples.py")}
         harness = folder / "harness"
         run([*base, *LINK, "-static", *HARNESS, "-o", str(harness)])
         files[f"{isa}/harness"] = {"sha256": sha256(harness), "source": " ".join(HARNESS)}

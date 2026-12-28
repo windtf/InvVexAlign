@@ -24,6 +24,11 @@ Instruction = Any
 _REGISTER, _IMMEDIATE, _MEMORY = 1, 2, 3
 
 
+def accepted(isa: str) -> frozenset[str]:
+    """The names of all instructions that the tool supports in some form."""
+    return {"x86_64": _X86 | _X86_CONDITIONAL.keys(), "aarch64": _ARM}[isa]
+
+
 def refusal(isa: str, instruction: Instruction) -> str | None:
     """Why the tool does not support an instruction, or None if it does."""
     return {"x86_64": _refuse_x86, "aarch64": _refuse_arm}[isa](instruction)
@@ -54,19 +59,15 @@ _X86_REGISTERS = frozenset(
 )
 
 
-def _x86_condition(name: str) -> str | None:
-    """The condition suffix of a jcc, setcc or cmovcc."""
-    for prefix in ("cmov", "set", "j"):
-        if name.startswith(prefix) and name[len(prefix) :] in _X86_CONDITIONS:
-            return name[len(prefix) :]
-    return None
+#: Every jcc, setcc and cmovcc, and its condition.
+_X86_CONDITIONAL = {f"{prefix}{condition}": condition for prefix in ("j", "set", "cmov") for condition in _X86_CONDITIONS}
 
 
 def _refuse_x86(instruction: Instruction) -> str | None:
     name = instruction.mnemonic
     if name in ("nop", "repz ret"):  # padding may carry any prefix, and the second is a plain ret
         return None
-    if name not in _X86 and _x86_condition(name) is None:
+    if name not in _X86 and name not in _X86_CONDITIONAL:
         return name.replace(" ", "-")
     lock_or_repeat, segment, _, address_size = instruction.prefix
     if lock_or_repeat or segment or address_size:
@@ -94,9 +95,9 @@ _ARM_TESTS_FLAGS = frozenset("adc adcs sbc sbcs ngc ngcs csel csinc csinv csneg 
 _ARM_MEMORY = frozenset("ldr ldrb ldrh ldrsb ldrsh ldrsw ldur ldurb ldurh ldursb ldursh ldursw ldp ldpsw str strb strh stur sturb sturh stp".split())
 _ARM_PLAIN = frozenset(
     """
-    add sub neg and orr orn eor eon bic mvn mov movz movn movk adr adrp
+    add sub neg and orr orn eor eon bic mvn mov movk adr adrp
     mul madd msub mneg smull umull smaddl umaddl smsubl umsubl smnegl umnegl smulh umulh
-    lsl lsr asr ror extr ubfx sbfx bfi bfxil ubfiz sbfiz bfc uxtb uxth uxtw sxtb sxth sxtw
+    lsl lsr asr ror extr ubfx sbfx bfi bfxil ubfiz sbfiz bfc uxtb uxth sxtb sxth sxtw
     clz cls rbit rev rev16 rev32
     b cbz cbnz tbz tbnz ret nop bti
     """.split()
@@ -106,20 +107,18 @@ _ARM = _ARM_PLAIN | _ARM_SETS_FLAGS | _ARM_TESTS_FLAGS | _ARM_MEMORY | _ARM_BRAN
 _ARM_REGISTERS = frozenset([f"{view}{n}" for view in "wx" for n in range(31)] + ["sp", "wsp", "wzr", "xzr"])
 
 
+def _arm_name(instruction: Instruction, register: int) -> str:
+    name = instruction.reg_name(register)
+    return {"fp": "x29", "lr": "x30"}.get(name, name)
+
+
 def _refuse_arm(instruction: Instruction) -> str | None:
     name, operands = instruction.mnemonic, instruction.operands
     if name not in _ARM:
         return name
-    moved = [instruction.reg_name(o.reg) for o in operands if o.type == _REGISTER]
+    moved = [_arm_name(instruction, o.reg) for o in operands if o.type == _REGISTER]
     if not _ARM_REGISTERS.issuperset(moved):
         return f"{name}-with-special-register"
-    if name in _ARM_MEMORY:
-        # The architecture does not say what these do: "constrained unpredictable".
-        bases = [instruction.reg_name(o.mem.base) for o in operands if o.type == _MEMORY]
-        if instruction.writeback and {r.lstrip("wx") for r in moved} & {b.lstrip("wx") for b in bases}:
-            return f"{name}-over-its-own-base"
-        if name.startswith("ldp") and moved[0] == moved[1]:
-            return f"{name}-to-one-register"
     return None
 
 
@@ -156,8 +155,8 @@ def flag_use(isa: str, instruction: Instruction) -> FlagUse:
 
 def _x86_flag_use(instruction: Instruction) -> FlagUse:
     name = instruction.mnemonic
-    if condition := _x86_condition(name):
-        return FlagUse(tests=frozenset(_X86_CONDITIONS[condition].split()))
+    if name in _X86_CONDITIONAL:
+        return FlagUse(tests=frozenset(_X86_CONDITIONS[_X86_CONDITIONAL[name]].split()))
     carry, adjust, both = frozenset(("CF",)), frozenset(("AF",)), frozenset(("CF", "OF"))
     match name:
         case "add" | "sub" | "cmp" | "neg":

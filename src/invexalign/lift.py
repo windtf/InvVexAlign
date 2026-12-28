@@ -34,13 +34,14 @@ IMAGE_BASES = (0x400000, 0x10000000)
 _ARCHITECTURES = {"x86_64": "AMD64", "aarch64": "AARCH64"}
 
 
-def lift(binary: pathlib.Path, symbol: str, abi: Abi, base: int = IMAGE_BASES[0], *, optimise: int = 0) -> Function:
-    """Read one function from an ELF file.
+def lift(binary: pathlib.Path, symbol: str, abi: Abi, base: int = IMAGE_BASES[0]) -> Function:
+    """Read one function from an ELF file."""
+    return lift_symbol(open_binary(binary, abi, base), symbol, abi)
 
-    ``optimise`` is VEX's own optimisation level. Proofs use 0, so that they do
-    not depend on its optimiser.
-    """
-    return _Lifter(open_binary(binary, abi, base), symbol, abi, optimise).function()
+
+def lift_symbol(project: angr.Project, symbol: str, abi: Abi) -> Function:
+    """Read one function from an image that is already open."""
+    return _Lifter(project, symbol, abi).function()
 
 
 def versions() -> dict[str, str]:
@@ -75,10 +76,9 @@ class _Code:
 
 
 class _Lifter:
-    def __init__(self, project: angr.Project, symbol: str, abi: Abi, optimise: int):
+    def __init__(self, project: angr.Project, symbol: str, abi: Abi):
         self.project = project
         self.abi = abi
-        self.optimise = optimise
         self.image = project.loader.main_object
         self.symbol = symbol
         found = self.image.get_symbol(symbol)
@@ -142,7 +142,8 @@ class _Lifter:
     def _decode(self, address: int, leaders: set[int]) -> _Code:
         """Decode up to the next branch, leader or refused instruction."""
         stops = sorted((leaders | self.refused.keys()) - {address})
-        block = self.project.factory.block(address, size=self.code.stop - address, opt_level=self.optimise, extra_stop_points=stops)
+        # Level 0 leaves VEX's own optimiser out of the proof.
+        block = self.project.factory.block(address, size=self.code.stop - address, opt_level=0, extra_stop_points=stops)
         if address in self.refused:
             return _Code(tuple(self._disassemble(address, block.bytes, 1)))
         irsb = block.vex
