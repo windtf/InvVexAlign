@@ -1,0 +1,703 @@
+{
+  "schema": 1,
+  "summary": {
+    "attempted": 5,
+    "pending": [
+      "s1112-gcc",
+      "s1112-llvm",
+      "s112-gcc",
+      "s112-llvm",
+      "s121-gcc",
+      "s121-llvm",
+      "s1221-gcc",
+      "s1221-llvm",
+      "s122-gcc",
+      "s122-llvm",
+      "s1251-gcc",
+      "s1251-llvm",
+      "s127-gcc",
+      "s127-llvm",
+      "s1281-gcc",
+      "s1281-llvm",
+      "s1351-gcc",
+      "s1351-llvm",
+      "s162-gcc",
+      "s162-llvm",
+      "s173-gcc",
+      "s173-llvm",
+      "s176-gcc",
+      "s176-llvm",
+      "s2244-gcc",
+      "s2244-llvm",
+      "s243-gcc",
+      "s243-llvm",
+      "s251-gcc",
+      "s251-llvm",
+      "s3251-gcc",
+      "s3251-llvm",
+      "s351-gcc",
+      "s351-llvm",
+      "s452-gcc",
+      "s452-llvm",
+      "s453-gcc",
+      "s453-llvm",
+      "sum1d-gcc",
+      "sum1d-llvm",
+      "vdotr-gcc",
+      "vdotr-llvm",
+      "vpvpv-gcc",
+      "vpvpv-llvm",
+      "vpv-gcc",
+      "vpv-llvm",
+      "vpvts-gcc",
+      "vpvts-llvm",
+      "vpvtv-gcc",
+      "vpvtv-llvm",
+      "vtv-gcc",
+      "vtv-llvm",
+      "vtvtv-gcc",
+      "vtvtv-llvm"
+    ],
+    "main": {
+      "paper_example": {
+        "attempt": "20261228T124103Z-paper_example-main",
+        "state": "finished",
+        "answer": "equivalent"
+      },
+      "strlen": {
+        "attempt": "20261228T124114Z-strlen-main",
+        "state": "finished",
+        "answer": "equivalent"
+      },
+      "aplas17": {
+        "attempt": "20261228T124612Z-aplas17-main",
+        "state": "finished",
+        "answer": "equivalent"
+      },
+      "s000-gcc": {
+        "attempt": "20261228T125359Z-s000-gcc-main",
+        "state": "out_of_memory",
+        "answer": null
+      },
+      "s000-llvm": {
+        "attempt": "20261228T130321Z-s000-llvm-main",
+        "state": "out_of_memory",
+        "answer": null
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": "20261228T104841Z-paper_example-early",
+      "case": "paper_example",
+      "series": "early",
+      "contract": {
+        "version": 1,
+        "sha256": "6838fcf6d5403f6553f3492a77e92230b3a899a2c6b23ba49551c429d40cb442"
+      },
+      "state": "finished",
+      "answer": "equivalent",
+      "automaton": {
+        "nodes": 3,
+        "edges": 6
+      },
+      "exit status": 0,
+      "started": "2026-12-28T10:48:41Z",
+      "finished": "2026-12-28T10:48:50Z",
+      "limits": {
+        "address space kB, as asked": 7000000,
+        "seconds, as asked": 3600
+      },
+      "user seconds": 5.32,
+      "system seconds": 0.11,
+      "wall seconds": 8.79,
+      "peak resident kB": 82984,
+      "major page faults": 233,
+      "not recorded": [
+        "the core",
+        "the limits in force",
+        "the inputs at the start",
+        "the identity of the checker",
+        "a seal"
+      ],
+      "inputs": {
+        "opt1/bitflip.s": "9e3fb08cc29fa05729cf340d400ad40c34cf483eec60a2f44b11d9a4b7d73d49",
+        "opt1/bitflip_vec.s": "13273db212b674f6ad7ac10bb9cc0f96e0ab984645f87a23eca5286a4170b74e",
+        "testcases": "f141e53177ed6d360c61660d1836a04014500e983774ca230654feeb64dd582a"
+      },
+      "identity sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "record sha256": "8c90f8b21f362ba7c54c9ad4222760b67a33adc77881adca15d595db081d455f"
+    },
+    {
+      "attempt": "20261228T104850Z-strlen-early-7GB",
+      "case": "strlen",
+      "series": "early-7GB",
+      "contract": {
+        "version": 1,
+        "sha256": "818f8a5e43694f8d0cc9ff8c8024c290174f98781f23b3bea93d7df254157348"
+      },
+      "state": "out_of_memory",
+      "reason": "exit status 1, at most 6,800,964 of 7,000,000 kB in use. Out of memory!",
+      "exit status": 1,
+      "started": "2026-12-28T10:48:50Z",
+      "finished": "2026-12-28T10:49:18Z",
+      "limits": {
+        "address space kB, as asked": 7000000,
+        "seconds, as asked": 3600
+      },
+      "user seconds": 24.98,
+      "system seconds": 3.5,
+      "wall seconds": 28.5,
+      "peak resident kB": 6800964,
+      "major page faults": 6,
+      "not recorded": [
+        "the core",
+        "the limits in force",
+        "the inputs at the start",
+        "the identity of the checker",
+        "a seal"
+      ],
+      "inputs": {
+        "opt1/func_2.s": "170761f6b69516cee53598febd8f90fc1a35c7b12af94b3038df8fb91ce1975a",
+        "opt1/func_1.s": "cb5a57e4d4854661709d3080fea68405f4d61bfa1ddc93029951b3b328ac122a",
+        "testcases.good": "80f37f800233773a6c1d3e25517b4170001be95bc4b186237476cb2e6584421a"
+      },
+      "identity sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "record sha256": "b37f765fe049d6301564aa2997d7d0a8ea27665ce7c936282060b74c64a6ec46"
+    },
+    {
+      "attempt": "20261228T104918Z-aplas17-early",
+      "case": "aplas17",
+      "series": "early",
+      "contract": {
+        "version": 1,
+        "sha256": "6eaa175dcbafa09dfb11a9374bb6b1e92e1ca5ed8b3d3984f94d501107bae448"
+      },
+      "state": "finished",
+      "answer": "equivalent",
+      "automaton": {
+        "nodes": 3,
+        "edges": 14
+      },
+      "exit status": 0,
+      "started": "2026-12-28T10:49:18Z",
+      "finished": "2026-12-28T10:57:34Z",
+      "limits": {
+        "address space kB, as asked": 7000000,
+        "seconds, as asked": 3600
+      },
+      "user seconds": 471.18,
+      "system seconds": 9.38,
+      "wall seconds": 496.03,
+      "peak resident kB": 4939016,
+      "major page faults": 111,
+      "not recorded": [
+        "the core",
+        "the limits in force",
+        "the inputs at the start",
+        "the identity of the checker",
+        "a seal"
+      ],
+      "inputs": {
+        "opt0/sum_positive.s": "e554dd54385882054d7c515f8e36a86a5b54f9d820c7c2ce0da0ba4835a5ea57",
+        "opt1/sum_positive.s": "266cdb4c451d34e3314253c8721647ec5fbbf146ec9436d15131c45e62963929",
+        "testcases.good": "932663522f73df52571f63eed23024c03f5038cd28076e4836b4c0772902b4c7"
+      },
+      "identity sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "record sha256": "cee2228dd67eb1deefac678b2fd28d7d2995e910ba59d2d9055430b62bd3e01c"
+    },
+    {
+      "attempt": "20261228T105734Z-vpv-gcc-early-7GB",
+      "case": "vpv-gcc",
+      "series": "early-7GB",
+      "contract": {
+        "version": 1,
+        "sha256": "c78d9cac594646102d4ca91ef886b2fa03c8cce1aa937a63c56dd8d31670ab85"
+      },
+      "state": "out_of_memory",
+      "reason": "signal 6, at most 6,807,372 of 7,000,000 kB in use. terminate called after throwing an instance of 'z3::exception'",
+      "exit status": 134,
+      "started": "2026-12-28T10:57:34Z",
+      "finished": "2026-12-28T11:01:06Z",
+      "limits": {
+        "address space kB, as asked": 7000000,
+        "seconds, as asked": 3600
+      },
+      "signal": 6,
+      "user seconds": 111.69,
+      "system seconds": 4.29,
+      "wall seconds": 211.43,
+      "peak resident kB": 6807372,
+      "major page faults": 29,
+      "not recorded": [
+        "the core",
+        "the limits in force",
+        "the inputs at the start",
+        "the identity of the checker",
+        "a seal"
+      ],
+      "inputs": {
+        "baseline/vpv.s": "0329c0957de672dff367cd45f027b8504e0fe3545e46b5506a5db507262393c8",
+        "gcc/vpv.s": "10f9598351fc3722c8602d764cfd376d8b7954143c0e5c3aa64c0c4c87bfd939",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb"
+      },
+      "identity sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "record sha256": "617c05f696b8176a6314d85be3cebe8170c7ea6b890928206ebafbb9335332db"
+    },
+    {
+      "attempt": "20261228T110218Z-s000-gcc-early-12GB",
+      "case": "s000-gcc",
+      "series": "early-12GB",
+      "contract": {
+        "version": 1,
+        "sha256": "850a7db796e7de06b444746b1a70ccdb402f624434874b50237e10b27d584afe"
+      },
+      "state": "out_of_memory",
+      "reason": "signal 11, at most 11,804,516 of 12,000,000 kB in use.",
+      "exit status": 139,
+      "started": "2026-12-28T11:02:18Z",
+      "finished": "2026-12-28T11:08:15Z",
+      "limits": {
+        "address space kB, as asked": 12000000,
+        "seconds, as asked": 3600
+      },
+      "signal": 11,
+      "user seconds": 200.33,
+      "system seconds": 7.06,
+      "wall seconds": 356.39,
+      "peak resident kB": 11804516,
+      "major page faults": 116,
+      "not recorded": [
+        "the core",
+        "the limits in force",
+        "the inputs at the start",
+        "the identity of the checker",
+        "a seal"
+      ],
+      "inputs": {
+        "baseline/s000.s": "26212cd3d154a32452447d078de367414fc2e46a6ba3feb94c01ceaedefb4325",
+        "gcc/s000.s": "f1eacfe77dd9c1142ab4c4450843bd9bc2eaf2aea1375794f2711e88b45f7ce7",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb",
+        "rodata": "804328ea7e223d098f1b46be3be19cee6fce11b5fc14d401508a470450444a33"
+      },
+      "identity sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "record sha256": "5a18402adc5176600b17ca71ae5e958c17a28c32999bf6a8c87b2458cfdebf31"
+    },
+    {
+      "attempt": "20261228T110815Z-strlen-early-12GB",
+      "case": "strlen",
+      "series": "early-12GB",
+      "contract": {
+        "version": 1,
+        "sha256": "818f8a5e43694f8d0cc9ff8c8024c290174f98781f23b3bea93d7df254157348"
+      },
+      "state": "finished",
+      "answer": "equivalent",
+      "automaton": {
+        "nodes": 43,
+        "edges": 343
+      },
+      "exit status": 0,
+      "started": "2026-12-28T11:08:15Z",
+      "finished": "2026-12-28T11:13:18Z",
+      "limits": {
+        "address space kB, as asked": 12000000,
+        "seconds, as asked": 3600
+      },
+      "user seconds": 293.44,
+      "system seconds": 6.0,
+      "wall seconds": 302.91,
+      "peak resident kB": 9728924,
+      "major page faults": 102,
+      "not recorded": [
+        "the core",
+        "the limits in force",
+        "the inputs at the start",
+        "the identity of the checker",
+        "a seal"
+      ],
+      "inputs": {
+        "opt1/func_2.s": "170761f6b69516cee53598febd8f90fc1a35c7b12af94b3038df8fb91ce1975a",
+        "opt1/func_1.s": "cb5a57e4d4854661709d3080fea68405f4d61bfa1ddc93029951b3b328ac122a",
+        "testcases.good": "80f37f800233773a6c1d3e25517b4170001be95bc4b186237476cb2e6584421a"
+      },
+      "identity sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "record sha256": "6bb4aa22993e400bbae3233ec51a47feacd155cd0009eb3574951b54ae8cd717"
+    },
+    {
+      "attempt": "20261228T111425Z-vpv-gcc-early-24GB",
+      "case": "vpv-gcc",
+      "series": "early-24GB",
+      "contract": {
+        "version": 1,
+        "sha256": "c78d9cac594646102d4ca91ef886b2fa03c8cce1aa937a63c56dd8d31670ab85"
+      },
+      "state": "finished",
+      "answer": "equivalent",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      },
+      "exit status": 0,
+      "started": "2026-12-28T11:14:25Z",
+      "finished": "2026-12-28T11:27:29Z",
+      "limits": {
+        "address space kB, as asked": 24000000,
+        "seconds, as asked": 3600
+      },
+      "user seconds": 445.06,
+      "system seconds": 28.7,
+      "wall seconds": 783.83,
+      "peak resident kB": 14969844,
+      "major page faults": 634915,
+      "not recorded": [
+        "the core",
+        "the limits in force",
+        "the inputs at the start",
+        "the identity of the checker",
+        "a seal"
+      ],
+      "inputs": {
+        "baseline/vpv.s": "0329c0957de672dff367cd45f027b8504e0fe3545e46b5506a5db507262393c8",
+        "gcc/vpv.s": "10f9598351fc3722c8602d764cfd376d8b7954143c0e5c3aa64c0c4c87bfd939",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb"
+      },
+      "identity sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "record sha256": "e8d719de9a8ae11bf9447911cf91615e7421dd35ef57efe87b8f5b161a5d46d4"
+    },
+    {
+      "attempt": "20261228T112729Z-s000-gcc-early-24GB",
+      "case": "s000-gcc",
+      "series": "early-24GB",
+      "contract": {
+        "version": 1,
+        "sha256": "850a7db796e7de06b444746b1a70ccdb402f624434874b50237e10b27d584afe"
+      },
+      "state": "interrupted",
+      "reason": "its operator stopped it at 12:24Z, 57 minutes after the start and before its limit",
+      "not recorded": [
+        "the core",
+        "the limits in force",
+        "the inputs at the start",
+        "the identity of the checker",
+        "a seal"
+      ],
+      "inputs": {
+        "baseline/s000.s": "26212cd3d154a32452447d078de367414fc2e46a6ba3feb94c01ceaedefb4325",
+        "gcc/s000.s": "f1eacfe77dd9c1142ab4c4450843bd9bc2eaf2aea1375794f2711e88b45f7ce7",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb",
+        "rodata": "804328ea7e223d098f1b46be3be19cee6fce11b5fc14d401508a470450444a33"
+      },
+      "identity sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "record sha256": "079168a211950929f2ed59d816f02d0c3c74d5ca5272245f09a43983279774c8"
+    },
+    {
+      "attempt": "20261228T123917Z-paper_example-trial",
+      "case": "paper_example",
+      "series": "trial",
+      "contract": {
+        "version": 1,
+        "sha256": "6838fcf6d5403f6553f3492a77e92230b3a899a2c6b23ba49551c429d40cb442"
+      },
+      "state": "invalid_evidence",
+      "reason": "another build of the checker ran",
+      "inputs": {
+        "opt1/bitflip.s": "7da36a8c10368abd7b27695ac1a84b3e702f6979745fe163f0a3ef911ed1ac0a",
+        "opt1/bitflip_vec.s": "9d4da607bbb1e796fe2b659e11d0af43a06653d1670ae32951ff81c65e3f2bfa",
+        "testcases": "f141e53177ed6d360c61660d1836a04014500e983774ca230654feeb64dd582a"
+      },
+      "identity sha256": "6af9b9fef30ac3d146cbaff1a0dcc16324cfd75299b6149dc36d87a7cb25877a",
+      "record sha256": "f43168fd5ae5db479cd60a78b1ee73fdb7dabaca06cb4d9e173a3f4dbe562501"
+    },
+    {
+      "attempt": "20261228T123944Z-paper_example-trial",
+      "case": "paper_example",
+      "series": "trial",
+      "contract": {
+        "version": 1,
+        "sha256": "6838fcf6d5403f6553f3492a77e92230b3a899a2c6b23ba49551c429d40cb442"
+      },
+      "state": "invalid_evidence",
+      "reason": "another build of the checker ran",
+      "inputs": {
+        "opt1/bitflip.s": "7da36a8c10368abd7b27695ac1a84b3e702f6979745fe163f0a3ef911ed1ac0a",
+        "opt1/bitflip_vec.s": "9d4da607bbb1e796fe2b659e11d0af43a06653d1670ae32951ff81c65e3f2bfa",
+        "testcases": "f141e53177ed6d360c61660d1836a04014500e983774ca230654feeb64dd582a"
+      },
+      "identity sha256": "694ccaba41f72b132592e0b99642e7de4f577d926c7f607f46201d4202372aab",
+      "record sha256": "ce38fe5ec351af5b9f36b8cfd86cdd022bd15929f8c4d30dec329a7aca7294e8"
+    },
+    {
+      "attempt": "20261228T124018Z-paper_example-trial",
+      "case": "paper_example",
+      "series": "trial",
+      "contract": {
+        "version": 1,
+        "sha256": "6838fcf6d5403f6553f3492a77e92230b3a899a2c6b23ba49551c429d40cb442"
+      },
+      "state": "invalid_evidence",
+      "reason": "another build of the checker ran",
+      "inputs": {
+        "opt1/bitflip.s": "7da36a8c10368abd7b27695ac1a84b3e702f6979745fe163f0a3ef911ed1ac0a",
+        "opt1/bitflip_vec.s": "9d4da607bbb1e796fe2b659e11d0af43a06653d1670ae32951ff81c65e3f2bfa",
+        "testcases": "f141e53177ed6d360c61660d1836a04014500e983774ca230654feeb64dd582a"
+      },
+      "identity sha256": "d7802f558b06d2f820c7873dc684a123a1064ce8179703aac48aedb4005f6add",
+      "record sha256": "3e0c95c36fd9f9d0381b2741c223b0a489f62a1261435aff1506a6a8f34a7379"
+    },
+    {
+      "attempt": "20261228T124030Z-paper_example-trial",
+      "case": "paper_example",
+      "series": "trial",
+      "contract": {
+        "version": 1,
+        "sha256": "6838fcf6d5403f6553f3492a77e92230b3a899a2c6b23ba49551c429d40cb442"
+      },
+      "state": "timed_out",
+      "reason": "stopped after 3 seconds",
+      "exit status": 124,
+      "started": "2026-12-28T12:40:31.390Z",
+      "finished": "2026-12-28T12:40:34.397Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3,
+        "core": 3
+      },
+      "user seconds": 0.33,
+      "system seconds": 0.02,
+      "wall seconds": 3.0,
+      "peak resident kB": 67336,
+      "major page faults": 0,
+      "peak address space kB, sampled": 226200,
+      "peak resident kB, sampled": 36260,
+      "peak swap kB, sampled": 0,
+      "inputs": {
+        "opt1/bitflip.s": "7da36a8c10368abd7b27695ac1a84b3e702f6979745fe163f0a3ef911ed1ac0a",
+        "opt1/bitflip_vec.s": "9d4da607bbb1e796fe2b659e11d0af43a06653d1670ae32951ff81c65e3f2bfa",
+        "testcases": "f141e53177ed6d360c61660d1836a04014500e983774ca230654feeb64dd582a"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "2b37107e66ffb7c0670fd450e96eeaf61113a62238cd7627a4b007ed87cabd28"
+    },
+    {
+      "attempt": "20261228T124045Z-paper_example-trial",
+      "case": "paper_example",
+      "series": "trial",
+      "contract": {
+        "version": 1,
+        "sha256": "6838fcf6d5403f6553f3492a77e92230b3a899a2c6b23ba49551c429d40cb442"
+      },
+      "state": "timed_out",
+      "reason": "stopped after 3 seconds",
+      "exit status": 124,
+      "started": "2026-12-28T12:40:46.527Z",
+      "finished": "2026-12-28T12:40:49.535Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3,
+        "core": 3
+      },
+      "user seconds": 0.37,
+      "system seconds": 0.02,
+      "wall seconds": 3.0,
+      "peak resident kB": 66944,
+      "major page faults": 0,
+      "peak address space kB, sampled": 226200,
+      "peak resident kB, sampled": 35868,
+      "peak swap kB, sampled": 0,
+      "inputs": {
+        "opt1/bitflip.s": "7da36a8c10368abd7b27695ac1a84b3e702f6979745fe163f0a3ef911ed1ac0a",
+        "opt1/bitflip_vec.s": "9d4da607bbb1e796fe2b659e11d0af43a06653d1670ae32951ff81c65e3f2bfa",
+        "testcases": "f141e53177ed6d360c61660d1836a04014500e983774ca230654feeb64dd582a"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "44e58ac29d866a53b51e034f206ce07b39467b7e3617540b4789954883827d6b"
+    },
+    {
+      "attempt": "20261228T124103Z-paper_example-main",
+      "case": "paper_example",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "6838fcf6d5403f6553f3492a77e92230b3a899a2c6b23ba49551c429d40cb442"
+      },
+      "state": "finished",
+      "answer": "equivalent",
+      "automaton": {
+        "nodes": 3,
+        "edges": 6
+      },
+      "exit status": 0,
+      "started": "2026-12-28T12:41:04.507Z",
+      "finished": "2026-12-28T12:41:13.076Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "user seconds": 5.36,
+      "system seconds": 0.08,
+      "wall seconds": 8.56,
+      "peak resident kB": 90332,
+      "major page faults": 0,
+      "peak address space kB, sampled": 4322224,
+      "peak resident kB, sampled": 204916,
+      "peak swap kB, sampled": 0,
+      "inputs": {
+        "opt1/bitflip.s": "7da36a8c10368abd7b27695ac1a84b3e702f6979745fe163f0a3ef911ed1ac0a",
+        "opt1/bitflip_vec.s": "9d4da607bbb1e796fe2b659e11d0af43a06653d1670ae32951ff81c65e3f2bfa",
+        "testcases": "f141e53177ed6d360c61660d1836a04014500e983774ca230654feeb64dd582a"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "358a9efcc9958f59fb173485611f45a67b0699976f4337c802572aa34b23a8e4"
+    },
+    {
+      "attempt": "20261228T124114Z-strlen-main",
+      "case": "strlen",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "818f8a5e43694f8d0cc9ff8c8024c290174f98781f23b3bea93d7df254157348"
+      },
+      "state": "finished",
+      "answer": "equivalent",
+      "automaton": {
+        "nodes": 43,
+        "edges": 343
+      },
+      "exit status": 0,
+      "started": "2026-12-28T12:41:16.203Z",
+      "finished": "2026-12-28T12:46:07.260Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "user seconds": 282.02,
+      "system seconds": 5.75,
+      "wall seconds": 291.05,
+      "peak resident kB": 9737092,
+      "major page faults": 0,
+      "peak address space kB, sampled": 9950052,
+      "peak resident kB, sampled": 9737180,
+      "peak swap kB, sampled": 0,
+      "inputs": {
+        "opt1/func_2.s": "66bc4b270f105c41c3a6307bcb72cefc808e6793542c64be5f66815387741f4c",
+        "opt1/func_1.s": "d75f850903ccde7e953490f052b908e4704e64aeecfe55a7f318bb189cec8394",
+        "testcases.good": "80f37f800233773a6c1d3e25517b4170001be95bc4b186237476cb2e6584421a"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "e0e13491f44abe3b171be7cc53d93b7c0921a4c01cea6a2e87ebecb74c3966c6"
+    },
+    {
+      "attempt": "20261228T124612Z-aplas17-main",
+      "case": "aplas17",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "6eaa175dcbafa09dfb11a9374bb6b1e92e1ca5ed8b3d3984f94d501107bae448"
+      },
+      "state": "finished",
+      "answer": "equivalent",
+      "automaton": {
+        "nodes": 3,
+        "edges": 14
+      },
+      "exit status": 0,
+      "started": "2026-12-28T12:46:13.341Z",
+      "finished": "2026-12-28T12:53:56.768Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "user seconds": 434.8,
+      "system seconds": 9.49,
+      "wall seconds": 463.42,
+      "peak resident kB": 5019248,
+      "major page faults": 0,
+      "peak address space kB, sampled": 5126388,
+      "peak resident kB, sampled": 4941308,
+      "peak swap kB, sampled": 0,
+      "inputs": {
+        "opt0/sum_positive.s": "e554dd54385882054d7c515f8e36a86a5b54f9d820c7c2ce0da0ba4835a5ea57",
+        "opt1/sum_positive.s": "266cdb4c451d34e3314253c8721647ec5fbbf146ec9436d15131c45e62963929",
+        "testcases.good": "932663522f73df52571f63eed23024c03f5038cd28076e4836b4c0772902b4c7"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "5c53488027c9431857f278d09d4b6fd0ba3ce0f8dc9ea5210832ccf7a9854aa9"
+    },
+    {
+      "attempt": "20261228T125359Z-s000-gcc-main",
+      "case": "s000-gcc",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "850a7db796e7de06b444746b1a70ccdb402f624434874b50237e10b27d584afe"
+      },
+      "state": "out_of_memory",
+      "reason": "signal 11, at most 11,680,736 of 12,000,000 kB in use.",
+      "exit status": 139,
+      "started": "2026-12-28T12:54:00.808Z",
+      "finished": "2026-12-28T13:03:20.873Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "signal": 11,
+      "user seconds": 190.31,
+      "system seconds": 6.86,
+      "wall seconds": 560.06,
+      "peak resident kB": 11813992,
+      "major page faults": 0,
+      "peak address space kB, sampled": 11680736,
+      "peak resident kB, sampled": 11493884,
+      "peak swap kB, sampled": 0,
+      "inputs": {
+        "baseline/s000.s": "26212cd3d154a32452447d078de367414fc2e46a6ba3feb94c01ceaedefb4325",
+        "gcc/s000.s": "f1eacfe77dd9c1142ab4c4450843bd9bc2eaf2aea1375794f2711e88b45f7ce7",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb",
+        "rodata": "804328ea7e223d098f1b46be3be19cee6fce11b5fc14d401508a470450444a33"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "0f7ede16c2ff45ef49387ba5c68014efbe06eb897e8f4fe821c8db99a72cbf50"
+    },
+    {
+      "attempt": "20261228T130321Z-s000-llvm-main",
+      "case": "s000-llvm",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "f0c2a4dfbdba3a16d21865b546c679491df6f1d3b41da33abe7b51d07f25122c"
+      },
+      "state": "out_of_memory",
+      "reason": "signal 11, at most 11,779,552 of 12,000,000 kB in use.",
+      "exit status": 139,
+      "started": "2026-12-28T13:03:23.632Z",
+      "finished": "2026-12-28T13:17:05.244Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "signal": 11,
+      "user seconds": 440.88,
+      "system seconds": 69.4,
+      "wall seconds": 821.59,
+      "peak resident kB": 11814512,
+      "major page faults": 2,
+      "peak address space kB, sampled": 11779552,
+      "peak resident kB, sampled": 11594140,
+      "peak swap kB, sampled": 0,
+      "inputs": {
+        "baseline/s000.s": "26212cd3d154a32452447d078de367414fc2e46a6ba3feb94c01ceaedefb4325",
+        "llvm/s000.s": "080ac658b4c90a156d3823b18fee82ca661ac7b915cee5c3197862b3941bb33c",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb",
+        "rodata": "804328ea7e223d098f1b46be3be19cee6fce11b5fc14d401508a470450444a33"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "0b635e100c916bff7afbf715590bbf0dd64b0984a046ab6871e9c4b6e72af747"
+    }
+  ]
+}

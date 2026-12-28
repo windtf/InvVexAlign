@@ -28,6 +28,8 @@ from dataclasses import dataclass
 
 HERE = pathlib.Path(__file__).resolve().parent
 SEED = json.loads((HERE / "benchmarks.json").read_text())
+#: What the authors' checker reads, by the folder of the authors' script.
+INPUTS = HERE / "checker" / "inputs"
 CHECKER = "stoke_debug_verify"
 
 #: Bits that a register name on one of the lists stands for.
@@ -270,7 +272,9 @@ def their_command(name: str) -> list[str]:
         stand_in.parent.mkdir()
         stand_in.write_text(f'#!/bin/bash\nprintf "%s\\0" {CHECKER} "$@" > "{place}/arguments"\n')
         stand_in.chmod(0o755)
-        for file in reference_files(name).values():
+        # The scripts look for these files, so they have to exist. The list does not come from our records.
+        there = [path.relative_to(INPUTS / folder).as_posix().removesuffix(".xz") for path in (INPUTS / folder).rglob("*") if path.is_file()]
+        for file in (*there, "testcases.good", *(() if folder == "TSVC" else ("testcases",))):
             (place / file).parent.mkdir(parents=True, exist_ok=True)
             (place / file).touch()
         script = ["bash", "demo.sh"]

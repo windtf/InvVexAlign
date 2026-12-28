@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Run the authors' own checker on the comparisons, and say what the runs show.
 
-    python3 parity/checker.py prepare            start their image, build the checker, lay out its inputs
-    python3 parity/checker.py run [CASE...]      launch cases one after another, public ones first
+    python3 parity/checker.py prepare            start their image, build the checker, lay out its inputs (needs Docker)
+    python3 parity/checker.py run CASE...        launch these cases, one after another
+    python3 parity/checker.py run --pending      launch every case that has no result in the main series yet, public ones first
     python3 parity/checker.py collect            seal finished launches and rebuild attempts/ledger.json
     python3 parity/checker.py check              judge the sealed launches again, change nothing
 
@@ -19,6 +20,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import datetime
+import functools
 import hashlib
 import io
 import json
@@ -35,11 +37,13 @@ from dataclasses import dataclass
 
 import contracts
 import importer
+import listing
 
 HERE = pathlib.Path(__file__).resolve().parent
 WORK = HERE.parent / ".tools" / "parity" / "checker"
 PACKS = HERE / "attempts"
 LEDGER = PACKS / "ledger.json"
+INPUTS = HERE / "checker" / "inputs"
 #: What identity.sh prints for the checker that the pinned revision builds.
 IDENTITY = HERE / "checker" / "identity.txt"
 CONTAINER = "invexalign-checker"
@@ -72,26 +76,40 @@ def _inside(*command: str) -> int:
 
 
 def prepare() -> int:
+    """Start the image, build the checker, and extract its inputs again from the pinned images."""
     WORK.mkdir(parents=True, exist_ok=True)
     WORK.chmod(0o777)  # the image has its own user
     mounts = ("--volume", f"{WORK}:/work", "--volume", f"{HERE / 'checker'}:/scripts:ro", "--volume", f"{HERE / 'binaries'}:/binaries:ro")
     if _docker("run", "--detach", "--init", "--name", CONTAINER, "--network", "none", *mounts, "--entrypoint", "sleep", IMAGE, "infinity"):
         return 1
-    return _inside("bash", "/scripts/prepare.sh", importer.REVISION)
+    if _inside("bash", "/scripts/prepare.sh", importer.REVISION):
+        return 1
+    files = sorted(path.relative_to(INPUTS) for path in INPUTS.rglob("*.s"))
+    changed = [path for path in files if (WORK / "inputs" / path).read_bytes() != (INPUTS / path).read_bytes()]
+    print(f"checker: {len(files)} functions extracted, {len(changed)} differ from checker/inputs")
+    return 1 if changed else 0
 
 
-def inputs(name: str, folder: pathlib.Path) -> dict[str, pathlib.Path]:
-    """The files that the command for a case reads: the path in the command, and where the file is."""
-    place = {"tsvc": "TSVC"}.get(contracts.family(name), name)
-    found = {}
-    for path in contracts.reference_files(name).values():
-        made_here = HERE / "checker" / "tests" / f"{pathlib.PurePath(path).name}.xz"
-        source = folder / place / path
-        if place == "TSVC" and path.startswith("testcases/") and not source.exists():
-            source.parent.mkdir(exist_ok=True)
-            source.write_bytes(lzma.decompress(made_here.read_bytes()))
-        found[path] = source
-    return found
+@functools.cache
+def _contents(folder: str, path: str) -> bytes | None:
+    """An input file, or ``None`` if it is one of the large test files that only the authors' repository has."""
+    if path == "rodata":
+        return (HERE / "sources" / folder / path).read_bytes()
+    if (packed := INPUTS / folder / f"{path}.xz").exists():
+        return lzma.decompress(packed.read_bytes())
+    return (INPUTS / folder / path).read_bytes() if path.endswith(".s") else None
+
+
+def inputs(name: str) -> dict[str, bytes | None]:
+    """The files that the command for a case reads, by their path in the command."""
+    folder = {"tsvc": "TSVC"}.get(contracts.family(name), name)
+    return {path: _contents(folder, path) for path in contracts.reference_files(name).values()}
+
+
+def digests(name: str) -> dict[str, str]:
+    """The hash of every input of a case. For the large test files it is the one that the import recorded."""
+    known = json.loads((HERE / "tests" / "index.json").read_text())
+    return {path: known[name]["source sha256"] if data is None else _sha256(data) for path, data in inputs(name).items()}
 
 
 def launch(name: str, series: str, budget: Budget, core: int) -> pathlib.Path:
@@ -102,14 +120,12 @@ def launch(name: str, series: str, budget: Budget, core: int) -> pathlib.Path:
     folder = WORK / "attempts" / f"{began}-{name}-{series}"
     files = folder / "files"
     files.mkdir(parents=True)
-    digests = {}
-    for path, source in inputs(name, WORK / "inputs").items():
-        contents = source.read_bytes()
-        digests[path] = _sha256(contents)
-        kept = WORK / "store" / digests[path]
+    wanted = digests(name)
+    for path, contents in inputs(name).items():
+        kept = WORK / "store" / wanted[path]
         if not kept.exists():
             kept.parent.mkdir(exist_ok=True)
-            kept.write_bytes(contents)
+            kept.write_bytes((WORK / "inputs" / name / path).read_bytes() if contents is None else contents)
             kept.chmod(0o444)
         (files / path).parent.mkdir(parents=True, exist_ok=True)
         os.link(kept, files / path)
@@ -130,7 +146,7 @@ def launch(name: str, series: str, budget: Budget, core: int) -> pathlib.Path:
         "command": command,
         "budget": dataclasses.asdict(budget),
         "core": core,
-        "inputs": digests,
+        "inputs": wanted,
         "image": IMAGE,
         "container": {"memory": host["Memory"], "memory and swap": host["MemorySwap"], "cores": host["CpusetCpus"] or "all"},
         "source": {
@@ -140,7 +156,7 @@ def launch(name: str, series: str, budget: Budget, core: int) -> pathlib.Path:
     }
     (folder / "request.json").write_text(json.dumps(request, indent=2) + "\n")
     (folder / "command").write_text(shlex.join(command) + "\n")
-    (folder / "inputs.sha256").write_text("".join(f"{digest}  {path}\n" for path, digest in digests.items()))
+    (folder / "inputs.sha256").write_text("".join(f"{digest}  {path}\n" for path, digest in wanted.items()))
     folder.chmod(0o777)
     _inside("bash", "/scripts/attempt.sh", f"/work/attempts/{folder.name}", str(budget.seconds), str(budget.kilobytes), str(core))
     return folder
@@ -216,16 +232,15 @@ def usage(text: str) -> dict:
 
 
 def _peaks(samples: str) -> dict:
-    """The largest address space of one process, and the most swap in use, from the samples taken every five seconds."""
-    columns: dict[str, int] = {"VmPeak": 0, "VmSwap": 0}
+    """The most that any one process used, from the samples taken every five seconds.
+
+    This includes the helpers that the checker starts and does not wait for. GNU time misses those.
+    """
+    names = {"VmPeak": "peak address space kB, sampled", "VmHWM": "peak resident kB, sampled", "VmSwap": "peak swap kB, sampled"}
     header, *rows = samples.splitlines() or [""]
     places = {name: n for n, name in enumerate(header.split())}
-    for row in rows:
-        fields = row.split()
-        for name in columns:
-            if len(fields) == len(places):
-                columns[name] = max(columns[name], int(fields[places[name]]))
-    return {"peak address space kB, sampled": columns["VmPeak"], "peak swap kB, sampled": columns["VmSwap"]}
+    fields = [found for row in rows if len(found := row.split()) == len(places)]
+    return {what: max((int(found[places[name]]) for found in fields), default=0) for name, what in names.items()}
 
 
 def _limit(text: str, name: str) -> tuple[str, str]:
@@ -233,12 +248,6 @@ def _limit(text: str, name: str) -> tuple[str, str]:
     _need(match, f"the record of the limits has no line for {name!r}")
     assert match
     return match[1], match[2]
-
-
-def code(assembly: str) -> list[str]:
-    """Labels and instructions of a file in the notation of the authors' tools."""
-    rows = (re.sub(r"\s*#.*", "", row).strip() for row in assembly.splitlines())
-    return [row for row in rows if row and not re.match(r"\.(text|globl|type|size)\b", row)]
 
 
 def _identity(text: str) -> str:
@@ -249,27 +258,28 @@ def _identity(text: str) -> str:
 _NO_MEMORY = re.compile(r"out of memory|bad_alloc|cannot allocate memory", re.IGNORECASE)
 
 
-def judge(files: Mapping[str, bytes], loaded: Mapping[str, bytes]) -> dict:
+def judge(files: Mapping[str, bytes]) -> dict:
     """What one launch shows.
 
-    ``loaded`` are the input files by path. The result has a ``state``, and an ``answer`` only
-    if the checker ended normally with exactly one. Records that are missing, altered or at odds
-    with each other give ``invalid_evidence``, whatever the log says.
+    The result has a ``state``, and an ``answer`` only if the checker ended normally with exactly
+    one. Records that are missing, altered or at odds with each other give ``invalid_evidence``,
+    whatever the log says.
     """
     try:
-        return _judge(files, loaded)
+        return _judge(files)
     except (Contradiction, KeyError, ValueError, lzma.LZMAError) as problem:
         missing = f"no record {problem}" if isinstance(problem, KeyError) else str(problem)
         return {"state": "invalid_evidence", "reason": missing}
 
 
-def _judge(files: Mapping[str, bytes], loaded: Mapping[str, bytes]) -> dict:
+def _judge(files: Mapping[str, bytes]) -> dict:
+    if "recorder" in (request := json.loads(files["request.json"])):
+        return _judge_early(request, files)
     seal = dict(reversed(line.split("  ", 1)) for line in files["complete"].decode().splitlines())
     _need(seal.keys() == files.keys() - {"complete"}, "the seal does not list exactly the records that are there")
     for name, digest in seal.items():
         _need(_sha256(files[name]) == digest, f"the record {name!r} was changed after the run")
     text = {name: data.decode(errors="replace") for name, data in files.items() if not name.endswith(".xz")}
-    request = json.loads(text["request.json"])
     _need(text["command"].strip() == shlex.join(request["command"]), "the command that ran is not the one that was asked for")
     if "blocked" in text:
         _need("started" not in text, text["blocked"].strip())
@@ -279,8 +289,8 @@ def _judge(files: Mapping[str, bytes], loaded: Mapping[str, bytes]) -> dict:
     _need(text["inputs.sha256"] == asked, "the inputs that were checked are not the ones that were asked for")
     for when in ("inputs.before", "inputs.after"):
         _need(text[when].split("\n")[:-1] == [f"{path}: OK" for path in request["inputs"]], f"{when} does not confirm every input")
-    for path, digest in request["inputs"].items():
-        _need(_sha256(loaded[path]) == digest, f"the file {path} is not the one that was loaded")
+    loaded = inputs(request["case"])
+    _need(request["inputs"] == digests(request["case"]), "the run loaded other files than the ones that belong to the case")
     _need(_identity(text["identity"]) == _identity(IDENTITY.read_text()), "another build of the checker ran")
 
     budget = Budget(**request["budget"])
@@ -293,60 +303,74 @@ def _judge(files: Mapping[str, bytes], loaded: Mapping[str, bytes]) -> dict:
     wall = measured["wall seconds"]
     _need(abs((ended - began).total_seconds() - wall) < 30, "the times of the run contradict each other")
 
-    log = lzma.decompress(files["stdout.xz"]).decode(errors="replace")
-    complaint = lzma.decompress(files["stderr.xz"]).decode(errors="replace")
-    status = int(text["status"])
+    log, complaint = (lzma.decompress(files[f"{name}.xz"]).decode(errors="replace") for name in ("stdout", "stderr"))
     found = {
-        "exit status": status,
+        "exit status": int(text["status"]),
         "started": text["started"].strip(),
         "finished": text["finished"].strip(),
         "limits": {"address space kB": budget.kilobytes, "seconds": budget.seconds, "core": request["core"]},
         **{name: value for name, value in measured.items() if name != "exit status" and value is not None},
         **_peaks(text["memory"]),
     }
+    if log.strip():
+        facts = importer.read_log(log.splitlines())
+        _need(facts.get("checker revision", "").startswith(importer.REVISION), "the log is from another revision of the checker")
+        for side, role in (("left", "--target"), ("right", "--rewrite")):
+            path = request["command"][request["command"].index(role) + 1]
+            _need(facts.get(side) == list(listing.read_extracted(loaded[path].decode()).rows), f"the log shows other code than {path}")
+    return _ending(log, complaint, budget, measured, found["peak address space kB, sampled"], int(text["status"])) | found
+
+
+def _ending(log: str, complaint: str, budget: Budget, measured: Mapping, peak: int, status: int) -> dict:
+    """How a run ended: with an answer, at a limit, or in a crash. An answer counts only at the end of a normal run."""
     answers = re.findall(r"^Equivalent: (.*)$", log, re.MULTILINE)
-    rows = [row for row in log.splitlines() if row.strip()]
-    last = rows[-1].strip() if rows else ""
-    said = [row for row in complaint.splitlines() if row.strip()]
-
-    if not answers and not rows:
-        return {"state": "crashed", "reason": f"no output, then status {status}: {' '.join(said[-1:])}", **found}
-    log_facts = importer.read_log(log.splitlines())
-    _need(log_facts.get("checker revision", "").startswith(importer.REVISION), "the log is from another revision of the checker")
-    for side, role in (("left", "--target"), ("right", "--rewrite")):
-        path = request["command"][request["command"].index(role) + 1]
-        _need(log_facts.get(side) == code(loaded[path].decode()), f"the log shows other code than {path}")
-
-    if status in (124, 137) and wall >= budget.seconds - 1:
+    rows = [row.strip() for row in log.splitlines() if row.strip()]
+    said = [row.strip() for row in complaint.splitlines() if row.strip()]
+    if status in (124, 137) and measured["wall seconds"] >= budget.seconds - 1:
         _need(not answers, "the log has an answer, but the run was stopped at its limit")
-        return {"state": "timed_out", "reason": f"stopped after {budget.seconds} seconds", **found}
+        return {"state": "timed_out", "reason": f"stopped after {budget.seconds} seconds"}
     if status == 0:
         _need(measured["exit status"] == 0 and measured["signal"] is None, "the exit status is recorded in two ways")
-        _need(len(answers) == 1 and last == f"Equivalent: {answers[0]}", "the run ended normally, but its log does not end with one answer")
+        _need(len(answers) == 1 and rows[-1] == f"Equivalent: {answers[0]}", "the run ended normally, but its log does not end with one answer")
         _need(answers[0] in ("yes", "no"), f"the log ends with an unknown answer {answers[0]!r}")
-        graph = {"automaton": log_facts["automaton"]} if "automaton" in log_facts else {}
-        return {"state": "finished", "answer": "equivalent" if answers[0] == "yes" else "not_proved", **found, **graph}
+        facts = importer.read_log(log.splitlines())
+        graph = {"automaton": facts["automaton"]} if "automaton" in facts else {}
+        return {"state": "finished", "answer": "equivalent" if answers[0] == "yes" else "not_proved", **graph}
     _need(not answers, f"the log has an answer, but the exit status is {status}")
-    peak = found["peak address space kB, sampled"]
     how = f"signal {measured['signal']}" if measured["signal"] else f"exit status {status}"
-    detail = f"{how}, {peak:,} of {budget.kilobytes:,} kB of address space in use at the last sample. {' '.join(said[-1:])}".strip()
+    detail = f"{how}, at most {peak:,} of {budget.kilobytes:,} kB in use. {' '.join(said[-1:])}".strip()
     # The checker does not always say why it stops. A crash next to the limit is the limit.
     memory = _NO_MEMORY.search(complaint) or _NO_MEMORY.search("\n".join(rows[-20:])) or peak >= 0.9 * budget.kilobytes
-    return {"state": "out_of_memory" if memory else "crashed", "reason": detail, **found}
+    return {"state": "out_of_memory" if memory else "crashed", "reason": detail}
+
+
+#: What run_case.sh, which came before attempt.sh, did not write down.
+EARLY = ("the core", "the limits in force", "the inputs at the start", "the identity of the checker", "a seal")
+
+
+def _judge_early(request: Mapping, files: Mapping[str, bytes]) -> dict:
+    """A launch from before attempt.sh. Too much is unknown about it to count, whatever its series is called."""
+    if "interrupted" in request:
+        return {"state": "interrupted", "reason": request["interrupted"], "not recorded": list(EARLY)}
+    log = lzma.decompress(files["stdout.xz"]).decode(errors="replace")
+    measured = usage(files["time"].decode())
+    budget = Budget(**request["budget"])
+    # Address space was not sampled then. What was resident is at most as much.
+    ending = _ending(log, files["stderr"].decode(errors="replace"), budget, measured, measured["peak resident kB"], int(files["status"]))
+    times = {name: files[name].decode().strip() for name in ("started", "finished")}
+    limits = {"address space kB, as asked": budget.kilobytes, "seconds, as asked": budget.seconds}
+    usage_ = {name: value for name, value in measured.items() if name != "exit status" and value is not None}
+    return {**ending, "exit status": int(files["status"]), **times, "limits": limits, **usage_, "not recorded": list(EARLY)}
 
 
 # ------------------------------------------------------------------ the ledger
-
-
-def loaded_inputs(name: str) -> dict[str, bytes]:
-    return {path: source.read_bytes() for path, source in inputs(name, WORK / "inputs").items()}
 
 
 def entry(files: Mapping[str, bytes], packed: bytes) -> dict:
     """The row of the ledger for one sealed launch."""
     request = json.loads(files["request.json"])
     name = request["case"]
-    found = judge(files, loaded_inputs(name))
+    found = judge(files)
     return {
         "attempt": request["attempt"],
         "case": name,
@@ -361,13 +385,12 @@ def entry(files: Mapping[str, bytes], packed: bytes) -> dict:
 
 def eligible(row: Mapping) -> bool:
     """Whether a launch counts as the run of its case in the main series: the budget, and the theorem and files of today."""
-    limits = {"address space kB": MAIN.kilobytes, "seconds": MAIN.seconds}
-    current = {path: _sha256(data) for path, data in loaded_inputs(row["case"]).items()}
     return (
         row["series"] == "main"
         and row["state"] in ("finished", "timed_out", "out_of_memory", "crashed")
-        and {key: row["limits"][key] for key in limits} == limits
-        and row["inputs"] == current
+        and "not recorded" not in row
+        and (row["limits"]["address space kB"], row["limits"]["seconds"]) == (MAIN.kilobytes, MAIN.seconds)
+        and row["inputs"] == digests(row["case"])
     )
 
 
@@ -394,7 +417,9 @@ def collect() -> int:
     PACKS.mkdir(exist_ok=True)
     for folder in sorted((WORK / "attempts").iterdir()):
         target = PACKS / f"{folder.name}.tar.xz"
-        if (folder / "complete").exists() and not target.exists():
+        if not (folder / "complete").exists():
+            print(f"checker: {folder.name:44} has not ended, or was cut off. It stays out of the ledger")
+        elif not target.exists():
             target.write_bytes(pack(read_folder(folder)))
     found = ledger()
     if LEDGER.exists():
@@ -419,6 +444,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("action", choices=("prepare", "run", "collect", "check"))
     parser.add_argument("names", nargs="*", metavar="CASE")
+    parser.add_argument("--pending", action="store_true", help="resume the main series")
     parser.add_argument("--series", default="main")
     parser.add_argument("--seconds", type=int, default=MAIN.seconds)
     parser.add_argument("--memory", type=int, default=MAIN.kilobytes, metavar="KB", help="address space for one run")
@@ -427,10 +453,12 @@ def main() -> int:
     if options.action == "prepare":
         return prepare()
     if options.action == "run":
-        for name in options.names or order():
+        if bool(options.names) == options.pending:
+            parser.error("run needs either the names of cases or --pending")
+        waiting = set(ledger()["summary"]["pending"]) if options.pending else set()
+        for name in options.names or [name for name in order() if name in waiting]:
             folder = launch(name, options.series, Budget(options.seconds, options.memory), options.core)
-            files = read_folder(folder)
-            found = judge(files, loaded_inputs(name))
+            found = judge(read_folder(folder))
             print(f"checker: {folder.name:44} {found['state']:20} {found.get('answer') or found.get('reason', '')}", flush=True)
         return 0
     if options.action == "collect":
