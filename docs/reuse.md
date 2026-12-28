@@ -111,7 +111,7 @@ When angr gains such an operation, or gets it right, the test that counts them f
 | Now | `tomllib`, `json`, `dataclasses`, `argparse`, `subprocess` and `concurrent.futures` from the standard library, pytest for tests, ruff for style. |
 | Called from | Everything. |
 | Deleted | `parity/baseline.py` no longer has contracts of its own. All theorems are in `parity/contracts.toml`, and the inputs of both tools are written from it. |
-| Still ours | What the records mean. |
+| Still ours | What the records mean. `parity/candidate.py` runs the command line tool like anybody else would, and `os.wait4` measures it. |
 | Tests | `test_parity*.py`. |
 
 ## The trial of the Bitwuzla library

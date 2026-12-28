@@ -377,6 +377,15 @@ def test_an_emulator_that_has_these_addresses_agrees():
 # ------------------------------------------- stores that come later (6.3, N06)
 
 
+def test_a_total_that_reaches_memory_only_at_the_end():
+    """Between the loops' rounds the two memories differ at the total, and only there. At the end they are equal everywhere."""
+    for name in ("total", "total on AArch64"):
+        found = outcome(name)
+        assert found.verdict == EQUIVALENT, found.reason
+        facts = [fact for some in found.attempt.refined.invariants.values() for fact in some]
+        assert "public memory is equal, but for 4 bytes at [L.rdi]" in {fact.text for fact in facts}
+
+
 def test_a_lost_store_is_found():
     found = outcome("total lost")
     assert found.verdict == DIFFERENT and not found.counterexample.doubt

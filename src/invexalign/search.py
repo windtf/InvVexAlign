@@ -9,7 +9,8 @@ Beyond the registers the paper uses, the quantities include addresses that a
 loop computes on the fly (``rdi + 4*rcx``), because a compiler that indexes from
 a fixed base never holds the current pointer in a register, and the offsets
 ``x - base`` and ``count - x``, so that an index can match a pointer, and a
-counter that runs down can match one that runs up.
+counter that runs down can match one that runs up. Code that keeps its variables
+on the stack has their values there as quantities.
 """
 
 from __future__ import annotations
@@ -18,13 +19,13 @@ from bisect import bisect_left
 from collections import defaultdict
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
-from itertools import batched, chain, product
+from itertools import islice, product
 
 from .contract import Party, Problem
-from .graph import Edge, Exploration, Graph, Position, align, explore, simplify
-from .learn import Value, live_registers, loop_addresses, loose_bits
+from .graph import END, START, Edge, Exploration, Graph, Position, align, explore, simplify, structural_problems
+from .learn import Value, live_registers, loop_addresses, loose_bits, stack_slots
 from .loops import loop_locations
-from .machine import PUBLIC, Store
+from .machine import PUBLIC, Snapshot, Store
 from .outcome import Limits
 from .terms import evaluate, low, signed, sub, var, zext
 from .traces import Pair
@@ -77,6 +78,11 @@ class Candidate:
         return self.graph is not None and not self.outcome.startswith("rejected")
 
     @property
+    def uncut(self) -> bool:
+        """Whether the graph nowhere cuts a loop. Then it only lists the runs that it was made from."""
+        return self.graph is not None and set(self.graph.nodes) <= {START, END}
+
+    @property
     def text(self) -> str:
         return self.predicate.text if self.predicate else "match only the two entries and the two exits"
 
@@ -84,15 +90,15 @@ class Candidate:
 # ---------------------------------------------------------------- quantities
 
 
-def quantities(problem: Problem, index: int) -> list[Value]:
-    """What one side offers for matching, simplest first."""
+def quantities(problem: Problem, index: int, slots: Sequence[Value] = ()) -> list[Value]:
+    """What one side offers for matching, simplest first. ``slots`` are the pieces of its stack frame."""
     party = problem.parties[index]
     contract = problem.contract
     loops = loop_locations(party)
     live = live_registers(party, contract.returns is not None)
     names = [r for r, bits in party.abi.registers.items() if bits == 64 and any(r in live[at] for at in loops)]
     found = [Value(f"{party.label}.{r}", var(f"{party.label}.{r}", 64)) for r in names]
-    found += loop_addresses(problem, index)
+    found += [*slots, *loop_addresses(problem, index)]
     counts = [i for i in contract.inputs if any(var(i.name, i.bits) is r.count for r in contract.regions)]
     extra = []
     for quantity in found:
@@ -126,9 +132,7 @@ def _tabulate(problem: Problem, index: int, items: Sequence[Value], pair: Pair, 
     trace = (pair.left, pair.right)[index]
     columns: list[list[int]] = [[] for _ in items]
     for here in trace.snapshots:
-        environment = dict(pair.ghosts)
-        environment |= {f"{party.label}.{name}": value for name, value in here.registers.items()}
-        known: dict[int, object] = {}
+        environment, known = _environment(party, pair, here), {}
         for column, item in zip(columns, items, strict=True):
             column.append(evaluate(item.term, environment, known))  # type: ignore[arg-type]
     visits = [s.location for s in trace.snapshots if s.location in loops]
@@ -160,7 +164,7 @@ def predicates(problem: Problem, pairs: Sequence[Pair], memory: bool) -> list[tu
     loops = [loop_locations(p) for p in problem.parties]
     if not loops[0] or not loops[1]:
         return []
-    items = [quantities(problem, 0), quantities(problem, 1)]
+    items = [quantities(problem, index, stack_slots(problem, index, pairs)) for index in (0, 1)]
     chosen = _representatives(_lessons(problem, pairs) if memory else pairs)
     tables = [(p, *(_tabulate(problem, n, items[n], p, loops[n]) for n in (0, 1))) for p in chosen]
     tables = [t for t in tables if t[1].round and t[2].round] or [t for t in tables if t[1].looping and t[2].looping]
@@ -275,19 +279,37 @@ def _longest_chain(rows: Iterable[int]) -> int:
 
 
 def matches(problem: Problem, predicate: Predicate, pair: Pair) -> Iterator[Position]:
-    """Every pair of positions where a predicate holds."""
-    whole: frozenset[str] = frozenset()
-    left, right = [0] * len(pair.left.snapshots), [0] * len(pair.right.snapshots)
-    if predicate.left is not None and predicate.right is not None:
-        left = _tabulate(problem, 0, [predicate.left], pair, whole).columns[0]
-        right = _tabulate(problem, 1, [predicate.right], pair, whole).columns[0]
-    ours, theirs = pair.memories if predicate.heap else ([0] * len(left), [0] * len(right))
+    """Every pair of trace positions where a predicate holds."""
+    found = []
+    for party, trace, memory, quantity in zip(problem.parties, (pair.left, pair.right), pair.memories, (predicate.left, predicate.right), strict=True):
+        rows = []
+        for at, here in enumerate(trace.snapshots):
+            value = evaluate(quantity.term, _environment(party, pair, here)) if quantity else 0
+            rows.append((at, value, memory[at] if predicate.heap else 0))
+        found.append(rows)
     where: dict[tuple, list[int]] = {}
-    for j, value in enumerate(right):
-        where.setdefault(((predicate.b * value + predicate.offset) % WORD, theirs[j]), []).append(j)
-    for i, value in enumerate(left):
-        for j in where.get((predicate.a * value % WORD, ours[i]), ()):
+    for j, value, memory in found[1]:
+        where.setdefault(((predicate.b * value + predicate.offset) % WORD, memory), []).append(j)  # type: ignore[operator]
+    for i, value, memory in found[0]:
+        for j in where.get((predicate.a * value % WORD, memory), ()):  # type: ignore[operator]
             yield i, j
+
+
+def cuts(problem: Problem, predicate: Predicate, pair: Pair) -> Iterator[Position]:
+    """The matches at which a graph may be cut: those inside a loop on both sides.
+
+    A graph has to cut loops, and both sides have to move in each of them. So no other position is
+    of use. There a register may still hold anything, and a match would only be an accident.
+    """
+    left, right = (loop_locations(party) for party in problem.parties)
+    for i, j in matches(problem, predicate, pair):
+        if pair.left.snapshots[i].location in left and pair.right.snapshots[j].location in right:
+            yield i, j
+
+
+def _environment(party: Party, pair: Pair, here: Snapshot) -> dict[str, object]:
+    """The state of one side at some moment, with the values that both have from the start."""
+    return {**pair.ghosts, **{f"{party.label}.{name}": value for name, value in (*here.registers.items(), *here.memory.items())}}
 
 
 def _lessons(problem: Problem, pairs: Sequence[Pair]) -> list[Pair]:
@@ -322,7 +344,7 @@ def build(candidate: Candidate, problem: Problem, pairs: Sequence[Pair], limits:
     predicate = candidate.predicate
     edges: set[Edge] = set()
     for pair in _lessons(problem, pairs) if predicate is not None and predicate.heap else pairs:
-        points = matches(problem, predicate, pair) if predicate else ()
+        points = cuts(problem, predicate, pair) if predicate else ()
         for edge, _, _ in align(*pair.paths, points):
             edges.add(edge)
         if len(edges) > 20 * limits.edges:
@@ -372,19 +394,41 @@ def _proposals(problem: Problem, training: Sequence[Pair], limits: Limits) -> It
 
     If both functions write to memory in their loops, equal memory alone already says
     much about which moments belong together, whichever registers the loops use.
+
+    A graph that nowhere cuts the loops only lists the runs it was made from. That can be
+    enough if there are no others, but it is the last thing to try.
     """
     plain = [Candidate(Predicate(None, None, 1, 1, 0, True), 0.0)] if all(_loops_store(p) for p in problem.parties) else []
     loose = [loose_bits(problem, index, training) for index in (0, 1)]
-    for number, batch in enumerate(batched(chain(_ranked(problem, training, limits), [Candidate(None, 0.0)]), BATCH, strict=False)):
+    uncut: list[Candidate] = []
+    for number, batch in enumerate(_batches(problem, training, limits)):
         built = [build(c, problem, training, limits, loose) for c in (*batch, *(plain if number == 0 else ()))]
         # The graph that takes the least to write down is the one that found the most in common.
-        yield from sorted(built, key=lambda c: c.graph.size if c.usable and c.graph else 0)
+        for candidate in sorted(built, key=lambda c: c.graph.size if c.usable and c.graph else 0):
+            if candidate.usable and candidate.uncut:
+                uncut.append(candidate)
+            else:
+                yield candidate
+    yield from uncut
 
 
-def _ranked(problem: Problem, training: Sequence[Pair], limits: Limits) -> Iterator[Candidate]:
-    """Predicates with a claim about memory, then those without. There are many of those, so they wait until they are needed."""
-    for memory in (True, False):
-        yield from (Candidate(predicate, score) for score, predicate in predicates(problem, training, memory)[: limits.predicates])
+def _batches(problem: Problem, training: Sequence[Pair], limits: Limits) -> Iterator[list[Candidate]]:
+    """The best predicates with a claim about memory, then the best without, then the next best with one, and so on.
+
+    There are many without, so nobody looks for them before the first batch has failed.
+    """
+    waiting = [_ranked(problem, training, limits, memory) for memory in (True, False)]
+    while waiting:
+        for source in tuple(waiting):
+            if batch := list(islice(source, BATCH)):
+                yield batch
+            else:
+                waiting.remove(source)
+    yield [Candidate(None, 0.0)]
+
+
+def _ranked(problem: Problem, training: Sequence[Pair], limits: Limits, memory: bool) -> Iterator[Candidate]:
+    yield from (Candidate(predicate, score) for score, predicate in predicates(problem, training, memory)[: limits.predicates])
 
 
 def candidates(problem: Problem, training: Sequence[Pair], held_out: Sequence[Pair], limits: Limits) -> Iterator[Candidate]:
@@ -397,6 +441,8 @@ def candidates(problem: Problem, training: Sequence[Pair], held_out: Sequence[Pa
             else:
                 seen[candidate.graph.edges] = candidate.text
                 fresh = [(p, explore(candidate.graph, *p.paths)) for p in held_out]
-                if missing := rejection(candidate.graph, fresh):
+                if void := structural_problems(candidate.graph, *(party.function for party in problem.parties)):
+                    candidate.outcome = f"rejected: {void[0]}"
+                elif missing := rejection(candidate.graph, fresh):
                     candidate.outcome = f"rejected by a held-out run: {missing}"
         yield candidate

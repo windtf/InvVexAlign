@@ -14,6 +14,10 @@
 #
 #   make parity-prepare   repeat the import and the builds, and validate every pinned input (needs Docker)
 #   make parity-baseline  measure what is still pending of the authors' checker and of the old tool (hours)
+#   make parity-case CASE=s000-gcc [VARIANT=wrong-lane]
+#                         one comparison: prove it or refute it, and check the evidence
+#   make parity-public    the twenty comparisons that anybody can try
+#   make parity-paper     all 59, except those that today's code has already settled
 #   make parity-report    write docs/parity.md and parity/report.json from the recorded runs
 #
 # Needs Python 3.12 or later. Rebuilding the fixtures needs clang, lld and llvm
@@ -25,7 +29,7 @@ VENV := .venv
 BIN := $(VENV)/bin
 READY := $(VENV)/ready
 
-.PHONY: setup solver fixtures check-fixtures appendix lint test demo report mutants proofs extras parity-prepare parity-baseline parity-report lock
+.PHONY: setup solver fixtures check-fixtures appendix lint test demo report mutants proofs extras parity-prepare parity-baseline parity-case parity-public parity-paper parity-report lock
 
 setup: $(READY) solver
 
@@ -100,6 +104,16 @@ parity-baseline: setup
 	$(BIN)/python parity/checker.py prepare
 	$(BIN)/python parity/checker.py run --pending
 	$(BIN)/python parity/checker.py collect
+
+# Every run starts cold and leaves its evidence in a new folder under .tools/parity/candidate.
+parity-case: setup
+	$(BIN)/python parity/candidate.py run $(or $(CASE),$(error say which one, as in make parity-case CASE=s000-gcc)) $(if $(VARIANT),--variant $(VARIANT))
+
+parity-public: setup
+	$(BIN)/python parity/candidate.py run --public
+
+parity-paper: setup
+	$(BIN)/python parity/candidate.py run --paper --pending
 
 parity-report: setup
 	$(BIN)/python parity/report.py

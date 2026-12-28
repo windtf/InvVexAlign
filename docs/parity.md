@@ -17,7 +17,7 @@ Every gate is open. The program that decides them does not exist yet, and this p
 | C, the 59 comparisons of the paper | 59 of 59 comparisons have not been run, 4 of 6 conditions have no test yet |
 | D, everything that the original supports | 5 of 5 conditions have no test yet |
 | E, wider coverage | 4 of 4 conditions have no test yet |
-| R, reliability and maintenance | 53 of 133 conditions have no test yet |
+| R, reliability and maintenance | 47 of 133 conditions have no test yet |
 
 The conditions are in [acceptance.toml](../parity/acceptance.toml), each with the tests that show it.
 

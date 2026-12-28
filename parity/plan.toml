@@ -1,0 +1,26 @@
+# How InvVexAlign runs on the comparisons. This is fixed before the runs that count.
+#
+# A case gets the budgets in this order. The first attempt that settles it is the one that is
+# reported, and all attempts are kept. "jobs" is the number of solver processes at a time,
+# "query_seconds" the limit for each question of a proof, and "seconds" the limit for a whole
+# step, such as the verification. Every solver process may use 4096 MB.
+
+schema = 1
+version = 1
+series = "main"
+order = ["standard", "long"]
+
+[profiles.standard]
+jobs = 3
+query_seconds = 60
+seconds = 900
+
+[profiles.long]
+jobs = 3
+query_seconds = 600
+seconds = 7200
+
+# Only these endings lead to another attempt. An answer never does, whatever it is.
+[retry]
+verdicts = ["UNKNOWN"]
+states = ["timed_out", "out_of_memory"]

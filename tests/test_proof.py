@@ -9,6 +9,7 @@ import invexalign.verify as verify_module
 from invexalign.contract import Fact
 from invexalign.graph import END, START, Edge, make_graph
 from invexalign.machine import UNFINISHED
+from invexalign.outcome import Limits
 from invexalign.refine import Refined
 from invexalign.rules import Rank, Rules, loops_without_rank, uncovered
 from invexalign.solver import SAT, UNSAT, Budget
@@ -64,6 +65,19 @@ def test_a_loop_tested_at_the_bottom_matches_one_tested_at_the_top(bitwuzla):
     outcome = verify(toy.problem(left=toy.words_tested_below()), Settings(bitwuzla))
     assert (outcome.verdict, outcome.attempt.terminates) == (EQUIVALENT, True), outcome.reason
     assert outcome.attempt.candidate.text == "L.a + 4*L.i = R.p and public memory is equal"
+
+
+@pytest.mark.parametrize(("longest", "holds"), [(4, True), (5, False)])
+def test_the_list_of_all_runs_is_tried_last_even_when_the_attempts_are_used_up(bitwuzla, longest, holds):
+    """It proves the claim if there are no other runs than those with up to four words. Otherwise it proves nothing."""
+    short = (("few words", ule(toy.N_, bv(longest, 32))),)
+    plan = TestPlan(training=(0, 1, 2, 3, 4), held_out=())
+    outcome = decide(bitwuzla, problem=toy.problem(assume=short), plan=plan, limits=Limits(candidates=0), learn_from_failures=False)
+    [last] = [c for c in outcome.candidates if c.outcome == "proved" or c.outcome.startswith("not proved")]
+    assert last.uncut and last.outcome == ("proved" if holds else f"not proved: {outcome.reason.partition(' (for example')[0]}")
+    assert (outcome.verdict, outcome.kind) == ((EQUIVALENT, "proof") if holds else (UNDECIDED, "coverage"))
+    skipped = [c for c in outcome.candidates[: outcome.candidates.index(last)] if not c.outcome.startswith("rejected")]
+    assert skipped and {c.outcome for c in skipped} == {"not tried: the limit on proof attempts was reached"}
 
 
 def test_a_handful_of_runs_does_not_lead_to_wild_equations(bitwuzla):

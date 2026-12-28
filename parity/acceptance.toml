@@ -352,6 +352,7 @@ needs = "There are three profiles. historical has to be asked for, strict is the
 checks = [
     "tests/test_parity_cases.py::test_a_case_that_does_not_choose_a_profile_gets_the_strict_one",
     "tests/test_parity_cases.py::test_a_case_says_what_is_compared_and_nothing_about_how",
+    "tests/test_parity_candidate.py::test_files_that_do_not_fit_together_show_nothing",
     "tests/test_bounded.py::test_right_pairs_agree_here_too_but_are_not_proved",
 ]
 
@@ -687,6 +688,7 @@ checks = [
     "tests/test_memory.py::test_variables_next_to_constants_are_proved",
     "tests/test_memory.py::test_the_file_does_not_say_what_a_variable_holds",
     "tests/test_memory.py::test_a_displacement_does_not_say_which_array_an_access_is_about",
+    "tests/test_frames.py::test_a_global_gets_its_new_value_at_the_end",
 ]
 
 [conditions."6.3-addresses"]
@@ -744,6 +746,7 @@ gate = "R"
 due = "M3"
 needs = "Observed memory is equal at an arbitrary address, and a delayed store is tracked until both sides agree again."
 checks = [
+    "tests/test_memory.py::test_a_total_that_reaches_memory_only_at_the_end",
     "tests/test_memory.py::test_a_lost_store_is_found",
     "tests/test_memory.py::test_a_total_that_lies_in_the_array_it_adds_up",
     "tests/test_memory.py::test_memory_is_compared_at_every_address",
@@ -755,37 +758,62 @@ checks = [
 gate = "R"
 due = "M3"
 needs = "Hashes, command, code, initial states and outputs of s000-gcc are validated, and the packed path runs for a legal input."
-checks = []
+checks = [
+    "tests/test_parity_s000.py::test_v01_both_programs_and_the_authors_command_are_the_pinned_ones",
+    "tests/test_parity_s000.py::test_v01_the_code_is_what_the_authors_proved",
+    "tests/test_parity_s000.py::test_v01_our_theorem_implies_theirs",
+    "tests/test_parity_s000.py::test_v01_the_packed_loop_is_lifted_with_its_real_memory_operations",
+    "tests/test_parity_s000.py::test_v01_both_programs_do_what_the_source_says",
+    "tests/test_parity_s000.py::test_v01_at_most_120_of_128_words_are_written",
+]
 
 [conditions."V02"]
 gate = "R"
 due = "M3"
 needs = "s000-gcc is proved from empty caches on its whole domain, by induction."
-checks = []
+checks = [
+    "tests/test_parity_s000.py::test_v02_the_equivalence_is_proved_by_the_command_line_tool",
+    "tests/test_parity_s000.py::test_v02_the_case_file_holds_the_whole_domain_and_no_hint",
+    "tests/test_parity_s000.py::test_v02_the_proof_is_an_induction_and_no_enumeration",
+    "tests/test_parity_s000.py::test_v02_guesses_were_tested_and_what_was_dropped_is_listed",
+]
 
 [conditions."V03"]
 gate = "R"
 due = "M3"
 needs = "A separately built image has one wrong lane and nothing else changed, and an independent run confirms the defect."
-checks = []
+checks = ["tests/test_parity_s000.py::test_v03_the_mutant_differs_in_one_operation", "tests/test_parity_s000.py::test_v03_exactly_one_lane_is_wrong"]
 
 [conditions."V04"]
 gate = "R"
 due = "M3"
 needs = "The same pipeline finds the difference by itself, with a complete legal input and independent runs of both sides."
-checks = []
+checks = [
+    "tests/test_parity_s000.py::test_v04_nothing_in_the_case_says_where_the_mistake_is",
+    "tests/test_parity_s000.py::test_v04_the_same_pipeline_finds_the_difference",
+    "tests/test_parity_s000.py::test_v04_the_packed_operation_ran_in_the_saved_run",
+    "tests/test_parity_s000.py::test_v04_the_known_control_comes_out_as_foretold",
+]
 
 [conditions."V05"]
 gate = "R"
 due = "M3"
 needs = "A proof without one feasible edge is rejected, and without an independent engine for each side no difference is confirmed."
-checks = []
+checks = [
+    "tests/test_parity_s000.py::test_v05_a_proof_without_one_of_its_edges_is_rejected",
+    "tests/test_parity_s000.py::test_v05_the_forger_would_succeed_with_the_whole_graph",
+    "tests/test_parity_s000.py::test_v05_without_both_independent_runs_the_mutant_is_not_different",
+]
 
 [conditions."V06"]
 gate = "R"
 due = "M3"
 needs = "The proof is rechecked cleanly and regenerated from the images, and the mutant's input is executed again."
-checks = []
+checks = [
+    "tests/test_parity_s000.py::test_v06_the_evidence_was_checked_without_packages_and_from_the_programs",
+    "tests/test_parity_s000.py::test_v06_the_clean_check_really_has_no_packages",
+    "tests/test_parity_s000.py::test_v06_the_source_counts_in_steps_of_eight",
+]
 
 [conditions."7.3-inventory"]
 gate = "R"
@@ -905,6 +933,9 @@ checks = [
     "tests/test_bundle.py::test_a_missing_solver_is_an_error_and_not_a_verdict",
     "tests/test_bundle.py::test_an_undecided_run_leaves_evidence_too",
     "tests/test_matrix.py::test_a_misspelt_case_is_refused",
+    "tests/test_parity_candidate.py::test_a_run_that_gave_no_verdict_says_how_it_ended",
+    "tests/test_parity_candidate.py::test_an_exception_is_told_from_a_wrong_case",
+    "tests/test_parity_candidate.py::test_a_verdict_counts_only_with_every_check",
 ]
 
 [conditions."9.1-states"]
@@ -992,6 +1023,7 @@ checks = [
     "tests/test_bundle.py::test_the_manifest_covers_every_file",
     "tests/test_bundle.py::test_a_bundle_that_is_not_understood_is_not_accepted",
     "tests/test_bundle.py::test_the_first_version_can_still_be_read",
+    "tests/test_parity_s000.py::test_v06_the_clean_check_really_has_no_packages",
 ]
 
 [conditions."9.4-full"]
@@ -1002,6 +1034,7 @@ checks = [
     "tests/test_memory.py::test_the_evidence_holds_the_same_functions_and_survives_a_full_recheck",
     "tests/test_memory.py::test_another_place_for_the_second_access_is_noticed",
     "tests/test_memory.py::test_another_table_of_constants_is_noticed",
+    "tests/test_parity_s000.py::test_v06_the_evidence_was_checked_without_packages_and_from_the_programs",
 ]
 
 # --------------------------------------------------------- 10, capability inventory
@@ -1249,6 +1282,8 @@ gate = "R"
 due = "M4"
 needs = "A frame pointer across blocks, a spilled pointer, an indexed constant and a delayed global. A dropped store and a clobbered register are caught."
 checks = [
+    "tests/test_frames.py::test_pointers_wait_in_a_frame_from_one_block_to_the_next",
+    "tests/test_frames.py::test_a_global_gets_its_new_value_at_the_end",
     "tests/test_frames.py::test_a_lost_update_of_a_global_is_found",
     "tests/test_frames.py::test_a_register_that_was_saved_is_intact",
     "tests/test_frames.py::test_a_register_that_the_caller_relies_on_has_to_survive",

@@ -193,7 +193,6 @@ A misspelt setting is an error. [`cases/invalid.toml`](cases/invalid.toml) shows
 - Floating-point arithmetic is not looked into. Two functions agree if they do the same operations on the same numbers. The tool knows that a sum or a product does not depend on the order of its two operands, unless both are NaNs, and nothing more.
 - Constants can be read from the binary, also through an index, if they lie in a part that nothing may write.
 - The alignment must have the form `a*x - b*y = k`, and the facts must be linear or orderings. Loops that match in some other way end in `UNKNOWN`, unless the contract leaves so few different runs that the tool can list them all.
-- The search does not yet find proofs for code that keeps pointers or counters in its stack frame, as compilers write it without optimization, nor for a total that one side writes to memory only after the loop. Those end in `UNKNOWN` too. A wrong version of them is still found.
 
 **What a proof assumes**
 
