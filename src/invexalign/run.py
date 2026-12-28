@@ -13,8 +13,9 @@ from .bounded import diagnose
 from .case import Case
 from .engines import replay_on
 from .lift import IMAGE_BASES, lift_symbol, open_binary
+from .outcome import Outcome, Settings
 from .solver import Budget, Solver
-from .verify import Outcome, Settings, verify
+from .verify import verify
 
 
 def run(
@@ -29,11 +30,10 @@ def run(
 ) -> Outcome:
     """Compare the two functions of a case."""
     started = time.perf_counter()
+    case.check_files()
     sides = (case.left, case.right)
-    for side in sides:
-        side.check_binary()
     projects = [open_binary(side.binary, side.abi, base) for side, base in zip(sides, IMAGE_BASES, strict=True)]
-    problem = case.problem(*(lift_symbol(project, side.symbol, side.abi) for project, side in zip(projects, sides, strict=True)))
+    problem = case.problem(*(lift_symbol(project, side.symbol, side.abi, case.contract) for project, side in zip(projects, sides, strict=True)))
     lifted = time.perf_counter() - started
     budget = case.solver.budget
     settings = Settings(

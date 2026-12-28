@@ -36,7 +36,7 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 
-from invexalign.image import Constant, Instruction, Memory, Operand, Register, Target
+from invexalign.decoding import Constant, Instruction, Memory, Operand, Register, Target
 
 # ------------------------------------------------------------ the archive's side
 

@@ -26,7 +26,7 @@ def proof(bitwuzla):
 
 
 def decide(bitwuzla, right=None, problem=None, **settings):
-    return verify(problem or toy.problem(right=right), Settings(bitwuzla, **settings))
+    return verify(problem or toy.problem(right=right), Settings(bitwuzla, **settings), toy.confirm)
 
 
 # ------------------------------------------------------------------ T06, proof
@@ -97,7 +97,7 @@ def test_a_difference_that_no_test_hits_is_found_by_the_solver(bitwuzla):
     assert outcome.verdict == DIFFERENT
     sample = outcome.counterexample.pair.sample
     assert sample.split == FOUND
-    assert (0x1BADB0021BADB002).to_bytes(8, "little") in sample.contents
+    assert (0x1BADB0021BADB002).to_bytes(8, "little") in sample.contents["buffer"]
 
 
 # --------------------------------------------------------------- T08, coverage

@@ -8,141 +8,44 @@
    entry. It may show a real difference, or be a run that the traces lacked. In
    that case start again from 3 with one more trace.
 
-Only two things lead to a definite verdict: a complete set of answered
-obligations, or a run of both functions that ends differently.
+Only two things lead to a definite verdict. One is a complete set of answered
+obligations, which the blind runs then do not contradict. The other is a run of both
+functions that ends differently, and that engines which do not share the lifter confirm.
 """
 
 from __future__ import annotations
 
 import time
-from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from collections.abc import Callable, Iterable, Mapping, Sequence
 
+from .aliasing import settle
+from .confirm import Replayer, conflict, doubt
 from .contract import Fact, Problem
-from .graph import START, Graph, Node, explore, graph_checks
+from .graph import START, Graph, Node, explore, graph_checks, structural_problems
 from .learn import Vocabulary, candidate_facts, states_at_nodes
-from .machine import ASTRAY, UNFINISHED, UNSAFE, UNSUPPORTED, in_words
-from .refine import Refined, find_ranks, minimise, refine
-from .rules import Obligation, Rank, Rules, loops_without_rank
-from .search import Candidate, Limits, candidates, rejection
-from .solver import SAT, UNSAT, Answer, Budget, Solver, in_parallel
-from .traces import HELD_OUT, TRAINING, Mismatch, Pair, Sample, TestPlan, compare, observe, plan_samples
+from .machine import ASTRAY, RETURNED, UNFINISHED, UNSAFE, UNSUPPORTED, in_words
+from .outcome import DIFFERENT, EQUIVALENT, UNDECIDED, Attempt, Checked, Counterexample, Outcome, Settings
+from .refine import find_ranks, minimise, refine
+from .rules import EQUIVALENCE, Obligation, Rules, claim_of
+from .search import Candidate, candidates, rejection
+from .solver import SAT, UNSAT, in_parallel
+from .traces import BLIND, FOUND, HELD_OUT, TRAINING, Pair, Sample, compare, observe, plan_samples, smaller
 from .witness import entry_samples
-
-EQUIVALENT, DIFFERENT, UNDECIDED = "EQUIVALENT", "DIFFERENT", "UNKNOWN"
-
-#: What another engine makes of a counterexample.
-AGREES, DISAGREES, SKIPPED = "agrees", "disagrees", "skipped"
 
 #: Longest pair of runs, in rows, that is worth adding to the training set.
 LONGEST_LESSON = 500
-
-
-@dataclass(frozen=True)
-class Settings:
-    solver: Solver
-    #: Runs every final query again. It can only ever block a verdict.
-    second: Solver | None = None
-    budget: Budget = field(default_factory=Budget)
-    #: For questions asked while searching, where giving up is cheap.
-    quick: Budget = field(default_factory=lambda: Budget(timeout_ms=20_000))
-    jobs: int = 4
-    plan: TestPlan = field(default_factory=TestPlan)
-    limits: Limits = field(default_factory=Limits)
-    #: Use inputs found by the solver as new training runs.
-    learn_from_failures: bool = True
-    rounds: int = 4
-
-
-@dataclass
-class Checked:
-    """An obligation and the answers it got."""
-
-    obligation: Obligation
-    text: str
-    answer: Answer
-    second: Answer | None = None
-
-    @property
-    def conflict(self) -> bool:
-        """The two solvers contradict each other."""
-        return self.second is not None and {self.answer.status, self.second.status} == {SAT, UNSAT}
-
-    @property
-    def holds(self) -> bool:
-        return self.answer.status == self.obligation.expect and not self.conflict
-
-
-@dataclass
-class Attempt:
-    """One graph, what was learned about it, and how its proof went."""
-
-    candidate: Candidate
-    graph: Graph
-    refined: Refined
-    ranks: list[Rank]
-    #: Each check of the graph itself, and the problems it found.
-    checks: dict[str, list[str]]
-    checked: list[Checked]
-
-    @property
-    def structure(self) -> list[str]:
-        return [problem for problems in self.checks.values() for problem in problems]
-
-    @property
-    def failures(self) -> list[Checked]:
-        """Unanswered or refuted obligations of the equivalence claim."""
-        return [c for c in self.checked if not c.holds and c.obligation.kind != "rank"]
-
-    @property
-    def proved(self) -> bool:
-        return not self.structure and not self.failures
-
-    @property
-    def terminates(self) -> bool:
-        ranked = all(c.holds for c in self.checked if c.obligation.kind == "rank")
-        return self.proved and ranked and not loops_without_rank(self.graph, self.ranks)
-
-
-@dataclass
-class Counterexample:
-    pair: Pair
-    mismatch: Mismatch
-    #: One entry per engine: ``engine``, ``result`` and ``detail``.
-    replays: list[dict]
-
-
-@dataclass
-class Outcome:
-    verdict: str
-    reason: str
-    kind: str
-    problem: Problem
-    settings: Settings
-    pairs: list[Pair] = field(default_factory=list)
-    candidates: list[Candidate] = field(default_factory=list)
-    attempt: Attempt | None = None
-    counterexample: Counterexample | None = None
-    #: Obligations that do not depend on a graph, when nothing later was reached.
-    preliminary: list[Checked] = field(default_factory=list)
-    #: What the bounded memory mode listed, if that is what ran.
-    diagnosis: list[dict] = field(default_factory=list)
-    seconds: dict[str, float] = field(default_factory=dict)
-
-
-#: Runs a sample on engines that do not share the lifter, and says what each saw.
-Replayer = Callable[[Problem, Sample, Mismatch], list[dict]]
+#: How many different endings to run again before giving up on confirming one.
+REPLAYS = 8
 
 
 def check(obligations: Sequence[Obligation], settings: Settings) -> list[Checked]:
-    """Ask every obligation in a fresh solver process."""
-    texts = [o.text() for o in obligations]
-    answers = in_parallel(settings.jobs, lambda text: settings.solver.run_text(text, settings.budget), texts)
-    seconds: Sequence[Answer | None] = [None] * len(texts)
-    if settings.second is not None:
-        second = settings.second
-        seconds = in_parallel(settings.jobs, lambda text: second.run_text(text, settings.budget), texts)
-    return [Checked(*parts) for parts in zip(obligations, texts, answers, seconds, strict=True)]
+    """Ask every obligation in a fresh solver process. Some turn into two questions."""
+    asked = in_parallel(settings.jobs, lambda o: settle(o, settings.solver, settings.budget), obligations)
+    checked = [Checked(s.obligation, s.text, s.answer, layout=s.layout) for parts in asked for s in parts]
+    if (second := settings.second) is not None:
+        for c, answer in zip(checked, in_parallel(settings.jobs, lambda c: second.run_text(c.text, settings.budget), checked), strict=True):
+            c.second = answer
+    return checked
 
 
 def verify(problem: Problem, settings: Settings, replay: Replayer | None = None, note: Callable[[str], None] = lambda _: None) -> Outcome:
@@ -155,9 +58,9 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
         outcome.kind, outcome.reason = explain(failed, None)
         return outcome
 
+    planned = plan_samples(problem, settings.plan)
     with clock("concrete runs"):
-        runs = [observe(problem, s, settings.plan.limit) for s in plan_samples(problem, settings.plan)]
-        outcome.pairs = [p for p in runs if p is not None]
+        outcome.pairs = _planned_runs(problem, (s for s in planned if s.split != BLIND), settings)
     note(f"ran {len(outcome.pairs)} tests on both functions")
     if not outcome.pairs:
         outcome.kind, outcome.reason = "tests", "the contract allows none of the planned test inputs"
@@ -187,7 +90,7 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
             if news := _undescribed(candidate.graph, solved):
                 candidate.outcome = f"rejected: it does not describe {news[0].sample.id}, an input that the solver found"
                 continue
-            if len(attempts) == settings.limits.candidates:
+            if len(attempts) >= settings.limits.candidates:
                 candidate.outcome = "not tried: the limit on proof attempts was reached"
                 continue
             note(f"trying {candidate.text}")
@@ -197,12 +100,17 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
                 candidate.outcome = "proved"
                 outcome.attempt = attempt
                 outcome.verdict, outcome.kind = EQUIVALENT, "proof"
-                outcome.reason = f"all {len(attempt.checked)} obligations hold"
+                outcome.reason = _what_holds(attempt)
+                with clock("blind runs"):
+                    blind = _planned_runs(problem, (s for s in planned if s.split == BLIND), settings)
+                    outcome.pairs += blind
+                    if against := _contradiction(problem, attempt.graph, blind):
+                        outcome.verdict, outcome.kind = UNDECIDED, "contradiction"
+                        outcome.reason = f"the proof went through, but {against}, so something here is wrong"
                 return outcome
             candidate.outcome = f"not proved: {explain(attempt.failures, attempt)[1]}"
             with clock("counterexample search"):
-                found = _inputs_from(attempt, problem, settings, asked, f"found-{number}-{len(attempts)}")
-                fresh = [p for s in found if (p := observe(problem, s, settings.plan.limit)) is not None]
+                fresh = _runs(problem, _inputs_from(attempt, problem, settings, asked, f"found-{number}-{len(attempts)}"), settings)
             outcome.pairs += fresh
             # An input from the solver can be too long to run. Then the next alignment may still do.
             if judge(outcome, fresh, replay, but_not=UNFINISHED):
@@ -218,13 +126,44 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
         training = [*training, *news]
     best = _best(attempts)
     outcome.attempt = best
+    with clock("blind runs"):  # they can still show a difference, which needs no graph
+        blind = _planned_runs(problem, (s for s in planned if s.split == BLIND), settings)
+    outcome.pairs += blind
+    if any(compare(problem, p) for p in blind) and judge(outcome, blind, replay):
+        return outcome
     if best is None:
-        outcome.kind, outcome.reason = "alignment", "no alignment describes the test runs"
+        outcome.kind, outcome.reason = _no_alignment(problem, outcome.candidates)
     else:
         outcome.kind, outcome.reason = explain(best.failures, best)
-        if example := next((p for p in outcome.pairs if p.sample.split not in (TRAINING, HELD_OUT)), None):
+        if example := next((p for p in outcome.pairs if p.sample.split == FOUND), None):
             outcome.reason += f" (for example with {_inputs(example.sample.inputs)})"
     return outcome
+
+
+def _runs(problem: Problem, samples: Iterable[Sample], settings: Settings) -> list[Pair]:
+    """Run both functions on some samples, leaving out those that the contract does not allow."""
+    return [p for s in samples if (p := observe(problem, s, settings.plan.limit)) is not None]
+
+
+def _planned_runs(problem: Problem, samples: Iterable[Sample], settings: Settings) -> list[Pair]:
+    """Run the planned samples. One that takes too long gives way to the first smaller one that does not."""
+    found = []
+    for pair in _runs(problem, samples, settings):
+        if not pair.finished:
+            shorter = (p for s in smaller(problem, settings.plan, pair.sample) for p in _runs(problem, [s], settings))
+            pair = next((p for p in shorter if p.finished), pair)
+        found.append(pair)
+    return found
+
+
+def _contradiction(problem: Problem, graph: Graph, blind: Sequence[Pair]) -> str:
+    """Something that a complete proof rules out and that a run shows all the same."""
+    for pair in blind:
+        if mismatch := compare(problem, pair):
+            return f"{mismatch.what} differs in the blind run {pair.sample.id}"
+        if pair.finished and ({pair.left.status, pair.right.status} != {RETURNED} or _undescribed(graph, [pair])):
+            return f"the graph does not describe the blind run {pair.sample.id}"
+    return ""
 
 
 def attempt_proof(problem: Problem, candidate: Candidate, training: Sequence[Pair], settings: Settings, clock: _Clock) -> Attempt:
@@ -244,7 +183,26 @@ def attempt_proof(problem: Problem, candidate: Candidate, training: Sequence[Pai
         ranks, _ = find_ranks(problem, graph, refined.invariants, vocabulary, candidate.explored, settings.solver, settings.quick)
     with clock("proof"):
         checked = check(list(Rules(problem, graph, refined.invariants).all(ranks)), settings)
-    return Attempt(candidate, graph, refined, ranks, checks, checked)
+    return Attempt(candidate, graph, refined, ranks, checks, checked, problem.contract.profile)
+
+
+def _what_holds(attempt: Attempt) -> str:
+    """The reason for a verdict of EQUIVALENT."""
+    if all(c.holds for c in attempt.checked):
+        return f"all {len(attempt.checked)} obligations hold"
+    needed = sum(claim_of(c.obligation.kind, attempt.profile) == EQUIVALENCE for c in attempt.checked)
+    others = len(attempt.checked) - needed
+    failed = sum(not c.holds for c in attempt.checked)
+    return f"all {needed} obligations of the equivalence claim hold, but not {failed} of the {others} for other claims"
+
+
+def _no_alignment(problem: Problem, proposed: Sequence[Candidate]) -> tuple[str, str]:
+    """Why nothing that the search proposed was worth a proof attempt."""
+    functions = [party.function for party in problem.parties]
+    void = (reason for c in proposed if c.graph is not None for reason in structural_problems(c.graph, *functions))
+    if reason := next(void, None):
+        return "progress", f"no alignment describes the test runs and lets both functions advance, for example {reason}"
+    return "alignment", "no alignment describes the test runs"
 
 
 def _undescribed(graph: Graph, pairs: Sequence[Pair]) -> list[Pair]:
@@ -261,18 +219,15 @@ def _best(attempts: Sequence[Attempt]) -> Attempt | None:
 def judge(outcome: Outcome, pairs: Sequence[Pair], replay: Replayer | None, but_not: str = "") -> bool:
     """Draw a conclusion from concrete runs, if they allow one. ``but_not`` is an ending that does not count."""
     problem = outcome.problem
-    for pair in pairs:
-        mismatch = compare(problem, pair)
-        if mismatch is None:
-            continue
-        replays = replay(problem, pair.sample, mismatch) if replay else []
-        outcome.counterexample = Counterexample(pair, mismatch, replays)
-        if against := next((r for r in replays if r["result"] == DISAGREES), None):
-            outcome.verdict, outcome.kind = UNDECIDED, "replay"
-            outcome.reason = f"the lifted code and {against['engine']} disagree on {pair.sample.id}: {against['detail']}"
-        else:
-            outcome.verdict, outcome.kind = DIFFERENT, "counterexample"
-            outcome.reason = f"with {_inputs(pair.sample.inputs)}, {mismatch.what} is {mismatch.left:#x} on the left and {mismatch.right:#x} on the right"
+    examples = _examples(problem, pairs, replay)
+    if example := next((e for e in examples if not e.doubt), examples[0] if examples else None):
+        pair, mismatch = example.pair, example.mismatch
+        outcome.counterexample = example
+        outcome.verdict, outcome.kind = DIFFERENT, "counterexample"
+        outcome.reason = f"with {_inputs(pair.sample.inputs)}, {mismatch.what} is {mismatch.left:#x} on the left and {mismatch.right:#x} on the right"
+        if example.doubt:
+            outcome.verdict, outcome.kind = UNDECIDED, "replay" if conflict(example.replays) else "unconfirmed"
+            outcome.reason = f"{outcome.reason} when lifted, but {example.doubt}"
         return True
     endings = {
         UNSAFE: ("safety", "safety failure"),
@@ -288,6 +243,18 @@ def judge(outcome: Outcome, pairs: Sequence[Pair], replay: Replayer | None, but_
                     outcome.reason = f"{words} in {party.function.symbol} with {_inputs(pair.sample.inputs)}: {trace.detail}"
                     return True
     return False
+
+
+def _examples(problem: Problem, pairs: Sequence[Pair], replay: Replayer | None) -> list[Counterexample]:
+    """Runs that end differently, up to the first one that other engines confirm."""
+    found: list[Counterexample] = []
+    for pair in pairs:
+        if len(found) == REPLAYS or (found and not found[-1].doubt):
+            break
+        if mismatch := compare(problem, pair):
+            replays = replay(problem, pair.sample) if replay else []
+            found.append(Counterexample(pair, mismatch, replays, doubt(problem, pair.sample, mismatch, replays)))
+    return found
 
 
 def _inputs(values: Mapping[str, int]) -> str:
@@ -317,7 +284,7 @@ def _inputs_from(attempt: Attempt, problem: Problem, settings: Settings, asked: 
 
 # ----------------------------------------------------------------- explaining
 
-_IMPORTANCE = ("entry", "exits", "safety", "coverage", "frame", "preservation", "output")
+_IMPORTANCE = ("entry", "exits", "fault", "safety", "stack", "coverage", "frame", "preservation", "output")
 
 
 def explain(failures: Sequence[Checked], attempt: Attempt | None) -> tuple[str, str]:
@@ -336,8 +303,8 @@ def explain(failures: Sequence[Checked], attempt: Attempt | None) -> tuple[str, 
             return "contract", f"the contract is vacuous or too narrow, no input shows that {obligation.purpose}"
         case "exits":
             return "successor", f"a successor is missing, it is not true that {obligation.purpose}"
-        case "safety":
-            return "safety", f"safety failure, cannot show that {obligation.purpose}"
+        case "fault" | "safety" | "stack":
+            return obligation.kind, f"safety failure, cannot show that {obligation.purpose}"
         case "coverage":
             for side in ("left", "right"):
                 last = obligation.refs[side][-1]  # type: ignore[index]
@@ -367,6 +334,6 @@ class _Clock:
 
 
 __all__ = [
-    "AGREES", "DIFFERENT", "DISAGREES", "EQUIVALENT", "SKIPPED", "START", "UNDECIDED", "Attempt", "Checked", "Counterexample", "Fact", "Node",
+    "DIFFERENT", "EQUIVALENT", "START", "UNDECIDED", "Attempt", "Checked", "Counterexample", "Fact", "Node",
     "Outcome", "Settings", "attempt_proof", "check", "explain", "judge", "verify",
 ]  # fmt: skip

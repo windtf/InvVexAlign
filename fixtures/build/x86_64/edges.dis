@@ -1,0 +1,110 @@
+edges.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000000001390 <peek_then_check>:
+    1390:      	movl	%edx, %eax
+    1392:      	movl	(%rdi,%rax,4), %ecx
+    1395:      	xorl	%eax, %eax
+    1397:      	cmpl	%esi, %edx
+    1399:      	cmovbl	%ecx, %eax
+    139c:      	retq
+    139d:      	nopl	(%rax)
+
+00000000000013a0 <check_then_peek>:
+    13a0:      	cmpl	%esi, %edx
+    13a2:      	jae	0x13aa <check_then_peek+0xa>
+    13a4:      	movl	%edx, %eax
+    13a6:      	movl	(%rdi,%rax,4), %eax
+    13a9:      	retq
+    13aa:      	xorl	%eax, %eax
+    13ac:      	retq
+    13ad:      	nopl	(%rax)
+
+00000000000013b0 <peek_then_trap>:
+    13b0:      	movl	%edx, %eax
+    13b2:      	movl	(%rdi,%rax,4), %eax
+    13b5:      	cmpl	%esi, %edx
+    13b7:      	jae	0x13ba <peek_then_trap+0xa>
+    13b9:      	retq
+    13ba:      	ud2
+    13bc:      	nopl	(%rax)
+
+00000000000013c0 <clear_below>:
+    13c0:      	movl	%esi, %eax
+    13c2:      	leaq	(%rdi,%rax,4), %rax
+    13c6:      	cmpq	%rdi, %rax
+    13c9:      	jbe	0x13df <clear_below+0x1f>
+    13cb:      	nopl	(%rax,%rax)
+    13d0:      	movl	$0x0, (%rdi)
+    13d6:      	addq	$0x4, %rdi
+    13da:      	cmpq	%rax, %rdi
+    13dd:      	jb	0x13d0 <clear_below+0x10>
+    13df:      	retq
+
+00000000000013e0 <clear_until>:
+    13e0:      	testl	%esi, %esi
+    13e2:      	je	0x1400 <clear_until+0x20>
+    13e4:      	movl	%esi, %eax
+    13e6:      	shlq	$0x2, %rax
+    13ea:      	nopw	(%rax,%rax)
+    13f0:      	movl	$0x0, (%rdi)
+    13f6:      	addq	$0x4, %rdi
+    13fa:      	addq	$-0x4, %rax
+    13fe:      	jne	0x13f0 <clear_until+0x10>
+    1400:      	retq
+    1401:      	nopw	%cs:(%rax,%rax)
+
+0000000000001410 <wide_then_narrow>:
+    1410:      	movl	%esi, %eax
+    1412:      	movq	%rcx, (%rdi,%rax)
+    1416:      	movl	%edx, %eax
+    1418:      	movl	(%rdi,%rax), %eax
+    141b:      	retq
+    141c:      	nopl	(%rax)
+
+0000000000001420 <byte_by_byte>:
+    1420:      	movq	%rcx, %r8
+    1423:      	shrq	$0x38, %r8
+    1427:      	movl	%esi, %eax
+    1429:      	movb	%r8b, 0x7(%rdi,%rax)
+    142e:      	movq	%rcx, %rsi
+    1431:      	shrq	$0x30, %rsi
+    1435:      	movb	%sil, 0x6(%rdi,%rax)
+    143a:      	movq	%rcx, %rsi
+    143d:      	shrq	$0x28, %rsi
+    1441:      	movb	%sil, 0x5(%rdi,%rax)
+    1446:      	movq	%rcx, %rsi
+    1449:      	shrq	$0x20, %rsi
+    144d:      	movb	%sil, 0x4(%rdi,%rax)
+    1452:      	movl	%ecx, %esi
+    1454:      	shrl	$0x18, %esi
+    1457:      	movb	%sil, 0x3(%rdi,%rax)
+    145c:      	movl	%ecx, %esi
+    145e:      	shrl	$0x10, %esi
+    1461:      	movb	%sil, 0x2(%rdi,%rax)
+    1466:      	movb	%ch, 0x1(%rdi,%rax)
+    146a:      	movb	%cl, (%rdi,%rax)
+    146d:      	movl	%edx, %eax
+    146f:      	movzbl	0x3(%rdi,%rax), %ecx
+    1474:      	shll	$0x18, %ecx
+    1477:      	movzbl	0x2(%rdi,%rax), %edx
+    147c:      	shll	$0x10, %edx
+    147f:      	orl	%ecx, %edx
+    1481:      	movzbl	0x1(%rdi,%rax), %ecx
+    1486:      	shll	$0x8, %ecx
+    1489:      	orl	%edx, %ecx
+    148b:      	movzbl	(%rdi,%rax), %eax
+    148f:      	orl	%ecx, %eax
+    1491:      	retq
+    1492:      	nopw	%cs:(%rax,%rax)
+
+00000000000014a0 <direct>:
+    14a0:      	movq	(%rdi), %rax
+    14a3:      	retq
+    14a4:      	nopw	%cs:(%rax,%rax)
+
+00000000000014b0 <through_the_stack>:
+    14b0:      	pushq	(%rdi)
+    14b2:      	popq	%rax
+    14b3:      	retq

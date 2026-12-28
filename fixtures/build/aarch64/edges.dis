@@ -1,0 +1,78 @@
+edges.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000010358 <peek_then_check>:
+   10358:      	ldr	w8, [x0, w2, uxtw #2]
+   1035c:      	cmp	w2, w1
+   10360:      	csel	w0, w8, wzr, lo
+   10364:      	ret
+
+0000000000010368 <check_then_peek>:
+   10368:      	cmp	w2, w1
+   1036c:      	b.hs	0x10378 <check_then_peek+0x10>
+   10370:      	ldr	w0, [x0, w2, uxtw #2]
+   10374:      	ret
+   10378:      	mov	w0, wzr
+   1037c:      	ret
+
+0000000000010380 <peek_then_trap>:
+   10380:      	ldr	w0, [x0, w2, uxtw #2]
+   10384:      	cmp	w2, w1
+   10388:      	b.hs	0x10390 <peek_then_trap+0x10>
+   1038c:      	ret
+   10390:      	brk	#0x1
+
+0000000000010394 <clear_below>:
+   10394:      	add	x8, x0, w1, uxtw #2
+   10398:      	cmp	x8, x0
+   1039c:      	b.ls	0x103ac <clear_below+0x18>
+   103a0:      	str	wzr, [x0], #0x4
+   103a4:      	cmp	x0, x8
+   103a8:      	b.lo	0x103a0 <clear_below+0xc>
+   103ac:      	ret
+
+00000000000103b0 <clear_until>:
+   103b0:      	cbz	w1, 0x103c4 <clear_until+0x14>
+   103b4:      	ubfiz	x8, x1, #2, #32
+   103b8:      	subs	x8, x8, #0x4
+   103bc:      	str	wzr, [x0], #0x4
+   103c0:      	b.ne	0x103b8 <clear_until+0x8>
+   103c4:      	ret
+
+00000000000103c8 <wide_then_narrow>:
+   103c8:      	str	x3, [x0, w1, uxtw]
+   103cc:      	ldr	w0, [x0, w2, uxtw]
+   103d0:      	ret
+
+00000000000103d4 <byte_by_byte>:
+   103d4:      	lsr	x8, x3, #56
+   103d8:      	add	x9, x0, w1, uxtw
+   103dc:      	lsr	x10, x3, #48
+   103e0:      	strb	w8, [x9, #0x7]
+   103e4:      	lsr	x8, x3, #40
+   103e8:      	strb	w10, [x9, #0x6]
+   103ec:      	lsr	x10, x3, #32
+   103f0:      	strb	w8, [x9, #0x5]
+   103f4:      	lsr	x8, x3, #24
+   103f8:      	strb	w10, [x9, #0x4]
+   103fc:      	lsr	x10, x3, #16
+   10400:      	strb	w8, [x9, #0x3]
+   10404:      	lsr	x8, x3, #8
+   10408:      	strb	w10, [x9, #0x2]
+   1040c:      	add	x10, x0, w2, uxtw
+   10410:      	strb	w8, [x9, #0x1]
+   10414:      	strb	w3, [x9]
+   10418:      	ldrb	w8, [x10, #0x3]
+   1041c:      	ldrb	w9, [x10, #0x2]
+   10420:      	lsl	w8, w8, #24
+   10424:      	orr	w8, w8, w9, lsl #16
+   10428:      	ldrb	w9, [x10, #0x1]
+   1042c:      	orr	w8, w8, w9, lsl #8
+   10430:      	ldrb	w9, [x10]
+   10434:      	orr	w0, w8, w9
+   10438:      	ret
+
+000000000001043c <direct>:
+   1043c:      	ldr	x0, [x0]
+   10440:      	ret

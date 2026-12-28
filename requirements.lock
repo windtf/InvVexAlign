@@ -17,6 +17,7 @@ archinfo==10.0.10 \
     --hash=sha256:9f9edfcfeefb6f9905af598d1e47a0381640885e56e8812b8877de0a1744eb4c \
     --hash=sha256:db52b69ba154d3fa24ede494ba50f26268b38cc51848e7df0643fa6e84dfebed
     # via
+    #   invexalign (pyproject.toml)
     #   angr
     #   cle
 arpy==1.1.1 \
@@ -177,6 +178,39 @@ bitstring==4.4.0 \
     --hash=sha256:e682ac522bb63e041d16cbc9d0ca86a4f00194db16d0847c7efe066f836b2e37 \
     --hash=sha256:feac49524fcf3ef27e6081e86f02b10d2adf6c3773bf22fbe0e7eea9534bc737
     # via pyvex
+bitwuzla==0.11.1 \
+    --hash=sha256:072ee0713263dfd1bdf63f4a56ba7bcf2d6e661336735865bdb03fc976d9ff55 \
+    --hash=sha256:13dcb5c46871d1e754adc7acb1e5317b6c073c322d7b4f039e5b7565e75227e3 \
+    --hash=sha256:1ad9ac911fd4a4a3bbb90444cd44d27031e2138287e536f8f232742e542970cf \
+    --hash=sha256:1e44f424d7210b3a651ca1b86d8e7676b01885bf6fe05a7a260d127b3baa8947 \
+    --hash=sha256:29da89ba8efd5964ebd9f4fe13e94e005f94837f4aeaeef84b58df751ad02aec \
+    --hash=sha256:2c4ecb5577ed55d4f3e9f3e7423bf7a2f2c5428bf6c643e85bf0eb51cd790f79 \
+    --hash=sha256:2c63d5d62f4f7961b90d0fdcdd4c725c2e53f57a008fe7030b29543c3e7d5ee1 \
+    --hash=sha256:3542fbbcc13efec6130f75eb364f342530f4e6f042b60772585d7656b2c376fd \
+    --hash=sha256:46e2e57e7dbcd7fc0d5a98cf792176c40783e87b215aedcfdd2488f6807a9620 \
+    --hash=sha256:479511d7d58f8700df799da75be878bd5651fd8f92cde35a824b7f3b3a192651 \
+    --hash=sha256:4ac6ec9ec1bce91090272408f39332189d4af46dadb41fd8655e5402fc495e87 \
+    --hash=sha256:759468cb384ecfefbedda4556b45c7dea895d2078fdaceb57b719ffe8bfc59f5 \
+    --hash=sha256:7a2c001622ee7cdf9164b4ce624673f517e73bb539a284e4a2945586c6676c28 \
+    --hash=sha256:7d3769bf4ce846d93ab9e30dfaf34fe6ef857dbc4e465bf08bd1e124637e9254 \
+    --hash=sha256:85122bdfd2c6512fbfe89cbff9cb79b685cacb408c6c260f06e203f30ebe8f56 \
+    --hash=sha256:89ec19db376e89afcdc5ba0569adf323942979fd3735da4b81db84a9baa67768 \
+    --hash=sha256:906a96c55a023b12b6f7fc9894b1c7c4a7d98bc14a5bc6c0649de71cd07f7b1c \
+    --hash=sha256:92e6d236358dbd1946d9da4fb3cdb1de1d1e75dd6b3e1b1322aa91b40c1d5b0b \
+    --hash=sha256:9c657c83e1bc020c9f4c016b1370561879366fe074755bef0d4116f140cd14cd \
+    --hash=sha256:9d6f2aba1416c1782ee20e8f88256cc0ccd49659dd4452fb9a0e44e644519b8d \
+    --hash=sha256:9f173b67448e7ecac0cb3ca201e5c3fccb9bc0bbd9f19ab3b5920836b1879a3c \
+    --hash=sha256:a7e2f10a4c89c0811ce8b76ba29fddc964abf74572badec808151b3056d58583 \
+    --hash=sha256:acba2892b1322c07372954a640db0aa772c015e41179ca51ec712076a8ab80b4 \
+    --hash=sha256:beb079df0436724b34821f6b13d04edcb69377dc077cd605824274934d44afe7 \
+    --hash=sha256:c44b728692dd0ed9e3e3227c95bd33cbef3bfd37c561022b8ab763b94e3ee745 \
+    --hash=sha256:d1dcb4d8368f340c52bb4b2fa3eb346df39401d6e2da120447f3494f4fd7597c \
+    --hash=sha256:d35213510063db374722998066eeaa8c62ed7d6fada7b611bec376ba9133a094 \
+    --hash=sha256:dc63e1c6848b747809267c28016db34506ca83631de532f306477597fec775cd \
+    --hash=sha256:f2b984ecb283e59478035d7ad69c069931f00b155ad7c66f719b5a645b2880db \
+    --hash=sha256:f45f67941057e4c33d9f591a3c8292d13809e4f87a96be3a488e776546f84954 \
+    --hash=sha256:f761225d595b1cde61ae67da60814460f60b81e62e7036f6e609f75da1f79532
+    # via invexalign (pyproject.toml)
 cachetools==8.0.5 \
     --hash=sha256:bfde872a3964b249d4d8ff61a426010e44b2fa95c1984685831f84ceb678dca6 \
     --hash=sha256:cc2dbc2ee6c37e275b479eb2d3600582ac084a2018c19d2365be32f039264300
@@ -315,6 +349,10 @@ cxxheaderparser==2.2.0 \
     --hash=sha256:220f9f4efadfbc8ebbbdea82ae0ba0e11d82f118efce3b701f19945a937cb515 \
     --hash=sha256:cccf8db541be342fc6e2450dec168a77bafe87a65a4a89b547b529c92dbe792e
     # via angr
+execnet==2.1.2 \
+    --hash=sha256:63d83bfdd9a23e35b9c6a3261412324f964c2ec8dcd8d3c6916ee9373e0befcd \
+    --hash=sha256:67fba928dd5a544b783f6056f449e5e3931a5c378b128bc18501f7ea79e296ec
+    # via pytest-xdist
 gitdb==4.0.12 \
     --hash=sha256:5ef71f855d191a3326fcfbc0d5da835f26b13fbcba60c32c21091c349ffdb571 \
     --hash=sha256:67073e15955400952c6565cc3e707c554a4eea2e428946f7a4c162fab9bd9bcf
@@ -469,7 +507,9 @@ mulpyplexer==0.9 \
 networkx==3.7 \
     --hash=sha256:e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0 \
     --hash=sha256:fd77a511bd90f39f3d016351345b52cf5319b813bdca01de3f755d3cca62e96a
-    # via angr
+    # via
+    #   invexalign (pyproject.toml)
+    #   angr
 packaging==26.4 \
     --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2 \
     --hash=sha256:c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a
@@ -485,7 +525,9 @@ platformdirs==4.16.0 \
 pluggy==1.7.0 \
     --hash=sha256:7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec \
     --hash=sha256:d1eaa46ebb595891b860ab086b4d09c8588af65ebd4361b8e8f4bb8920b90ba8
-    # via pytest
+    # via
+    #   pytest
+    #   pytest-xdist
 protobuf==7.37.1 \
     --hash=sha256:31850dc4fd9169be656bcf8f02821cf58f952e50470e5d528490e07d0cdf6019 \
     --hash=sha256:4bd055200f6efc2ce1a7bdfc73c9849092b2c12b3a3f6be4d39cc1d1c4a7331d \
@@ -602,6 +644,12 @@ pypcode==4.1.0 \
 pytest==9.1.1 \
     --hash=sha256:1088fbde8f2b49d95a549a195707afa7a76a3ce9bcadc26b6d71f0ffda5fe313 \
     --hash=sha256:37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c
+    # via
+    #   invexalign (pyproject.toml)
+    #   pytest-xdist
+pytest-xdist==3.9.0 \
+    --hash=sha256:be6fc4abb8221993f209b7b10ff02a00c98c42b14cf891b917bd56910ac2d1c8 \
+    --hash=sha256:e382b84c0dbd00d6183b03ca2e10a1f39778e0fadc9f36a50096417bbb577186
     # via invexalign (pyproject.toml)
 pyvex==10.0.10 \
     --hash=sha256:01cb46c53d7a0f67a8f440146f343e57ebf69932166565ecb0e3feb90fb19c93 \

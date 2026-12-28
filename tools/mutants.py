@@ -38,8 +38,8 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 from emulator import Emulator  # noqa: E402
 
+from invexalign import image  # noqa: E402
 from invexalign.case import load  # noqa: E402
-from invexalign.engines import segments  # noqa: E402
 from invexalign.run import run  # noqa: E402
 from invexalign.solver import find_bitwuzla  # noqa: E402
 from invexalign.traces import TestPlan  # noqa: E402
@@ -69,9 +69,8 @@ def entry(isa: str) -> tuple[int, int]:
 
 
 def machine_code(isa: str) -> bytes:
-    start, size = entry(isa)
-    [code] = [data[start - address :][:size] for address, data, _ in segments(library(isa)) if address <= start < address + len(data)]
-    return code
+    file = image.load(library(isa))
+    return file.code(file.symbol("flip_pairs"))
 
 
 @dataclass(frozen=True)

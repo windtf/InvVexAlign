@@ -165,7 +165,7 @@ def test_two_ways_out_of_a_block_do_not_share_state():
 def test_how_a_run_can_end():
     problem = toy.problem(right=toy.calls_out(2))
     statuses = {}
-    for sample in plan_samples(problem, TestPlan(training=(1, 2), held_out=(), patterns=("zeros",), residues=(0,))):
+    for sample in plan_samples(problem, TestPlan(training=(1, 2), held_out=(), blind=(), patterns=("zeros",), residues=(0,))):
         statuses[sample.inputs["N"]] = observe(problem, sample, 100).right.status
         assert observe(problem, sample, 2).right.status == (UNFINISHED if sample.inputs["N"] == 1 else UNSUPPORTED)
     assert statuses == {1: RETURNED, 2: UNSUPPORTED}

@@ -13,35 +13,44 @@ import importlib.metadata
 import logging
 import pathlib
 import platform
-from collections.abc import Iterator
+from collections.abc import Collection, Iterator
 from dataclasses import dataclass
 from itertools import zip_longest
 from typing import Any
 
 import angr
+from cle.backends.symbol import SymbolType
 
 from . import instructions as listing
 from .case import CaseError
-from .isa import Abi
-from .machine import ENTRY, Block, Exit, Function, entry_block
+from .contract import HISTORICAL, Contract
+from .isa import Abi, place
+from .machine import ENTRY, Block, Exit, Function, Refusal, entry_block
 from .semantics import Effect, Refused, execute, location
-from .terms import TRUE
+from .terms import TRUE, Term
 
 #: Where position-independent images go, left and right. They differ, so that two
 #: functions which return an address of their own never agree by accident.
 IMAGE_BASES = (0x400000, 0x10000000)
 
+#: Every question lists the contents of the tables that a function uses. Larger ones are left alone.
+LARGEST_TABLE = 4096
+
 _ARCHITECTURES = {"x86_64": "AMD64", "aarch64": "AARCH64"}
 
 
-def lift(binary: pathlib.Path, symbol: str, abi: Abi, base: int = IMAGE_BASES[0]) -> Function:
+def lift(binary: pathlib.Path, symbol: str, abi: Abi, base: int = IMAGE_BASES[0], contract: Contract | None = None) -> Function:
     """Read one function from an ELF file."""
-    return lift_symbol(open_binary(binary, abi, base), symbol, abi)
+    return lift_symbol(open_binary(binary, abi, base), symbol, abi, contract)
 
 
-def lift_symbol(project: angr.Project, symbol: str, abi: Abi) -> Function:
-    """Read one function from an image that is already open."""
-    return _Lifter(project, symbol, abi).function()
+def lift_symbol(project: angr.Project, symbol: str, abi: Abi, contract: Contract | None = None) -> Function:
+    """Read one function from an image that is already open.
+
+    Code that uses a fixed address is refused, unless the contract names the memory there
+    or it only reads bytes that nothing can write.
+    """
+    return _Lifter(project, symbol, abi, contract or Contract(())).function()
 
 
 def versions() -> dict[str, str]:
@@ -63,7 +72,15 @@ def open_binary(binary: pathlib.Path, abi: Abi, base: int) -> angr.Project:
     project = angr.Project(str(binary), auto_load_libs=False, main_opts={"base_addr": base} if movable else {})
     if project.arch.name != _ARCHITECTURES[abi.isa]:
         raise CaseError(f"{binary} holds {project.arch.name} code, not {abi.isa}")
+    check_registers(project.arch, abi)
     return project
+
+
+def check_registers(arch: Any, abi: Abi) -> None:
+    """Our table of registers and the lifter's own must say the same."""
+    for name in abi.registers:
+        if arch.registers.get(name) != place(abi.isa, name):
+            raise CaseError(f"{name} is at {place(abi.isa, name)} in registers.py, but the lifter has it at {arch.registers.get(name)}")
 
 
 @dataclass(frozen=True)
@@ -76,8 +93,9 @@ class _Code:
 
 
 class _Lifter:
-    def __init__(self, project: angr.Project, symbol: str, abi: Abi):
+    def __init__(self, project: angr.Project, symbol: str, abi: Abi, contract: Contract):
         self.project = project
+        self.memory = contract.fixed
         self.abi = abi
         self.image = project.loader.main_object
         self.symbol = symbol
@@ -85,9 +103,19 @@ class _Lifter:
         if found is None or not found.is_function or found.is_import or not found.size:
             raise CaseError(f"{self.image.binary} has no function {symbol!r} of known size")
         self.code = range(found.rebased_addr, found.rebased_addr + found.size)
+        #: The parts of the image that nothing may write, because proofs take their contents for granted.
+        self.fixed = tuple((s.min_addr, s.max_addr + 1) for s in self.image.segments if not s.is_writable or s.is_executable)
+        for name, taken in self.memory.items():
+            if any(first < taken.stop and taken.start < end for first, end in self.fixed):
+                raise CaseError(f"{name} at {taken.start:#x} lies over code or constants of {self.image.binary}")
         #: Instructions that cannot be used, by address, and why.
-        self.refused: dict[int, str] = {}
-        self.notes: set[str] = set()
+        self.refused: dict[int, Refused] = {}
+        #: What the code reads from parts of the image that nothing may write, by address.
+        self.constants: dict[int, bytes] = {}
+        #: The tables of constants that the code may look things up in. Under a historical contract, all of memory
+        #: is one array with contents that nobody knows, as the PLDI 2019 checker has it.
+        self.tables = [] if contract.profile == HISTORICAL else self._tables()
+        self.used: set[range] = set()
 
     def function(self) -> Function:
         # A refusal changes the graph, so start over with what is known.
@@ -99,8 +127,9 @@ class _Lifter:
             except Refused as problem:
                 if problem.address in self.refused or problem.address not in self.code:
                     raise AssertionError(f"cannot make progress on {problem}") from problem
-                self.refused[problem.address] = problem.reason
-                self.notes.clear()
+                self.refused[problem.address] = problem
+                self.constants.clear()
+                self.used.clear()
                 continue
             break
         first = self._name(self.code.start)
@@ -110,17 +139,34 @@ class _Lifter:
             blocks={ENTRY: entry_block(first)} | {self._name(a): self._block(a, blocks[a], effects.get(a)) for a in sorted(blocks)},
             image=(self.image.min_addr, self.image.max_addr + 1),
             address=self.code.start,
-            notes=tuple(sorted(self.notes)),
+            notes=tuple(f"reads {len(data)} constant bytes of its own image at {at:#x}" for at, data in sorted(self.constants.items())),
+            fixed=self.fixed if self.memory else (),
+            constants=tuple(sorted(self.constants.items())),
+            tables=tuple((place.start, self._bytes(place.start, len(place))) for place in sorted(self.used, key=lambda place: place.start)),
+            code=self._bytes(self.code.start, len(self.code)),
+            refusals=tuple(self._refusal(a) for a in sorted(self.refused) if a in blocks),
         )
 
     def _name(self, address: int) -> str:
         return location(address, self.code.start)
 
+    def _bytes(self, address: int, size: int) -> bytes:
+        return bytes(self.project.loader.memory.load(address, size))
+
+    def _refusal(self, address: int) -> Refusal:
+        problem, rest = self.refused[address], self._bytes(address, self.code.stop - address)
+        line = next(self._disassemble(address, rest, 1), None)
+        text = f"{line.mnemonic} {line.op_str}".strip() if line else ""
+        code = bytes(line.bytes) if line else rest[:15]
+        irsb = self.project.factory.block(address, size=len(code), opt_level=0).vex
+        lifted = tuple(row.strip() for row in str(irsb).splitlines()[1:-1] if row.strip()) if irsb.instruction_addresses else ()
+        return Refusal(self._name(address), address, code, text, problem.reason, problem.detail, lifted)
+
     def _block(self, address: int, code: _Code, effect: Effect | None) -> Block:
         name = self._name(address)
         lines = tuple((self._name(i.address), self._text(i, code)) for i in code.instructions)
         if effect is None:
-            return Block(name, lines, exits=(Exit(TRUE, f"!{self.refused[address]}@{name}", {}, 0),))
+            return Block(name, lines, exits=(Exit(TRUE, f"!{self.refused[address].reason}@{name}", {}, 0),))
         return Block(name, lines, effect.events, effect.exits)
 
     def _text(self, line: listing.Instruction, code: _Code) -> str:
@@ -153,19 +199,23 @@ class _Lifter:
         """Decode up to the next branch, leader or refused instruction."""
         # VEX must not even see a refused instruction, since one can make it drop the whole block.
         end = min((a for a in self.refused if a > address), default=self.code.stop)
-        code = self.project.loader.memory.load(address, end - address)
+        code = self._bytes(address, end - address)
         if address in self.refused:
             return _Code(tuple(self._disassemble(address, code, 1)))
         # Level 0 leaves VEX's own optimiser out of the proof.
         irsb = self.project.factory.block(address, size=len(code), opt_level=0, extra_stop_points=sorted(leaders - {address})).vex
         starts = irsb.instruction_addresses
         lines = tuple(self._disassemble(address, code[: irsb.size], 0))
-        for line, at in zip_longest(lines, starts):
+        marks = [n for n, statement in enumerate(irsb.statements) if statement.tag == "Ist_IMark"]
+        for number, (line, at) in enumerate(zip_longest(lines, starts)):
             # Two decoders have to agree on where every instruction begins.
             if line is None or at is None or line.address != at:
                 raise Refused("undecodable", at or line.address)
             if reason := listing.refusal(self.abi.isa, line):
                 raise Refused(reason, at)
+            code_of_line = irsb.statements[marks[number] : marks[number + 1] if number + 1 < len(marks) else None]
+            if difference := listing.audit(self.abi.isa, line, code_of_line, irsb.tyenv, self.project.arch.ip_offset):
+                raise Refused(line.mnemonic.replace(" ", "-"), at, difference)
         if irsb.jumpkind == "Ijk_NoDecode" or not starts:
             raise Refused("undecodable", irsb.next.con.value if starts else self._undecodable(address, code))
         return _Code(lines, irsb, tuple(target for target in irsb.constant_jump_targets if target in self.code))
@@ -204,9 +254,11 @@ class _Lifter:
     # ............................................................. semantics
 
     def _effects(self, blocks: dict[int, _Code]) -> dict[int, Effect]:
-        """Execute every block, tracking which operation may have set the flags."""
+        """Execute every block, tracking which operation may have set the flags and what may point into the frame."""
         addresses = {self._name(address): address for address in blocks}
         operations: dict[int, frozenset[int | None]] = {self.code.start: frozenset((None,))}
+        frames: dict[int, frozenset[str]] = {self.code.start: frozenset((self.abi.stack_pointer,))}
+        near: dict[int, frozenset[tuple[str, range]]] = {self.code.start: frozenset()}
         effects: dict[int, Effect] = {}
         waiting = [self.code.start]
         while waiting:
@@ -214,20 +266,94 @@ class _Lifter:
             block = blocks[address]
             if block.irsb is None:
                 continue
-            aligned = [i.address for i in block.instructions if listing.stack_pointer_is_base(self.abi.isa, i)]
-            effect = execute(self.project, self.abi, block.irsb, self.code, self._constant, operations[address], aligned)
+            effect = execute(
+                self.project,
+                self.abi,
+                block.irsb,
+                self.code,
+                self._constant,
+                operations[address],
+                [i.address for i in block.instructions if listing.stack_pointer_is_base(self.abi.isa, i)],
+                ordinary=self._ordinary,
+                frame=frames[address],
+                aligned_at={i.address: n for i in block.instructions if (n := listing.alignment(self.abi.isa, i)) > 1},
+                wider_at={i.address: n for i in block.instructions if (n := listing.whole_operand(self.abi.isa, i)) > 1},
+                tables=lambda value, known=near[address]: self._look_up(value, known),
+            )
             effects[address] = effect
-            for name, found in effect.flag_operations.items():
-                target = addresses.get(name)
-                if target is not None and not (target in operations and found <= operations[target]):
+            for leave in effect.exits:
+                target = addresses.get(leave.target)
+                if target is None:
+                    continue
+                found = effect.flag_operations.get(leave.target, frozenset())
+                kept = {name for name in frames[address] if name not in leave.registers}
+                frame = kept | {name for name, value in leave.registers.items() if _points_into(value, frames[address])}
+                places = {(name, place) for name, place in near[address] if name not in leave.registers}
+                places |= {(name, place) for name, value in leave.registers.items() for place in self._near(value, near[address])}
+                if target not in operations or not (found <= operations[target] and frame <= frames[target] and places <= near[target]):
                     operations[target] = operations.get(target, frozenset()) | found
+                    frames[target] = frames.get(target, frozenset()) | frame
+                    near[target] = near.get(target, frozenset()) | places
                     waiting.append(target)
         return effects
+
+    def _ordinary(self, address: int, size: int) -> bool:
+        """Whether a range at a fixed address belongs to the memory that the contract names."""
+        return any(address in place and address + size - 1 in place for place in self.memory.values())
 
     def _constant(self, address: int, size: int) -> bytes | None:
         """The bytes of a range of the image that is never written."""
         segment = self.image.find_segment_containing(address)
         if segment is None or segment.is_writable or not segment.contains_addr(address + size - 1):
             return None
-        self.notes.add(f"reads {size} constant bytes of its own image at {address:#x}")
-        return bytes(self.project.loader.memory.load(address, size))
+        data = self._bytes(address, size)
+        self.constants[address] = max(self.constants.get(address, b""), data, key=len)
+        return data
+
+    # ........................................................... tables of constants
+
+    def _tables(self) -> list[range]:
+        """Every variable that lies where nothing may write, and all of a small segment without any."""
+        found = []
+        for first, end in self.fixed:
+            named = {(s.rebased_addr, s.size) for s in self.image.symbols if s.type == SymbolType.TYPE_OBJECT and s.size and first <= s.rebased_addr < end}
+            found += [range(start, start + size) for start, size in sorted(named) if start + size <= end]
+            if not named and not self.image.find_segment_containing(first).is_executable:
+                found.append(range(first, end))
+        return [place for place in found if len(place) <= LARGEST_TABLE]
+
+    def _look_up(self, address: Term, known: Collection[tuple[str, range]]) -> list[range]:
+        """The tables that an access may be about."""
+        found = self._near(address, known)
+        self.used |= found
+        return sorted(found, key=lambda place: place.start)
+
+    def _near(self, value: Term, known: Collection[tuple[str, range]]) -> set[range]:
+        """The tables that a value looks like an address in, from the first byte to the one after the last.
+
+        This is a guess, like the one below. An access that goes elsewhere is one to public memory.
+        """
+        if not self.tables:
+            return set()
+        if value.is_const and value.sort == 64:
+            return {place for place in self.tables if place.start <= int(value.value) <= place.stop}
+        if value.op == "var":
+            return {place for name, place in known if name == value.param}
+        if value.op in ("bvadd", "ite"):
+            return set().union(*(self._near(part, known) for part in value.args if part.sort == 64))
+        return self._near(value.args[0], known) if value.op == "bvsub" else set()
+
+
+def _points_into(value: Term, frame: frozenset[str]) -> bool:
+    """Whether a value looks like an address in the function's own stack frame.
+
+    This is a guess, which decides in which heap an access is modelled. The
+    proof has to show that the access really stays in the frame.
+    """
+    if value.op == "var":
+        return value.param in frame
+    if value.op in ("bvadd", "ite"):
+        return any(_points_into(part, frame) for part in value.args)
+    if value.op in ("bvsub", "bvand"):
+        return _points_into(value.args[0], frame)
+    return False

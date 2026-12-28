@@ -1,28 +1,62 @@
-"""Running a counterexample on something other than the lifted semantics.
+"""Running a test on something other than the lifted semantics.
 
-A difference found through the lifter could be a mistake in the lifter. These
-engines execute the actual instruction bytes: Unicorn, a CPU emulator built on
-QEMU, and optionally this machine's own processor.
+A difference found through the lifter could be a mistake in the lifter. Two of the
+engines here execute the machine code itself: Unicorn, a processor emulator built on
+QEMU, and a real processor, or QEMU's own emulation of one. Both start from the program
+file, loaded where the lifter had it: the same distance is added to every address that
+the file was linked for. An engine that cannot be sure to run the same program on the
+same input is skipped, and a skipped engine confirms nothing.
 """
 
 from __future__ import annotations
 
-import json
+import hashlib
+import importlib.metadata
 import pathlib
-import platform
-import struct
-import subprocess
-import sys
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from itertools import zip_longest
 
-from .contract import Party, Problem
-from .machine import PUBLIC, RETURNED, STACK, run
+from . import native as process
+from .confirm import AGREES, DISAGREES, SIDES, SKIPPED, Replay, Replayer
+from .contract import HISTORICAL, Party, Problem
+from .machine import PUBLIC, RETURNED, STACK, Trace, run
+from .native import EXECUTE, PAGE, READ, WRITE, Area
 from .terms import mask
-from .traces import Sample, Setup, prepare
-from .verify import AGREES, DISAGREES, SKIPPED, Mismatch, Replayer
+from .traces import Output, Sample, Setup, output_of, prepare
 
-PAGE = 4096
+#: Longest run of the lifted code, in blocks, and of the others, in seconds.
+BLOCKS, SECONDS = 1 << 20, 20
+#: How many addresses of an x86-64 program Unicorn tells apart.
+UNICORN_REACHES = 1 << 52
+
+
+class Skip(Exception):
+    """This engine cannot run this input here."""
+
+
+@dataclass(frozen=True)
+class Job:
+    """One function on one input."""
+
+    problem: Problem
+    party: Party
+    sample: Sample
+    setup: Setup
+    binary: pathlib.Path
+    #: What the lifted semantics make of it.
+    trace: Trace
+
+    @property
+    def private(self) -> range:
+        """The stack frame, up to and including the return address."""
+        (first, end, _) = self.setup.layout[STACK][1]
+        return range(first, end)
+
+    @property
+    def open(self) -> bool:
+        """Whether every public address may be used."""
+        return self.problem.contract.profile == HISTORICAL
 
 
 @dataclass(frozen=True)
@@ -30,175 +64,335 @@ class Observed:
     """What one function did on one engine."""
 
     returned: bool
-    buffer: bytes = b""
-    result: int = 0
+    output: Output | None = None
+    #: The registers afterwards.
+    registers: Mapping[str, int] = field(default_factory=dict)
     detail: str = ""
+    record: Mapping[str, object] = field(default_factory=dict)
+    #: Every access, in order: whether it is a store, the first address and the size. None if the engine does not say.
+    accesses: Sequence[tuple[bool, int, int]] | None = None
 
 
-class Skip(Exception):
-    """This engine cannot run this input here."""
-
-
-def lifted(problem: Problem, party: Party, setup: Setup, sample: Sample, binary: pathlib.Path) -> Observed:
+def lifted(job: Job) -> Observed:
     """The lifted semantics themselves, for reference."""
-    trace = run(party.function, setup.registers, setup.memory, setup.layout, limit=1 << 20, caller=setup.return_address)
-    base = _base(problem, sample)
-    buffer = bytes(trace.last.memory[PUBLIC][base + i] for i in range(len(sample.contents)))
-    return Observed(trace.status == RETURNED, buffer, trace.last.registers[party.abi.result], trace.detail)
+    trace = job.trace
+    accesses = [(touch.writes, touch.address, touch.size) for touch in trace.touches]
+    if trace.status != RETURNED:
+        return Observed(False, detail=trace.detail, accesses=accesses)
+    return Observed(True, output_of(job.problem, job.party, trace), trace.last.registers, accesses=accesses)
 
 
-def _base(problem: Problem, sample: Sample) -> int:
-    region = problem.contract.region
-    return sample.inputs[str(region.base.param)] if region else 0
+# --------------------------------------------------------------- the program
+
+
+@dataclass(frozen=True)
+class Program:
+    """A program file in memory, where the lifter had it."""
+
+    #: Code and constants, which nothing writes to.
+    fixed: tuple[Area, ...]
+    variables: tuple[Area, ...]
+    #: Bytes that only a full loader could fill in.
+    unknown: tuple[range, ...]
+    record: Mapping[str, object]
+
+
+def program(party: Party, binary: pathlib.Path) -> Program:
+    """Load a file, and make sure that the function in it is the one that was lifted."""
+    try:
+        from . import image
+    except ImportError as problem:
+        raise Skip(f"reading the program file needs pyelftools ({problem})") from problem
+    function = party.function
+    try:
+        file = image.load(binary.read_bytes())
+        symbol = file.symbol(function.symbol)
+        code = file.code(symbol)
+    except (OSError, image.ImageError) as problem:
+        raise Skip(f"cannot load {binary.name}: {problem}") from problem
+    bias = function.image[0] - file.lowest
+    if file.isa != party.abi.isa or (bias and file.kind != "ET_DYN") or bias % PAGE:
+        raise Skip(f"{binary.name} cannot be loaded at {function.image[0]:#x}")
+    if symbol.address + bias != function.address or code != function.code:
+        raise Skip(f"{function.symbol} in {binary.name} is not the code that was lifted")
+    segments, unknown = file.mapped(bias)
+    parts: dict[bool, list[Area]] = {True: [], False: []}
+    for segment, contents in segments:
+        access = sum(bit for letter, bit in (("r", READ), ("w", WRITE), ("x", EXECUTE)) if letter in segment.permissions)
+        variable = segment.writable and not access & EXECUTE
+        parts[variable].append(Area(segment.address + bias, contents, access if variable else access & ~WRITE))
+    record = {
+        "program": file.sha256,
+        "load bias": hex(bias),
+        "entry point": hex(function.address),
+        "machine code": hashlib.sha256(code).hexdigest(),
+    }
+    return Program(tuple(parts[False]), tuple(parts[True]), tuple(unknown), record)
+
+
+def _memory(job: Job, loaded: Program, pages: Mapping[int, bool]) -> list[Area]:
+    """What memory holds at the start. Where two areas overlap, the later one counts.
+
+    Variables start with whatever the test says, not with what is in the file.
+    """
+    public, stack = job.setup.memory[PUBLIC], job.setup.memory[STACK]
+
+    def taken(heap: Mapping[int, int] | object, first: int, size: int, access: int = READ | WRITE) -> Area:
+        return Area(first, bytes(heap[first + i] for i in range(size)), access)  # type: ignore[index]
+
+    if job.open:
+        found = [taken(public, page * PAGE, PAGE, READ | WRITE if written else READ) for page, written in pages.items()]
+        found += [taken(public, area.address, len(area.data)) for area in loaded.variables]
+    else:
+        found = [*loaded.variables, *(taken(public, first, end - first) for first, end, _ in job.setup.layout[PUBLIC])]
+    return [*found, *loaded.fixed, taken(stack, job.private.start, len(job.private))]
 
 
 # ------------------------------------------------------------------- unicorn
 
 
-def segments(image: bytes) -> list[tuple[int, bytes, int]]:
-    """The loadable parts of a 64-bit ELF file: address, contents, size in memory."""
-    if image[:6] != b"\x7fELF\x02\x01":
-        raise Skip("the binary is not a little-endian 64-bit ELF file")
-    (table,) = struct.unpack_from("<Q", image, 32)
-    size, count = struct.unpack_from("<HH", image, 54)
-    found = []
-    for n in range(count):
-        kind, _, offset, address, _, filled, total, _ = struct.unpack_from("<IIQQQQQQ", image, table + n * size)
-        if kind == 1:
-            found.append((address, image[offset : offset + filled], total))
-    return found
-
-
-def unicorn(problem: Problem, party: Party, setup: Setup, sample: Sample, binary: pathlib.Path) -> Observed:
+def unicorn(job: Job) -> Observed:
     """Run the machine code in the Unicorn emulator, watching every access."""
     try:
         import unicorn as uc
         from unicorn import arm64_const, x86_const
-    except ImportError as problem_:
-        raise Skip("unicorn is not installed") from problem_
-    if party.abi.isa == "x86_64":
+    except ImportError as problem:
+        raise Skip("unicorn is not installed") from problem
+    abi, setup = job.party.abi, job.setup
+    if abi.isa == "x86_64":
         machine, names, prefix = uc.Uc(uc.UC_ARCH_X86, uc.UC_MODE_64), x86_const, "UC_X86_REG_"
-    elif party.abi.isa == "aarch64":
+    elif abi.isa == "aarch64":
         machine, names, prefix = uc.Uc(uc.UC_ARCH_ARM64, uc.UC_MODE_ARM), arm64_const, "UC_ARM64_REG_"
+        machine.reg_write(names.UC_ARM64_REG_CPACR_EL1, 3 << 20)  # allow vector instructions
     else:
-        raise Skip(f"unicorn does not run {party.abi.isa}")
-
+        raise Skip(f"unicorn does not run {abi.isa}")
+    loaded = program(job.party, job.binary)
+    public = setup.memory[PUBLIC]
     mapped: set[int] = set()
 
-    def place(address: int, data: bytes, size: int) -> None:
+    def open_pages(address: int, size: int) -> None:
         for page in range(address // PAGE, (address + max(size, 1) - 1) // PAGE + 1):
             if page not in mapped:
                 machine.mem_map(page * PAGE, PAGE)
                 mapped.add(page)
-        machine.mem_write(address, data)
+                if job.open:
+                    machine.mem_write(page * PAGE, bytes(public[page * PAGE + i] for i in range(PAGE)))
 
+    # On x86-64 it drops the upper bits of an address without a word, and then uses another place.
+    ends = [end for places in setup.layout.values() for _, end, _ in places if end < 1 << 64]
+    used = [setup.return_address, *ends, *(page * PAGE for page in job.trace.pages)]
+    if abi.isa == "x86_64" and max(used) >= UNICORN_REACHES:
+        raise Skip(f"unicorn cannot use the address {max(used):#x}")
     try:
-        base = party.function.image[0]
-        for address, data, size in segments(binary.read_bytes()):
-            place(base + address, data, size)
-        first, last, _ = setup.layout[STACK][1]
-        place(first, bytes(setup.memory[STACK][a] for a in range(first, last)), last - first)
-        buffer = _base(problem, sample)
-        if sample.contents:
-            place(buffer, sample.contents, len(sample.contents))
-        place(setup.return_address, b"", 1)
-    except uc.UcError as problem_:
-        raise Skip(f"unicorn cannot map these addresses: {problem_}") from problem_
+        open_pages(setup.return_address, 1)
+        for area in _memory(job, loaded, {}):
+            open_pages(area.address, len(area.data))
+            machine.mem_write(area.address, area.data)
+        for name, value in setup.registers.items():
+            if name == "sseround":
+                machine.reg_write(names.UC_X86_REG_MXCSR, _mxcsr(value))
+            elif (number := getattr(names, prefix + name.upper(), None)) is not None:
+                machine.reg_write(number, value)
+    except uc.UcError as problem:
+        raise Skip(f"unicorn cannot start from this state: {problem}") from problem
 
-    for name, value in setup.registers.items():
-        if hasattr(names, prefix + name.upper()):
-            machine.reg_write(getattr(names, prefix + name.upper()), value)
+    watched = _Watch(job, loaded)
 
-    strays: list[str] = []
+    def access(_: object, kind: int, address: int, size: int, *__: object) -> None:
+        watched.saw(address, size, kind == uc.UC_MEM_WRITE)
 
-    def watch(_: object, access: int, address: int, size: int, *__: object) -> None:
-        writes = access == uc.UC_MEM_WRITE
-        allowed = [r for region in setup.layout.values() for r in region]
-        if not any(a <= address and address + size <= b and (w or not writes) for a, b, w in allowed):
-            strays.append(f"{'store' if writes else 'load'} of {size} bytes at {address:#x} is outside the allowed memory")
+    def missing(_: object, __: int, address: int, size: int, *___: object) -> bool:
+        if job.open:
+            open_pages(address, size)
+        return job.open
 
-    machine.hook_add(uc.UC_HOOK_MEM_READ | uc.UC_HOOK_MEM_WRITE, watch)
+    def block(_: object, address: int, size: int, *__: object) -> None:
+        watched.ran.update(range(address, address + size))
+
+    machine.hook_add(uc.UC_HOOK_BLOCK, block)
+    machine.hook_add(uc.UC_HOOK_MEM_READ | uc.UC_HOOK_MEM_WRITE, access)
+    machine.hook_add(uc.UC_HOOK_MEM_READ_UNMAPPED | uc.UC_HOOK_MEM_WRITE_UNMAPPED, missing)
+    ending = ""
     try:
-        machine.emu_start(party.function.address, setup.return_address, timeout=20_000_000)
-    except uc.UcError as problem_:
-        return Observed(False, detail=str(problem_))
-    counter = names.UC_X86_REG_RIP if party.abi.isa == "x86_64" else names.UC_ARM64_REG_PC
-    if machine.reg_read(counter) != setup.return_address:
-        return Observed(False, detail="did not return in time")
-    if strays:
-        return Observed(False, detail=strays[0])
-    after = bytes(machine.mem_read(buffer, len(sample.contents))) if sample.contents else b""
-    return Observed(True, after, machine.reg_read(getattr(names, prefix + party.abi.result.upper())))
+        machine.emu_start(job.party.function.address, setup.return_address, timeout=SECONDS * 1_000_000)
+    except uc.UcError as problem:
+        ending = str(problem)
+    if watched.unknown:
+        raise Skip(watched.unknown)
+    record = {"version": f"unicorn {importlib.metadata.version('unicorn')}", **loaded.record, **watched.record()}
+    counter = machine.reg_read(names.UC_X86_REG_RIP if abi.isa == "x86_64" else names.UC_ARM64_REG_PC)
+    if ending or watched.stray or counter != setup.return_address:
+        return Observed(False, detail=watched.stray or ending or "it did not return in time", record=record, accesses=watched.accesses)
+    after = {address: machine.mem_read(address, 1)[0] for address in watched.written if address not in job.private}
+    changed = {address: byte for address, byte in after.items() if byte != public[address]}
+    registers = {name: machine.reg_read(getattr(names, prefix + name.upper())) for name in _compared(job.party)}
+    return Observed(True, Output(changed, registers[abi.result]), registers, record=record, accesses=watched.accesses)
+
+
+class _Watch:
+    """Every access of a run, held against what the contract allows."""
+
+    def __init__(self, job: Job, loaded: Program):
+        self.allowed = [place for region in job.setup.layout.values() for place in region]
+        self.fixed = [range(a.address, a.address + len(a.data)) for a in loaded.fixed]
+        self.missing = loaded.unknown
+        #: The lifted code has the values here built in, so it does not load them. Older files do not list these places.
+        function = job.party.function
+        self.known = [range(address, address + len(data)) for address, data in function.constants]
+        if not function.constants and not function.tables:
+            self.known = self.fixed
+        self.accesses: list[tuple[bool, int, int]] = []
+        self.loads = self.stores = 0
+        self.read: set[int] = set()
+        self.written: set[int] = set()
+        #: Every byte of code that ran.
+        self.ran: set[int] = set()
+        #: The first access that was not allowed, and the first one that has no known answer.
+        self.stray = self.unknown = ""
+
+    def saw(self, address: int, size: int, writes: bool) -> None:
+        end, what = address + size, f"{'store' if writes else 'load'} of {size} bytes at {address:#x}"
+        self.loads, self.stores = self.loads + (not writes), self.stores + writes
+        (self.written if writes else self.read).update(range(address, end))
+        if writes or not any(address in place and end - 1 in place for place in self.known):
+            self.accesses.append((writes, address, size))
+        constant = any(address < place.stop and place.start < end for place in self.fixed)
+        if writes and constant:
+            self.stray = self.stray or f"{what} hits code or constants"
+        elif not any(a <= address and end <= b and (w or not writes) for a, b, w in self.allowed) and (
+            writes or not any(address in place and end - 1 in place for place in self.fixed)
+        ):
+            self.stray = self.stray or f"{what} is outside the allowed memory"
+        elif not writes and any(address < place.stop and place.start < end for place in self.missing):
+            self.unknown = self.unknown or f"a {what} asks for something that only a full loader fills in"
+
+    def record(self) -> dict[str, object]:
+        return {"executed": ranges(self.ran), "loads": self.loads, "stores": self.stores, "read": ranges(self.read), "written": ranges(self.written)}
+
+
+def ranges(addresses: Iterable[int]) -> list[str]:
+    """Addresses as a list of stretches, each with its first and last."""
+    found: list[list[int]] = []
+    for address in sorted(addresses):
+        if found and found[-1][1] + 1 == address:
+            found[-1][1] = address
+        else:
+            found.append([address, address])
+    return [f"{first:#x}-{last:#x}" for first, last in found]
 
 
 # -------------------------------------------------------------------- native
 
 
-def native(problem: Problem, party: Party, setup: Setup, sample: Sample, binary: pathlib.Path) -> Observed:
-    """Call the function on this machine's processor, in a separate process.
+def native(job: Job) -> Observed:
+    """Run the machine code on this processor, or under QEMU if it is for another one.
 
-    This loads the library, so only use it on binaries you trust.
+    This really executes the code, in a process of its own. Only use it on binaries you trust.
     """
-    if platform.machine() != party.abi.isa or platform.system() != "Linux":
-        raise Skip(f"this machine does not run {party.abi.isa} Linux code")
-    request = {
-        "library": str(binary.resolve()),
-        "symbol": party.function.symbol,
-        "arguments": [setup.registers[r] for r in party.abi.arguments],
-        "base": _base(problem, sample),
-        "contents": sample.contents.hex(),
-    }
-    child = pathlib.Path(__file__).with_name("native_call.py")
+    abi, setup = job.party.abi, job.setup
+    loaded = program(job.party, job.binary)
+    control = _mxcsr(setup.registers["sseround"]) if "sseround" in setup.registers else None
     try:
-        done = subprocess.run([sys.executable, "-I", str(child)], input=json.dumps(request), capture_output=True, text=True, timeout=30)
-    except subprocess.TimeoutExpired:
-        return Observed(False, detail="did not return in time")
-    if done.returncode < 0:
-        return Observed(False, detail=f"killed by signal {-done.returncode}")
-    if done.returncode:
-        raise Skip(done.stderr.strip().splitlines()[-1] if done.stderr.strip() else "the native call could not be set up")
-    reply = json.loads(done.stdout)
-    if not reply["guards intact"]:
-        return Observed(False, detail="a byte next to the buffer changed")
-    return Observed(True, bytes.fromhex(reply["contents"]), reply["result"])
+        by = process.describe(abi.isa)
+        areas = _memory(job, loaded, job.trace.pages)
+        end = process.call(abi.isa, areas, setup.registers, job.party.function.address, setup.return_address, control=control, seconds=SECONDS)
+    except process.Unavailable as problem:
+        raise Skip(str(problem)) from problem
+    if any(page in job.trace.pages for place in loaded.unknown for page in (place.start // PAGE, (place.stop - 1) // PAGE)):
+        raise Skip("it uses memory that only a full loader fills in")
+    record = {"version": by, **loaded.record}
+    if end.signal:
+        return Observed(False, detail="it did not return in time" if end.signal < 0 else f"it was ended by signal {end.signal}", record=record)
+    changed = {address: byte for address, byte in end.changed.items() if address not in job.private}
+    if stray := next((a for a in changed if not any(first <= a < last and w for first, last, w in setup.layout[PUBLIC])), None):
+        return Observed(False, detail=f"it changed the byte at {stray:#x}, which is outside the allowed memory", record=record)
+    return Observed(True, Output(changed, end.registers[abi.result]), end.registers, record=record)
 
 
-ENGINES = {"lifted": lifted, "unicorn": unicorn, "native": native}
+def _mxcsr(rounding: int) -> int:
+    """The control register for a rounding mode, with every exception masked."""
+    return 0x1F80 | rounding << 13
+
+
+# ----------------------------------------------------------------- comparing
+
+
+@dataclass(frozen=True)
+class Engine:
+    run: Callable[[Job], Observed]
+    #: Whether it reads the machine code by itself.
+    independent: bool
+
+
+ENGINES = {"lifted": Engine(lifted, False), "unicorn": Engine(unicorn, True), "native": Engine(native, True)}
 
 
 def replay_on(engines: Sequence[str], binaries: Sequence[pathlib.Path]) -> Replayer:
-    """A replayer that compares each engine's outputs with the lifted ones."""
+    """A replayer that holds what each engine does against the lifted semantics."""
 
-    def replay(problem: Problem, sample: Sample, _: Mismatch | None) -> list[dict]:
+    def replay(problem: Problem, sample: Sample) -> list[Replay]:
         found = []
-        for side, party, binary in zip(("left", "right"), problem.parties, binaries, strict=True):
+        for side, party, binary in zip(SIDES, problem.parties, binaries, strict=True):
             setup = prepare(problem, party, sample)
-            expected = lifted(problem, party, setup, sample, binary)
-            for name in engines:
-                entry = {"engine": name, "side": side}
-                try:
-                    seen = ENGINES[name](problem, party, setup, sample, binary)
-                except Skip as reason:
-                    found.append({**entry, "result": SKIPPED, "detail": str(reason)})
-                    continue
-                difference = _compare(problem, expected, seen)
-                found.append({**entry, "result": DISAGREES if difference else AGREES, "detail": difference})
+            trace = run(party.function, setup.registers, setup.memory, setup.layout, BLOCKS, setup.return_address)
+            job = Job(problem, party, sample, setup, binary, trace)
+            found += [_replay(name, side, job) for name in engines]
         return found
 
     return replay
 
 
-def _compare(problem: Problem, expected: Observed, seen: Observed) -> str:
+def _replay(name: str, side: str, job: Job) -> Replay:
+    engine = ENGINES[name]
+    try:
+        seen = engine.run(job)
+    except Skip as reason:
+        return Replay(name, side, SKIPPED, str(reason), engine.independent)
+    difference = _compare(job, lifted(job), seen)
+    return Replay(name, side, DISAGREES if difference else AGREES, difference or seen.detail, engine.independent, seen.output, seen.record)
+
+
+def _compared(party: Party) -> set[str]:
+    """The registers that matter to a caller."""
+    return {party.abi.result, *(register for register, _ in party.kept.values())}
+
+
+def _compare(job: Job, expected: Observed, seen: Observed) -> str:
     """Say how two runs of one function differ, or return an empty string."""
     if expected.returned != seen.returned:
-        return f"returned: {expected.returned} when lifted, {seen.returned} here ({seen.detail or expected.detail})"
-    if not expected.returned:
+        return f"it returned: {expected.returned} when lifted, {seen.returned} here ({seen.detail or expected.detail})"
+    if expected.output is None or seen.output is None:
         return ""
-    region, returns = problem.contract.region, problem.contract.returns
-    if region is not None:
-        for i, (a, b) in enumerate(zip(expected.buffer, seen.buffer, strict=True)):
-            if a != b:
-                return f"byte {i} of {region.name} is {a:#04x} when lifted and {b:#04x} here"
-    if returns is not None and (expected.result ^ seen.result) & mask(returns):
-        return f"the return value is {expected.result & mask(returns):#x} when lifted and {seen.result & mask(returns):#x} here"
+    if seen.accesses is not None and (difference := _first_difference(expected.accesses or (), seen.accesses)):
+        return difference
+    before = job.setup.memory[PUBLIC]
+    for address in sorted(expected.output.changed.keys() | seen.output.changed.keys()):
+        a, b = (run.changed.get(address, before[address]) for run in (expected.output, seen.output))
+        if a != b:
+            return f"the byte at {address:#x} is {a:#04x} when lifted and {b:#04x} here"
+    returns = job.problem.contract.returns
+    if returns is not None and (expected.output.value ^ seen.output.value) & mask(returns):
+        return f"the return value is {expected.output.value & mask(returns):#x} when lifted and {seen.output.value & mask(returns):#x} here"
+    for name, (register, width) in job.party.kept.items():
+        a, b = (run.registers[register] & mask(width) for run in (expected, seen))
+        if a != b:
+            return f"{name} is {a:#x} when lifted and {b:#x} here"
     return ""
+
+
+def _first_difference(expected: Sequence[tuple[bool, int, int]], seen: Sequence[tuple[bool, int, int]]) -> str:
+    """Where two runs do not load and store the same bytes in the same order. An engine may split an access into parts."""
+
+    def one_by_one(accesses: Iterable[tuple[bool, int, int]]) -> Iterable[tuple[bool, int] | None]:
+        return ((writes, address + i) for writes, address, size in accesses for i in range(size))
+
+    def told(step: tuple[bool, int] | None) -> str:
+        return "nothing more" if step is None else f"a {'store to' if step[0] else 'load from'} {step[1]:#x}"
+
+    for number, (a, b) in enumerate(zip_longest(one_by_one(expected), one_by_one(seen)), start=1):
+        if a != b:
+            return f"byte {number} of all that it loads and stores is {told(a)} when lifted and {told(b)} here"
+    return ""
+
+
+__all__ = ["ENGINES", "Engine", "Job", "Observed", "Program", "Skip", "native", "program", "ranges", "replay_on", "unicorn"]

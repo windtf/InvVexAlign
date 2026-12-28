@@ -1,0 +1,170 @@
+fixed:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000000510000 <add_ones>:
+  510000:      	movq	$-0x10, %rax
+  510007:      	nopw	(%rax,%rax)
+  510010:      	movl	0x500030(%rax), %ecx
+  510016:      	addl	0x500040(%rax), %ecx
+  51001c:      	movl	%ecx, 0x500050(%rax)
+  510022:      	addq	$0x4, %rax
+  510026:      	jne	0x510010 <add_ones+0x10>
+  510028:      	retq
+  510029:      	nopl	(%rax)
+
+0000000000510030 <add_one>:
+  510030:      	movq	$-0x10, %rax
+  510037:      	nopw	(%rax,%rax)
+  510040:      	movl	0x500030(%rax), %ecx
+  510046:      	incl	%ecx
+  510048:      	movl	%ecx, 0x500050(%rax)
+  51004e:      	addq	$0x4, %rax
+  510052:      	jne	0x510040 <add_one+0x10>
+  510054:      	retq
+  510055:      	nopw	%cs:(%rax,%rax)
+
+0000000000510060 <load_nine>:
+  510060:      	movl	-0x10046(%rip), %eax    # 0x500020 <before>
+  510066:      	retq
+  510067:      	nopw	(%rax,%rax)
+
+0000000000510070 <just_nine>:
+  510070:      	movl	$0x9, %eax
+  510075:      	retq
+  510076:      	nopw	%cs:(%rax,%rax)
+
+0000000000510080 <load_zero>:
+  510080:      	movl	-0x10046(%rip), %eax    # 0x500040 <after>
+  510086:      	retq
+  510087:      	nopw	(%rax,%rax)
+
+0000000000510090 <just_zero>:
+  510090:      	xorl	%eax, %eax
+  510092:      	retq
+  510093:      	nopw	%cs:(%rax,%rax)
+
+00000000005100a0 <load_one>:
+  5100a0:      	movl	-0x10076(%rip), %eax    # 0x500030 <ones>
+  5100a6:      	retq
+  5100a7:      	nopw	(%rax,%rax)
+
+00000000005100b0 <just_one>:
+  5100b0:      	movl	$0x1, %eax
+  5100b5:      	retq
+  5100b6:      	nopw	%cs:(%rax,%rax)
+
+00000000005100c0 <store_pair>:
+  5100c0:      	movl	%edi, %eax
+  5100c2:      	movq	%rsi, 0x500020(,%rax,4)
+  5100ca:      	retq
+  5100cb:      	nopl	(%rax,%rax)
+
+00000000005100d0 <store_halves>:
+  5100d0:      	movl	%edi, %eax
+  5100d2:      	movl	%esi, 0x500020(,%rax,4)
+  5100d9:      	shrq	$0x20, %rsi
+  5100dd:      	incl	%edi
+  5100df:      	movl	%esi, 0x500020(,%rdi,4)
+  5100e6:      	retq
+  5100e7:      	nopw	(%rax,%rax)
+
+00000000005100f0 <store_pair_later>:
+  5100f0:      	movl	%edi, %eax
+  5100f2:      	movq	%rsi, 0x500040(,%rax,4)
+  5100fa:      	retq
+  5100fb:      	nopl	(%rax,%rax)
+
+0000000000510100 <store_halves_later>:
+  510100:      	movl	%edi, %eax
+  510102:      	movl	%esi, 0x500040(,%rax,4)
+  510109:      	shrq	$0x20, %rsi
+  51010d:      	incl	%edi
+  51010f:      	movl	%esi, 0x500040(,%rdi,4)
+  510116:      	retq
+  510117:      	nopw	(%rax,%rax)
+
+0000000000510120 <sum_in_place>:
+  510120:      	testl	%edi, %edi
+  510122:      	je	0x51014f <sum_in_place+0x2f>
+  510124:      	xorl	%eax, %eax
+  510126:      	nopw	%cs:(%rax,%rax)
+  510130:      	movl	%eax, %ecx
+  510132:      	andl	$0x3, %ecx
+  510135:      	movl	0x500020(,%rcx,4), %edx
+  51013c:      	xorl	0x500030(,%rcx,4), %edx
+  510143:      	addl	%edx, -0x100f9(%rip)    # 0x500050 <last>
+  510149:      	incl	%eax
+  51014b:      	cmpl	%eax, %edi
+  51014d:      	jne	0x510130 <sum_in_place+0x10>
+  51014f:      	retq
+
+0000000000510150 <sum_later>:
+  510150:      	movl	-0x10106(%rip), %eax    # 0x500050 <last>
+  510156:      	testl	%edi, %edi
+  510158:      	je	0x51017b <sum_later+0x2b>
+  51015a:      	xorl	%ecx, %ecx
+  51015c:      	nopl	(%rax)
+  510160:      	movl	%ecx, %edx
+  510162:      	andl	$0x3, %edx
+  510165:      	movl	0x500020(,%rdx,4), %esi
+  51016c:      	xorl	0x500030(,%rdx,4), %esi
+  510173:      	addl	%esi, %eax
+  510175:      	incl	%ecx
+  510177:      	cmpl	%ecx, %edi
+  510179:      	jne	0x510160 <sum_later+0x10>
+  51017b:      	movl	%eax, -0x10131(%rip)    # 0x500050 <last>
+  510181:      	retq
+  510182:      	nopw	%cs:(%rax,%rax)
+
+0000000000510190 <sum_in_the_frame>:
+  510190:      	movl	%edi, -0xc(%rsp)
+  510194:      	movabsq	$0x500050, %rax         # imm = 0x500050
+  51019e:      	movq	%rax, -0x8(%rsp)
+  5101a3:      	movq	-0x8(%rsp), %rax
+  5101a8:      	movl	(%rax), %eax
+  5101aa:      	movl	%eax, -0x10(%rsp)
+  5101ae:      	movl	$0x0, -0x14(%rsp)
+  5101b6:      	movl	-0x14(%rsp), %eax
+  5101ba:      	cmpl	-0xc(%rsp), %eax
+  5101be:      	jb	0x5101c2 <sum_in_the_frame+0x32>
+  5101c0:      	jmp	0x5101f9 <sum_in_the_frame+0x69>
+  5101c2:      	movl	-0x14(%rsp), %eax
+  5101c6:      	andl	$0x3, %eax
+  5101c9:      	movl	%eax, %eax
+  5101cb:      	movl	0x500020(,%rax,4), %eax
+  5101d2:      	movl	-0x14(%rsp), %ecx
+  5101d6:      	andl	$0x3, %ecx
+  5101d9:      	movl	%ecx, %ecx
+  5101db:      	movl	0x500030(,%rcx,4), %ecx
+  5101e2:      	xorl	%ecx, %eax
+  5101e4:      	addl	-0x10(%rsp), %eax
+  5101e8:      	movl	%eax, -0x10(%rsp)
+  5101ec:      	movl	-0x14(%rsp), %eax
+  5101f0:      	addl	$0x1, %eax
+  5101f3:      	movl	%eax, -0x14(%rsp)
+  5101f7:      	jmp	0x5101b6 <sum_in_the_frame+0x26>
+  5101f9:      	movl	-0x10(%rsp), %eax
+  5101fd:      	movq	-0x8(%rsp), %rcx
+  510202:      	movl	%eax, (%rcx)
+  510204:      	retq
+  510205:      	nopw	%cs:(%rax,%rax)
+
+0000000000510210 <sum_lost>:
+  510210:      	movl	-0x101c6(%rip), %eax    # 0x500050 <last>
+  510216:      	testl	%edi, %edi
+  510218:      	je	0x51023b <sum_lost+0x2b>
+  51021a:      	xorl	%ecx, %ecx
+  51021c:      	nopl	(%rax)
+  510220:      	movl	%ecx, %edx
+  510222:      	andl	$0x3, %edx
+  510225:      	movl	0x500020(,%rdx,4), %esi
+  51022c:      	xorl	0x500030(,%rdx,4), %esi
+  510233:      	addl	%esi, %eax
+  510235:      	incl	%ecx
+  510237:      	cmpl	%ecx, %edi
+  510239:      	jne	0x510220 <sum_lost+0x10>
+  51023b:      	cmpl	$0x4, %edi
+  51023e:      	jae	0x510246 <sum_lost+0x36>
+  510240:      	movl	%eax, -0x101f6(%rip)    # 0x500050 <last>
+  510246:      	retq

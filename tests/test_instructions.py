@@ -1,81 +1,130 @@
-"""T04 and T12 on real instructions: what the lifter says against what an emulator does.
+"""T04, T12 and N01 on real instructions: what the lifter says against what a machine does.
 
-fixtures/samples.py has a small function for every form of every instruction
-the lifter accepts. Each is run from random registers, once with its lifted
-semantics and once in Unicorn, and all registers and all memory have to agree.
+fixtures/samples.py has a small function for every form of every instruction the lifter
+accepts. Each is run from random registers, once with its lifted semantics and once on
+this processor or in Unicorn, and all registers and all memory have to agree.
 """
 
 import collections
+import functools
 import itertools
+import math
 import pathlib
 import random
+import struct
+from dataclasses import dataclass, replace
 
+import forms as table
 import pytest
 import samples
-from emulator import Emulator
+from emulator import After, Emulator
 
-from invexalign import instructions, isa
+from invexalign import image, isa, native
+from invexalign import instructions as listing
+from invexalign.forms import FORMS
 from invexalign.lift import IMAGE_BASES, lift_symbol, open_binary
-from invexalign.machine import EXIT, PUBLIC, RETURNED, STACK, run
+from invexalign.machine import EXIT, PUBLIC, RETURNED, STACK, Check, run
 from invexalign.terms import HeapValue
 
 BUILD = pathlib.Path(__file__).resolve().parents[1] / "fixtures" / "build"
 ABIS = {"x86_64": isa.SYSV, "aarch64": isa.AAPCS64}
 ARGUMENTS = {"x86_64": ("rdi", "rsi", "rdx"), "aarch64": ("x0", "x1", "x2")}
 
-#: States per sample. More follow until every block has run, if that can be.
-STATES = 16
-BUFFER, STACK_AREA, RETURN = 0x500000000000, 0x7FFF00000000, 0x600000000000
+#: The fewest states per form, and per sample. More follow until every block has run, if that can be.
+PER_FORM, PER_SAMPLE = 100, 16
+BUFFER, STACK_AREA, RETURN, RECORDS = 0x500000000000, 0x7FFF00000000, 0x600000000000, 0x400000000000
 SIZE, DEPTH = 256, 256
 
-#: Numbers at which some width overflows, wraps or changes sign.
+#: Numbers at which some width overflows, wraps or changes sign, and one that a float of 32 bits gets wrong by way of 64 bits.
 CORNERS = (
     0, 1, 2, 7, 8, 31, 32, 63, 64, 0x7F, 0x80, 0xFF, 0x100, 0x7FFF, 0x8000, 0xFFFF, 0x7FFFFFFF, 0x80000000, 0xFFFFFFFF,
     0x100000000, 0x7FFFFFFFFFFFFFFF, 0x8000000000000000, 0xFFFFFFFFFFFFFFFE, 0xFFFFFFFFFFFFFFFF, 0x7F7F7F7F7F7F7F7F, 0x8080808080808080,
+    0x4000004000000001,
 )  # fmt: skip
+#: Zeros, the smallest and largest numbers, infinities, quiet and signalling NaNs, and numbers near the limits of integers.
+FLOATS = {
+    32: (0, 0x80000000, 1, 0x7FFFFF, 0x800000, 0x3F800000, 0xBF800000, 0x3FC00000, 0x7F7FFFFF, 0x7F800000, 0xFF800000,
+         0x7FC00001, 0xFFC00002, 0x7F800003, 0xFFA00004, 0x4EFFFFFF, 0x4F000000, 0xCF000000, 0x5F000000, 0x34000000),
+    64: (0, 1 << 63, 1, 0xFFFFFFFFFFFFF, 0x10000000000000, 0x3FF0000000000000, 0xBFF0000000000000, 0x3FF8000000000000, 0x7FEFFFFFFFFFFFFF,
+         0x7FF0000000000000, 0xFFF0000000000000, 0x7FF8000000000001, 0xFFF8000000000002, 0x7FF0000000000003, 0xFFF4000000000004,
+         0x41DFFFFFFFC00000, 0x41E0000000000000, 0xC1E0000000000000, 0x43E0000000000000, 0x47EFFFFFE0000000, 0x3690000000000000),
+}  # fmt: skip
+
+
+@dataclass(frozen=True)
+class State:
+    registers: dict[str, int]
+    #: The contents of the buffer and of the stack, by address.
+    memory: dict[int, bytes]
+    back: int
+    #: Condition flags and rounding mode.
+    flags: int
+    mode: int
 
 
 class Bench:
-    """One ISA's samples, open in both angr and Unicorn."""
+    """One ISA's samples, open in angr, in Unicorn and as machine code."""
 
     def __init__(self, name: str):
         self.abi = ABIS[name]
         library = BUILD / name / "samples.so"
+        self.file = image.load(library.read_bytes())
         self.project = open_binary(library, self.abi, IMAGE_BASES[0])
-        self.names = tuple(r for r in self.abi.registers if r not in (*isa.FLAGS, "d"))
+        self.names = tuple(r for r in self.abi.registers if r not in (*isa.FLAGS, *self.abi.fixed, *self.abi.shared))
         self.emulator = Emulator(name, library.read_bytes(), IMAGE_BASES[0], self.names)
-        for address in (BUFFER, STACK_AREA, RETURN):
-            self.emulator.map(address, 0x10000)
+        for area in (BUFFER, STACK_AREA, RETURN):
+            self.emulator.map(area, 0x100000)
+        try:
+            self.native = "avx2" in native.features() if name == "x86_64" and not native.runner(name) else False
+        except native.Unavailable:
+            self.native = False
 
     def lift(self, symbol: str):
         return lift_symbol(self.project, symbol, self.abi)
 
-    def state(self, draw: random.Random) -> tuple[dict[str, int], dict[int, bytes], int]:
-        """Registers, the contents of buffer and stack, and the return address."""
+    def address(self, symbol: str) -> int:
+        return IMAGE_BASES[0] + self.file.symbol(symbol).address
 
-        def number() -> int:
+    def state(self, draw: random.Random, number: int) -> State:
+        """A state to start from. Those with different numbers are at different places."""
+
+        def word() -> int:
             return draw.choice(CORNERS) if draw.random() < 0.5 else draw.getrandbits(64)
 
-        registers = {name: number() for name in self.names}
+        def lanes(bits: int) -> int:
+            """A row of numbers of one width, or of floats."""
+            width = draw.choice((8, 16, 32, 64))
+            corners = FLOATS[width] if width >= 32 and draw.random() < 0.7 else [c for c in CORNERS if c < 1 << width]
+            if draw.random() < 0.3:  # ordinary floats, small enough that sums are not just one of the summands
+                form = "<f" if width <= 32 else "<d"
+                parts = [struct.pack(form, draw.choice((1, 3, 1000)) * draw.uniform(-2, 2)) for _ in range(bits // 32)]
+                return int.from_bytes(b"".join(parts)[: bits // 8], "little")
+            found = 0
+            for _ in range(0, bits, width):
+                found = found << width | (draw.choice(corners) if draw.random() < 0.6 else draw.getrandbits(width))
+            return found
+
+        registers = {name: word() if self.abi.registers[name] == 64 else lanes(self.abi.registers[name]) for name in self.names}
         if draw.random() < 0.25:  # equal operands are rare otherwise
-            registers = dict.fromkeys(registers, number())
+            low, wide = word(), lanes(256)
+            registers = {name: low if self.abi.registers[name] == 64 else wide & (1 << self.abi.registers[name]) - 1 for name in registers}
         pointer, index, signed = ARGUMENTS[self.abi.isa]
-        start = BUFFER + draw.randrange(64)
+        start = BUFFER + 0x1000 * number + draw.randrange(64)
         registers[pointer] = start + 64
         registers[index] = draw.randrange(8)
         registers[signed] = (registers[signed] & ~0xFFFFFFFF) | (draw.randrange(-4, 4) & 0xFFFFFFFF)
-        stack = STACK_AREA + 0x8000 + 16 * draw.randrange(64) + self.abi.stack_residue
+        stack = STACK_AREA + 0x1000 * number + 0x800 + 16 * draw.randrange(64) + self.abi.stack_residue
         registers[self.abi.stack_pointer] = stack
-        back = RETURN + 4 * draw.randrange(1024)
+        back = self.address("driver_back") if self.abi.isa == "x86_64" else RETURN + 4 * draw.randrange(1024)
         if self.abi.link_register:
             registers[self.abi.link_register] = back
-        contents = b"".join(number().to_bytes(8, "little") for _ in range(SIZE // 8))
+        contents = b"".join(lanes(128).to_bytes(16, "little") for _ in range(SIZE // 16))
         below = draw.randbytes(DEPTH) + back.to_bytes(8, "little")[: self.abi.return_slot]
-        return registers, {start: contents, stack - DEPTH: below}, back
+        return State(registers, {start: contents, stack - DEPTH: below}, back, draw.getrandbits(32), draw.randrange(4))
 
-    def lifted(self, function, registers, memory):
-        """Run the lifted semantics, in the form in which `Emulator.run` answers."""
-        (buffer, contents), (bottom, below) = memory.items()
+    def lifted(self, function, state: State):
+        """Run the lifted semantics."""
+        (buffer, contents), (bottom, below) = state.memory.items()
         heaps = {PUBLIC: HeapValue({buffer + i: b for i, b in enumerate(contents)}), STACK: HeapValue({bottom + i: b for i, b in enumerate(below)})}
         stack = bottom + DEPTH
         layout = {
@@ -83,8 +132,88 @@ class Bench:
             STACK: ((bottom, stack, True), (bottom, stack + self.abi.return_slot, False)),
         }
         # Flags on entry are anything at all, and nothing may depend on them.
-        extra = {name: 0x5EED + i for i, name in enumerate(isa.FLAGS)} | self.abi.fixed
-        return run(function, {**extra, **registers}, heaps, layout, 200)
+        extra = {name: 0x5EED + i for i, name in enumerate(isa.FLAGS)} | self.abi.fixed | dict.fromkeys(self.abi.shared, state.mode)
+        return run(function, {**extra, **state.registers}, heaps, layout, 200)
+
+    def emulated(self, function, state: State) -> After:
+        return self.emulator.run(function.address, state.back, state.registers, state.memory, state.flags)
+
+    def areas(self, states: list[State]) -> list[native.Area]:
+        """The library, and the memory of some states."""
+        writable = native.READ | native.WRITE
+        areas = [native.Area(IMAGE_BASES[0] + s.address, s.contents, writable if s.writable else native.READ | native.EXECUTE) for s in self.file.segments]
+        return areas + [native.Area(address, data) for state in states for address, data in state.memory.items()]
+
+    def once(self, start: int, state: State) -> native.Finished:
+        """Run on this processor from an address in the middle of a sample."""
+        areas = self.areas([state])
+        stack = state.registers["rsp"]
+        areas.append(native.Area(stack, RETURN.to_bytes(8, "little")))
+        return native.call("x86_64", areas, state.registers, start, RETURN)
+
+    def executed(self, function, states: list[State]) -> list[After]:
+        """Run on this processor, by way of the driver in the library."""
+        assert self.abi.isa == "x86_64"
+        areas = self.areas(states)
+        records = bytearray()
+        for state in states:
+            general = b"".join(state.registers[name].to_bytes(8, "little") for name in samples.GENERAL)
+            vectors = b"".join(state.registers[f"ymm{n}"].to_bytes(32, "little") for n in range(16))
+            rest = struct.pack("<QII Q", state.flags & 0x8D5 | 2, 0x1F80 | state.mode << 13, 0, function.address)
+            records += (general + vectors + rest).ljust(samples.RECORD, b"\0")
+        areas += [native.Area(RECORDS, bytes(records)), native.Area(STACK_AREA - 0x3000, bytes(0x1000))]
+        stack = STACK_AREA - 0x2100
+        areas.append(native.Area(stack, RETURN.to_bytes(8, "little")))
+        start = {**dict.fromkeys(samples.GENERAL, 0), "rdi": RECORDS, "rsi": RECORDS + len(records), "rsp": stack}
+        found = native.call("x86_64", areas, start, self.address("driver"), RETURN)
+        assert not found.signal, f"signal {found.signal}"
+
+        def after(address: int, before: bytes) -> bytes:
+            return bytes(found.changed.get(address + i, b) for i, b in enumerate(before))
+
+        results = []
+        for number, state in enumerate(states):
+            first = samples.RECORD * number
+            record = after(RECORDS + first, bytes(records[first : first + samples.RECORD]))
+            registers = {name: int.from_bytes(record[8 * n : 8 * n + 8], "little") for n, name in enumerate(samples.GENERAL)}
+            places = {f"ymm{n}": samples.AT_VECTORS + 32 * n for n in range(16)}
+            registers |= {name: int.from_bytes(record[at : at + 32], "little") for name, at in places.items()}
+            results.append(After(registers, state.back, {address: after(address, data) for address, data in state.memory.items()}))
+        return results
+
+
+@functools.cache
+def forms_of(name: str) -> dict[str, frozenset[str]]:
+    """The forms in each sample."""
+    found: dict[str, set[str]] = collections.defaultdict(set)
+    for mnemonic, some in table.found(name).items():
+        for kinds, where in some.items():
+            for sample in where:
+                found[sample].add(f"{mnemonic} {kinds}".strip())
+    return {sample: frozenset(some) for sample, some in found.items()}
+
+
+@functools.cache
+def homes(name: str) -> dict[str, str]:
+    """The instruction whose samples answer for each form: the form's own, or the one that uses the form most if the assembler has another name for it."""
+    about = {sample.name: sample.about for sample in samples.SAMPLES[name]}
+    found = {}
+    for mnemonic, some in table.found(name).items():
+        for kinds, where in some.items():
+            uses = collections.Counter(about[sample] for sample in where)
+            # Every sample ends with a plain return, and the samples about other returns do not get that far.
+            by_name = mnemonic in uses and (mnemonic, kinds) != ("ret", "")
+            found[f"{mnemonic} {kinds}".strip()] = mnemonic if by_name else max(uses, key=lambda one: (uses[one], one))
+    return found
+
+
+@functools.cache
+def states_for(name: str) -> dict[str, int]:
+    """How many states each sample gets, so that the samples of an instruction are enough for all forms that they answer for."""
+    home = homes(name)
+    own = {sample.name: {form for form in forms_of(name)[sample.name] if home[form] == sample.about} for sample in samples.SAMPLES[name] if not sample.refused}
+    uses = collections.Counter(form for some in own.values() for form in some)
+    return {sample: max([PER_SAMPLE, *(math.ceil(PER_FORM / uses[form]) for form in some)]) for sample, some in own.items()}
 
 
 @pytest.fixture(scope="module", params=samples.SAMPLES)
@@ -103,31 +232,58 @@ def groups():
 
 
 @pytest.mark.parametrize(("bench", "some"), list(groups()), indirect=["bench"])
-def test_lifted_code_does_what_the_emulator_does(bench, some):
-    exhaustive = 0
+def test_lifted_code_does_what_a_machine_does(bench, some):
+    exhaustive, ran = 0, collections.Counter()
     for sample in some:
         function = bench.lift(sample.name)
         assert function.unsupported == (), sample
+        inside = forms_by_block(bench, function, sample)
+        if sample.native and not bench.native:
+            pytest.skip("this needs an x86-64 processor with AVX2")
         draw = random.Random(sample.name)
-        seen = set()
-        for number in itertools.count():
-            registers, memory, back = bench.state(draw)
-            trace = bench.lifted(function, registers, memory)
-            assert trace.status == RETURNED, (sample, trace.detail)
-            real = bench.emulator.run(function.address, back, registers, memory, draw.getrandbits(32))
-            assert not real.problem, (sample, real.problem)
-            here = trace.last
-            assert here.location == EXIT and here.registers["pc"] == real.pc == back, sample
-            wrong = {n: (hex(here.registers[n]), hex(real.registers[n])) for n in bench.names if here.registers[n] != real.registers[n]}
-            assert not wrong, (sample, {n: hex(v) for n, v in registers.items()})
-            for region, (start, after) in zip((PUBLIC, STACK), real.memory.items(), strict=True):
-                heap = here.memory[region]
-                assert bytes(heap[start + i] for i in range(len(after))) == after, (sample, region)
-            seen |= {s.location for s in trace.snapshots}
-            if number >= STATES and (seen >= set(function.blocks) or number >= 4 * STATES):
+        seen, enough = set(), states_for(bench.abi.isa)[sample.name]
+        for turn in itertools.count():
+            states = [bench.state(draw, number) for number in range(enough)]
+            judges = {} if sample.native else {"Unicorn": [bench.emulated(function, state) for state in states]}
+            if bench.native:
+                judges["the processor"] = bench.executed(function, states)
+            for number, state in enumerate(states):
+                trace = bench.lifted(function, state)
+                assert trace.status == RETURNED, (sample, trace.detail)
+                here = trace.last
+                seen |= {s.location for s in trace.snapshots}
+                for snapshot in trace.snapshots[1:-1]:
+                    ran.update(inside[snapshot.location])
+                for judge, results in judges.items():
+                    compare(bench, sample, state, here, results[number], judge)
+                if "Unicorn" in judges:
+                    built_in = {address + i for address, data in function.constants for i in range(len(data))}
+                    touched = [step for step in judges["Unicorn"][number].touched if step[0] or step[1] not in built_in]
+                    assert [(t.writes, t.address + i) for t in trace.touches for i in range(t.size)] == touched, sample
+            if seen >= set(function.blocks) or turn >= 3:
                 break
         exhaustive += seen >= set(function.blocks)
     assert exhaustive, "no sample of this instruction ran every block"
+    own = [form for form, home in homes(bench.abi.isa).items() if home == some[0].about]
+    assert {form: ran[form] for form in own if ran[form] < PER_FORM} == {}
+
+
+def forms_by_block(bench, function, sample) -> dict[str, list[str]]:
+    """The form of every instruction in each block."""
+    place = bench.file.symbol(sample.name)
+    code = bench.file.read(place.address, place.size)
+    forms = {f"+{line.address:#x}": f"{line.mnemonic} {listing.operands(bench.abi.isa, line)}".strip() for line in bench.project.arch.capstone.disasm(code, 0)}
+    return {name: [forms[at] for at, _ in block.instructions] for name, block in function.blocks.items()}
+
+
+def compare(bench, sample, state, here, real, judge):
+    assert not real.problem, (sample, judge, real.problem)
+    assert here.location == EXIT and here.registers["pc"] == real.pc == state.back, (sample, judge)
+    wrong = {n: (hex(here.registers[n]), hex(real.registers[n])) for n in bench.names if here.registers[n] != real.registers[n]}
+    assert not wrong, (sample, judge, {n: hex(v) for n, v in state.registers.items()}, state.mode)
+    for region, (start, after) in zip((PUBLIC, STACK), real.memory.items(), strict=True):
+        heap = here.memory[region]
+        assert bytes(heap[start + i] for i in range(len(after))) == after, (sample, judge, region)
 
 
 @pytest.mark.parametrize(
@@ -137,11 +293,91 @@ def test_it_says_why_it_refuses(bench, sample):
     assert [found.partition(" at ")[0] for found in bench.lift(sample.name).unsupported] == [sample.refused]
 
 
-def test_every_accepted_instruction_has_a_sample(bench):
-    image, used = bench.project.loader.main_object, set()
-    for sample in samples.SAMPLES[bench.abi.isa]:
-        if not sample.refused:
-            place = image.get_symbol(sample.name)
-            code = bench.project.loader.memory.load(place.rebased_addr, place.size)
-            used |= {line.mnemonic for line in bench.project.arch.capstone.disasm(code, place.rebased_addr)}
-    assert instructions.accepted(bench.abi.isa) - used == set()
+@pytest.mark.parametrize("bench", ["x86_64"], indirect=True)
+def test_a_long_integer_is_rounded_once(bench):
+    """VEX makes it a float of 64 bits first, and then one of 32. This number would come out one step too low that way."""
+    sample = next(s for s in samples.SAMPLES["x86_64"] if s.code == ("cvtsi2ss xmm1, rdx",))
+    function, state = bench.lift(sample.name), replace(bench.state(random.Random(1), 0), mode=0)
+    state.registers["rdx"] = (1 << 62) + (1 << 38) + 1
+    results = [bench.lifted(function, state).last] + (bench.executed(function, [state]) if bench.native else [])
+    assert {found.registers["ymm1"] & 0xFFFFFFFF for found in results} == {0x5E800001}
+
+
+@pytest.mark.parametrize("name", samples.SAMPLES)
+def test_the_accepted_forms_are_those_that_samples_contain(name):
+    assert {mnemonic: tuple(sorted(some)) for mnemonic, some in table.found(name).items()} == FORMS[name]
+
+
+@pytest.mark.parametrize("name", samples.SAMPLES)
+def test_some_instruction_answers_for_every_form(name):
+    """The test above counts how often the forms of an instruction have run. Together these counts are about all forms."""
+    every = {f"{mnemonic} {kinds}".strip() for mnemonic, some in FORMS[name].items() for kinds in some}
+    assert set(homes(name)) == every
+    assert set(homes(name).values()) <= {sample.about for sample in samples.SAMPLES[name] if not sample.refused}
+
+
+@pytest.mark.parametrize("bench", ["x86_64"], indirect=True)
+def test_a_misaligned_address_is_a_fault(bench):
+    """Every vector instruction that needs an aligned address says so, and the others do not. The processor agrees."""
+    if not bench.native:
+        pytest.skip("this needs an x86-64 processor with AVX2")
+    tried = {}
+    for sample in samples.SAMPLES["x86_64"]:
+        if sample.refused or sample.about == "mixture":
+            continue
+        place = bench.file.symbol(sample.name)
+        for line in bench.project.arch.capstone.disasm(bench.file.read(place.address, place.size), IMAGE_BASES[0] + place.address):
+            operands = listing.operands("x86_64", line)
+            if ("m128" in operands or "m256" in operands) and (line.mnemonic, operands) not in tried:
+                draw = random.Random(sample.name)
+                state = bench.state(draw, 0)
+                # Start at this very instruction, with an address that is one too high.
+                state.registers["rdi"] = (state.registers["rdi"] & -32) + 1
+                real = bench.once(line.address, state)
+                multiple = listing.alignment("x86_64", line)
+                assert real.signal == (11 if multiple > 1 else 0), f"{line.mnemonic} {operands}"
+                checks = [e for block in bench.lift(sample.name).blocks.values() for e in block.events if isinstance(e, Check) and "aligned" in e.fault]
+                assert bool(checks) == (multiple > 1), f"{line.mnemonic} {operands}"
+                tried[line.mnemonic, operands] = multiple
+    assert collections.Counter(tried.values()).keys() >= {1, 16}
+
+
+@pytest.mark.parametrize("bench", ["x86_64"], indirect=True)
+def test_an_operand_in_memory_is_as_wide_as_the_lifter_says(bench):
+    """The processor gets by if its last byte is the last one on a page, and not if it is one step further."""
+    if not bench.native:
+        pytest.skip("this needs an x86-64 processor with AVX2")
+    alone, end = 0x700000000000, BUFFER + 0x10000
+    wanted = {f"{mnemonic} {kinds}" for mnemonic, some in FORMS["x86_64"].items() for kinds in some if in_memory(mnemonic, kinds)}
+    tried = set()
+    for sample in samples.SAMPLES["x86_64"]:
+        if sample.refused or not forms_of("x86_64")[sample.name] & (wanted - tried):
+            continue
+        place = bench.file.symbol(sample.name)
+        state = bench.state(random.Random(sample.name), 0)
+        state.registers["rdi"] = (state.registers["rdi"] & -64) + 64
+        touches = collections.defaultdict(list)
+        for touch in bench.lifted(bench.lift(sample.name), state).touches:
+            touches[touch.at].append(touch)
+        for line in bench.project.arch.capstone.disasm(bench.file.read(place.address, place.size), 0):
+            form, found = f"{line.mnemonic} {listing.operands('x86_64', line)}", touches[f"+{line.address:#x}"]
+            if form not in wanted - tried or not found or any(touch.region == STACK for touch in found):
+                continue
+            last = max(touch.address + touch.size for touch in found)
+            step, signals = listing.alignment("x86_64", line), []
+            for beyond in (0, step):
+                registers = {**state.registers, "rdi": state.registers["rdi"] + end - last + beyond}
+                areas = [
+                    native.Area(alone, bytes(line.bytes) + b"\xc3", native.READ | native.EXECUTE),
+                    native.Area(end - 0x2000, bytes(0x2000), native.READ | native.WRITE),
+                    native.Area(registers["rsp"], RETURN.to_bytes(8, "little"), native.READ | native.WRITE),
+                ]
+                signals.append(native.call("x86_64", areas, registers, alone, RETURN).signal)
+            assert signals[0] in (0, 8 if "div" in line.mnemonic else 0) and signals[1] == 11, (form, sample.name, signals)
+            tried.add(form)
+    assert tried == wanted
+
+
+def in_memory(mnemonic: str, kinds: str) -> bool:
+    """Whether an instruction loads or stores its operand in memory, and nothing on the stack besides."""
+    return any(kind.strip().startswith("m") for kind in kinds.split(",")) and mnemonic not in ("lea", "nop", "push", "pop")

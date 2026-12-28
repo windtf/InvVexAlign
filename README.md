@@ -28,7 +28,7 @@ Compile the first for x86-64 and the second for AArch64. Do they agree?
 $ aligncheck verify cases/bitflip-cross.toml --out runs/cross
   ran 112 tests on both functions
   trying L.rdi + 4*L.rcx = R.x0 and public memory is equal
-EQUIVALENT: all 76 obligations hold
+EQUIVALENT: all 88 obligations hold
 termination: proved
 evidence: runs/cross (4.0 s)
 ```
@@ -62,6 +62,8 @@ aligncheck explain runs/cross
 
 `make demo` runs the whole story in half a minute: both proofs, the loop edge explained, a mismatch replayed, a proof that fails for lack of coverage, and a recheck without angr. `make report` runs every case and rewrites the [benchmark](docs/benchmark.md). `make mutants` tries to fool the tool, bit by bit, and [keeps the score](docs/mutants.md). `make proofs` makes the two proofs in [`proofs/`](proofs) again.
 
+The package on its own needs nothing but Python, and with Bitwuzla it can check a saved proof. Each thing more that it can do is an extra: `lift` reads binaries, `emulate` replays counterexamples, `parity` reads the paper's artifact, and `dev` runs the tests. `make extras` installs each one alone, from the locked packages, and has it do its work.
+
 ## What the answers mean
 
 | Verdict | It means | Exit status |
@@ -72,7 +74,7 @@ aligncheck explain runs/cross
 
 Exit status 3 means that there is no verdict at all, because the case file is wrong or the solver is missing.
 
-The *result* is the return value, if the contract has one, and every byte of the buffer. A proof also shows that both functions obey their calling convention: they return to their caller, restore the stack pointer and the callee-saved registers, and stay inside the buffer and their own stack frame.
+The *result* is the return value, if the contract has one, and every byte of memory that both functions share. A proof also shows that both functions obey their calling convention: they return to their caller, restore the stack pointer and the callee-saved registers, and stay inside the memory they are given and their own stack frame.
 
 Whether the functions return at all is a separate claim with its own line, `termination`. It has to be separate. Two functions that both loop forever are equivalent under the first claim.
 
@@ -81,7 +83,7 @@ Whether the functions return at all is a separate claim with its own line, `term
 1. **Lift.** angr's VEX engine runs each basic block once, from a state in which every register is a symbol. The result is a list of what the block loads, stores and jumps to, as formulas over those symbols. angr would normally pick concrete values for a symbolic address, and lose executions that way. So the tool puts its own memory in the place of angr's, and addresses stay formulas.
 2. **Test.** Both functions run on the same inputs, usually 112, each in its own memory. If the results differ, that settles it.
 3. **Align.** The tool looks for an equation such as `L.rdi + 4*L.rcx = R.x0` that singles out matching moments in the two runs. Matching moments become the nodes of a graph, and the paths between them its edges. The graph must also describe test runs that were held back.
-4. **Guess.** At each node it collects what held in all test runs: linear equations, orderings, parity, equal memory. Guesses that do not survive the next step are dropped.
+4. **Guess.** At each node it collects what held in all test runs: linear equations, orderings, parity, equal memory, and for vectors which lanes agree. Guesses that do not survive the next step are dropped.
 5. **Prove.** The test runs have done their work and are forgotten. Every claim becomes a question of the form "is there a state in which this goes wrong?", in one SMT-LIB file, for one fresh Bitwuzla process.
 6. **Learn from failure.** If a question has an answer, the tool looks for an input that leads there from function entry, and runs it. Either the functions differ, or the test runs had missed something and step 3 starts again with one run more. If there is no such input, it tries the next equation.
 
@@ -123,7 +125,7 @@ There are two ways to check a folder again, and they show different things.
 
 `aligncheck recheck FOLDER --regenerate` also lifts the binaries again and compares. So it shows that *today's lifter still produces the saved semantics*.
 
-Neither shows that the lifter is right. No check that uses the lifter can. For that there is outside evidence: the tests run 2,165 small functions, with every form of every accepted instruction among them, both as lifted and in the Unicorn emulator, and compare all registers and memory. That is testing, not proof.
+Neither shows that the lifter is right. No check that uses the lifter can. For that there is outside evidence: the tests run 4,540 small functions, with every form of every accepted instruction among them, both as lifted and in the Unicorn emulator, and compare all registers, all memory and the order of all accesses. Where Unicorn is no judge, as with floating point on x86-64, the processor itself is. That is testing, not proof.
 
 The same emulator has judged the tool as a whole. `make mutants` flips each bit of the machine code of `flip_pairs` in turn and asks for a verdict. Of the 744 mutants, the tool proved 72 equivalent and 137 different, and the emulator [agreed every time](docs/mutants.md). The others ended in `UNKNOWN`. Only nine of those still work, and each of the nine has an instruction that the lifter refuses.
 
@@ -159,17 +161,20 @@ inputs = { X = 32, Y = 32 }
 returns = 32
 ```
 
-[`cases/bitflip-cross.toml`](cases/bitflip-cross.toml) adds a buffer and a second ISA (`isa = "aarch64"`, `abi = "aapcs64"`). The rest is optional:
+[`cases/bitflip-cross.toml`](cases/bitflip-cross.toml) adds a buffer and a second ISA (`isa = "aarch64"`, `abi = "aapcs64"`). With `schema = 2` there can be more memory than one buffer, as in [`parity/cases/s000-gcc.toml`](parity/cases/s000-gcc.toml), where five arrays lie at fixed addresses. The rest is optional:
 
 | Setting | Meaning | Default |
 | --- | --- | --- |
 | `contract.inputs` | names and widths of the logical inputs | required |
 | `contract.returns` | width of the return value in bits | no return value |
 | `contract.buffer` | `base`, `count`, `stride`, `align`, `access` (`"read-write"` or `"read-only"`), `observable` | no buffer |
+| `contract.regions` | with schema 2, any number of further buffers. Each has a `name`, and may have a fixed `address` in place of a `base` | none |
+| `contract.separate` | with schema 2, `true` if no two regions overlap, or a list of the pairs that do not | any may overlap |
+| `contract.profile` | with schema 2, what the claim takes for granted: `"strict"`, or `"historical"` for the rules of the PLDI 2019 checker. See [`contract.py`](src/invexalign/contract.py) | `"strict"` |
 | `contract.assume` | further conditions on the inputs, as SMT-LIB terms with a name | none |
 | `contract.must_admit` | inputs that the contract must allow, so that it does not promise more than you meant | none |
 | `contract.stack` | bytes of stack that each function may use | 4096 |
-| `tests` | `training` and `held_out` lengths, `residues` of the address modulo 8, `patterns`, `samples`, `values`, `seed`, `limit` | see [`traces.py`](src/invexalign/traces.py) |
+| `tests` | `training`, `held_out` and `blind` lengths, `residues` of the address modulo 8, `patterns`, `samples`, `values`, `states`, `seed`, `limit` | see [`traces.py`](src/invexalign/traces.py) |
 | `search` | `candidates`, `predicates`, `edges`, `path`, `rounds`, `learn_from_failures` | see [`search.py`](src/invexalign/search.py) |
 | `solver` | `timeout_ms` and `memory_mb` per question, `search_timeout_ms` | 60000, 4096, 20000 |
 | `memory` | `mode = "bounded"` lists addresses instead of proving, to debug the lifter | `"symbolic"` |
@@ -182,18 +187,19 @@ A misspelt setting is an error. [`cases/invalid.toml`](cases/invalid.toml) shows
 
 **What it accepts**
 
-- Leaf functions that work on integers, one buffer and their own stack frame. No calls, system calls, indirect jumps, floating point, vectors, atomics or division.
-- 93 instruction names on x86-64 and 119 on AArch64, listed in [`instructions.py`](src/invexalign/instructions.py). Anything else is refused. So are a few rare forms that VEX cannot decode, such as 16-bit `lea`. A refused instruction only matters if it can be reached.
+- Leaf functions that work on integers, on vectors (SSE and NEON) and on floating-point numbers (SSE). They may use any number of memory regions and their own stack frame. No calls, system calls, indirect jumps, atomics, AVX, x87 or division on x86-64, and no floating-point arithmetic on AArch64.
+- 335 instruction names on x86-64 and 237 on AArch64, in 1,081 and 1,819 forms, listed in [`forms.py`](src/invexalign/forms.py). Anything else is refused. A refused instruction only matters if it can be reached.
 - Code that tests a flag which the instruction set leaves undefined, or which the caller left behind, is refused.
-- A table in the binary can be read at a fixed address, but not with a computed index.
-- An access is taken to be on the stack if its address is computed from the stack pointer within the same block. Code that keeps a frame pointer across blocks, as `-O0` code does, ends in `UNKNOWN`.
-- The alignment must have the form `a*x - b*y = k`, and the facts must be linear or orderings. Loops that match in some other way end in `UNKNOWN`.
+- Floating-point arithmetic is not looked into. Two functions agree if they do the same operations on the same numbers. The tool knows that a sum or a product does not depend on the order of its two operands, unless both are NaNs, and nothing more.
+- Constants can be read from the binary, also through an index, if they lie in a part that nothing may write.
+- The alignment must have the form `a*x - b*y = k`, and the facts must be linear or orderings. Loops that match in some other way end in `UNKNOWN`, unless the contract leaves so few different runs that the tool can list them all.
+- The search does not yet find proofs for code that keeps pointers or counters in its stack frame, as compilers write it without optimization, nor for a total that one side writes to memory only after the loop. Those end in `UNKNOWN` too. A wrong version of them is still found.
 
 **What a proof assumes**
 
 - The contract, and that each image is loaded at the address in the evidence.
 - That valid memory can be read and written without a fault, that nobody else touches it, and that code does not change.
-- That the lifted semantics are right, and so are Bitwuzla and the 7,000 lines of Python here.
+- That the lifted semantics are right, and so are Bitwuzla and the 12,000 lines of Python here.
 
 **What a proof leaves out**
 

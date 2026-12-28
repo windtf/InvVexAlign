@@ -27,14 +27,16 @@ from angr.concretization_strategies.solutions import SimConcretizationStrategySo
 
 from . import terms as t
 from .case import Case
-from .contract import Party, Problem
+from .confirm import Replayer
+from .contract import Contract, Party, Problem, Region
+from .outcome import UNDECIDED, Outcome, Settings
 from .rules import Obligation
 from .semantics import FLAG_OPERATION, Translator, Untranslatable, location
 from .smtlib import Assertion
-from .solver import SAT, UNSAT
+from .solver import SAT
 from .terms import Term
 from .traces import FOUND, Sample, observe
-from .verify import UNDECIDED, Outcome, Replayer, Settings, check, judge
+from .verify import check, judge
 
 #: Everything under which angr would skip an access, make up its result, ignore
 #: a failure, or settle for some of the possibilities.
@@ -182,11 +184,18 @@ _BINARY: dict[str, Callable[[Any, Any], Any]] = {
 
 def _sizes(case: Case) -> list[int]:
     """Buffer sizes in bytes: the one in the contract, or those of the training runs."""
-    region = case.contract.region
-    if region is None:
+    if not case.contract.regions:
         return [0]
+    region = _buffer(case.contract)
     counts = [int(region.count.value)] if region.count.is_const else sorted(set(case.tests.training))
     return [count * region.stride for count in counts]
+
+
+def _buffer(contract: Contract) -> Region:
+    """The one region that this mode can deal with."""
+    if len(contract.regions) != 1 or contract.regions[0].base.is_const:
+        raise GaveUp("bounded", "bounded memory mode: it handles one buffer, whose address is an argument")
+    return contract.regions[0]
 
 
 # ------------------------------------------------------------------- running
@@ -197,7 +206,7 @@ def _explore(project: angr.Project, party: Party, problem: Problem, listing: Lis
     function = party.function
     if function.unsupported:
         raise GaveUp("unsupported", f"bounded memory mode: {function.symbol} has an instruction that is not supported: {function.unsupported[0]}")
-    translate = Translator(())
+    translate = Translator({})
     for item in _symbols(problem, listing):
         translate.variables[str(item.param)] = item
     state = _start(project, party, problem, listing, translate)
@@ -292,9 +301,9 @@ def _start(project: angr.Project, party: Party, problem: Problem, listing: Listi
 
 def _fixed(problem: Problem, listing: Listing) -> dict[str, int]:
     """The inputs that this mode gives one value."""
-    region = problem.contract.region
-    if region is None:
+    if not problem.contract.regions:
         return {}
+    region = _buffer(problem.contract)
     count = {} if region.count.is_const else {str(region.count.param): listing.size // region.stride}
     return {str(region.base.param): listing.base, **count}
 
@@ -304,7 +313,7 @@ def _symbols(problem: Problem, listing: Listing) -> Iterator[Term]:
         yield t.var(item.name, item.bits)
     for party in problem.parties:
         for name in party.abi.registers:
-            yield t.var(f"{party.label}.{name}0", 64)
+            yield t.var(f"{party.label}.{name}0", party.abi.registers[name])
     for i in range(listing.size):
         yield t.var(f"M{i}", 8)
 
@@ -318,7 +327,7 @@ def _allowed(problem: Problem, party: Party, listing: Listing, kind: str, first:
     last, reads = first + size, kind == "load"
     top = STACK_TOP + party.abi.stack_residue
     ranges = [(top - problem.contract.stack, top + (party.abi.return_slot if reads else 0))]
-    if problem.contract.region is not None and (reads or problem.contract.region.writable):
+    if any(reads or r.writable for r in problem.contract.regions):
         ranges.append((listing.base, listing.base + listing.size))
     if reads:
         ranges.append(party.function.image)
@@ -335,7 +344,7 @@ def _questions(problem: Problem, listing: Listing) -> Iterator[Obligation]:
     known = (*here, *(Assertion(c, f"contract: {text}") for text, c in problem.contract.assume))
 
     def ask(name: str, kind: str, purpose: str, *situation: Assertion) -> Obligation:
-        return Obligation(f"bounded-{listing.size}-{name}", kind, purpose, known, situation, UNSAT, {"bytes": listing.size})
+        return Obligation(f"bounded-{listing.size}-{name}", kind, purpose, known, situation, refs={"bytes": listing.size})
 
     for party, ways in zip(problem.parties, listing.ways, strict=True):
         side = party.label
@@ -349,9 +358,8 @@ def _questions(problem: Problem, listing: Listing) -> Iterator[Obligation]:
     lefts, rights = listing.ways
     for i, a in enumerate(lefts):
         for j, b in enumerate(rights):
-            unequal = (
-                [t.ne(x, y) for x, y in zip(a.contents, b.contents, strict=True)] if problem.contract.region and problem.contract.region.observable else []
-            )
+            seen = any(r.observable for r in problem.contract.regions)
+            unequal = [t.ne(x, y) for x, y in zip(a.contents, b.contents, strict=True)] if seen else []
             if problem.contract.returns is not None:
                 unequal.append(t.ne(t.low(a.result, problem.contract.returns), t.low(b.result, problem.contract.returns)))
             yield ask(
@@ -365,4 +373,5 @@ def _sample(obligation: Obligation, problem: Problem, listing: Listing, settings
     names = [i.name for i in problem.contract.inputs]
     want = [*(t.var(i.name, i.bits) for i in problem.contract.inputs), *(t.var(f"M{i}", 8) for i in range(listing.size))]
     values = [int(v) for v in settings.solver.check(obligation.assertions, settings.budget, want=want).values]
-    return Sample("bounded-0", FOUND, dict(zip(names, values, strict=False)), bytes(values[len(names) :]), seed="bounded")
+    contents = {r.name: bytes(values[len(names) :]) for r in problem.contract.regions}
+    return Sample("bounded-0", FOUND, dict(zip(names, values, strict=False)), contents, seed="bounded")

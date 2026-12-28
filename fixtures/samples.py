@@ -1,9 +1,10 @@
 """One small function for every form of every instruction the lifter accepts.
 
 ``build.py`` assembles these. ``tests/test_instructions.py`` runs each one from
-random registers, once as lifted and once in the Unicorn emulator, and compares
-all registers and all memory. Together they have to use every accepted
-instruction, so none is accepted untested.
+random registers, once as lifted and once on a processor or in the Unicorn
+emulator, and compares all registers and all memory. The lifter accepts exactly
+the forms that occur here, so none is accepted untested: ``tools/forms.py`` writes
+them down in ``src/invexalign/forms.py``.
 
 A sample that sets flags ends with one ``setcc`` or ``cset`` for each condition
 that the flags settle, and stores the answers. So a comparison of memory also
@@ -12,7 +13,7 @@ compares the flags, seen through all sixteen (or fourteen) conditions.
 What a sample can rely on: the first argument register points into a buffer, 64
 bytes from its start and 192 from its end, the second holds an index from 0 to
 7, and the low half of the third a signed index from -4 to 3. The other
-registers are random.
+registers are random. That goes for vector registers too, and for the rounding mode.
 """
 
 from __future__ import annotations
@@ -35,6 +36,8 @@ class Sample:
     answers: tuple[str, ...] = ()
     #: Why the lifter has to refuse some instruction here, if it has to.
     refused: str = ""
+    #: Only a processor can judge it. Unicorn has no AVX, chooses NaNs in the way of the x87 unit, and has faults of its own.
+    native: bool = False
 
 
 class _Names:
@@ -43,10 +46,10 @@ class _Names:
     def __init__(self) -> None:
         self.used: dict[str, int] = {}
 
-    def __call__(self, about: str, *code: str, answers: tuple[str, ...] = (), refused: str = "") -> Sample:
+    def __call__(self, about: str, *code: str, answers: tuple[str, ...] = (), refused: str = "", native: bool = False) -> Sample:
         word = ("refused_" if refused else "") + about.replace(".", "_").replace("-", "_")
         self.used[word] = number = self.used.get(word, 0) + 1
-        return Sample(f"{word}_{number}", about, code, answers, refused)
+        return Sample(f"{word}_{number}", about, code, answers, refused, native)
 
 
 # --------------------------------------------------------------------- x86-64
@@ -190,16 +193,20 @@ def x86_64() -> Iterator[Sample]:
         for code in ("cmp eax, edx", "cmp al, dl", "test r9, r9", "sub rax, rdx", "dec cx", "add r9d, edx"):
             yield s(f"j{c}", _BEFORE, code, f"j{c} 1f", "mov r11d, 1", "ret", "1:", "mov r11d, 2")
         yield s(f"set{c}", "cmp ax, dx", f"set{c} al", f"set{c} dh", f"set{c} r9b")
-    yield s("jmp", "jmp 1f", "ud2", "1:", "mov eax, 3")
+    yield s("jmp", "jmp 1f", "mov eax, 2", "ret", "1:", "mov eax, 3")
+    yield s("jmp", "jmp 2f", "1: jmp 3f", "2: jmp 1b", "3:")
     # Flags that one block sets and others test, along different ways.
     yield s("jb", "cmp eax, edx", "je 1f", "jb 2f", "mov r9d, 1", "ret", "1:", "mov r9d, 2", "ret", "2:", "mov r9d, 3")
     yield s("jg", "test sil, 1", "je 1f", "cmp eax, edx", "jmp 2f", "1:", "add r8, r9", "2:", "setg cl", "jg 3f", "mov r10d, 5", "3:")
     yield s("jns", "mov ecx, esi", "xor eax, eax", "1:", "lea eax, [rax + 2*rax + 1]", "dec ecx", "jns 1b")
     yield s("jne", "mov ecx, esi", "xor eax, eax", "1:", "add eax, dword ptr [rdi + 4*rcx]", "sub rcx, 1", "jae 1b")
 
-    for code in ("nop", "nop dword ptr [rax + rax]", "data16 nop", "xchg ax, ax", "endbr64"):
+    padding = "nop word ptr cs:[rax + rax]"
+    for code in ("nop", "nop dword ptr [rax + rax]", "nop word ptr [rax + rax]", padding, f"data16 {padding}", "data16 nop", "xchg ax, ax", "endbr64"):
         yield s("endbr64" if code == "endbr64" else "nop", code, "mov eax, edx")
     yield s("ret", "mov eax, edx", ".byte 0xf3, 0xc3")  # "repz ret", as older compilers wrote it
+
+    yield from _x86_vectors(s)
 
     for reason, *code in (
         ("lock-add", "lock add dword ptr [rdi], eax"),
@@ -230,7 +237,7 @@ def x86_64() -> Iterator[Sample]:
         ("rcl", "rcl eax, 1"),
         ("shld", "shld eax, edx, 3"),
         ("cmpxchg", "cmpxchg dword ptr [rdi], ecx"),
-        ("movups", "movups xmm0, xmmword ptr [rdi]"),
+        ("fld", "fld qword ptr [rdi]"),
         ("load-from-fixed-address", "mov eax, dword ptr [rip + cell]"),
         ("store-to-fixed-address", "mov dword ptr [rip + cell], eax"),
         ("pushfq", "pushfq", "pop rax"),
@@ -250,10 +257,168 @@ def x86_64() -> Iterator[Sample]:
         yield s(reason, *code, refused=reason)
 
 
+# ............................................................. x86-64 vectors
+
+_WIDE = {16: "xmmword ptr", 32: "ymmword ptr", 8: "qword ptr", 4: "dword ptr", 2: "word ptr", 1: "byte ptr"}
+
+#: Vector instructions that combine two registers, by the number of bytes that memory can supply in place of the second.
+_COMBINE = {
+    16: """
+        paddb paddw paddd paddq paddsb paddsw paddusb paddusw psubb psubw psubd psubq psubsb psubsw psubusb psubusw
+        pmullw pmulld pmulhw pmulhuw pmuludq pmuldq pmulhrsw pmaddwd pmaddubsw
+        pand pandn por pxor andps andpd andnps andnpd orps orpd xorps xorpd
+        pcmpeqb pcmpeqw pcmpeqd pcmpeqq pcmpgtb pcmpgtw pcmpgtd pcmpgtq
+        pminub pminuw pminud pminsb pminsw pminsd pmaxub pmaxuw pmaxud pmaxsb pmaxsw pmaxsd
+        pavgb pavgw psadbw pshufb psignb psignw psignd phaddw phaddd phaddsw phsubw phsubd phsubsw
+        packsswb packssdw packuswb packusdw punpcklbw punpcklwd punpckldq punpcklqdq punpckhbw punpckhwd punpckhdq punpckhqdq
+        unpcklps unpcklpd unpckhps unpckhpd""",
+}
+_COMBINE_FLOATS = {
+    16: "addps addpd subps subpd mulps mulpd divps divpd minps minpd maxps maxpd addsubps addsubpd haddps haddpd hsubps hsubpd",
+    8: "addsd subsd mulsd divsd minsd maxsd sqrtsd cvtsd2ss",
+    4: "addss subss mulss divss minss maxss sqrtss cvtss2sd",
+}
+#: The same for instructions that read one register and write another.
+_CONVERT = {
+    16: "pabsb pabsw pabsd movshdup movsldup",
+    8: "movddup pmovzxbw pmovsxbw pmovzxwd pmovsxwd pmovzxdq pmovsxdq",
+    4: "pmovzxbd pmovsxbd pmovzxwq pmovsxwq",
+    2: "pmovzxbq pmovsxbq",
+}
+_CONVERT_FLOATS = {
+    16: "sqrtps sqrtpd cvtdq2ps cvtps2dq cvttps2dq cvtpd2ps cvtpd2dq cvttpd2dq",
+    8: "cvtdq2pd cvtps2pd",
+}
+#: What the bits of a constant choose, tried in enough ways that each choice is made once.
+_CHOICES = (0x00, 0x1B, 0xE4, 0x39, 0x93, 0x4E, 0xFF)
+_PREDICATES = "eq lt le unord neq nlt nle ord".split()
+
+
+def _x86_vectors(s: _Names) -> Iterator[Sample]:
+    """Every operand of 16 bytes in memory has to be aligned here, except for the moves that say otherwise.
+
+    Unicorn 2.1.4 gets some of these wrong: ``pshufb`` overwrites the upper half of the ymm register,
+    and additions within a register go wrong if both operands are the same one.
+    """
+
+    def aligned(size: int) -> list[str]:
+        return ["and rdi, -16"] if size == 16 else []
+
+    for table, native in ((_COMBINE, False), (_COMBINE_FLOATS, True), (_CONVERT, False), (_CONVERT_FLOATS, True)):
+        for size, names in table.items():
+            for op in names.split():
+                alone = native or op == "pshufb"
+                yield s(op, f"{op} xmm1, xmm2", native=alone)
+                yield s(op, f"{op} xmm9, xmm9", native=alone or op.startswith("ph"))
+                yield s(op, *aligned(size), f"{op} xmm3, {_WIDE[size]} [rdi]", native=alone)
+
+    for op, width in (("psllw", 16), ("pslld", 32), ("psllq", 64), ("psrlw", 16), ("psrld", 32), ("psrlq", 64), ("psraw", 16), ("psrad", 32)):
+        for amount in (0, 1, width // 2, width - 1, width, 255):
+            yield s(op, f"{op} xmm1, {amount}")
+        # A random amount is nearly always too large.
+        yield s(op, f"{op} xmm1, xmm2")
+        yield s(op, "movd xmm2, esi", f"{op} xmm1, xmm2")
+        yield s(op, "and rdi, -16", f"{op} xmm1, xmmword ptr [rdi]")
+        yield s(op, "and rdi, -16", "mov qword ptr [rdi], rsi", f"{op} xmm1, xmmword ptr [rdi]")
+    for op in ("pslldq", "psrldq"):
+        for amount in (0, 1, 8, 15, 16, 255):
+            yield s(op, f"{op} xmm1, {amount}")
+
+    for op in ("pshufd", "pshuflw", "pshufhw", "shufps", "shufpd", "pblendw", "blendps", "blendpd"):
+        for choice in _CHOICES if op != "shufpd" and op != "blendpd" else range(4):
+            yield s(op, f"{op} xmm1, xmm2, {choice}")
+        yield s(op, "and rdi, -16", f"{op} xmm3, xmmword ptr [rdi], {2 if op.endswith('pd') else 0x6C}")
+    for amount in (0, 1, 7, 15, 16, 17, 31, 32, 255):
+        yield s("palignr", f"palignr xmm1, xmm2, {amount}")
+    yield s("palignr", "and rdi, -16", "palignr xmm3, xmmword ptr [rdi], 5")
+    for op in ("pblendvb", "blendvps", "blendvpd"):
+        yield s(op, f"{op} xmm1, xmm2, xmm0")
+        yield s(op, "and rdi, -16", f"{op} xmm1, xmmword ptr [rdi], xmm0")
+
+    # Moves. Here the names say whether an address has to be aligned.
+    for op in "movdqa movdqu movaps movups movapd movupd".split():
+        first = [] if "u" in op.removeprefix("mov") else ["and rdi, -16"]
+        yield s(op, f"{op} xmm1, xmm2")
+        yield s(op, *first, f"{op} xmm1, xmmword ptr [rdi + 16]")
+        yield s(op, *first, f"{op} xmmword ptr [rdi - 32], xmm2")
+    yield s("lddqu", "lddqu xmm1, xmmword ptr [rdi + 1]")
+    for code in ("xmm1, edx", "edx, xmm1", "xmm1, dword ptr [rdi]", "dword ptr [rdi], xmm1"):
+        yield s("movd", f"movd {code}")
+    for code in ("xmm1, rdx", "rdx, xmm1", "xmm1, xmm2", "xmm1, qword ptr [rdi]", "qword ptr [rdi], xmm1"):
+        yield s("movq", f"movq {code}")
+    for op, size in (("movss", 4), ("movsd", 8)):
+        for code in (f"xmm1, {_WIDE[size]} [rdi + 5]", f"{_WIDE[size]} [rdi + 5], xmm1", "xmm1, xmm2"):
+            yield s(op, f"{op} {code}")
+    for op in "movlps movhps movlpd movhpd".split():
+        yield s(op, f"{op} xmm1, qword ptr [rdi + 3]")
+        yield s(op, f"{op} qword ptr [rdi + 3], xmm1")
+    for op in ("movhlps", "movlhps"):
+        yield s(op, f"{op} xmm1, xmm2")
+    for op in "pmovmskb movmskps movmskpd".split():
+        yield s(op, f"{op} edx, xmm1")
+    for op, size, whole, lanes in (
+        ("pextrb", 1, "edx", 16),
+        ("pextrw", 2, "edx", 8),
+        ("pextrd", 4, "edx", 4),
+        ("pextrq", 8, "rdx", 2),
+        ("extractps", 4, "edx", 4),
+    ):
+        for lane in sorted({0, 1, lanes - 1, lanes}):
+            yield s(op, f"{op} {whole}, xmm1, {lane}")
+        yield s(op, f"{op} {_WIDE[size]} [rdi + 1], xmm1, {lanes - 1}")
+    for op, size, whole, lanes in (("pinsrb", 1, "edx", 16), ("pinsrw", 2, "edx", 8), ("pinsrd", 4, "edx", 4), ("pinsrq", 8, "rdx", 2)):
+        for lane in sorted({0, 1, lanes - 1, lanes}):
+            yield s(op, f"{op} xmm1, {whole}, {lane}")
+        yield s(op, f"{op} xmm1, {_WIDE[size]} [rdi + 1], {lanes - 1}")
+
+    # Floating point: comparisons, and conversions from and to integers.
+    for kind, size in (("ps", 16), ("pd", 16), ("ss", 4), ("sd", 8)):
+        for predicate in _PREDICATES:
+            op = f"cmp{predicate}{kind}"
+            yield s(op, f"{op} xmm1, xmm2", native=True)
+            yield s(op, *aligned(size), f"{op} xmm3, {_WIDE[size]} [rdi]", native=True)
+    for op, size in (("ucomiss", 4), ("comiss", 4), ("ucomisd", 8), ("comisd", 8)):
+        for second in ("xmm2", "xmm1", f"{_WIDE[size]} [rdi]"):
+            answers = tuple(f"set{c} byte ptr [rdi + {ANSWERS + i}]" for i, c in enumerate(_READS))
+            yield s(op, _BEFORE, f"{op} xmm1, {second}", answers=answers, native=True)
+    for kind, size in (("ss", 4), ("sd", 8)):
+        for source in ("edx", "rdx", "dword ptr [rdi]", "qword ptr [rdi]"):
+            yield s(f"cvtsi2{kind}", f"cvtsi2{kind} xmm1, {source}", native=True)
+        for op in (f"cvt{kind}2si", f"cvtt{kind}2si"):
+            for target in ("edx", "rdx"):
+                yield s(op, f"{op} {target}, xmm1", native=True)
+                yield s(op, f"{op} {target}, {_WIDE[size]} [rdi]", native=True)
+
+    # How compilers combine them.
+    yield s("pxor", "pxor xmm0, xmm0", "movdqa xmm1, xmm0", "punpcklbw xmm2, xmm0", "paddd xmm1, xmm2", "movd eax, xmm1")
+    yield s("movsd", "movsd xmm0, qword ptr [rdi]", "movhpd xmm0, qword ptr [rdi + 8]", "addpd xmm0, xmm0", "movlpd qword ptr [rdi], xmm0", native=True)
+    yield s("movdqu", "movdqu xmm0, xmmword ptr [rdi]", "mov dword ptr [rdi + 6], edx", "movdqu xmm1, xmmword ptr [rdi]", "movups xmmword ptr [rdi + 3], xmm0")
+
+
 # -------------------------------------------------------------------- AArch64
 
 _CONDITIONS = "eq ne hs lo mi pl vs vc hi ls ge lt gt le".split()
 _NZCV = "cmp x5, x6"
+
+
+def _extends(width: int) -> Iterator[str]:
+    """Every way in which ``add`` and its relatives extend their last register, with and without a shift."""
+    for sign in "us":
+        for shift, size in enumerate("bhw", start=2):
+            yield f"w4, {sign}xt{size}"
+            yield f"w4, {sign}xt{size} #{shift}"
+        if width == 64:
+            yield f"x4, {sign}xtx"
+            yield f"x4, {sign}xtx #1"
+
+
+#: The registers that an access can start from, and two steps by which to move them. The stack pointer has to stay a multiple of 16.
+_BASES = (("x0", 12, -20), ("sp", -32, 48))
+
+
+def _around(base: str, access: str) -> tuple[str, ...]:
+    """The code for one access. By way of the stack pointer, it needs a frame."""
+    return ("mov x12, sp", "sub sp, sp, #192", access, "mov sp, x12") if base == "sp" else (access,)
 
 
 def aarch64() -> Iterator[Sample]:
@@ -278,16 +443,13 @@ def aarch64() -> Iterator[Sample]:
             if sums:
                 for constant in ("#0", "#1", "#4095", "#1, lsl #12", "#4095, lsl #12"):
                     yield make(op, f"{op} {nine}, {a}, {constant}")
-                for extend in ("uxtb", "uxth #1", "uxtw #2", "sxtb #3", "sxth #4", "sxtw"):
-                    yield make(op, f"{op} {nine}, {a}, w4, {extend}")
-                if w == 64:
-                    yield make(op, f"{op} x9, x3, x4, uxtx #3")
-                    yield make(op, f"{op} x9, x3, x4, sxtx #1")
+                for extend in _extends(w):
+                    yield make(op, f"{op} {nine}, {a}, {extend}")
             elif op in ("and", "orr", "eor", "ands"):
                 for constant in ("#0xff", "#0x7f8", "#0xaaaaaaaa" if w == 32 else "#0xaaaaaaaaaaaaaaaa", "#0xfffffffe" if w == 32 else "#0xffff00000000ffff"):
                     yield make(op, f"{op} {nine}, {a}, {constant}")
         for op in ("cmp", "cmn"):
-            for operand in (b, "#7", f"{b}, lsl #3", f"{b}, asr #{w - 1}", "w4, uxtb", "w4, sxth #2"):
+            for operand in (b, "#7", f"{b}, lsl #3", f"{b}, asr #{w - 1}", *_extends(w)):
                 yield judged(op, f"{op} {a}, {operand}")
         for operand in (b, "#0xf0", f"{b}, ror #5"):
             yield judged("tst", f"tst {a}, {operand}")
@@ -358,6 +520,9 @@ def aarch64() -> Iterator[Sample]:
         yield s(op, f"{op} x9, x3, x4")
     yield s("mov", "mov x9, sp")
     yield s("add", "add x9, sp, #16")
+    yield s("add", "add x9, sp, w4, uxtw #2")
+    yield s("add", "add x9, sp, x4, lsl #3")
+    yield s("add", "add x9, sp, x4")
     yield s("adr", "adr x9, 1f", "1:")
     yield s("adrp", "adrp x9, table", "add x9, x9, :lo12:table")
     yield s("adrp", "adrp x9, table", "ldr w10, [x9, :lo12:table]", "ldrsh x11, [x9, :lo12:table+6]")
@@ -371,28 +536,44 @@ def aarch64() -> Iterator[Sample]:
         ("str", "xzr", 8), ("strb", "wzr", 1),
     ):  # fmt: skip
         scale = size.bit_length() - 1
-        yield s(op, f"{op} {r}, [x0]")
-        yield s(op, f"{op} {r}, [x0, #{8 * size}]")
-        yield s(op, f"{op} {r}, [x0, #12]!")
-        yield s(op, f"{op} {r}, [x0], #-20")
-        for index in ("x1", f"x1, lsl #{scale}", f"w1, uxtw #{scale}", f"w2, sxtw #{scale}", "w2, sxtw"):
-            yield s(op, f"{op} {r}, [x0, {index}]")
-        unscaled = op.replace("ldr", "ldur").replace("str", "stur")
-        yield s(unscaled, f"{unscaled} {r}, [x0, #-5]")
-        yield s(unscaled, f"{unscaled} {r}, [x0, #3]")
-    for op, r1, r2, size in (("ldp", "x9", "x10", 8), ("ldp", "w9", "w10", 4), ("ldpsw", "x9", "x10", 4)):
-        for address in ("[x0]", f"[x0, #{-3 * size}]", f"[x0, #{2 * size}]!", f"[x0], #{5 * size}"):
-            yield s(op, f"{op} {r1}, {r2}, {address}")
-    for r1, r2, size in (("x3", "x4", 8), ("w3", "w4", 4), ("xzr", "xzr", 8), ("x3", "x3", 8)):
-        for address in ("[x0]", f"[x0, #{-3 * size}]", f"[x0, #{2 * size}]!", f"[x0], #{5 * size}"):
-            yield s("stp", f"stp {r1}, {r2}, {address}")
+        for base, before, after in _BASES:
+            for address in (f"[{base}]", f"[{base}, #{8 * size}]", f"[{base}, #{before}]!", f"[{base}], #{after}"):
+                yield s(op, *_around(base, f"{op} {r}, {address}"))
+            for index in ("x1", "w1, uxtw", "w2, sxtw", f"x1, lsl #{scale}", f"w1, uxtw #{scale}", f"w2, sxtw #{scale}"):
+                yield s(op, *_around(base, f"{op} {r}, [{base}, {index}]"))
+            unscaled = op.replace("ldr", "ldur").replace("str", "stur")
+            for offset in (-5, 3):
+                yield s(unscaled, *_around(base, f"{unscaled} {r}, [{base}, #{offset}]"))
+    for op, r1, r2, size in (
+        ("ldp", "x9", "x10", 8), ("ldp", "w9", "w10", 4), ("ldpsw", "x9", "x10", 4),
+        ("stp", "x3", "x4", 8), ("stp", "w3", "w4", 4), ("stp", "xzr", "xzr", 8), ("stp", "x3", "x3", 8),
+    ):  # fmt: skip
+        for base, before, after in (("x0", 2 * size, 5 * size), _BASES[1]):
+            for address in (f"[{base}]", f"[{base}, #{-3 * size}]", f"[{base}, #{before}]!", f"[{base}], #{after}"):
+                yield s(op, *_around(base, f"{op} {r1}, {r2}, {address}"))
     # Loads that see earlier stores, fully, partly and not at all.
     yield s("ldr", "str x3, [x0]", "ldr w9, [x0, x1]", "strh w4, [x0, #2]", "ldr x10, [x0]")
     # A frame, as compilers build it.
     yield s("ldp", "stp x29, x30, [sp, #-32]!", "mov x29, sp", "str x3, [sp, #16]", "ldr w9, [sp, #20]", "ldp x29, x30, [sp], #32")
     yield s("stp", "sub sp, sp, #48", "stp x3, x4, [sp, #16]", "ldrb w9, [sp, #17]", "ldr x10, [sp, #24]", "add sp, sp, #48")
+    yield s(
+        "mov",
+        "stp x29, x30, [sp, #-32]!",
+        "mov x29, sp",
+        "sub sp, sp, #64",
+        "str x3, [sp, #8]",
+        "ldur w9, [x29, #-56]",
+        "mov sp, x29",
+        "ldp x29, x30, [sp], #32",
+    )
+    # Frames whose size depends on an argument, or that have to be aligned.
+    yield s("sub", "mov x12, sp", "sub sp, sp, #32", "sub sp, sp, x1, lsl #4", "str x3, [sp, #8]", "ldur x9, [x12, #-24]", "mov sp, x12")
+    yield s("sub", "sub x12, sp, #48", "sub sp, x12, #16", "str x3, [sp, #24]", "ldr x9, [x12, #8]", "add sp, x12, #48")
+    yield s("sub", "mov x12, sp", "and x13, x3, #0x70", "sub sp, sp, x13", "str x3, [sp, #-16]", "ldr x9, [sp, #-16]", "mov sp, x12")
+    yield s("and", "mov x12, sp", "sub x13, sp, #75", "and sp, x13, #0xfffffffffffffff0", "str x3, [sp, #8]", "ldur x9, [x12, #-72]", "mov sp, x12")
 
-    yield s("b", "b 1f", "brk #0", "1:", "mov w9, #3")
+    yield s("b", "b 1f", "mov w9, #2", "ret", "1:", "mov w9, #3")
+    yield s("b", "b 2f", "1: b 3f", "2: b 1b", "3:")
     yield s("ret", "mov x9, x30", "mov x30, x3", "ret x9")
     yield s("nop", "nop", "mov x9, x3")
     yield s("bti", "bti c", "mov x9, x3")
@@ -400,6 +581,8 @@ def aarch64() -> Iterator[Sample]:
     yield s("b.hi", "cmp w3, w4", "b.eq 1f", "b.hi 2f", "mov w9, #1", "ret", "1:", "mov w9, #2", "ret", "2:", "mov w9, #3")
     yield s("b.gt", "tbz w1, #0, 1f", "cmp w3, w4", "b 2f", "1:", "adds x9, x3, x4", "2:", "csel x10, x3, x4, gt", "b.gt 3f", "mov w11, #5", "3:")
     yield s("b.pl", "mov w9, #0", "1:", "add w9, w9, w9, lsl #1", "subs w1, w1, #1", "b.pl 1b")
+
+    yield from _arm_vectors(s)
 
     for reason, *code in (
         ("svc", "svc #0"),
@@ -415,9 +598,7 @@ def aarch64() -> Iterator[Sample]:
         ("dmb", "dmb ish"),
         ("mrs", "mrs x9, nzcv"),
         ("msr", "msr nzcv, x9"),
-        ("fmov", "fmov d0, x3"),
-        ("ldr-with-special-register", "ldr q0, [x0]"),
-        ("ldp-with-special-register", "ldp d0, d1, [x0]"),
+        ("fmadd", "fmadd d0, d1, d2, d3"),
         ("prfm", "prfm pldl1keep, [x0]"),
         ("load-from-fixed-address", "adrp x9, cell", "ldr x9, [x9, :lo12:cell]"),
         ("store-to-fixed-address", "adrp x9, cell", "str x3, [x9, :lo12:cell]"),
@@ -438,6 +619,142 @@ def aarch64() -> Iterator[Sample]:
         yield s(reason, *code, refused=reason)
 
 
+# ............................................................ AArch64 vectors
+
+#: How a vector register can be divided: into how many lanes, of what width.
+_BYTES, _HALVES, _WORDS, _DOUBLES = ("8b", "16b"), ("4h", "8h"), ("2s", "4s"), ("2d",)
+_SMALL = (*_BYTES, *_HALVES, *_WORDS)
+_LANES = (*_SMALL, *_DOUBLES)
+#: The arrangement with half as many lanes, each twice as wide, for the lower or upper half of the first.
+_LONGER = {"8b": "8h", "16b": "8h", "4h": "4s", "8h": "4s", "2s": "2d", "4s": "2d"}
+_LETTER = {"b": 8, "h": 16, "s": 32, "d": 64}
+
+
+def _arm_vectors(s: _Names) -> Iterator[Sample]:
+    def lane(arrangement: str) -> int:
+        return _LETTER[arrangement[-1]]
+
+    for names, arrangements in (
+        ("add sub cmeq cmgt cmge cmhi cmhs cmtst sshl ushl sqadd uqadd sqsub uqsub addp zip1 zip2 uzp1 uzp2 trn1 trn2", _LANES),
+        ("mul mla mls smax smin umax umin smaxp sminp umaxp uminp shadd uhadd srhadd urhadd sabd uabd saba uaba", _SMALL),
+        ("and orr eor bic orn bsl bit bif", _BYTES),
+    ):
+        for op in names.split():
+            for kind in arrangements:
+                yield s(op, f"{op} v9.{kind}, v1.{kind}, v2.{kind}")
+            yield s(op, f"{op} v3.{kind}, v3.{kind}, v3.{kind}")
+    for names, arrangements in (
+        ("neg abs", _LANES),
+        ("cls clz", _SMALL),
+        ("mvn cnt rbit rev16", _BYTES),
+        ("rev32", (*_BYTES, *_HALVES)),
+        ("rev64", _SMALL),
+    ):
+        for op in names.split():
+            for kind in arrangements:
+                yield s(op, f"{op} v9.{kind}, v1.{kind}")
+    for op in "cmeq cmgt cmge cmle cmlt".split():
+        for kind in _LANES:
+            yield s(op, f"{op} v9.{kind}, v1.{kind}, #0")
+    for op in "shl sshr ushr ssra usra sli sri".split():
+        for kind in _LANES:
+            width = lane(kind)
+            for amount in (0, 1, width - 1) if op in ("shl", "sli") else (1, width // 2, width):
+                yield s(op, f"{op} v9.{kind}, v1.{kind}, #{amount}")
+    for kind, wide in _LONGER.items():
+        two = "2" if kind in ("16b", "8h", "4s") else ""
+        for op in "saddl uaddl ssubl usubl smull umull smlal umlal smlsl umlsl sabdl uabdl".split():
+            yield s(f"{op}{two}", f"{op}{two} v9.{wide}, v1.{kind}, v2.{kind}")
+        for op in "saddw uaddw ssubw usubw".split():
+            yield s(f"{op}{two}", f"{op}{two} v9.{wide}, v1.{wide}, v2.{kind}")
+        for op in "xtn sqxtn uqxtn sqxtun".split():
+            yield s(f"{op}{two}", f"{op}{two} v9.{kind}, v1.{wide}")
+        for op in ("sxtl", "uxtl"):
+            yield s(f"{op}{two}", f"{op}{two} v9.{wide}, v1.{kind}")
+        for amount in (1, lane(kind) - 1):
+            for op in ("sshll", "ushll"):
+                yield s(f"{op}{two}", f"{op}{two} v9.{wide}, v1.{kind}, #{amount}")
+            yield s(f"shrn{two}", f"shrn{two} v9.{kind}, v1.{wide}, #{amount}")
+    for op in "saddlp uaddlp sadalp uadalp".split():
+        for kind, wide in (("8b", "4h"), ("16b", "8h"), ("4h", "2s"), ("8h", "4s"), ("2s", "1d"), ("4s", "2d")):
+            yield s(op, f"{op} v9.{wide}, v1.{kind}")
+    for kind in ("8b", "16b", "4h", "8h", "4s"):
+        letter = kind[-1]
+        for op in "addv smaxv sminv umaxv uminv".split():
+            yield s(op, f"{op} {letter}9, v1.{kind}")
+        for op in "saddlv uaddlv".split():
+            yield s(op, f"{op} { {'b': 'h', 'h': 's', 's': 'd'}[letter] }9, v1.{kind}")
+    yield s("addp", "addp d9, v1.2d")
+    for kind, size in (("8b", 8), ("16b", 16)):
+        for start in (0, 1, size // 2, size - 1):
+            yield s("ext", f"ext v9.{kind}, v1.{kind}, v2.{kind}, #{start}")
+        yield s("tbl", f"tbl v9.{kind}, {{v1.16b}}, v2.{kind}")
+
+    # Between general and vector registers, and single lanes.
+    for kind in _LANES:
+        letter, count = kind[-1], int(kind[:-1])
+        r = "x" if letter == "d" else "w"
+        yield s("dup", f"dup v9.{kind}, {r}3")
+        for number in sorted({0, 1, 128 // _LETTER[letter] - 1}):
+            yield s("dup", f"dup v9.{kind}, v1.{letter}[{number}]")
+        if count * _LETTER[letter] == 128:
+            for number in sorted({0, 1, count - 1}):
+                yield s("mov", f"mov v9.{letter}[{number}], {r}3")
+                yield s("mov", f"mov v9.{letter}[{number}], v1.{letter}[{count - 1}]")
+                yield s("mov", f"mov {letter}9, v1.{letter}[{number}]")
+                if letter in "sd":
+                    yield s("mov", f"mov {r}9, v1.{letter}[{number}]")
+                if letter in "bh":
+                    yield s("umov", f"umov w9, v1.{letter}[{number}]")
+                if letter != "d":
+                    yield s("smov", f"smov x9, v1.{letter}[{number}]")
+                if letter in "bh":
+                    yield s("smov", f"smov w9, v1.{letter}[{number}]")
+    for kind in _BYTES:
+        yield s("mov", f"mov v9.{kind}, v1.{kind}")
+        yield s("movi", f"movi v9.{kind}, #0x5a")
+    for kind in (*_HALVES, *_WORDS):
+        for op in ("movi", "mvni"):
+            for shift in range(0, _LETTER[kind[-1]], 8):
+                yield s(op, f"{op} v9.{kind}, #0x9c, lsl #{shift}")
+    yield s("movi", "movi v9.2d, #0")
+    yield s("movi", "movi v9.2d, #0xff00ff00ff0000ff")
+    yield s("movi", "movi d9, #0xff00ff00ff0000ff")
+    for code in ("d9, x3", "x9, d1", "s9, w3", "w9, s1", "v9.d[1], x3", "x9, v1.d[1]", "d9, d1", "s9, s1"):
+        yield s("fmov", f"fmov {code}")
+
+    # Memory, with every way to write an address.
+    for r, size in (("b", 1), ("h", 2), ("s", 4), ("d", 8), ("q", 16)):
+        scale = size.bit_length() - 1
+        for op in ("ldr", "str"):
+            some = f"{r}{9 if op == 'ldr' else 1}"
+            unscaled = "ldur" if op == "ldr" else "stur"
+            for base, before, after in _BASES:
+                for address in (f"[{base}]", f"[{base}, #{2 * size}]", f"[{base}, #{before}]!", f"[{base}], #{after}"):
+                    yield s(op, *_around(base, f"{op} {some}, {address}"))
+                for index in ("x1", "w1, uxtw", "w2, sxtw", *((f"x1, lsl #{scale}", f"w1, uxtw #{scale}", f"w2, sxtw #{scale}") if 1 < size < 16 else ())):
+                    yield s(op, *_around(base, f"{op} {some}, [{base}, {index}]"))
+                yield s(unscaled, *_around(base, f"{unscaled} {some}, [{base}, #-5]"))
+    yield s("ldr", "sub x3, x0, x1, lsl #4", "ldr q9, [x3, x1, lsl #4]")
+    yield s("ldr", "ldr q9, table", "ldr d10, table")
+    for r, size in (("s", 4), ("d", 8), ("q", 16)):
+        for base, before, after in (("x0", 2 * size, 3 * size), _BASES[1]):
+            for address in (f"[{base}]", f"[{base}, #{-2 * size}]", f"[{base}, #{before}]!", f"[{base}], #{after}"):
+                yield s("ldp", *_around(base, f"ldp {r}9, {r}10, {address}"))
+                yield s("stp", *_around(base, f"stp {r}1, {r}2, {address}"))
+    for kind in _LANES:
+        size = 16 if kind in ("16b", "8h", "4s", "2d") else 8
+        for base, *_ in _BASES:
+            for op in ("ld1", "st1"):
+                yield s(op, *_around(base, f"{op} {{v9.{kind}}}, [{base}]"))
+                yield s(op, *_around(base, f"{op} {{v9.{kind}}}, [{base}], #{size}"))
+            yield s("ld1r", *_around(base, f"ld1r {{v9.{kind}}}, [{base}]"))
+
+    # How compilers combine them.
+    yield s("addv", "movi v0.2d, #0", "ldp q1, q2, [x0]", "add v0.4s, v0.4s, v1.4s", "add v0.4s, v0.4s, v2.4s", "addv s0, v0.4s", "fmov w9, s0")
+    yield s("ldr", "ldr q1, [x0]", "str w3, [x0, #6]", "ldr q2, [x0], #16", "eor v1.16b, v1.16b, v2.16b", "str q1, [x0, #-32]!")
+
+
 def _mixtures(samples: tuple[Sample, ...], seed: str) -> Iterator[Sample]:
     """Longer blocks, made of the code of twelve samples in a row.
 
@@ -448,14 +765,16 @@ def _mixtures(samples: tuple[Sample, ...], seed: str) -> Iterator[Sample]:
     def fits(sample: Sample) -> bool:
         """Whether the sample is one straight block that leaves the pointer to the buffer alone."""
         jumps = sample.refused or any(line.endswith(":") for line in sample.code)
-        return not jumps and sample.about not in ("ret", "leave") and "], #" not in str(sample.code) and "]!" not in str(sample.code)
+        moves_pointer = any(part in str(sample.code) for part in ("], #", "]!", "and rdi"))
+        return not jumps and not moves_pointer and sample.about not in ("ret", "leave")
 
     draw = random.Random(seed)
     first = [x for x in samples if fits(x)]
     last = [x for x in first if x.answers]
     for number in range(1, 61):
         *some, end = [*draw.choices(first, k=11), draw.choice(last)]
-        yield Sample(f"mixture_{number}", "mixture", tuple(line for x in (*some, end) for line in x.code), end.answers)
+        native = any(x.native for x in (*some, end))
+        yield Sample(f"mixture_{number}", "mixture", tuple(line for x in (*some, end) for line in x.code), end.answers, native=native)
 
 
 SAMPLES = {isa: (*every, *_mixtures(every, isa)) for isa, every in (("x86_64", tuple(x86_64())), ("aarch64", tuple(aarch64())))}
@@ -473,6 +792,61 @@ cell:
 """
 
 
+#: How the test hands a state to :func:`_driver`: 16 registers, 16 vector registers, flags, control register, and where to go.
+RECORD = 704
+AT_VECTORS, AT_FLAGS, AT_CONTROL, AT_TARGET = 128, 640, 648, 656
+#: In the order in which instructions number them.
+GENERAL = tuple(f"r{r}" for r in ("ax", "cx", "dx", "bx", "sp", "bp", "si", "di", *range(8, 16)))
+
+
+def _driver() -> str:
+    """A function that calls samples, one after another, from the states in an array of records, and saves the state after each.
+
+    So one process can run many of them. Each finds the address of ``driver_back`` on its stack.
+    """
+    others = [(8 * n, r) for n, r in enumerate(GENERAL) if r != "rdi"]
+    vectors = [(AT_VECTORS + 32 * n, f"ymm{n}") for n in range(16)]
+    lines = [
+        "driver:",
+        "mov qword ptr [rip + driver_end], rsi",
+        "mov qword ptr [rip + driver_stack], rsp",
+        "1: cmp rdi, qword ptr [rip + driver_end]",
+        "jae 2f",
+        "mov qword ptr [rip + driver_now], rdi",
+        *(f"vmovdqu {name}, ymmword ptr [rdi + {at}]" for at, name in vectors),
+        f"ldmxcsr dword ptr [rdi + {AT_CONTROL}]",
+        f"mov rax, qword ptr [rdi + {AT_TARGET}]",
+        "mov qword ptr [rip + driver_target], rax",
+        f"push qword ptr [rdi + {AT_FLAGS}]",
+        "popfq",
+        *(f"mov {name}, qword ptr [rdi + {at}]" for at, name in others),
+        "mov rdi, qword ptr [rdi + 56]",
+        "jmp qword ptr [rip + driver_target]",
+        "driver_back:",
+        "mov qword ptr [rip + driver_target], rdi",
+        "mov rdi, qword ptr [rip + driver_now]",
+        *(f"mov qword ptr [rdi + {at}], {name}" for at, name in others),
+        "mov rsp, qword ptr [rip + driver_stack]",
+        "pushfq",
+        f"pop qword ptr [rdi + {AT_FLAGS}]",
+        "cld",
+        "mov rax, qword ptr [rip + driver_target]",
+        "mov qword ptr [rdi + 56], rax",
+        f"stmxcsr dword ptr [rdi + {AT_CONTROL}]",
+        *(f"vmovdqu ymmword ptr [rdi + {at}], {name}" for at, name in vectors),
+        f"add rdi, {RECORD}",
+        "jmp 1b",
+        "2: ret",
+        ".size driver, . - driver",
+        ".size driver_back, . - driver_back",
+        ".data",
+        *(f"driver_{name}: .quad 0" for name in ("end", "stack", "now", "target")),
+        ".text",
+    ]
+    marks = [f"{mark} {name}{kind}" for name in ("driver", "driver_back") for mark, kind in ((".globl", ""), (".type", ", @function"))]
+    return "\n".join([*marks, *lines, ""])
+
+
 def source(isa: str) -> str:
     """The assembly file with all samples for one ISA."""
     mark = "@" if isa == "x86_64" else "%"
@@ -482,4 +856,6 @@ def source(isa: str) -> str:
         lines += [f".globl {sample.name}", f".type {sample.name}, {mark}function", ".balign 16", f"{sample.name}:"]
         lines += [f"    {line}" for line in (*sample.code, *sample.answers, "ret")]
         lines.append(f".size {sample.name}, . - {sample.name}")
+    if isa == "x86_64":
+        lines.append(_driver())
     return "\n".join(lines) + _DATA.format(mark=mark)

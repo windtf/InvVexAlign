@@ -1,0 +1,76 @@
+frames.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+000000000001032c <twice>:
+   1032c:      	stp	x29, x30, [sp, #-0x10]!
+   10330:      	mov	x29, sp
+   10334:      	lsl	x0, x0, #1
+   10338:      	ldp	x29, x30, [sp], #0x10
+   1033c:      	ret
+
+0000000000010340 <add_up_in_the_frame>:
+   10340:      	sub	sp, sp, #0x30
+   10344:      	stp	x29, x30, [sp, #0x20]
+   10348:      	add	x29, sp, #0x20
+   1034c:      	stur	x0, [x29, #-0x8]
+   10350:      	str	x1, [sp, #0x10]
+   10354:      	str	w2, [sp, #0xc]
+   10358:      	ldur	x8, [x29, #-0x8]
+   1035c:      	str	wzr, [x8]
+   10360:      	str	wzr, [sp, #0x8]
+   10364:      	ldr	w8, [sp, #0x8]
+   10368:      	ldr	w9, [sp, #0xc]
+   1036c:      	cmp	w8, w9
+   10370:      	b.lo	0x10378 <add_up_in_the_frame+0x38>
+   10374:      	b	0x103ac <add_up_in_the_frame+0x6c>
+   10378:      	ldr	x8, [sp, #0x10]
+   1037c:      	ldr	w9, [sp, #0x8]
+   10380:      	mov	x10, #0x4               // =4
+   10384:      	madd	x8, x9, x10, x8
+   10388:      	ldr	w8, [x8]
+   1038c:      	ldur	x9, [x29, #-0x8]
+   10390:      	ldr	w10, [x9]
+   10394:      	add	w8, w10, w8
+   10398:      	str	w8, [x9]
+   1039c:      	ldr	w8, [sp, #0x8]
+   103a0:      	add	w8, w8, #0x1
+   103a4:      	str	w8, [sp, #0x8]
+   103a8:      	b	0x10364 <add_up_in_the_frame+0x24>
+   103ac:      	ldp	x29, x30, [sp, #0x20]
+   103b0:      	add	sp, sp, #0x30
+   103b4:      	ret
+
+00000000000103b8 <twice_without_d8>:
+   103b8:      	stp	x29, x30, [sp, #-0x10]!
+   103bc:      	mov	x29, sp
+   103c0:      	lsl	x0, x0, #1
+   103c4:      	movi	v8.2d, #0000000000000000
+   103c8:      	ldp	x29, x30, [sp], #0x10
+   103cc:      	ret
+
+00000000000103d0 <twice_and_a_lost_register>:
+   103d0:      	stp	x29, x30, [sp, #-0x10]!
+   103d4:      	mov	x29, sp
+   103d8:      	lsl	x0, x0, #1
+   103dc:      	mov	x19, xzr
+   103e0:      	ldp	x29, x30, [sp], #0x10
+   103e4:      	ret
+
+00000000000103e8 <twice_with_another_register>:
+   103e8:      	stp	x29, x30, [sp, #-0x10]!
+   103ec:      	mov	x29, sp
+   103f0:      	lsl	x0, x0, #1
+   103f4:      	mov	v8.d[1], xzr
+   103f8:      	ldp	x29, x30, [sp], #0x10
+   103fc:      	ret
+
+0000000000010400 <twice_and_a_saved_register>:
+   10400:      	stp	x29, x30, [sp, #-0x20]!
+   10404:      	str	x19, [sp, #0x10]
+   10408:      	mov	x19, x0
+   1040c:      	mov	x29, sp
+   10410:      	lsl	x0, x19, #1
+   10414:      	ldr	x19, [sp, #0x10]
+   10418:      	ldp	x29, x30, [sp], #0x20
+   1041c:      	ret

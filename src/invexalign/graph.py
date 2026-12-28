@@ -12,9 +12,10 @@ pairs the wrong things fails its obligations later.
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
-from itertools import pairwise
+from graphlib import CycleError, TopologicalSorter
+from itertools import chain, pairwise
 
 from .machine import ENTRY, EXIT, Function, Path
 
@@ -74,6 +75,11 @@ class Graph:
         middle = sorted(found - {START, END})
         return tuple(n for n in (START, *middle, END) if n in found)
 
+    @property
+    def size(self) -> int:
+        """How much it takes to write the graph down: every edge, and every block on its paths."""
+        return sum(1 + sum(e.steps) for e in self.edges)
+
     def out(self, node: Node) -> tuple[Edge, ...]:
         return tuple(e for e in self.edges if e.source == node)
 
@@ -131,31 +137,23 @@ def structural_problems(graph: Graph, left: Function, right: Function) -> list[s
     return [problem for problems in graph_checks(graph, left, right).values() for problem in problems]
 
 
-def find_cycle(edges: Sequence[Edge]) -> list[Node] | None:
+def find_cycle(edges: Iterable[Edge]) -> list[Node] | None:
     """A cycle of nodes, first node repeated at the end, or None."""
-    after: dict[Node, list[Node]] = defaultdict(list)
+    order: TopologicalSorter[Node] = TopologicalSorter()
     for edge in edges:
-        after[edge.source].append(edge.target)
-    finished: set[Node] = set()
-    for root in list(after):
-        trail: list[Node] = []
-        stack: list[tuple[Node, bool]] = [(root, False)]
-        while stack:
-            node, leaving = stack.pop()
-            if leaving:
-                trail.pop()
-                finished.add(node)
-            elif node in trail:
-                return [*trail[trail.index(node) :], node]
-            elif node not in finished:
-                trail.append(node)
-                stack.append((node, True))
-                stack += [(n, False) for n in after[node]]
+        order.add(edge.target, edge.source)
+    try:
+        order.prepare()
+    except CycleError as found:
+        return found.args[1]
     return None
 
 
 def components(edges: Sequence[Edge]) -> list[list[Edge]]:
-    """The edges that lie on cycles, grouped by strongly connected component."""
+    """The edges that lie on cycles, grouped by strongly connected component.
+
+    This is the checker's own version, short enough to read. The search uses NetworkX.
+    """
     after: dict[Node, set[Node]] = defaultdict(set)
     for edge in edges:
         after[edge.source].add(edge.target)
@@ -206,55 +204,59 @@ class Simplification:
     history: list[dict] = field(default_factory=list)
 
 
-def simplify(edges: Iterable[Edge], observed: Sequence[tuple[Path, Path]], limit: int = 200) -> Simplification:
+def simplify(edges: Iterable[Edge], observed: Sequence[tuple[Path, Path]], limit: int = 200, weight: Callable[[Node], int] = lambda _: 0) -> Simplification:
     """Reduce a graph the way the paper does, until nothing changes.
 
     An edge whose paths extend another edge from the same node is redundant.
     A node that is not on a loop of its own can be removed by joining each edge
     into it with each edge out of it. Joined edges that no training pair ever
     takes are dropped here, so every edge that is left has rows to point at.
-    Coverage has to prove the dropped ones impossible.
+    Coverage has to prove the dropped ones impossible. Nodes with more ``weight``
+    go first, and among equals the one that is easiest to remove.
     """
-    current = set(edges)
+    out: dict[Node, set[Edge]] = defaultdict(set)
+    for edge in edges:
+        out[edge.source].add(edge)
+    runs = [(_Run(a), _Run(b)) for a, b in dict.fromkeys(observed)]
     history: list[dict] = []
+    fresh = set(out)
     while True:
-        extended = {e for e in current for shorter in current if shorter != e and shorter.source == e.source and shorter.begins(e)}
+        # Only a node with new edges can have edges that extend others.
+        extended = {e for node in fresh for e in out[node] for shorter in out[node] if shorter != e and shorter.begins(e)}
+        fresh.clear()
         if extended:
-            current -= extended
+            for edge in extended:
+                out[edge.source].remove(edge)
             history.append({"step": "drop edges that extend a shorter one", "edges": len(extended)})
-            continue
-        node = _removable(current)
-        if node is None or len(current) > limit:
-            return Simplification(make_graph(current), history)
-        before = [e for e in current if e.target == node]
-        after = [e for e in current if e.source == node]
+        into: dict[Node, list[Edge]] = defaultdict(list)
+        for edge in chain.from_iterable(out.values()):
+            into[edge.target].append(edge)
+        choices = [n for n in {*into, *(n for n, leaving in out.items() if leaving)} - {START, END} if all(e.source != n for e in into[n])]
+        if not choices or sum(map(len, out.values())) > limit:
+            return Simplification(make_graph(chain.from_iterable(out.values())), history)
+        node = min(choices, key=lambda n: (-weight(n), len(into[n]) * len(out[n]), n))
+        before, after = into[node], out.pop(node, set())
         joined = {a.then(b) for a in before for b in after}
-        seen = _taken(joined, observed)
-        current = (current - set(before) - set(after)) | seen
+        seen = {e for e in joined if any(a.has(e.left) and b.has(e.right) for a, b in runs)}
+        for edge in before:
+            out[edge.source].discard(edge)
+        for edge in seen:
+            out[edge.source].add(edge)
+            fresh.add(edge.source)
         history.append({"step": "remove node", "node": list(node), "in": len(before), "out": len(after), "joined": len(joined), "observed": len(seen)})
 
 
-def _removable(edges: set[Edge]) -> Node | None:
-    """The cheapest node to remove that has no edge to itself."""
-    into: dict[Node, int] = defaultdict(int)
-    out: dict[Node, int] = defaultdict(int)
-    looping = set()
-    for edge in edges:
-        out[edge.source] += 1
-        into[edge.target] += 1
-        if edge.source == edge.target:
-            looping.add(edge.source)
-    choices = (into.keys() | out.keys()) - looping - {START, END}
-    return min(choices, key=lambda n: (into[n] * out[n], n), default=None)
+class _Run:
+    """The locations that a trace visits, with an index of where each one is."""
 
+    def __init__(self, trace: Path):
+        self.trace = trace
+        self.starts: dict[str, list[int]] = defaultdict(list)
+        for i, location in enumerate(trace):
+            self.starts[location].append(i)
 
-def _taken(edges: set[Edge], observed: Sequence[tuple[Path, Path]]) -> set[Edge]:
-    """The edges whose two paths both occur in some pair of traces."""
-
-    def occurs(path: Path, trace: Path) -> bool:
-        return any(trace[i : i + len(path)] == path for i in range(len(trace) - len(path) + 1))
-
-    return {e for e in edges if any(occurs(e.left, a) and occurs(e.right, b) for a, b in observed)}
+    def has(self, path: Path) -> bool:
+        return any(self.trace[i : i + len(path)] == path for i in self.starts.get(path[0], ()))
 
 
 # --------------------------------------------------------- walking a graph
@@ -271,6 +273,20 @@ class Exploration:
     accepted: bool
     #: Where a walk got stuck, if one did.
     stuck: tuple[Node, Position] | None
+
+    @property
+    def walk(self) -> list[tuple[Edge, Position, Position]]:
+        """One walk from the start to the end of both traces, if there is any."""
+        into: dict[tuple[Node, Position], tuple[Edge, Position, Position]] = {}
+        for edge, before, after in self.moves:
+            into.setdefault((edge.target, after), (edge, before, after))
+        found = []
+        here = next(((node, position) for node, position in self.visits if node == END), None) if self.accepted else None
+        while here in into:
+            found.append(into[here])  # type: ignore[index]
+            edge, before, _ = found[-1]
+            here = (edge.source, before)
+        return found[::-1]
 
 
 def explore(graph: Graph, left: Path, right: Path) -> Exploration:

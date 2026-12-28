@@ -7,11 +7,13 @@ buffer address in ``a`` and a 32-bit count in the low half of ``n``.
 
 from dataclasses import replace
 
+from invexalign.confirm import AGREES, SIDES, Replay
 from invexalign.contract import Contract, Input, Party, Problem, Region
 from invexalign.isa import TOY
-from invexalign.machine import EXIT, Block, Exit, Function, Load, Store, entry_block
+from invexalign.machine import EXIT, Block, Exit, Function, Load, Store, entry_block, run
 from invexalign.smtlib import Reader
 from invexalign.terms import TRUE, add, and_, bv, bvand, bvnot, bvxor, eq, ite, low, mask, not_, or_, shl, sub, ule, ult, var, zext
+from invexalign.traces import output_of, prepare
 
 A, N, I, P, R, RA = (var(name, 64) for name in ("a", "n", "i", "p", "r", "ra"))
 COUNT = low(N, 32)
@@ -34,7 +36,7 @@ def branch(condition, then, otherwise, after=0, **registers):
 
 def function(symbol, *blocks):
     table = {b.location: b for b in (entry_block("+0"), *blocks)}
-    return Function("toy", symbol, table)
+    return Function("toy", symbol, table, code=symbol.encode())  # evidence has to hold the machine code, and this machine has none
 
 
 def words():
@@ -120,7 +122,7 @@ def contract(**changes):
     reader = Reader({"B": B_, "N": N_})
     settings = {
         "inputs": INPUTS,
-        "region": Region("buffer", base=B_, count=N_, stride=4, align=4),
+        "regions": (Region("buffer", base=B_, count=N_, stride=4, align=4),),
         "must_admit": tuple((text, reader.read(text)) for text in ADMIT),
     }
     return Contract(**{**settings, **changes})
@@ -147,7 +149,7 @@ def paper_f():
         Block("entry", exits=go("q2", i=bv(0, 64))),
         Block("q2", events=body, exits=(Exit(more, "q2", {"i": add(I, bv(1, 64))}, 2), Exit(not_(more), EXIT, {"pc": RA}, 0))),
     ]
-    return Function("toy", "f", {b.location: b for b in blocks})
+    return Function("toy", "f", {b.location: b for b in blocks}, code=b"f")
 
 
 def paper_g():
@@ -162,4 +164,14 @@ def paper_g():
         Block("b'", exits=go("q2")),
         Block("q2", events=body, exits=(Exit(not_(done), "q2", step, 2), Exit(done, EXIT, {"pc": RA}, 0))),
     ]
-    return Function("toy", "g", {b.location: b for b in blocks})
+    return Function("toy", "g", {b.location: b for b in blocks}, code=b"g")
+
+
+def confirm(problem, sample):
+    """Stands in for an engine that reads the machine code by itself. This machine has no code but the one above."""
+    found = []
+    for side, party in zip(SIDES, problem.parties, strict=True):
+        setup = prepare(problem, party, sample)
+        trace = run(party.function, setup.registers, setup.memory, setup.layout, 10_000, setup.return_address)
+        found.append(Replay("stand-in", side, AGREES, independent=True, output=output_of(problem, party, trace)))
+    return found

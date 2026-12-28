@@ -25,7 +25,7 @@ import importer
 import listing
 import rebuild
 
-from invexalign import image
+from invexalign import decoding, image
 
 HERE = pathlib.Path(__file__).resolve().parent
 MANIFEST = HERE / "manifest.json"
@@ -51,11 +51,11 @@ def program(path: str) -> image.Image:
 
 
 @functools.cache
-def body(path: str, function: str) -> tuple[image.Instruction, ...]:
+def body(path: str, function: str) -> tuple[decoding.Instruction, ...]:
     """All instructions of a function. Together they cover each of its bytes once."""
     found = program(path)
     symbol = found.symbol(function)
-    return tuple(image.decode(found.code(symbol), symbol.address))
+    return tuple(decoding.decode(found.code(symbol), symbol.address))
 
 
 # ------------------------------------------------------- where the code comes from
@@ -135,7 +135,7 @@ def _constants(name: str, path: str, function: str) -> list[dict]:
     told = contracts.contract(name).rodata is not None
     for instruction in body(path, function):
         for operand in instruction.operands:
-            if isinstance(operand, image.Memory) and operand.relative and operand.size:
+            if isinstance(operand, decoding.Memory) and operand.relative and operand.size:
                 if "w" in program(path).segment(operand.offset, operand.size).permissions:
                     continue
                 value = program(path).read(operand.offset, operand.size)
@@ -164,7 +164,7 @@ def _side(name: str, role: str) -> dict:
         "size": symbol.size,
         "code sha256": _sha256(program(path).code(symbol)),
         "instructions": len(code),
-        "vector instructions": sum(any(isinstance(o, image.Register) and o.name.startswith("xmm") for o in i.operands) for i in code),
+        "vector instructions": sum(any(isinstance(o, decoding.Register) and o.name.startswith("xmm") for o in i.operands) for i in code),
     }
     if (HERE / "archive" / f"{name}.lst").exists():
         record["archived run"] = _archived(path, side.function, name, 0 if role == "target" else 1)
@@ -296,7 +296,7 @@ def main() -> int:
     check = parser.parse_args().check
     data = manifest()
     bad = problems(data)
-    files = {HERE / entry["disassembly"]: image.disassembly(program(f"binaries/{name}")) for name, entry in data["images"].items()}
+    files = {HERE / entry["disassembly"]: decoding.disassembly(program(f"binaries/{name}")) for name, entry in data["images"].items()}
     files[MANIFEST] = render(data)
     assert json.loads(files[MANIFEST]) == data
     for path, text in files.items():

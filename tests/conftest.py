@@ -1,6 +1,26 @@
+import zlib
+
 import pytest
 
 from invexalign.solver import SolverMissing, find_bitwuzla
+
+#: Files with many long tests. With ``pytest -n``, each case in them may go to another process.
+SPLIT = ("test_matrix", "test_memory", "test_proof")
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(items):
+    """With ``pytest -n 4 --dist loadgroup``, tests that share expensive results run in the same process."""
+    for item in items:
+        item.add_marker(pytest.mark.xdist_group(_group(item)))
+
+
+def _group(item) -> str:
+    file = item.path.stem
+    case = item.callspec.id if hasattr(item, "callspec") else item.name
+    if file == "test_instructions":  # it takes a while to open the samples of an ISA, so one process gets many
+        return f"{case.partition('-')[0]}-{zlib.crc32(case.encode()) % 8}"
+    return f"{file}-{case}" if file in SPLIT else file
 
 
 @pytest.fixture(scope="session")

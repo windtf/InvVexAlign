@@ -1,0 +1,144 @@
+"""How a run of the verifier is set up, and what it comes to.
+
+The search and the lifter are not needed to read a result. So these records have a
+module of their own, which the checker can load without either.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
+
+from .aliasing import Layout
+from .confirm import Replay
+from .contract import STRICT, Problem
+from .graph import Graph
+from .rules import EQUIVALENCE, SAFETY, TERMINATION, Obligation, Rank, claim_of, loops_without_rank
+from .solver import SAT, UNSAT, Answer, Budget, Solver
+from .traces import Mismatch, Pair, TestPlan
+
+if TYPE_CHECKING:
+    from .refine import Refined
+    from .search import Candidate
+
+EQUIVALENT, DIFFERENT, UNDECIDED = "EQUIVALENT", "DIFFERENT", "UNKNOWN"
+
+
+@dataclass(frozen=True)
+class Limits:
+    """Bounds on the search. They can lose a candidate, never a behaviour."""
+
+    #: Different graphs to attempt a proof for, and predicates to turn into graphs, with and without a claim about memory.
+    candidates: int = 8
+    predicates: int = 200
+    edges: int = 60
+    path: int = 400
+
+
+@dataclass(frozen=True)
+class Settings:
+    solver: Solver
+    #: Runs every final query again. It can only ever block a verdict.
+    second: Solver | None = None
+    budget: Budget = field(default_factory=Budget)
+    #: For questions asked while searching, where giving up is cheap.
+    quick: Budget = field(default_factory=lambda: Budget(timeout_ms=20_000))
+    jobs: int = 4
+    plan: TestPlan = field(default_factory=TestPlan)
+    limits: Limits = field(default_factory=Limits)
+    #: Use inputs found by the solver as new training runs.
+    learn_from_failures: bool = True
+    rounds: int = 4
+
+
+@dataclass
+class Checked:
+    """An obligation and the answers it got."""
+
+    obligation: Obligation
+    text: str
+    answer: Answer
+    second: Answer | None = None
+    #: Where the addresses lie, if the question is written for that.
+    layout: Layout | None = None
+
+    @property
+    def conflict(self) -> bool:
+        """The two solvers contradict each other."""
+        return self.second is not None and {self.answer.status, self.second.status} == {SAT, UNSAT}
+
+    @property
+    def holds(self) -> bool:
+        return self.answer.status == self.obligation.expect and not self.conflict
+
+
+@dataclass
+class Attempt:
+    """One graph, what was learned about it, and how its proof went."""
+
+    candidate: Candidate
+    graph: Graph
+    refined: Refined
+    ranks: list[Rank]
+    #: Each check of the graph itself, and the problems it found.
+    checks: dict[str, list[str]]
+    checked: list[Checked]
+    profile: str = STRICT
+
+    @property
+    def structure(self) -> list[str]:
+        return [problem for problems in self.checks.values() for problem in problems]
+
+    def open(self, claim: str) -> list[Checked]:
+        """The obligations of a claim that are refuted or have no answer."""
+        return [c for c in self.checked if not c.holds and claim_of(c.obligation.kind, self.profile) == claim]
+
+    @property
+    def failures(self) -> list[Checked]:
+        """What the equivalence claim still lacks."""
+        return self.open(EQUIVALENCE)
+
+    @property
+    def proved(self) -> bool:
+        return not self.structure and not self.failures
+
+    @property
+    def safe(self) -> bool:
+        """Both functions stay inside the memory they are given, and nothing faults."""
+        return self.proved and not self.open(SAFETY)
+
+    @property
+    def terminates(self) -> bool:
+        return self.proved and not self.open(TERMINATION) and not loops_without_rank(self.graph, self.ranks)
+
+
+@dataclass
+class Counterexample:
+    """An input on which the lifted functions differ, and what other engines make of it."""
+
+    pair: Pair
+    mismatch: Mismatch
+    replays: list[Replay]
+    #: Why it is not confirmed, if it is not.
+    doubt: str = ""
+
+
+@dataclass
+class Outcome:
+    verdict: str
+    reason: str
+    kind: str
+    problem: Problem
+    settings: Settings
+    pairs: list[Pair] = field(default_factory=list)
+    candidates: list[Candidate] = field(default_factory=list)
+    attempt: Attempt | None = None
+    counterexample: Counterexample | None = None
+    #: Obligations that do not depend on a graph, when nothing later was reached.
+    preliminary: list[Checked] = field(default_factory=list)
+    #: What the bounded memory mode listed, if that is what ran.
+    diagnosis: list[dict] = field(default_factory=list)
+    seconds: dict[str, float] = field(default_factory=dict)
+
+
+__all__ = ["DIFFERENT", "EQUIVALENT", "UNDECIDED", "Attempt", "Checked", "Counterexample", "Limits", "Outcome", "Settings"]

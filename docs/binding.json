@@ -1,0 +1,173 @@
+{
+ "library": "bitwuzla 0.11.1",
+ "proofs": [
+  {
+   "proof": "bitflip-cross",
+   "obligations": 76,
+   "same names, kinds and expected answers": true,
+   "assertions": {
+    "identical": 1728,
+    "equivalent": 17,
+    "different": 0
+   },
+   "with other variables": [],
+   "without variables that its simplifier removes": [
+    "exits-L-0x0",
+    "exits-L-0x10",
+    "exits-R-0x14",
+    "exits-R-0x18"
+   ],
+   "generation, processor seconds": {
+    "ours": 0.08,
+    "theirs": 0.06
+   },
+   "bytes": {
+    "ours": 319660,
+    "theirs": 268716
+   },
+   "digest": {
+    "ours": "1c1c8a544495e64ca8e01a166b42b2a26805e2dee65dc7e93465b0d748c9e2dd",
+    "theirs": "1a8bc76a0a57dcb8472a94fcefbdeb3c7e037bd5af45b16e4682c7f3beb5ecb7"
+   },
+   "same answers, all as expected": true,
+   "solver seconds": {
+    "ours": 7.29,
+    "theirs": 9.14
+   },
+   "the same text in a new process": {
+    "ours": true,
+    "theirs": true
+   },
+   "peak memory MB": {
+    "ours": 38,
+    "theirs": 38
+   }
+  },
+  {
+   "proof": "bitflip-x86",
+   "obligations": 100,
+   "same names, kinds and expected answers": true,
+   "assertions": {
+    "identical": 2753,
+    "equivalent": 24,
+    "different": 0
+   },
+   "with other variables": [],
+   "without variables that its simplifier removes": [
+    "exits-L-0x0",
+    "exits-L-0x10",
+    "exits-R-0xe",
+    "exits-R-0x20"
+   ],
+   "generation, processor seconds": {
+    "ours": 0.13,
+    "theirs": 0.12
+   },
+   "bytes": {
+    "ours": 520979,
+    "theirs": 447989
+   },
+   "digest": {
+    "ours": "71f79e3662729f82617d53e0a0406d9ec93dd4c75a6fe37f52d74580be34cdc5",
+    "theirs": "136514458bc61239ed399157813ea10e3e02b49f3a80555a76bb00571cb38827"
+   },
+   "same answers, all as expected": true,
+   "solver seconds": {
+    "ours": 13.06,
+    "theirs": 14.18
+   },
+   "the same text in a new process": {
+    "ours": true,
+    "theirs": false
+   },
+   "peak memory MB": {
+    "ours": 40,
+    "theirs": 40
+   }
+  },
+  {
+   "proof": "s000-gcc",
+   "obligations": 80,
+   "same names, kinds and expected answers": true,
+   "assertions": {
+    "identical": 1855,
+    "equivalent": 0,
+    "different": 0
+   },
+   "with other variables": [],
+   "without variables that its simplifier removes": [
+    "exits-L-0x0",
+    "exits-L-0x1b",
+    "exits-R-0x0",
+    "exits-R-0x33"
+   ],
+   "generation, processor seconds": {
+    "ours": 0.15,
+    "theirs": 0.07
+   },
+   "bytes": {
+    "ours": 343062,
+    "theirs": 274834
+   },
+   "digest": {
+    "ours": "a164f16590c1d459689f5e9580d9a9c4d2d389a68353a845aec12e83e5a9281d",
+    "theirs": "060cd3269fc43c9954505be927bb558fa0ca63ef6955f309686404d11cf4d34a"
+   },
+   "same answers, all as expected": true,
+   "solver seconds": {
+    "ours": 0.56,
+    "theirs": 0.54
+   },
+   "the same text in a new process": {
+    "ours": true,
+    "theirs": false
+   },
+   "peak memory MB": {
+    "ours": 41,
+    "theirs": 41
+   }
+  }
+ ],
+ "exercises": {
+  "operators": {
+   "kinds": 28,
+   "checked": 4480,
+   "differ": []
+  },
+  "heap step of the brief": {
+   "memory-step": {
+    "library": "unsat",
+    "command line": "unsat"
+   },
+   "memory-step-mutant": {
+    "library": "sat",
+    "command line": "sat",
+    "its model satisfies every assertion": true
+   }
+  },
+  "deep store chain": {
+   "length": 3000,
+   "ours": {
+    "processor seconds": 0.22,
+    "bytes": 96147
+   },
+   "theirs": {
+    "processor seconds": 0.03,
+    "bytes": 96154
+   }
+  },
+  "input that is not a query": {
+   "tried": 12,
+   "accepted by the library": [
+    "a quantifier",
+    "two questions",
+    "no question",
+    "anything after the end",
+    "a solver option",
+    "an assumption in the question",
+    "another logic"
+   ],
+   "accepted by our reader": []
+  }
+ }
+}

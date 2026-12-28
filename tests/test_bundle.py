@@ -33,7 +33,7 @@ CASE = {
 def make(bitwuzla, tmp_path_factory):
     def run(right, **settings):
         case = from_mapping(CASE, pathlib.Path())
-        outcome = verify(case.problem(toy.words(), right), Settings(bitwuzla, plan=case.tests, **settings))
+        outcome = verify(case.problem(toy.words(), right), Settings(bitwuzla, plan=case.tests, **settings), toy.confirm)
         folder = tmp_path_factory.mktemp("runs") / "one"
         bundle.write(outcome, case, folder)
         return outcome, folder
@@ -152,6 +152,53 @@ def drop_query(folder):
     edit_json("obligations/index.json", lambda d: d.update(obligations=[e for e in d["obligations"] if e["file"] not in QUERY]))(folder)
 
 
+def lose_file(folder):
+    (folder / QUERY).unlink()
+
+
+def add_file(folder):
+    """A query that nobody lists."""
+    shutil.copyfile(folder / QUERY, folder / "obligations" / "preservation-e9-0.smt2")
+
+
+def add_entry(folder):
+    """A query for a rule that does not exist, listed like the others."""
+    add_file(folder)
+    edit_json("obligations/index.json", lambda d: d["obligations"].append(entry_of(d) | {"id": "preservation-e9-0", "file": "preservation-e9-0.smt2"}))(folder)
+
+
+def entry_of(index):
+    return dict(next(e for e in index["obligations"] if QUERY.endswith(e["file"])))
+
+
+def repeat_entry(data):
+    data["obligations"].append(entry_of(data))
+
+
+def share_file(data):
+    """Two IDs with one file, so that one of the two questions is never asked."""
+    first, second = data["obligations"][:2]
+    second["file"] = first["file"]
+
+
+def turn_around(folder):
+    """The query asks for a state without a difference, which there is, and the index says that it needs one."""
+
+    def negate(text):
+        *lines, goal, check, end = text.split("\n")
+        assert goal.startswith("(assert (") and (check, end) == ("(check-sat)", "")
+        return "\n".join((*lines, f"(assert (not {goal.removeprefix('(assert ')})", check, end))
+
+    edit(QUERY, negate)(folder)
+    edit_json("obligations/index.json", lambda d: [e.update(expected="sat", actual="sat") for e in d["obligations"] if QUERY.endswith(e["file"])])(folder)
+
+
+def swap_exits(data):
+    """The branch after the odd word goes the other way."""
+    one, other = data["blocks"]["+2"]["exits"]
+    one["target"], other["target"] = other["target"], one["target"]
+
+
 def add_fact(data):
     data["nodes"]["n1"]["kept"].append({"kind": "range", "text": "N = 4", "term": "(= N #x00000004)"})
 
@@ -173,6 +220,13 @@ def reseal(folder):
 FORGERIES = {
     "a query made trivially true": (edit(QUERY, lambda s: s.replace("; goal", "(assert false)\n; goal")), "is not the query"),
     "a query deleted with its entry": (drop_query, "is missing"),
+    "a query deleted without its entry": (lose_file, "the query of preservation-e2-0 is not there"),
+    "a query without an entry": (add_file, "obligations/preservation-e9-0.smt2 is not in the index"),
+    "a query for a rule that does not exist": (add_entry, "preservation-e9-0 belongs to no rule"),
+    "an entry that is there twice": (edit_json("obligations/index.json", repeat_entry), "the index lists preservation-e2-0 2 times"),
+    "two entries with one query": (edit_json("obligations/index.json", share_file), "2 times"),
+    "a question turned around": (turn_around, "is not the query"),
+    "an expectation turned around": (edit_json("obligations/index.json", lambda d: d["obligations"][-1].update(expected="sat")), "is not the query"),
     "a query that is cut short": (edit(QUERY, lambda s: s[:-20]), "is not a valid query"),
     "a query that uses integers": (edit(QUERY, lambda s: s.replace("(declare-const B (_ BitVec 64))", "(declare-const B Int)")), "is not a valid query"),
     "a query with two checks": (edit(QUERY, lambda s: s.replace("(check-sat)", "(check-sat)\n(check-sat)")), "is not a valid query"),
@@ -180,6 +234,8 @@ FORGERIES = {
     "an edge deleted": (edit_json("alignment.json", lambda d: d["edges"].pop(1)), "cannot read the evidence"),
     "an invented invariant": (edit_json("invariants.json", add_fact), "is not the query"),
     "other block semantics": (edit_json("functions/right.json", swap_block), "is not the query"),
+    "a branch that goes the other way": (edit_json("functions/right.json", swap_exits), "is not the query"),
+    "an exit deleted": (edit_json("functions/right.json", lambda d: d["blocks"]["+2"]["exits"].pop()), "+2 does not lead to +3"),
     "a rank deleted": (edit_json("invariants.json", lambda d: d["ranks"].clear()), "belongs to no rule"),
     "a weaker contract": (edit_json("case.json", lambda d: d["contract"].update(assume={"short": "(bvult N #x00000009)"})), "is not the query"),
     "a wrong answer in the index": (edit_json("obligations/index.json", lambda d: d["obligations"][-1].update(actual="sat")), "but the bundle says sat"),
@@ -199,6 +255,43 @@ def test_a_forged_bundle_is_rejected_even_with_a_matching_manifest(proved, bitwu
     report = recheck(folder, bitwuzla)
     assert not report.accepted
     assert any(reason in p for p in report.problems), report.problems
+    if name == "a question turned around":  # the solver has an answer for it, and even the one that the index asks for
+        assert report.problems == [f"preservation-e2-0 {reason} that the graph and invariants call for"]
+
+
+OTHER_FORMATS = {
+    "a later version": (edit_json("result.json", lambda d: d.update(schema=3)), "it has schema 3, and this version reads 1 and 2"),
+    "no version": (edit_json("result.json", lambda d: d.pop("schema")), "KeyError"),
+    "no machine code": (edit_json("functions/left.json", lambda d: d.pop("code")), "there is no machine code for words"),
+    "no profile": (edit_json("result.json", lambda d: d.pop("contract profile")), "KeyError"),
+    "another profile": (edit_json("result.json", lambda d: d.update({"contract profile": "historical"})), "another contract profile"),
+}
+
+
+@pytest.mark.parametrize("name", OTHER_FORMATS)
+def test_a_bundle_that_is_not_understood_is_not_accepted(proved, bitwuzla, tmp_path, name):
+    change, reason = OTHER_FORMATS[name]
+    folder = tmp_path / "copy"
+    shutil.copytree(proved[1], folder)
+    change(folder)
+    reseal(folder)
+    with pytest.raises(bundle.BundleError, match=reason):
+        bundle.read(folder)
+    assert main(["recheck", str(folder)]) != 0
+
+
+def test_the_first_version_can_still_be_read(proved, bitwuzla, tmp_path):
+    """It did not record the machine code or the profile. What it does say is checked as before."""
+    folder = tmp_path / "copy"
+    shutil.copytree(proved[1], folder)
+    edit_json("result.json", lambda d: (d.update(schema=1), d.pop("contract profile")))(folder)
+    for side in ("left", "right"):
+        edit_json(f"functions/{side}.json", lambda d: d.pop("code"))(folder)
+    reseal(folder)
+    assert recheck(folder, bitwuzla).accepted
+    edit_json("alignment.json", lambda d: d["edges"].pop(1))(folder)
+    reseal(folder)
+    assert not recheck(folder, bitwuzla).accepted
 
 
 @pytest.mark.parametrize("change", ["missing", "extra", "changed", "no manifest"])
@@ -248,10 +341,11 @@ def test_recheck_on_the_command_line(proved, tmp_path, capsys):
     assert "REJECTED" in capsys.readouterr().out
 
 
-def test_replay_on_the_command_line(refuted, capsys):
-    assert main(["replay", str(refuted[1] / "counterexample.json")]) == 0
+def test_replay_without_an_independent_engine_says_that_nothing_is_confirmed(refuted, capsys):
+    assert main(["replay", str(refuted[1] / "counterexample.json")]) == 2
     shown = capsys.readouterr().out
-    assert "as recorded" in shown and "reproduced: byte 4 of buffer" in shown
+    assert "left  on lifted" in shown and "  as recorded" in shown and "skipped: unicorn does not run toy" in shown
+    assert "not confirmed: byte 4 of buffer" in shown and "reproduced" not in shown
 
 
 def test_replay_notices_a_difference_that_does_not_come_back(refuted, tmp_path, capsys):

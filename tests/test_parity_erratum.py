@@ -9,7 +9,7 @@ import importer
 import listing
 import pytest
 
-from invexalign import image
+from invexalign import decoding, image
 
 unicorn = pytest.importorskip("unicorn")
 RECORD = json.loads(erratum.RECORD.read_text())
@@ -32,7 +32,7 @@ def code(source, name):
 def test_the_logs_are_about_the_code_that_the_next_test_runs():
     for name in ("bitflip_same", "bitflip_wrong"):
         address, found = code(PAIR, name)
-        body = list(image.decode(found, address))
+        body = list(decoding.decode(found, address))
         assert listing.compare_extracted(name, body, (erratum.FOLDER / f"{name}.s").read_text()).agrees
 
 
