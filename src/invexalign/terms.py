@@ -308,8 +308,16 @@ def implies(a: Term, b: Term) -> Term:
 def eq(a: Term, b: Term) -> Term:
     if a.sort != b.sort:
         raise SortError(f"cannot compare {a.sort} with {b.sort}")
-    if a.op == "bvsub" and _is_zero(b):
-        return eq(*a.args)
+    if a.is_const:
+        a, b = b, a
+    if b.is_const and isinstance(b.sort, int):
+        first, *rest = a.args or (a,)
+        if a.op == "bvsub" and _is_zero(b):
+            return eq(*a.args)
+        if a.op in ("bvadd", "bvsub") and rest[0].is_const:
+            return eq(first, (sub if a.op == "bvadd" else add)(b, rest[0]))
+        if a.op == "zero_extend":
+            return eq(first, bv(b.value, first.sort)) if b.value < 1 << first.sort else FALSE  # type: ignore[operator, arg-type]
     return TRUE if a is b else _node("=", BOOL, (a, b))
 
 
@@ -347,13 +355,12 @@ def _is_zero(term: Term) -> bool:
 
 
 def add(a: Term, b: Term) -> Term:
-    if _is_zero(b):
-        _width(a, b)
-        return a
-    if _is_zero(a):
-        _width(a, b)
-        return b
-    return _arithmetic("bvadd", a, b)
+    width = _width(a, b)
+    if a.is_const:
+        a, b = b, a
+    if b.is_const and a.op == "bvadd" and a.args[1].is_const:
+        a, b = a.args[0], bv(a.args[1].value + b.value, width)  # type: ignore[operator]
+    return a if _is_zero(b) else _arithmetic("bvadd", a, b)
 
 
 def sub(a: Term, b: Term) -> Term:
@@ -402,6 +409,8 @@ def shl(a: Term, b: Term) -> Term:
 def scaled(a: Term, factor: int) -> Term:
     """``a * factor``, as a shift when that is possible."""
     assert isinstance(a.sort, int) and factor > 0
+    if factor == 1:
+        return a
     if factor & (factor - 1):
         return mul(a, bv(factor, a.sort))
     return shl(a, bv(factor.bit_length() - 1, a.sort))
@@ -471,6 +480,15 @@ def extract(high: int, low_: int, a: Term) -> Term:
         raise SortError(f"cannot take bits {high}:{low_} of a {width}-bit value")
     if low_ == 0 and high == width - 1:
         return a
+    if a.op == "extract":
+        start = a.param[1]  # type: ignore[index]
+        return extract(start + high, start + low_, a.args[0])
+    if a.op == "zero_extend":
+        inner = a.args[0]
+        if high < inner.sort:  # type: ignore[operator]
+            return extract(high, low_, inner)
+        if low_ >= inner.sort:  # type: ignore[operator]
+            return bv(0, high - low_ + 1)
     return _node("extract", high - low_ + 1, (a,), (high, low_))
 
 
@@ -484,6 +502,8 @@ def zext(a: Term, width: int) -> Term:
     extra = width - _width(a)
     if extra < 0:
         raise SortError(f"cannot extend {a.sort} bits to {width}")
+    if a.op == "zero_extend":
+        return zext(a.args[0], width)
     return a if extra == 0 else _node("zero_extend", width, (a,), extra)
 
 
@@ -631,6 +651,10 @@ def rebuild(term: Term, args: tuple[Term, ...]) -> Term:
             return select(*args)
         case "store":
             return store(*args)
+        case "extract":
+            return extract(*term.param, *args)  # type: ignore[misc]
+        case "zero_extend":
+            return zext(*args, term.sort)  # type: ignore[arg-type]
     return _node(term.op, term.sort, args, term.param)
 
 
@@ -654,29 +678,41 @@ _INFIX = {
 }
 
 
-def show(term: Term, limit: int = 400) -> str:
-    """A short infix rendering for messages and reports."""
+#: What to write for the opposite of a comparison.
+_OPPOSITE = {"=": "!=", "bvult": ">=", "bvule": ">"}
 
-    def walk(t: Term, depth: int) -> str:
+
+def show(term: Term, limit: int = 400) -> str:
+    """A short infix rendering for messages and reports. Comparisons are unsigned."""
+
+    def number(value: int) -> str:
+        return str(value) if value < 1024 else hex(value)
+
+    def walk(t: Term, depth: int, alone: bool) -> str:
+        """The text for ``t``, which stands alone or next to an operator."""
         if t.op == "const":
-            if isinstance(t.param, bool):
-                return str(t.param).lower()
-            return str(t.param) if t.param < 1024 else hex(t.param)  # type: ignore[operator]
+            return str(t.param).lower() if isinstance(t.param, bool) else number(t.param)  # type: ignore[arg-type]
         if t.op == "var":
             return str(t.param)
         if depth > 12:
             return "…"
         if t.op == "bvshl" and t.args[1].is_const and t.args[1].value < 8:
-            return f"{1 << t.args[1].value}*{walk(t.args[0], depth + 1)}"
-        parts = [walk(a, depth + 1) for a in t.args]
-        if t.op in _INFIX:
-            return "(" + f" {_INFIX[t.op]} ".join(parts) + ")"
+            return f"{1 << t.args[1].value}*{walk(t.args[0], depth + 1, False)}"
         if t.op == "extract":
             high, low_ = t.param  # type: ignore[misc]
-            return f"{parts[0]}[{high}:{low_}]"
-        if t.op == "select":
-            return f"{parts[0]}[{parts[1]}]"
-        return f"{t.op}({', '.join(parts)})"
+            return f"{walk(t.args[0], depth + 1, False)}[{high}:{low_}]"
+        sign = _INFIX.get(t.op)
+        if t.op == "not" and t.args[0].op in _OPPOSITE:
+            t = t.args[0]
+            sign = _OPPOSITE[t.op]
+        compares = sign in ("=", "!=", "<", "<=", ">", ">=")
+        parts = [walk(a, depth + 1, sign is None or (compares and a.op in ("bvadd", "bvsub", "bvmul"))) for a in t.args]
+        if t.op == "bvadd" and t.args[1].is_const and -1024 < (less := signed(t.args[1].value, t.sort)) < 0:  # type: ignore[arg-type]
+            sign, parts[1] = "-", number(-less)
+        if sign:
+            text = f" {sign} ".join(parts)
+            return text if alone else f"({text})"
+        return f"{parts[0]}[{parts[1]}]" if t.op == "select" else f"{t.op}({', '.join(parts)})"
 
-    text = walk(term, 0)
+    text = walk(term, 0, True)
     return text if len(text) <= limit else text[: limit - 1] + "…"

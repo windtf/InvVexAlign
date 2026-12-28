@@ -165,8 +165,8 @@ SHORT = (("at most eight words", ule(toy.N_, bv(8, 32))),)
     [
         ({"right": toy.lost_successor()}, "successor", "always takes an exit that is known"),
         ({"right": toy.past_the_end()}, "safety", "outside the public region"),
-        ({"right": toy.calls_out(40000)}, "unsupported", "!syscall@+0"),
-        ({"right": toy.calls_out(4)}, "unsupported", "!syscall@+0"),
+        ({"right": toy.calls_out(40000)}, "unsupported", "syscall at +0"),
+        ({"right": toy.calls_out(4)}, "unsupported", "syscall at +0"),
         ({"problem": toy.problem(assume=(("nothing is allowed", FALSE),))}, "contract", "some input satisfies the contract"),
         ({"problem": toy.problem(must_admit=NINE, assume=SHORT)}, "contract", "a long buffer"),
         ({"budget": Budget(timeout_ms=100)}, "timeout", "time limit of 100 ms"),

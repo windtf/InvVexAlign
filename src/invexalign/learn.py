@@ -107,7 +107,7 @@ def loop_addresses(problem: Problem, index: int) -> list[Value]:
         for event in party.function.blocks[location].events:
             if event.region == PUBLIC and event.address.op != "var" and registers.issuperset(variables(event.address)):
                 term = runner.rename(event.address)
-                found[term] = Value(show(term).removeprefix("(").removesuffix(")"), term)
+                found[term] = Value(show(term), term)
     return list(found.values())
 
 

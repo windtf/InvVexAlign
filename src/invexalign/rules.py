@@ -1,7 +1,7 @@
 """The proof rules: what has to be shown for a graph and its invariants.
 
 Every rule yields :class:`Obligation` objects, each of which becomes one solver
-query. Together with :func:`invexalign.graph.structural_problems` they make up the
+query. Together with :func:`invexalign.graph.graph_checks` they make up the
 whole argument:
 
 * **entry**: the contract can be met, and allows the inputs it says it allows.
@@ -171,7 +171,7 @@ class Rules:
             yield Obligation(
                 f"safety-{name}-{party.label}{number}-{position}",
                 "safety",
-                f"from {name}, {text}",
+                f"{text} on the way from {name}",
                 known,
                 (*run, Assertion(goal, f"goal: not so: {text}")),
                 refs={"node": name, "side": party.label, "path": list(prefix), "instruction": access.at},
@@ -185,7 +185,7 @@ class Rules:
             yield Obligation(
                 f"coverage-{name}-{number}",
                 "coverage",
-                f"from {name}, no input makes L take {_arrow(u)} while R takes {_arrow(v)}",
+                f"no state at {name} makes L take {_arrow(u)} while R takes {_arrow(v)}",
                 tuple(self.known(node)),
                 (*self.follows(left, u), *self.follows(right, v)),
                 refs={"node": name, "left": list(u), "right": list(v)},

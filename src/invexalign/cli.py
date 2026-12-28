@@ -34,6 +34,9 @@ def main(arguments: Sequence[str] | None = None) -> int:
     except (CaseError, BundleError, SolverMissing, LiftMissing) as problem:
         print(f"aligncheck: {problem}", file=sys.stderr)
         return ERROR_STATUS
+    except BrokenPipeError:  # whoever read the output has seen enough
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return ERROR_STATUS
 
 
 class LiftMissing(RuntimeError):
@@ -195,6 +198,11 @@ def _explain(options: argparse.Namespace) -> int:
     for entry in alignment["edges"]:
         if options.edge in (None, entry["name"]):
             _show_edge(entry, traces)
+    if not options.edge and bundle.result["claims"][1]["status"] == "proved":
+        print("\nboth functions return, because every loop runs out:")
+        for rank in bundle.ranks:
+            for edge, amount in rank.falls.items():
+                print(f"  along {bundle.graph.edge_name(edge)}, {rank.terms[edge.source][0]} falls{f' by {amount}' if amount else ''}")
     return 0
 
 
