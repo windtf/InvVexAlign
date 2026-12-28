@@ -1,223 +1,87 @@
+400536 <sum_positive>, 73 bytes
+400536:  55                                             pushq %rbp
+400537:  48 89 e5                                       movq %rsp, %rbp
+40053a:  89 7d ec                                       movl %edi, -0x14(%rbp)
+40053d:  48 c7 45 f8 c0 10 60 00                        movq $0x6010c0, -8(%rbp)
+400545:  c7 45 f4 00 00 00 00                           movl $0, -0xc(%rbp)
+40054c:  eb 27                                          jmp 0x400575
+40054e:  48 8b 45 f8                                    movq -8(%rbp), %rax
+400552:  8b 00                                          movl (%rax), %eax
+400554:  85 c0                                          testl %eax, %eax
+400556:  7e 14                                          jle 0x40056c
+400558:  48 8b 45 f8                                    movq -8(%rbp), %rax
+40055c:  8b 10                                          movl (%rax), %edx
+40055e:  8b 05 1c 0b 20 00                              movl 0x200b1c(%rip), %eax
+400564:  01 d0                                          addl %edx, %eax
+400566:  89 05 14 0b 20 00                              movl %eax, 0x200b14(%rip)
+40056c:  83 45 f4 01                                    addl $1, -0xc(%rbp)
+400570:  48 83 45 f8 04                                 addq $4, -8(%rbp)
+400575:  8b 45 f4                                       movl -0xc(%rbp), %eax
+400578:  3b 45 ec                                       cmpl -0x14(%rbp), %eax
+40057b:  7c d1                                          jl 0x40054e
+40057d:  5d                                             popq %rbp
+40057e:  c3                                             retq
 
-aplas17-gcc-O0:     file format elf64-x86-64
+40057f <main>, 97 bytes
+40057f:  55                                             pushq %rbp
+400580:  48 89 e5                                       movq %rsp, %rbp
+400583:  48 83 ec 20                                    subq $0x20, %rsp
+400587:  89 7d ec                                       movl %edi, -0x14(%rbp)
+40058a:  48 89 75 e0                                    movq %rsi, -0x20(%rbp)
+40058e:  c7 05 e8 0a 20 00 00 00 00 00                  movl $0, 0x200ae8(%rip)
+400598:  48 c7 45 f8 00 00 00 00                        movq $0, -8(%rbp)
+4005a0:  eb 16                                          jmp 0x4005b8
+4005a2:  48 8b 45 f8                                    movq -8(%rbp), %rax
+4005a6:  89 c2                                          movl %eax, %edx
+4005a8:  48 8b 45 f8                                    movq -8(%rbp), %rax
+4005ac:  89 14 85 c0 10 60 00                           movl %edx, 0x6010c0(, %rax, 4)
+4005b3:  48 83 45 f8 01                                 addq $1, -8(%rbp)
+4005b8:  48 81 7d f8 8f 00 00 00                        cmpq $0x8f, -8(%rbp)
+4005c0:  76 e0                                          jbe 0x4005a2
+4005c2:  8b 05 b8 0a 20 00                              movl 0x200ab8(%rip), %eax
+4005c8:  89 c6                                          movl %eax, %esi
+4005ca:  bf 64 06 40 00                                 movl $0x400664, %edi
+4005cf:  b8 00 00 00 00                                 movl $0, %eax
+4005d4:  e8 37 fe ff ff                                 callq 0x400410
+4005d9:  b8 00 00 00 00                                 movl $0, %eax
+4005de:  c9                                             leave
+4005df:  c3                                             retq
 
+4005e0 <__libc_csu_init>, 101 bytes
+4005e0:  41 57                                          pushq %r15
+4005e2:  41 89 ff                                       movl %edi, %r15d
+4005e5:  41 56                                          pushq %r14
+4005e7:  49 89 f6                                       movq %rsi, %r14
+4005ea:  41 55                                          pushq %r13
+4005ec:  49 89 d5                                       movq %rdx, %r13
+4005ef:  41 54                                          pushq %r12
+4005f1:  4c 8d 25 18 08 20 00                           leaq 0x200818(%rip), %r12
+4005f8:  55                                             pushq %rbp
+4005f9:  48 8d 2d 18 08 20 00                           leaq 0x200818(%rip), %rbp
+400600:  53                                             pushq %rbx
+400601:  4c 29 e5                                       subq %r12, %rbp
+400604:  31 db                                          xorl %ebx, %ebx
+400606:  48 c1 fd 03                                    sarq $3, %rbp
+40060a:  48 83 ec 08                                    subq $8, %rsp
+40060e:  e8 cd fd ff ff                                 callq 0x4003e0
+400613:  48 85 ed                                       testq %rbp, %rbp
+400616:  74 1e                                          je 0x400636
+400618:  0f 1f 84 00 00 00 00 00                        nopl (%rax, %rax)
+400620:  4c 89 ea                                       movq %r13, %rdx
+400623:  4c 89 f6                                       movq %r14, %rsi
+400626:  44 89 ff                                       movl %r15d, %edi
+400629:  41 ff 14 dc                                    callq *(%r12, %rbx, 8)
+40062d:  48 83 c3 01                                    addq $1, %rbx
+400631:  48 39 eb                                       cmpq %rbp, %rbx
+400634:  75 ea                                          jne 0x400620
+400636:  48 83 c4 08                                    addq $8, %rsp
+40063a:  5b                                             popq %rbx
+40063b:  5d                                             popq %rbp
+40063c:  41 5c                                          popq %r12
+40063e:  41 5d                                          popq %r13
+400640:  41 5e                                          popq %r14
+400642:  41 5f                                          popq %r15
+400644:  c3                                             retq
 
-Disassembly of section .init:
-
-00000000004003e0 <_init>:
-  4003e0:	48 83 ec 08          	subq   $0x8,%rsp
-  4003e4:	48 8b 05 0d 0c 20 00 	movq   0x200c0d(%rip),%rax        # 600ff8 <_DYNAMIC+0x1d0>
-  4003eb:	48 85 c0             	testq  %rax,%rax
-  4003ee:	74 05                	je     4003f5 <_init+0x15>
-  4003f0:	e8 3b 00 00 00       	callq  400430 <__gmon_start__@plt>
-  4003f5:	48 83 c4 08          	addq   $0x8,%rsp
-  4003f9:	c3                   	retq   
-
-Disassembly of section .plt:
-
-0000000000400400 <printf@plt-0x10>:
-  400400:	ff 35 02 0c 20 00    	pushq  0x200c02(%rip)        # 601008 <_GLOBAL_OFFSET_TABLE_+0x8>
-  400406:	ff 25 04 0c 20 00    	jmpq   *0x200c04(%rip)        # 601010 <_GLOBAL_OFFSET_TABLE_+0x10>
-  40040c:	0f 1f 40 00          	nopl   0x0(%rax)
-
-0000000000400410 <printf@plt>:
-  400410:	ff 25 02 0c 20 00    	jmpq   *0x200c02(%rip)        # 601018 <_GLOBAL_OFFSET_TABLE_+0x18>
-  400416:	68 00 00 00 00       	pushq  $0x0
-  40041b:	e9 e0 ff ff ff       	jmpq   400400 <_init+0x20>
-
-0000000000400420 <__libc_start_main@plt>:
-  400420:	ff 25 fa 0b 20 00    	jmpq   *0x200bfa(%rip)        # 601020 <_GLOBAL_OFFSET_TABLE_+0x20>
-  400426:	68 01 00 00 00       	pushq  $0x1
-  40042b:	e9 d0 ff ff ff       	jmpq   400400 <_init+0x20>
-
-0000000000400430 <__gmon_start__@plt>:
-  400430:	ff 25 f2 0b 20 00    	jmpq   *0x200bf2(%rip)        # 601028 <_GLOBAL_OFFSET_TABLE_+0x28>
-  400436:	68 02 00 00 00       	pushq  $0x2
-  40043b:	e9 c0 ff ff ff       	jmpq   400400 <_init+0x20>
-
-Disassembly of section .text:
-
-0000000000400440 <_start>:
-  400440:	31 ed                	xorl   %ebp,%ebp
-  400442:	49 89 d1             	movq   %rdx,%r9
-  400445:	5e                   	popq   %rsi
-  400446:	48 89 e2             	movq   %rsp,%rdx
-  400449:	48 83 e4 f0          	andq   $0xfffffffffffffff0,%rsp
-  40044d:	50                   	pushq  %rax
-  40044e:	54                   	pushq  %rsp
-  40044f:	49 c7 c0 50 06 40 00 	movq   $0x400650,%r8
-  400456:	48 c7 c1 e0 05 40 00 	movq   $0x4005e0,%rcx
-  40045d:	48 c7 c7 7f 05 40 00 	movq   $0x40057f,%rdi
-  400464:	e8 b7 ff ff ff       	callq  400420 <__libc_start_main@plt>
-  400469:	f4                   	hlt    
-  40046a:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
-
-0000000000400470 <deregister_tm_clones>:
-  400470:	b8 47 10 60 00       	movl   $0x601047,%eax
-  400475:	55                   	pushq  %rbp
-  400476:	48 2d 40 10 60 00    	subq   $0x601040,%rax
-  40047c:	48 83 f8 0e          	cmpq   $0xe,%rax
-  400480:	48 89 e5             	movq   %rsp,%rbp
-  400483:	76 1b                	jbe    4004a0 <deregister_tm_clones+0x30>
-  400485:	b8 00 00 00 00       	movl   $0x0,%eax
-  40048a:	48 85 c0             	testq  %rax,%rax
-  40048d:	74 11                	je     4004a0 <deregister_tm_clones+0x30>
-  40048f:	5d                   	popq   %rbp
-  400490:	bf 40 10 60 00       	movl   $0x601040,%edi
-  400495:	ff e0                	jmpq   *%rax
-  400497:	66 0f 1f 84 00 00 00 	nopw   0x0(%rax,%rax,1)
-  40049e:	00 00 
-  4004a0:	5d                   	popq   %rbp
-  4004a1:	c3                   	retq   
-  4004a2:	66 66 66 66 66 2e 0f 	data32 data32 data32 data32 nopw %cs:0x0(%rax,%rax,1)
-  4004a9:	1f 84 00 00 00 00 00 
-
-00000000004004b0 <register_tm_clones>:
-  4004b0:	be 40 10 60 00       	movl   $0x601040,%esi
-  4004b5:	55                   	pushq  %rbp
-  4004b6:	48 81 ee 40 10 60 00 	subq   $0x601040,%rsi
-  4004bd:	48 c1 fe 03          	sarq   $0x3,%rsi
-  4004c1:	48 89 e5             	movq   %rsp,%rbp
-  4004c4:	48 89 f0             	movq   %rsi,%rax
-  4004c7:	48 c1 e8 3f          	shrq   $0x3f,%rax
-  4004cb:	48 01 c6             	addq   %rax,%rsi
-  4004ce:	48 d1 fe             	sarq   %rsi
-  4004d1:	74 15                	je     4004e8 <register_tm_clones+0x38>
-  4004d3:	b8 00 00 00 00       	movl   $0x0,%eax
-  4004d8:	48 85 c0             	testq  %rax,%rax
-  4004db:	74 0b                	je     4004e8 <register_tm_clones+0x38>
-  4004dd:	5d                   	popq   %rbp
-  4004de:	bf 40 10 60 00       	movl   $0x601040,%edi
-  4004e3:	ff e0                	jmpq   *%rax
-  4004e5:	0f 1f 00             	nopl   (%rax)
-  4004e8:	5d                   	popq   %rbp
-  4004e9:	c3                   	retq   
-  4004ea:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
-
-00000000004004f0 <__do_global_dtors_aux>:
-  4004f0:	80 3d 49 0b 20 00 00 	cmpb   $0x0,0x200b49(%rip)        # 601040 <__TMC_END__>
-  4004f7:	75 11                	jne    40050a <__do_global_dtors_aux+0x1a>
-  4004f9:	55                   	pushq  %rbp
-  4004fa:	48 89 e5             	movq   %rsp,%rbp
-  4004fd:	e8 6e ff ff ff       	callq  400470 <deregister_tm_clones>
-  400502:	5d                   	popq   %rbp
-  400503:	c6 05 36 0b 20 00 01 	movb   $0x1,0x200b36(%rip)        # 601040 <__TMC_END__>
-  40050a:	f3 c3                	repz retq 
-  40050c:	0f 1f 40 00          	nopl   0x0(%rax)
-
-0000000000400510 <frame_dummy>:
-  400510:	bf 20 0e 60 00       	movl   $0x600e20,%edi
-  400515:	48 83 3f 00          	cmpq   $0x0,(%rdi)
-  400519:	75 05                	jne    400520 <frame_dummy+0x10>
-  40051b:	eb 93                	jmp    4004b0 <register_tm_clones>
-  40051d:	0f 1f 00             	nopl   (%rax)
-  400520:	b8 00 00 00 00       	movl   $0x0,%eax
-  400525:	48 85 c0             	testq  %rax,%rax
-  400528:	74 f1                	je     40051b <frame_dummy+0xb>
-  40052a:	55                   	pushq  %rbp
-  40052b:	48 89 e5             	movq   %rsp,%rbp
-  40052e:	ff d0                	callq  *%rax
-  400530:	5d                   	popq   %rbp
-  400531:	e9 7a ff ff ff       	jmpq   4004b0 <register_tm_clones>
-
-0000000000400536 <sum_positive>:
-  400536:	55                   	pushq  %rbp
-  400537:	48 89 e5             	movq   %rsp,%rbp
-  40053a:	89 7d ec             	movl   %edi,-0x14(%rbp)
-  40053d:	48 c7 45 f8 c0 10 60 	movq   $0x6010c0,-0x8(%rbp)
-  400544:	00 
-  400545:	c7 45 f4 00 00 00 00 	movl   $0x0,-0xc(%rbp)
-  40054c:	eb 27                	jmp    400575 <sum_positive+0x3f>
-  40054e:	48 8b 45 f8          	movq   -0x8(%rbp),%rax
-  400552:	8b 00                	movl   (%rax),%eax
-  400554:	85 c0                	testl  %eax,%eax
-  400556:	7e 14                	jle    40056c <sum_positive+0x36>
-  400558:	48 8b 45 f8          	movq   -0x8(%rbp),%rax
-  40055c:	8b 10                	movl   (%rax),%edx
-  40055e:	8b 05 1c 0b 20 00    	movl   0x200b1c(%rip),%eax        # 601080 <sum>
-  400564:	01 d0                	addl   %edx,%eax
-  400566:	89 05 14 0b 20 00    	movl   %eax,0x200b14(%rip)        # 601080 <sum>
-  40056c:	83 45 f4 01          	addl   $0x1,-0xc(%rbp)
-  400570:	48 83 45 f8 04       	addq   $0x4,-0x8(%rbp)
-  400575:	8b 45 f4             	movl   -0xc(%rbp),%eax
-  400578:	3b 45 ec             	cmpl   -0x14(%rbp),%eax
-  40057b:	7c d1                	jl     40054e <sum_positive+0x18>
-  40057d:	5d                   	popq   %rbp
-  40057e:	c3                   	retq   
-
-000000000040057f <main>:
-  40057f:	55                   	pushq  %rbp
-  400580:	48 89 e5             	movq   %rsp,%rbp
-  400583:	48 83 ec 20          	subq   $0x20,%rsp
-  400587:	89 7d ec             	movl   %edi,-0x14(%rbp)
-  40058a:	48 89 75 e0          	movq   %rsi,-0x20(%rbp)
-  40058e:	c7 05 e8 0a 20 00 00 	movl   $0x0,0x200ae8(%rip)        # 601080 <sum>
-  400595:	00 00 00 
-  400598:	48 c7 45 f8 00 00 00 	movq   $0x0,-0x8(%rbp)
-  40059f:	00 
-  4005a0:	eb 16                	jmp    4005b8 <main+0x39>
-  4005a2:	48 8b 45 f8          	movq   -0x8(%rbp),%rax
-  4005a6:	89 c2                	movl   %eax,%edx
-  4005a8:	48 8b 45 f8          	movq   -0x8(%rbp),%rax
-  4005ac:	89 14 85 c0 10 60 00 	movl   %edx,0x6010c0(,%rax,4)
-  4005b3:	48 83 45 f8 01       	addq   $0x1,-0x8(%rbp)
-  4005b8:	48 81 7d f8 8f 00 00 	cmpq   $0x8f,-0x8(%rbp)
-  4005bf:	00 
-  4005c0:	76 e0                	jbe    4005a2 <main+0x23>
-  4005c2:	8b 05 b8 0a 20 00    	movl   0x200ab8(%rip),%eax        # 601080 <sum>
-  4005c8:	89 c6                	movl   %eax,%esi
-  4005ca:	bf 64 06 40 00       	movl   $0x400664,%edi
-  4005cf:	b8 00 00 00 00       	movl   $0x0,%eax
-  4005d4:	e8 37 fe ff ff       	callq  400410 <printf@plt>
-  4005d9:	b8 00 00 00 00       	movl   $0x0,%eax
-  4005de:	c9                   	leaveq 
-  4005df:	c3                   	retq   
-
-00000000004005e0 <__libc_csu_init>:
-  4005e0:	41 57                	pushq  %r15
-  4005e2:	41 89 ff             	movl   %edi,%r15d
-  4005e5:	41 56                	pushq  %r14
-  4005e7:	49 89 f6             	movq   %rsi,%r14
-  4005ea:	41 55                	pushq  %r13
-  4005ec:	49 89 d5             	movq   %rdx,%r13
-  4005ef:	41 54                	pushq  %r12
-  4005f1:	4c 8d 25 18 08 20 00 	leaq   0x200818(%rip),%r12        # 600e10 <__frame_dummy_init_array_entry>
-  4005f8:	55                   	pushq  %rbp
-  4005f9:	48 8d 2d 18 08 20 00 	leaq   0x200818(%rip),%rbp        # 600e18 <__init_array_end>
-  400600:	53                   	pushq  %rbx
-  400601:	4c 29 e5             	subq   %r12,%rbp
-  400604:	31 db                	xorl   %ebx,%ebx
-  400606:	48 c1 fd 03          	sarq   $0x3,%rbp
-  40060a:	48 83 ec 08          	subq   $0x8,%rsp
-  40060e:	e8 cd fd ff ff       	callq  4003e0 <_init>
-  400613:	48 85 ed             	testq  %rbp,%rbp
-  400616:	74 1e                	je     400636 <__libc_csu_init+0x56>
-  400618:	0f 1f 84 00 00 00 00 	nopl   0x0(%rax,%rax,1)
-  40061f:	00 
-  400620:	4c 89 ea             	movq   %r13,%rdx
-  400623:	4c 89 f6             	movq   %r14,%rsi
-  400626:	44 89 ff             	movl   %r15d,%edi
-  400629:	41 ff 14 dc          	callq  *(%r12,%rbx,8)
-  40062d:	48 83 c3 01          	addq   $0x1,%rbx
-  400631:	48 39 eb             	cmpq   %rbp,%rbx
-  400634:	75 ea                	jne    400620 <__libc_csu_init+0x40>
-  400636:	48 83 c4 08          	addq   $0x8,%rsp
-  40063a:	5b                   	popq   %rbx
-  40063b:	5d                   	popq   %rbp
-  40063c:	41 5c                	popq   %r12
-  40063e:	41 5d                	popq   %r13
-  400640:	41 5e                	popq   %r14
-  400642:	41 5f                	popq   %r15
-  400644:	c3                   	retq   
-  400645:	66 66 2e 0f 1f 84 00 	data32 nopw %cs:0x0(%rax,%rax,1)
-  40064c:	00 00 00 00 
-
-0000000000400650 <__libc_csu_fini>:
-  400650:	f3 c3                	repz retq 
-
-Disassembly of section .fini:
-
-0000000000400654 <_fini>:
-  400654:	48 83 ec 08          	subq   $0x8,%rsp
-  400658:	48 83 c4 08          	addq   $0x8,%rsp
-  40065c:	c3                   	retq   
+400650 <__libc_csu_fini>, 2 bytes
+400650:  f3 c3                                          repz retq

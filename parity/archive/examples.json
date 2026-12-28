@@ -1,0 +1,14 @@
+{
+  "strlen": {
+    "file": "pldi19/strlen/trace.good",
+    "bytes": 1364669,
+    "sha256": "df362d8bb01dd62f2f1696a6e8ad6df3c51547cca18f4d213796cdf8b516b5e3",
+    "outcome": "Equivalent: yes",
+    "checker revision": "ca3820010c3f896aff07ee9e61bebfb12bd92923-dirty",
+    "started": "Wed Feb 20 00:16:06 2019",
+    "automaton": {
+      "nodes": 43,
+      "edges": 343
+    }
+  }
+}

@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
 """Take the benchmarks out of the PLDI 2019 artifact.
 
-    python3 parity/importer.py ARTIFACT            write sources/, archive/ and tests/
-    python3 parity/importer.py ARTIFACT --check    compare them with a fresh import
+    python3 parity/importer.py            write sources/, archive/ and tests/
+    python3 parity/importer.py --check    compare them with a fresh import
 
-ARTIFACT is a checkout of bchurchill/pldi19-equivalence-checker at the pinned
-revision. Three things come out of it:
+The artifact is the authors' repository at the pinned revision. If it is not in
+.tools/parity/artifact, it is fetched from GitHub, which takes 130 MB. Another
+checkout can be named with --artifact. Three things come out of it:
 
     sources/   the C files, linker scripts, read-only data and run scripts, unchanged
     archive/   from each of the 56 archived runs, the assembly listing of both
-               functions, how the run ended, and the final alignment automaton
+               functions, how the run ended, and the final alignment automaton.
+               The same from one more run, of strlen, that the artifact keeps
+               next to its sources
     tests/     the test cases that came with the three examples, in a short form
 
-The archived runs are 4 GB of text in a 99 MB file. Reading them takes about three
-minutes. Only the standard library is needed.
+The archived runs are 4 GB of text in a 99 MB file. Its hash is checked before it is
+opened, and the hash of each run before anything is taken from it. Reading them takes
+about three minutes. Only the standard library is needed.
 """
 
 from __future__ import annotations
@@ -36,7 +40,12 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPOSITORY = "https://github.com/bchurchill/pldi19-equivalence-checker"
 REVISION = "2e7707be99c10828970f1d96c2bcbb058936cbdc"
 TRACES = "pldi19-traces.tar.xz"
+TRACES_SHA256 = "7f1614315bd5b66568fd115fa53a3ba3d88deccffefeb348cecb1162d2de33ac"
+#: The authors' own successful run of an example, which their repository keeps.
+EXAMPLE_LOGS = {"strlen": ("pldi19/strlen/trace.good", "df362d8bb01dd62f2f1696a6e8ad6df3c51547cca18f4d213796cdf8b516b5e3")}
 SEED = json.loads((HERE / "benchmarks.json").read_text())
+INDEX = HERE / "archive" / "index.json"
+ARTIFACT = HERE.parent / ".tools" / "parity" / "artifact"
 
 SOURCES = {
     "TSVC": ("clean.c", "Makefile", "demo.rb", "rodata", "static_segments.ld", "static_segments_llvm.ld", "benchmarks"),
@@ -60,7 +69,7 @@ def pairs() -> list[str]:
 
 
 def _is_code(row: str) -> bool:
-    """A label or an instruction. The logs mix a few progress messages in."""
+    """A label or an instruction, and not the empty rest of the shorter column."""
     return bool(re.fullmatch(r"\.\w+:|[a-z]\w*( \S.*)?", row))
 
 
@@ -88,10 +97,11 @@ def read_log(log: Iterable[str]) -> dict:
             if re.fullmatch(r"Target\s+Rewrite\s*", row):
                 split = row.index("Rewrite")
         elif "left" not in found:
-            if row.startswith("COLLECTING DATA"):
-                found["left"], found["right"] = _columns(listing, split)
-            else:
+            # A row of spaces follows the header, and the next one ends the listing. What comes then is progress.
+            if row.strip() and not row.startswith("COLLECTING DATA"):
                 listing.append(row)
+            elif listing:
+                found["left"], found["right"] = _columns(listing, split)
         if match := re.match(r"\[benchmark\] STARTTIME=(.*)", row):
             found.setdefault("started", match[1].strip())
         elif "PROOF COMPLETE" in row:
@@ -120,26 +130,47 @@ class _Hashing:
             yield line.decode(errors="replace")
 
 
+def _listing(found: dict) -> str:
+    return "".join(f"; {side}\n" + "".join(f"{row}\n" for row in found.pop(side)) for side in ("left", "right"))
+
+
 def archive(artifact: pathlib.Path, output: pathlib.Path) -> None:
+    """Take the evidence out of the archived runs, after checking that they are the ones we know."""
+    digest = hashlib.sha256((artifact / TRACES).read_bytes()).hexdigest()
+    if digest != TRACES_SHA256:
+        sys.exit(f"importer: {TRACES} has the hash {digest}, expected {TRACES_SHA256}")
+    known = json.loads(INDEX.read_text())["runs"] if INDEX.exists() else {}
     folder = output / "archive"
     folder.mkdir()
-    index = {}
+    index: dict[str, dict] = {}
     with tarfile.open(artifact / TRACES, "r|xz") as runs:
         for member in runs:
-            if not member.isfile():
+            if member.isdir():
                 continue
-            kernel, _, target = pathlib.PurePosixPath(member.name).name.split("_")
+            match = re.fullmatch(r"pldi19-traces/(\w+)_baseline_(gcc|llvm)", member.name)
+            name = f"{match[1]}-{match[2]}" if match else ""
+            if not member.isfile() or name not in pairs() or name in index:
+                sys.exit(f"importer: the archive holds an unexpected member {member.name!r}")
             log = _Hashing(runs.extractfile(member))  # type: ignore[arg-type]
             found = read_log(log)
-            name = f"{kernel}-{target}"
-            text = "".join(f"; {side}\n" + "".join(f"{row}\n" for row in found.pop(side)) for side in ("left", "right"))
-            (folder / f"{name}.lst").write_text(text)
+            if known and log.digest.hexdigest() != known[name]["sha256"]:
+                sys.exit(f"importer: {member.name} is not the run that was imported before")
+            (folder / f"{name}.lst").write_text(_listing(found))
             index[name] = {"member": member.name, "bytes": member.size, "sha256": log.digest.hexdigest(), **found}
     if missing := set(pairs()) - index.keys():
         sys.exit(f"importer: the archive has no run of {', '.join(sorted(missing))}")
     ordered = {name: index[name] for name in pairs()}
-    source = {"file": TRACES, "sha256": hashlib.sha256((artifact / TRACES).read_bytes()).hexdigest()}
-    (folder / "index.json").write_text(json.dumps({"source": source, "runs": ordered}, indent=2) + "\n")
+    (folder / "index.json").write_text(json.dumps({"source": {"file": TRACES, "sha256": digest}, "runs": ordered}, indent=2) + "\n")
+    examples = {}
+    for name, (path, expected) in EXAMPLE_LOGS.items():
+        contents = (artifact / path).read_bytes()
+        digest = hashlib.sha256(contents).hexdigest()
+        if digest != expected:
+            sys.exit(f"importer: {path} has the hash {digest}, expected {expected}")
+        found = read_log(contents.decode(errors="replace").splitlines())
+        (folder / f"{name}.lst").write_text(_listing(found))
+        examples[name] = {"file": path, "bytes": len(contents), "sha256": digest, **found}
+    (folder / "examples.json").write_text(json.dumps(examples, indent=2) + "\n")
 
 
 def listings(name: str) -> tuple[list[str], list[str]]:
@@ -234,11 +265,21 @@ def _contents(path: pathlib.Path) -> bytes:
     return lzma.decompress(path.read_bytes()) if path.suffix == ".xz" else path.read_bytes()
 
 
+def fetch(place: pathlib.Path) -> None:
+    """The pinned revision of the authors' repository, without its history."""
+    place.mkdir(parents=True)
+    for command in (("init", "--quiet"), ("fetch", "--quiet", "--depth", "1", REPOSITORY, REVISION), ("checkout", "--quiet", "FETCH_HEAD")):
+        if subprocess.run(["git", "-C", str(place), *command]).returncode:
+            sys.exit(f"importer: cannot fetch {REPOSITORY} into {place}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("artifact", type=pathlib.Path, help="a checkout of the authors' repository")
+    parser.add_argument("--artifact", type=pathlib.Path, default=ARTIFACT, help="a checkout of the authors' repository")
     parser.add_argument("--check", action="store_true", help="change nothing, fail if the import would differ")
     arguments = parser.parse_args()
+    if arguments.artifact == ARTIFACT and not ARTIFACT.exists():
+        fetch(ARTIFACT)
     head = subprocess.run(["git", "-C", str(arguments.artifact), "rev-parse", "HEAD"], capture_output=True, text=True)
     if head.stdout.strip() != REVISION:
         sys.exit(f"importer: {arguments.artifact} is not at revision {REVISION}")
