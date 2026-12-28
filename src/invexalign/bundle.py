@@ -1,0 +1,416 @@
+"""The evidence a run leaves behind, and reading it back.
+
+result.json          verdict, claims, assumptions, versions, counters
+case.json            the case as it was read
+functions/           what each block does, as lifted, plus the binaries
+traces/              every concrete run, split into training and held-out
+alignment.json       the graph, its predicate, examples, rejected candidates
+alignment.svg        a picture of the graph
+invariants.json      facts kept and dropped at each node, and the ranks
+obligations/         one .smt2 file per query, and index.json
+counterexample.json  for DIFFERENT, an input that shows it
+manifest.json        a SHA-256 for every file above
+"""
+
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import pathlib
+import platform
+import resource
+import shutil
+from collections import Counter
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from typing import Any
+
+from . import __version__
+from .case import Case, from_mapping
+from .contract import Fact, Problem
+from .graph import END, START, Edge, Graph, Node, make_graph
+from .machine import PUBLIC, STACK, Function
+from .picture import draw
+from .rules import Invariants, Rank, Rules
+from .smtlib import Printer, Reader, logic_of
+from .terms import Term, show, var
+from .traces import Pair, pair_to_json
+from .verify import DIFFERENT, EQUIVALENT, Attempt, Checked, Outcome
+
+SCHEMA = 1
+
+CLAIM = "if either function returns, the other returns too, with the same observable result"
+TERMINATION = "both functions return"
+
+#: What a verdict rests on besides the contract in the case file.
+MODEL = (
+    "The lifted semantics in functions/ describe what the processor does for these instructions.",
+    "Code is immutable, and the image is loaded at the address recorded in functions/.",
+    "The buffer and the stacks are ordinary memory: valid accesses do not fault, at any alignment.",
+    "Nothing else runs: no other thread, signal or device touches the memory or the registers.",
+    "Timing, faults and other side channels are not compared.",
+)
+
+
+class BundleError(ValueError):
+    """The evidence is missing, altered or not understood."""
+
+
+# ------------------------------------------------------------------- writing
+
+
+def write(outcome: Outcome, case: Case, folder: pathlib.Path, versions: Mapping[str, str] | None = None) -> None:
+    """Write all the evidence for one run, replacing an earlier bundle."""
+    if folder.exists() and any(folder.iterdir()) and not (folder / "manifest.json").is_file():
+        raise BundleError(f"{folder} is not empty and is not an earlier result, so it is left alone")
+    scratch = folder.with_name(folder.name + ".partial")
+    shutil.rmtree(scratch, ignore_errors=True)
+    scratch.mkdir(parents=True)
+    problem = outcome.problem
+
+    _save(scratch / "case.json", case.source)
+    for side, party in zip(("left", "right"), problem.parties, strict=True):
+        _save(scratch / "functions" / f"{side}.json", party.function.to_json())
+        binary = getattr(case, side).binary
+        if binary.is_file():
+            shutil.copyfile(binary, scratch / "functions" / f"{side}.bin")
+    for split in dict.fromkeys(p.sample.split for p in outcome.pairs):
+        path = scratch / "traces" / f"{split.replace(' ', '-')}.jsonl"
+        path.parent.mkdir(exist_ok=True)
+        lines = (json.dumps(pair_to_json(problem, p)) for p in outcome.pairs if p.sample.split == split)
+        path.write_text("\n".join(lines) + "\n")
+
+    attempt = outcome.attempt
+    _save(scratch / "alignment.json", _alignment(outcome))
+    if attempt is not None:
+        (scratch / "alignment.svg").write_text(draw(attempt.graph, problem, attempt.refined.invariants))
+        _save(scratch / "invariants.json", _invariants(problem, attempt))
+    _obligations(scratch / "obligations", attempt.checked if attempt else outcome.preliminary, outcome)
+    if outcome.counterexample is not None:
+        _save(scratch / "counterexample.json", _counterexample(outcome, case))
+    _save(scratch / "result.json", _result(outcome, case, versions or {}))
+    _save(scratch / "manifest.json", manifest(scratch, case))
+    if folder.exists():
+        shutil.rmtree(folder)
+    scratch.rename(folder)
+
+
+def _save(path: pathlib.Path, data: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+
+
+def digest(path: pathlib.Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def manifest(folder: pathlib.Path, case: Case) -> dict:
+    """Ties the evidence to the binaries, the contract and the graph."""
+    files = sorted(p for p in folder.rglob("*") if p.is_file() and p.name != "manifest.json")
+    return {
+        "schema": SCHEMA,
+        "tool": f"invexalign {__version__}",
+        "case": case.name,
+        "binaries": {"left": case.left.sha256, "right": case.right.sha256},
+        "files": {p.relative_to(folder).as_posix(): digest(p) for p in files},
+    }
+
+
+def _flat(term: Term) -> str:
+    return Printer(()).text(term)
+
+
+def _alignment(outcome: Outcome) -> dict:
+    attempt, problem = outcome.attempt, outcome.problem
+    tried = [{"predicate": c.text, "score": round(c.score, 4), "outcome": c.outcome} for c in outcome.candidates]
+    if attempt is None:
+        return {"predicate": None, "nodes": {}, "edges": [], "tried": tried}
+    graph = attempt.graph
+    examples: dict = {edge: [] for edge in graph.edges}
+    for pair, exploration in attempt.candidate.explored:
+        for edge, (i, j), (k, l) in exploration.moves:
+            examples[edge].append({"test": pair.sample.id, "left rows": [i, k], "right rows": [j, l]})
+    edges = []
+    for edge in graph.edges:
+        guards = [[show(a.term) for a in Rules(problem, graph, {}).follows(r, p)] for r, p in zip(problem.runners, (edge.left, edge.right), strict=True)]
+        edges.append(
+            {
+                "name": graph.edge_name(edge),
+                "from": graph.node_name(edge.source),
+                "to": graph.node_name(edge.target),
+                "left": list(edge.left),
+                "right": list(edge.right),
+                "conditions": {"left": guards[0], "right": guards[1]},
+                "times seen": len(examples[edge]),
+                "examples": examples[edge][:4],
+            }
+        )
+    return {
+        "predicate": attempt.candidate.text,
+        "nodes": {graph.node_name(n): list(n) for n in graph.nodes},
+        "edges": edges,
+        "problems": attempt.structure,
+        "simplification": attempt.candidate.history,
+        "tried": tried,
+    }
+
+
+def _invariants(problem: Problem, attempt: Attempt) -> dict:
+    graph = attempt.graph
+    refined = attempt.refined
+    reached: Counter[Node] = Counter()
+    for _, exploration in attempt.candidate.explored:
+        reached.update(node for node, _ in exploration.visits)
+
+    def plain(facts: Iterable[Fact]) -> list[dict]:
+        return [{"kind": f.kind, "text": f.text, "term": _flat(f.term)} for f in facts]
+
+    nodes = {}
+    for node, facts in refined.invariants.items():
+        nodes[graph.node_name(node)] = {
+            "locations": list(node),
+            "learned from": f"{reached[node]} pairs of states in {len(attempt.candidate.explored)} training runs",
+            "kept": plain(facts),
+            "implied": [{"kind": d.fact.kind, "text": d.fact.text} for d in refined.implied if d.node == node],
+            "dropped": [{"kind": d.fact.kind, "text": d.fact.text, "reason": d.reason} for d in refined.dropped if d.node == node],
+        }
+    ranks = [
+        {
+            "terms": {graph.node_name(n): {"text": text, "term": _flat(term)} for n, (text, term) in rank.terms.items()},
+            "falls": {graph.edge_name(e): amount for e, amount in rank.falls.items()},
+            "steady": [graph.edge_name(e) for e in rank.steady],
+        }
+        for rank in attempt.ranks
+    ]
+    return {
+        "everywhere": plain(problem.everywhere),
+        "at entry": plain(problem.at_entry),
+        "at exit": plain(problem.at_exit),
+        "nodes": nodes,
+        "ranks": ranks,
+    }
+
+
+def _obligations(folder: pathlib.Path, checked: list[Checked], outcome: Outcome) -> None:
+    folder.mkdir()
+    settings = outcome.settings
+    entries = []
+    for item in checked:
+        o = item.obligation
+        name = f"{o.id}.smt2"
+        (folder / name).write_text(item.text)
+        entry = {
+            "id": o.id,
+            "file": name,
+            "sha256": hashlib.sha256(item.text.encode()).hexdigest(),
+            "logic": logic_of(*(a.term for a in o.assertions)),
+            "kind": o.kind,
+            "purpose": o.purpose,
+            "about": dict(o.refs),
+            "expected": o.expect,
+            "actual": item.answer.status,
+            "detail": item.answer.detail,
+            "seconds": round(item.answer.seconds, 4),
+        }
+        if item.second is not None:
+            entry["second solver"] = {"actual": item.second.status, "seconds": round(item.second.seconds, 4)}
+        entries.append(entry)
+    solver = settings.solver
+    index = {
+        "solver": {"name": solver.name, "version": solver.version, "options": list(solver.options)},
+        "second solver": {"name": settings.second.name, "version": settings.second.version} if settings.second else None,
+        "budget": {"timeout_ms": settings.budget.timeout_ms, "memory_mb": settings.budget.memory_mb},
+        "obligations": entries,
+    }
+    _save(folder / "index.json", index)
+
+
+def _counterexample(outcome: Outcome, case: Case) -> dict:
+    example = outcome.counterexample
+    assert example is not None
+    sample, problem = example.pair.sample, outcome.problem
+    sides = {}
+    for side, party, trace in zip(("left", "right"), problem.parties, (example.pair.left, example.pair.right), strict=True):
+        first = trace.snapshots[0]
+        sides[side] = {
+            "binary": getattr(case, side).binary.name,
+            "sha256": getattr(case, side).sha256,
+            "symbol": party.function.symbol,
+            "registers at entry": {name: hex(first.registers[name]) for name in party.abi.registers},
+            "return address": hex(example.pair.ghosts[str(party.return_address.param)]),  # type: ignore[arg-type]
+            "output": _output(problem, example.pair, trace.last.memory[PUBLIC], trace.last.registers[party.abi.result]),
+        }
+    mismatch = example.mismatch
+    return {
+        "schema": SCHEMA,
+        "test": sample.id,
+        "inputs": {name: hex(value) for name, value in sample.inputs.items()},
+        "contents": sample.contents.hex(),
+        **sides,
+        "first difference": {
+            "what": mismatch.what,
+            "address": hex(mismatch.address) if mismatch.address is not None else None,
+            "left": hex(mismatch.left),
+            "right": hex(mismatch.right),
+        },
+        "replayed on": example.replays,
+        "replay": "aligncheck replay counterexample.json",
+    }
+
+
+def _output(problem: Problem, pair: Pair, memory: Any, result: int) -> dict:
+    """What the caller can see after one function returned."""
+    found = {}
+    region = problem.contract.region
+    if region is not None and region.observable:
+        base = pair.sample.inputs[str(region.base.param)]
+        found["buffer"] = bytes(memory[base + i] for i in range(len(pair.sample.contents))).hex()
+    if problem.contract.returns is not None:
+        found["return value"] = hex(result & ((1 << problem.contract.returns) - 1))
+    return found
+
+
+def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
+    attempt, settings, problem = outcome.attempt, outcome.settings, outcome.problem
+    checked = attempt.checked if attempt else outcome.preliminary
+    proved = outcome.verdict == EQUIVALENT
+    refuted = outcome.verdict == DIFFERENT
+    claims = [
+        {"claim": CLAIM, "status": "proved" if proved else "refuted" if refuted else "not proved"},
+        {"claim": TERMINATION, "status": "proved" if attempt and attempt.terminates else "not proved"},
+    ]
+    usage = [resource.getrusage(who).ru_maxrss // 1024 for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)]
+    counters: dict[str, Any] = {
+        "tests": dict(Counter(p.sample.split for p in outcome.pairs)),
+        "training states": sum(len(e.visits) for _, e in attempt.candidate.explored) if attempt else 0,
+        "predicates tried": len(outcome.candidates),
+        "nodes": len(attempt.graph.nodes) if attempt else 0,
+        "edges": len(attempt.graph.edges) if attempt else 0,
+        "facts kept": sum(map(len, attempt.refined.invariants.values())) if attempt else 0,
+        "facts dropped": len(attempt.refined.dropped) if attempt else 0,
+        "obligations": dict(Counter(c.obligation.kind for c in checked)),
+        "obligations that hold": sum(c.holds for c in checked),
+        "solver calls": settings.solver.calls,
+        "solver seconds": round(settings.solver.seconds, 3),
+    }
+    return {
+        "schema": SCHEMA,
+        "case": case.name,
+        "title": case.title,
+        "verdict": outcome.verdict,
+        "kind": outcome.kind,
+        "reason": outcome.reason,
+        "claims": claims,
+        "assumptions": [*(a.note for a in problem.assumptions()), *MODEL],
+        "functions": {
+            side: {
+                "symbol": p.function.symbol,
+                "isa": p.function.isa,
+                "abi": p.abi.name,
+                "sha256": getattr(case, side).sha256,
+                "notes": list(p.function.notes),
+            }
+            for side, p in zip(("left", "right"), problem.parties, strict=True)
+        },
+        "memory mode": case.memory.mode,
+        "seed": settings.plan.seed,
+        "versions": {
+            "invexalign": __version__,
+            "python": platform.python_version(),
+            settings.solver.name: settings.solver.version,
+            **versions,
+        },
+        "started on": f"{platform.system()} {platform.machine()}",
+        "finished": datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds"),
+        "seconds": {phase: round(s, 3) for phase, s in outcome.seconds.items()},
+        "peak memory MB": {"verifier": usage[0], "largest solver process": usage[1]},
+        "counters": counters,
+    }
+
+
+# ------------------------------------------------------------------- reading
+
+
+@dataclass
+class Bundle:
+    """A bundle read back into the objects that a proof is made of."""
+
+    folder: pathlib.Path
+    result: dict
+    case: Case
+    problem: Problem
+    graph: Graph
+    invariants: Invariants
+    ranks: list[Rank]
+    index: dict
+
+
+def damaged(folder: pathlib.Path) -> list[str]:
+    """Files that are missing, changed or not accounted for."""
+    try:
+        listed = json.loads((folder / "manifest.json").read_text())["files"]
+    except (OSError, ValueError, KeyError) as problem:
+        raise BundleError(f"{folder} has no readable manifest.json") from problem
+    present = {p.relative_to(folder).as_posix(): p for p in folder.rglob("*") if p.is_file() and p.name != "manifest.json"}
+    found = [f"{name} is missing" for name in listed if name not in present]
+    found += [f"{name} is not listed in the manifest" for name in present if name not in listed]
+    found += [f"{name} was changed" for name, path in present.items() if name in listed and digest(path) != listed[name]]
+    return sorted(found)
+
+
+def read(folder: pathlib.Path) -> Bundle:
+    """Rebuild the proof objects from their saved form."""
+    try:
+        return _read(folder)
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as problem:
+        raise BundleError(f"cannot read the evidence in {folder}: {type(problem).__name__}: {problem}") from problem
+
+
+def _read(folder: pathlib.Path) -> Bundle:
+    def data(name: str) -> dict:
+        return json.loads((folder / name).read_text())
+
+    case = from_mapping(data("case.json"), folder)
+    functions = [Function.from_json(data(f"functions/{s}.json"), getattr(case, s).abi.registers) for s in ("left", "right")]
+    problem = case.problem(*functions)
+    alignment = data("alignment.json")
+    graph = make_graph(Edge(tuple(e["left"]), tuple(e["right"])) for e in alignment["edges"])
+    if [e["name"] for e in alignment["edges"]] != [graph.edge_name(e) for e in graph.edges]:
+        raise ValueError("the edges in alignment.json are not named in order")
+    invariants: dict[Node, tuple[Fact, ...]] = {}
+    ranks: list[Rank] = []
+    if (folder / "invariants.json").is_file():
+        saved = data("invariants.json")
+        reader = Reader(_symbols(problem))
+        names = {graph.node_name(n): n for n in graph.nodes}
+        edges = {graph.edge_name(e): e for e in graph.edges}
+        for name, entry in saved["nodes"].items():
+            invariants[names[name]] = tuple(_fact(problem, reader, f) for f in entry["kept"])
+        for rank in saved["ranks"]:
+            terms = {names[n]: (t["text"], reader.read(t["term"])) for n, t in rank["terms"].items()}
+            falls = {edges[e]: amount for e, amount in rank["falls"].items()}
+            ranks.append(Rank(terms, falls, tuple(edges[e] for e in rank["steady"])))
+            if any(n not in terms for e in (*falls, *ranks[-1].steady) for n in (e.source, e.target)):
+                raise ValueError("a rank speaks about edges that leave its loop")
+        if invariants.keys() != set(graph.nodes) - {START, END}:
+            raise ValueError("invariants.json does not describe exactly the nodes of the graph")
+    return Bundle(folder, data("result.json"), case, problem, graph, invariants, ranks, data("obligations/index.json"))
+
+
+def _symbols(problem: Problem) -> dict[str, Term]:
+    """Every name that a fact may mention."""
+    found = {i.name: var(i.name, i.bits) for i in problem.contract.inputs}
+    for party, runner in zip(problem.parties, problem.runners, strict=True):
+        for name in party.abi.registers:
+            found[f"{party.label}.{name}"] = party.now(name)
+        found |= {str(h.param): h for h in (runner.symbol(PUBLIC, "Heap"), runner.symbol(STACK, "Heap"))}
+        found |= {str(t.param): t for t in map(party.initially, party.abi.registers)}
+        found[str(party.return_address.param)] = party.return_address
+    return found
+
+
+def _fact(problem: Problem, reader: Reader, entry: Mapping[str, str]) -> Fact:
+    term = reader.read(entry["term"])
+    equal = problem.heaps_equal()
+    return equal if term is equal.term else Fact(entry["kind"], term, entry["text"])
