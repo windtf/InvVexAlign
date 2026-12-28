@@ -2,9 +2,11 @@
 #
 #   make setup       pinned Python packages in .venv, pinned Bitwuzla in .tools
 #   make fixtures    rebuild the example binaries for both ISAs, and record how
+#   make appendix    ask Bitwuzla the two memory checks from the brief
 #   make test        every test, including the brief's matrix T01 to T12
 #   make demo        the final demonstration, evidence in runs/
 #   make report      run every case and rewrite docs/benchmark.md
+#   make proofs      prove both bit-flip pairs again and replace proofs/
 #
 # Needs Python 3.12 or later. Rebuilding the fixtures needs clang, lld and llvm
 # (version 18). Running the AArch64 fixtures needs qemu-user, or an AArch64 host.
@@ -14,7 +16,7 @@ VENV := .venv
 BIN := $(VENV)/bin
 READY := $(VENV)/ready
 
-.PHONY: setup solver fixtures check-fixtures appendix lint test demo report lock
+.PHONY: setup solver fixtures check-fixtures appendix lint test demo report proofs lock
 
 setup: $(READY) solver
 
@@ -54,6 +56,11 @@ demo: setup
 
 report: setup
 	$(BIN)/python tools/benchmark.py
+
+# tests/test_docs.py checks that the pages next to them still quote them correctly.
+proofs: setup
+	$(BIN)/aligncheck verify cases/bitflip-x86.toml --out proofs/bitflip-x86
+	$(BIN)/aligncheck verify cases/bitflip-cross.toml --out proofs/bitflip-cross
 
 # Choose new package versions. Review the difference before committing it.
 lock:
