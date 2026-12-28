@@ -1,81 +1,128 @@
 # Parity with the PLDI 2019 checker
 
-This page is written by `parity/report.py` from recorded runs. Do not edit it.
+This page is written by `parity/report.py` from recorded runs. Do not edit it. The same records are in [report.json](../parity/report.json).
 
-InvVexAlign proves 0 of the 59 comparisons. Before this work it proved 1.
+- **InvVexAlign now:** 0 of 59 attempted, 59 pending.
+- **InvVexAlign before this work:** proved 1, `paper_example`. Its contracts could not state the other 58.
+- **The authors' checker, run here:** 5 of 59 attempted, 3 proved, 54 pending.
 
-| Gate | State | What is missing |
-| --- | --- | --- |
-| B, the authors' 20 public comparisons | open | 20 required proofs |
-| C, all of the paper's comparisons | open | 58 required proofs |
+## The six decisions
+
+Every gate is open. The program that decides them does not exist yet, and this page only says what is missing.
+
+| Gate | What is missing |
+| --- | --- |
+| A, existing behaviour | its tests have to pass on the release |
+| B, the 20 public comparisons | 20 of 20 comparisons have not been run, 4 of 4 conditions have no test yet |
+| C, the 59 comparisons of the paper | 59 of 59 comparisons have not been run, 4 of 6 conditions have no test yet |
+| D, everything that the original supports | 5 of 5 conditions have no test yet |
+| E, wider coverage | 4 of 4 conditions have no test yet |
+| R, reliability and maintenance | 91 of 133 conditions have no test yet |
+
+The conditions are in [acceptance.toml](../parity/acceptance.toml), each with the tests that show it.
 
 ## Every comparison
 
-The first column of outcomes is the paper's. The second is the authors' own checker, run here on one core for up to an hour.
-The third says what stopped InvVexAlign before this work: the first instruction it refused in each function, and what its
-contracts could not say. *Fixed arrays* means that the arrays lie at fixed addresses, where a buffer had to start at an input.
-The last column says how it does now.
+*Paper* is Figure 10. *Authors' checker* is the public version of their tool, run here on one core for up to an hour with at most
+12,000,000 KiB of address space. *Before* is InvVexAlign at the start of this work, on the same theorem. *Fixed arrays* means that its
+contracts had no way to speak of several arrays at fixed addresses, and *reads anywhere* that they only allowed reads from a buffer.
 
-| Comparison | In the paper | Authors' checker here | Before | Now |
+| Comparison | Paper | Authors' checker | Before | Now |
 | --- | --- | --- | --- | --- |
-| paper_example * | proved | proved, 9 s | proved | not run yet |
-| strlen * | proved | not run | no contract for a string | not run yet |
-| aplas17 * | proved | proved, 8 min | `mov` at +0x28 on the left; `mov` at +0x4 on the right; fixed arrays | not run yet |
-| s000-gcc * | proved | not run | `movdqa` at +0xe on the right; fixed arrays | not run yet |
-| s000-llvm * | proved | not run | `movdqa` at +0x30 on the right; fixed arrays | not run yet |
-| s1112-gcc * | proved | not run | `movdqa` at +0x1a on the right; fixed arrays | not run yet |
-| s1112-llvm | proved | not run | `movdqa` at +0x4d on the right; fixed arrays | not run yet |
-| s112-gcc | proved | not run | `movdqu` at +0x50 on the right; fixed arrays | not run yet |
-| s112-llvm | proved | not run | fixed arrays | not run yet |
-| s121-gcc * | proved | not run | `movdqu` at +0x32 on the right; fixed arrays | not run yet |
-| s121-llvm * | proved | not run | `movdqu` at +0x40 on the right; fixed arrays | not run yet |
-| s1221-gcc * | proved | not run | `movdqa` at +0xf on the right; fixed arrays | not run yet |
-| s1221-llvm * | proved | not run | `movdqa` at +0x30 on the right; fixed arrays | not run yet |
-| s122-gcc | proved | not run | `add` at +0x31 on the right; fixed arrays | not run yet |
-| s122-llvm | proved | not run | fixed arrays | not run yet |
-| s1251-gcc * | proved | not run | `movdqa` at +0x20 on the right; fixed arrays | not run yet |
-| s1251-llvm | proved | not run | `movdqa` at +0x40 on the right; fixed arrays | not run yet |
-| s127-gcc | proved | not run | `movdqa` at +0x32 on the right; fixed arrays | not run yet |
-| s127-llvm | proved | not run | fixed arrays | not run yet |
-| s1281-gcc | proved | not run | `pcmpeqd` at +0xe on the right; fixed arrays | not run yet |
-| s1281-llvm | proved | not run | `pcmpeqd` at +0x32 on the right; fixed arrays | not run yet |
-| s1351-gcc * | proved | not run | `movdqa` at +0x14 on the right; fixed arrays | not run yet |
-| s1351-llvm * | proved | not run | `movdqa` at +0x60 on the right; fixed arrays | not run yet |
-| s162-gcc | proved | not run | `movdqu` at +0x32 on the right; fixed arrays | not run yet |
-| s162-llvm | proved | not run | `movdqu` at +0x40 on the right; fixed arrays | not run yet |
-| s173-gcc * | proved | not run | `movdqa` at +0x38 on the right; fixed arrays | not run yet |
-| s173-llvm | proved | not run | `movdqa` at +0xa0 on the right; fixed arrays | not run yet |
-| s176-gcc | proved | not run | `movd` at +0x8f on the right; fixed arrays | not run yet |
-| s176-llvm | proved | not run | fixed arrays | not run yet |
-| s2244-gcc * | proved | not run | `movdqa` at +0x32 on the right; fixed arrays | not run yet |
-| s2244-llvm | proved | not run | `movdqa` at +0x40 on the right; fixed arrays | not run yet |
-| s243-gcc | proved | not run | fixed arrays | not run yet |
-| s243-llvm | proved | not run | `movdqa` at +0x40 on the right; fixed arrays | not run yet |
-| s251-gcc | proved | not run | `movdqa` at +0x20 on the right; fixed arrays | not run yet |
-| s251-llvm | proved | not run | `movdqa` at +0x30 on the right; fixed arrays | not run yet |
-| s3251-gcc | proved | not run | `movdqa` at +0x36 on the right; fixed arrays | not run yet |
-| s3251-llvm | proved | not run | `mov` at +0xb on the right; fixed arrays | not run yet |
-| s351-gcc | timed out | not run | `mov` at +0x0 on the left; `mov` at +0x3 on the right; fixed arrays | not run yet |
-| s351-llvm | proved | not run | `mov` at +0x0 on the left; `mov` at +0xd on the right; fixed arrays | not run yet |
-| s452-gcc | proved | not run | `pxor` at +0x17 on the left; `movdqa` at +0xe on the right; fixed arrays | not run yet |
-| s452-llvm | proved | not run | `pxor` at +0x17 on the left; `cvtsi2ss` at +0x10 on the right; fixed arrays | not run yet |
-| s453-gcc | proved | not run | `movdqa` at +0xe on the right; fixed arrays | not run yet |
-| s453-llvm | proved | not run | fixed arrays | not run yet |
-| sum1d-gcc | proved | not run | `pxor` at +0xe on the right; fixed arrays | not run yet |
-| sum1d-llvm | proved | not run | `pxor` at +0x30 on the right; fixed arrays | not run yet |
-| vdotr-gcc | proved | not run | `pxor` at +0xe on the right; fixed arrays | not run yet |
-| vdotr-llvm | proved | not run | `pxor` at +0x30 on the right; fixed arrays | not run yet |
-| vpvpv-gcc * | proved | not run | `movdqa` at +0x20 on the right; fixed arrays | not run yet |
-| vpvpv-llvm | proved | not run | `movdqa` at +0x30 on the right; fixed arrays | not run yet |
-| vpv-gcc * | proved | not run | `movdqa` at +0x20 on the right; fixed arrays | not run yet |
-| vpv-llvm | proved | not run | `movdqa` at +0x30 on the right; fixed arrays | not run yet |
-| vpvts-gcc | proved | not run | `movd` at +0x14 on the right; fixed arrays | not run yet |
-| vpvts-llvm | proved | not run | `movd` at +0x30 on the right; fixed arrays | not run yet |
-| vpvtv-gcc * | proved | not run | `movdqa` at +0x20 on the right; fixed arrays | not run yet |
-| vpvtv-llvm | proved | not run | `movdqa` at +0x30 on the right; fixed arrays | not run yet |
-| vtv-gcc * | proved | not run | `movdqa` at +0x20 on the right; fixed arrays | not run yet |
-| vtv-llvm | proved | not run | `movdqa` at +0x30 on the right; fixed arrays | not run yet |
-| vtvtv-gcc * | proved | not run | `movdqa` at +0x20 on the right; fixed arrays | not run yet |
-| vtvtv-llvm | proved | not run | `movdqa` at +0x30 on the right; fixed arrays | not run yet |
+| paper_example \* | proved | proved, 9 s | proved | not run yet |
+| strlen \* | proved | proved, 5 min | cannot state it: reads anywhere | not run yet |
+| aplas17 \* | proved | proved, 8 min | cannot state it: fixed arrays | not run yet |
+| s000-gcc \* | proved | out of memory, 9 min | cannot state it: fixed arrays | not run yet |
+| s000-llvm \* | proved | out of memory, 14 min | cannot state it: fixed arrays | not run yet |
+| s1112-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s1112-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s112-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s112-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s121-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s121-llvm \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s1221-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s1221-llvm \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s122-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s122-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s1251-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s1251-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s127-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s127-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s1281-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s1281-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s1351-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s1351-llvm \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s162-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s162-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s173-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s173-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s176-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s176-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s2244-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s2244-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s243-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s243-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s251-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s251-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s3251-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s3251-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s351-gcc | timed out | not run yet | cannot state it: fixed arrays | not run yet |
+| s351-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s452-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s452-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s453-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s453-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| sum1d-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| sum1d-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vdotr-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vdotr-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vpvpv-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vpvpv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vpv-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vpv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vpvts-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vpvts-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vpvtv-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vpvtv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vtv-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vtv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vtvtv-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vtvtv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
 
-\* one of the authors' public comparisons, which gate B requires.
+\* one of the authors' 20 public comparisons.
+
+## What the archived logs show
+
+The authors published the logs of 57 runs, and 56 end with *Equivalent: yes*.
+They identify the programs, and `parity/manifest.json` compares our binaries with them.
+They are weaker evidence for the outcome. In April 2020 the authors fixed a flaw:
+with it, the final comparison of memory compared the two *initial* memories.
+The versions that made 56 of these logs were never published, and the oldest public version has the flaw.
+So nobody can tell whether these runs compared memory. The runs in the table above use the fixed version.
+[erratum.py](../parity/erratum.py) shows the difference on a small pair of programs.
+
+## Every launch of the authors' checker
+
+Only the series `main` counts. The *early* launches came before the limits were enforced and recorded,
+and the *trial* ones tested the recording itself.
+
+| Launch | How it ended | Peak resident memory |
+| --- | --- | ---: |
+| `20261228T104841Z-paper_example-early` | proved, 9 s | 81 MiB |
+| `20261228T104850Z-strlen-early-7GB` | out of memory, 28 s | 6,642 MiB |
+| `20261228T104918Z-aplas17-early` | proved, 8 min | 4,823 MiB |
+| `20261228T105734Z-vpv-gcc-early-7GB` | out of memory, 4 min | 6,648 MiB |
+| `20261228T110218Z-s000-gcc-early-12GB` | out of memory, 6 min | 11,528 MiB |
+| `20261228T110815Z-strlen-early-12GB` | proved, 5 min | 9,501 MiB |
+| `20261228T111425Z-vpv-gcc-early-24GB` | proved, 13 min | 14,619 MiB |
+| `20261228T112729Z-s000-gcc-early-24GB` | stopped by hand |  |
+| `20261228T123917Z-paper_example-trial` | records do not fit |  |
+| `20261228T123944Z-paper_example-trial` | records do not fit |  |
+| `20261228T124018Z-paper_example-trial` | records do not fit |  |
+| `20261228T124030Z-paper_example-trial` | no answer in time, 3 s | 66 MiB |
+| `20261228T124045Z-paper_example-trial` | no answer in time, 3 s | 65 MiB |
+| `20261228T124103Z-paper_example-main` | proved, 9 s | 200 MiB |
+| `20261228T124114Z-strlen-main` | proved, 5 min | 9,509 MiB |
+| `20261228T124612Z-aplas17-main` | proved, 8 min | 4,902 MiB |
+| `20261228T125359Z-s000-gcc-main` | out of memory, 9 min | 11,537 MiB |
+| `20261228T130321Z-s000-llvm-main` | out of memory, 14 min | 11,538 MiB |
