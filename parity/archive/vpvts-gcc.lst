@@ -1,0 +1,58 @@
+; left
+.vpvts:
+leal (,%rdi,8), %eax
+testl %eax, %eax
+jle .L_602899
+subl $0x1, %eax
+leaq 0x4(,%rax,4), %rcx
+movl $0x0, %eax
+.L_602881:
+movl %esi, %edx
+imull 0x601280(%rax), %edx
+addl %edx, 0x601080(%rax)
+addq $0x4, %rax
+cmpq %rcx, %rax
+jne .L_602881
+.L_602899:
+movl $0x0, %eax
+retq
+; right
+.vpvts:
+leal (,%rdi,8), %eax
+testl %eax, %eax
+jle .L_6035d7
+movl %esi, -0xc(%rsp)
+subl $0x4, %eax
+xorl %edx, %edx
+movd -0xc(%rsp), %xmm2
+shrl $0x2, %eax
+leal 0x1(%rax), %ecx
+xorl %eax, %eax
+pshufd $0x0, %xmm2, %xmm1
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+.L_6035b0:
+movdqa 0x601280(%rax), %xmm0
+addl $0x1, %edx
+addq $0x10, %rax
+pmulld %xmm1, %xmm0
+paddd 0x601070(%rax), %xmm0
+movaps %xmm0, 0x601070(%rax)
+cmpl %edx, %ecx
+ja .L_6035b0
+.L_6035d7:
+xorl %eax, %eax
+retq
+nop
+nop
+nop
+nop
+nop
+nop

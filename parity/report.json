@@ -1,0 +1,1457 @@
+{
+  "gates": {
+    "B": {
+      "state": "open",
+      "rows": 20,
+      "unproved": [
+        "paper_example",
+        "strlen",
+        "aplas17",
+        "s000-gcc",
+        "s000-llvm",
+        "s1112-gcc",
+        "s121-gcc",
+        "s121-llvm",
+        "s1221-gcc",
+        "s1221-llvm",
+        "s1251-gcc",
+        "s1351-gcc",
+        "s1351-llvm",
+        "s173-gcc",
+        "s2244-gcc",
+        "vpvpv-gcc",
+        "vpv-gcc",
+        "vpvtv-gcc",
+        "vtv-gcc",
+        "vtvtv-gcc"
+      ],
+      "not run": [
+        "paper_example",
+        "strlen",
+        "aplas17",
+        "s000-gcc",
+        "s000-llvm",
+        "s1112-gcc",
+        "s121-gcc",
+        "s121-llvm",
+        "s1221-gcc",
+        "s1221-llvm",
+        "s1251-gcc",
+        "s1351-gcc",
+        "s1351-llvm",
+        "s173-gcc",
+        "s2244-gcc",
+        "vpvpv-gcc",
+        "vpv-gcc",
+        "vpvtv-gcc",
+        "vtv-gcc",
+        "vtvtv-gcc"
+      ]
+    },
+    "C": {
+      "state": "open",
+      "rows": 59,
+      "unproved": [
+        "paper_example",
+        "strlen",
+        "aplas17",
+        "s000-gcc",
+        "s000-llvm",
+        "s1112-gcc",
+        "s1112-llvm",
+        "s112-gcc",
+        "s112-llvm",
+        "s121-gcc",
+        "s121-llvm",
+        "s1221-gcc",
+        "s1221-llvm",
+        "s122-gcc",
+        "s122-llvm",
+        "s1251-gcc",
+        "s1251-llvm",
+        "s127-gcc",
+        "s127-llvm",
+        "s1281-gcc",
+        "s1281-llvm",
+        "s1351-gcc",
+        "s1351-llvm",
+        "s162-gcc",
+        "s162-llvm",
+        "s173-gcc",
+        "s173-llvm",
+        "s176-gcc",
+        "s176-llvm",
+        "s2244-gcc",
+        "s2244-llvm",
+        "s243-gcc",
+        "s243-llvm",
+        "s251-gcc",
+        "s251-llvm",
+        "s3251-gcc",
+        "s3251-llvm",
+        "s351-llvm",
+        "s452-gcc",
+        "s452-llvm",
+        "s453-gcc",
+        "s453-llvm",
+        "sum1d-gcc",
+        "sum1d-llvm",
+        "vdotr-gcc",
+        "vdotr-llvm",
+        "vpvpv-gcc",
+        "vpvpv-llvm",
+        "vpv-gcc",
+        "vpv-llvm",
+        "vpvts-gcc",
+        "vpvts-llvm",
+        "vpvtv-gcc",
+        "vpvtv-llvm",
+        "vtv-gcc",
+        "vtv-llvm",
+        "vtvtv-gcc",
+        "vtvtv-llvm"
+      ],
+      "not run": [
+        "paper_example",
+        "strlen",
+        "aplas17",
+        "s000-gcc",
+        "s000-llvm",
+        "s1112-gcc",
+        "s1112-llvm",
+        "s112-gcc",
+        "s112-llvm",
+        "s121-gcc",
+        "s121-llvm",
+        "s1221-gcc",
+        "s1221-llvm",
+        "s122-gcc",
+        "s122-llvm",
+        "s1251-gcc",
+        "s1251-llvm",
+        "s127-gcc",
+        "s127-llvm",
+        "s1281-gcc",
+        "s1281-llvm",
+        "s1351-gcc",
+        "s1351-llvm",
+        "s162-gcc",
+        "s162-llvm",
+        "s173-gcc",
+        "s173-llvm",
+        "s176-gcc",
+        "s176-llvm",
+        "s2244-gcc",
+        "s2244-llvm",
+        "s243-gcc",
+        "s243-llvm",
+        "s251-gcc",
+        "s251-llvm",
+        "s3251-gcc",
+        "s3251-llvm",
+        "s351-gcc",
+        "s351-llvm",
+        "s452-gcc",
+        "s452-llvm",
+        "s453-gcc",
+        "s453-llvm",
+        "sum1d-gcc",
+        "sum1d-llvm",
+        "vdotr-gcc",
+        "vdotr-llvm",
+        "vpvpv-gcc",
+        "vpvpv-llvm",
+        "vpv-gcc",
+        "vpv-llvm",
+        "vpvts-gcc",
+        "vpvts-llvm",
+        "vpvtv-gcc",
+        "vpvtv-llvm",
+        "vtv-gcc",
+        "vtv-llvm",
+        "vtvtv-gcc",
+        "vtvtv-llvm"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "id": "paper_example",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "proved",
+        "user seconds": 5.3,
+        "system seconds": 0.1,
+        "wall seconds": 8.8,
+        "peak memory MB": 81,
+        "automaton": {
+          "nodes": 3,
+          "edges": 6
+        },
+        "exit status": 0,
+        "started": "2026-12-28T10:48:41Z",
+        "command": "stoke_debug_verify --strategy ddec --target opt1/bitflip.s --rewrite opt1/bitflip_vec.s --testcases testcases --heap_out --stack_out --live_out \\{\\ \\} --def_in \\{\\ %rdi\\ %rsi\\ \\} --target_bound 8 --assume t_%rsi\\<268435455\\&t_%rdi\\<1152921504606846975",
+        "log sha256": "011830a9175479171fdb3edb01ff78de2763b06e989d4f3733e3b6cfa03d5913"
+      },
+      "before": {
+        "verdict": "EQUIVALENT",
+        "blockers": []
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "strlen",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "no contract for a string"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "aplas17",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "proved",
+        "user seconds": 471.2,
+        "system seconds": 9.4,
+        "wall seconds": 496.0,
+        "peak memory MB": 4823,
+        "automaton": {
+          "nodes": 3,
+          "edges": 14
+        },
+        "exit status": 0,
+        "started": "2026-12-28T10:49:18Z",
+        "command": "stoke_debug_verify --strategy ddec --target opt0/sum_positive.s --rewrite opt1/sum_positive.s --testcases testcases.good --heap_out --live_out \\{\\ %rsp\\ %rbp\\ \\} --def_in \\{\\ %rdi\\ %rsp\\ %rbp\\ \\} --target_bound 6 --rewrite_bound 6 --assume t_%rdi\\<145\\&t_%rsp\\>16777216 --alias_strategy flat",
+        "log sha256": "bd1bf499feaf2e75e9abd596d15c74e06e8603cfa4d4b4fe1b384db48a636dc0"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`mov` at +0x28 on the left",
+          "`mov` at +0x4 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s000-gcc",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0xe on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s000-llvm",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x30 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s1112-gcc",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x1a on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s1112-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x4d on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s112-gcc",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqu` at +0x50 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s112-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s121-gcc",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqu` at +0x32 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s121-llvm",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqu` at +0x40 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s1221-gcc",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0xf on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s1221-llvm",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x30 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s122-gcc",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`add` at +0x31 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s122-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s1251-gcc",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x20 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s1251-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x40 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s127-gcc",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x32 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s127-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s1281-gcc",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`pcmpeqd` at +0xe on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s1281-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`pcmpeqd` at +0x32 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s1351-gcc",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x14 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s1351-llvm",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x60 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s162-gcc",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqu` at +0x32 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s162-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqu` at +0x40 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s173-gcc",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x38 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s173-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0xa0 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s176-gcc",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movd` at +0x8f on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s176-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s2244-gcc",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x32 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s2244-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x40 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s243-gcc",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s243-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x40 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s251-gcc",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x20 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s251-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x30 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s3251-gcc",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x36 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s3251-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`mov` at +0xb on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s351-gcc",
+      "gates": [
+        "C"
+      ],
+      "required": false,
+      "paper": "timed out",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`mov` at +0x0 on the left",
+          "`mov` at +0x3 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s351-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`mov` at +0x0 on the left",
+          "`mov` at +0xd on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s452-gcc",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`pxor` at +0x17 on the left",
+          "`movdqa` at +0xe on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s452-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`pxor` at +0x17 on the left",
+          "`cvtsi2ss` at +0x10 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s453-gcc",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0xe on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "s453-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "sum1d-gcc",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`pxor` at +0xe on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "sum1d-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`pxor` at +0x30 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "vdotr-gcc",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`pxor` at +0xe on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "vdotr-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`pxor` at +0x30 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "vpvpv-gcc",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x20 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "vpvpv-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x30 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "vpv-gcc",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x20 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "vpv-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x30 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "vpvts-gcc",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movd` at +0x14 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "vpvts-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movd` at +0x30 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "vpvtv-gcc",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x20 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "vpvtv-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x30 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "vtv-gcc",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x20 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "vtv-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x30 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "vtvtv-gcc",
+      "gates": [
+        "B",
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x20 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    },
+    {
+      "id": "vtvtv-llvm",
+      "gates": [
+        "C"
+      ],
+      "required": true,
+      "paper": "proved",
+      "authors' checker here": {
+        "outcome": "not run"
+      },
+      "before": {
+        "verdict": "UNKNOWN",
+        "blockers": [
+          "`movdqa` at +0x30 on the right",
+          "fixed arrays"
+        ]
+      },
+      "now": {
+        "verdict": "not run"
+      }
+    }
+  ]
+}

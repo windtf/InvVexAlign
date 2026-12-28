@@ -1,0 +1,1337 @@
+{
+  "revision": "3c0375c129e2c1b26c59370b9be8ffba927670d3afd52e1197de93f0f39c2ae8",
+  "versions": {
+    "python": "3.13.18",
+    "angr": "10.0.10",
+    "pyvex": "10.0.10",
+    "archinfo": "10.0.10",
+    "cle": "10.0.10",
+    "capstone": "5.0.9",
+    "bitwuzla": "0.11.1"
+  },
+  "seconds per query": 20,
+  "cases": {
+    "paper_example": {
+      "refused": {},
+      "contract": "",
+      "verdict": "EQUIVALENT",
+      "reason": "all 88 obligations hold",
+      "on the reference's contract": true,
+      "seconds": 9.5
+    },
+    "strlen": {
+      "refused": {},
+      "contract": "a contract cannot speak about what is in memory, so it cannot say that the string ends (contract.assume: 'the string ends': undeclared symbol 'Heap')",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in func_1 with S = 0x1df8b8d706f0: load of 8 bytes at +0x48 touches 0x1df8b8d716f0, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 1.0
+    },
+    "aplas17": {
+      "refused": {
+        "left": {
+          "reason": "load-from-fixed-address",
+          "address": "0x40055e",
+          "offset": "+0x28",
+          "bytes": "8b051c0b2000",
+          "instruction": "mov eax, dword ptr [rip + 0x200b1c]",
+          "vex": [
+            "Iop_32Uto64",
+            "Iop_Add64",
+            "Put",
+            "WrTmp"
+          ]
+        },
+        "right": {
+          "reason": "load-from-fixed-address",
+          "address": "0x40053a",
+          "offset": "+0x4",
+          "bytes": "8b0d400b2000",
+          "instruction": "mov ecx, dword ptr [rip + 0x200b40]",
+          "vex": [
+            "Iop_32Uto64",
+            "Iop_Add64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in sum_positive with N = 3: load of 4 bytes at +0x3f touches 0x7fff0782d6a4, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s000-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x6030be",
+          "offset": "+0xe",
+          "bytes": "660f6f0dbae9ffff",
+          "instruction": "movdqa xmm1, xmmword ptr [rip - 0x1646]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s000 with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.1
+    },
+    "s000-llvm": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x603100",
+          "offset": "+0x30",
+          "bytes": "660f6f0578ebffff",
+          "instruction": "movdqa xmm0, xmmword ptr [rip - 0x1488]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s000 with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s1112-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x60344a",
+          "offset": "+0x1a",
+          "bytes": "660f6f0d2ee6ffff",
+          "instruction": "movdqa xmm1, xmmword ptr [rip - 0x19d2]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s1112 with N = 3: load of 4 bytes at +0xe touches 0x6012dc, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.1
+    },
+    "s1112-llvm": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x60344d",
+          "offset": "+0x4d",
+          "bytes": "660f6f052be8ffff",
+          "instruction": "movdqa xmm0, xmmword ptr [rip - 0x17d5]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s1112 with N = 3: load of 4 bytes at +0xe touches 0x6012dc, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s112-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movdqu",
+          "address": "0x6031f0",
+          "offset": "+0x50",
+          "bytes": "f3410f6f0433",
+          "instruction": "movdqu xmm0, xmmword ptr [r11 + rsi]",
+          "vex": [
+            "Iop_Add64",
+            "Iop_Shl64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s112 with N = 3: load of 4 bytes at +0x13 touches 0x6012dc, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s112-llvm": {
+      "refused": {},
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s112 with N = 3: load of 4 bytes at +0x13 touches 0x6012dc, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s121-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movdqu",
+          "address": "0x603532",
+          "offset": "+0x32",
+          "bytes": "f30f6f8284106000",
+          "instruction": "movdqu xmm0, xmmword ptr [rdx + 0x601084]",
+          "vex": [
+            "Iop_Add64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s121 with N = 3: load of 4 bytes at +0x20 touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s121-llvm": {
+      "refused": {
+        "right": {
+          "reason": "movdqu",
+          "address": "0x603590",
+          "offset": "+0x40",
+          "bytes": "f30f6f04b584106000",
+          "instruction": "movdqu xmm0, xmmword ptr [rsi*4 + 0x601084]",
+          "vex": [
+            "Iop_Add64",
+            "Iop_Shl64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s121 with N = 3: load of 4 bytes at +0x20 touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s1221-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x603bef",
+          "offset": "+0xf",
+          "bytes": "660f6f0589d4ffff",
+          "instruction": "movdqa xmm0, xmmword ptr [rip - 0x2b77]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s1221 with N = 3: load of 4 bytes at +0x1c touches 0x601290, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.1
+    },
+    "s1221-llvm": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x603970",
+          "offset": "+0x30",
+          "bytes": "660f6f04bd90126000",
+          "instruction": "movdqa xmm0, xmmword ptr [rdi*4 + 0x601290]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Iop_Shl64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s1221 with N = 3: load of 4 bytes at +0x1c touches 0x601290, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s122-gcc": {
+      "refused": {
+        "right": {
+          "reason": "load-from-fixed-address",
+          "address": "0x603601",
+          "offset": "+0x31",
+          "bytes": "010d7ddaffff",
+          "instruction": "add dword ptr [rip - 0x2583], ecx",
+          "vex": [
+            "Iop_32Uto64",
+            "Iop_64to32",
+            "Iop_Add32",
+            "Iop_Add64",
+            "Put",
+            "Store",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s122 with N = 3: load of 4 bytes at +0x24 touches 0x6012dc, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.3
+    },
+    "s122-llvm": {
+      "refused": {},
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s122 with N = 3: load of 4 bytes at +0x24 touches 0x6012dc, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s1251-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x603e40",
+          "offset": "+0x20",
+          "bytes": "660f6f8080126000",
+          "instruction": "movdqa xmm0, xmmword ptr [rax + 0x601280]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s1251 with N = 3: load of 4 bytes at +0x1b touches 0x601480, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.1
+    },
+    "s1251-llvm": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x603ce0",
+          "offset": "+0x40",
+          "bytes": "660f6f048d80146000",
+          "instruction": "movdqa xmm0, xmmword ptr [rcx*4 + 0x601480]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Iop_Shl64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s1251 with N = 3: load of 4 bytes at +0x1b touches 0x601480, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s127-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x603812",
+          "offset": "+0x32",
+          "bytes": "660f6f8280126000",
+          "instruction": "movdqa xmm0, xmmword ptr [rdx + 0x601280]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s127 with N = 3: load of 4 bytes at +0x20 touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.3
+    },
+    "s127-llvm": {
+      "refused": {},
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s127 with N = 3: load of 4 bytes at +0x20 touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s1281-gcc": {
+      "refused": {
+        "right": {
+          "reason": "pcmpeqd",
+          "address": "0x6041ce",
+          "offset": "+0xe",
+          "bytes": "660f76d2",
+          "instruction": "pcmpeqd xmm2, xmm2",
+          "vex": [
+            "Iop_CmpEQ32x4",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s1281 with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s1281-llvm": {
+      "refused": {
+        "right": {
+          "reason": "pcmpeqd",
+          "address": "0x603e22",
+          "offset": "+0x32",
+          "bytes": "660f76c0",
+          "instruction": "pcmpeqd xmm0, xmm0",
+          "vex": [
+            "Iop_CmpEQ32x4",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s1281 with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s1351-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x604554",
+          "offset": "+0x14",
+          "bytes": "660f6f8080126000",
+          "instruction": "movdqa xmm0, xmmword ptr [rax + 0x601280]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s1351 with N = 3: load of 4 bytes at +0xc touches 0x601480, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.1
+    },
+    "s1351-llvm": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x604050",
+          "offset": "+0x60",
+          "bytes": "660f6f048d90126000",
+          "instruction": "movdqa xmm0, xmmword ptr [rcx*4 + 0x601290]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Iop_Shl64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s1351 with N = 3: load of 4 bytes at +0xc touches 0x601480, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s162-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movdqu",
+          "address": "0x6039b2",
+          "offset": "+0x32",
+          "bytes": "f30f6f8a84106000",
+          "instruction": "movdqu xmm1, xmmword ptr [rdx + 0x601084]",
+          "vex": [
+            "Iop_Add64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s162 with N = 3: load of 4 bytes at +0x20 touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s162-llvm": {
+      "refused": {
+        "right": {
+          "reason": "movdqu",
+          "address": "0x6036e0",
+          "offset": "+0x40",
+          "bytes": "f30f6f04b584106000",
+          "instruction": "movdqu xmm0, xmmword ptr [rsi*4 + 0x601084]",
+          "vex": [
+            "Iop_Add64",
+            "Iop_Shl64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s162 with N = 3: load of 4 bytes at +0x20 touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.3
+    },
+    "s173-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x603aa8",
+          "offset": "+0x38",
+          "bytes": "660f6f8080106000",
+          "instruction": "movdqa xmm0, xmmword ptr [rax + 0x601080]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s173 with N = 3: load of 4 bytes at +0x1f touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s173-llvm": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x603820",
+          "offset": "+0xa0",
+          "bytes": "660f6f048d80126000",
+          "instruction": "movdqa xmm0, xmmword ptr [rcx*4 + 0x601280]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Iop_Shl64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s173 with N = 3: load of 4 bytes at +0x1f touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.3
+    },
+    "s176-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movd",
+          "address": "0x604bcf",
+          "offset": "+0x8f",
+          "bytes": "660f6e5424e4",
+          "instruction": "movd xmm2, dword ptr [rsp - 0x1c]",
+          "vex": [
+            "Iop_32UtoV128",
+            "Iop_Add64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s176 with N = 3: load of 4 bytes at +0x3e touches 0x601480, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.3
+    },
+    "s176-llvm": {
+      "refused": {},
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s176 with N = 3: load of 4 bytes at +0x3e touches 0x601480, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s2244-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x603cd2",
+          "offset": "+0x32",
+          "bytes": "660f6f8280126000",
+          "instruction": "movdqa xmm0, xmmword ptr [rdx + 0x601280]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s2244 with N = 3: load of 4 bytes at +0x20 touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s2244-llvm": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x603b10",
+          "offset": "+0x40",
+          "bytes": "660f6f04b580126000",
+          "instruction": "movdqa xmm0, xmmword ptr [rsi*4 + 0x601280]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Iop_Shl64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s2244 with N = 3: load of 4 bytes at +0x20 touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s243-gcc": {
+      "refused": {},
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s243 with N = 3: load of 4 bytes at +0x20 touches 0x601680, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s243-llvm": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x603a00",
+          "offset": "+0x40",
+          "bytes": "660f6f04b578166000",
+          "instruction": "movdqa xmm0, xmmword ptr [rsi*4 + 0x601678]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Iop_Shl64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s243 with N = 3: load of 4 bytes at +0x20 touches 0x601680, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.3
+    },
+    "s251-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x603de0",
+          "offset": "+0x20",
+          "bytes": "660f6f8080146000",
+          "instruction": "movdqa xmm0, xmmword ptr [rax + 0x601480]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s251 with N = 3: load of 4 bytes at +0x1b touches 0x601480, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.3
+    },
+    "s251-llvm": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x603c00",
+          "offset": "+0x30",
+          "bytes": "660f6f048d80166000",
+          "instruction": "movdqa xmm0, xmmword ptr [rcx*4 + 0x601680]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Iop_Shl64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s251 with N = 3: load of 4 bytes at +0x1b touches 0x601480, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s3251-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x603ec6",
+          "offset": "+0x36",
+          "bytes": "660f6f8e80146000",
+          "instruction": "movdqa xmm1, xmmword ptr [rsi + 0x601480]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s3251 with N = 3: load of 4 bytes at +0x20 touches 0x601480, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.4
+    },
+    "s3251-llvm": {
+      "refused": {
+        "right": {
+          "reason": "load-from-fixed-address",
+          "address": "0x603d9b",
+          "offset": "+0xb",
+          "bytes": "8b0ddfd2ffff",
+          "instruction": "mov ecx, dword ptr [rip - 0x2d21]",
+          "vex": [
+            "Iop_32Uto64",
+            "Iop_Add64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s3251 with N = 3: load of 4 bytes at +0x20 touches 0x601480, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s351-gcc": {
+      "refused": {
+        "left": {
+          "reason": "load-from-fixed-address",
+          "address": "0x6036d8",
+          "offset": "+0x0",
+          "bytes": "8b0da2ddffff",
+          "instruction": "mov ecx, dword ptr [rip - 0x225e]",
+          "vex": [
+            "Iop_32Uto64",
+            "Iop_Add64",
+            "Put",
+            "WrTmp"
+          ]
+        },
+        "right": {
+          "reason": "load-from-fixed-address",
+          "address": "0x6042f3",
+          "offset": "+0x3",
+          "bytes": "8b0d87d1ffff",
+          "instruction": "mov ecx, dword ptr [rip - 0x2e79]",
+          "vex": [
+            "Iop_32Uto64",
+            "Iop_Add64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "unsupported behaviour in s351 with N = 3: load-from-fixed-address at +0x0",
+      "on the reference's contract": false,
+      "seconds": 0.1
+    },
+    "s351-llvm": {
+      "refused": {
+        "left": {
+          "reason": "load-from-fixed-address",
+          "address": "0x6036d8",
+          "offset": "+0x0",
+          "bytes": "8b0da2ddffff",
+          "instruction": "mov ecx, dword ptr [rip - 0x225e]",
+          "vex": [
+            "Iop_32Uto64",
+            "Iop_Add64",
+            "Put",
+            "WrTmp"
+          ]
+        },
+        "right": {
+          "reason": "load-from-fixed-address",
+          "address": "0x603f9d",
+          "offset": "+0xd",
+          "bytes": "8b15ddd4ffff",
+          "instruction": "mov edx, dword ptr [rip - 0x2b23]",
+          "vex": [
+            "Iop_32Uto64",
+            "Iop_Add64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "unsupported behaviour in s351 with N = 3: load-from-fixed-address at +0x0",
+      "on the reference's contract": false,
+      "seconds": 0.1
+    },
+    "s452-gcc": {
+      "refused": {
+        "left": {
+          "reason": "pxor",
+          "address": "0x603781",
+          "offset": "+0x17",
+          "bytes": "660fefd2",
+          "instruction": "pxor xmm2, xmm2",
+          "vex": [
+            "Iop_XorV128",
+            "Put",
+            "WrTmp"
+          ]
+        },
+        "right": {
+          "reason": "movdqa",
+          "address": "0x60458e",
+          "offset": "+0xe",
+          "bytes": "660f6f2d0ad5ffff",
+          "instruction": "movdqa xmm5, xmmword ptr [rip - 0x2af6]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "unsupported behaviour in s452 with N = 3: pxor at +0x17",
+      "on the reference's contract": false,
+      "seconds": 0.1
+    },
+    "s452-llvm": {
+      "refused": {
+        "left": {
+          "reason": "pxor",
+          "address": "0x603781",
+          "offset": "+0x17",
+          "bytes": "660fefd2",
+          "instruction": "pxor xmm2, xmm2",
+          "vex": [
+            "Iop_XorV128",
+            "Put",
+            "WrTmp"
+          ]
+        },
+        "right": {
+          "reason": "cvtsi2ss",
+          "address": "0x6040d0",
+          "offset": "+0x10",
+          "bytes": "f30f2a048580126000",
+          "instruction": "cvtsi2ss xmm0, dword ptr [rax*4 + 0x601280]",
+          "vex": [
+            "Iop_64to32",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_F64toF32",
+            "Iop_I32StoF64",
+            "Iop_Shl64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "unsupported behaviour in s452 with N = 3: pxor at +0x17",
+      "on the reference's contract": false,
+      "seconds": 0.1
+    },
+    "s453-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x604a9e",
+          "offset": "+0xe",
+          "bytes": "660f6f1d1ad0ffff",
+          "instruction": "movdqa xmm3, xmmword ptr [rip - 0x2fe6]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s453 with N = 3: load of 4 bytes at +0x1c touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "s453-llvm": {
+      "refused": {},
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in s453 with N = 3: load of 4 bytes at +0x1c touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.3
+    },
+    "sum1d-gcc": {
+      "refused": {
+        "right": {
+          "reason": "pxor",
+          "address": "0x60305e",
+          "offset": "+0xe",
+          "bytes": "660fefc0",
+          "instruction": "pxor xmm0, xmm0",
+          "vex": [
+            "Iop_XorV128",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in sum1d with N = 3: load of 4 bytes at +0x20 touches 0x601080, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.1
+    },
+    "sum1d-llvm": {
+      "refused": {
+        "right": {
+          "reason": "pxor",
+          "address": "0x603070",
+          "offset": "+0x30",
+          "bytes": "660fefc0",
+          "instruction": "pxor xmm0, xmm0",
+          "vex": [
+            "Iop_XorV128",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in sum1d with N = 3: load of 4 bytes at +0x20 touches 0x601080, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.3
+    },
+    "vdotr-gcc": {
+      "refused": {
+        "right": {
+          "reason": "pxor",
+          "address": "0x60482e",
+          "offset": "+0xe",
+          "bytes": "660fefc9",
+          "instruction": "pxor xmm1, xmm1",
+          "vex": [
+            "Iop_XorV128",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in vdotr with N = 3: load of 4 bytes at +0x20 touches 0x601080, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.1
+    },
+    "vdotr-llvm": {
+      "refused": {
+        "right": {
+          "reason": "pxor",
+          "address": "0x6045a0",
+          "offset": "+0x30",
+          "bytes": "660fefc0",
+          "instruction": "pxor xmm0, xmm0",
+          "vex": [
+            "Iop_XorV128",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in vdotr with N = 3: load of 4 bytes at +0x20 touches 0x601080, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.1
+    },
+    "vpvpv-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x6047a0",
+          "offset": "+0x20",
+          "bytes": "660f6f8080126000",
+          "instruction": "movdqa xmm0, xmmword ptr [rax + 0x601280]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in vpvpv with N = 3: load of 4 bytes at +0x1b touches 0x601480, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.1
+    },
+    "vpvpv-llvm": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x604420",
+          "offset": "+0x30",
+          "bytes": "660f6f048d80146000",
+          "instruction": "movdqa xmm0, xmmword ptr [rcx*4 + 0x601480]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Iop_Shl64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in vpvpv with N = 3: load of 4 bytes at +0x1b touches 0x601480, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "vpv-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x604650",
+          "offset": "+0x20",
+          "bytes": "660f6f8080106000",
+          "instruction": "movdqa xmm0, xmmword ptr [rax + 0x601080]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in vpv with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.1
+    },
+    "vpv-llvm": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x604170",
+          "offset": "+0x30",
+          "bytes": "660f6f048d90126000",
+          "instruction": "movdqa xmm0, xmmword ptr [rcx*4 + 0x601290]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Iop_Shl64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in vpv with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "vpvts-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movd",
+          "address": "0x604734",
+          "offset": "+0x14",
+          "bytes": "660f6e5424f4",
+          "instruction": "movd xmm2, dword ptr [rsp - 0xc]",
+          "vex": [
+            "Iop_32UtoV128",
+            "Iop_Add64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in vpvts with N = 3: load of 4 bytes at +0x1d touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "vpvts-llvm": {
+      "refused": {
+        "right": {
+          "reason": "movd",
+          "address": "0x604360",
+          "offset": "+0x30",
+          "bytes": "660f6ec6",
+          "instruction": "movd xmm0, esi",
+          "vex": [
+            "Iop_32UtoV128",
+            "Iop_64to32",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in vpvts with N = 3: load of 4 bytes at +0x1d touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "vpvtv-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x6046f0",
+          "offset": "+0x20",
+          "bytes": "660f6f8080126000",
+          "instruction": "movdqa xmm0, xmmword ptr [rax + 0x601280]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in vpvtv with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "vpvtv-llvm": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x6042b0",
+          "offset": "+0x30",
+          "bytes": "660f6f048d80146000",
+          "instruction": "movdqa xmm0, xmmword ptr [rcx*4 + 0x601480]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Iop_Shl64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in vpvtv with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "vtv-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x6046a0",
+          "offset": "+0x20",
+          "bytes": "660f6f8080106000",
+          "instruction": "movdqa xmm0, xmmword ptr [rax + 0x601080]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in vtv with N = 3: load of 4 bytes at +0x1b touches 0x601080, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "vtv-llvm": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x604210",
+          "offset": "+0x30",
+          "bytes": "660f6f048d90126000",
+          "instruction": "movdqa xmm0, xmmword ptr [rcx*4 + 0x601290]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Iop_Shl64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in vtv with N = 3: load of 4 bytes at +0x1b touches 0x601080, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    },
+    "vtvtv-gcc": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x6047f0",
+          "offset": "+0x20",
+          "bytes": "660f6f8080126000",
+          "instruction": "movdqa xmm0, xmmword ptr [rax + 0x601280]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in vtvtv with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.3
+    },
+    "vtvtv-llvm": {
+      "refused": {
+        "right": {
+          "reason": "movdqa",
+          "address": "0x6044d0",
+          "offset": "+0x30",
+          "bytes": "660f6f048d80146000",
+          "instruction": "movdqa xmm0, xmmword ptr [rcx*4 + 0x601480]",
+          "vex": [
+            "Exit",
+            "Iop_Add64",
+            "Iop_And64",
+            "Iop_CmpNE64",
+            "Iop_Shl64",
+            "Put",
+            "WrTmp"
+          ]
+        }
+      },
+      "contract": "the arrays lie at fixed addresses inside the image, but a buffer has to start at an input (contract.buffer.base must be a string, not 6295680)",
+      "verdict": "UNKNOWN",
+      "reason": "safety failure in vtvtv with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
+      "on the reference's contract": false,
+      "seconds": 0.2
+    }
+  }
+}

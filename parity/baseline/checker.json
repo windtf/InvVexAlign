@@ -1,0 +1,79 @@
+{
+  "checker": {
+    "repository": "https://github.com/bchurchill/pldi19-equivalence-checker",
+    "revision": "2e7707be99c10828970f1d96c2bcbb058936cbdc",
+    "image": "bchurchill/pldi19:latest@sha256:3d75bf8109e3cca390b857fb336fd20c2278fc4453e1659d9ccd624e371787fd"
+  },
+  "budget": {
+    "seconds": 3600,
+    "address space kB": 12000000,
+    "cores": 1
+  },
+  "inputs": {
+    "TSVC/testcases/128": "a71e0113658a3421558a4559282a3c0242ad55a9de0f5abb52360ffc3ae4813d",
+    "TSVC/testcases/16": "026ccffb393f3df58f8cf14cd322e6e08a5e452bfb523235766f27adbeec0769",
+    "TSVC/testcases/192": "8b30a7876a144d658a77f26469b8318dfba00209c5d1f00f3ac9b5b0db0cce24",
+    "TSVC/testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb",
+    "TSVC/testcases/8": "50985dbab342924c853a27eb62a06755e0c294114d951d4457b2742eaa6a0309",
+    "TSVC/testcases/8quad": "c5cc966369d151dae5a53a6e3f438a6f0eb660ee2bcda7914be7d46749a9fa7d",
+    "TSVC/testcases/96": "36e77ee121272fb65ebbe1bd03d478fbb0ab15f0d4d03d13863736823a9088ec",
+    "paper_example/testcases": "f141e53177ed6d360c61660d1836a04014500e983774ca230654feeb64dd582a",
+    "strlen/testcases.good": "80f37f800233773a6c1d3e25517b4170001be95bc4b186237476cb2e6584421a",
+    "aplas17/testcases.good": "932663522f73df52571f63eed23024c03f5038cd28076e4836b4c0772902b4c7",
+    "TSVC/rodata": "804328ea7e223d098f1b46be3be19cee6fce11b5fc14d401508a470450444a33"
+  },
+  "runs": {
+    "paper_example": {
+      "outcome": "proved",
+      "user seconds": 5.3,
+      "system seconds": 0.1,
+      "wall seconds": 8.8,
+      "peak memory MB": 81,
+      "automaton": {
+        "nodes": 3,
+        "edges": 6
+      },
+      "exit status": 0,
+      "started": "2026-12-28T10:48:41Z",
+      "command": "stoke_debug_verify --strategy ddec --target opt1/bitflip.s --rewrite opt1/bitflip_vec.s --testcases testcases --heap_out --stack_out --live_out \\{\\ \\} --def_in \\{\\ %rdi\\ %rsi\\ \\} --target_bound 8 --assume t_%rsi\\<268435455\\&t_%rdi\\<1152921504606846975",
+      "log sha256": "011830a9175479171fdb3edb01ff78de2763b06e989d4f3733e3b6cfa03d5913"
+    },
+    "strlen-7GB": {
+      "outcome": "out of memory",
+      "user seconds": 25.0,
+      "system seconds": 3.5,
+      "wall seconds": 28.5,
+      "peak memory MB": 6642,
+      "exit status": 1,
+      "started": "2026-12-28T10:48:50Z",
+      "command": "stoke_debug_verify --strategy ddec --alias_strategy flat --target opt1/func_2.s --rewrite opt1/func_1.s --testcases testcases.good --heap_out --stack_out --live_out \\{\\ %rax\\ \\} --def_in \\{\\ %rdi\\ \\} --target_bound 40 --vector_invariants --training_set_size 200",
+      "log sha256": "6183419a1396a60497632588d091a15bfaabc686f0285c3f66694962f34d87e6"
+    },
+    "aplas17": {
+      "outcome": "proved",
+      "user seconds": 471.2,
+      "system seconds": 9.4,
+      "wall seconds": 496.0,
+      "peak memory MB": 4823,
+      "automaton": {
+        "nodes": 3,
+        "edges": 14
+      },
+      "exit status": 0,
+      "started": "2026-12-28T10:49:18Z",
+      "command": "stoke_debug_verify --strategy ddec --target opt0/sum_positive.s --rewrite opt1/sum_positive.s --testcases testcases.good --heap_out --live_out \\{\\ %rsp\\ %rbp\\ \\} --def_in \\{\\ %rdi\\ %rsp\\ %rbp\\ \\} --target_bound 6 --rewrite_bound 6 --assume t_%rdi\\<145\\&t_%rsp\\>16777216 --alias_strategy flat",
+      "log sha256": "bd1bf499feaf2e75e9abd596d15c74e06e8603cfa4d4b4fe1b384db48a636dc0"
+    },
+    "vpv-gcc-7GB": {
+      "outcome": "failed: terminate called after throwing an instance of 'z3::exception'",
+      "user seconds": 111.7,
+      "system seconds": 4.3,
+      "wall seconds": 211.4,
+      "peak memory MB": 6648,
+      "exit status": 134,
+      "started": "2026-12-28T10:57:34Z",
+      "command": "stoke_debug_verify --strategy ddec --solver z3 --alias_strategy flat --target baseline/vpv.s --rewrite gcc/vpv.s --testcases testcases/256 --vector_invariants --heap_out --max_jumps 129000 --live_out \\{\\ %rbx\\ %rsp\\ %rbp\\ %r12\\ %r13\\ %r14\\ %r15\\ \\} --def_in \\{\\ %rdi\\ %rsi\\ %rdx\\ %rcx\\ %rbp\\ %rsp\\ %rbx\\ %r12\\ %r13\\ %r14\\ %r15\\ %xmm0\\ %xmm1\\ %xmm2\\ \\} --target_bound 30 --rewrite_bound 30 --assume \\(t_%rdi\\<=15\\)",
+      "log sha256": "420a9d68bd175b0b6db6d62e85b2cbb44cb144a0122d6cd3d0b673b60c3e3693"
+    }
+  }
+}

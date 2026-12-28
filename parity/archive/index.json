@@ -1,0 +1,624 @@
+{
+  "source": {
+    "file": "pldi19-traces.tar.xz",
+    "sha256": "7f1614315bd5b66568fd115fa53a3ba3d88deccffefeb348cecb1162d2de33ac"
+  },
+  "runs": {
+    "s000-gcc": {
+      "member": "pldi19-traces/s000_baseline_gcc",
+      "bytes": 34554348,
+      "sha256": "55eb359df817c92154aaf037e36b96723193d117ba6ea11d5c5dac999418a630",
+      "outcome": "Equivalent: yes",
+      "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s000-llvm": {
+      "member": "pldi19-traces/s000_baseline_llvm",
+      "bytes": 89898612,
+      "sha256": "06463c835e40aa51092989568bd508c069888349ca641c4f6a92253f440c82db",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s1112-gcc": {
+      "member": "pldi19-traces/s1112_baseline_gcc",
+      "bytes": 48497675,
+      "sha256": "0ba8ee1240803c28c8fb41fe9bc251cc2b3d772885134530681f812eae706376",
+      "outcome": "Equivalent: yes",
+      "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s1112-llvm": {
+      "member": "pldi19-traces/s1112_baseline_llvm",
+      "bytes": 61421292,
+      "sha256": "7a395b27ce7b26c11ab243425d3d9639f039359e5d09da6cd24fdfde925fa947",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s112-gcc": {
+      "member": "pldi19-traces/s112_baseline_gcc",
+      "bytes": 29476538,
+      "sha256": "543a3b3df1ea28846a0a66ed6de58e61112046daa39a2bce29c989a56b009af3",
+      "outcome": "Equivalent: yes",
+      "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s112-llvm": {
+      "member": "pldi19-traces/s112_baseline_llvm",
+      "bytes": 59376062,
+      "sha256": "84cb249c964ad295814fbb45e6dbc3a6026bba6acc37ac28033251f544036387",
+      "outcome": "Equivalent: yes",
+      "checker revision": "966550d7ee031fc23641397290ba0e5ebba284f2-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s121-gcc": {
+      "member": "pldi19-traces/s121_baseline_gcc",
+      "bytes": 57863559,
+      "sha256": "3bb1f80377b0b963a9a87739ea840471c6a683ba73f964b9e59a6848c2380116",
+      "outcome": "Equivalent: yes",
+      "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s121-llvm": {
+      "member": "pldi19-traces/s121_baseline_llvm",
+      "bytes": 102358413,
+      "sha256": "8102219681cc451a162ba29ed52768f860145b632d9471a0e7ca0eed4f015910",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 4,
+        "edges": 7
+      }
+    },
+    "s1221-gcc": {
+      "member": "pldi19-traces/s1221_baseline_gcc",
+      "bytes": 44469588,
+      "sha256": "9871620d0231c116e92ac4e34c0c9fec9593ecfca28c4ec93412b90709f7b7e5",
+      "outcome": "Equivalent: yes",
+      "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s1221-llvm": {
+      "member": "pldi19-traces/s1221_baseline_llvm",
+      "bytes": 63324616,
+      "sha256": "da981b6797bb7d8c11b369d4b3cbb7c7be61fff2a73cd510c284ee8cb20ace0d",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s122-gcc": {
+      "member": "pldi19-traces/s122_baseline_gcc",
+      "bytes": 190290300,
+      "sha256": "9e62a1c9e3ea87c2eac72aea99afcf6a6df954f7f990f88443b3d33933dcbb72",
+      "outcome": "Equivalent: yes",
+      "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s122-llvm": {
+      "member": "pldi19-traces/s122_baseline_llvm",
+      "bytes": 54987208,
+      "sha256": "b3f6c037724f36316f820403b4ab50463c64e00c390c9fe4c3576c372e62d236",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s1251-gcc": {
+      "member": "pldi19-traces/s1251_baseline_gcc",
+      "bytes": 101613000,
+      "sha256": "3e02718e1f1cfb2b5698f03ce7b1c4e7228930498a889a9d1ba0a1422cb54a15",
+      "outcome": "Equivalent: yes",
+      "checker revision": "5a6850e6b637a86d152cb571f84c824f62b47498-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s1251-llvm": {
+      "member": "pldi19-traces/s1251_baseline_llvm",
+      "bytes": 93697755,
+      "sha256": "490922925a88730c32773e8d2dfa5441ac573dabef60966d5f396911b6b08dea",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s127-gcc": {
+      "member": "pldi19-traces/s127_baseline_gcc",
+      "bytes": 60899763,
+      "sha256": "4629367a3aa965eba9dab4526e680e4ff0b0366541372095bb2713a63bce810b",
+      "outcome": "Equivalent: yes",
+      "checker revision": "5a6850e6b637a86d152cb571f84c824f62b47498-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 5
+      }
+    },
+    "s127-llvm": {
+      "member": "pldi19-traces/s127_baseline_llvm",
+      "bytes": 42669415,
+      "sha256": "775157670a1ae660127cbd9feeb126a26eec37cb326abeb1dda0bea2627155fa",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s1281-gcc": {
+      "member": "pldi19-traces/s1281_baseline_gcc",
+      "bytes": 66750116,
+      "sha256": "d67bd1a45ce73b2766e14f65605391891a62073aa668d951147cc64daf6b7274",
+      "outcome": "Equivalent: yes",
+      "checker revision": "6d4fe2275c63e994a09f3296b1077361ac845205-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s1281-llvm": {
+      "member": "pldi19-traces/s1281_baseline_llvm",
+      "bytes": 117692732,
+      "sha256": "092b9e40444d6e45cfa59c073afa158c774e2e988f067cc468a47bc73e7c5428",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s1351-gcc": {
+      "member": "pldi19-traces/s1351_baseline_gcc",
+      "bytes": 51489272,
+      "sha256": "97a15f221bb723b3f8ab3f981f4c0dc8996b4d2d23673ec5a46c09b9f789ff27",
+      "outcome": "Equivalent: yes",
+      "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s1351-llvm": {
+      "member": "pldi19-traces/s1351_baseline_llvm",
+      "bytes": 53322671,
+      "sha256": "57d9bd36d34c600d652d150f9ba92557ed4b602fb9ecd90755d1507ac3f8c935",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s162-gcc": {
+      "member": "pldi19-traces/s162_baseline_gcc",
+      "bytes": 62748626,
+      "sha256": "0777a91a10dacb791e5944f55fe5706184bc30daf955fc9217e58ec82e84d515",
+      "outcome": "Equivalent: yes",
+      "checker revision": "1dbb23dbcc649e7699ae78d61f53972e0aff89be-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s162-llvm": {
+      "member": "pldi19-traces/s162_baseline_llvm",
+      "bytes": 84713686,
+      "sha256": "8cd1813cd7527494af833a326b206a0c706194b41217a56d81cf451a0f51da81",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 4,
+        "edges": 7
+      }
+    },
+    "s173-gcc": {
+      "member": "pldi19-traces/s173_baseline_gcc",
+      "bytes": 184808679,
+      "sha256": "094ed6ad976f2729857a5b92f900cd4d85c215406531f13d15160297952cad22",
+      "outcome": "Equivalent: yes",
+      "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+      "automaton": {
+        "nodes": 4,
+        "edges": 7
+      }
+    },
+    "s173-llvm": {
+      "member": "pldi19-traces/s173_baseline_llvm",
+      "bytes": 7353740,
+      "sha256": "9f90b13ad3577370c24169384fef1f96363ac8abac5130816378282aa1b6855f",
+      "outcome": "Equivalent: yes",
+      "checker revision": "9a0198df9e6f32224fd1009d4d457e7b7b55a982-dirty",
+      "started": "Fri Nov 23 16:09:59 2018",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s176-gcc": {
+      "member": "pldi19-traces/s176_baseline_gcc",
+      "bytes": 91137935,
+      "sha256": "99f484f2c4c656ca097c9748a097a17bf960dcc0d20a956c65b1cbbab7af5e87",
+      "outcome": "Equivalent: yes",
+      "checker revision": "87e6a2b9fe1566866a510abe19d3cc7de4c30074-dirty",
+      "started": "Tue Dec  4 22:33:14 2018",
+      "automaton": {
+        "nodes": 3,
+        "edges": 31
+      }
+    },
+    "s176-llvm": {
+      "member": "pldi19-traces/s176_baseline_llvm",
+      "bytes": 11964180,
+      "sha256": "8e22782d1c976092fa7678bb827fb131fac546e5f8a1ad130bcc2f514a04895f",
+      "outcome": "Equivalent: yes",
+      "checker revision": "9a0198df9e6f32224fd1009d4d457e7b7b55a982-dirty",
+      "started": "Fri Nov 23 16:09:58 2018",
+      "automaton": {
+        "nodes": 3,
+        "edges": 5
+      }
+    },
+    "s2244-gcc": {
+      "member": "pldi19-traces/s2244_baseline_gcc",
+      "bytes": 82958245,
+      "sha256": "2a01100b118910d543bab0c5ed0a440361a3ea317c1c13978f0015bd8decfc73",
+      "outcome": "Equivalent: yes",
+      "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s2244-llvm": {
+      "member": "pldi19-traces/s2244_baseline_llvm",
+      "bytes": 107846138,
+      "sha256": "4bb0451c0b6f0c91d80408d13c42f022829c7585f113676531127eecd1819f54",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 4,
+        "edges": 7
+      }
+    },
+    "s243-gcc": {
+      "member": "pldi19-traces/s243_baseline_gcc",
+      "bytes": 90931898,
+      "sha256": "54f4ec988850bbfb1650be3cdb547dc7bab2c1a650d20b541a6d036062030ddd",
+      "outcome": "Equivalent: yes",
+      "checker revision": "5a6850e6b637a86d152cb571f84c824f62b47498-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s243-llvm": {
+      "member": "pldi19-traces/s243_baseline_llvm",
+      "bytes": 99054861,
+      "sha256": "dde746b53eab9a57d409c9931c8cb8bbbd51ef279261294e971db5c942569c12",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 4,
+        "edges": 6
+      }
+    },
+    "s251-gcc": {
+      "member": "pldi19-traces/s251_baseline_gcc",
+      "bytes": 34623696,
+      "sha256": "e6345dc6d5b86e3b20b7758a26d5c1c1d7e039969ef449f128af02b017ace30f",
+      "outcome": "Equivalent: yes",
+      "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s251-llvm": {
+      "member": "pldi19-traces/s251_baseline_llvm",
+      "bytes": 79060627,
+      "sha256": "792c51dae9bc90b4c204821b30f99b89066c4f2d676a783d33dd261abd64a11d",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s3251-gcc": {
+      "member": "pldi19-traces/s3251_baseline_gcc",
+      "bytes": 8421847,
+      "sha256": "a9ea8b5df8829720f12e4231e939a1e8f3674e8a64dbb04816d88f36e4f4a592",
+      "outcome": "Equivalent: yes",
+      "checker revision": "9a0198df9e6f32224fd1009d4d457e7b7b55a982-dirty",
+      "started": "Fri Nov 23 16:56:20 2018",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s3251-llvm": {
+      "member": "pldi19-traces/s3251_baseline_llvm",
+      "bytes": 60460062,
+      "sha256": "307736dda455afbaaf7338f39972661be0432213b4f35a2e69cb49c6d9bb4a6e",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s351-gcc": {
+      "member": "pldi19-traces/s351_baseline_gcc",
+      "bytes": 268010780,
+      "sha256": "7fdcd630271d63a3528817caf089c817953113ae90af77225046e6bf2f6a308d",
+      "outcome": "none recorded",
+      "checker revision": "1dbb23dbcc649e7699ae78d61f53972e0aff89be-dirty"
+    },
+    "s351-llvm": {
+      "member": "pldi19-traces/s351_baseline_llvm",
+      "bytes": 34972447,
+      "sha256": "9b2a1a129fa066528f2ff72adfa17f73e659a1d25de3788e07e240c765a93d82",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s452-gcc": {
+      "member": "pldi19-traces/s452_baseline_gcc",
+      "bytes": 66935073,
+      "sha256": "52ab6be40536abe7923f373be2cec9ca71f2867d93c8bd25373f6af509c19e1d",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s452-llvm": {
+      "member": "pldi19-traces/s452_baseline_llvm",
+      "bytes": 128883001,
+      "sha256": "bcbcbd9384605f27909ac5fe97bce591acdef061885d5d421621a11c2b8ac14e",
+      "outcome": "Equivalent: yes",
+      "checker revision": "966550d7ee031fc23641397290ba0e5ebba284f2-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s453-gcc": {
+      "member": "pldi19-traces/s453_baseline_gcc",
+      "bytes": 88890282,
+      "sha256": "b31fcdf1befcf384874696b09b87b38bdd45f1e9a68b71e958c0f682d905cb5c",
+      "outcome": "Equivalent: yes",
+      "checker revision": "5a6850e6b637a86d152cb571f84c824f62b47498-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "s453-llvm": {
+      "member": "pldi19-traces/s453_baseline_llvm",
+      "bytes": 66993467,
+      "sha256": "f0d2ad0311d1b60c1a756218067fb7238ed942fac2cd66c5291c29ea1c603b7c",
+      "outcome": "Equivalent: yes",
+      "checker revision": "966550d7ee031fc23641397290ba0e5ebba284f2-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "sum1d-gcc": {
+      "member": "pldi19-traces/sum1d_baseline_gcc",
+      "bytes": 120878155,
+      "sha256": "b441c520bff712c3b22e28bfe8f9ca88f8c39b49d3459012979105f42596e702",
+      "outcome": "Equivalent: yes",
+      "checker revision": "966550d7ee031fc23641397290ba0e5ebba284f2-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 5
+      }
+    },
+    "sum1d-llvm": {
+      "member": "pldi19-traces/sum1d_baseline_llvm",
+      "bytes": 152420477,
+      "sha256": "c42e6a138815f388a1f0c204dbff913299c0ffaa6abf838b5ca8e91b1dc2e506",
+      "outcome": "Equivalent: yes",
+      "checker revision": "966550d7ee031fc23641397290ba0e5ebba284f2-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 5
+      }
+    },
+    "vdotr-gcc": {
+      "member": "pldi19-traces/vdotr_baseline_gcc",
+      "bytes": 37054932,
+      "sha256": "f50f354fc5294ba7f65b64aa004b9e7c59fc6d10dd9fedb8f9cc747a4933cd89",
+      "outcome": "Equivalent: yes",
+      "checker revision": "1dbb23dbcc649e7699ae78d61f53972e0aff89be-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 5
+      }
+    },
+    "vdotr-llvm": {
+      "member": "pldi19-traces/vdotr_baseline_llvm",
+      "bytes": 154300621,
+      "sha256": "8c82f9be53c8f7db63ed0f700503fd53f29043cab827356e23680d214f2f326f",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "vpvpv-gcc": {
+      "member": "pldi19-traces/vpvpv_baseline_gcc",
+      "bytes": 37298273,
+      "sha256": "73b5daed82894c47cc4ccaf0ff70576b1bf4acba1345e69ed1013ec8bba3cd31",
+      "outcome": "Equivalent: yes",
+      "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "vpvpv-llvm": {
+      "member": "pldi19-traces/vpvpv_baseline_llvm",
+      "bytes": 85775071,
+      "sha256": "3233cf6ed4246e065d28a098d438cf6a7a582afb219c9d51502d87135e465745",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "vpv-gcc": {
+      "member": "pldi19-traces/vpv_baseline_gcc",
+      "bytes": 42586546,
+      "sha256": "5b27df4cd5c1b6007fcf2e879b6c7cb7a46b7c4e399f78efc119f4345fc8db9b",
+      "outcome": "Equivalent: yes",
+      "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "vpv-llvm": {
+      "member": "pldi19-traces/vpv_baseline_llvm",
+      "bytes": 92366114,
+      "sha256": "9879397038a1eb7bc63ed8f0e191ea5cf8f0afe58f71eed86c744d1400cc7583",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "vpvts-gcc": {
+      "member": "pldi19-traces/vpvts_baseline_gcc",
+      "bytes": 86350537,
+      "sha256": "f1e336d12b61a9352692e02281be336600ea3950260d3dbd8395a88d2ac7c097",
+      "outcome": "Equivalent: yes",
+      "checker revision": "1dbb23dbcc649e7699ae78d61f53972e0aff89be-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "vpvts-llvm": {
+      "member": "pldi19-traces/vpvts_baseline_llvm",
+      "bytes": 90208337,
+      "sha256": "1d025a84d0833de58f222911bdf5701760aa03c60ab51fb4b47f8029757acc9e",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "vpvtv-gcc": {
+      "member": "pldi19-traces/vpvtv_baseline_gcc",
+      "bytes": 86710641,
+      "sha256": "1ebe6404807094bf00425bb74f6b713f480ac4d8622d2d60615f32089bb7ca04",
+      "outcome": "Equivalent: yes",
+      "checker revision": "1dbb23dbcc649e7699ae78d61f53972e0aff89be-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "vpvtv-llvm": {
+      "member": "pldi19-traces/vpvtv_baseline_llvm",
+      "bytes": 81172015,
+      "sha256": "4c65e722cac3868966b5fe9e2a68a5053c8c0dd169730aa90af3d40832bcebde",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "vtv-gcc": {
+      "member": "pldi19-traces/vtv_baseline_gcc",
+      "bytes": 91564252,
+      "sha256": "c24fdc79d329e6b369f9bf532267e1a01b3fdc7bbe529deadeb9e7d9bbd71ab5",
+      "outcome": "Equivalent: yes",
+      "checker revision": "1dbb23dbcc649e7699ae78d61f53972e0aff89be-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "vtv-llvm": {
+      "member": "pldi19-traces/vtv_baseline_llvm",
+      "bytes": 106525266,
+      "sha256": "e7045fb36746c63bbf63ffc198077537b478dccfc85d71b629df398a654b2a1a",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "vtvtv-gcc": {
+      "member": "pldi19-traces/vtvtv_baseline_gcc",
+      "bytes": 90092228,
+      "sha256": "c60af6684e034c87b830278c51ab1601ac3aba6d6036ac9cb9704cde28deedc4",
+      "outcome": "Equivalent: yes",
+      "checker revision": "1dbb23dbcc649e7699ae78d61f53972e0aff89be-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    },
+    "vtvtv-llvm": {
+      "member": "pldi19-traces/vtvtv_baseline_llvm",
+      "bytes": 110530378,
+      "sha256": "1abebf904e4b4b6cf344b9fcf012aa47de750bfd79d25e93b58a444a3ac55e3b",
+      "outcome": "Equivalent: yes",
+      "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+      "automaton": {
+        "nodes": 3,
+        "edges": 4
+      }
+    }
+  }
+}

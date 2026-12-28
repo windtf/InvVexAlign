@@ -9,6 +9,11 @@
 #   make mutants     break one function bit by bit and rewrite docs/mutants.md
 #   make proofs      prove both bit-flip pairs again and replace proofs/
 #
+# Parity with the PLDI 2019 checker, see parity/README.md:
+#
+#   make parity-prepare   rebuild the reference binaries and validate the manifest (needs Docker)
+#   make parity-report    write docs/parity.md from the recorded runs
+#
 # Needs Python 3.12 or later. Rebuilding the fixtures needs clang, lld and llvm
 # (version 18). Running the AArch64 fixtures needs qemu-user, or an AArch64 host.
 
@@ -17,7 +22,7 @@ VENV := .venv
 BIN := $(VENV)/bin
 READY := $(VENV)/ready
 
-.PHONY: setup solver fixtures check-fixtures appendix lint test demo report mutants proofs lock
+.PHONY: setup solver fixtures check-fixtures appendix lint test demo report mutants proofs parity-prepare parity-report lock
 
 setup: $(READY) solver
 
@@ -65,6 +70,13 @@ mutants: setup
 proofs: setup
 	$(BIN)/aligncheck verify cases/bitflip-x86.toml --out proofs/bitflip-x86
 	$(BIN)/aligncheck verify cases/bitflip-cross.toml --out proofs/bitflip-cross
+
+parity-prepare:
+	$(PYTHON) parity/rebuild.py --check
+	$(PYTHON) parity/manifest.py --check
+
+parity-report:
+	$(PYTHON) parity/report.py
 
 # Choose new package versions. Review the difference before committing it.
 lock:

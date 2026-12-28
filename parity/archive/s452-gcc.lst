@@ -1,0 +1,61 @@
+; left
+.s452:
+leal (,%rdi,8), %eax
+testl %eax, %eax
+jle .L_602776
+subl $0x1, %eax
+leaq 0x1(%rax), %rcx
+movl $0x0, %edx
+.L_602735:
+pxor %xmm2, %xmm2
+cvtsi2ssl 0x601280(,%rdx,4), %xmm2
+pxor %xmm0, %xmm0
+cvtsi2ssl 0x601480(,%rdx,4), %xmm0
+leal 0x1(%rdx), %eax
+pxor %xmm1, %xmm1
+cvtsi2ssl %eax, %xmm1
+mulss %xmm1, %xmm0
+addss %xmm2, %xmm0
+cvttss2si %xmm0, %eax
+movl %eax, 0x601080(,%rdx,4)
+addq $0x1, %rdx
+cmpq %rcx, %rdx
+jne .L_602735
+.L_602776:
+movl $0x0, %eax
+retq
+; right
+.s452:
+leal (,%rdi,8), %eax
+testl %eax, %eax
+jle .L_603449
+subl $0x4, %eax
+movdqa -0x1956(%rip), %xmm5
+shrl $0x2, %eax
+xorl %edx, %edx
+movdqa -0x1973(%rip), %xmm2
+leal 0x1(%rax), %ecx
+xorl %eax, %eax
+movdqa -0x1990(%rip), %xmm4
+.L_603410:
+movdqa %xmm2, %xmm1
+cvtdq2ps 0x601480(%rax), %xmm0
+cvtdq2ps 0x601280(%rax), %xmm3
+addl $0x1, %edx
+addq $0x10, %rax
+paddd %xmm5, %xmm2
+paddd %xmm4, %xmm1
+cvtdq2ps %xmm1, %xmm1
+mulps %xmm1, %xmm0
+addps %xmm3, %xmm0
+cvttps2dq %xmm0, %xmm0
+movaps %xmm0, 0x601070(%rax)
+cmpl %ecx, %edx
+jb .L_603410
+.L_603449:
+xorl %eax, %eax
+retq
+nop
+nop
+nop
+nop

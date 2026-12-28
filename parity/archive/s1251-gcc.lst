@@ -1,0 +1,66 @@
+; left
+.s1251:
+leal (,%rdi,8), %eax
+testl %eax, %eax
+jle .L_602524
+subl $0x1, %eax
+leaq 0x4(,%rax,4), %rsi
+movl $0x0, %eax
+.L_6024f0:
+movl 0x601480(%rax), %edx
+addl 0x601280(%rax), %edx
+movl 0x601680(%rax), %ecx
+addl 0x601080(%rax), %ecx
+movl %ecx, 0x601280(%rax)
+imull 0x601880(%rax), %edx
+movl %edx, 0x601080(%rax)
+addq $0x4, %rax
+cmpq %rsi, %rax
+jne .L_6024f0
+.L_602524:
+movl $0x0, %eax
+retq
+; right
+.s1251:
+leal (,%rdi,8), %eax
+testl %eax, %eax
+jle .L_602ce2
+subl $0x4, %eax
+xorl %edx, %edx
+shrl $0x2, %eax
+leal 0x1(%rax), %ecx
+xorl %eax, %eax
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+.L_602ca0:
+movdqa 0x601280(%rax), %xmm0
+addl $0x1, %edx
+addq $0x10, %rax
+movdqa 0x601070(%rax), %xmm1
+paddd 0x601470(%rax), %xmm0
+pmulld 0x601870(%rax), %xmm0
+paddd 0x601670(%rax), %xmm1
+movaps %xmm0, 0x601070(%rax)
+movaps %xmm1, 0x601270(%rax)
+cmpl %ecx, %edx
+jb .L_602ca0
+.L_602ce2:
+xorl %eax, %eax
+retq
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop

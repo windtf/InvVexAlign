@@ -4,7 +4,7 @@
 
 When there is no proof, it says which of two things happened. Either it has an input on which the functions differ, or it does not know, and tells you why. A doubt never becomes a yes.
 
-The method comes from [*Semantic Program Alignment for Equivalence Checking*](https://theory.stanford.edu/~aiken/publications/papers/pldi19.pdf) (Churchill, Padon, Sharma and Aiken, PLDI 2019). angr reads the machine code. Bitwuzla does the proving.
+The method comes from [*Semantic Program Alignment for Equivalence Checking*](https://theory.stanford.edu/~aiken/publications/papers/pldi19.pdf) (Churchill, Padon, Sharma and Aiken, PLDI 2019). angr reads the machine code. Bitwuzla does the proving. How this tool fares on the paper's own 59 comparisons is on [a page of its own](docs/parity.md).
 
 ## An example
 

@@ -1,0 +1,39 @@
+; left
+.s453:
+leal (,%rdi,8), %esi
+testl %esi, %esi
+jle .L_602a34
+addl %esi, %esi
+movl $0x0, %edx
+movl $0x0, %eax
+.L_602a1a:
+addl $0x2, %eax
+movl %eax, %ecx
+imull 0x601280(%rdx), %ecx
+movl %ecx, 0x601080(%rdx)
+addq $0x4, %rdx
+cmpl %esi, %eax
+jne .L_602a1a
+.L_602a34:
+movl $0x0, %eax
+retq
+; right
+.s453:
+xorl %eax, %eax
+testl %edi, %edi
+jle .L_60363b
+shll $0x3, %edi
+movl $0x2, %ecx
+xchgw %ax, %ax
+.L_603620:
+movl 0x601280(,%rax,4), %edx
+imull %ecx, %edx
+movl %edx, 0x601080(,%rax,4)
+incq %rax
+addl $0x2, %ecx
+cmpl %edi, %eax
+jl .L_603620
+.L_60363b:
+xorl %eax, %eax
+retq
+xchgw %ax, %ax
