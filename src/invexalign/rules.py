@@ -1,0 +1,301 @@
+"""The proof rules: what has to be shown for a graph and its invariants.
+
+Every rule yields :class:`Obligation` objects, each of which becomes one solver
+query. Together with :func:`invexalign.graph.structural_problems` they make up the
+whole argument:
+
+* **entry**: the contract can be met, and allows the inputs it says it allows.
+* **exits**: the exits of each block cover every case, so no successor is lost.
+* **safety**: every access on every path stays inside its region. Each access
+  is checked knowing only what was decided before it, and never using the fact
+  that the other function also got this far.
+* **coverage**: any pair of runs that no edge describes is impossible.
+* **preservation**: after an edge, the invariant of its target holds.
+* **frame**: an edge changes no public byte outside the writable buffer.
+* **output**: when both have returned, the contract's exit conditions hold.
+* **rank**: a number falls on every loop, so both functions stop.
+
+The first seven prove that if one function returns, the other returns with the
+same observable result. The last one is a separate claim.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import dataclass, field
+from itertools import pairwise
+
+from .contract import Fact, Party, Problem
+from .graph import END, START, Edge, Graph, Node, compatible, components, is_prefix
+from .machine import PUBLIC, Path, Runner
+from .smtlib import Assertion, script
+from .solver import SAT, UNSAT
+from .terms import TRUE, Term, and_, bv, not_, or_, substitute, ule, ult
+
+Invariants = Mapping[Node, tuple[Fact, ...]]
+
+
+@dataclass(frozen=True)
+class Obligation:
+    """One query, what it establishes, and the answer it needs."""
+
+    id: str
+    kind: str
+    purpose: str
+    #: The contract and the invariant that the question takes for granted.
+    known: tuple[Assertion, ...]
+    #: The runs it asks about, and what should be impossible after them.
+    situation: tuple[Assertion, ...]
+    expect: str = UNSAT
+    refs: Mapping[str, object] = field(default_factory=dict)
+    #: The node whose state the terms are about, if there is one.
+    node: Node | None = None
+
+    @property
+    def assertions(self) -> tuple[Assertion, ...]:
+        return (*self.known, *self.situation)
+
+    def text(self) -> str:
+        comments = [self.id, self.purpose, f"expected: {self.expect}"]
+        return script(self.assertions, comments=comments)
+
+
+@dataclass(frozen=True)
+class Rank:
+    """A number for each node of a loop that shows it cannot run for ever.
+
+    It drops along every edge in ``falls`` and does not rise along the edges in
+    ``steady``. Together these must be all the edges of the loop, so the falling
+    ones can only be taken finitely often. A nested loop needs one rank for the
+    outer loop and another for what is left once those edges are gone.
+    """
+
+    terms: Mapping[Node, tuple[str, Term]]
+    #: Each falling edge, with the amount it drops by if that is always the same.
+    falls: Mapping[Edge, int | None]
+    steady: tuple[Edge, ...] = ()
+
+
+class Rules:
+    """Generates the obligations for one graph and one set of invariants."""
+
+    def __init__(self, problem: Problem, graph: Graph, invariants: Invariants):
+        self.problem = problem
+        self.graph = graph
+        self.invariants = {**invariants, START: problem.at_entry}
+        contract = [*problem.assumptions(), *(Assertion(f.term, f"always: {f.text}") for f in problem.everywhere)]
+        self._always = contract
+
+    # .............................................................. ingredients
+
+    def known(self, node: Node) -> list[Assertion]:
+        """All that is assumed at a node: the contract and the node's invariant."""
+        where = "at entry" if node == START else f"invariant of {self.graph.node_name(node)}"
+        return [*self._always, *(Assertion(f.term, f"{where}: {f.text}") for f in self.invariants[node])]
+
+    def follows(self, runner: Runner, path: Path) -> list[Assertion]:
+        """The branch conditions for one side to follow a path."""
+        guards, _ = runner.after(path)
+        notes = (f"{runner.label} goes from {a} to {b}" for a, b in pairwise(path))
+        return [Assertion(g, note) for g, note in zip(guards, notes, strict=True) if g is not TRUE]
+
+    def after(self, edge: Edge) -> dict[str, Term]:
+        """What every state variable becomes when both sides follow an edge."""
+        left, right = self.problem.runners
+        return {
+            **left.environment(left.after(edge.left)[1]),
+            **right.environment(right.after(edge.right)[1]),
+        }
+
+    def along(self, edge: Edge) -> list[Assertion]:
+        """The branch conditions for both sides to follow an edge."""
+        left, right = self.problem.runners
+        return [*self.follows(left, edge.left), *self.follows(right, edge.right)]
+
+    def goals(self, edge: Edge) -> tuple[Fact, ...]:
+        """What must hold after an edge."""
+        return self.problem.at_exit if edge.target == END else self.invariants[edge.target]
+
+    # .................................................................... rules
+
+    def all(self, ranks: Sequence[Rank] = ()) -> Iterator[Obligation]:
+        yield from self.entry()
+        yield from self.exits()
+        for node in self.graph.nodes:
+            if node != END:
+                yield from self.safety(node)
+                yield from self.coverage(node)
+        for edge in self.graph.edges:
+            yield from self.preservation(edge)
+            yield from self.frame(edge)
+        yield from self.termination(ranks)
+
+    def entry(self) -> Iterator[Obligation]:
+        known = tuple(self.known(START))
+        yield Obligation("entry-contract", "entry", "some input satisfies the contract", known, (), SAT, node=START)
+        for index, (text, term) in enumerate(self.problem.contract.must_admit):
+            wanted = Assertion(term, f"the contract must allow this: {text}")
+            yield Obligation(f"entry-admits-{index}", "entry", f"the contract allows inputs with {text}", known, (wanted,), SAT, node=START)
+
+    def exits(self) -> Iterator[Obligation]:
+        for party in self.problem.parties:
+            for location, block in party.function.blocks.items():
+                if len(block.exits) == 1 and block.exits[0].guard is TRUE:
+                    continue
+                none = Assertion(not_(or_(*(leave.guard for leave in block.exits))), "goal: no exit is enabled")
+                yield Obligation(
+                    f"exits-{party.label}{_file(location)}",
+                    "exits",
+                    f"the block at {party.label} {location} always takes one of its {len(block.exits)} exits",
+                    (),
+                    (none,),
+                    refs={"side": party.label, "location": location},
+                )
+
+    def safety(self, node: Node) -> Iterator[Obligation]:
+        for index, (party, runner) in enumerate(zip(self.problem.parties, self.problem.runners, strict=True)):
+            paths = {(e.left, e.right)[index] for e in self.graph.out(node)}
+            prefixes = sorted({p[:n] for p in paths for n in range(1, len(p))}, key=lambda p: (len(p), p))
+            for number, prefix in enumerate(prefixes):
+                yield from self._safe(node, party, runner, prefix, number)
+
+    def _safe(self, node: Node, party: Party, runner: Runner, prefix: Path, number: int) -> Iterator[Obligation]:
+        accesses = runner.visit(prefix).accesses
+        if not accesses:
+            return
+        known, run = tuple(self.known(node)), self.follows(runner, prefix)
+        name = self.graph.node_name(node)
+        for position, access in enumerate(accesses):
+            text = f"{party.label}'s {access.size}-byte {access.kind} at {access.at} stays in the {access.region} region"
+            goal = and_(access.condition, not_(self.problem.permits(party, access)))
+            yield Obligation(
+                f"safety-{name}-{party.label}{number}-{position}",
+                "safety",
+                f"from {name}, {text}",
+                known,
+                (*run, Assertion(goal, f"goal: not so: {text}")),
+                refs={"node": name, "side": party.label, "path": list(prefix), "instruction": access.at},
+                node=node,
+            )
+
+    def coverage(self, node: Node) -> Iterator[Obligation]:
+        name = self.graph.node_name(node)
+        left, right = self.problem.runners
+        for number, (u, v) in enumerate(uncovered(self.problem, self.graph, node)):
+            yield Obligation(
+                f"coverage-{name}-{number}",
+                "coverage",
+                f"from {name}, no input makes L take {_arrow(u)} while R takes {_arrow(v)}",
+                tuple(self.known(node)),
+                (*self.follows(left, u), *self.follows(right, v)),
+                refs={"node": name, "left": list(u), "right": list(v)},
+                node=node,
+            )
+
+    def preservation(self, edge: Edge) -> Iterator[Obligation]:
+        name, target = self.graph.edge_name(edge), self.graph.node_name(edge.target)
+        after = self.after(edge)
+        known, run = tuple(self.known(edge.source)), self.along(edge)
+        kind = "output" if edge.target == END else "preservation"
+        for number, fact in enumerate(self.goals(edge)):
+            goal = Assertion(substitute(fact.violation, after), f"goal: afterwards it is not true that {fact.text}")
+            yield Obligation(
+                f"{kind}-{name}-{number}",
+                kind,
+                f"after {name}, at {target}: {fact.text}",
+                known,
+                (*run, goal),
+                refs={"edge": name, "node": target, "fact": fact.text, "about": fact.kind},
+                node=edge.source,
+            )
+
+    def frame(self, edge: Edge) -> Iterator[Obligation]:
+        name = self.graph.edge_name(edge)
+        for index, (party, runner) in enumerate(zip(self.problem.parties, self.problem.runners, strict=True)):
+            path = (edge.left, edge.right)[index]
+            before, after = runner.symbol(PUBLIC, "Heap"), runner.after(path)[1].memory[PUBLIC]
+            if after is before:
+                continue
+            goal = Assertion(self.problem.outside_changed(before, after), "goal: a byte outside the buffer changed")
+            yield Obligation(
+                f"frame-{name}-{party.label}",
+                "frame",
+                f"along {name}, {party.label} changes no public byte outside the buffer",
+                tuple(self.known(edge.source)),
+                (*self.follows(runner, path), goal),
+                refs={"edge": name, "side": party.label},
+                node=edge.source,
+            )
+
+    def termination(self, ranks: Sequence[Rank]) -> Iterator[Obligation]:
+        for number, rank in enumerate(ranks):
+            for edge in self.graph.edges:
+                if edge in rank.falls or edge in rank.steady:
+                    yield from self._falls(edge, rank, number)
+
+    def _falls(self, edge: Edge, rank: Rank, number: int) -> Iterator[Obligation]:
+        name = self.graph.edge_name(edge)
+        (text, before), (_, target) = rank.terms[edge.source], rank.terms[edge.target]
+        after = substitute(target, self.after(edge))
+        amount = rank.falls.get(edge)
+        questions = []
+        if edge not in rank.falls:
+            questions.append(("steady", f"along {name}, {text} does not rise", ult(before, after), "goal: the rank rises"))
+        else:
+            if amount is not None:
+                least = bv(amount, before.sort)  # type: ignore[arg-type]
+                questions.append(("floor", f"before {name}, {text} is at least {amount}", ult(before, least), f"goal: the rank is below {amount}"))
+            questions.append(("falls", f"along {name}, {text} falls", ule(before, after), "goal: the rank does not fall"))
+        for ending, purpose, goal, note in questions:
+            yield Obligation(
+                f"rank{number}-{name}-{ending}",
+                "rank",
+                purpose,
+                tuple(self.known(edge.source)),
+                (*self.along(edge), Assertion(goal, note)),
+                refs={"edge": name, "rank": text},
+                node=edge.source,
+            )
+
+
+def loops_without_rank(graph: Graph, ranks: Sequence[Rank]) -> list[list[Edge]]:
+    """The loops that the given ranks do not bound. Termination needs none left."""
+    remaining = list(graph.edges)
+    for rank in ranks:
+        answered = {*rank.falls, *rank.steady}
+        for loop in components(remaining):
+            if answered.issuperset(loop):
+                remaining = [e for e in remaining if e not in loop or e not in rank.falls]
+    return components(remaining)
+
+
+def uncovered(problem: Problem, graph: Graph, node: Node) -> list[tuple[Path, Path]]:
+    """Pairs of runs from a node that follow no edge, cut as short as possible.
+
+    Any two runs from ``node`` either follow some edge or begin with one of the
+    returned pairs. Both runs are extended only as far as an edge asks for, by
+    every successor in the control-flow graph.
+    """
+    edges = graph.out(node)
+    left, right = (party.function for party in problem.parties)
+    found = []
+    queue: list[tuple[Path, Path]] = [((node[0],), (node[1],))]
+    for u, v in queue:
+        if any(is_prefix(e.left, u) and is_prefix(e.right, v) for e in edges):
+            continue
+        ahead = next((e for e in edges if compatible(e.left, u) and compatible(e.right, v)), None)
+        if ahead is None:
+            found.append((u, v))
+        elif len(ahead.left) > len(u):
+            queue += [((*u, s), v) for s in left.successors(u[-1])]
+        else:
+            queue += [(u, (*v, s)) for s in right.successors(v[-1])]
+    return found
+
+
+def _arrow(path: Path) -> str:
+    return " -> ".join(path) if len(path) > 1 else "no step"
+
+
+def _file(location: str) -> str:
+    return location.replace("+", "-")

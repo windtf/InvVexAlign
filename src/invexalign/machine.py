@@ -1,0 +1,444 @@
+"""A lifted function, and how to run it on symbols or on numbers.
+
+This is the border between the lifter and everything else. A :class:`Block`
+says what one basic block does as a function of the registers at its start:
+an ordered list of loads and stores, and one :class:`Exit` for each way out.
+Nothing in it mentions the framework that produced it, so the proof rules, the
+learner and the recheck run without angr.
+
+Locations are function-relative (``+0x1c``). Two are special: ``entry`` comes
+before the first instruction, and ``exit`` after the return. A location that
+starts with ``!`` stands for behaviour outside the supported language, such as
+a system call. Nothing leads out of it, so a proof has to show that nothing
+leads into it.
+
+Within a block, a register's name is its value at the start of the block, and
+``load0``, ``load1``, ... are the loaded values.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, replace
+
+from .smtlib import Printer, Reader, parse
+from .terms import BOOL, FALSE, HEAP, TRUE, HeapValue, Term, and_, evaluate, ite, or_, read, substitute, var, write
+
+ENTRY, EXIT = "entry", "exit"
+PUBLIC, STACK = "public", "stack"
+
+
+class Unsupported(Exception):
+    """The code does something this tool does not model."""
+
+
+# --------------------------------------------------------------------- blocks
+
+
+@dataclass(frozen=True)
+class Load:
+    at: str
+    address: Term
+    size: int
+    #: The variable that stands for the loaded value in the rest of the block.
+    result: Term
+    region: str = PUBLIC
+    #: If the guard is false, nothing is read and the result is ``otherwise``.
+    guard: Term = TRUE
+    otherwise: Term | None = None
+    #: The condition for getting this far: earlier side exits were not taken.
+    reached: Term = TRUE
+
+    def __post_init__(self) -> None:
+        if self.guard is not TRUE and self.otherwise is None:
+            raise ValueError(f"the guarded load at {self.at} has no value for when it is skipped")
+
+
+@dataclass(frozen=True)
+class Store:
+    at: str
+    address: Term
+    value: Term
+    region: str = PUBLIC
+    guard: Term = TRUE
+    reached: Term = TRUE
+
+    @property
+    def size(self) -> int:
+        assert isinstance(self.value.sort, int)
+        return self.value.sort // 8
+
+
+@dataclass(frozen=True)
+class Exit:
+    guard: Term
+    target: str
+    #: The registers whose value changes on the way out. The rest keep theirs.
+    registers: Mapping[str, Term]
+    #: How many of the block's events happen before leaving this way.
+    after: int
+
+
+@dataclass(frozen=True)
+class Block:
+    location: str
+    instructions: tuple[tuple[str, str], ...] = ()
+    events: tuple[Load | Store, ...] = ()
+    exits: tuple[Exit, ...] = ()
+
+    def __post_init__(self) -> None:
+        targets = [leave.target for leave in self.exits]
+        if len(set(targets)) != len(targets):
+            raise ValueError(f"{self.location} has two exits to one place: {targets}")
+
+
+def merge_exits(exits: Iterable[Exit]) -> tuple[Exit, ...]:
+    """Combine exits that lead to the same place."""
+    merged: dict[str, Exit] = {}
+    for leave in exits:
+        first = merged.get(leave.target)
+        if first is None:
+            merged[leave.target] = leave
+            continue
+        if first.after != leave.after:
+            raise Unsupported(f"two exits to {leave.target} with different memory accesses")
+        registers = {}
+        for name in {**first.registers, **leave.registers}:
+            unchanged = var(name, 64)
+            here = first.registers.get(name, unchanged), leave.registers.get(name, unchanged)
+            registers[name] = ite(first.guard, *here)
+        merged[leave.target] = Exit(or_(first.guard, leave.guard), leave.target, registers, leave.after)
+    return tuple(merged.values())
+
+
+@dataclass(frozen=True)
+class Function:
+    isa: str
+    symbol: str
+    blocks: Mapping[str, Block]
+    #: Where the loader put the whole image: first address, and one past the last.
+    image: tuple[int, int] = (0, 0)
+    address: int = 0
+    notes: tuple[str, ...] = ()
+
+    def successors(self, location: str) -> tuple[str, ...]:
+        block = self.blocks.get(location)
+        return tuple(leave.target for leave in block.exits) if block else ()
+
+    def written(self) -> set[str]:
+        """Registers that some block changes, plus the regions stored to."""
+        registers = {name for b in self.blocks.values() for leave in b.exits for name in leave.registers}
+        regions = {e.region for b in self.blocks.values() for e in b.events if isinstance(e, Store)}
+        return registers | regions
+
+    def with_regions(self, regions: Mapping[str, str]) -> Function:
+        """The same function with some instructions' memory region reassigned.
+
+        A region only says which heap an access is modelled in. The safety
+        obligations prove that the address really lies there.
+        """
+        blocks = {name: replace(b, events=tuple(replace(e, region=regions.get(e.at, e.region)) for e in b.events)) for name, b in self.blocks.items()}
+        return replace(self, blocks=blocks)
+
+    # ............................................................ saved form
+
+    def to_json(self) -> dict:
+        return {
+            "isa": self.isa,
+            "symbol": self.symbol,
+            "address": self.address,
+            "image": list(self.image),
+            "notes": list(self.notes),
+            "blocks": {name: _block_to_json(b) for name, b in self.blocks.items()},
+        }
+
+    @staticmethod
+    def from_json(data: Mapping, registers: Iterable[str]) -> Function:
+        names = tuple(registers)
+        return Function(
+            isa=data["isa"],
+            symbol=data["symbol"],
+            blocks={name: _block_from_json(name, b, names) for name, b in data["blocks"].items()},
+            image=(data["image"][0], data["image"][1]),
+            address=data["address"],
+            notes=tuple(data["notes"]),
+        )
+
+
+def _block_to_json(block: Block) -> dict:
+    roots: list[Term] = []
+    for event in block.events:
+        roots += [event.address, event.guard, event.reached]
+        roots += [event.value] if isinstance(event, Store) else [event.otherwise] if event.otherwise else []
+    for leave in block.exits:
+        roots += [leave.guard, *leave.registers.values()]
+    printer = Printer(roots)
+    events = []
+    for event in block.events:
+        line = {"at": event.at, "region": event.region, "address": printer.text(event.address), "size": event.size}
+        if isinstance(event, Store):
+            line = {"kind": "store", **line, "value": printer.text(event.value)}
+        else:
+            line = {"kind": "load", **line, "result": event.result.param}
+            if event.otherwise is not None:
+                line["otherwise"] = printer.text(event.otherwise)
+        for name in ("guard", "reached"):
+            if getattr(event, name) is not TRUE:
+                line[name] = printer.text(getattr(event, name))
+        events.append(line)
+    exits = [
+        {
+            "target": leave.target,
+            "guard": printer.text(leave.guard),
+            "after": leave.after,
+            "registers": {name: printer.text(value) for name, value in leave.registers.items()},
+        }
+        for leave in block.exits
+    ]
+    return {
+        "instructions": [list(line) for line in block.instructions],
+        "define": printer.definitions,
+        "events": events,
+        "exits": exits,
+    }
+
+
+def _block_from_json(location: str, data: Mapping, registers: tuple[str, ...]) -> Block:
+    symbols = {name: var(name, 64) for name in registers}
+    symbols |= {e["result"]: var(e["result"], 8 * e["size"]) for e in data["events"] if e["kind"] == "load"}
+    reader = Reader(symbols)
+    for line in data["define"]:
+        reader.define(parse(line)[0])
+    events: list[Load | Store] = []
+    for e in data["events"]:
+        common = {
+            "at": e["at"],
+            "address": reader.read(e["address"]),
+            "region": e["region"],
+            "guard": reader.read(e.get("guard", "true")),
+            "reached": reader.read(e.get("reached", "true")),
+        }
+        if e["kind"] == "store":
+            events.append(Store(value=reader.read(e["value"]), **common))
+        else:
+            otherwise = reader.read(e["otherwise"]) if "otherwise" in e else None
+            events.append(Load(size=e["size"], result=symbols[e["result"]], otherwise=otherwise, **common))
+    exits = tuple(
+        Exit(
+            guard=reader.read(e["guard"]),
+            target=e["target"],
+            registers={name: reader.read(value) for name, value in e["registers"].items()},
+            after=e["after"],
+        )
+        for e in data["exits"]
+    )
+    return Block(location, tuple((a, b) for a, b in data["instructions"]), tuple(events), exits)
+
+
+def entry_block(first: str) -> Block:
+    """The empty step from ``entry`` to the first instruction."""
+    return Block(ENTRY, exits=(Exit(TRUE, first, {}, 0),))
+
+
+# -------------------------------------------------------- running on symbols
+
+
+@dataclass(frozen=True)
+class State:
+    registers: Mapping[str, Term]
+    memory: Mapping[str, Term]
+
+
+@dataclass(frozen=True)
+class Access:
+    """A load or store on some path, in terms of the state the path began in."""
+
+    at: str
+    kind: str
+    region: str
+    address: Term
+    size: int
+    #: When this access happens, given that its block is reached.
+    condition: Term
+
+
+@dataclass(frozen=True)
+class Visit:
+    """One execution of a block, with every way out of it."""
+
+    accesses: tuple[Access, ...]
+    exits: Mapping[str, tuple[Term, State]]
+
+
+def visit(block: Block, state: State) -> Visit:
+    """Execute a block symbolically from ``state``."""
+    environment = dict(state.registers)
+    memory = dict(state.memory)
+    versions = [dict(memory)]
+    accesses = []
+    for event in block.events:
+        address, guard, reached = (substitute(x, environment) for x in (event.address, event.guard, event.reached))
+        if isinstance(event, Load):
+            value = read(memory[event.region], address, event.size)
+            if event.otherwise is not None:
+                value = ite(guard, value, substitute(event.otherwise, environment))
+            environment[event.result.param] = value  # type: ignore[index]
+        else:
+            value = substitute(event.value, environment)
+            memory[event.region] = write(memory[event.region], address, value, guard)
+        versions.append(dict(memory))
+        kind = "load" if isinstance(event, Load) else "store"
+        accesses.append(Access(event.at, kind, event.region, address, event.size, and_(reached, guard)))
+    exits = {}
+    for leave in block.exits:
+        changed = {name: substitute(value, environment) for name, value in leave.registers.items()}
+        after = State({**state.registers, **changed}, versions[leave.after])
+        exits[leave.target] = substitute(leave.guard, environment), after
+    return Visit(tuple(accesses), exits)
+
+
+Path = tuple[str, ...]
+
+
+class Runner:
+    """One side of the comparison, run from an arbitrary state.
+
+    The starting state is made of plain variables (``L.rax``, ``L.public``, ...)
+    and is the same at every location. What is known there is an invariant's
+    business. Results are cached by path, so shared prefixes cost nothing.
+    """
+
+    def __init__(self, function: Function, label: str, registers: Iterable[str]):
+        self.function = function
+        self.label = label
+        start = State(
+            {name: self.symbol(name) for name in registers},
+            {name: self.symbol(name, HEAP) for name in (PUBLIC, STACK)},
+        )
+        self._after: dict[Path, tuple[tuple[Term, ...], State]] = {}
+        self._visits: dict[Path, Visit] = {}
+        self._start = start
+
+    def symbol(self, name: str, sort: int | str = 64) -> Term:
+        return var(f"{self.label}.{name}", sort)
+
+    def rename(self, term: Term) -> Term:
+        """A block's term, with this side's name on every register."""
+        return substitute(term, self._start.registers)
+
+    def visit(self, path: Path) -> Visit:
+        """Execute the block at the end of ``path``."""
+        if path not in self._visits:
+            self._visits[path] = visit(self.function.blocks[path[-1]], self.after(path)[1])
+        return self._visits[path]
+
+    def after(self, path: Path) -> tuple[tuple[Term, ...], State]:
+        """The branch conditions along ``path``, and the state at its end."""
+        if len(path) == 1:
+            return (), self._start
+        if path not in self._after:
+            guards, _ = self.after(path[:-1])
+            guard, state = self.visit(path[:-1]).exits[path[-1]]
+            self._after[path] = (*guards, guard), state
+        return self._after[path]
+
+    def environment(self, state: State) -> dict[str, Term]:
+        """What each variable of the starting state has become in ``state``."""
+        changed = {**state.registers, **state.memory}
+        return {f"{self.label}.{name}": value for name, value in changed.items()}
+
+
+# -------------------------------------------------------- running on numbers
+
+RETURNED, UNSUPPORTED, UNSAFE, UNFINISHED = "returned", "unsupported", "unsafe", "unfinished"
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    location: str
+    registers: Mapping[str, int]
+    memory: Mapping[str, HeapValue]
+
+
+@dataclass
+class Trace:
+    """One concrete run: a snapshot at every location visited, and how it ended."""
+
+    snapshots: list[Snapshot]
+    status: str
+    detail: str = ""
+
+    @property
+    def last(self) -> Snapshot:
+        return self.snapshots[-1]
+
+
+#: For each region, the ranges ``(first, end, writable)`` that may be accessed.
+Layout = Mapping[str, tuple[tuple[int, int, bool], ...]]
+
+
+def run(
+    function: Function,
+    registers: Mapping[str, int],
+    memory: Mapping[str, HeapValue],
+    layout: Layout,
+    limit: int,
+) -> Trace:
+    """Run a function on concrete inputs, using its lifted semantics."""
+    here = Snapshot(ENTRY, dict(registers), dict(memory))
+    trace = Trace([here], UNFINISHED, f"no return within {limit} blocks")
+    for _ in range(limit):
+        block = function.blocks[here.location]
+        environment: dict[str, object] = dict(here.registers)
+        heaps = dict(here.memory)
+        versions = [dict(heaps)]
+        known: dict[int, object] = {}
+        for event in block.events:
+            if not evaluate(event.reached, environment, known):
+                break
+            address = evaluate(event.address, environment, known)
+            active = evaluate(event.guard, environment, known)
+            assert isinstance(address, int)
+            if active and not _permitted(layout, event, address):
+                kind = "load" if isinstance(event, Load) else "store"
+                trace.status = UNSAFE
+                trace.detail = f"{kind} of {event.size} bytes at {event.at} touches {address:#x}, outside the {event.region} region"
+                return trace
+            heap = heaps[event.region]
+            if isinstance(event, Load):
+                if active or event.otherwise is None:
+                    value: object = int.from_bytes(bytes(heap[(address + i) % 2**64] for i in range(event.size)), "little")
+                else:
+                    value = evaluate(event.otherwise, environment, known)
+                environment[event.result.param] = value  # type: ignore[index]
+            elif active:
+                value = evaluate(event.value, environment, known)
+                assert isinstance(value, int)
+                heaps[event.region] = heap.stored(address, *value.to_bytes(event.size, "little"))
+            versions.append(dict(heaps))
+        taken = [leave for leave in block.exits if leave.after < len(versions) and evaluate(leave.guard, environment, known)]
+        if len(taken) != 1:
+            raise AssertionError(f"{len(taken)} exits of {block.location} are enabled at once")
+        changed = {name: evaluate(value, environment, known) for name, value in taken[0].registers.items()}
+        here = Snapshot(taken[0].target, {**here.registers, **changed}, versions[taken[0].after])  # type: ignore[dict-item]
+        trace.snapshots.append(here)
+        if here.location == EXIT:
+            trace.status, trace.detail = RETURNED, ""
+            return trace
+        if here.location not in function.blocks:
+            trace.status, trace.detail = UNSUPPORTED, here.location
+            return trace
+    return trace
+
+
+def _permitted(layout: Layout, event: Load | Store, address: int) -> bool:
+    end = address + event.size
+    writes = isinstance(event, Store)
+    return any(first <= address and end <= last and (writable or not writes) for first, last, writable in layout[event.region])
+
+
+__all__ = [
+    "BOOL", "ENTRY", "EXIT", "FALSE", "PUBLIC", "RETURNED", "STACK", "UNFINISHED", "UNSAFE", "UNSUPPORTED",
+    "Access", "Block", "Exit", "Function", "Layout", "Load", "Path", "Runner", "Snapshot", "State", "Store",
+    "Trace", "Unsupported", "Visit", "entry_block", "merge_exits", "run", "visit",
+]  # fmt: skip

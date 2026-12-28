@@ -29,12 +29,21 @@ MANIFEST = HERE / "manifest.json"
 
 TARGETS = {"x86_64": "x86_64-linux-gnu", "aarch64": "aarch64-linux-gnu"}
 CFLAGS = [
-    "-std=c17", "-O1", "-ffreestanding", "-fPIC", "-fomit-frame-pointer",
+    "-std=c17",
+    "-O1",
+    "-ffreestanding",
+    "-fPIC",
+    "-fomit-frame-pointer",
     # The two bit-flip functions are the experiment. Keep clang from rewriting
     # one loop shape into another.
-    "-fno-vectorize", "-fno-slp-vectorize", "-fno-unroll-loops",
-    "-fno-stack-protector", "-fno-asynchronous-unwind-tables",
-    "-Wall", "-Wextra", "-Werror",
+    "-fno-vectorize",
+    "-fno-slp-vectorize",
+    "-fno-unroll-loops",
+    "-fno-stack-protector",
+    "-fno-asynchronous-unwind-tables",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
 ]
 LINK = ["-nostdlib", "-fuse-ld=lld", "-Wl,--build-id=none"]
 

@@ -1,0 +1,296 @@
+"""The program alignment automaton: which paths of the two functions go together.
+
+A node is a pair of locations. An edge is a pair of paths, one per function,
+and says "from this pair of states, these two finite runs belong together". A
+path lists every location visited, both ends included, so it records which
+branch the last block took. A path of one location is an empty run.
+
+Nothing here is trusted by the proof except :func:`structural_problems`. A graph
+that pairs the wrong things fails its obligations later.
+"""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from collections.abc import Iterable, Iterator, Sequence
+from dataclasses import dataclass, field
+from itertools import pairwise
+
+from .machine import ENTRY, EXIT, Function, Path
+
+Node = tuple[str, str]
+START: Node = (ENTRY, ENTRY)
+END: Node = (EXIT, EXIT)
+
+#: A pair of positions, one in each trace.
+Position = tuple[int, int]
+
+
+@dataclass(frozen=True, order=True)
+class Edge:
+    left: Path
+    right: Path
+
+    @property
+    def source(self) -> Node:
+        return self.left[0], self.right[0]
+
+    @property
+    def target(self) -> Node:
+        return self.left[-1], self.right[-1]
+
+    @property
+    def steps(self) -> tuple[int, int]:
+        """Blocks executed on each side."""
+        return len(self.left) - 1, len(self.right) - 1
+
+    def then(self, other: Edge) -> Edge:
+        assert self.target == other.source
+        return Edge(self.left + other.left[1:], self.right + other.right[1:])
+
+    def begins(self, other: Edge) -> bool:
+        """Both paths are prefixes of the other edge's paths."""
+        return is_prefix(self.left, other.left) and is_prefix(self.right, other.right)
+
+
+def is_prefix(short: Path, long: Path) -> bool:
+    return long[: len(short)] == short
+
+
+def compatible(a: Path, b: Path) -> bool:
+    """One path is a prefix of the other, so one run could follow both."""
+    shared = min(len(a), len(b))
+    return a[:shared] == b[:shared]
+
+
+@dataclass(frozen=True)
+class Graph:
+    edges: tuple[Edge, ...]
+
+    @property
+    def nodes(self) -> tuple[Node, ...]:
+        """Start first, end last, the rest in order."""
+        found = {n for e in self.edges for n in (e.source, e.target)}
+        middle = sorted(found - {START, END})
+        return tuple(n for n in (START, *middle, END) if n in found)
+
+    def out(self, node: Node) -> tuple[Edge, ...]:
+        return tuple(e for e in self.edges if e.source == node)
+
+    def node_name(self, node: Node) -> str:
+        if node == START:
+            return "start"
+        return "end" if node == END else f"n{self.nodes.index(node)}"
+
+    def edge_name(self, edge: Edge) -> str:
+        return f"e{self.edges.index(edge)}"
+
+
+def make_graph(edges: Iterable[Edge]) -> Graph:
+    """A graph with its edges in a fixed order, starting from the start node."""
+    unique = set(edges)
+
+    def key(edge: Edge) -> tuple:
+        rank = {START: 0}.get(edge.source, 1)
+        return rank, edge.source, edge.target == END, edge.target != edge.source, edge.steps, edge
+
+    return Graph(tuple(sorted(unique, key=key)))
+
+
+# ---------------------------------------------------------- structural checks
+
+
+def structural_problems(graph: Graph, left: Function, right: Function) -> list[str]:
+    """Reasons why no proof over this graph would mean anything.
+
+    These are the checks that no solver query covers: every path is a real path,
+    every edge moves at least one side, and no cycle leaves one side standing
+    still, since such a walk could go on for ever while that function is stuck.
+    """
+    found = []
+    if START not in graph.nodes:
+        found.append("the graph has no edge from the start")
+    for edge in graph.edges:
+        if edge.steps == (0, 0):
+            found.append(f"{graph.edge_name(edge)} takes no step on either side")
+        for side, function, path in (("left", left, edge.left), ("right", right, edge.right)):
+            for here, there in pairwise(path):
+                if there not in function.successors(here):
+                    found.append(f"{graph.edge_name(edge)}: {here} does not lead to {there} in the {side} function")
+    for index, side in enumerate(("left", "right")):
+        still = [e for e in graph.edges if e.steps[index] == 0]
+        cycle = find_cycle(still)
+        if cycle:
+            names = " -> ".join(graph.node_name(n) for n in cycle)
+            found.append(f"the cycle {names} never advances the {side} function")
+    return found
+
+
+def find_cycle(edges: Sequence[Edge]) -> list[Node] | None:
+    """A cycle of nodes, first node repeated at the end, or None."""
+    after: dict[Node, list[Node]] = defaultdict(list)
+    for edge in edges:
+        after[edge.source].append(edge.target)
+    finished: set[Node] = set()
+    for root in list(after):
+        trail: list[Node] = []
+        stack: list[tuple[Node, bool]] = [(root, False)]
+        while stack:
+            node, leaving = stack.pop()
+            if leaving:
+                trail.pop()
+                finished.add(node)
+            elif node in trail:
+                return [*trail[trail.index(node) :], node]
+            elif node not in finished:
+                trail.append(node)
+                stack.append((node, True))
+                stack += [(n, False) for n in after[node]]
+    return None
+
+
+def components(edges: Sequence[Edge]) -> list[list[Edge]]:
+    """The edges that lie on cycles, grouped by strongly connected component."""
+    after: dict[Node, set[Node]] = defaultdict(set)
+    for edge in edges:
+        after[edge.source].add(edge.target)
+
+    def reach(node: Node) -> set[Node]:
+        seen: set[Node] = set()
+        queue = [node]
+        while queue:
+            for successor in after[queue.pop()]:
+                if successor not in seen:
+                    seen.add(successor)
+                    queue.append(successor)
+        return seen
+
+    reachable = {n: reach(n) for n in {e.source for e in edges} | {e.target for e in edges}}
+    groups: dict[frozenset[Node], list[Edge]] = defaultdict(list)
+    for edge in edges:
+        if edge.source in reachable[edge.target]:
+            groups[frozenset(n for n in reachable[edge.source] if edge.source in reachable[n])].append(edge)
+    return [groups[g] for g in sorted(groups, key=sorted)]
+
+
+# ------------------------------------------------------- traces to a graph
+
+
+def align(left: Path, right: Path, matches: Iterable[Position]) -> Iterator[tuple[Edge, Position, Position]]:
+    """Turn matching positions of two traces into edges.
+
+    From each match, an edge goes to every match that comes next: later or
+    equal on both sides, and with no other match in between. Matches may be
+    many-to-many. The first and last positions always match.
+    """
+    last = (len(left) - 1, len(right) - 1)
+    points = sorted({(0, 0), last, *matches})
+    for index, (i, j) in enumerate(points):
+        nearest = len(right)
+        for k, l in points[index + 1 :]:
+            if j <= l < nearest:
+                nearest = l
+                yield Edge(left[i : k + 1], right[j : l + 1]), (i, j), (k, l)
+
+
+@dataclass
+class Simplification:
+    """A simplified graph and the steps that led to it."""
+
+    graph: Graph
+    history: list[dict] = field(default_factory=list)
+
+
+def simplify(edges: Iterable[Edge], observed: Sequence[tuple[Path, Path]], limit: int = 200) -> Simplification:
+    """Reduce a graph the way the paper does, until nothing changes.
+
+    An edge whose paths extend another edge from the same node is redundant.
+    A node that is not on a loop of its own can be removed by joining each edge
+    into it with each edge out of it. Joined edges that no training pair ever
+    takes are dropped here, so every edge that is left has rows to point at.
+    Coverage has to prove the dropped ones impossible.
+    """
+    current = set(edges)
+    history: list[dict] = []
+    while True:
+        extended = {e for e in current for shorter in current if shorter != e and shorter.source == e.source and shorter.begins(e)}
+        if extended:
+            current -= extended
+            history.append({"step": "drop edges that extend a shorter one", "edges": len(extended)})
+            continue
+        node = _removable(current)
+        if node is None or len(current) > limit:
+            return Simplification(make_graph(current), history)
+        before = [e for e in current if e.target == node]
+        after = [e for e in current if e.source == node]
+        joined = {a.then(b) for a in before for b in after}
+        seen = _taken(joined, observed)
+        current = (current - set(before) - set(after)) | seen
+        history.append({"step": "remove node", "node": list(node), "in": len(before), "out": len(after), "joined": len(joined), "observed": len(seen)})
+
+
+def _removable(edges: set[Edge]) -> Node | None:
+    """The cheapest node to remove that has no edge to itself."""
+    into: dict[Node, int] = defaultdict(int)
+    out: dict[Node, int] = defaultdict(int)
+    looping = set()
+    for edge in edges:
+        out[edge.source] += 1
+        into[edge.target] += 1
+        if edge.source == edge.target:
+            looping.add(edge.source)
+    choices = (into.keys() | out.keys()) - looping - {START, END}
+    return min(choices, key=lambda n: (into[n] * out[n], n), default=None)
+
+
+def _taken(edges: set[Edge], observed: Sequence[tuple[Path, Path]]) -> set[Edge]:
+    """The edges whose two paths both occur in some pair of traces."""
+
+    def occurs(path: Path, trace: Path) -> bool:
+        return any(trace[i : i + len(path)] == path for i in range(len(trace) - len(path) + 1))
+
+    return {e for e in edges if any(occurs(e.left, a) and occurs(e.right, b) for a, b in observed)}
+
+
+# --------------------------------------------------------- walking a graph
+
+
+@dataclass
+class Exploration:
+    """Every walk of the graph over one pair of traces, taken together."""
+
+    #: Each node reached, with the trace positions it was reached at.
+    visits: list[tuple[Node, Position]]
+    #: Each edge taken, with the positions before and after it.
+    moves: list[tuple[Edge, Position, Position]]
+    accepted: bool
+    #: Where a walk got stuck, if one did.
+    stuck: tuple[Node, Position] | None
+
+
+def explore(graph: Graph, left: Path, right: Path) -> Exploration:
+    """Follow every edge that fits the two traces, from the start."""
+    first = (START, (0, 0))
+    seen = {first}
+    queue = [first]
+    moves = []
+    stuck = None
+    done = (len(left) - 1, len(right) - 1)
+    accepted = False
+    for node, (i, j) in queue:
+        if node == END:
+            accepted = accepted or (i, j) == done
+            continue
+        moved = False
+        for edge in graph.out(node):
+            k, l = i + len(edge.left) - 1, j + len(edge.right) - 1
+            if left[i : k + 1] == edge.left and right[j : l + 1] == edge.right:
+                moved = True
+                moves.append((edge, (i, j), (k, l)))
+                reached = (edge.target, (k, l))
+                if reached not in seen:
+                    seen.add(reached)
+                    queue.append(reached)
+        if not moved and stuck is None:
+            stuck = (node, (i, j))
+    return Exploration(list(queue), moves, accepted, stuck)

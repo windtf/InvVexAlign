@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "invexalign"
+version = "0.1.0"
+description = "Proves that two compiled functions behave the same, by aligning their executions"
+readme = "README.md"
+requires-python = ">=3.12"
+# The proof core, the recheck and the replay need nothing but Bitwuzla.
+dependencies = []
+
+[project.scripts]
+aligncheck = "invexalign.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 160
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+# "l" and "×" are used on purpose, in positions (k, l) and in printed paths.
+ignore = ["E741", "RUF001", "RUF002", "RUF003"]

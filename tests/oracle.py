@@ -20,8 +20,14 @@ ISAS = ("x86_64", "aarch64")
 
 # The order of the tables in fixtures/src/harness.c.
 BUFFER_FUNCTIONS = [
-    "flip_words", "flip_pairs", "flip_pairs_low_half", "flip_pairs_skip_odd",
-    "flip_pairs_magic", "flip_pairs_past_end", "flip_pairs_syscall", "flip_pairs_dead_syscall",
+    "flip_words",
+    "flip_pairs",
+    "flip_pairs_low_half",
+    "flip_pairs_skip_odd",
+    "flip_pairs_magic",
+    "flip_pairs_past_end",
+    "flip_pairs_syscall",
+    "flip_pairs_dead_syscall",
 ]
 VALUE_FUNCTIONS = ["mix_xor", "mix_add", "mix_one_bit", "mix_one_bit_rare"]
 GUARD = 16
