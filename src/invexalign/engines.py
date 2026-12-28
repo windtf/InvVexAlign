@@ -41,7 +41,7 @@ class Skip(Exception):
 
 def lifted(problem: Problem, party: Party, setup: Setup, sample: Sample, binary: pathlib.Path) -> Observed:
     """The lifted semantics themselves, for reference."""
-    trace = run(party.function, setup.registers, setup.memory, setup.layout, limit=1 << 20)
+    trace = run(party.function, setup.registers, setup.memory, setup.layout, limit=1 << 20, caller=setup.return_address)
     base = _base(problem, sample)
     buffer = bytes(trace.last.memory[PUBLIC][base + i] for i in range(len(sample.contents)))
     return Observed(trace.status == RETURNED, buffer, trace.last.registers[party.abi.result], trace.detail)

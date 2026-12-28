@@ -11,13 +11,13 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
 
-from .contract import Problem
+from .contract import Problem, Region
 from .graph import START, Edge, Graph, Node
 from .machine import PUBLIC
 from .rules import Obligation, Rules
 from .smtlib import Assertion, script
 from .solver import SAT, Budget, Solver, in_parallel
-from .terms import Term, add, and_, bv, select, substitute, ule, ult, var, variables
+from .terms import Term, add, and_, bv, mask, select, substitute, ule, ult, var, variables
 from .traces import FOUND, Sample
 
 #: How far to look. A longer walk or a longer buffer may exist and be missed.
@@ -42,7 +42,8 @@ def entry_samples(problem: Problem, graph: Graph, obligation: Obligation, solver
     if obligation.node is None:
         return None
     rules = Rules(problem, graph, {})
-    entry = rules.known(START)
+    region = problem.contract.region
+    entry = [*rules.known(START), *_at_most(region, LARGEST // region.stride if region else 0)]
     situations = []
     for walk in walks(graph, obligation.node):
         if walk is None:
@@ -50,29 +51,44 @@ def entry_samples(problem: Problem, graph: Graph, obligation: Obligation, solver
         else:
             after = rules.after(walk)
             situations.append([*rules.along(walk), *(Assertion(substitute(a.term, after), a.note) for a in obligation.situation)])
-    for modest in (_modest(problem), []):
-        want, _ = _wanted(problem, [*entry, *(a for s in situations for a in s)])
-        queries = [script([*entry, *modest, *s], want=want) for s in situations]
+    want = _wanted(problem, [*entry, *(a for s in situations for a in s)])
+
+    def ask(*wishes: Assertion) -> Sample | None:
+        queries = [script([*entry, *wishes, *s], want=want) for s in situations]
         answers = in_parallel(jobs, lambda text: solver.run_text(text, budget), queries)
-        for answer in answers:
-            if answer.status == SAT:
-                return _sample(problem, want, answer.values, name)
-    return None
+        return next((_sample(problem, want, a.values, name) for a in answers if a.status == SAT), None)
+
+    # The nicest input comes first, and one at strange addresses only if there is no other.
+    ordinary = _ordinary(problem)
+    if (nice := ask(*_at_most(region, ITEMS), *ordinary)) or not (strange := ask()):
+        return nice
+    return ask(*ordinary) or strange
 
 
-def _modest(problem: Problem) -> list[Assertion]:
-    """Prefer a short buffer at an ordinary address. Dropped if nothing fits."""
-    found = []
+def _at_most(region: Region | None, items: int) -> list[Assertion]:
+    """A limit on the length of the buffer, unless its count is too narrow to reach it."""
+    if region is None or items > mask(region.count.sort):  # type: ignore[arg-type]
+        return []
+    return [Assertion(ule(region.count, bv(items, region.count.sort)))]  # type: ignore[arg-type]
+
+
+def _ordinary(problem: Problem) -> list[Assertion]:
+    """Addresses as a real process has them."""
+
+    def between(low: int, address: Term, high: int) -> Term:
+        return and_(ule(bv(low, 64), address), ult(address, bv(high, 64)))
+
     region = problem.contract.region
-    if region is not None:
-        found.append(ule(region.count, bv(ITEMS, region.count.sort)))  # type: ignore[arg-type]
-        found.append(and_(ule(bv(0x10000, 64), region.base), ult(region.base, bv(1 << 46, 64))))
+    found = [between(0x10000, region.base, 1 << 46)] if region else []
     for party in problem.parties:
-        found.append(and_(ule(bv(1 << 46, 64), party.stack0), ult(party.stack0, bv((1 << 47) - 4096, 64))))
+        caller = party.return_address
+        found += [between(1 << 46, party.stack0, (1 << 47) - 4096), between(0x10000, caller, 1 << 46)]
+        if region:
+            found.append(region.avoids(caller, add(caller, bv(1, 64))))
     return [Assertion(term) for term in found]
 
 
-def _wanted(problem: Problem, assertions: Sequence[Assertion]) -> tuple[list[Term], int]:
+def _wanted(problem: Problem, assertions: Sequence[Assertion]) -> list[Term]:
     labels = tuple(f"{p.label}." for p in problem.parties)
     inputs = [var(i.name, i.bits) for i in problem.contract.inputs]
     used = variables(*(a.term for a in assertions))
@@ -82,10 +98,10 @@ def _wanted(problem: Problem, assertions: Sequence[Assertion]) -> tuple[list[Ter
     if region is not None:
         heap = problem.runners[0].symbol(PUBLIC, "Heap")
         cells = [select(heap, add(region.base, bv(i, 64))) for i in range(ITEMS * region.stride)]
-    return [*inputs, *registers, *cells], len(cells)
+    return [*inputs, *registers, *cells]
 
 
-def _sample(problem: Problem, want: Sequence[Term], values: Sequence[int | bool], name: str) -> Sample | None:
+def _sample(problem: Problem, want: Sequence[Term], values: Sequence[int | bool], name: str) -> Sample:
     inputs, registers, cells = {}, {}, []
     names = {i.name for i in problem.contract.inputs}
     for term, value in zip(want, values, strict=True):
@@ -100,7 +116,5 @@ def _sample(problem: Problem, want: Sequence[Term], values: Sequence[int | bool]
     if region is not None:
         count = region.count.value if region.count.is_const else inputs[str(region.count.param)]
         size = count * region.stride
-        if size > LARGEST:
-            return None
         contents = bytes(cells)[:size].ljust(size, b"\0")
     return Sample(name, FOUND, inputs, contents, seed=name, registers=registers)

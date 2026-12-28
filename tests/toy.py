@@ -11,7 +11,7 @@ from invexalign.contract import Contract, Input, Party, Problem, Region
 from invexalign.isa import TOY
 from invexalign.machine import EXIT, Block, Exit, Function, Load, Store, entry_block
 from invexalign.smtlib import Reader
-from invexalign.terms import TRUE, add, and_, bv, bvand, bvnot, bvxor, eq, ite, low, mask, not_, shl, sub, ult, var, zext
+from invexalign.terms import TRUE, add, and_, bv, bvand, bvnot, bvxor, eq, ite, low, mask, not_, or_, shl, sub, ule, ult, var, zext
 
 A, N, I, P, R, RA = (var(name, 64) for name in ("a", "n", "i", "p", "r", "ra"))
 COUNT = low(N, 32)
@@ -80,11 +80,18 @@ def past_the_end():
     return _with(pairs(), Block("+4", events=flip("+4", P, 4, 0), exits=go(EXIT, after=2, pc=RA)))
 
 
-def calls_out(count):
-    """Makes a system call, but only for one length."""
+def calls_out(count, huge=None):
+    """Makes a system call, but only for one length, and maybe for every one from a huge one on."""
     head, rare = pairs().blocks["+0"], eq(COUNT, bv(count, 32))
+    if huge is not None:
+        rare = or_(rare, ule(bv(huge, 32), COUNT))
     usual = tuple(replace(leave, guard=and_(leave.guard, not_(rare))) for leave in head.exits)
     return _with(pairs(), replace(head, exits=(*usual, Exit(rare, "!syscall@+0", {}, 0))))
+
+
+def goes_astray(count):
+    """Returns to the place after its caller's, but only for one length."""
+    return _with(pairs(), Block("+4", exits=go(EXIT, pc=ite(eq(COUNT, bv(count, 32)), add(RA, bv(4, 64)), RA))))
 
 
 def lost_successor():

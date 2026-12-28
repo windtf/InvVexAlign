@@ -97,8 +97,9 @@ class _Lifter:
                 self._check_flags(blocks)
                 effects = self._effects(blocks)
             except Refused as problem:
-                if self.refused.setdefault(problem.address, problem.reason) != problem.reason or problem.address not in self.code:
+                if problem.address in self.refused or problem.address not in self.code:
                     raise AssertionError(f"cannot make progress on {problem}") from problem
+                self.refused[problem.address] = problem.reason
                 self.notes.clear()
                 continue
             break
@@ -150,14 +151,15 @@ class _Lifter:
 
     def _decode(self, address: int, leaders: set[int]) -> _Code:
         """Decode up to the next branch, leader or refused instruction."""
-        stops = sorted((leaders | self.refused.keys()) - {address})
-        # Level 0 leaves VEX's own optimiser out of the proof.
-        block = self.project.factory.block(address, size=self.code.stop - address, opt_level=0, extra_stop_points=stops)
+        # VEX must not even see a refused instruction, since one can make it drop the whole block.
+        end = min((a for a in self.refused if a > address), default=self.code.stop)
+        code = self.project.loader.memory.load(address, end - address)
         if address in self.refused:
-            return _Code(tuple(self._disassemble(address, block.bytes, 1)))
-        irsb = block.vex
+            return _Code(tuple(self._disassemble(address, code, 1)))
+        # Level 0 leaves VEX's own optimiser out of the proof.
+        irsb = self.project.factory.block(address, size=len(code), opt_level=0, extra_stop_points=sorted(leaders - {address})).vex
         starts = irsb.instruction_addresses
-        lines = tuple(self._disassemble(address, block.bytes[: irsb.size], 0))
+        lines = tuple(self._disassemble(address, code[: irsb.size], 0))
         for line, at in zip_longest(lines, starts):
             # Two decoders have to agree on where every instruction begins.
             if line is None or at is None or line.address != at:
@@ -165,8 +167,15 @@ class _Lifter:
             if reason := listing.refusal(self.abi.isa, line):
                 raise Refused(reason, at)
         if irsb.jumpkind == "Ijk_NoDecode" or not starts:
-            raise Refused("undecodable", irsb.next.con.value if starts else address)
+            raise Refused("undecodable", irsb.next.con.value if starts else self._undecodable(address, code))
         return _Code(lines, irsb, tuple(target for target in irsb.constant_jump_targets if target in self.code))
+
+    def _undecodable(self, address: int, code: bytes) -> int:
+        """The first instruction that VEX cannot take, when it does not say so itself."""
+        for line in self._disassemble(address, code, 0):
+            if not self.project.factory.block(line.address, size=line.size, opt_level=0).vex.instruction_addresses:
+                return line.address
+        return address
 
     def _disassemble(self, address: int, code: bytes, count: int) -> Iterator[listing.Instruction]:
         return self.project.arch.capstone.disasm(code, address, count)

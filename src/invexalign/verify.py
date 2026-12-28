@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from .contract import Fact, Problem
 from .graph import START, Graph, Node, explore, graph_checks
 from .learn import Vocabulary, candidate_facts, states_at_nodes
-from .machine import RETURNED, UNFINISHED, UNSAFE, UNSUPPORTED, in_words
+from .machine import ASTRAY, UNFINISHED, UNSAFE, UNSUPPORTED, in_words
 from .refine import Refined, find_ranks, minimise, refine
 from .rules import Obligation, Rank, Rules, loops_without_rank
 from .search import Candidate, Limits, candidates, rejection
@@ -198,7 +198,8 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
                 found = _inputs_from(attempt, problem, settings, asked, f"found-{number}-{len(attempts)}")
                 fresh = [p for s in found if (p := observe(problem, s, settings.plan.limit)) is not None]
             outcome.pairs += fresh
-            if judge(outcome, fresh, replay):
+            # An input from the solver can be too long to run. Then the next alignment may still do.
+            if judge(outcome, fresh, replay, but_not=UNFINISHED):
                 outcome.attempt = attempt
                 return outcome
             # A run that the graph does not describe is one the traces had missed.
@@ -246,8 +247,8 @@ def _best(attempts: Sequence[Attempt]) -> Attempt | None:
 # ------------------------------------------------------------ concrete results
 
 
-def judge(outcome: Outcome, pairs: Sequence[Pair], replay: Replayer | None) -> bool:
-    """Draw a conclusion from concrete runs, if they allow one."""
+def judge(outcome: Outcome, pairs: Sequence[Pair], replay: Replayer | None, but_not: str = "") -> bool:
+    """Draw a conclusion from concrete runs, if they allow one. ``but_not`` is an ending that does not count."""
     problem = outcome.problem
     for pair in pairs:
         mismatch = compare(problem, pair)
@@ -262,11 +263,16 @@ def judge(outcome: Outcome, pairs: Sequence[Pair], replay: Replayer | None) -> b
             outcome.verdict, outcome.kind = DIFFERENT, "counterexample"
             outcome.reason = f"with {_inputs(pair.sample.inputs)}, {mismatch.what} is {mismatch.left:#x} on the left and {mismatch.right:#x} on the right"
         return True
-    order = {UNSAFE: ("safety", "safety failure"), UNSUPPORTED: ("unsupported", "unsupported behaviour"), UNFINISHED: ("budget", "a run did not finish")}
-    for status, (kind, words) in order.items():
+    endings = {
+        UNSAFE: ("safety", "safety failure"),
+        ASTRAY: ("return", "a wrong return"),
+        UNSUPPORTED: ("unsupported", "unsupported behaviour"),
+        UNFINISHED: ("budget", "a run did not finish"),
+    }
+    for status, (kind, words) in endings.items():
         for pair in pairs:
             for party, trace in zip(problem.parties, (pair.left, pair.right), strict=True):
-                if trace.status == status and status != RETURNED:
+                if trace.status == status != but_not:
                     outcome.verdict, outcome.kind = UNDECIDED, kind
                     outcome.reason = f"{words} in {party.function.symbol} with {_inputs(pair.sample.inputs)}: {trace.detail}"
                     return True

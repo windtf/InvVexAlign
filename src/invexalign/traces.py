@@ -189,7 +189,7 @@ def observe(problem: Problem, sample: Sample, limit: int) -> Pair | None:
         for register in party.abi.registers:
             ghosts[party.initially(register).param] = setup.registers[register]  # type: ignore[index]
         ghosts[party.return_address.param] = setup.return_address  # type: ignore[index]
-        traces.append(run(party.function, setup.registers, setup.memory, setup.layout, limit))
+        traces.append(run(party.function, setup.registers, setup.memory, setup.layout, limit, setup.return_address))
     pair = Pair(sample, ghosts, *traces)
     start = pair.environment((problem.parties[0].label, problem.parties[1].label), 0, 0)
     for fact in (*problem.everywhere, *problem.at_entry):

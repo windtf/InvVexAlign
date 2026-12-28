@@ -365,7 +365,8 @@ class Runner:
 
 # -------------------------------------------------------- running on numbers
 
-RETURNED, UNSUPPORTED, UNSAFE, UNFINISHED = "returned", "unsupported", "unsafe", "unfinished"
+#: How a run can end. An astray one does return, but not to its caller.
+RETURNED, ASTRAY, UNSUPPORTED, UNSAFE, UNFINISHED = "returned", "astray", "unsupported", "unsafe", "unfinished"
 
 
 @dataclass(frozen=True)
@@ -398,8 +399,12 @@ def run(
     memory: Mapping[str, HeapValue],
     layout: Layout,
     limit: int,
+    caller: int | None = None,
 ) -> Trace:
-    """Run a function on concrete inputs, using its lifted semantics."""
+    """Run a function on concrete inputs, using its lifted semantics.
+
+    ``caller`` is the address that the function has to return to.
+    """
     here = Snapshot(ENTRY, dict(registers), dict(memory))
     trace = Trace([here], UNFINISHED, f"no return within {limit} blocks")
     for _ in range(limit):
@@ -439,6 +444,8 @@ def run(
         trace.snapshots.append(here)
         if here.location == EXIT:
             trace.status, trace.detail = RETURNED, ""
+            if caller is not None and (goes_to := here.registers["pc"]) != caller:
+                trace.status, trace.detail = ASTRAY, f"it goes to {goes_to:#x} and not back to its caller"
             return trace
         if here.location not in function.blocks:
             trace.status, trace.detail = UNSUPPORTED, in_words(here.location)

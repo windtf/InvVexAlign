@@ -6,14 +6,16 @@ import toy
 import invexalign.verify as verify_module
 from invexalign.contract import Fact
 from invexalign.graph import END, START, Edge, make_graph
+from invexalign.machine import UNFINISHED
 from invexalign.refine import Refined
 from invexalign.rules import Rank, Rules, loops_without_rank, uncovered
 from invexalign.solver import SAT, UNSAT, Budget
 from invexalign.terms import FALSE, bv, eq, low, ne, ule, var, zext
-from invexalign.traces import FOUND, TestPlan
-from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED, Settings, verify
+from invexalign.traces import FOUND, TestPlan, observe
+from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED, Outcome, Settings, judge, verify
 
 EVEN_ONLY = TestPlan(training=(0, 2, 4, 8), held_out=(6, 12))
+SHORT_ONLY = TestPlan(training=(0, 1, 2, 3, 4, 5), held_out=(6, 7))
 
 
 @pytest.fixture(scope="module")
@@ -167,17 +169,50 @@ SHORT = (("at most eight words", ule(toy.N_, bv(8, 32))),)
         ({"right": toy.past_the_end()}, "safety", "outside the public region"),
         ({"right": toy.calls_out(40000)}, "unsupported", "syscall at +0"),
         ({"right": toy.calls_out(4)}, "unsupported", "syscall at +0"),
+        ({"right": toy.goes_astray(9), "plan": SHORT_ONLY}, "return", "and not back to its caller"),
+        ({"right": toy.goes_astray(4)}, "return", "and not back to its caller"),
         ({"problem": toy.problem(assume=(("nothing is allowed", FALSE),))}, "contract", "some input satisfies the contract"),
         ({"problem": toy.problem(must_admit=NINE, assume=SHORT)}, "contract", "a long buffer"),
         ({"budget": Budget(timeout_ms=100)}, "timeout", "time limit of 100 ms"),
         ({"plan": TestPlan(limit=5)}, "budget", "a run did not finish"),
     ],
-    ids=["lost successor", "out of bounds", "rare system call", "tested system call", "empty contract", "narrow contract", "timeout", "run too long"],
+    ids=[
+        "lost successor", "out of bounds", "rare system call", "tested system call", "rare wrong return", "tested wrong return",
+        "empty contract", "narrow contract", "timeout", "run too long",
+    ],
 )  # fmt: skip
 def test_the_reason_for_not_deciding_is_exact(bitwuzla, change, kind, words):
     outcome = decide(bitwuzla, **change)
     assert (outcome.verdict, outcome.kind) == (UNDECIDED, kind)
     assert words in outcome.reason
+
+
+@pytest.mark.parametrize(("wrong", "count"), [(toy.goes_astray, 9), (toy.calls_out, 40000)])
+def test_an_input_that_the_solver_finds_has_ordinary_addresses(bitwuzla, wrong, count):
+    """An emulator can then run it. That a buffer cannot be short, as in the second case, does not change this."""
+    outcome = decide(bitwuzla, right=wrong(count), plan=SHORT_ONLY)
+    [found] = [p for p in outcome.pairs if p.sample.split == FOUND]
+    assert found.sample.inputs["N"] == count and f"N = {count}" in outcome.reason
+    assert 0x10000 <= found.sample.inputs["B"] < 2**46
+    for party in outcome.problem.parties:
+        assert 2**46 <= found.ghosts[party.stack0.param] < 2**47
+        assert 0x10000 <= found.ghosts[party.return_address.param] < 0x7F0000000000
+
+
+def test_an_input_that_the_solver_finds_is_never_too_large_to_run(bitwuzla):
+    """Four billion lengths would do, but only one of them fits in memory."""
+    outcome = decide(bitwuzla, right=toy.calls_out(40000, huge=1 << 28))
+    [found] = [p for p in outcome.pairs if p.sample.split == FOUND]
+    assert found.sample.inputs["N"] == 40000 and "N = 40000" in outcome.reason
+
+
+def test_an_input_that_takes_too_long_does_not_end_the_search(proof):
+    """A planned test that does not finish is a reason to stop. One from the solver only means that it has to look on."""
+    sample = proof.pairs[-1].sample
+    unfinished = observe(proof.problem, sample, limit=3)
+    outcome = Outcome(UNDECIDED, "", "none", proof.problem, proof.settings)
+    assert not judge(outcome, [unfinished], None, but_not=UNFINISHED) and outcome.kind == "none"
+    assert judge(outcome, [unfinished], None) and outcome.kind == "budget"
 
 
 # ------------------------------------------------ T10, false in a state no run reaches
