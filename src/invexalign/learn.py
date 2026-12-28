@@ -3,6 +3,8 @@
 Everything here is a guess. The refinement step throws away what cannot be
 proved, so a bad guess costs time and never soundness. The templates are:
 
+* a constant distance between an address that one loop computes and one that the
+  other computes, which is what makes their memory accesses comparable;
 * linear relations modulo 2**64 and 2**32 between live values and inputs,
   including the ones that only fix low bits (alignment, parity);
 * unsigned order between values of the same kind, and small lower bounds;
@@ -18,9 +20,9 @@ from dataclasses import dataclass
 
 from .contract import Fact, Party, Problem
 from .graph import END, START, Exploration, Graph, Node
-from .machine import EXIT, STACK, Load
+from .machine import EXIT, PUBLIC, STACK, Load
 from .modular import Relation, relations
-from .terms import TRUE, Term, add, bv, eq, evaluate, extract, low, read, scaled, signed, ule, ult, var, variables, zext
+from .terms import TRUE, Term, add, bv, eq, evaluate, extract, low, read, scaled, show, signed, sub, ule, ult, var, variables, zext
 from .traces import Pair
 
 NUMBER, POINTER, FRAME = "number", "pointer", "stack pointer"
@@ -92,6 +94,23 @@ class Value:
     term: Term
 
 
+def loop_addresses(problem: Problem, index: int) -> list[Value]:
+    """Addresses that one side computes on the fly inside a loop.
+
+    A compiler that indexes from a fixed base (``rdi + 4*rcx``) never holds the
+    current pointer in a register.
+    """
+    party, runner = problem.parties[index], problem.runners[index]
+    registers = set(party.abi.registers)
+    found: dict[Term, Value] = {}
+    for location in sorted(loop_locations(party)):
+        for event in party.function.blocks[location].events:
+            if event.region == PUBLIC and event.address.op != "var" and registers.issuperset(variables(event.address)):
+                term = runner.rename(event.address)
+                found[term] = Value(show(term).removeprefix("(").removesuffix(")"), term)
+    return list(found.values())
+
+
 class Vocabulary:
     """The values worth relating at each node: inputs, live registers, stack slots."""
 
@@ -100,6 +119,7 @@ class Vocabulary:
         returns = problem.contract.returns is not None
         self._live = [live_registers(p, returns) for p in problem.parties]
         self._slots = [self._stack_slots(index, pairs) for index in (0, 1)]
+        self._addresses = [loop_addresses(problem, index) for index in (0, 1)]
         self.inputs = [Value(i.name, zext(var(i.name, i.bits), 64)) for i in problem.contract.inputs]
         #: Entry values of whatever the functions overwrite and must put back.
         self.saved = [v for index in (0, 1) for v in self._saved(index)]
@@ -137,6 +157,14 @@ class Vocabulary:
             sides.append(here + self._slots[index])
         return sides[0], sides[1]
 
+    def addresses(self, node: Node) -> tuple[list[Value], list[Value]]:
+        """Each side's loop addresses, as far as their parts are live at a node."""
+        sides = []
+        for index, party in enumerate(self.problem.parties):
+            stale = party.moving - {f"{party.label}.{name}" for name in self._live[index].get(node[index], frozenset())}
+            sides.append([a for a in self._addresses[index] if not stale & variables(a.term).keys()])
+        return sides[0], sides[1]
+
 
 # --------------------------------------------------------------------- facts
 
@@ -149,6 +177,7 @@ def candidate_facts(problem: Problem, vocabulary: Vocabulary, node: Node, states
     full_table = [[evaluate(v.term, state) for v in everything] for state in states]
     table = [row[len(vocabulary.saved) :] for row in full_table]
     facts = [problem.heaps_equal()]
+    facts += _distances(vocabulary.addresses(node), (left, right), states)
     facts += _linear(everything, full_table, 64)
     kinds = _kinds(problem, values, states, table)
     numbers = [i for i, kind in enumerate(kinds) if kind == NUMBER]
@@ -164,6 +193,19 @@ def candidate_facts(problem: Problem, vocabulary: Vocabulary, node: Node, states
     facts += _order(halves, [NUMBER] * len(halves), half_table)
     unique = {f.term: f for f in reversed(facts) if f.term is not TRUE}
     return [f for f in reversed(unique.values()) if all(evaluate(f.term, state) for state in states)]
+
+
+def _distances(addresses: tuple[list[Value], list[Value]], values: tuple[list[Value], list[Value]], states: Sequence[Mapping[str, object]]) -> list[Fact]:
+    """Pairs of one address from each side that stay a fixed distance apart."""
+    facts = []
+    pairs = [(a, b) for a in addresses[0] for b in (*addresses[1], *values[1])] + [(a, b) for a in values[0] for b in addresses[1]]
+    for a, b in pairs:
+        apart = {(evaluate(a.term, s) - evaluate(b.term, s)) % (1 << 64) for s in states}  # type: ignore[operator]
+        if len(apart) == 1:
+            distance = signed(apart.pop(), 64)
+            sides = [sum_of([(1, a)], max(-distance, 0), 64), sum_of([(1, b)], max(distance, 0), 64)]
+            facts.append(Fact("distance", eq(sides[0][1], sides[1][1]), f"{sides[0][0]} = {sides[1][0]}"))
+    return facts
 
 
 def _half(text: str) -> str:
@@ -210,39 +252,46 @@ def _linear(values: Sequence[Value], table: Sequence[Sequence[object]], width: i
 
 
 def _relation(values: Sequence[Value], relation: Relation) -> Fact | None:
-    """Write a relation with positive coefficients on both sides of an equation."""
+    """Write a relation as an equation for its last value, if it determines it.
+
+    That form reads best, and lets a solver put the right side in for the left.
+    """
     bits = relation.bits
     constant, *coefficients = (signed(c, bits) if bits > 1 else c for c in relation.coefficients)
-    sides: tuple[list[tuple[int, Value]], list[tuple[int, Value]]] = ([], [])
-    for coefficient, value in zip(coefficients, values, strict=True):
-        if coefficient:
-            sides[coefficient < 0].append((abs(coefficient), value))
-    if not sides[0] and not sides[1]:
+    parts = [(c, v) for c, v in zip(coefficients, values, strict=True) if c]
+    if not parts:
         return None
-    if not sides[0]:
-        sides, constant = (sides[1], sides[0]), -constant
-    # Keep the constant on the side where it is positive.
-    totals = [sum_of(side, constant if (constant > 0) == (n == 0) else 0, bits) for n, side in enumerate(sides)]
-    term = eq(totals[0][1], totals[1][1])
-    if all(v.term.sort == bits for _, v in (*sides[0], *sides[1])):
-        return Fact("linear", term, f"{totals[0][0]} = {totals[1][0]}")
-    return Fact("congruence", term, f"{totals[0][0]} = {totals[1][0]} (mod {2**bits if bits < 11 else f'2^{bits}'})")
+    last, value = parts[-1]
+    if bits == 1 and len(parts) == 1:
+        return _parity(value, constant)
+    rest = [(-c, v) for c, v in parts[:-1]]
+    if last == 1 and (any(c > 0 for c, _ in rest) or not rest):
+        text, total = sum_of(rest, -constant, bits)
+        term, words = eq(low(value.term, bits), total), f"{value.text} = {text}"
+    else:
+        text, total = sum_of(parts, constant, bits)
+        term, words = eq(total, bv(0, bits)), f"{text} = 0"
+    if all(v.term.sort == bits for _, v in parts):
+        return Fact("linear", term, words)
+    return Fact("congruence", term, f"{words} (mod {2**bits if bits < 11 else f'2^{bits}'})")
+
+
+def _parity(value: Value, odd: int) -> Fact:
+    return Fact("congruence", eq(low(value.term, 1), bv(odd, 1)), f"{value.text} is {'odd' if odd else 'even'}")
 
 
 def sum_of(parts: Sequence[tuple[int, Value]], constant: int, bits: int) -> tuple[str, Term]:
-    total: Term | None = None
-    words = []
-    for coefficient, value in parts:
-        term = low(value.term, bits)
-        if coefficient > 1:
-            term = scaled(term, coefficient)
-        total = term if total is None else add(total, term)
-        words.append(value.text if coefficient == 1 else f"{coefficient}*{value.text}")
-    if constant or total is None:
-        amount = bv(abs(constant), bits)
-        total = amount if total is None else add(total, amount)
-        words.append(str(abs(constant)))
-    return " + ".join(words), total
+    """A weighted sum modulo ``2**bits``, with the positive terms first."""
+    total, text = bv(0, bits), ""
+    for coefficient, value in sorted(parts, key=lambda part: part[0] < 0):
+        term = scaled(low(value.term, bits), abs(coefficient))
+        word = value.text if abs(coefficient) == 1 else f"{abs(coefficient)}*{value.text}"
+        total = add(total, term) if coefficient > 0 else sub(total, term)
+        text += f" + {word}" if coefficient > 0 else f" - {word}"
+    if constant or not text:
+        total = add(total, bv(constant, bits)) if constant >= 0 else sub(total, bv(-constant, bits))
+        text += f" - {-constant}" if constant < 0 else f" + {constant}"
+    return text.removeprefix(" + ").replace(" - ", "-", 1) if text.startswith(" - ") else text.removeprefix(" + "), total
 
 
 def _single(problem: Problem, values: Sequence[Value], kinds: Sequence[str], table: Sequence[Sequence[object]]) -> list[Fact]:
@@ -253,8 +302,8 @@ def _single(problem: Problem, values: Sequence[Value], kinds: Sequence[str], tab
         for bits in PARITIES:
             residue = samples[0] & ((1 << bits) - 1) if samples else 0  # type: ignore[operator]
             if samples and all(s & ((1 << bits) - 1) == residue for s in samples):  # type: ignore[operator]
-                text = f"{value.text} is even" if (bits, residue) == (1, 0) else f"{value.text} = {residue} (mod {1 << bits})"
-                facts.append(Fact("congruence", eq(low(value.term, bits), bv(residue, bits)), text))
+                fact = Fact("congruence", eq(low(value.term, bits), bv(residue, bits)), f"{value.text} = {residue} (mod {1 << bits})")
+                facts.append(fact if bits > 1 else _parity(value, residue))
         if kinds[column] == NUMBER and samples:
             width = value.term.sort
             for bound in LOWER_BOUNDS:

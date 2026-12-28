@@ -29,9 +29,10 @@ def valuation(value: int) -> int:
 def relations(samples: Iterable[Sequence[int]], count: int, width: int) -> list[Relation]:
     """Generators of every linear relation that all samples satisfy.
 
-    Each sample gives a value to each of ``count`` columns. Columns are listed
-    in order of preference: a relation expresses a later column through earlier
-    ones where it can.
+    Each sample gives a value to each of ``count`` columns. The result is in
+    echelon form: a relation says something about its last column in terms of
+    the columns before it. Where that column is determined, its coefficient is
+    1 and it appears in no other relation.
     """
     modulus = 1 << width
     # The relations that hold on the samples seen so far. Before the first
@@ -51,28 +52,39 @@ def relations(samples: Iterable[Sequence[int]], count: int, width: int) -> list[
                 basis[i] = [(a - factor * b) % modulus for a, b in zip(basis[i], basis[pivot], strict=True)]
         # Only multiples of the pivot that bring its value to zero survive.
         basis[pivot] = [(a << (width - power)) % modulus for a in basis[pivot]]
-    _shorten(basis, width)
     found = []
-    for vector in basis:
-        if any(vector):
-            shared = min(valuation(c) for c in vector if c)
-            bits = width - shared
-            found.append(Relation(tuple((c >> shared) % (1 << bits) for c in vector), bits))
+    for vector in _echelon(basis, width):
+        shared = min(valuation(c) for c in vector if c)
+        bits = width - shared
+        found.append(Relation(tuple((c >> shared) % (1 << bits) for c in vector), bits))
     return found
 
 
-def _shorten(basis: list[list[int]], width: int) -> None:
-    """Make coefficients small by adding multiples of the partial relations.
+def _echelon(rows: list[list[int]], width: int) -> list[list[int]]:
+    """Rows that generate the same relations, solved for their last column.
 
-    If ``n + i`` is known to be even, then ``p = b + 4*i`` and
-    ``p = b + (4 + 2**63)*i + 2**63*n`` say the same thing. Prefer the first.
+    This is Gaussian elimination from the last column to the first. A pivot may
+    be a power of two instead of 1. Such a row still says something once it is
+    multiplied until the pivot vanishes, so that multiple stays in play.
     """
     modulus = 1 << width
-    for home, partial in enumerate(basis):
-        step = partial[home]
-        if step < 2 or any(c % step for c in partial):
+
+    def without(row: list[int], times: int, pivot: list[int]) -> list[int]:
+        return [(a - times * b) % modulus for a, b in zip(row, pivot, strict=True)]
+
+    done: list[list[int]] = []
+    for column in reversed(range(len(rows[0]) if rows else 0)):
+        holders = [row for row in rows if row[column]]
+        if not holders:
             continue
-        for i, vector in enumerate(basis):
-            if i != home:
-                times = (vector[home] + step // 2) // step
-                basis[i] = [(a - times * b) % modulus for a, b in zip(vector, partial, strict=True)]
+        chosen = min(holders, key=lambda row: valuation(row[column]))
+        power = valuation(chosen[column])
+        inverse = pow(chosen[column] >> power, -1, modulus)
+        pivot = [c * inverse % modulus for c in chosen]
+        rows = [without(row, row[column] >> power, pivot) for row in rows if row is not chosen]
+        rows.append([(c << (width - power)) % modulus for c in pivot])
+        # Bring this column's coefficients in the finished rows close to zero.
+        half = 1 << power >> 1
+        done = [without(row, (row[column] + half) >> power, pivot) for row in done]
+        done.append(pivot)
+    return done[::-1]

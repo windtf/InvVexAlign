@@ -146,3 +146,25 @@ def test_equal_terms_are_one_object_and_sorts_are_checked():
 def test_substitution_folds_constants():
     x, y = t.var("x", 64), t.var("y", 64)
     assert t.substitute(t.add(t.mul(x, t.bv(4, 64)), y), {"x": t.bv(3, 64), "y": t.bv(5, 64)}) is t.bv(17, 64)
+
+
+def test_rewriting_keeps_the_meaning():
+    """Every rule of the constructors, on all values of a few 3-bit variables."""
+    x, y = t.var("x", 3), t.var("y", 3)
+    flag = t.ite(t.ult(x, y), t.bv(1, 3), t.bv(0, 3))
+    claims = {
+        t.eq(t.sub(x, y), t.bv(0, 3)): lambda a, b: a == b,
+        t.eq(t.bvxor(flag, t.bv(1, 3)), t.bv(0, 3)): lambda a, b: a < b,
+        t.ne(flag, t.bv(0, 3)): lambda a, b: a < b,
+        t.eq(flag, t.bv(5, 3)): lambda a, b: False,
+        t.ult(t.bv(0, 3), t.shl(flag, t.bv(2, 3))): lambda a, b: a < b,
+        t.eq(t.extract(1, 1, t.sub(t.bv(2, 3), flag)), t.bv(1, 1)): lambda a, b: a >= b,
+        t.ite(t.ult(x, y), t.TRUE, t.FALSE): lambda a, b: a < b,
+        t.ite(t.ult(x, y), t.FALSE, t.TRUE): lambda a, b: a >= b,
+        t.eq(t.zext(flag, 5), t.sext(t.neg(flag), 5)): lambda a, b: a >= b,
+    }
+    for term, meaning in claims.items():
+        for a in range(8):
+            for b in range(8):
+                assert t.evaluate(term, {"x": a, "y": b}) == meaning(a, b), (term, a, b)
+    assert t.show(t.ne(t.bvxor(flag, t.bv(1, 3)), t.bv(0, 3))) == "not((x < y))"

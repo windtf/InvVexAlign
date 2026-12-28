@@ -11,6 +11,13 @@ requires-python = ">=3.12"
 # The proof core, the recheck and the replay need nothing but Bitwuzla.
 dependencies = []
 
+[project.optional-dependencies]
+# Reading binaries. This brings in PyVEX, archinfo, CLE and Claripy of the same version.
+lift = ["angr==10.0.10"]
+# Replaying differences on an emulated processor.
+emulate = ["unicorn==2.1.4"]
+dev = ["pytest==9.1.1", "ruff==0.16.9", "setuptools>=77"]
+
 [project.scripts]
 aligncheck = "invexalign.cli:main"
 

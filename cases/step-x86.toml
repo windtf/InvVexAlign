@@ -1,0 +1,30 @@
+# Milestone M1: no loops, one symbolic address.
+schema = 1
+name = "step-x86"
+title = "Two 32-bit steps or one 64-bit step, both on x86-64"
+
+[left]
+binary = "../fixtures/build/x86_64/step.so"
+sha256 = "1d7b8448408b6a90049d1e4c6bde84f86e5ac44fad5e5b8e5b2248850bffd257"
+symbol = "step_2x32"
+isa = "x86_64"
+abi = "sysv"
+arguments = { B = "rdi" }
+
+[right]
+binary = "../fixtures/build/x86_64/step.so"
+sha256 = "1d7b8448408b6a90049d1e4c6bde84f86e5ac44fad5e5b8e5b2248850bffd257"
+symbol = "step_1x64"
+isa = "x86_64"
+abi = "sysv"
+arguments = { B = "rdi" }
+
+[contract]
+# Eight bytes at any address that leaves room for them.
+inputs = { B = 64 }
+
+[contract.buffer]
+base = "B"
+count = 1
+stride = 8
+align = 1

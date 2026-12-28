@@ -100,6 +100,8 @@ BAD = {
     "a lower-case input": (put("contract.inputs", {"b": 64}), "capital letter"),
     "an unaligned test address": (put("tests.residues", [0, 2]), "4-byte alignment"),
     "an unknown pattern": (put("tests.patterns", ["stripes"]), "unknown pattern 'stripes'"),
+    "test values for the buffer address": (put("tests.values", {"B": [4096]}), "tests.values.B"),
+    "test values that do not fit": (put("tests.values", {"M": [1]}), "tests.values.M"),
     "a condition with a syntax error": (put("contract.assume", {"x": "(bvult N"}), "assume"),
     "a condition on an unknown name": (put("contract.assume", {"x": "(= M N)"}), "assume"),
     "a condition of mixed widths": (put("contract.assume", {"x": "(bvult N B)"}), "assume"),

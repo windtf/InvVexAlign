@@ -1,0 +1,35 @@
+# Shortest difference: one word.
+schema = 1
+name = "skip-odd"
+title = "The odd first word is skipped, both on x86-64"
+
+[left]
+binary = "../fixtures/build/x86_64/bitflip.so"
+sha256 = "0bb662e48e3666fb98db1416eb422a5d6bd50dce46c97bb4a75cff04e44450b5"
+symbol = "flip_words"
+isa = "x86_64"
+abi = "sysv"
+arguments = { B = "rdi", N = "esi" }
+
+[right]
+binary = "../fixtures/build/x86_64/bitflip_mutants.so"
+sha256 = "278e642b1947bcd366e6866199741fbb5300adefe07d9673e11fd88026735ad2"
+symbol = "flip_pairs_skip_odd"
+isa = "x86_64"
+abi = "sysv"
+arguments = { B = "rdi", N = "esi" }
+
+[contract]
+# B is the buffer's address and N the number of 32-bit words in it.
+inputs = { B = 64, N = 32 }
+
+[contract.must_admit]
+"a length of zero" = "(= N #x00000000)"
+"an odd length" = "(= ((_ extract 0 0) N) #b1)"
+"an even length above zero" = "(and (= ((_ extract 0 0) N) #b0) (distinct N #x00000000))"
+
+[contract.buffer]
+base = "B"
+count = "N"
+stride = 4
+align = 4

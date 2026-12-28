@@ -1,0 +1,214 @@
+"""From a function in an ELF file to its blocks.
+
+The control-flow graph is built from the machine code itself. Every address
+that some branch leads to starts a block. An instruction that the tool does not
+support, or that tests an undefined flag, gets a block of its own with a single
+exit to a location that starts with ``!``. So nothing is dropped: a proof has to
+show that no input gets there.
+"""
+
+from __future__ import annotations
+
+import importlib.metadata
+import logging
+import pathlib
+import platform
+from collections.abc import Iterator
+from dataclasses import dataclass
+from itertools import zip_longest
+from typing import Any
+
+import angr
+
+from . import instructions as listing
+from .case import CaseError
+from .isa import Abi
+from .machine import ENTRY, Block, Exit, Function, entry_block
+from .semantics import Effect, Refused, execute, location
+from .terms import TRUE
+
+#: Where position-independent images go, left and right. They differ, so that two
+#: functions which return an address of their own never agree by accident.
+IMAGE_BASES = (0x400000, 0x10000000)
+
+_ARCHITECTURES = {"x86_64": "AMD64", "aarch64": "AARCH64"}
+
+
+def lift(binary: pathlib.Path, symbol: str, abi: Abi, base: int = IMAGE_BASES[0], *, optimise: int = 0) -> Function:
+    """Read one function from an ELF file.
+
+    ``optimise`` is VEX's own optimisation level. Proofs use 0, so that they do
+    not depend on its optimiser.
+    """
+    return _Lifter(open_binary(binary, abi, base), symbol, abi, optimise).function()
+
+
+def versions() -> dict[str, str]:
+    """The versions of everything that decides what the semantics look like."""
+    packages = ("angr", "pyvex", "archinfo", "cle", "capstone")
+    return {"python": platform.python_version()} | {name: importlib.metadata.version(name) for name in packages}
+
+
+def open_binary(binary: pathlib.Path, abi: Abi, base: int) -> angr.Project:
+    """Load one image, alone, at a fixed address."""
+    try:
+        header = binary.read_bytes()[:20]
+    except OSError as problem:
+        raise CaseError(f"cannot read {binary}: {problem.strerror}") from problem
+    if header[:6] != b"\x7fELF\x02\x01":
+        raise CaseError(f"{binary} is not a little-endian 64-bit ELF file")
+    movable = header[16:18] == b"\x03\x00"
+    logging.getLogger("cle").setLevel(logging.ERROR)
+    project = angr.Project(str(binary), auto_load_libs=False, main_opts={"base_addr": base} if movable else {})
+    if project.arch.name != _ARCHITECTURES[abi.isa]:
+        raise CaseError(f"{binary} holds {project.arch.name} code, not {abi.isa}")
+    return project
+
+
+@dataclass(frozen=True)
+class _Code:
+    """A decoded block. An unsupported instruction has no ``irsb``."""
+
+    instructions: tuple[listing.Instruction, ...]
+    irsb: Any = None
+    targets: tuple[int, ...] = ()
+
+
+class _Lifter:
+    def __init__(self, project: angr.Project, symbol: str, abi: Abi, optimise: int):
+        self.project = project
+        self.abi = abi
+        self.optimise = optimise
+        self.image = project.loader.main_object
+        self.symbol = symbol
+        found = self.image.get_symbol(symbol)
+        if found is None or not found.is_function or found.is_import or not found.size:
+            raise CaseError(f"{self.image.binary} has no function {symbol!r} of known size")
+        self.code = range(found.rebased_addr, found.rebased_addr + found.size)
+        #: Instructions that cannot be used, by address, and why.
+        self.refused: dict[int, str] = {}
+        self.notes: set[str] = set()
+
+    def function(self) -> Function:
+        # A refusal changes the graph, so start over with what is known.
+        while True:
+            try:
+                blocks = self._control_flow()
+                self._check_flags(blocks)
+                effects = self._effects(blocks)
+            except Refused as problem:
+                if self.refused.setdefault(problem.address, problem.reason) != problem.reason or problem.address not in self.code:
+                    raise AssertionError(f"cannot make progress on {problem}") from problem
+                self.notes.clear()
+                continue
+            break
+        first = self._name(self.code.start)
+        return Function(
+            isa=self.abi.isa,
+            symbol=self.symbol,
+            blocks={ENTRY: entry_block(first)} | {self._name(a): self._block(a, blocks[a], effects.get(a)) for a in sorted(blocks)},
+            image=(self.image.min_addr, self.image.max_addr + 1),
+            address=self.code.start,
+            notes=tuple(sorted(self.notes)),
+        )
+
+    def _name(self, address: int) -> str:
+        return location(address, self.code.start)
+
+    def _block(self, address: int, code: _Code, effect: Effect | None) -> Block:
+        name = self._name(address)
+        lines = tuple((self._name(i.address), f"{i.mnemonic} {i.op_str}".strip()) for i in code.instructions)
+        if effect is None:
+            return Block(name, lines, exits=(Exit(TRUE, f"!{self.refused[address]}@{name}", {}, 0),))
+        return Block(name, lines, effect.events, effect.exits)
+
+    # .......................................................... control flow
+
+    def _control_flow(self) -> dict[int, _Code]:
+        """Decode from the first instruction until no branch leads anywhere new."""
+        leaders: set[int] = {self.code.start}
+        while True:
+            found: dict[int, _Code] = {}
+            waiting = [self.code.start]
+            while waiting:
+                address = waiting.pop()
+                if address not in found:
+                    found[address] = self._decode(address, leaders)
+                    waiting += found[address].targets
+            if leaders.issuperset(found):
+                return found
+            leaders.update(found)
+
+    def _decode(self, address: int, leaders: set[int]) -> _Code:
+        """Decode up to the next branch, leader or refused instruction."""
+        stops = sorted((leaders | self.refused.keys()) - {address})
+        block = self.project.factory.block(address, size=self.code.stop - address, opt_level=self.optimise, extra_stop_points=stops)
+        if address in self.refused:
+            return _Code(tuple(self._disassemble(address, block.bytes, 1)))
+        irsb = block.vex
+        starts = irsb.instruction_addresses
+        lines = tuple(self._disassemble(address, block.bytes[: irsb.size], 0))
+        for line, at in zip_longest(lines, starts):
+            # Two decoders have to agree on where every instruction begins.
+            if line is None or at is None or line.address != at:
+                raise Refused("undecodable", at or line.address)
+            if reason := listing.refusal(self.abi.isa, line):
+                raise Refused(reason, at)
+        if irsb.jumpkind == "Ijk_NoDecode" or not starts:
+            raise Refused("undecodable", irsb.next.con.value if starts else address)
+        return _Code(lines, irsb, tuple(target for target in irsb.constant_jump_targets if target in self.code))
+
+    def _disassemble(self, address: int, code: bytes, count: int) -> Iterator[listing.Instruction]:
+        return self.project.arch.capstone.disasm(code, address, count)
+
+    # ................................................................. flags
+
+    def _check_flags(self, blocks: dict[int, _Code]) -> None:
+        """Refuse code that tests a flag which may be undefined or the caller's."""
+        undefined = {self.code.start: listing.FLAGS[self.abi.isa]}
+        waiting = [self.code.start]
+        while waiting:
+            address = waiting.pop()
+            now = undefined[address]
+            if blocks[address].irsb is None:
+                continue
+            for line in blocks[address].instructions:
+                use = listing.flag_use(self.abi.isa, line)
+                if bad := use.tests & now:
+                    raise Refused(f"undefined-flag-{min(bad)}", line.address)
+                now = (now - use.sets) | use.spoils
+            for target in blocks[address].targets:
+                if not now <= undefined.get(target, frozenset()) or target not in undefined:
+                    undefined[target] = undefined.get(target, frozenset()) | now
+                    waiting.append(target)
+
+    # ............................................................. semantics
+
+    def _effects(self, blocks: dict[int, _Code]) -> dict[int, Effect]:
+        """Execute every block, tracking which operation may have set the flags."""
+        addresses = {self._name(address): address for address in blocks}
+        operations: dict[int, frozenset[int | None]] = {self.code.start: frozenset((None,))}
+        effects: dict[int, Effect] = {}
+        waiting = [self.code.start]
+        while waiting:
+            address = waiting.pop()
+            block = blocks[address]
+            if block.irsb is None:
+                continue
+            aligned = [i.address for i in block.instructions if listing.stack_pointer_is_base(self.abi.isa, i)]
+            effect = execute(self.project, self.abi, block.irsb, self.code, self._constant, operations[address], aligned)
+            effects[address] = effect
+            for name, found in effect.flag_operations.items():
+                target = addresses.get(name)
+                if target is not None and not (target in operations and found <= operations[target]):
+                    operations[target] = operations.get(target, frozenset()) | found
+                    waiting.append(target)
+        return effects
+
+    def _constant(self, address: int, size: int) -> bytes | None:
+        """The bytes of a range of the image that is never written."""
+        segment = self.image.find_segment_containing(address)
+        if segment is None or segment.is_writable or not segment.contains_addr(address + size - 1):
+            return None
+        self.notes.add(f"reads {size} constant bytes of its own image at {address:#x}")
+        return bytes(self.project.loader.memory.load(address, size))

@@ -7,10 +7,12 @@ query built from these terms cannot leave ``QF_ABV``.
 Terms are interned. Two structurally equal terms are the same object, so
 sharing survives all the way to the printed query, and ``is`` means equal.
 
-The constructors fold constants and drop trivially neutral arguments. They do
-no other rewriting: whatever happens here is trusted, so there should be little
-of it. Folding and evaluation share one definition of each operator, which the
-tests compare with an independent reference and with Bitwuzla itself.
+The constructors fold constants, also inside an if-then-else that only picks
+between constants, and drop trivially neutral arguments. That keeps conditions
+that come from processor flags readable. They do no other rewriting: whatever
+happens here is trusted, so there should be little of it. Folding and evaluation
+share one definition of each operator, which the tests compare with an
+independent reference and with Bitwuzla itself.
 """
 
 from __future__ import annotations
@@ -218,10 +220,18 @@ def _apply(op: str, param: object, sort: Sort, argument_sorts: tuple[Sort, ...],
 
 
 def _node(op: str, sort: Sort, args: tuple[Term, ...], param: object = None) -> Term:
-    if all(a.op == "const" for a in args):
+    open_ = [i for i, a in enumerate(args) if a.op != "const"]
+    if not open_:
         result = _apply(op, param, sort, tuple(a.sort for a in args), tuple(a.param for a in args))
         return boolean(result) if sort == BOOL else bv(result, sort)  # type: ignore[arg-type]
+    if len(open_) == 1 and _picks_constant(choice := args[open_[0]]):
+        condition, *branches = choice.args
+        return ite(condition, *(_node(op, sort, (*args[: open_[0]], b, *args[open_[0] + 1 :]), param) for b in branches))
     return _make(op, sort, args, param)
+
+
+def _picks_constant(term: Term) -> bool:
+    return term.op == "ite" and term.args[1].op == term.args[2].op == "const"
 
 
 # --------------------------------------------------------------------- leaves
@@ -298,6 +308,8 @@ def implies(a: Term, b: Term) -> Term:
 def eq(a: Term, b: Term) -> Term:
     if a.sort != b.sort:
         raise SortError(f"cannot compare {a.sort} with {b.sort}")
+    if a.op == "bvsub" and _is_zero(b):
+        return eq(*a.args)
     return TRUE if a is b else _node("=", BOOL, (a, b))
 
 
@@ -311,6 +323,10 @@ def ite(condition: Term, then: Term, otherwise: Term) -> Term:
         raise SortError(f"branches have sorts {then.sort} and {otherwise.sort}")
     if condition.is_const:
         return then if condition.param else otherwise
+    if then is TRUE and otherwise is FALSE:
+        return condition
+    if then is FALSE and otherwise is TRUE:
+        return not_(condition)
     return then if then is otherwise else _make("ite", then.sort, (condition, then, otherwise))
 
 

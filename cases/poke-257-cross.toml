@@ -1,0 +1,29 @@
+# The address is B + (X & 255) + (X >> 8 & 1), computed in two ways.
+schema = 1
+name = "poke-257-cross"
+title = "One store with 257 possible destinations, x86-64 against AArch64"
+
+[left]
+binary = "../fixtures/build/x86_64/alias.so"
+sha256 = "29ed64c94e1ee68a94e6aef499f3233fc41998b74727a75b05d79702a340d4a1"
+symbol = "poke_257"
+isa = "x86_64"
+abi = "sysv"
+arguments = { B = "rdi", X = "esi" }
+
+[right]
+binary = "../fixtures/build/aarch64/alias.so"
+sha256 = "e7498f6d04703dd97ee4093e561e43c45fc75ccbdcb8b04c137470b12464a80e"
+symbol = "poke_257_alt"
+isa = "aarch64"
+abi = "aapcs64"
+arguments = { B = "x0", X = "w1" }
+
+[contract]
+inputs = { B = 64, X = 32 }
+
+[contract.buffer]
+base = "B"
+count = 257
+stride = 1
+align = 1

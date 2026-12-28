@@ -1,0 +1,24 @@
+# x ^ y = x + y - 2(x & y) modulo 2^32.
+schema = 1
+name = "mix-cross"
+title = "Exclusive or, computed in two ways, x86-64 against AArch64"
+
+[left]
+binary = "../fixtures/build/x86_64/mix.so"
+sha256 = "dd63a474b2cd1342150fce47271b15d0e5fc5e8a7e53a000e563fe7e50b1de52"
+symbol = "mix_xor"
+isa = "x86_64"
+abi = "sysv"
+arguments = { X = "edi", Y = "esi" }
+
+[right]
+binary = "../fixtures/build/aarch64/mix.so"
+sha256 = "0c7106d201b93f3a486724402aed5bc9440a127be9eb56b0f1f626a3d869fa5c"
+symbol = "mix_add"
+isa = "aarch64"
+abi = "aapcs64"
+arguments = { X = "w0", Y = "w1" }
+
+[contract]
+inputs = { X = 32, Y = 32 }
+returns = 32

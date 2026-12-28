@@ -1,0 +1,43 @@
+schema = 1
+name = "overlap-cross"
+title = "A load after a store that may overlap, x86-64 against AArch64"
+
+[left]
+binary = "../fixtures/build/x86_64/alias.so"
+sha256 = "29ed64c94e1ee68a94e6aef499f3233fc41998b74727a75b05d79702a340d4a1"
+symbol = "store_then_load"
+isa = "x86_64"
+abi = "sysv"
+arguments = { B = "rdi", I = "esi", J = "edx", V = "ecx" }
+
+[right]
+binary = "../fixtures/build/aarch64/alias.so"
+sha256 = "e7498f6d04703dd97ee4093e561e43c45fc75ccbdcb8b04c137470b12464a80e"
+symbol = "store_then_load"
+isa = "aarch64"
+abi = "aapcs64"
+arguments = { B = "x0", I = "w1", J = "w2", V = "w3" }
+
+[contract]
+# Two four-byte accesses at offsets I and J of one 64-byte buffer. Nothing says
+# how I and J relate, so the accesses may be equal, disjoint or overlapping.
+inputs = { B = 64, I = 32, J = 32, V = 32 }
+returns = 32
+
+[contract.assume]
+"the store fits in the buffer" = "(bvule I #x0000003c)"
+"the load fits in the buffer" = "(bvule J #x0000003c)"
+
+[contract.must_admit]
+"a load from the stored bytes" = "(= I J)"
+"a load that overlaps them in part" = "(= J (bvadd I #x00000002))"
+"a load from elsewhere" = "(= J (bvadd I #x00000008))"
+
+[contract.buffer]
+base = "B"
+count = 64
+stride = 1
+align = 1
+
+[tests]
+values = { I = [0, 1, 4, 5, 30, 60], J = [0, 2, 4, 7, 32, 60] }

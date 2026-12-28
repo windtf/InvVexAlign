@@ -89,7 +89,7 @@ def _one_by_one(rules: Rules, edge: Edge, facts: Sequence[Fact], solver: Solver,
 
 # ------------------------------------------------------------- minimisation
 
-_PREFERENCE = {"heap": 0, "linear": 1, "congruence": 2, "order": 3, "range": 4}
+_PREFERENCE = {"heap": 0, "distance": 1, "linear": 2, "congruence": 3, "order": 4, "range": 5}
 
 
 def _taste(fact: Fact) -> tuple:

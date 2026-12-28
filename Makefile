@@ -1,0 +1,60 @@
+# The whole project from a fresh checkout:
+#
+#   make setup       pinned Python packages in .venv, pinned Bitwuzla in .tools
+#   make fixtures    rebuild the example binaries for both ISAs, and record how
+#   make test        every test, including the brief's matrix T01 to T12
+#   make demo        the final demonstration, evidence in runs/
+#   make report      run every case and rewrite docs/benchmark.md
+#
+# Needs Python 3.12 or later. Rebuilding the fixtures needs clang, lld and llvm
+# (version 18). Running the AArch64 fixtures needs qemu-user, or an AArch64 host.
+
+PYTHON ?= python3
+VENV := .venv
+BIN := $(VENV)/bin
+READY := $(VENV)/ready
+
+.PHONY: setup solver fixtures check-fixtures appendix lint test demo report lock
+
+setup: $(READY) solver
+
+$(READY): requirements.lock pyproject.toml
+	@$(PYTHON) -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else "setup: Python 3.12 or later is needed")'
+	$(PYTHON) -m venv $(VENV)
+	$(BIN)/python -m pip install --quiet --disable-pip-version-check --require-hashes --requirement requirements.lock
+	$(BIN)/python -m pip install --quiet --disable-pip-version-check --no-deps --no-build-isolation --editable .
+	@touch $@
+
+solver:
+	@$(PYTHON) tools/get_bitwuzla.py
+
+fixtures:
+	$(PYTHON) fixtures/build.py
+	$(PYTHON) tools/bind_cases.py
+
+check-fixtures:
+	$(PYTHON) fixtures/build.py --check
+	$(PYTHON) tools/bind_cases.py --check
+
+# Appendix A of the brief: the correct step is unsat, the wrong mask is sat.
+appendix: solver
+	@test "$$(.tools/bitwuzla/bin/bitwuzla smt/memory-step.smt2)" = unsat
+	@test "$$(.tools/bitwuzla/bin/bitwuzla smt/memory-step-mutant.smt2)" = sat
+	@echo "appendix A: unsat for the correct step, sat for the wrong mask"
+
+lint: $(READY)
+	$(BIN)/ruff check .
+	$(BIN)/ruff format --check .
+
+test: setup
+	$(BIN)/python -m pytest
+
+demo: setup
+	$(BIN)/python tools/demo.py
+
+report: setup
+	$(BIN)/python tools/benchmark.py
+
+# Choose new package versions. Review the difference before committing it.
+lock:
+	uv pip compile --quiet --universal --python-version 3.12 --generate-hashes --all-extras pyproject.toml --output-file requirements.lock

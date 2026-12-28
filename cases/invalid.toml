@@ -1,0 +1,30 @@
+# This case is refused. The assumption that the buffer is aligned is misspelt:
+# the setting is called "align". If unknown settings were ignored, the proof
+# would quietly be about another contract than the one written here.
+schema = 1
+name = "invalid"
+
+[left]
+binary = "../fixtures/build/x86_64/bitflip.so"
+sha256 = "0bb662e48e3666fb98db1416eb422a5d6bd50dce46c97bb4a75cff04e44450b5"
+symbol = "flip_words"
+isa = "x86_64"
+abi = "sysv"
+arguments = { B = "rdi", N = "esi" }
+
+[right]
+binary = "../fixtures/build/x86_64/bitflip.so"
+sha256 = "0bb662e48e3666fb98db1416eb422a5d6bd50dce46c97bb4a75cff04e44450b5"
+symbol = "flip_pairs"
+isa = "x86_64"
+abi = "sysv"
+arguments = { B = "rdi", N = "esi" }
+
+[contract]
+inputs = { B = 64, N = 32 }
+
+[contract.buffer]
+base = "B"
+count = "N"
+stride = 4
+alignment = 4

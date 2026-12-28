@@ -1,0 +1,23 @@
+# The smallest valid case: two functions, and what goes in and comes out.
+schema = 1
+name = "minimal"
+
+[left]
+binary = "../fixtures/build/x86_64/mix.so"
+sha256 = "dd63a474b2cd1342150fce47271b15d0e5fc5e8a7e53a000e563fe7e50b1de52"
+symbol = "mix_xor"
+isa = "x86_64"
+abi = "sysv"
+arguments = { X = "edi", Y = "esi" }
+
+[right]
+binary = "../fixtures/build/x86_64/mix.so"
+sha256 = "dd63a474b2cd1342150fce47271b15d0e5fc5e8a7e53a000e563fe7e50b1de52"
+symbol = "mix_add"
+isa = "x86_64"
+abi = "sysv"
+arguments = { X = "edi", Y = "esi" }
+
+[contract]
+inputs = { X = 32, Y = 32 }
+returns = 32

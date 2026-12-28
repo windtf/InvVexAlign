@@ -36,6 +36,9 @@ class TestPlan:
     patterns: tuple[str, ...] = PATTERNS
     #: Number of random inputs per split, for functions without a buffer.
     samples: int = 24
+    #: Values to draw from for particular inputs, where random ones would mostly
+    #: break the contract.
+    values: Mapping[str, tuple[int, ...]] = field(default_factory=dict)
     #: Longest run, in blocks.
     limit: int = 4000
 
@@ -90,6 +93,7 @@ def _samples(problem: Problem, plan: TestPlan, split: str, counts: tuple[int, ..
         for number in range(plan.samples):
             corner = number % 3 != 2
             values = {i.name: (draw.choice(CORNERS) if corner else draw.getrandbits(64)) & mask(i.bits) for i in contract.inputs}
+            values |= _chosen(plan, draw)
             yield Sample(f"{split}-{number}", split, values, seed=f"{plan.seed}/{split}/{number}")
         return
     base = str(region.base.param)
@@ -98,12 +102,16 @@ def _samples(problem: Problem, plan: TestPlan, split: str, counts: tuple[int, ..
         for residue in plan.residues:
             for pattern in plan.patterns:
                 name = f"{split}-{size}-{residue}-{pattern}"
-                values = {i.name: draw.getrandbits(i.bits) for i in contract.inputs}
+                values = {i.name: draw.getrandbits(i.bits) for i in contract.inputs} | _chosen(plan, draw)
                 values[base] = (draw.randrange(0x10000000, 0x700000000000) & ~0xF) + residue
                 if not region.count.is_const:
                     values[str(region.count.param)] = size
                 contents = _fill(pattern, size * region.stride, draw)
                 yield Sample(name, split, values, contents, seed=f"{plan.seed}/{name}")
+
+
+def _chosen(plan: TestPlan, draw: random.Random) -> dict[str, int]:
+    return {name: draw.choice(pool) for name, pool in plan.values.items()}
 
 
 def _fill(pattern: str, size: int, draw: random.Random) -> bytes:

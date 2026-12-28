@@ -20,9 +20,9 @@ from dataclasses import dataclass, field
 
 from .contract import Problem
 from .graph import Edge, Exploration, Graph, Position, align, explore, simplify
-from .learn import live_registers, loop_locations
+from .learn import Value, live_registers, loop_addresses, loop_locations
 from .machine import PUBLIC
-from .terms import Term, evaluate, low, show, signed, sub, var, variables, zext
+from .terms import evaluate, low, signed, sub, var, zext
 from .traces import Pair
 
 COEFFICIENTS = ((1, 1), (1, 2), (2, 1), (1, 4), (4, 1), (1, 8), (8, 1), (1, 16), (16, 1))
@@ -30,17 +30,9 @@ WORD = 1 << 64
 
 
 @dataclass(frozen=True)
-class Quantity:
-    """Something one side computes, as a function of its registers."""
-
-    text: str
-    term: Term
-
-
-@dataclass(frozen=True)
 class Predicate:
-    left: Quantity
-    right: Quantity
+    left: Value
+    right: Value
     a: int
     b: int
     offset: int
@@ -48,7 +40,7 @@ class Predicate:
 
     @property
     def text(self) -> str:
-        def side(times: int, quantity: Quantity) -> str:
+        def side(times: int, quantity: Value) -> str:
             compound = " " in quantity.text
             return quantity.text if times == 1 else f"{times}*({quantity.text})" if compound else f"{times}*{quantity.text}"
 
@@ -88,34 +80,27 @@ class Limits:
 # ---------------------------------------------------------------- quantities
 
 
-def quantities(problem: Problem, index: int) -> list[Quantity]:
+def quantities(problem: Problem, index: int) -> list[Value]:
     """What one side offers for matching, simplest first."""
     party = problem.parties[index]
     contract = problem.contract
     loops = loop_locations(party)
     live = live_registers(party, contract.returns is not None)
     names = [r for r in party.abi.registers if any(r in live[at] for at in loops)]
-    prefix = {r: var(f"{party.label}.{r}", 64) for r in party.abi.registers}
-    found = [Quantity(f"{party.label}.{r}", prefix[r]) for r in names]
-    for location in sorted(loops):
-        for event in party.function.blocks[location].events:
-            used = variables(event.address)
-            if event.region == PUBLIC and event.address.op != "var" and used.keys() <= prefix.keys():
-                runner = problem.runners[index]
-                term = runner.rename(event.address)
-                found.append(Quantity(show(term).removeprefix("(").removesuffix(")"), term))
+    found = [Value(f"{party.label}.{r}", var(f"{party.label}.{r}", 64)) for r in names]
+    found += loop_addresses(problem, index)
     counts = [i for i in contract.inputs if contract.region is not None and var(i.name, i.bits) is contract.region.count]
     extra = []
     for quantity in found:
         text = f"({quantity.text})" if " " in quantity.text else quantity.text
         if contract.region is not None:
             base = contract.region.base
-            extra.append(Quantity(f"{text} - {base.param}", sub(quantity.term, base)))
-        extra.append(Quantity(f"low({quantity.text})", zext(low(quantity.term, 32), 64)))
+            extra.append(Value(f"{text} - {base.param}", sub(quantity.term, base)))
+        extra.append(Value(f"low({quantity.text})", zext(low(quantity.term, 32), 64)))
         for item in counts:
             count = var(item.name, item.bits)
             rest = sub(count, low(quantity.term, item.bits))
-            extra.append(Quantity(f"{item.name} - {text}", zext(rest, 64)))
+            extra.append(Value(f"{item.name} - {text}", zext(rest, 64)))
     return [*found, *extra]
 
 
@@ -131,7 +116,7 @@ class _Table:
     looping: list[int]
 
 
-def _tabulate(problem: Problem, index: int, items: Sequence[Quantity], pair: Pair, loops: frozenset[str]) -> _Table:
+def _tabulate(problem: Problem, index: int, items: Sequence[Value], pair: Pair, loops: frozenset[str]) -> _Table:
     party = problem.parties[index]
     trace = (pair.left, pair.right)[index]
     columns: list[list[int]] = [[] for _ in items]
@@ -212,7 +197,7 @@ def predicates(problem: Problem, pairs: Sequence[Pair]) -> list[tuple[float, Pre
     return sorted(found, key=key)
 
 
-def _useful(items: Sequence[Quantity], tables: Sequence[_Table]) -> list[int]:
+def _useful(items: Sequence[Value], tables: Sequence[_Table]) -> list[int]:
     """Quantities that change during a loop, without exact duplicates."""
     seen: set[tuple] = set()
     kept = []

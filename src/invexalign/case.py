@@ -313,6 +313,7 @@ def _tests(table: _Table, contract: Contract) -> TestPlan:
         residues=table.list_of("residues", int, default.residues),
         patterns=table.list_of("patterns", str, default.patterns),
         samples=table.take("samples", int, default.samples),
+        values=_pools(table, contract),
         limit=table.take("limit", int, default.limit),
     )
     if unknown := set(plan.patterns) - set(PATTERNS):
@@ -325,6 +326,22 @@ def _tests(table: _Table, contract: Contract) -> TestPlan:
         raise CaseError(f"{table.where}: sizes and limits must be positive")
     table.done()
     return plan
+
+
+def _pools(table: _Table, contract: Contract) -> dict[str, tuple[int, ...]]:
+    """``values = { I = [0, 4] }``: what to try for an input that is not the buffer."""
+    region = contract.region
+    widths = {i.name: i.bits for i in contract.inputs}
+    if region is not None:
+        for term in (region.base, region.count):
+            widths.pop(str(term.param), None)
+    pools = table.table("values")
+    for name, values in pools.data.items():
+        if name not in widths:
+            raise CaseError(f"{pools.name(name)}: choose from {', '.join(widths) or 'nothing'}")
+        if not isinstance(values, list) or not values or any(type(v) is not int or not 0 <= v < 1 << widths[name] for v in values):
+            raise CaseError(f"{pools.name(name)} must list integers of {widths[name]} bits")
+    return {name: tuple(values) for name, values in pools.data.items()}
 
 
 def _search(table: _Table) -> SearchPlan:

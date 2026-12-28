@@ -94,14 +94,14 @@ def _verify(options: argparse.Namespace) -> int:
     case = load(options.case)
     solver, second = _solvers(options)
     try:
-        from .lift import lift, versions
+        from .lift import IMAGE_BASES, lift, versions
     except ImportError as problem:
         raise LiftMissing(f"reading binaries needs angr ({problem}). Run `make setup`, or install invexalign[lift].") from problem
     started = time.perf_counter()
     functions = []
-    for side in (case.left, case.right):
+    for side, base in zip((case.left, case.right), IMAGE_BASES, strict=True):
         side.check_binary()
-        functions.append(lift(side.binary, side.symbol, side.abi, case.memory))
+        functions.append(lift(side.binary, side.symbol, side.abi, base))
     budget = case.solver.budget
     if options.timeout is not None:
         budget = type(budget)(max(1, round(options.timeout * 1000)), budget.memory_mb)
@@ -145,7 +145,8 @@ def _recheck(options: argparse.Namespace) -> int:
 
         def lifter(bundle, side):  # type: ignore[no-untyped-def]
             entry = getattr(bundle.case, side)
-            return lift(bundle.folder / "functions" / f"{side}.bin", entry.symbol, entry.abi, bundle.case.memory)
+            base = bundle.problem.parties[side == "right"].function.image[0]
+            return lift(bundle.folder / "functions" / f"{side}.bin", entry.symbol, entry.abi, base)
 
     report = recheck(options.folder, solver, second=second, jobs=options.jobs, lifter=lifter)
     for problem in report.problems:
