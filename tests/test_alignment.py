@@ -4,8 +4,9 @@ import pytest
 import toy
 
 from invexalign.graph import END, START, Edge, align, components, explore, find_cycle, make_graph, simplify, structural_problems
+from invexalign.learn import Value
 from invexalign.machine import Path
-from invexalign.search import Limits, Predicate, Quantity, candidates, matches, predicates
+from invexalign.search import Limits, Predicate, candidates, matches, predicates
 from invexalign.terms import add, bv, shl, var
 from invexalign.traces import HELD_OUT, TRAINING, Sample, TestPlan, observe, plan_samples
 
@@ -18,8 +19,8 @@ def paper():
 
 
 POINTER = Predicate(
-    Quantity("array + 4*i", add(var("L.a", 64), shl(var("L.i", 64), bv(2, 64)))),
-    Quantity("array'", var("R.a", 64)),
+    Value("array + 4*i", add(var("L.a", 64), shl(var("L.i", 64), bv(2, 64)))),
+    Value("array'", var("R.a", 64)),
     a=1, b=1, offset=0, heap=False,
 )  # fmt: skip
 

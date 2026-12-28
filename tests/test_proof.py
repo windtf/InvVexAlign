@@ -38,7 +38,8 @@ def test_the_example_is_proved_without_any_hint(proof):
 def test_it_learns_the_invariants_of_figure_6(proof):
     (facts,) = proof.attempt.refined.invariants.values()
     texts = {f.text for f in facts}
-    assert texts == {"public memory is equal", "R.p = B + 4*L.i", "L.i + R.r = N", "L.i <= N", "R.r is even"}
+    # The first is the paper's "array + 4*i = array'", the second its "i + len' = len".
+    assert texts == {"public memory is equal", "L.a + 4*L.i = R.p", "R.r = N - L.i", "L.i <= N", "R.r is even"}
 
 
 def test_the_rank_falls_by_two_and_is_at_least_two_before(proof):

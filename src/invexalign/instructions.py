@@ -32,53 +32,12 @@ def refusal(isa: str, instruction: Instruction) -> str | None:
 # --------------------------------------------------------------------- x86-64
 
 _X86 = frozenset(
-    [
-        "mov",
-        "movabs",
-        "movzx",
-        "movsx",
-        "movsxd",
-        "lea",
-        "xchg",
-        "push",
-        "pop",
-        "leave",
-        "bswap",
-        "add",
-        "sub",
-        "adc",
-        "sbb",
-        "inc",
-        "dec",
-        "neg",
-        "cmp",
-        "imul",
-        "mul",
-        "cbw",
-        "cwde",
-        "cdqe",
-        "cwd",
-        "cdq",
-        "cqo",
-        "and",
-        "or",
-        "xor",
-        "not",
-        "test",
-        "bt",
-        "shl",
-        "shr",
-        "sar",
-        "rol",
-        "ror",
-        "stc",
-        "clc",
-        "cmc",
-        "jmp",
-        "ret",
-        "nop",
-        "endbr64",
-    ]
+    """
+    mov movabs movzx movsx movsxd lea xchg push pop leave bswap
+    add sub adc sbb inc dec neg cmp imul mul cbw cwde cdqe cwd cdq cqo
+    and or xor not test bt shl shr sar rol ror stc clc cmc
+    jmp ret nop endbr64
+    """.split()
 )
 
 #: Which flags each condition looks at, by the suffix of jcc, setcc and cmovcc.
@@ -130,102 +89,19 @@ def _refuse_x86(instruction: Instruction) -> str | None:
 
 # -------------------------------------------------------------------- AArch64
 
-_ARM_SETS_FLAGS = frozenset(["adds", "subs", "adcs", "sbcs", "ands", "bics", "negs", "ngcs", "cmp", "cmn", "tst", "ccmp", "ccmn"])
-_ARM_TESTS_FLAGS = frozenset(
-    ["adc", "adcs", "sbc", "sbcs", "ngc", "ngcs", "csel", "csinc", "csinv", "csneg", "cset", "csetm", "cinc", "cinv", "cneg", "ccmp", "ccmn"]
-)
-_ARM_MEMORY = frozenset(
-    [
-        "ldr",
-        "ldrb",
-        "ldrh",
-        "ldrsb",
-        "ldrsh",
-        "ldrsw",
-        "ldur",
-        "ldurb",
-        "ldurh",
-        "ldursb",
-        "ldursh",
-        "ldursw",
-        "ldp",
-        "ldpsw",
-        "str",
-        "strb",
-        "strh",
-        "stur",
-        "sturb",
-        "sturh",
-        "stp",
-    ]
-)
+_ARM_SETS_FLAGS = frozenset("adds subs adcs sbcs ands bics negs ngcs cmp cmn tst ccmp ccmn".split())
+_ARM_TESTS_FLAGS = frozenset("adc adcs sbc sbcs ngc ngcs csel csinc csinv csneg cset csetm cinc cinv cneg ccmp ccmn".split())
+_ARM_MEMORY = frozenset("ldr ldrb ldrh ldrsb ldrsh ldrsw ldur ldurb ldurh ldursb ldursh ldursw ldp ldpsw str strb strh stur sturb sturh stp".split())
 _ARM_PLAIN = frozenset(
-    [
-        "add",
-        "sub",
-        "neg",
-        "and",
-        "orr",
-        "orn",
-        "eor",
-        "eon",
-        "bic",
-        "mvn",
-        "mov",
-        "movz",
-        "movn",
-        "movk",
-        "adr",
-        "adrp",
-        "mul",
-        "madd",
-        "msub",
-        "mneg",
-        "smull",
-        "umull",
-        "smaddl",
-        "umaddl",
-        "smsubl",
-        "umsubl",
-        "smnegl",
-        "umnegl",
-        "smulh",
-        "umulh",
-        "lsl",
-        "lsr",
-        "asr",
-        "ror",
-        "extr",
-        "ubfx",
-        "sbfx",
-        "bfi",
-        "bfxil",
-        "ubfiz",
-        "sbfiz",
-        "bfc",
-        "uxtb",
-        "uxth",
-        "uxtw",
-        "sxtb",
-        "sxth",
-        "sxtw",
-        "clz",
-        "cls",
-        "rbit",
-        "rev",
-        "rev16",
-        "rev32",
-        "b",
-        "cbz",
-        "cbnz",
-        "tbz",
-        "tbnz",
-        "ret",
-        "nop",
-        "bti",
-    ]
+    """
+    add sub neg and orr orn eor eon bic mvn mov movz movn movk adr adrp
+    mul madd msub mneg smull umull smaddl umaddl smsubl umsubl smnegl umnegl smulh umulh
+    lsl lsr asr ror extr ubfx sbfx bfi bfxil ubfiz sbfiz bfc uxtb uxth uxtw sxtb sxth sxtw
+    clz cls rbit rev rev16 rev32
+    b cbz cbnz tbz tbnz ret nop bti
+    """.split()
 )
-_ARM_BRANCHES = frozenset(f"b.{c}" for c in ["eq", "ne", "hs", "lo", "mi", "pl", "vs", "vc", "hi", "ls", "ge", "lt", "gt", "le"])
+_ARM_BRANCHES = frozenset(f"b.{c}" for c in "eq ne hs lo mi pl vs vc hi ls ge lt gt le".split())
 _ARM = _ARM_PLAIN | _ARM_SETS_FLAGS | _ARM_TESTS_FLAGS | _ARM_MEMORY | _ARM_BRANCHES
 _ARM_REGISTERS = frozenset([f"{view}{n}" for view in "wx" for n in range(31)] + ["sp", "wsp", "wzr", "xzr"])
 

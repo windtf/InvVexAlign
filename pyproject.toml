@@ -35,5 +35,6 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
-# "l" and "×" are used on purpose, in positions (k, l) and in printed paths.
-ignore = ["E741", "RUF001", "RUF002", "RUF003"]
+# "l" and "×" are used on purpose, in positions (k, l) and in printed paths. Lists
+# of instruction names are easier to compare with a manual as plain words.
+ignore = ["E741", "RUF001", "RUF002", "RUF003", "SIM905"]

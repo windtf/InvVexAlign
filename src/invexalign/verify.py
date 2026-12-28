@@ -221,7 +221,7 @@ def attempt_proof(problem: Problem, candidate: Candidate, training: Sequence[Pai
         guesses = {node: candidate_facts(problem, vocabulary, node, here) for node, here in states.items()}
     with clock("refinement"):
         refined = refine(problem, graph, guesses, settings.solver, settings.quick, settings.jobs)
-        minimise(problem, graph, refined, settings.solver, settings.quick)
+        minimise(problem, graph, refined, settings.solver, settings.quick, settings.jobs)
     with clock("ranking"):
         ranks, _ = find_ranks(problem, graph, refined.invariants, vocabulary, candidate.explored, settings.solver, settings.quick)
     with clock("proof"):

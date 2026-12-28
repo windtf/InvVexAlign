@@ -96,10 +96,21 @@ def _taste(fact: Fact) -> tuple:
     return _PREFERENCE.get(fact.kind, 9), "low(" in fact.text, len(fact.text), fact.text
 
 
-def minimise(problem: Problem, graph: Graph, refined: Refined, solver: Solver, budget: Budget) -> None:
+#: Shorter statements are worth a little solver time, but not much.
+READABILITY_MS = 500
+
+
+def minimise(problem: Problem, graph: Graph, refined: Refined, solver: Solver, budget: Budget, jobs: int) -> None:
     """Drop facts that the others imply, so that what is left can be read."""
+    budget = Budget(min(budget.timeout_ms, READABILITY_MS), budget.memory_mb)
     rules = Rules(problem, graph, {})
     always = rules.known(START)[: -len(problem.at_entry)] if problem.at_entry else rules.known(START)
+
+    def implied(facts: Sequence[Fact], by: Sequence[Fact]) -> list[bool]:
+        known = [*always, *(Assertion(f.term) for f in by)]
+        answers = in_parallel(jobs, lambda f: solver.check([*known, Assertion(f.violation)], budget), facts)
+        return [answer.status == UNSAT for answer in answers]
+
     for node, facts in refined.invariants.items():
         waiting = sorted(facts, key=_taste)
         kept: list[Fact] = []
@@ -107,15 +118,17 @@ def minimise(problem: Problem, graph: Graph, refined: Refined, solver: Solver, b
             known = [*always, *(Assertion(f.term) for f in kept)]
             failures = [f.violation for f in waiting]
             answer = solver.check([*known, Assertion(or_(*failures))], budget, want=failures)
-            if answer.status == UNSAT:
-                break
-            free = [f for f, fails in zip(waiting, answer.values, strict=False) if fails] or waiting
-            kept.append(free[0])
-            waiting.remove(free[0])
+            if answer.status == SAT:
+                free = next(f for f, fails in zip(waiting, answer.values, strict=True) if fails)
+                kept.append(free)
+                waiting.remove(free)
+                continue
+            if answer.status != UNSAT:  # too hard all at once
+                kept += [f for f, follows in zip(waiting, implied(waiting, kept), strict=True) if not follows]
+            break
         for fact in reversed(kept[:]):
             others = [f for f in kept if f is not fact]
-            known = [*always, *(Assertion(f.term) for f in others), Assertion(fact.violation)]
-            if solver.check(known, budget).status == UNSAT:
+            if implied([fact], others) == [True]:
                 kept = others
         refined.implied += [Dropped(node, f, "follows from the facts kept") for f in facts if f not in kept]
         refined.invariants[node] = tuple(kept)
