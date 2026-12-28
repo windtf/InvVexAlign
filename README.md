@@ -60,7 +60,7 @@ aligncheck replay runs/mutant/counterexample.json
 aligncheck explain runs/cross
 ```
 
-`make demo` runs the whole story in half a minute: both proofs, the loop edge explained, a mismatch replayed, a proof that fails for lack of coverage, and a recheck without angr. `make report` runs every case and rewrites the [benchmark](docs/benchmark.md). `make proofs` makes the two proofs in [`proofs/`](proofs) again.
+`make demo` runs the whole story in half a minute: both proofs, the loop edge explained, a mismatch replayed, a proof that fails for lack of coverage, and a recheck without angr. `make report` runs every case and rewrites the [benchmark](docs/benchmark.md). `make mutants` tries to fool the tool, bit by bit, and [keeps the score](docs/mutants.md). `make proofs` makes the two proofs in [`proofs/`](proofs) again.
 
 ## What the answers mean
 
@@ -124,6 +124,8 @@ There are two ways to check a folder again, and they show different things.
 `aligncheck recheck FOLDER --regenerate` also lifts the binaries again and compares. So it shows that *today's lifter still produces the saved semantics*.
 
 Neither shows that the lifter is right. No check that uses the lifter can. For that there is outside evidence: the tests run 2,165 small functions, with every form of every accepted instruction among them, both as lifted and in the Unicorn emulator, and compare all registers and memory. That is testing, not proof.
+
+The same emulator has judged the tool as a whole. `make mutants` flips each bit of the machine code of `flip_pairs` in turn and asks for a verdict. Of the 744 mutants, the tool proved 72 equivalent and 137 different, and the emulator [agreed every time](docs/mutants.md). The others ended in `UNKNOWN`. Only nine of those still work, and each of the nine has an instruction that the lifter refuses.
 
 `--second-solver z3` asks every final question a second time. A contradiction blocks the verdict. Z3's answers never count towards a proof.
 

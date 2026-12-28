@@ -47,8 +47,11 @@ class Emulator:
                 self.machine.mem_map(page * PAGE, PAGE)
                 self.mapped.add(page)
 
-    def run(self, start: int, stop: int, registers: Mapping[str, int], memory: Mapping[int, bytes], flags: int = 0) -> After:
-        """Run from ``start`` until ``stop``. Bits of ``flags`` choose the condition flags on entry."""
+    def run(self, start: int, stop: int, registers: Mapping[str, int], memory: Mapping[int, bytes], flags: int = 0, limit: int = 10_000) -> After:
+        """Run from ``start`` until ``stop``, or until ``limit`` instructions are over.
+
+        Bits of ``flags`` choose the condition flags on entry.
+        """
         for address, data in memory.items():
             self.machine.mem_write(address, data)
         for name, number in self.numbers.items():
@@ -56,7 +59,7 @@ class Emulator:
         self.machine.reg_write(self.flags, flags & self.free_flags)
         problem = ""
         try:
-            self.machine.emu_start(start, stop, timeout=5_000_000, count=10_000)
+            self.machine.emu_start(start, stop, timeout=5_000_000, count=limit)
         except uc.UcError as error:
             problem = str(error)
         return After(

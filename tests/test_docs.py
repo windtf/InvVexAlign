@@ -7,6 +7,7 @@ import shlex
 import tomllib
 
 import pytest
+from mutants import CASES, entry
 from samples import SAMPLES
 
 from invexalign.cli import main
@@ -14,9 +15,9 @@ from invexalign.instructions import accepted
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROOFS = ["bitflip-x86", "bitflip-cross"]
-PAGES = ["README.md", "docs/benchmark.md", *(f"proofs/{name}.md" for name in PROOFS)]
+PAGES = ["README.md", "docs/benchmark.md", "docs/mutants.md", *(f"proofs/{name}.md" for name in PROOFS)]
 FENCE = re.compile(r"^```(\w+)(?: from=(\S+))?\n(.*?)^```$", re.MULTILINE | re.DOTALL)
-WORDS = {"seven": 7, "eight": 8, "twelve": 12}
+WORDS = {"seven": 7, "eight": 8, "nine": 9, "twelve": 12}
 
 
 def text(page: str) -> str:
@@ -151,6 +152,17 @@ def test_what_a_page_names_exists(page):
         assert list(ROOT.glob(path.rstrip("."))), path
     targets = re.findall(r"^([a-z-]+):", text("Makefile"), re.MULTILINE)
     assert set(re.findall(r"make ([a-z-]+)", "\n".join(fences(page, "bash") + re.findall(r"`(make [a-z-]+)`", prose)))) <= set(targets)
+
+
+def test_the_readme_and_the_page_on_mutants_agree():
+    found = re.findall(r"^\| `([A-Z]+)` \|(.*)\|$", text("docs/mutants.md"), re.MULTILINE)
+    rows = {name: [int(cell.strip("* ")) for cell in cells.split("|")] for name, cells in found}
+    assert sum(map(sum, rows.values())) == sum(8 * entry(isa)[1] for isa in CASES)
+    assert rows["EQUIVALENT"][1::2] == rows["DIFFERENT"][::2] == [0, 0]
+    working = sum(rows["UNKNOWN"][::2])
+    claim = re.search(r"Of the (\d+) mutants, the tool proved (\d+) equivalent and (\d+) different.* Only (\w+) of those still work", text("README.md"))
+    assert [number(n) for n in claim.groups()] == [sum(map(sum, rows.values())), sum(rows["EQUIVALENT"]), sum(rows["DIFFERENT"]), working]
+    assert len(re.findall(r"^\| (?:x86-64|AArch64) \|.*\| unsupported behaviour in [^|]+ \|$", text("docs/mutants.md"), re.MULTILINE)) == working
 
 
 def test_the_benchmark_covers_every_case():

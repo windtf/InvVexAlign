@@ -6,6 +6,7 @@
 #   make test        every test, including the brief's matrix T01 to T12
 #   make demo        the final demonstration, evidence in runs/
 #   make report      run every case and rewrite docs/benchmark.md
+#   make mutants     break one function bit by bit and rewrite docs/mutants.md
 #   make proofs      prove both bit-flip pairs again and replace proofs/
 #
 # Needs Python 3.12 or later. Rebuilding the fixtures needs clang, lld and llvm
@@ -16,7 +17,7 @@ VENV := .venv
 BIN := $(VENV)/bin
 READY := $(VENV)/ready
 
-.PHONY: setup solver fixtures check-fixtures appendix lint test demo report proofs lock
+.PHONY: setup solver fixtures check-fixtures appendix lint test demo report mutants proofs lock
 
 setup: $(READY) solver
 
@@ -56,6 +57,9 @@ demo: setup
 
 report: setup
 	$(BIN)/python tools/benchmark.py
+
+mutants: setup
+	$(BIN)/python tools/mutants.py
 
 # tests/test_docs.py checks that the pages next to them still quote them correctly.
 proofs: setup
