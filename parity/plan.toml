@@ -9,7 +9,7 @@
 
 schema = 1
 version = 2
-series = "m3"
+series = "m3b"
 order = ["standard", "long"]
 
 [profiles.standard]
