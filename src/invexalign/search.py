@@ -375,7 +375,7 @@ def _proposals(problem: Problem, training: Sequence[Pair], limits: Limits) -> It
     """
     plain = [Candidate(Predicate(None, None, 1, 1, 0, True), 0.0)] if all(_loops_store(p) for p in problem.parties) else []
     loose = [loose_bits(problem, index, training) for index in (0, 1)]
-    for number, batch in enumerate(batched(chain(_ranked(problem, training, limits), [Candidate(None, 0.0)]), BATCH, strict=False)):
+    for number, batch in enumerate(batched(chain(_ranked(problem, training, limits), [Candidate(None, 0.0)]), BATCH)):
         built = [build(c, problem, training, limits, loose) for c in (*batch, *(plain if number == 0 else ()))]
         # The graph that takes the least to write down is the one that found the most in common.
         yield from sorted(built, key=lambda c: c.graph.size if c.usable and c.graph else 0)
