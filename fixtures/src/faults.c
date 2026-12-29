@@ -44,6 +44,10 @@ FUNCTION(remainder, "movl %edi, %eax\n xorl %edx, %edx\n divl %esi\n movl %edx, 
 FUNCTION(divide_signed, "movl %edi, %eax\n cltd\n idivl %esi\n ret");
 FUNCTION(divide_signed_wider, "movslq %edi, %rax\n movslq %esi, %rcx\n cqto\n idivq %rcx\n ret");
 
+/* The divisor is in memory. The processor has loaded it when it finds out that there is no result. */
+FUNCTION(divide_words, "movl (%rdi), %eax\n xorl %edx, %edx\n divl 4(%rdi)\n ret");
+FUNCTION(divide_words_or_zero, "xorl %eax, %eax\n movl 4(%rdi), %ecx\n testl %ecx, %ecx\n je 1f\n movl (%rdi), %eax\n xorl %edx, %edx\n divl %ecx\n 1: ret");
+
 /* Two reasons to stop, in either order: a signal for each. */
 FUNCTION(load_then_divide, "movaps (%rdi), %xmm0\n movl $100, %eax\n xorl %edx, %edx\n divl %esi\n movd %xmm0, %ecx\n addl %ecx, %eax\n ret");
 FUNCTION(load_then_divide_again, "movdqa (%rdi), %xmm1\n xorl %edx, %edx\n movl $100, %eax\n divl %esi\n movd %xmm1, %edx\n leal (%rax, %rdx), %eax\n ret");

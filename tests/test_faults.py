@@ -81,6 +81,7 @@ ONE_SIDED = {
     "the other processor never stops": (copied("copy", on=(X86, ARM)), SIGSEGV, 0),
     "the smallest number divided by -1": (divided("divide_signed_wider", "divide_signed"), SIGFPE, 0),
     "the other fault comes first": (both("divide_then_load"), SIGSEGV, SIGFPE),
+    "a divisor in memory": (pair("divide_words", "divide_words_or_zero", {"P": "rdi"}, 32), SIGFPE, 0),
 }
 
 #: They return on some input and leave different results. With whether a fault ends them differently on another one.
@@ -201,7 +202,7 @@ def test_a_strict_contract_keeps_the_finding_too():
 @pytest.fixture(scope="module")
 def saved(tmp_path_factory):
     folder = tmp_path_factory.mktemp("faults")
-    for name in ("a division by zero", "the other fault comes first", "the remainder and a test for zero"):
+    for name in ("a division by zero", "the other fault comes first", "the remainder and a test for zero", "a divisor in memory"):
         bundle.write(outcome(name), from_mapping(described_as(name), ROOT), folder / name.replace(" ", "-"))
     return folder
 
@@ -228,6 +229,19 @@ def test_a_saved_fault_is_found_again(saved, capsys):
     assert not again.problems and not again.doubt
     assert main(["replay", str(folder / "fault.json"), "--native"]) == 0
     assert capsys.readouterr().out.splitlines()[-1] == f"reproduced: {data['contrast']}"
+
+
+def test_the_evidence_lists_every_load_up_to_the_fault(saved):
+    """The processor has loaded the divisor, but it says nothing about an instruction that it does not complete."""
+    data = json.loads((saved / "a-divisor-in-memory" / "fault.json").read_text())
+    said, place = {(r["engine"], r["side"]): r for r in data["replayed on"]}, int(data["inputs"]["P"], 16)
+    first, second = f"load 4 {place:#x}", f"load 4 {place + 4:#x}"
+    back = {side: f"load 8 {int(data[side]['registers at entry']['rsp'], 16):#x}" for side in ("left", "right")}
+    for engine in ("unicorn", "native"):
+        assert [said[engine, side]["accesses"] for side in ("left", "right")] == [[first, second], [second, back["right"]]]
+    assert said["native", "left"]["not confirmed by the processor"] == [second]
+    assert "not confirmed by the processor" not in said["native", "right"]
+    assert data["still open"] == []
 
 
 @pytest.mark.parametrize(

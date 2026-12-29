@@ -177,11 +177,11 @@ def unicorn(job: Job) -> Observed:
     try:
         import unicorn as uc
         from unicorn import arm64_const, x86_const
+
+        from .decoding import decode
     except ImportError as problem:
-        raise Skip("unicorn is not installed") from problem
+        raise Skip(f"{problem.name} is not installed") from problem
     abi, setup = job.party.abi, job.setup
-    if abi.isa == "x86_64" and (vector := next((line for line in _listing(job.party) if line.startswith("v")), None)):
-        raise Skip(f"unicorn does not know AVX, and may take {vector} for something else")
     if (fault := job.trace.fault) and fault.signal == signal.SIGSEGV:
         raise Skip("unicorn does not care whether an address is aligned")
     if abi.isa == "x86_64" and job.trace.two_nans:
@@ -230,6 +230,7 @@ def unicorn(job: Job) -> Observed:
         raise Skip(f"unicorn cannot start from this state: {problem}") from problem
 
     watched = _Watch(job, loaded)
+    blocks: set[tuple[int, int]] = set()
 
     def access(_: object, kind: int, address: int, size: int, *__: object) -> None:
         watched.saw(address, size, kind == uc.UC_MEM_WRITE)
@@ -241,6 +242,7 @@ def unicorn(job: Job) -> Observed:
 
     def block(_: object, address: int, size: int, *__: object) -> None:
         watched.ran.update(range(address, address + size))
+        blocks.add((address, size))
 
     stopped: list[Fault] = []
 
@@ -262,6 +264,10 @@ def unicorn(job: Job) -> Observed:
         if problem.errno == uc.UC_ERR_INSN_INVALID:
             raise Skip("unicorn does not know one of the instructions") from problem
         ending = str(problem)
+    if abi.isa == "x86_64":  # the code itself says so, whatever the lifter made of it
+        ran = (line for address, size in sorted(blocks) for line in decode(bytes(machine.mem_read(address, size)), address))
+        if vector := next((line for line in ran if line.name.startswith("v")), None):
+            raise Skip(f"unicorn does not know AVX, and may take {vector.text} at {_within(job.party, vector.address)} for something else")
     if watched.unknown:
         raise Skip(watched.unknown)
     record = {"version": f"unicorn {importlib.metadata.version('unicorn')}", **loaded.record, **watched.record()}

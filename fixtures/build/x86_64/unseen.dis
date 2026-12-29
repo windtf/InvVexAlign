@@ -2,27 +2,44 @@ unseen.so:	file format elf64-x86-64
 
 Disassembly of section .text:
 
-00000000000012d8 <one_word>:
-    12d8:      	movl	(%rdi), %eax
-    12da:      	retq
+0000000000001378 <one_word>:
+    1378:      	movl	(%rdi), %eax
+    137a:      	retq
 
-00000000000012db <reads_beyond>:
-    12db:      	movl	(%rdi), %eax
-    12dd:      	movl	0x4(%rdi), %ecx
-    12e0:      	retq
+000000000000137b <reads_beyond>:
+    137b:      	movl	(%rdi), %eax
+    137d:      	movl	0x4(%rdi), %ecx
+    1380:      	retq
 
-00000000000012e1 <writes_and_restores>:
-    12e1:      	movl	(%rdi), %eax
-    12e3:      	movl	0x4(%rdi), %ecx
-    12e6:      	movl	$0x0, 0x4(%rdi)
-    12ed:      	movl	%ecx, 0x4(%rdi)
-    12f0:      	retq
+0000000000001381 <writes_and_restores>:
+    1381:      	movl	(%rdi), %eax
+    1383:      	movl	0x4(%rdi), %ecx
+    1386:      	movl	$0x0, 0x4(%rdi)
+    138d:      	movl	%ecx, 0x4(%rdi)
+    1390:      	retq
 
-00000000000012f1 <loads_twice_as_much>:
-    12f1:      	movq	(%rdi), %rax
-    12f4:      	retq
+0000000000001391 <loads_twice_as_much>:
+    1391:      	movq	(%rdi), %rax
+    1394:      	retq
 
-00000000000012f5 <the_next_number>:
-    12f5:      	movl	(%rdi), %eax
-    12f7:      	addl	$0x1, %eax
-    12fa:      	retq
+0000000000001395 <the_next_number>:
+    1395:      	movl	(%rdi), %eax
+    1397:      	addl	$0x1, %eax
+    139a:      	retq
+
+000000000000139b <one_word_with_avx>:
+    139b:      	vmovd	(%rdi), %xmm0
+    139f:      	vmovd	%xmm0, %eax
+    13a3:      	retq
+
+00000000000013a4 <eight_words_with_avx>:
+    13a4:      	vmovdqu	(%rdi), %ymm0
+    13a8:      	vmovd	%xmm0, %eax
+    13ac:      	retq
+
+00000000000013ad <the_next_number_with_avx>:
+    13ad:      	vmovd	(%rdi), %xmm0
+    13b1:      	vpcmpeqd	%xmm1, %xmm1, %xmm1
+    13b5:      	vpsubd	%xmm1, %xmm0, %xmm0
+    13b9:      	vmovd	%xmm0, %eax
+    13bd:      	retq
