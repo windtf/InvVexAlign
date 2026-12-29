@@ -1,0 +1,10 @@
+encodings.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000010244 <first>:
+   10244:      	ret
+
+0000000000010248 <second>:
+   10248:      	mov	w0, w1
+   1024c:      	ret

@@ -1,0 +1,42 @@
+{
+ "isa": "toy",
+ "symbol": "constant",
+ "address": 0,
+ "image": [
+  0,
+  0
+ ],
+ "code": "636f6e7374616e74",
+ "notes": [],
+ "blocks": {
+  "entry": {
+   "instructions": [],
+   "define": [],
+   "events": [],
+   "exits": [
+    {
+     "target": "+0",
+     "guard": "true",
+     "after": 0,
+     "registers": {}
+    }
+   ]
+  },
+  "+0": {
+   "instructions": [],
+   "define": [],
+   "events": [],
+   "exits": [
+    {
+     "target": "exit",
+     "guard": "true",
+     "after": 0,
+     "registers": {
+      "pc": "ra",
+      "r": "#x0000000000000000"
+     }
+    }
+   ]
+  }
+ }
+}

@@ -257,7 +257,10 @@ checks = ["tests/test_parity_erratum.py"]
 gate = "R"
 due = "M1"
 needs = "Commands, assemblies, test inputs and constants of each run are kept byte for byte. Nothing claims to know a seed that nobody recorded."
-checks = ["tests/test_parity_checker.py::test_the_run_must_be_of_the_right_files"]
+checks = [
+  "tests/test_parity_checker.py::test_the_run_must_be_of_the_right_files",
+  "tests/test_parity_checker.py::test_the_seed_that_was_drawn_is_kept_beside_the_one_that_was_asked_for",
+]
 
 [conditions."3.4.4"]
 gate = "R"
@@ -282,6 +285,8 @@ needs = "The old tool has a record for all 59 comparisons, and one about another
 checks = [
   "tests/test_parity_frozen.py::test_the_old_tool_has_a_record_for_each_comparison",
   "tests/test_parity_frozen.py::test_a_verdict_about_another_contract_is_never_the_outcome",
+  "tests/test_parity_frozen.py::test_the_old_tool_still_says_what_is_recorded",
+  "tests/test_parity_report.py::test_the_old_proof_counts_under_its_old_contract_only",
 ]
 
 [conditions."3.4.7"]
@@ -289,6 +294,12 @@ gate = "R"
 due = "M1"
 needs = "Each launch has an ID of its own and whole records. A cut, stale, altered or contradictory log gives no answer."
 checks = [
+  "tests/test_parity_success.py",
+  "tests/test_parity_checker.py::test_a_log_without_its_trace_shows_no_proof",
+  "tests/test_parity_checker.py::test_a_narrower_theorem_is_not_the_one_that_was_asked_for",
+  "tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run",
+  "tests/test_parity_checker.py::test_what_was_measured_has_to_be_what_was_asked_for",
+  "tests/test_parity_checker.py::test_a_crash_next_to_the_memory_limit_is_a_crash_with_its_signal",
   "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
   "tests/test_parity_checker.py::test_a_record_that_nobody_sealed_spoils_the_run",
   "tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer",
@@ -609,6 +620,9 @@ checks = [
     "tests/test_instructions.py::test_it_says_why_it_refuses",
     "tests/test_libraries.py::test_a_decoder_that_names_another_instruction_does_not_agree_with_vex",
     "tests/test_libraries.py::test_vex_code_that_means_nothing_to_us_stops_the_verifier",
+    "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "tests/test_constants.py::test_a_fault_that_only_vex_knows_of_is_refused",
+    "tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent",
 ]
 
 [conditions."6.1.3"]
@@ -620,6 +634,7 @@ checks = [
     "tests/test_effects.py::test_no_term_of_a_kernel_forgets_its_width",
     "tests/test_machine.py::test_saved_functions_read_back_the_same",
     "tests/test_libraries.py::test_metadata_that_moved_a_register_stops_the_verifier",
+    "tests/test_encodings.py::test_movss_between_registers_keeps_the_upper_lanes",
 ]
 
 [conditions."6.1.4"]
@@ -936,6 +951,9 @@ checks = [
     "tests/test_parity_candidate.py::test_a_run_that_gave_no_verdict_says_how_it_ended",
     "tests/test_parity_candidate.py::test_an_exception_is_told_from_a_wrong_case",
     "tests/test_parity_candidate.py::test_a_verdict_counts_only_with_every_check",
+    "tests/test_case.py::test_a_wrong_case_is_refused_with_a_useful_message",
+    "tests/test_contract.py::test_without_an_output_nothing_is_proved",
+    "tests/test_contract.py::test_an_empty_buffer_stays_part_of_the_proof",
 ]
 
 [conditions."9.1-states"]
@@ -1011,7 +1029,11 @@ checks = []
 gate = "R"
 due = "M4"
 needs = "What a bundle has to show is pinned outside of it."
-checks = []
+checks = [
+    "tests/test_recheck.py::test_a_bundle_is_held_against_the_case_that_somebody_asked_about",
+    "tests/test_recheck.py::test_every_part_of_the_question_counts",
+]
+missing = "the pins of the release, and a run of each comparison that is held against them"
 
 [conditions."9.4-clean"]
 gate = "R"
@@ -1024,6 +1046,15 @@ checks = [
     "tests/test_bundle.py::test_a_bundle_that_is_not_understood_is_not_accepted",
     "tests/test_bundle.py::test_the_first_version_can_still_be_read",
     "tests/test_parity_s000.py::test_v06_the_clean_check_really_has_no_packages",
+    "tests/test_recheck.py::test_the_real_proof_shows_all_that_it_claims",
+    "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong",
+    "tests/test_recheck.py::test_no_label_may_be_missing",
+    "tests/test_recheck.py::test_a_label_that_is_there_twice_is_refused",
+    "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out",
+    "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof",
+    "tests/test_recheck.py::test_two_places_with_one_name_for_their_questions",
+    "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason",
 ]
 
 [conditions."9.4-full"]
@@ -1035,6 +1066,7 @@ checks = [
     "tests/test_memory.py::test_another_place_for_the_second_access_is_noticed",
     "tests/test_memory.py::test_another_table_of_constants_is_noticed",
     "tests/test_parity_s000.py::test_v06_the_evidence_was_checked_without_packages_and_from_the_programs",
+    "tests/test_recheck.py::test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again",
 ]
 
 # --------------------------------------------------------- 10, capability inventory
@@ -1328,6 +1360,10 @@ checks = [
     "tests/test_bundle.py::test_a_contradicting_second_solver_blocks_acceptance",
     "tests/test_memory.py::test_another_place_for_the_second_access_is_noticed",
     "tests/test_effects.py::test_an_unsupported_instruction_that_can_be_reached_blocks_the_claim",
+    "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out",
+    "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
+    "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
 ]
 
 [conditions."N11"]
@@ -1348,6 +1384,7 @@ due = "M1"
 needs = "Another checkout under the same label, another budget, a failed retry, a log cut after its answer and a pending job are each noticed for what they are."
 checks = [
   "tests/test_parity_checker.py::test_the_run_must_be_what_the_request_says",
+  "tests/test_parity_checker.py::test_what_was_measured_has_to_be_what_was_asked_for",
   "tests/test_parity_checker.py::test_only_whole_runs_in_the_main_series_count",
   "tests/test_parity_checker.py::test_the_first_run_that_counts_is_reported_and_later_ones_are_not_picked",
   "tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer",

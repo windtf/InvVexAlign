@@ -32,29 +32,56 @@ from .terms import TRUE, Term, add, and_, bv, eq, implies, not_, or_, postorder,
 
 WORD = 1 << 64
 ZERO = bv(0, 64)
+#: Distances and offsets are signed 64-bit numbers. Each distance between two addresses has exactly one.
+SIGNED = range(-(1 << 63), 1 << 63)
 #: How many wrong guesses to learn from.
 ROUNDS = 24
 
 #: A group of addresses, and a distance from the first one in it.
 Place = tuple[int, int]
+#: Two groups and a range of distances, with both ends in it.
+Gap = tuple[int, int, int, int]
 
 
 @dataclass(frozen=True)
 class Layout:
-    """Where the addresses of a question lie. Constant distances are left out: ``p + 4`` counts as ``p``."""
+    """Where the addresses of a question lie. Constant distances are left out: ``p + 4`` counts as ``p``.
+
+    There is one way to write a layout down, and nothing else is a layout. So whoever reads it, a solver
+    or this module, understands the same.
+    """
 
     #: For each address, in the order of :func:`addresses`, its place.
     places: tuple[Place, ...]
     #: ``(a, b, low, high)`` says that the first address of group ``b`` minus the one of ``a`` is not in that range.
-    gaps: tuple[tuple[int, int, int, int], ...] = ()
+    gaps: tuple[Gap, ...] = ()
+
+    def __post_init__(self) -> None:
+        if any(type(number) is not int for entry in (*self.places, *self.gaps) for number in entry):
+            raise ValueError("a layout consists of whole numbers")
+        groups = 0
+        for group, offset in self.places:
+            if not 0 <= group <= groups or (group == groups and offset != 0):
+                raise ValueError("the groups of a layout are numbered in order, and each starts with its first address, at offset 0")
+            groups = max(groups, group + 1)
+        distances = [*(offset for _, offset in self.places), *(end for gap in self.gaps for end in gap[2:])]
+        if outside := [d for d in distances if d not in SIGNED]:
+            raise ValueError(f"{outside[0]} is not a signed 64-bit distance")
+        for a, b, low, high in self.gaps:
+            if not 0 <= a < b < groups:
+                raise ValueError(f"a gap lies between two groups, the earlier one first, and not between {a} and {b}")
+            if low > high:
+                raise ValueError(f"the gap from {low} to {high} is empty")
+        for (*before, _, end), (*after, start, _) in pairwise(self.gaps):
+            if (before, end) >= (after, start):
+                raise ValueError("the gaps of a layout come in order and do not overlap")
 
     def conditions(self, bases: Sequence[Term]) -> list[Term]:
         """What has to be true of the addresses."""
         first = self._first(bases)
         found = [eq(base, add(first[group], bv(offset, 64))) for base, (group, offset) in zip(bases, self.places, strict=True)]
         for a, b, low, high in self.gaps:
-            distance = sub(_difference(first[b], first[a]), bv(low, 64))
-            found.append(ult(bv(high - low, 64), distance))
+            found.append(ult(bv(high - low, 64), sub(_difference(first[b], first[a]), bv(low, 64))))
         return [term for term in found if term is not TRUE]
 
     def _first(self, bases: Sequence[Term]) -> dict[int, Term]:
@@ -64,21 +91,25 @@ class Layout:
         return found
 
     def differ(self, a: int, b: int, distance: int) -> bool:
-        """Whether group ``b`` is known never to start ``distance`` bytes after ``a``."""
+        """Whether group ``b`` is known never to start ``distance`` bytes after ``a``.
+
+        This is what :meth:`conditions` says about a gap the other way round, with numbers in place of
+        terms: both count around the address space, from the lower end of the range.
+        """
         if a > b:
             a, b, distance = b, a, -distance
-        wanted = signed(distance % WORD, 64)
-        return any((a, b) == (one, other) and low <= wanted <= high for one, other, low, high in self.gaps)
+        return any((a, b) == (one, other) and (distance - low) % WORD <= high - low for one, other, low, high in self.gaps)
 
     def to_json(self) -> dict:
         return {"places": [list(p) for p in self.places], "gaps": [list(g) for g in self.gaps]}
 
     @staticmethod
     def from_json(data: Mapping) -> Layout:
-        places, gaps = ([tuple(map(int, item)) for item in data[key]] for key in ("places", "gaps"))
-        if any(len(p) != 2 for p in places) or any(len(g) != 4 or g[2] > g[3] for g in gaps):
-            raise ValueError("not a layout")
-        return Layout(tuple(places), tuple(gaps))  # type: ignore[arg-type]
+        if not isinstance(data, dict) or data.keys() != {"places", "gaps"} or any(not isinstance(part, list) for part in data.values()):
+            raise ValueError("a layout has places and gaps")
+        if any(not isinstance(p, list) or len(p) != 2 for p in data["places"]) or any(not isinstance(g, list) or len(g) != 4 for g in data["gaps"]):
+            raise ValueError("a place is two numbers, and a gap is four")
+        return Layout(tuple(map(tuple, data["places"])), tuple(map(tuple, data["gaps"])))  # type: ignore[arg-type]
 
 
 def _apart(address: Term) -> tuple[Term, int]:
@@ -207,7 +238,12 @@ def compares_memory(terms: Iterable[Term]) -> bool:
 
 
 def split(obligation: Obligation, layout: Layout) -> tuple[Obligation, Obligation]:
-    """The question whether a layout holds, and the original question written for it."""
+    """The question whether a layout holds, and the original question written for it.
+
+    Two answers of ``unsat`` stand for one of ``unsat``. For an obligation that needs ``sat``, two parts say nothing.
+    """
+    if obligation.expect != UNSAT:
+        raise ValueError(f"{obligation.id} needs {obligation.expect}, so it cannot be asked in two parts")
     terms = [a.term for a in obligation.assertions]
     bases = addresses(terms)
     if len(bases) != len(layout.places):
@@ -249,7 +285,10 @@ def find_layout(obligation: Obligation, solver: Solver, budget: Budget) -> Layou
         if answer.status != SAT:
             return None
         models.append(tuple(map(int, answer.values)))
-        layout = _guess(bases, terms, models)
+        try:
+            layout = _guess(bases, terms, models)
+        except ValueError:  # there is no way to write this one down, so the question is asked as it is
+            return None
     return None
 
 
@@ -312,8 +351,8 @@ def settle(obligation: Obligation, solver: Solver, budget: Budget) -> list[Settl
         return Settled(obligation, text, solver.run_text(text, budget))
 
     terms = [a.term for a in obligation.assertions]
-    plain = None if compares_memory(terms) else plainly()
-    if plain is not None and (plain.answer.status in (SAT, UNSAT) or not any(t.op == "store" for t in postorder(*terms))):
+    plain = None if compares_memory(terms) and obligation.expect == UNSAT else plainly()
+    if plain is not None and (plain.answer.status in (SAT, UNSAT) or obligation.expect == SAT or not any(t.op == "store" for t in postorder(*terms))):
         return [plain]
     if layout := find_layout(obligation, solver, budget):
         parts = []

@@ -1,0 +1,81 @@
+{
+ "isa": "x86_64",
+ "symbol": "load_then_store",
+ "address": 268440224,
+ "image": [
+  268435456,
+  268447744
+ ],
+ "code": "0fb606c6470100c3",
+ "notes": [],
+ "blocks": {
+  "entry": {
+   "instructions": [],
+   "define": [],
+   "events": [],
+   "exits": [
+    {
+     "target": "+0x0",
+     "guard": "true",
+     "after": 0,
+     "registers": {}
+    }
+   ]
+  },
+  "+0x0": {
+   "instructions": [
+    [
+     "+0x0",
+     "movzx eax, byte ptr [rsi]"
+    ],
+    [
+     "+0x3",
+     "mov byte ptr [rdi + 1], 0"
+    ],
+    [
+     "+0x7",
+     "ret"
+    ]
+   ],
+   "define": [],
+   "events": [
+    {
+     "kind": "load",
+     "at": "+0x0",
+     "region": "public",
+     "address": "rsi",
+     "size": 1,
+     "result": "load0"
+    },
+    {
+     "kind": "store",
+     "at": "+0x3",
+     "region": "public",
+     "address": "(bvadd rdi #x0000000000000001)",
+     "size": 1,
+     "value": "#x00"
+    },
+    {
+     "kind": "load",
+     "at": "+0x7",
+     "region": "stack",
+     "address": "rsp",
+     "size": 8,
+     "result": "load1"
+    }
+   ],
+   "exits": [
+    {
+     "target": "exit",
+     "guard": "true",
+     "after": 3,
+     "registers": {
+      "rax": "((_ zero_extend 56) load0)",
+      "rsp": "(bvadd rsp #x0000000000000008)",
+      "pc": "load1"
+     }
+    }
+   ]
+  }
+ }
+}

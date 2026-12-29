@@ -3,8 +3,10 @@
 This page is written by `parity/report.py` from recorded runs. Do not edit it. The same records are in [report.json](../parity/report.json).
 
 - **InvVexAlign now:** 0 of 59 attempted, 59 pending.
-- **InvVexAlign before this work:** proved 1, `paper_example`. Its contracts could not state the other 58.
-- **The authors' checker, run here:** 5 of 59 attempted, 3 proved, 54 pending.
+- **InvVexAlign before this work:** proved 0 of these theorems. It proved `paper_example` under its old contract,
+  which keeps the buffer away from the image of the program. The theorem has no such condition: B = 0x601038 and N = 1 is one of its inputs,
+  and the old proof leaves it out. Its contracts could not state the other 58 at all.
+- **The authors' checker, run here:** 44 of 59 attempted, 3 proved, 15 pending.
 
 ## The six decisions
 
@@ -17,57 +19,58 @@ Every gate is open. The program that decides them does not exist yet, and this p
 | C, the 59 comparisons of the paper | 59 of 59 comparisons have not been run, 4 of 6 conditions have no test yet |
 | D, everything that the original supports | 5 of 5 conditions have no test yet |
 | E, wider coverage | 4 of 4 conditions have no test yet |
-| R, reliability and maintenance | 47 of 133 conditions have no test yet |
+| R, reliability and maintenance | 52 of 133 conditions have no test yet |
 
 The conditions are in [acceptance.toml](../parity/acceptance.toml), each with the tests that show it.
 
 ## Every comparison
 
 *Paper* is Figure 10. *Authors' checker* is the public version of their tool, run here on one core for up to an hour with at most
-12,000,000 KiB of address space. *Before* is InvVexAlign at the start of this work, on the same theorem. *Fixed arrays* means that its
-contracts had no way to speak of several arrays at fixed addresses, and *reads anywhere* that they only allowed reads from a buffer.
+12,000,000 KiB of address space. *Close to its memory limit* means that it crashed there without a reason, so the limit is only a guess.
+*Before* is InvVexAlign at the start of this work. *Fixed arrays* means that its contracts had no way to speak of several arrays
+at fixed addresses, and *reads anywhere* that they only allowed reads from a buffer.
 
 | Comparison | Paper | Authors' checker | Before | Now |
 | --- | --- | --- | --- | --- |
-| paper_example \* | proved | proved, 9 s | proved | not run yet |
+| paper_example \* | proved | proved, 9 s | proved under the old contract | not run yet |
 | strlen \* | proved | proved, 5 min | cannot state it: reads anywhere | not run yet |
 | aplas17 \* | proved | proved, 8 min | cannot state it: fixed arrays | not run yet |
-| s000-gcc \* | proved | out of memory, 9 min | cannot state it: fixed arrays | not run yet |
-| s000-llvm \* | proved | out of memory, 14 min | cannot state it: fixed arrays | not run yet |
-| s1112-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s1112-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s112-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s112-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s121-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s121-llvm \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s1221-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s1221-llvm \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s122-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s122-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s1251-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s1251-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s127-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s127-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s1281-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s1281-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s1351-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s1351-llvm \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s162-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s162-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s173-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s173-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s176-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s176-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s2244-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s2244-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s243-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s243-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s251-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s251-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s3251-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s3251-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| s351-gcc | timed out | not run yet | cannot state it: fixed arrays | not run yet |
-| s351-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s000-gcc \* | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | not run yet |
+| s000-llvm \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | not run yet |
+| s1112-gcc \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | not run yet |
+| s1112-llvm | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | not run yet |
+| s112-gcc | proved | crashed close to its memory limit, 20 min | cannot state it: fixed arrays | not run yet |
+| s112-llvm | proved | crashed close to its memory limit, 4 min | cannot state it: fixed arrays | not run yet |
+| s121-gcc \* | proved | out of memory, 6 min | cannot state it: fixed arrays | not run yet |
+| s121-llvm \* | proved | crashed close to its memory limit, 41 min | cannot state it: fixed arrays | not run yet |
+| s1221-gcc \* | proved | crashed close to its memory limit, 8 min | cannot state it: fixed arrays | not run yet |
+| s1221-llvm \* | proved | crashed close to its memory limit, 10 min | cannot state it: fixed arrays | not run yet |
+| s122-gcc | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | not run yet |
+| s122-llvm | proved | crashed close to its memory limit, 13 min | cannot state it: fixed arrays | not run yet |
+| s1251-gcc \* | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s1251-llvm | proved | out of memory, 15 min | cannot state it: fixed arrays | not run yet |
+| s127-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s127-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s1281-gcc | proved | crashed close to its memory limit, 15 min | cannot state it: fixed arrays | not run yet |
+| s1281-llvm | proved | crashed close to its memory limit, 18 min | cannot state it: fixed arrays | not run yet |
+| s1351-gcc \* | proved | crashed close to its memory limit, 8 min | cannot state it: fixed arrays | not run yet |
+| s1351-llvm \* | proved | crashed close to its memory limit, 34 min | cannot state it: fixed arrays | not run yet |
+| s162-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s162-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s173-gcc \* | proved | crashed close to its memory limit, 8 min | cannot state it: fixed arrays | not run yet |
+| s173-llvm | proved | crashed close to its memory limit, 10 min | cannot state it: fixed arrays | not run yet |
+| s176-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s176-llvm | proved | out of memory, 10 min | cannot state it: fixed arrays | not run yet |
+| s2244-gcc \* | proved | crashed close to its memory limit, 10 min | cannot state it: fixed arrays | not run yet |
+| s2244-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s243-gcc | proved | crashed close to its memory limit, 5 min | cannot state it: fixed arrays | not run yet |
+| s243-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s251-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s251-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s3251-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s3251-llvm | proved | crashed close to its memory limit, 15 min | cannot state it: fixed arrays | not run yet |
+| s351-gcc | timed out | crashed, 28 min | cannot state it: fixed arrays | not run yet |
+| s351-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
 | s452-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
 | s452-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
 | s453-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
@@ -76,17 +79,17 @@ contracts had no way to speak of several arrays at fixed addresses, and *reads a
 | sum1d-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
 | vdotr-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
 | vdotr-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| vpvpv-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vpvpv-gcc \* | proved | out of memory, 9 min | cannot state it: fixed arrays | not run yet |
 | vpvpv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| vpv-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vpv-gcc \* | proved | crashed close to its memory limit, 6 min | cannot state it: fixed arrays | not run yet |
 | vpv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
 | vpvts-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
 | vpvts-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| vpvtv-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vpvtv-gcc \* | proved | crashed close to its memory limit, 7 min | cannot state it: fixed arrays | not run yet |
 | vpvtv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| vtv-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vtv-gcc \* | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
 | vtv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
-| vtvtv-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vtvtv-gcc \* | proved | crashed close to its memory limit, 6 min | cannot state it: fixed arrays | not run yet |
 | vtvtv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
 
 \* one of the authors' 20 public comparisons.
@@ -101,6 +104,19 @@ The versions that made 56 of these logs were never published, and the oldest pub
 So nobody can tell whether these runs compared memory. The runs in the table above use the fixed version.
 [erratum.py](../parity/erratum.py) shows the difference on a small pair of programs.
 
+## What the proofs of the authors' checker show
+
+"Equivalent: yes" is only the last line of a log. `parity/success.py` follows the whole log: the alignment that it ends with, whether every
+edge leads through the two programs, whether the entry and the exit say what the theorem says, and whether the solver said yes to
+every step. The tool goes on without a yes in two cases, after an error of its solver, and when a fact takes the place of a failed one.
+*Open* counts these steps. *Seed* is the one that the tool chose, as it was asked to.
+
+| Launch | Nodes | Edges | Steps | Open | Seed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `20261228T124103Z-paper_example-main` | 4 | 11 | 128 | 0 | 18446744073705752361 |
+| `20261228T124114Z-strlen-main` | 44 | 452 | 1056 | 0 | 18446744073709551524 |
+| `20261228T124612Z-aplas17-main` | 4 | 15 | 412 | 0 | 18446744073709551494 |
+
 ## Every launch of the authors' checker
 
 Only the series `main` counts. The *early* launches came before the limits were enforced and recorded,
@@ -111,11 +127,11 @@ and the *trial* ones tested the recording itself.
 | `20261228T104841Z-paper_example-early` | proved, 9 s | 81 MiB |
 | `20261228T104850Z-strlen-early-7GB` | out of memory, 28 s | 6,642 MiB |
 | `20261228T104918Z-aplas17-early` | proved, 8 min | 4,823 MiB |
-| `20261228T105734Z-vpv-gcc-early-7GB` | out of memory, 4 min | 6,648 MiB |
-| `20261228T110218Z-s000-gcc-early-12GB` | out of memory, 6 min | 11,528 MiB |
+| `20261228T105734Z-vpv-gcc-early-7GB` | crashed close to its memory limit, 4 min | 6,648 MiB |
+| `20261228T110218Z-s000-gcc-early-12GB` | crashed close to its memory limit, 6 min | 11,528 MiB |
 | `20261228T110815Z-strlen-early-12GB` | proved, 5 min | 9,501 MiB |
 | `20261228T111425Z-vpv-gcc-early-24GB` | proved, 13 min | 14,619 MiB |
-| `20261228T112729Z-s000-gcc-early-24GB` | stopped by hand |  |
+| `20261228T112729Z-s000-gcc-early-24GB` | cut off |  |
 | `20261228T123917Z-paper_example-trial` | records do not fit |  |
 | `20261228T123944Z-paper_example-trial` | records do not fit |  |
 | `20261228T124018Z-paper_example-trial` | records do not fit |  |
@@ -124,5 +140,45 @@ and the *trial* ones tested the recording itself.
 | `20261228T124103Z-paper_example-main` | proved, 9 s | 200 MiB |
 | `20261228T124114Z-strlen-main` | proved, 5 min | 9,509 MiB |
 | `20261228T124612Z-aplas17-main` | proved, 8 min | 4,902 MiB |
-| `20261228T125359Z-s000-gcc-main` | out of memory, 9 min | 11,537 MiB |
-| `20261228T130321Z-s000-llvm-main` | out of memory, 14 min | 11,538 MiB |
+| `20261228T125359Z-s000-gcc-main` | crashed close to its memory limit, 9 min | 11,537 MiB |
+| `20261228T130321Z-s000-llvm-main` | crashed close to its memory limit, 14 min | 11,538 MiB |
+| `20261228T131706Z-s1112-gcc-main` | crashed close to its memory limit, 14 min | 11,538 MiB |
+| `20261228T133130Z-s121-gcc-main` | out of memory, 6 min | 11,539 MiB |
+| `20261228T133742Z-s121-llvm-main` | crashed close to its memory limit, 41 min | 11,537 MiB |
+| `20261228T141827Z-s1221-gcc-main` | crashed close to its memory limit, 8 min | 11,537 MiB |
+| `20261228T142630Z-s1221-llvm-main` | crashed close to its memory limit, 10 min | 11,538 MiB |
+| `20261228T143603Z-s1251-gcc-main` | no answer in time, 60 min | 10,020 MiB |
+| `20261228T153609Z-s1351-gcc-main` | crashed close to its memory limit, 8 min | 11,534 MiB |
+| `20261228T154438Z-s1351-llvm-main` | crashed close to its memory limit, 34 min | 11,534 MiB |
+| `20261228T161844Z-s173-gcc-main` | crashed close to its memory limit, 8 min | 11,535 MiB |
+| `20261228T162717Z-s2244-gcc-main` | crashed close to its memory limit, 10 min | 11,532 MiB |
+| `20261228T163659Z-vpv-gcc-main` | crashed close to its memory limit, 6 min | 11,532 MiB |
+| `20261228T164302Z-vpvpv-gcc-main` | out of memory, 9 min | 11,534 MiB |
+| `20261228T165141Z-vpvtv-gcc-main` | crashed close to its memory limit, 7 min | 11,535 MiB |
+| `20261228T165914Z-vtv-gcc-main` | no answer in time, 60 min | 11,302 MiB |
+| `20261228T175921Z-vtvtv-gcc-main` | crashed close to its memory limit, 6 min | 11,533 MiB |
+| `20261228T180455Z-s1112-llvm-main` | crashed close to its memory limit, 9 min | 11,531 MiB |
+| `20261228T181405Z-s112-gcc-main` | crashed close to its memory limit, 20 min | 11,534 MiB |
+| `20261228T183422Z-s112-llvm-main` | crashed close to its memory limit, 4 min | 11,531 MiB |
+| `20261228T183855Z-s122-gcc-main` | crashed close to its memory limit, 14 min | 11,530 MiB |
+| `20261228T185252Z-s122-llvm-main` | crashed close to its memory limit, 13 min | 11,531 MiB |
+| `20261228T190527Z-s1251-llvm-main` | out of memory, 15 min | 11,533 MiB |
+| `20261228T192047Z-s127-gcc-main` | no answer in time, 60 min | 4,335 MiB |
+| `20261228T202049Z-s127-llvm-main` | no answer in time, 60 min | 10,142 MiB |
+| `20261228T212056Z-s1281-gcc-main` | crashed close to its memory limit, 15 min | 11,535 MiB |
+| `20261228T213531Z-s1281-llvm-main` | crashed close to its memory limit, 18 min | 11,534 MiB |
+| `20261228T215333Z-s162-gcc-main` | no answer in time, 60 min | 5,892 MiB |
+| `20261228T225337Z-s162-llvm-main` | cut off |  |
+| `20261228T233802Z-s162-llvm-main` | no answer in time, 60 min | 4,758 MiB |
+| `20261229T003821Z-s173-llvm-main` | crashed close to its memory limit, 10 min | 11,535 MiB |
+| `20261229T004846Z-s176-gcc-main` | no answer in time, 60 min | 2,600 MiB |
+| `20261229T014851Z-s176-llvm-main` | out of memory, 10 min | 11,524 MiB |
+| `20261229T015916Z-s2244-llvm-main` | no answer in time, 60 min | 11,027 MiB |
+| `20261229T025920Z-s243-gcc-main` | crashed close to its memory limit, 5 min | 11,533 MiB |
+| `20261229T030419Z-s243-llvm-main` | no answer in time, 60 min | 5,837 MiB |
+| `20261229T040426Z-s251-gcc-main` | no answer in time, 60 min | 9,964 MiB |
+| `20261229T050432Z-s251-llvm-main` | no answer in time, 60 min | 8,796 MiB |
+| `20261229T060436Z-s3251-gcc-main` | no answer in time, 60 min | 7,770 MiB |
+| `20261229T070444Z-s3251-llvm-main` | crashed close to its memory limit, 15 min | 11,533 MiB |
+| `20261229T071937Z-s351-gcc-main` | crashed, 28 min | 7,587 MiB |
+| `20261229T074719Z-s351-llvm-main` | no answer in time, 60 min | 4,699 MiB |

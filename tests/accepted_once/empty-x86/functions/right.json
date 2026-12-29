@@ -1,0 +1,94 @@
+{
+ "isa": "x86_64",
+ "symbol": "step_1x64_low_half",
+ "address": 268440224,
+ "image": [
+  268435456,
+  268447744
+ ],
+ "code": "488b07b9ffffffff4831c148890fc3",
+ "notes": [],
+ "blocks": {
+  "entry": {
+   "instructions": [],
+   "define": [],
+   "events": [],
+   "exits": [
+    {
+     "target": "+0x0",
+     "guard": "true",
+     "after": 0,
+     "registers": {}
+    }
+   ]
+  },
+  "+0x0": {
+   "instructions": [
+    [
+     "+0x0",
+     "mov rax, qword ptr [rdi]"
+    ],
+    [
+     "+0x3",
+     "mov ecx, 0xffffffff"
+    ],
+    [
+     "+0x8",
+     "xor rcx, rax"
+    ],
+    [
+     "+0xb",
+     "mov qword ptr [rdi], rcx"
+    ],
+    [
+     "+0xe",
+     "ret"
+    ]
+   ],
+   "define": [],
+   "events": [
+    {
+     "kind": "load",
+     "at": "+0x0",
+     "region": "public",
+     "address": "rdi",
+     "size": 8,
+     "result": "load0"
+    },
+    {
+     "kind": "store",
+     "at": "+0xb",
+     "region": "public",
+     "address": "rdi",
+     "size": 8,
+     "value": "(bvxor load0 #x00000000ffffffff)"
+    },
+    {
+     "kind": "load",
+     "at": "+0xe",
+     "region": "stack",
+     "address": "rsp",
+     "size": 8,
+     "result": "load1"
+    }
+   ],
+   "exits": [
+    {
+     "target": "exit",
+     "guard": "true",
+     "after": 3,
+     "registers": {
+      "rax": "load0",
+      "rcx": "(bvxor load0 #x00000000ffffffff)",
+      "rsp": "(bvadd rsp #x0000000000000008)",
+      "cc_op": "#x0000000000000014",
+      "cc_dep1": "(bvxor load0 #x00000000ffffffff)",
+      "cc_dep2": "#x0000000000000000",
+      "cc_ndep": "#x0000000000000000",
+      "pc": "load1"
+     }
+    }
+   ]
+  }
+ }
+}

@@ -278,6 +278,7 @@ class _Lifter:
                 frame=frames[address],
                 aligned_at={i.address: n for i in block.instructions if (n := listing.alignment(self.abi.isa, i)) > 1},
                 wider_at={i.address: n for i in block.instructions if (n := listing.whole_operand(self.abi.isa, i)) > 1},
+                changes_at={i.address: n for i in block.instructions if (n := listing.changes(self.abi.isa, i))},
                 tables=lambda value, known=near[address]: self._look_up(value, known),
             )
             effects[address] = effect

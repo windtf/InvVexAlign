@@ -60,6 +60,9 @@ LIBRARIES = {
     "alias": ["alias.c"],
     "arrays": ["arrays.c"],
     "edges": ["edges.c"],
+    "order": ["order.c"],
+    "constants": ["constants.c"],
+    "encodings": ["encodings.c"],
     "frames": ["frames.c", "-fno-omit-frame-pointer", "-mno-omit-leaf-frame-pointer"],
 }
 #: Programs that lie where a linker script puts them.

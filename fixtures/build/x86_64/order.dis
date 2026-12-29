@@ -1,0 +1,21 @@
+order.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000000001290 <store_then_load>:
+    1290:      	movb	$0x0, 0x1(%rdi)
+    1294:      	movzbl	(%rsi), %eax
+    1297:      	retq
+    1298:      	nopl	(%rax,%rax)
+
+00000000000012a0 <load_then_store>:
+    12a0:      	movzbl	(%rsi), %eax
+    12a3:      	movb	$0x0, 0x1(%rdi)
+    12a7:      	retq
+    12a8:      	nopl	(%rax,%rax)
+
+00000000000012b0 <store_then_load_again>:
+    12b0:      	xorl	%eax, %eax
+    12b2:      	movb	%al, 0x1(%rdi)
+    12b5:      	movzbl	(%rsi), %eax
+    12b8:      	retq

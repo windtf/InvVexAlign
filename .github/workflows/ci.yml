@@ -64,5 +64,5 @@ jobs:
         run: |
           python3 tools/get_bitwuzla.py
           for run in runs/bitflip-x86 runs/bitflip-cross proofs/bitflip-x86 proofs/bitflip-cross; do
-            PYTHONPATH=src python3 -m invexalign.cli recheck "$run"
+            PYTHONPATH=src python3 -m invexalign.cli recheck "$run" --case "cases/${run#*/}.toml"
           done

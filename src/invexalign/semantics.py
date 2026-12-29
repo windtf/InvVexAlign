@@ -32,6 +32,7 @@ from angr.engines.vex.heavy.heavy import HeavyVEXMixin
 from angr.errors import SimError
 from angr.state_plugins.plugin import SimStatePlugin
 
+from . import instructions as listing
 from . import operations
 from . import terms as t
 from .isa import Abi, place
@@ -229,11 +230,15 @@ class SymbolicMemory(SimStatePlugin):
         self.wider_at = wider_at or {}
         #: The tables of constants that an address may point into.
         self.tables = tables
+        #: The instructions whose address was looked at. All copies share them.
+        self.looked_at: set[int] = set()
 
     @SimStatePlugin.memo
     def copy(self, _memo: object) -> SymbolicMemory:
         settings = self.ordinary, self.frame, self.aligned_at, self.wider_at, self.tables
-        return SymbolicMemory(self.translate, self.constants, self.stack, self.start, self.events, *settings)
+        fresh = SymbolicMemory(self.translate, self.constants, self.stack, self.start, self.events, *settings)
+        fresh.looked_at = self.looked_at
+        return fresh
 
     def merge(self, *_: object, **__: object) -> NoReturn:
         raise NotImplementedError("states with symbolic memory are never merged")
@@ -249,9 +254,10 @@ class SymbolicMemory(SimStatePlugin):
 
     def _load(self, addr: Any, size: int, endness: str, condition: Any) -> Any:
         guard = self._check(endness, condition)
+        # The processor looks at the address first, and it faults on a constant as on everything else.
+        self._expect_aligned(addr, size, guard)
         if addr.op == "BVV" and not self.ordinary(addr.args[0], size):
             return claripy.BVV(int.from_bytes(self._constant(addr.args[0], size), "little"), 8 * size)
-        self._expect_aligned(addr, size)
         address, region = self.translate(addr), self._region(addr)
         tables = self.tables(address) if region == PUBLIC else ()
         if not tables:
@@ -273,19 +279,21 @@ class SymbolicMemory(SimStatePlugin):
         value = self.translate(data)
         if addr.op == "BVV" and not self.ordinary(addr.args[0], value.sort // 8):  # type: ignore[operator]
             raise Refused("store-to-fixed-address", self.state.scratch.ins_addr)
-        self._expect_aligned(addr, value.sort // 8)  # type: ignore[operator]
+        self._expect_aligned(addr, value.sort // 8, guard)  # type: ignore[operator]
         self._record(Store(self._here(), self.translate(addr), value, self._region(addr), guard, self._reached()))
 
-    def expect(self, condition: Term, fault: str) -> None:
-        """Note that the processor faults here unless a condition holds."""
-        check = Check(self._here(), condition, fault, self._reached())
-        if condition is not t.TRUE and check not in self.events:
+    def expect(self, condition: Term, fault: str, guard: Term = t.TRUE) -> None:
+        """Note that the processor faults here unless a condition holds. If the guard is false, nothing happens here."""
+        check = Check(self._here(), condition, fault, t.and_(self._reached(), guard))
+        if condition is not t.TRUE and check.reached is not t.FALSE and check not in self.events:
             self._record(check)
 
-    def _expect_aligned(self, addr: Any, size: int) -> None:
-        if (multiple := self.aligned_at.get(self.state.scratch.ins_addr, 1)) > 1:
+    def _expect_aligned(self, addr: Any, size: int, guard: Term) -> None:
+        here = self.state.scratch.ins_addr
+        if (multiple := self.aligned_at.get(here, 1)) > 1:
             bits = multiple.bit_length() - 1
-            self.expect(t.eq(t.low(self.translate(addr), bits), t.bv(0, bits)), f"a {size}-byte access has to be aligned")
+            self.expect(t.eq(t.low(self.translate(addr), bits), t.bv(0, bits)), f"a {size}-byte access has to be aligned", guard)
+            self.looked_at.add(here)
 
     def _check(self, endness: str, condition: Any) -> Term:
         if endness != "Iend_LE":
@@ -344,6 +352,10 @@ class RecordingEngine(HeavyVEXMixin):
         #: Instructions that trap if the stack pointer is not a multiple of 16.
         self.aligned_stack_at: frozenset[int] = frozenset()
         self.exits: list[_Leaving] = []
+        #: Instructions that change fewer bytes of a register than VEX says, and how many.
+        self.changes_at: Mapping[int, int] = {}
+        #: The last instruction for which VEX wrote down that a misaligned address faults.
+        self._can_fault: int | None = None
         #: The last instruction that turned an integer of 64 bits into a float, and that integer.
         self._converted: tuple[int, Any] = -1, None
 
@@ -356,23 +368,30 @@ class RecordingEngine(HeavyVEXMixin):
     # ................................................................. exits
 
     def _handle_vex_stmt_IMark(self, stmt: Any) -> None:
+        self._see_to_the_fault()
         super()._handle_vex_stmt_IMark(stmt)
         if stmt.addr in self.aligned_stack_at:
             stack = self._register(self.abi.stack_pointer)
             self._side_exit(stack[3:0] != 0, MISALIGNED_STACK, "Ijk_Boring")
 
     def _perform_vex_stmt_Exit(self, guard: Any, target: Any, jumpkind: str) -> None:
-        if jumpkind == "Ijk_SigSEGV":  # VEX writes a misaligned address this way
-            if self.state.scratch.ins_addr not in self.state.memory.aligned_at:
-                self._refuse("alignment-check")
+        if jumpkind == "Ijk_SigSEGV":  # VEX writes a misaligned address this way, and only for some instructions
+            self._can_fault = self.state.scratch.ins_addr
             return
         self._side_exit(guard != 0, target, jumpkind)
+
+    def _see_to_the_fault(self) -> None:
+        """An instruction that can fault has ended. The memory must have looked at its address."""
+        if self._can_fault is not None and self._can_fault not in self.state.memory.looked_at:
+            raise Refused("alignment-check", self._can_fault)
+        self._can_fault = None
 
     def _side_exit(self, guard: Any, target: Any, jumpkind: str) -> None:
         self._leave(guard, target, jumpkind)
         self.state.scratch.guard = claripy.And(self.state.scratch.guard, claripy.Not(guard))
 
     def _perform_vex_defaultexit(self, expr: Any, jumpkind: str) -> None:
+        self._see_to_the_fault()
         self._leave(claripy.true(), expr, jumpkind)
 
     def _leave(self, guard: Any, target: Any, jumpkind: str) -> None:
@@ -435,8 +454,16 @@ class RecordingEngine(HeavyVEXMixin):
     # ................................................ registers and operations
 
     def _handle_vex_stmt_Put(self, stmt: Any) -> None:
-        self._audit(stmt.offset, stmt.data.result_size(self.irsb.tyenv) // 8, "writes")
+        self._audit(stmt.offset, self._changed(stmt.data.result_size(self.irsb.tyenv)), "writes")
         super()._handle_vex_stmt_Put(stmt)
+
+    def _perform_vex_stmt_Put(self, offset: Any, data: Any, **kwargs: Any) -> None:
+        size = self._changed(len(data))
+        super()._perform_vex_stmt_Put(offset, data if 8 * size == len(data) else data[8 * size - 1 : 0], **kwargs)
+
+    def _changed(self, bits: int) -> int:
+        """How many bytes of a register the current instruction changes where VEX writes so many bits."""
+        return listing.changed_bytes(self.changes_at.get(self.state.scratch.ins_addr, 0), bits)
 
     def _handle_vex_expr_Get(self, expr: Any) -> Any:
         self._audit(expr.offset, expr.result_size(self.irsb.tyenv) // 8, "reads")
@@ -542,6 +569,7 @@ def execute(
     frame: Collection[str] = (),
     aligned_at: Mapping[int, int] | None = None,
     wider_at: Mapping[int, int] | None = None,
+    changes_at: Mapping[int, int] | None = None,
     tables: Callable[[Term], Collection[range]] = lambda address: (),
 ) -> Effect:
     """Run one block of the function that occupies ``code``, from an arbitrary state."""
@@ -549,6 +577,7 @@ def execute(
     memory = SymbolicMemory(translate, constants, translate.variables[abi.stack_pointer], code.start, (), ordinary, frame, aligned_at, wider_at, tables)
     engine = RecordingEngine(project, abi, flag_operations)
     engine.aligned_stack_at = frozenset(aligned_stack_at)
+    engine.changes_at = changes_at or {}
     try:
         outcome = engine.process(fresh_state(project, abi, memory), irsb=irsb, force_addr=irsb.addr)
     except Refused as problem:

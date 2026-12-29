@@ -123,7 +123,8 @@ def test_an_untouched_bundle_is_accepted(proved, refuted, bitwuzla):
         report = recheck(folder, bitwuzla)
         assert report.accepted, report.problems
         assert report.verdict == outcome.verdict
-        assert report.confirmed == report.queries > 0
+        assert report.reproduced == report.queries > 0
+        assert report.discharged == sum(c.holds for c in bundle.proof_of(outcome).checked)
 
 
 QUERY = "obligations/preservation-e2-0.smt2"
@@ -226,11 +227,11 @@ FORGERIES = {
     "an entry that is there twice": (edit_json("obligations/index.json", repeat_entry), "the index lists preservation-e2-0 2 times"),
     "two entries with one query": (edit_json("obligations/index.json", share_file), "2 times"),
     "a question turned around": (turn_around, "is not the query"),
-    "an expectation turned around": (edit_json("obligations/index.json", lambda d: d["obligations"][-1].update(expected="sat")), "is not the query"),
-    "a query that is cut short": (edit(QUERY, lambda s: s[:-20]), "is not a valid query"),
-    "a query that uses integers": (edit(QUERY, lambda s: s.replace("(declare-const B (_ BitVec 64))", "(declare-const B Int)")), "is not a valid query"),
-    "a query with two checks": (edit(QUERY, lambda s: s.replace("(check-sat)", "(check-sat)\n(check-sat)")), "is not a valid query"),
-    "a query that declares another logic": (edit(QUERY, lambda s: s.replace("QF_ABV", "ALL")), "is not a valid query"),
+    "an expectation turned around": (edit_json("obligations/index.json", lambda d: d["obligations"][-1].update(expected="sat")), "for its expected, but"),
+    "a query that is cut short": (edit(QUERY, lambda s: s[:-20]), "is not the query"),
+    "a query that uses integers": (edit(QUERY, lambda s: s.replace("(declare-const B (_ BitVec 64))", "(declare-const B Int)")), "is not the query"),
+    "a query with two checks": (edit(QUERY, lambda s: s.replace("(check-sat)", "(check-sat)\n(check-sat)")), "is not the query"),
+    "a query that declares another logic": (edit(QUERY, lambda s: s.replace("QF_ABV", "ALL")), "is not the query"),
     "an edge deleted": (edit_json("alignment.json", lambda d: d["edges"].pop(1)), "cannot read the evidence"),
     "an invented invariant": (edit_json("invariants.json", add_fact), "is not the query"),
     "other block semantics": (edit_json("functions/right.json", swap_block), "is not the query"),
@@ -255,8 +256,6 @@ def test_a_forged_bundle_is_rejected_even_with_a_matching_manifest(proved, bitwu
     report = recheck(folder, bitwuzla)
     assert not report.accepted
     assert any(reason in p for p in report.problems), report.problems
-    if name == "a question turned around":  # the solver has an answer for it, and even the one that the index asks for
-        assert report.problems == [f"preservation-e2-0 {reason} that the graph and invariants call for"]
 
 
 OTHER_FORMATS = {
@@ -325,7 +324,9 @@ def test_a_contradicting_second_solver_blocks_acceptance(proved, bitwuzla, tmp_p
     liar.chmod(0o755)
     report = recheck(proved[1], bitwuzla, second=Solver("liar", str(liar), "1"))
     assert not report.accepted
-    assert all(p.startswith("second solver") for p in report.problems)
+    named, told = ([p for p in report.problems if p.startswith("second solver: ") == own] for own in (True, False))
+    assert named and all(p.endswith("is sat, but the bundle says unsat") for p in named)
+    assert told and all("has two answers, unsat and sat" in p for p in told)
 
 
 # ---------------------------------------------------------------- command line

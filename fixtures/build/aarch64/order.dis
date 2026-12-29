@@ -1,0 +1,21 @@
+order.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000010288 <store_then_load>:
+   10288:      	strb	wzr, [x0, #0x1]
+   1028c:      	ldrb	w0, [x1]
+   10290:      	ret
+
+0000000000010294 <load_then_store>:
+   10294:      	ldrb	w8, [x1]
+   10298:      	mov	x9, x0
+   1029c:      	strb	wzr, [x9, #0x1]
+   102a0:      	mov	x0, x8
+   102a4:      	ret
+
+00000000000102a8 <store_then_load_again>:
+   102a8:      	mov	w8, wzr
+   102ac:      	strb	w8, [x0, #0x1]
+   102b0:      	ldrb	w0, [x1]
+   102b4:      	ret

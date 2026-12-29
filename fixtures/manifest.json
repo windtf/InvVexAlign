@@ -145,6 +145,33 @@
         }
       }
     },
+    "aarch64/constants.so": {
+      "sha256": "f3bd045f1bc26d7dd122d902ce868c91d599a25f66d415ca5d8a14fa50b2a727",
+      "source": "constants.c",
+      "source_sha256": "c04fde01602b26d49fa1118f5c55a4356f90d8a562b569ee68bdfb19be4c37fe",
+      "symbols": {
+        "any_bytes_0": {
+          "address": 66416,
+          "size": 24
+        },
+        "any_bytes_1": {
+          "address": 66440,
+          "size": 24
+        },
+        "any_zeros_0": {
+          "address": 66368,
+          "size": 24
+        },
+        "any_zeros_1": {
+          "address": 66392,
+          "size": 24
+        },
+        "zero": {
+          "address": 66464,
+          "size": 8
+        }
+      }
+    },
     "aarch64/edges.so": {
       "sha256": "7154ab030e397f8f38b3a6a66fa33b35a70953d6ed57b2bbd9187d505896c2d3",
       "source": "edges.c",
@@ -181,6 +208,21 @@
         "wide_then_narrow": {
           "address": 66504,
           "size": 12
+        }
+      }
+    },
+    "aarch64/encodings.so": {
+      "sha256": "db74fa581eab54267cddf41a243032d356a0c36e2f0d0723f57784e65bf5fb2a",
+      "source": "encodings.c",
+      "source_sha256": "d636e0b8ffa3a94488699afee0670ace8b41007593521737a5f5da5574b6feba",
+      "symbols": {
+        "first": {
+          "address": 66116,
+          "size": 4
+        },
+        "second": {
+          "address": 66120,
+          "size": 8
         }
       }
     },
@@ -319,10 +361,29 @@
         }
       }
     },
+    "aarch64/order.so": {
+      "sha256": "54ccd04f23088ab12d3faf88a45c9b70c70dcc034259e3d54f82eb83ecb171bb",
+      "source": "order.c",
+      "source_sha256": "f8f06370d230247064648bb68490deeb60e6cfcccf53b67dd5b5ba8b47751af7",
+      "symbols": {
+        "load_then_store": {
+          "address": 66196,
+          "size": 20
+        },
+        "store_then_load": {
+          "address": 66184,
+          "size": 12
+        },
+        "store_then_load_again": {
+          "address": 66216,
+          "size": 16
+        }
+      }
+    },
     "aarch64/samples.so": {
       "sha256": "414f746160ffcde65e219c6c02d486485fc06cc5ea394a733e7aa286bf335226",
       "source": "../samples.py",
-      "source_sha256": "d254af7b5c033098b8d14f2ddeea66469de37285a6fef5924dd40e61db651155"
+      "source_sha256": "5e2f2bce28b0c0a131187e5db1d3098578d1f477c8ca91b9b9b6279e2945ad0b"
     },
     "aarch64/step.so": {
       "sha256": "7156a3ea36ea09344ca12ee46008509cccd513e7183a89f009efc7a397861ae8",
@@ -469,6 +530,121 @@
         }
       }
     },
+    "x86_64/constants.so": {
+      "sha256": "d1ff326b117edbbfd78831b1d9ff8ea01a3cfad7c3073b6f483a5d9153927de9",
+      "source": "constants.c",
+      "source_sha256": "c04fde01602b26d49fa1118f5c55a4356f90d8a562b569ee68bdfb19be4c37fe",
+      "symbols": {
+        "add_zeros_1": {
+          "address": 6424,
+          "size": 17
+        },
+        "aligned_bytes_0": {
+          "address": 6246,
+          "size": 13
+        },
+        "aligned_bytes_1": {
+          "address": 6259,
+          "size": 13
+        },
+        "aligned_bytes_16": {
+          "address": 6272,
+          "size": 13
+        },
+        "aligned_bytes_by_input": {
+          "address": 6318,
+          "size": 17
+        },
+        "aligned_bytes_by_register_0": {
+          "address": 6285,
+          "size": 16
+        },
+        "aligned_bytes_by_register_1": {
+          "address": 6301,
+          "size": 17
+        },
+        "aligned_zeros_0": {
+          "address": 6080,
+          "size": 12
+        },
+        "aligned_zeros_1": {
+          "address": 6092,
+          "size": 12
+        },
+        "aligned_zeros_16": {
+          "address": 6104,
+          "size": 12
+        },
+        "aligned_zeros_1_if": {
+          "address": 6441,
+          "size": 14
+        },
+        "aligned_zeros_by_input": {
+          "address": 6147,
+          "size": 16
+        },
+        "aligned_zeros_by_register_0": {
+          "address": 6116,
+          "size": 15
+        },
+        "aligned_zeros_by_register_1": {
+          "address": 6131,
+          "size": 16
+        },
+        "any_bytes_0": {
+          "address": 6335,
+          "size": 13
+        },
+        "any_bytes_1": {
+          "address": 6348,
+          "size": 13
+        },
+        "any_bytes_16": {
+          "address": 6361,
+          "size": 13
+        },
+        "any_bytes_by_input": {
+          "address": 6407,
+          "size": 17
+        },
+        "any_bytes_by_register_0": {
+          "address": 6374,
+          "size": 16
+        },
+        "any_bytes_by_register_1": {
+          "address": 6390,
+          "size": 17
+        },
+        "any_zeros_0": {
+          "address": 6163,
+          "size": 12
+        },
+        "any_zeros_1": {
+          "address": 6175,
+          "size": 12
+        },
+        "any_zeros_16": {
+          "address": 6187,
+          "size": 12
+        },
+        "any_zeros_by_input": {
+          "address": 6230,
+          "size": 16
+        },
+        "any_zeros_by_register_0": {
+          "address": 6199,
+          "size": 15
+        },
+        "any_zeros_by_register_1": {
+          "address": 6214,
+          "size": 16
+        },
+        "zero": {
+          "address": 6455,
+          "size": 3
+        }
+      }
+    },
     "x86_64/edges.so": {
       "sha256": "bb05a3c7165a5068597c13fcd1da9a01fc335aa25eec29c0ac7dbe50eccf7194",
       "source": "edges.c",
@@ -509,6 +685,29 @@
         "wide_then_narrow": {
           "address": 5136,
           "size": 12
+        }
+      }
+    },
+    "x86_64/encodings.so": {
+      "sha256": "1d9f5e96c326224425537ecf9c977fcfe26c1de3121071b30f249274f17edf5a",
+      "source": "encodings.c",
+      "source_sha256": "d636e0b8ffa3a94488699afee0670ace8b41007593521737a5f5da5574b6feba",
+      "symbols": {
+        "first": {
+          "address": 4826,
+          "size": 3
+        },
+        "merge_like_a_load": {
+          "address": 4768,
+          "size": 29
+        },
+        "merge_like_a_store": {
+          "address": 4797,
+          "size": 29
+        },
+        "second": {
+          "address": 4829,
+          "size": 3
         }
       }
     },
@@ -643,10 +842,29 @@
         }
       }
     },
+    "x86_64/order.so": {
+      "sha256": "3593126597b0fa8310cf9316ab6eeb376d1d6d20501ce8f526774c1014cfb21d",
+      "source": "order.c",
+      "source_sha256": "f8f06370d230247064648bb68490deeb60e6cfcccf53b67dd5b5ba8b47751af7",
+      "symbols": {
+        "load_then_store": {
+          "address": 4768,
+          "size": 8
+        },
+        "store_then_load": {
+          "address": 4752,
+          "size": 8
+        },
+        "store_then_load_again": {
+          "address": 4784,
+          "size": 9
+        }
+      }
+    },
     "x86_64/samples.so": {
-      "sha256": "dde335117967307ed4d8c219a9f070dcf4dda7d55c55e0ca802249b85742e267",
+      "sha256": "2aaebc8a34cf36aea89e7849e923600cae46ca17606f4e7075d350adbf116d19",
       "source": "../samples.py",
-      "source_sha256": "d254af7b5c033098b8d14f2ddeea66469de37285a6fef5924dd40e61db651155"
+      "source_sha256": "5e2f2bce28b0c0a131187e5db1d3098578d1f477c8ca91b9b9b6279e2945ad0b"
     },
     "x86_64/step.so": {
       "sha256": "1d7b8448408b6a90049d1e4c6bde84f86e5ac44fad5e5b8e5b2248850bffd257",

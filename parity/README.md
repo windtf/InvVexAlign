@@ -15,7 +15,7 @@ The paper [*Semantic Program Alignment for Equivalence Checking*](https://theory
 | `provenance/` | the same programs built in two other ways, to explain where they differ from the authors' | `rebuild.py` |
 | `manifest.json` | one record per comparison: both functions, their code, where it comes from, and how it agrees with the authors' evidence | `manifest.py` |
 | `checker/` | scripts that build and run the authors' checker, and the exact files that it reads | `checker.py` |
-| `attempts/` | every launch of the authors' checker, sealed, and the ledger that follows from them | `checker.py` |
+| `attempts/` | every launch of the authors' checker, sealed, and the ledger that follows from them | `checker.py`, `success.py` |
 | `baseline/before.json` | what this project's tool said about the 59 before this work | `baseline.py` |
 | `baseline/suite.json`, `baseline/suite.md` | the outcomes of the project's own 40 cases at that time, and the report on them | `suite.py` |
 | `frozen.json`, `reviewed/` | hashes of the state that was reviewed, and a copy of it | `frozen.py` |
@@ -53,6 +53,12 @@ The authors' checker does not read binaries. It reads assembly that `stoke extra
 ## Runs of the authors' checker
 
 `checker.py` launches the public version of their tool in their own Docker image, built again from a clean checkout. Each launch records its inputs before and after the run, the limits in force, the one core it may use, the hashes of every program involved, and both output streams. A run counts only if all of this fits together. A log that is cut, stale or contradictory gives no answer, whatever it says.
+
+Records can fit together and still answer another question. So a run is also held against what is known outside it. The comparison in `contracts.toml` decides the command, the settings of the search and the files, and the series decides the limits. What GNU time was given, and which program the process table shows under the number of the process, have to say the same.
+
+*Equivalent: yes* is one line at the end of a log, and one line is easily copied. `success.py` reads the rest: the alignment that the log ends with, and the solver's answer to each question about it. Every edge must lead through the two programs. Every step must have its answer, given after the last change to what was known at its start. And the entry and the exit must say what the theorem says. Their tool goes on without an answer in two cases, after an error of its solver, and when one fact takes the place of another that failed. Such steps are counted and shown in the report.
+
+A crash is reported with its signal. If the process was close to its memory limit, the report says so, but the limit is then only a guess.
 
 The series `main` has one core, one hour and 12,000,000 KiB of address space. Other limits go into other series, which never count for the main one.
 

@@ -346,6 +346,10 @@ def _x86_vectors(s: _Names) -> Iterator[Sample]:
         yield s("movd", f"movd {code}")
     for code in ("xmm1, rdx", "rdx, xmm1", "xmm1, xmm2", "xmm1, qword ptr [rdi]", "qword ptr [rdi], xmm1"):
         yield s("movq", f"movq {code}")
+    # Between two registers, a move can also have the encoding of a store. Compilers do not write it. VEX gets three of them wrong and does not know a fourth.
+    for op in "movups movupd movdqu movdqa movaps movapd movss movsd".split():
+        yield s(op, f"{op}.s xmm1, xmm2", f"{op} xmm3, xmm1")
+    yield s("movq", "movq.s xmm1, xmm2", refused="undecodable")
     for op, size in (("movss", 4), ("movsd", 8)):
         for code in (f"xmm1, {_WIDE[size]} [rdi + 5]", f"{_WIDE[size]} [rdi + 5], xmm1", "xmm1, xmm2"):
             yield s(op, f"{op} {code}")
