@@ -8,10 +8,10 @@ import toy
 from invexalign.contract import WITNESS, Region
 from invexalign.contract import _apart as separate
 from invexalign.isa import AAPCS64, SYSV, find
-from invexalign.machine import RETURNED
+from invexalign.machine import RETURNED, STACK, Access
 from invexalign.smtlib import Assertion
 from invexalign.solver import SAT, UNSAT, Budget
-from invexalign.terms import bv, eq, evaluate, not_, or_, ule, var, zext
+from invexalign.terms import TRUE, add, bv, eq, evaluate, not_, or_, ule, var, zext
 from invexalign.traces import FOUND, Sample, observe
 
 TOP = 2**64
@@ -135,3 +135,18 @@ def test_nothing_is_assumed_about_the_upper_half_of_a_32_bit_argument(bitwuzla):
     junk = Assertion(eq(var("L.n", 64), bv(0xDEADBEEF00000002, 64)))
     clean = Assertion(eq(var("R.n", 64), bv(2, 64)))
     assert bitwuzla.check([*problem.assumptions(), *entry, junk, clean], Budget()).status == SAT
+
+
+@pytest.mark.parametrize("stack", [0, 16, 4096])
+def test_a_frame_ends_where_the_contract_says(stack):
+    """An access that is larger than the frame is outside of it, also if the contract gives a function no stack at all."""
+    problem = toy.problem(stack=stack)
+    party = problem.parties[0]
+    slot = party.abi.return_slot
+    for kind, size in itertools.product(("load", "store"), (1, 2, 4, 8, 16, 32)):
+        top = slot if kind == "load" else 0  # a function may read its return address, but not write it
+        for offset in sorted({*range(-stack - 40, 8 - stack), *range(-40, 40)}):
+            access = Access(0, "+0x0", kind, STACK, add(party.stack0, bv(offset, 64)), size, TRUE)
+            inside = -stack <= offset and offset + size <= top
+            for rule in (problem.in_frame, problem.permits):
+                assert evaluate(rule(party, access), {party.stack0.param: 0x7FFF_0000_1000}) == inside, (rule.__name__, kind, size, offset)
