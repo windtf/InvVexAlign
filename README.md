@@ -127,7 +127,7 @@ There are two ways to check a folder again, and they show different things.
 
 A folder names its own question. A flawless proof of an easier one, say for short buffers only, passes both checks. `--case FILE` holds the folder against a case file of yours: the same binaries, functions, arguments and contract.
 
-Neither shows that the lifter is right. No check that uses the lifter can. For that there is outside evidence: the tests run 4,540 small functions, with every form of every accepted instruction among them, both as lifted and in the Unicorn emulator, and compare all registers, all memory and the order of all accesses. Where Unicorn is no judge, as with floating point on x86-64, the processor itself is. That is testing, not proof.
+Neither shows that the lifter is right. No check that uses the lifter can. For that there is outside evidence: the tests run 4,548 small functions, with every form of every accepted instruction among them, both as lifted and in the Unicorn emulator, and compare all registers, all memory and the order of all accesses. Where Unicorn is no judge, as with floating point on x86-64, the processor itself is. That is testing, not proof.
 
 The same emulator has judged the tool as a whole. `make mutants` flips each bit of the machine code of `flip_pairs` in turn and asks for a verdict. Of the 744 mutants, the tool proved 72 equivalent and 137 different, and the emulator [agreed every time](docs/mutants.md). The others ended in `UNKNOWN`. Only nine of those still work, and each of the nine has an instruction that the lifter refuses.
 

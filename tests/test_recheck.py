@@ -518,8 +518,8 @@ REASONS = {
 }
 
 
-#: A proof about a wrong reading of the machine code (R6).
-MISREAD = {"fault-x86"}
+#: Proofs about a wrong reading of the machine code (R6, and one encoding of MOVSS).
+MISREAD = {"fault-x86", "movss-x86"}
 STORED = {p.parent.name for p in ONCE.glob("*/manifest.json")}
 
 
@@ -537,7 +537,7 @@ def test_every_reason_has_a_toy_and_machine_code():
 
 @pytest.mark.parametrize("name", sorted(MISREAD))
 def test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again(name, capsys):
-    """This proof is right about the semantics that it came with. The machine does something else, and only --regenerate can tell."""
+    """These proofs are right about the semantics that they came with. The machine does something else, and only --regenerate can tell."""
     assert name in STORED
     assert main(["recheck", str(ONCE / name)]) == 0
     assert capsys.readouterr().out.startswith("ACCEPTED: EQUIVALENT")

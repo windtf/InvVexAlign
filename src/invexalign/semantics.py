@@ -32,6 +32,7 @@ from angr.engines.vex.heavy.heavy import HeavyVEXMixin
 from angr.errors import SimError
 from angr.state_plugins.plugin import SimStatePlugin
 
+from . import instructions as listing
 from . import operations
 from . import terms as t
 from .isa import Abi, place
@@ -351,6 +352,8 @@ class RecordingEngine(HeavyVEXMixin):
         #: Instructions that trap if the stack pointer is not a multiple of 16.
         self.aligned_stack_at: frozenset[int] = frozenset()
         self.exits: list[_Leaving] = []
+        #: Instructions that change fewer bytes of a register than VEX says, and how many.
+        self.changes_at: Mapping[int, int] = {}
         #: The last instruction for which VEX wrote down that a misaligned address faults.
         self._can_fault: int | None = None
         #: The last instruction that turned an integer of 64 bits into a float, and that integer.
@@ -451,8 +454,16 @@ class RecordingEngine(HeavyVEXMixin):
     # ................................................ registers and operations
 
     def _handle_vex_stmt_Put(self, stmt: Any) -> None:
-        self._audit(stmt.offset, stmt.data.result_size(self.irsb.tyenv) // 8, "writes")
+        self._audit(stmt.offset, self._changed(stmt.data.result_size(self.irsb.tyenv)), "writes")
         super()._handle_vex_stmt_Put(stmt)
+
+    def _perform_vex_stmt_Put(self, offset: Any, data: Any, **kwargs: Any) -> None:
+        size = self._changed(len(data))
+        super()._perform_vex_stmt_Put(offset, data if 8 * size == len(data) else data[8 * size - 1 : 0], **kwargs)
+
+    def _changed(self, bits: int) -> int:
+        """How many bytes of a register the current instruction changes where VEX writes so many bits."""
+        return listing.changed_bytes(self.changes_at.get(self.state.scratch.ins_addr, 0), bits)
 
     def _handle_vex_expr_Get(self, expr: Any) -> Any:
         self._audit(expr.offset, expr.result_size(self.irsb.tyenv) // 8, "reads")
@@ -558,6 +569,7 @@ def execute(
     frame: Collection[str] = (),
     aligned_at: Mapping[int, int] | None = None,
     wider_at: Mapping[int, int] | None = None,
+    changes_at: Mapping[int, int] | None = None,
     tables: Callable[[Term], Collection[range]] = lambda address: (),
 ) -> Effect:
     """Run one block of the function that occupies ``code``, from an arbitrary state."""
@@ -565,6 +577,7 @@ def execute(
     memory = SymbolicMemory(translate, constants, translate.variables[abi.stack_pointer], code.start, (), ordinary, frame, aligned_at, wider_at, tables)
     engine = RecordingEngine(project, abi, flag_operations)
     engine.aligned_stack_at = frozenset(aligned_stack_at)
+    engine.changes_at = changes_at or {}
     try:
         outcome = engine.process(fresh_state(project, abi, memory), irsb=irsb, force_addr=irsb.addr)
     except Refused as problem:

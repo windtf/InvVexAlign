@@ -102,6 +102,9 @@ _X86_ACCESS = {
 _X86_SIZE = {"comisd": 8}
 #: These use only half of the 16 bytes that they read, and the lifter reads only that half.
 _X86_READ_TWICE_AS_MUCH = frozenset("psllw pslld psllq psrlw psrld psrlq psraw psrad".split())
+#: Between two registers, these can have the encoding of a store. Then VEX also clears the upper half of the register, or for ``movss``
+#: takes the upper lanes from another register. The processor changes only so many bytes.
+_X86_CHANGES_LESS = {"movups": 16, "movdqu": 16, "movss": 4}
 #: Registers that Capstone calls written although they are only read.
 _X86_KEPT = {"cwd": "ax", "cdq": "eax", "cqo": "rax"}
 #: Legacy vector instructions that take 16 bytes from any address. The others fault if it is not a multiple of 16.
@@ -374,6 +377,18 @@ def whole_operand(isa: str, instruction: Instruction) -> int:
     return 2 if isa == "x86_64" and instruction.mnemonic in _X86_READ_TWICE_AS_MUCH else 1
 
 
+def changes(isa: str, instruction: Instruction) -> int:
+    """How many bytes of a vector register the instruction changes, or 0 if the lifted code says it right."""
+    if isa != "x86_64" or any(o.type != _REGISTER for o in instruction.operands):
+        return 0
+    return _X86_CHANGES_LESS.get(instruction.mnemonic, 0)
+
+
+def changed_bytes(limit: int, bits: int) -> int:
+    """How many bytes the processor changes where the lifted code writes so many bits to a register."""
+    return limit if limit and bits >= 128 else bits // 8
+
+
 def stack_pointer_is_base(isa: str, instruction: Instruction) -> bool:
     """Whether an AArch64 load or store traps if the stack pointer is misaligned."""
     if isa != "aarch64":
@@ -423,11 +438,12 @@ def audit(isa: str, instruction: Instruction, statements: Iterable[Any], types: 
     """
     written: set[int] = set()
     loads = stores = 0
+    limit = changes(isa, instruction)
     for statement in statements:
         if statement.tag not in _STATEMENTS:
             return f"it has an effect of the kind {statement.tag.removeprefix('Ist_')}"
         if statement.tag == "Ist_Put":
-            written.update(range(statement.offset, statement.offset + statement.data.result_size(types) // 8))
+            written.update(range(statement.offset, statement.offset + changed_bytes(limit, statement.data.result_size(types))))
         elif statement.tag == "Ist_Store":
             stores += statement.data.result_size(types) // 8
         for expression in statement.expressions:
