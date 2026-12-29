@@ -145,6 +145,36 @@ control = [
     "tests/test_faults.py::test_a_run_without_an_end_is_no_difference_to_a_fault",
 ]
 
+[R9]
+title = "A result in one byte gives up the whole register"
+before = "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25"
+repaired = ["89ceddc"]
+tests = [
+    "tests/test_places.py::test_a_byte_as_the_result_does_not_give_up_its_register",
+    "tests/test_places.py::test_equal_functions_are_proved[a byte in rbx, and the rest as it was]",
+    "tests/test_places.py::test_equal_functions_are_proved[a byte in rbx, which is given up]",
+    "tests/test_places.py::test_equal_functions_are_proved[a word in x19, and the rest as it was]",
+    "tests/test_places.py::test_equal_functions_are_proved[a word in v8, and the rest as it was]",
+    "tests/test_places.py::test_what_the_contract_leaves_open_is_not_proved[the right byte in rbx, and the rest is lost]",
+    "tests/test_places.py::test_what_the_contract_leaves_open_is_not_proved[the right word in x19, and the rest is lost]",
+    "tests/test_places.py::test_what_the_contract_leaves_open_is_not_proved[the right word in v8, and the rest is lost]",
+    "tests/test_places.py::test_a_result_as_wide_as_the_register_has_to_say_that_it_is_given_up",
+    "tests/test_places.py::test_the_claim_says_what_a_function_may_change",
+    "tests/test_places.py::test_a_replay_looks_at_the_bits_that_a_result_leaves_alone",
+    "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[waived-x86]",
+]
+take = [
+    "tests/test_places.py", "tests/test_recheck.py", "tests/evidence.py", "tests/accepted_once",
+    "fixtures/build.py", "fixtures/manifest.json", "fixtures/build/*/order.*", "fixtures/build/*/places.*",
+]
+control = [
+    "tests/test_places.py::test_a_byte_as_the_result_does_not_give_up_its_register[al]",
+    "tests/test_places.py::test_equal_functions_are_proved[a byte in rbx, and the rest as it was]",
+    "tests/test_places.py::test_equal_functions_are_proved[a byte in rbx, which is given up]",
+    "tests/test_places.py::test_equal_functions_are_proved[a word in x19, and the rest as it was]",
+    "tests/test_places.py::test_equal_functions_are_proved[a word in v8, and the rest as it was]",
+]
+
 [MOVSS]
 title = "A move between two registers changes more than the processor does"
 before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"

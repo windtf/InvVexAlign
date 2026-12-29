@@ -134,6 +134,27 @@ Two more things changed on the way:
 
 **Checked again.** PR 4's checker accepts the two runs that PR 3 has on record. The wrong-lane version of `s000` has two results that differ, and no fault.
 
+## R9: A result in one byte gives up the whole register
+
+**What was wrong.** A caller expects `rbx` back as it was. If a case put a result of 8 bits into `bl`, nobody checked `rbx` any more. The 56 bits above the result had lost their protection, and nothing said so. A function that returns the right byte there and puts zeros into the rest was proved right, under the strict contract.
+
+**What holds now.** A result takes its own bits and no others. The rest of the register stays on the list of what the function has to preserve, and the proof has a line for it, such as "R preserves bits 8 to 63 of rbx". Runs on the processor and in the emulator compare these bits as well. A result that is as wide as the register leaves nothing to preserve. Then the case has to name the register in `clobbers`, or it is refused. It can do the same for a smaller result, and gives up the whole register that way, in words that everybody can see. Each exception stands among the assumptions of the verdict.
+
+An exception makes a claim weaker, so no comparison with one gets credit. `parity/series.py` writes down for each comparison what its functions may change against their calling convention. For all 59 and their variants that is nothing.
+
+| Right function | Before | Now |
+| --- | --- | --- |
+| `movb %dil, %bl`: only the byte changes | `EQUIVALENT` | `EQUIVALENT` |
+| `movzbl %dil, %ebx`: the same byte, and zeros above it | `EQUIVALENT` | `UNKNOWN`: cannot show that R preserves bits 8 to 63 of rbx |
+| the same with `clobbers = ["rbx"]` | `EQUIVALENT` | `EQUIVALENT`, and the assumptions say that R may change rbx |
+| a result of 64 bits in `rbx`, without `clobbers` | accepted | refused |
+
+**Evidence.** Commit `89ceddc`. Today all pass. On `6879945b`, 14 of 19 tests fail. In three of them the old tool proves a function right that spoils the rest of `rbx`, of `x19` or of `d8`. AArch64 is there because its calling convention protects the lower half of a vector register, so `s8` is a part of something, too. In another the old checker accepts such a proof. It is stored as `tests/accepted_once/waived-x86`. In two a run on a processor and one in the emulator overlook the spoilt bits. The controls are `test_a_byte_as_the_result_does_not_give_up_its_register[al]`, which is the case from the review with the result in `al`, and four pairs that are equal before and after: `test_equal_functions_are_proved[a byte in rbx, and the rest as it was]`, `test_equal_functions_are_proved[a byte in rbx, which is given up]`, `test_equal_functions_are_proved[a word in x19, and the rest as it was]` and `test_equal_functions_are_proved[a word in v8, and the rest as it was]`.
+
+    make review FINDING=R9
+
+**Checked again.** None of the case files in `cases` and `parity/cases` has a result in such a register or a line `clobbers`, so their claims are the same as before.
+
 ## MOVSS: A move between two registers changes more than the processor does
 
 **What was wrong.** Between two registers, `movss` can also have the encoding of a store. Compilers do not write it. The processor changes the lowest of four numbers either way. VEX takes the other three from register 0 if the encoding is that of a store. The review knew this from PR 4 and asked for the repair here. `movups` and `movdqu` have the same trouble: VEX clears the upper half of the YMM register, and the processor leaves it alone.
