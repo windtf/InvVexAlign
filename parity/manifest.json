@@ -447,8 +447,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "6838fcf6d5403f6553f3492a77e92230b3a899a2c6b23ba49551c429d40cb442"
+    "version": 2,
+    "sha256": "894cabe7662c0ac4f3ba5f62557f350d3655114cbfb39ad60294cb94cc3234c6"
    },
    "left": {
     "image": "paper_example-gcc-O1",
@@ -531,8 +531,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "818f8a5e43694f8d0cc9ff8c8024c290174f98781f23b3bea93d7df254157348"
+    "version": 2,
+    "sha256": "315bd302b83d7af437d171eea3e16ea6389520148d9f026a4879d18011484f09"
    },
    "left": {
     "image": "strlen-gcc-O1",
@@ -648,8 +648,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "6eaa175dcbafa09dfb11a9374bb6b1e92e1ca5ed8b3d3984f94d501107bae448"
+    "version": 2,
+    "sha256": "2a803f70d2bc981b9b9ab7567f002b490ae1576592f764e3b76a9bddfcccb5a4"
    },
    "left": {
     "image": "aplas17-gcc-O0",
@@ -733,8 +733,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "850a7db796e7de06b444746b1a70ccdb402f624434874b50237e10b27d584afe"
+    "version": 2,
+    "sha256": "1f79c82ec081e6f02179216a9f892857308f5243512245ac7a9fa5229f7eb4e3"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -850,8 +850,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "f0c2a4dfbdba3a16d21865b546c679491df6f1d3b41da33abe7b51d07f25122c"
+    "version": 2,
+    "sha256": "636ede7e942a79fc02015c6efb6fdd558b6f42aa54696791add1bc0d89fb3efc"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -971,8 +971,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "faeedbe681863d59ceb44d2934c9471ecd326ddc3745105234ff1c41ed193d1c"
+    "version": 2,
+    "sha256": "9cd3df0ec5a87d7de64525739c6f9e50123b3966418e0ea0c5fccb8aa64e8d75"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -1090,8 +1090,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "6a9fef4bedc1dee8e8bf580482e20b116c866f389d2216f39fc8202daa2da3ac"
+    "version": 2,
+    "sha256": "4d38161eca037062761316dcb618aeacd0c8b71ee61060820fd87015f0be4238"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -1213,8 +1213,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "a16ef2ad67a84879a1a75709db4af268525370c4f3083ac1a3b66cd72f5bbab5"
+    "version": 2,
+    "sha256": "6af4ffd4fc8f2470c80ede12774a6a0bd1adb0424661c378cdfb2e9c2f3ea85d"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -1318,8 +1318,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "52b86e63a622393bfb87d9bbfd6808c78f4a92a2ec4cba1c78070a05eaa87361"
+    "version": 2,
+    "sha256": "21ac6213f022a1cd7fe63dd8b865ba3febf50760834e6507d031be092186389b"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -1429,8 +1429,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "eda63066d466ef6b35c17fdd347413f545e38564f88424b62572477951788f37"
+    "version": 2,
+    "sha256": "16592912f92b6212593036d0ea646ba55f584252c956ed6a6085e3ed9935a4fb"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -1540,8 +1540,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "5bbe6625cba9e2cff66fe1d02b2b30cf313588283ac2b6b3bf8229b7effaa6a0"
+    "version": 2,
+    "sha256": "6bad1cff2fe17f24fc5c2bed0ce30a966c6b1cb5d3df086197cbddf605506717"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -1651,8 +1651,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "f71aa1505b1eae808dc4f8f890a2e59aef50ec0dd928cdb8347753d131144906"
+    "version": 2,
+    "sha256": "b68ebdb4aea2cc3e4242ef7357653b52fedf63b897f925aec0b12fada5522a72"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -1763,8 +1763,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "e9656982de7d1c15c0b7e2434ed09b7ceb005e74b9084f44300c5282c0d12d5f"
+    "version": 2,
+    "sha256": "af2f1e247c05d9ab6f56640b350427cb19adf9c3dc531876d380a1151a3efdfe"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -1873,8 +1873,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "e0e5f99e556829c6427915d13c94da88f4957acf383c2d68ba3558a50b611418"
+    "version": 2,
+    "sha256": "e5f49302c46fd67556679648d373c3bc9bff49ce8d952bb726359af713da8c7f"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -1988,8 +1988,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "5b2cefe20ff0eec5883565533da9ecf0ebdae336c5aaf22ae7af1c564f14ccb2"
+    "version": 2,
+    "sha256": "0eb54cd04aa5640d791aea29c61aa21519cea35571190602a0294d366aceced3"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -2098,8 +2098,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "dac811d60901f09baf14405f963c2c5ba8822892a5efce1554e27ffe41bf2d1b"
+    "version": 2,
+    "sha256": "2589846f0db2940686cfafad145a25a9e4069b073c6a044af56fadd4c4007eab"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -2207,8 +2207,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "130a03c3bf91d07956e9d052ad0dd94d2f32fd365a150086bda8bc329de332ad"
+    "version": 2,
+    "sha256": "55ef0913e1c52e178345f9aa4c6f406740c8512b38fa693ad9327d9e388a506a"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -2318,8 +2318,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "3f9e0c9d50c747144a4730ac7dff54ee15baca78e665f94a99a17c747a289819"
+    "version": 2,
+    "sha256": "d4a2e2a32cb1453482f9c11019c9f46e45df4b78ae2bce249ed9d911f4ead9f9"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -2429,8 +2429,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "9f24f32d4229fe3155cf7560ee91aca5cf0985654e18fb1fcfeb3fa3da5f6c41"
+    "version": 2,
+    "sha256": "6827b7a44a85d2dcd3a692dc59e914401c2b338f153567e70614d319e48cb54e"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -2539,8 +2539,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "4a8ca016b5660b37d2e94d5bc7e05a5d398d667bdead52716c53cae72e1a0bfa"
+    "version": 2,
+    "sha256": "04367de076f2fa4683eb0a61d9df530ea44ed069ecf98e73329224b30acd0ae3"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -2648,8 +2648,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "52f2284e2f15ddb00265c2683fa0ce8091abb9baf1dd512571c9ff8c86249c07"
+    "version": 2,
+    "sha256": "e151bba846cebcd7bc77b60ffb4f040191fd6bd6891865498887db0890e1bb44"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -2759,8 +2759,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "a25dcd75da3828e46ca5687328e0d3a12b80b17f28085636c397a3f6d4981d73"
+    "version": 2,
+    "sha256": "49fcf55ed1ba150238b1acb2ea357573d65e98874d01de4f30f16803fcdf275c"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -2864,8 +2864,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "150719098125cbb3593e6e0c450069d600e34b7215703e531da925e02d49d905"
+    "version": 2,
+    "sha256": "5639e6ed79032d5c692a681b2a988e980dea1e1a6a15a4b4603f4de8ed019382"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -2977,8 +2977,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "9c738f1bd44a9685919c1cd8a94dcf8d4a5071995c46a07509212a7d5fc7d16f"
+    "version": 2,
+    "sha256": "ceeb0b86ddf83eb7393a29dcecbb1d799e069b337fb986bd6d55dbbf39d1df7e"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -3088,8 +3088,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "60378e0dcf3de03a423cc284a180fbbd69b9bc4a83f1cd886e6a7eea56c5a79f"
+    "version": 2,
+    "sha256": "d44a16edd06484eada3a94e6c1d2517b6ee5e480fd78c26f202e81a1232563ba"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -3199,8 +3199,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "1329ce0780c8630e2c72e451cb8ee21e6d62c76014a68a165f830c1fe4ae3545"
+    "version": 2,
+    "sha256": "2468ca7e7e330bbb9be44f27003a84d7b08f8b017a971d2b319049de720a8337"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -3308,8 +3308,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "91f48dcc29522d099a2de3d59bef39d5c02e8676905f595c2a5690f0a4019517"
+    "version": 2,
+    "sha256": "be8af4bc1fbf57a416f692421c99d80bf058537b80363c07597cf1ae6faca17a"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -3421,8 +3421,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "e024130ff4369f1346f68d92f417bfbe4b5f4dda0f7ad1525a5dc3c8a65a1204"
+    "version": 2,
+    "sha256": "c39af7cb073960e07b158fe0c336e71890a0e06516252760e02e1ad39cf99ae2"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -3536,8 +3536,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "064074015e399677e1c49dbf7f84299dffb130d80e98296250b35dd6e26df378"
+    "version": 2,
+    "sha256": "5e6e3700ec20e572f295823adfcd7309dbbf98e40817719766fa95fe517b5b7c"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -3650,8 +3650,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "38c910c6c7fd3c478ebc2612a509f31f34741ba21c1b94ca61a5dad0f0d603eb"
+    "version": 2,
+    "sha256": "a3ae104c29d691ad74ecc36957c3108fe258caceb090750e3250a1ed7e829ac2"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -3761,8 +3761,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "ef9f6a78236bafbeff175f78d43220582433d5e0ca1e7afe3a90412e78d54b6b"
+    "version": 2,
+    "sha256": "727b6e773e6303fb1a1a279e8b4ef08a2e8a33eef2199dc5a151592b6b059b3f"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -3872,8 +3872,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "becabd8cdd7db5eda86d16ecc79de6f660adb031d8de115ff1ff4d6b4ccfb428"
+    "version": 2,
+    "sha256": "0a10f0a9e9ff819d4141d99683a73633d86d9d2c1aa6703dc42f6b0c2e745d57"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -3981,8 +3981,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "993538c3c896f16f7d1024623d59d71db5581d7f0975af43f5b100250608fe63"
+    "version": 2,
+    "sha256": "70fc5fb17aa3ed4e30202f5a013491cb2142c0f0f7a58ef63614ece2e1e731d8"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -4092,8 +4092,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "12dbb690f86a27f2daac5a46359113eab98aa55a4b753f391af8554504b13768"
+    "version": 2,
+    "sha256": "1245df5a24e66dc45bf54817aa658c62c459b9b13a84b492a2180f5ef76025a9"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -4201,8 +4201,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "b82e550a49dda8f69036865df34068cff2986da62b4c9f1f7b89964f8774bcf2"
+    "version": 2,
+    "sha256": "fc267f44baab75dba65e94f03265dbf365eb5220702656895bf61cc21e072653"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -4312,8 +4312,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "3533ebaffa3dbd0afde5e742c7f8b48bb6bac867bee10cf3457e1bd088b507a7"
+    "version": 2,
+    "sha256": "158cf761d4ad3de661a089c8cf19ca1a227b48c30b9907775755ab2ab123b33a"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -4426,8 +4426,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "3146541146a4b600dcf517b114355db0a059904eb1e207a26c4fe14b19dcedac"
+    "version": 2,
+    "sha256": "c98488ad2cdb7d969e6958334905c0a4242018643d9dc3f1d7f3561d6b6a6f4d"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -4538,8 +4538,8 @@
    "required": false,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "cefb6efbb6d6ffbc0318652ea3a97595850772a970014c96ce9d74026f0e1208"
+    "version": 2,
+    "sha256": "a8fc94db693c6550a7267ad8396956b34a408db34cde1aec4b37620e52055d3a"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -4653,8 +4653,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "7a314afe768ae0ee8ff498974d5ba8542e33bf25a6d0849db53577cd2f2750d7"
+    "version": 2,
+    "sha256": "3e897cb005a2f84cb5518ff52d283ebceb38400ee2aeb89af3d7215a5719c4a8"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -4769,8 +4769,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "9dbe569a1aa8e51b25c31398b676f105fd6a70362b7f295ee1f75c5f43d49a18"
+    "version": 2,
+    "sha256": "f1ff03c9fb24924acced44852ac822eee6b8cae32c9a00238ee36afe905de9ec"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -4896,8 +4896,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "f6dbcf81818633a2ed6a0f980d5f641484091914c1526770c181d739fa979874"
+    "version": 2,
+    "sha256": "f6687d9f8a5506a5e6eb4bbcf353b8220ccf03400f9df2f9e153e0715f8fd583"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -5006,8 +5006,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "3a436fb6216044d92306d0728854c7dfff08eef09cf76697b0c7d37557799778"
+    "version": 2,
+    "sha256": "7d2307615503e953969a75447fdc3b07a7242c708690e8411dba499e16edc6ff"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -5133,8 +5133,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "f9bba2eaa700891a8e452d70f359e45cd92cbcde28f82b9716fce2b2b57b280c"
+    "version": 2,
+    "sha256": "67f75b76877c5a0e60d50dbdf0305873f8faac6501c5172dcb86e636f45e40bd"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -5243,8 +5243,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "0c8fdf177316ab910815507578d77cdf90989d38e5f4f2673f23ed6c89fb9700"
+    "version": 2,
+    "sha256": "951aba3e1328cba363606270477c2177779c8e0043264d510ac5e57da10fcd75"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -5356,8 +5356,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "dea1bfb245fb90db29d2ed174bd449d3e7c9915b191513498c540cdb7beb4efb"
+    "version": 2,
+    "sha256": "1b9c288b96734a930de7db8eacd5bb03c329c631974b720b11ad0362eb77b7cb"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -5471,8 +5471,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "15a82100de86a1bfed6e2efe39ea3aa1f7bf38ff5d2d5edf00c008a03a10f15c"
+    "version": 2,
+    "sha256": "2d62409775b74f06f127572c8d613d9f1f477ec95604fb7d42094ad5132c0e26"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -5584,8 +5584,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "c6d203fabb991727a4920c8b792a97e4ead3751da39136f6a1198d850979667f"
+    "version": 2,
+    "sha256": "0577bc4f5fb44f5b8d687805b19fdd0ec65d45c3b2856b539136d17b338f0ecb"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -5699,8 +5699,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "7c56c24d800d7a3cbaf5a6e9ecddabf15bf7455f3f34fbac220cc59488abf7b6"
+    "version": 2,
+    "sha256": "24f5b93586d73a2b2d404e3990b3ca1f6ba64531d40cc5cd0f7cc855b875f37e"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -5808,8 +5808,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "aa7c7b3c247e2491d59baf83169ebb3b1be6487c1c603a42a7599500291e037d"
+    "version": 2,
+    "sha256": "c3e0c16d0ce890497bfc1e601b26c0442432dccb384faed3c97551b8d804728a"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -5919,8 +5919,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "c78d9cac594646102d4ca91ef886b2fa03c8cce1aa937a63c56dd8d31670ab85"
+    "version": 2,
+    "sha256": "3716b2ada8a8b24feeefabda9e49674fe9e399a6211aec415dd31fb4fcbacf72"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -6028,8 +6028,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "3cd75996cb3495f690613d221b9a2c56f656873057fd1cf08e20d7a170318209"
+    "version": 2,
+    "sha256": "b5e888013e26450b827bfc01aa144d4f046705138a6630843c8a8e38c43873e1"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -6139,8 +6139,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "0209f0f6c0ed70c0d828cc5d2aa8653c2ea85c0725f85699ea8ac18fe4820a66"
+    "version": 2,
+    "sha256": "3fae114e653b840ab250647c1111d6f8a6bb9f3a1809a52c2c8d389b3e0c03fb"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -6249,8 +6249,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "3d8c8b63b7e1f0090b3c1931767fb731b805cd355c1c937a9437703bc65944f6"
+    "version": 2,
+    "sha256": "ce949c31b905cf6a96ad30c65f834da688dee63eef2dccd18a20cdb8731af674"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -6360,8 +6360,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "aa411a5db324599d464dc125804a3726422be6181ac8b25043a4fa4750c57bde"
+    "version": 2,
+    "sha256": "b199492d997daaf78f76340627635cabec48a80a3af3122e16a4be6ea372365f"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -6469,8 +6469,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "b6530c44f2752d79e993a0792b264783c8fae79c043f81041e32e2a682749510"
+    "version": 2,
+    "sha256": "a6ce46eb22ba17e94f364e72936258bc398195bf6cf01e23ac88cec6b296418a"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -6580,8 +6580,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "b8d6b6de75f81731229e58f1e6feb24adb1272732ee0cfe6e35181c56f6cc12b"
+    "version": 2,
+    "sha256": "de279dffa2af456a0fc394c82fa9c4a9c2e29841f8e76e886c91b774c0371963"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -6689,8 +6689,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "6026ccd11fd70a0622353205345bc18a2386a14f6e71de6b8df8f87a4122cebc"
+    "version": 2,
+    "sha256": "f9ef1804ba3c322a255b5c04d9577fccf19b4b47c01b1c1e4946b3953876b73a"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -6800,8 +6800,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "7b5b5f8d1320c32dfc88c1e972014f6195362b2822a32bf9d70445501407a4d9"
+    "version": 2,
+    "sha256": "170b8a49e636c7ccc17ec1b5591cd9a06193f87604e6181b74db6e75e96b270f"
    },
    "left": {
     "image": "tsvc-gcc-O1",
@@ -6909,8 +6909,8 @@
    "required": true,
    "expected": "EQUIVALENT",
    "contract": {
-    "version": 1,
-    "sha256": "1144b46f3333dbf997cfba5c26ad4b6f0d88b3342115a14a7a2ba61326c30e50"
+    "version": 2,
+    "sha256": "f51546a40f142ec94c62a3cdc9a073259a439f198ffff02423bb47c41868fb9a"
    },
    "left": {
     "image": "tsvc-gcc-O1",

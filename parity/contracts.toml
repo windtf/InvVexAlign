@@ -9,7 +9,8 @@
 # that archive/index.json names.
 
 schema = 1
-version = 1
+# 2: the rule about addresses said that no load is restricted. In fact every access is.
+version = 2
 
 # ------------------------------------------------------------------ the theorem
 
@@ -23,7 +24,7 @@ version = 1
 "stack" = "Each side has a second array for its stack. An access goes there if and only if its base register is rsp or rbp, whatever the address is (src/validator/ddec.cc:620 passes true for a separate stack). The two arrays are never compared, with or without --stack_out."
 "aliasing" = "Nothing is assumed about two addresses in the same array. An access to the stack never touches the other array."
 "read-only data" = "The bytes in the file given with --rodata have their values at every point of both runs (tools/gadgets/verifier.h:148)."
-"addresses" = "Every store to memory, though no load, is assumed to lie between 0x40 and 2^64 - 0x40, so that it does not wrap around (src/symstate/memory/flat.cc:24). No page is missing or protected."
+"addresses" = "Every address of a load, a store, a push or a pop is assumed to lie between 0x1000 and 2^64 - 0x1000, the ends included (tools/gadgets/obligation_checker.h:52, src/validator/filters/bound_away.h:46). A store may not reach into the last 64 bytes either (src/symstate/memory/flat.cc:24). No page is missing or protected."
 "faults" = "A misaligned operand of movaps or movapd is a fault, and the proof has to show that there is none (src/validator/handlers/packed_handler.cc:105, src/validator/ddec.cc:408). No other fault exists in their model: a misaligned movdqa goes unnoticed."
 "return" = "A run ends at ret. What ret itself does is not part of the model: neither the return address nor the change of rsp."
 "outputs" = "The registers on the exit list are equal, and so are both arrays of ordinary memory, at every address (src/validator/ddec.cc:948). This holds with or without --heap_out."
