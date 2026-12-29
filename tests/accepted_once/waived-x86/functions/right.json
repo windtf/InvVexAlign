@@ -1,0 +1,61 @@
+{
+ "isa": "x86_64",
+ "symbol": "a_byte_and_zeros_in_rbx",
+ "address": 268442735,
+ "image": [
+  268435456,
+  268447744
+ ],
+ "code": "400fb6dfc3",
+ "notes": [],
+ "blocks": {
+  "entry": {
+   "instructions": [],
+   "define": [],
+   "events": [],
+   "exits": [
+    {
+     "target": "+0x0",
+     "guard": "true",
+     "after": 0,
+     "registers": {}
+    }
+   ]
+  },
+  "+0x0": {
+   "instructions": [
+    [
+     "+0x0",
+     "movzx ebx, dil"
+    ],
+    [
+     "+0x4",
+     "ret"
+    ]
+   ],
+   "define": [],
+   "events": [
+    {
+     "kind": "load",
+     "at": "+0x4",
+     "region": "stack",
+     "address": "rsp",
+     "size": 8,
+     "result": "load0"
+    }
+   ],
+   "exits": [
+    {
+     "target": "exit",
+     "guard": "true",
+     "after": 1,
+     "registers": {
+      "rbx": "((_ zero_extend 56) ((_ extract 7 0) rdi))",
+      "rsp": "(bvadd rsp #x0000000000000008)",
+      "pc": "load0"
+     }
+    }
+   ]
+  }
+ }
+}

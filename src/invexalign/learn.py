@@ -263,7 +263,7 @@ class Vocabulary:
         party = self.problem.parties[index]
         abi = party.abi
         # What a function puts back is worth tracking only while it is in another register or on the stack.
-        names = [register for register, bits in party.kept.values() if bits == 64 and abi.registers[register] == 64]
+        names = [place.register for place in party.found.values() if place.width == abi.registers[place.register] == 64]
         terms = [party.initially(name) for name in names if f"{party.label}.{name}" in party.moving]
         if self._slots[index]:
             terms += [party.stack0, *(() if self.problem.contract.before_return else (party.return_address,))]

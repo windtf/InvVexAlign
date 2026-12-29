@@ -76,6 +76,11 @@ FUNCTION(store_by_gs, "movq %rsi, %gs:16(%rdi)\n ret");
 FUNCTION(store_by_gs_in_halves, "movl %esi, %gs:16(%rdi)\n shrq $32, %rsi\n addq $4, %rdi\n movl %esi, %gs:16(%rdi)\n ret");
 FUNCTION(store_by_fs, "movq %rsi, %fs:16(%rdi)\n ret");
 
+/* A byte as the result. In rbx, the caller wants all the other bits back. The last one leaves the right byte and spoils the rest. */
+FUNCTION(a_byte_in_rax, "movl %edi, %eax\n ret");
+FUNCTION(a_byte_in_rbx, "movb %dil, %bl\n ret");
+FUNCTION(a_byte_and_zeros_in_rbx, "movzbl %dil, %ebx\n ret");
+
 #else
 
 FUNCTION(load_global, "mov x1, #0x1080\n movk x1, #0x60, lsl #16\n ldr x0, [x1]\n ret");
@@ -95,5 +100,11 @@ FUNCTION(load_from_the_caller, "ldr x0, [sp, #8]\n ret");
 FUNCTION(leave_a_word_below, "str x0, [sp, #-16]\n ret");
 FUNCTION(leave_nothing_below, "ret");
 FUNCTION(nothing, "ret");
+
+/* A word as the result. The caller wants back all of x19 and the low half of v8, but for the bits of the result. */
+FUNCTION(a_word_in_x19, "bfi x19, x0, #0, #32\n ret");
+FUNCTION(a_word_and_zeros_in_x19, "mov w19, w0\n ret");
+FUNCTION(a_word_in_v8, "mov v8.s[0], w0\n ret");
+FUNCTION(a_word_and_zeros_in_v8, "fmov s8, w0\n ret");
 
 #endif

@@ -13,7 +13,9 @@ results in any register, part of a register or condition flag.
 
 from __future__ import annotations
 
+import functools
 import hashlib
+import operator
 import pathlib
 import re
 import tomllib
@@ -263,22 +265,27 @@ def _side(table: _Table, folder: pathlib.Path, contract: Contract, schema: int) 
     results: dict[str, str] = {}
     left: dict[str, isa.Place] = {}
     clobbers: tuple[str, ...] = ()
+    wanted = {r.name: r.bits for r in contract.results}
     if schema >= 2:
         results = table.take("results", dict, {})
-        left = _places(table.name("results"), results, {r.name: r.bits for r in contract.results}, abi, preserved)
+        left = _places(table.name("results"), results, wanted, abi, preserved)
         clobbers = table.list_of("clobbers", str, ())
         if unknown := [name for name in clobbers if name not in preserved]:
             raise CaseError(f"{table.name('clobbers')}: {abi.name} does not ask a function to preserve {unknown[0]}")
-    # What carries a result cannot also be preserved.
-    taken = {place.register for place in left.values()}
-    lost = {*clobbers, *(name for name in preserved if abi.find(name).register in taken)}
+    # A result takes its own bits from what the function has to preserve, and no others. For more, the case has to say so.
+    leaves = [isa.Place(place.register, place.low, min(place.width, wanted[name])) for name, place in left.items()]
+    for name in (name for name in preserved if name not in clobbers):
+        place = abi.find(name)
+        taken = functools.reduce(operator.or_, (other.bits for other in leaves if other.register == place.register), 0)
+        if place.bits & ~taken == 0 or (taken and name == abi.stack_pointer):
+            raise CaseError(f"{table.name('clobbers')} must name {name}, which carries a result and which {abi.name} asks the function to preserve")
     flags_in = {arguments[name] for name, place in given.items() if place.register == isa.FLAG_WORD}
     flags_out = {results[name] for name, place in left.items() if place.register == isa.FLAG_WORD}
     side = Side(
         binary=folder / table.take("binary", str, required=True),
         sha256=digest,
         symbol=table.take("symbol", str, required=True),
-        abi=abi.changed(lost, flags_in, flags_out),
+        abi=abi.changed(clobbers, flags_in, flags_out, leaves),
         arguments=arguments,
         results=results,
     )

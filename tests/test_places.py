@@ -18,14 +18,15 @@ from building import ARM, ROOT, X86, described
 
 from invexalign import bundle, isa
 from invexalign.case import CaseError, MemoryPlan, from_mapping
-from invexalign.confirm import AGREES, SKIPPED
-from invexalign.lift import lift
+from invexalign.confirm import AGREES, DISAGREES, SKIPPED
+from invexalign.engines import replay_on
+from invexalign.lift import IMAGE_BASES, lift
 from invexalign.recheck import recheck
 from invexalign.replay import rerun
 from invexalign.run import run
 from invexalign.solver import find_bitwuzla
 from invexalign.terms import evaluate
-from invexalign.traces import BLIND, HELD_OUT, TRAINING
+from invexalign.traces import BLIND, HELD_OUT, TRAINING, Sample
 from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED
 
 ANY = {"profile": "historical"}
@@ -87,6 +88,16 @@ def anywhere(left, right, inputs=None, returns=64, there=None, **more):
     return pair((left, arguments), (right, there or arguments), inputs or {}, **({"returns": returns} if returns else {}), **ANY, **more)
 
 
+def a_byte(right, clobbers=(), place="bl"):
+    """A byte as the result, in a register that the caller wants back."""
+    return pair(("a_byte_in_rax", {"X": "edi"}, {"Low": "al"}), (right, {"X": "edi"}, {"Low": place}, [*clobbers]), {"X": 32}, {"Low": 8})
+
+
+def a_word(right, place, clobbers=()):
+    """The same for AArch64."""
+    return pair(("a_byte_in_rax", {"X": "edi"}, {"Low": "eax"}), (right, {"X": "w0"}, {"Low": place}, [*clobbers]), {"X": 32}, {"Low": 32}, on=CROSS)
+
+
 ONE = {"X": 64}
 SMALL_WORD, SIX = ("it is small", f"(bvult {WORD} #x00000008)"), ("it is six", f"(= {WORD} #x00000006)")
 SHIFT = {"X": "edi", "N": "esi"}
@@ -107,7 +118,11 @@ PROVED = {
     ),
     "both halves of ax": halves("rotate_halves"),
     "both halves of bx, for a function that does nothing": halves("nothing", {"A": "bl", "B": "bh"}, {"First": "bh", "Second": "bl"}),
-    "a result in rbx": pair(("twice_in_rbx", {"X": "rdi"}, {"Twice": "rbx"}), ("twice_in_rax", {"X": "rdi"}, {"Twice": "rax"}), ONE, {"Twice": 64}),
+    "a result in rbx": pair(("twice_in_rbx", {"X": "rdi"}, {"Twice": "rbx"}, ["rbx"]), ("twice_in_rax", {"X": "rdi"}, {"Twice": "rax"}), ONE, {"Twice": 64}),
+    "a byte in rbx, and the rest as it was": a_byte("a_byte_in_rbx"),
+    "a byte in rbx, which is given up": a_byte("a_byte_and_zeros_in_rbx", ["rbx"]),
+    "a word in x19, and the rest as it was": a_word("a_word_in_x19", "w19"),
+    "a word in v8, and the rest as it was": a_word("a_word_in_v8", "s8"),
     "rbx given up": pair(("twice_and_a_lost_register", {"X": "rdi"}, {}, ["rbx"]), ("twice_in_rax", {"X": "rdi"}), ONE, returns=64),
     "vectors": lanes("add_lanes_again"),
     "vectors on both processors": lanes("add_lanes", there={"A": "q0", "B": "q1"}, on=CROSS),
@@ -155,6 +170,9 @@ OPEN = {
     "a register that the caller wants back": (
         pair(("twice_and_a_lost_register", {"X": "rdi"}), ("twice_in_rax", {"X": "rdi"}), ONE, returns=64), "output", "L preserves rbx"
     ),
+    "the right byte in rbx, and the rest is lost": (a_byte("a_byte_and_zeros_in_rbx"), "output", "R preserves bits 8 to 63 of rbx"),
+    "the right word in x19, and the rest is lost": (a_word("a_word_and_zeros_in_x19", "w19"), "output", "R preserves bits 32 to 63 of x19"),
+    "the right word in v8, and the rest is lost": (a_word("a_word_and_zeros_in_v8", "s8"), "output", "R preserves bits 32 to 63 of d8"),
     "a private stack is not the caller's": (framed("load_from_the_caller", "load_by_another_register"), "safety", "outside the stack"),
     "a word with two values": (loading("just_five", conditions=[("it is five", f"(= {WORD} #x00000005)"), SIX]), "contract", "vacuous"),
 }  # fmt: skip
@@ -209,6 +227,71 @@ def test_the_solver_finds_tests_that_a_narrow_condition_allows():
         assert all(evaluate(fact.term, start) for fact in found.problem.at_entry)
 
 
+@pytest.mark.parametrize("place", ["al", "bl", "bh"])
+def test_a_byte_as_the_result_does_not_give_up_its_register(place):
+    """The finding of the review. Only the place of the result changes, and nobody says anything about rbx."""
+    assert "rbx" in from_mapping(a_byte("a_byte_in_rbx", place=place), ROOT).right.abi.callee_saved
+
+
+@pytest.mark.parametrize(("clobbers", "place", "bits", "kept", "changed"), [
+    ([], "al", 8, ["rbx"], []),
+    ([], "bl", 8, ["bits 8 to 63 of rbx"], ["bits 0 to 7 of rbx"]),
+    ([], "bh", 8, ["bits 0 to 7 of rbx", "bits 16 to 63 of rbx"], ["bits 8 to 15 of rbx"]),
+    ([], "rbx", 8, ["bits 8 to 63 of rbx"], ["bits 0 to 7 of rbx"]),
+    ([], "ebx", 1, ["bits 1 to 63 of rbx"], ["bit 0 of rbx"]),
+    (["rbx"], "bl", 8, [], ["rbx"]),
+    (["rbx"], "rbx", 64, [], ["rbx"]),
+    (["rbx"], "al", 8, [], ["rbx"]),
+])  # fmt: skip
+def test_a_result_takes_its_own_bits_and_no_others(clobbers, place, bits, kept, changed):
+    """The caller gets every other bit back, unless the case says that the function may change the whole register."""
+    data = a_byte("a_byte_in_rbx", clobbers, place)
+    data["contract"]["results"], data["left"]["results"] = {"Low": bits}, {"Low": "rax"}
+    abi = from_mapping(data, ROOT).right.abi
+    others = [name for name in isa.SYSV.callee_saved if name != "rbx"]
+    assert [*abi.preserved] == [*kept, *others] and abi.exceptions == changed
+
+
+@pytest.mark.parametrize(("place", "bits", "name", "on"), [
+    ("rbx", 64, "rbx", (X86, X86)), ("r12", 64, "r12", (X86, X86)), ("x19", 64, "x19", CROSS), ("d8", 64, "d8", CROSS), ("q8", 128, "d8", CROSS),
+])  # fmt: skip
+def test_a_result_as_wide_as_the_register_has_to_say_that_it_is_given_up(place, bits, name, on):
+    """Nothing would be left for the caller to have back, and that is no accident that a case file may hide."""
+    sides = ("nothing", {}, {"All": "xmm0"}), ("nothing", {}, {"All": place})
+    data = pair(*sides, {}, {"All": bits}, on=on)
+    with pytest.raises(CaseError, match=rf"right\.clobbers must name {name}, which carries a result and which \w+ asks the function to preserve"):
+        from_mapping(data, ROOT)
+    data["right"]["clobbers"] = [name]
+    abi = from_mapping(data, ROOT).right.abi
+    assert name not in abi.preserved and abi.exceptions == [name]
+
+
+def test_the_claim_says_what_a_function_may_change():
+    lines = {name: [line for line in _assumptions(outcome(name)) if "may change" in line] for name in PROVED if "rbx" in name or "x19" in name}
+    asked = "which its calling convention tells a function to preserve."
+    assert lines == {
+        "a result in rbx": [f"L may change rbx, {asked}"],
+        "a byte in rbx, and the rest as it was": [f"R may change bits 0 to 7 of rbx, {asked}"],
+        "a byte in rbx, which is given up": [f"R may change rbx, {asked}"],
+        "a word in x19, and the rest as it was": [f"R may change bits 0 to 31 of x19, {asked}"],
+        "rbx given up": [f"L may change rbx, {asked}"],
+    }
+    assert not any("may change" in line for line in _assumptions(outcome("vectors")))
+
+
+@pytest.mark.parametrize("engine", ["unicorn", "native"])
+def test_a_replay_looks_at_the_bits_that_a_result_leaves_alone(engine):
+    """Here the lifted code has the right byte and the wrong idea of the rest of rbx. A real run says so."""
+    case = from_mapping(PROVED["a byte in rbx, and the rest as it was"], ROOT)
+    left, right = (lift(side.binary, side.symbol, side.abi, base, case.contract) for side, base in zip((case.left, case.right), IMAGE_BASES, strict=True))
+    wrong = lift(case.right.binary, "a_byte_and_zeros_in_rbx", case.right.abi, IMAGE_BASES[1], case.contract)
+    sample = Sample("one", HELD_OUT, {"X": 0x1234}, {}, seed="places")
+    replayer = replay_on([engine], (case.left.binary, case.right.binary))
+    assert [found.result for found in replayer(case.problem(left, right), sample)] == [AGREES, AGREES]
+    found = replayer(case.problem(left, dataclasses.replace(right, blocks=wrong.blocks)), sample)[1]
+    assert found.result == DISAGREES and found.detail.startswith("bits 8 to 63 of rbx is 0x0 when lifted and "), found.detail
+
+
 def test_an_address_over_the_end_of_memory_is_nobody_s_business():
     """An access there faults, and the historical claim is about runs without faults. Half of all corner cases are such addresses."""
     found = outcome("memory that nobody looks at")
@@ -227,6 +310,8 @@ KEPT = [
     "a carry that comes in a flag or in a register",
     "all six flags",
     "both halves of ax",
+    "a byte in rbx, and the rest as it was",
+    "a word in v8, and the rest as it was",
     "vectors on both processors",
     "what the caller has on a common stack",
     "a word whose value is known",

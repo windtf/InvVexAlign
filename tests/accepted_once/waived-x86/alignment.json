@@ -1,0 +1,152 @@
+{
+ "predicate": "match only the two entries and the two exits",
+ "nodes": {
+  "start": [
+   "entry",
+   "entry"
+  ],
+  "end": [
+   "exit",
+   "exit"
+  ]
+ },
+ "edges": [
+  {
+   "name": "e0",
+   "from": "start",
+   "to": "end",
+   "left": [
+    "entry",
+    "+0x0",
+    "exit"
+   ],
+   "right": [
+    "entry",
+    "+0x0",
+    "exit"
+   ],
+   "conditions": {
+    "left": [],
+    "right": []
+   },
+   "times seen": 15,
+   "examples": [
+    {
+     "test": "training-0",
+     "left rows": [
+      0,
+      2
+     ],
+     "right rows": [
+      0,
+      2
+     ]
+    },
+    {
+     "test": "training-1",
+     "left rows": [
+      0,
+      2
+     ],
+     "right rows": [
+      0,
+      2
+     ]
+    },
+    {
+     "test": "training-2",
+     "left rows": [
+      0,
+      2
+     ],
+     "right rows": [
+      0,
+      2
+     ]
+    },
+    {
+     "test": "training-3",
+     "left rows": [
+      0,
+      2
+     ],
+     "right rows": [
+      0,
+      2
+     ]
+    }
+   ]
+  }
+ ],
+ "walks": {
+  "held-out": {
+   "held-out-2": [
+    "e0"
+   ],
+   "held-out-3": [
+    "e0"
+   ],
+   "held-out-5": [
+    "e0"
+   ],
+   "held-out-7": [
+    "e0"
+   ],
+   "held-out-8": [
+    "e0"
+   ],
+   "held-out-11": [
+    "e0"
+   ],
+   "held-out-14": [
+    "e0"
+   ],
+   "held-out-17": [
+    "e0"
+   ],
+   "held-out-20": [
+    "e0"
+   ],
+   "held-out-23": [
+    "e0"
+   ]
+  },
+  "blind": {
+   "blind-2": [
+    "e0"
+   ],
+   "blind-3": [
+    "e0"
+   ],
+   "blind-5": [
+    "e0"
+   ],
+   "blind-8": [
+    "e0"
+   ],
+   "blind-11": [
+    "e0"
+   ],
+   "blind-14": [
+    "e0"
+   ],
+   "blind-17": [
+    "e0"
+   ],
+   "blind-20": [
+    "e0"
+   ],
+   "blind-23": [
+    "e0"
+   ]
+  }
+ },
+ "simplification": [],
+ "tried": [
+  {
+   "predicate": "match only the two entries and the two exits",
+   "score": 0.0,
+   "outcome": "proved"
+  }
+ ]
+}

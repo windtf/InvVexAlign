@@ -2,56 +2,72 @@ places.so:	file format elf64-littleaarch64
 
 Disassembly of section .text:
 
-000000000001044c <load_global>:
-   1044c:      	mov	x1, #0x1080             // =4224
-   10450:      	movk	x1, #0x60, lsl #16
-   10454:      	ldr	x0, [x1]
-   10458:      	ret
+0000000000010508 <load_global>:
+   10508:      	mov	x1, #0x1080             // =4224
+   1050c:      	movk	x1, #0x60, lsl #16
+   10510:      	ldr	x0, [x1]
+   10514:      	ret
 
-000000000001045c <add_with_carry>:
-   1045c:      	adc	x0, x0, x1
-   10460:      	ret
+0000000000010518 <add_with_carry>:
+   10518:      	adc	x0, x0, x1
+   1051c:      	ret
 
-0000000000010464 <add_and_a_bit>:
-   10464:      	and	x2, x2, #0x1
-   10468:      	add	x0, x0, x1
-   1046c:      	add	x0, x0, x2
-   10470:      	ret
+0000000000010520 <add_and_a_bit>:
+   10520:      	and	x2, x2, #0x1
+   10524:      	add	x0, x0, x1
+   10528:      	add	x0, x0, x2
+   1052c:      	ret
 
-0000000000010474 <add_without_carry>:
-   10474:      	add	x0, x0, x1
-   10478:      	ret
+0000000000010530 <add_without_carry>:
+   10530:      	add	x0, x0, x1
+   10534:      	ret
 
-000000000001047c <compare>:
-   1047c:      	cmp	x0, x1
-   10480:      	ret
+0000000000010538 <compare>:
+   10538:      	cmp	x0, x1
+   1053c:      	ret
 
-0000000000010484 <compare_again>:
-   10484:      	subs	x2, x0, x1
-   10488:      	ret
+0000000000010540 <compare_again>:
+   10540:      	subs	x2, x0, x1
+   10544:      	ret
 
-000000000001048c <compare_other_way>:
-   1048c:      	cmp	x1, x0
-   10490:      	ret
+0000000000010548 <compare_other_way>:
+   10548:      	cmp	x1, x0
+   1054c:      	ret
 
-0000000000010494 <add_lanes>:
-   10494:      	add	v0.4s, v0.4s, v1.4s
-   10498:      	ret
+0000000000010550 <add_lanes>:
+   10550:      	add	v0.4s, v0.4s, v1.4s
+   10554:      	ret
 
-000000000001049c <add_long_lanes>:
-   1049c:      	add	v0.2d, v0.2d, v1.2d
-   104a0:      	ret
+0000000000010558 <add_long_lanes>:
+   10558:      	add	v0.2d, v0.2d, v1.2d
+   1055c:      	ret
 
-00000000000104a4 <load_from_the_caller>:
-   104a4:      	ldr	x0, [sp, #0x8]
-   104a8:      	ret
+0000000000010560 <load_from_the_caller>:
+   10560:      	ldr	x0, [sp, #0x8]
+   10564:      	ret
 
-00000000000104ac <leave_a_word_below>:
-   104ac:      	stur	x0, [sp, #-0x10]
-   104b0:      	ret
+0000000000010568 <leave_a_word_below>:
+   10568:      	stur	x0, [sp, #-0x10]
+   1056c:      	ret
 
-00000000000104b4 <leave_nothing_below>:
-   104b4:      	ret
+0000000000010570 <leave_nothing_below>:
+   10570:      	ret
 
-00000000000104b8 <nothing>:
-   104b8:      	ret
+0000000000010574 <nothing>:
+   10574:      	ret
+
+0000000000010578 <a_word_in_x19>:
+   10578:      	bfxil	x19, x0, #0, #32
+   1057c:      	ret
+
+0000000000010580 <a_word_and_zeros_in_x19>:
+   10580:      	mov	w19, w0
+   10584:      	ret
+
+0000000000010588 <a_word_in_v8>:
+   10588:      	mov	v8.s[0], w0
+   1058c:      	ret
+
+0000000000010590 <a_word_and_zeros_in_v8>:
+   10590:      	fmov	s8, w0
+   10594:      	ret

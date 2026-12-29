@@ -15,7 +15,9 @@ import contracts
 import judge
 import pytest
 import series
+from building import ROOT, X86, described
 
+from invexalign.case import from_mapping
 from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED
 
 PROVED, REFUTED = "sum1d-gcc", "s000-gcc-wrong-lane"
@@ -623,6 +625,22 @@ def test_only_a_clean_checkout_can_add_to_a_frozen_series(copy):
 )
 def test_a_search_is_automatic_if_the_case_only_says_how_long_to_look(search, kind):
     assert series.assistance({"search": search}) == kind
+
+
+def test_a_function_that_may_break_its_calling_convention_gets_no_credit():
+    """A byte in rbx leaves the other bits to the caller. Even that much is an exception, and none of the authors' claims needs one."""
+    data = described((X86, "places.so", "a_byte_in_rax"), (X86, "places.so", "a_byte_in_rbx"), {"X": 32}, [], results={"Low": 8})
+    data["left"] |= {"arguments": {"X": "edi"}, "results": {"Low": "al"}}
+    data["right"] |= {"arguments": {"X": "edi"}, "results": {"Low": "bl"}}
+    assert series.exceptions(from_mapping(data, ROOT)) == {"right": ["bits 0 to 7 of rbx"]}
+    data["left"]["clobbers"] = ["r12"]
+    entry = FROZEN["comparisons"][PROVED]
+    waived = {**entry, "exceptions": series.exceptions(from_mapping(data, ROOT))}
+    assert judge.counts(PROOF, entry) and not judge.counts(PROOF, waived)
+    found = candidate.decision(PROVED, {**FROZEN, "comparisons": {PROVED: waived}}, [("1", "standard", PROOF)])
+    why = "the left function may change r12 and the right function may change bits 0 to 7 of rbx, against the calling convention"
+    assert found == {"counts": None, "why": why, "excluded": {"1": why}}
+    assert not any(entry["exceptions"] for entry in FROZEN["comparisons"].values())
 
 
 def test_every_comparison_leaves_the_search_to_the_tool():

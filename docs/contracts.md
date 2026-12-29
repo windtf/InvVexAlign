@@ -23,6 +23,8 @@ results = { SUM = 32, ZERO = 1 }
 | `contract.results`, `left.results`, `right.results` | the results by name, how wide they are, and where each function leaves them. `contract.returns = 32` is short for one result in the usual register |
 | `left.clobbers`, `right.clobbers` | registers that this function need not preserve, although its calling convention says so |
 
+A caller expects some registers back as they were, such as `rbx`. A result in one of them takes only its own bits. With a result of 8 bits in `bl`, the function still has to preserve bits 8 to 63 of `rbx`, and the proof shows it. A result that fills the whole register leaves nothing to preserve, so the case has to name that register in `clobbers`. It can also do so for a smaller result, if the function may change the rest. Each such exception stands among the assumptions in `result.json`.
+
 ## Conditions
 
 `contract.assume` holds SMT-LIB terms, each with a name. A term can use the inputs, and `memory`, which is what both functions find there at the start:

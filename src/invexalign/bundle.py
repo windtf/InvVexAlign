@@ -88,6 +88,9 @@ def model(problem: Problem) -> Iterator[str]:
         yield "The named memory and the stacks are ordinary memory: a valid access does not fault, unless its instruction needs an aligned address."
     else:
         yield "The buffer and the stacks are ordinary memory: valid accesses do not fault, at any alignment."
+    for party in problem.parties:
+        if party.abi.exceptions:
+            yield f"{party.label} may change {' and '.join(party.abi.exceptions)}, which its calling convention tells a function to preserve."
     if segments := sorted({"fs", "gs"} & {name for p in problem.parties for name in p.function.used}):
         yield f"The segment of {' and that of '.join(segments)} may start anywhere, but at the same address for both functions."
     if any(isinstance(e, Open) for e in events):

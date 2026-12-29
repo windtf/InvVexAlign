@@ -312,12 +312,24 @@ class Party:
         name = f"{self.label}.{register}"
         return var(name if name not in self.moving else f"{name}0", self.abi.registers[register])
 
+    def unchanged(self, place: Place) -> Term:
+        """These bits are what they were at entry."""
+        return eq(self.part(place.register, place), extract(place.low + place.width - 1, place.low, self.initially(place.register)))
+
+    def _own(self, saved: Mapping[str, Place]) -> dict[str, Place]:
+        """Some registers, between the stack pointer and the return address if a register holds it."""
+        abi = self.abi
+        return {abi.stack_pointer: abi.find(abi.stack_pointer), **saved, **({abi.link_register: abi.find(abi.link_register)} if abi.link_register else {})}
+
     @property
-    def kept(self) -> dict[str, tuple[str, int]]:
-        """What the function has to leave as it found it: each name, its register and how many low bits."""
-        link = self.abi.link_register
-        names = (self.abi.stack_pointer, *self.abi.callee_saved, *((link,) if link else ()))
-        return {name: self.abi.view(name) for name in names}
+    def found(self) -> dict[str, Place]:
+        """Every register whose value at entry matters when the function returns, by name."""
+        return self._own({name: self.abi.find(name) for name in self.abi.callee_saved})
+
+    @property
+    def kept(self) -> dict[str, Place]:
+        """What the function has to leave as it found it, by name. That can be less than a register, if some of its bits carry a result."""
+        return self._own(self.abi.preserved)
 
     @property
     def stack0(self) -> Term:
@@ -420,9 +432,8 @@ class Problem:
                 yield Fact("argument", eq(held, var(item.name, item.bits)), f"{party.label}.{party.arguments[item.name]} = {item.name}")
             if party.abi.flags_in:
                 yield Fact("abi", eq(party.now("cc_op"), bv(FLAGS_AS_THEY_ARE, 64)), f"{party.label}: the flags are as the caller left them")
-            for name, (register, width) in party.kept.items():
-                same = eq(low(party.now(register), width), low(party.initially(register), width))
-                yield Fact("abi", same, f"{party.label}.{name} has its entry value")
+            for name, place in party.found.items():
+                yield Fact("abi", party.unchanged(place), f"{party.label}.{name} has its entry value")
             if party.function.tables:
                 yield Fact("constants", _held(party), f"{party.label}'s tables of constants hold what its image does")
             if party.abi.return_slot and not self.contract.before_return:
@@ -464,10 +475,8 @@ class Problem:
             if abi.restores_stack:
                 popped = add(party.stack0, bv(slot, 64))
                 yield Fact("stack", eq(party.now(abi.stack_pointer), popped), f"{side} restores the stack pointer")
-            for name in abi.callee_saved:
-                register, width = abi.view(name)
-                same = eq(low(party.now(register), width), low(party.initially(register), width))
-                yield Fact("callee-saved", same, f"{side} preserves {name}")
+            for name, place in abi.preserved.items():
+                yield Fact("callee-saved", party.unchanged(place), f"{side} preserves {name}")
             for register, value in abi.fixed.items():
                 yield Fact("callee-saved", eq(party.now(register), bv(value, 64)), f"{side} leaves {register} = {value}")
 

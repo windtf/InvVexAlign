@@ -463,60 +463,76 @@
       }
     },
     "aarch64/places.so": {
-      "sha256": "612c3c2e09792e37a3e832c2226dc0b6e0465dc4ab29c846e5b429ec9bc1f1d3",
+      "sha256": "6cb93871a8fb147f7e73548f5bc3fac41d61d3f8713ca4e3a53ae50060ac4e6c",
       "source": "places.c",
-      "source_sha256": "abcfa2250468c50561fbcf751c2d5b947a741787e55ccd697e8842296b31e341",
+      "source_sha256": "c3f70249b838318fe7599c245831ac6fa3a863f19ed59d9e7b28679ea1f7f99b",
       "symbols": {
+        "a_word_and_zeros_in_v8": {
+          "address": 66960,
+          "size": 8
+        },
+        "a_word_and_zeros_in_x19": {
+          "address": 66944,
+          "size": 8
+        },
+        "a_word_in_v8": {
+          "address": 66952,
+          "size": 8
+        },
+        "a_word_in_x19": {
+          "address": 66936,
+          "size": 8
+        },
         "add_and_a_bit": {
-          "address": 66660,
+          "address": 66848,
           "size": 16
         },
         "add_lanes": {
-          "address": 66708,
+          "address": 66896,
           "size": 8
         },
         "add_long_lanes": {
-          "address": 66716,
+          "address": 66904,
           "size": 8
         },
         "add_with_carry": {
-          "address": 66652,
+          "address": 66840,
           "size": 8
         },
         "add_without_carry": {
-          "address": 66676,
+          "address": 66864,
           "size": 8
         },
         "compare": {
-          "address": 66684,
+          "address": 66872,
           "size": 8
         },
         "compare_again": {
-          "address": 66692,
+          "address": 66880,
           "size": 8
         },
         "compare_other_way": {
-          "address": 66700,
+          "address": 66888,
           "size": 8
         },
         "leave_a_word_below": {
-          "address": 66732,
+          "address": 66920,
           "size": 8
         },
         "leave_nothing_below": {
-          "address": 66740,
+          "address": 66928,
           "size": 4
         },
         "load_from_the_caller": {
-          "address": 66724,
+          "address": 66912,
           "size": 8
         },
         "load_global": {
-          "address": 66636,
+          "address": 66824,
           "size": 16
         },
         "nothing": {
-          "address": 66744,
+          "address": 66932,
           "size": 4
         }
       }
@@ -1184,192 +1200,204 @@
       }
     },
     "x86_64/places.so": {
-      "sha256": "46d07a36de0a40bb450ab442bda7a1cccc22cb23634a0bf99275624019bcf0bf",
+      "sha256": "383b919546bd3d42861062a523a2bf4460d1b99ca0d59179c0c4922a6feb1c60",
       "source": "places.c",
-      "source_sha256": "abcfa2250468c50561fbcf751c2d5b947a741787e55ccd697e8842296b31e341",
+      "source_sha256": "c3f70249b838318fe7599c245831ac6fa3a863f19ed59d9e7b28679ea1f7f99b",
       "symbols": {
+        "a_byte_and_zeros_in_rbx": {
+          "address": 7279,
+          "size": 5
+        },
+        "a_byte_in_rax": {
+          "address": 7272,
+          "size": 3
+        },
+        "a_byte_in_rbx": {
+          "address": 7275,
+          "size": 4
+        },
         "add_and_a_bit": {
-          "address": 6803,
+          "address": 6943,
           "size": 11
         },
         "add_and_a_byte": {
-          "address": 6814,
+          "address": 6954,
           "size": 10
         },
         "add_half_the_lanes": {
-          "address": 6927,
+          "address": 7067,
           "size": 5
         },
         "add_lanes": {
-          "address": 6894,
+          "address": 7034,
           "size": 5
         },
         "add_lanes_again": {
-          "address": 6899,
+          "address": 7039,
           "size": 13
         },
         "add_long_lanes": {
-          "address": 6912,
+          "address": 7052,
           "size": 5
         },
         "add_wide_lanes": {
-          "address": 6917,
+          "address": 7057,
           "size": 5
         },
         "add_wide_lanes_again": {
-          "address": 6922,
+          "address": 7062,
           "size": 5
         },
         "add_with_carry": {
-          "address": 6796,
+          "address": 6936,
           "size": 7
         },
         "add_without_carry": {
-          "address": 6824,
+          "address": 6964,
           "size": 5
         },
         "compare": {
-          "address": 6829,
+          "address": 6969,
           "size": 4
         },
         "compare_again": {
-          "address": 6833,
+          "address": 6973,
           "size": 7
         },
         "compare_in_registers": {
-          "address": 6844,
+          "address": 6984,
           "size": 14
         },
         "compare_other_way": {
-          "address": 6840,
+          "address": 6980,
           "size": 4
         },
         "copy_a_half": {
-          "address": 6871,
+          "address": 7011,
           "size": 3
         },
         "double_with_a_note": {
-          "address": 6994,
+          "address": 7134,
           "size": 8
         },
         "double_without_a_note": {
-          "address": 7002,
+          "address": 7142,
           "size": 9
         },
         "just_five": {
-          "address": 6982,
+          "address": 7122,
           "size": 6
         },
         "just_six": {
-          "address": 6988,
+          "address": 7128,
           "size": 6
         },
         "leave_a_word_below": {
-          "address": 6952,
+          "address": 7092,
           "size": 9
         },
         "leave_nothing_below": {
-          "address": 6961,
+          "address": 7101,
           "size": 4
         },
         "load_a_word": {
-          "address": 6979,
+          "address": 7119,
           "size": 3
         },
         "load_by_another_register": {
-          "address": 6938,
+          "address": 7078,
           "size": 8
         },
         "load_by_fs": {
-          "address": 7074,
+          "address": 7214,
           "size": 5
         },
         "load_by_fs_in_halves": {
-          "address": 7079,
+          "address": 7219,
           "size": 15
         },
         "load_by_gs": {
-          "address": 7094,
+          "address": 7234,
           "size": 5
         },
         "load_by_no_segment": {
-          "address": 7099,
+          "address": 7239,
           "size": 4
         },
         "load_from_the_caller": {
-          "address": 6932,
+          "address": 7072,
           "size": 6
         },
         "load_further_up": {
-          "address": 6946,
+          "address": 7086,
           "size": 6
         },
         "load_global": {
-          "address": 7011,
+          "address": 7151,
           "size": 9
         },
         "load_global_by_pointer": {
-          "address": 7020,
+          "address": 7160,
           "size": 9
         },
         "load_the_next_global": {
-          "address": 7029,
+          "address": 7169,
           "size": 9
         },
         "nothing": {
-          "address": 6874,
+          "address": 7014,
           "size": 1
         },
         "rotate_halves": {
-          "address": 6866,
+          "address": 7006,
           "size": 5
         },
         "shift_and_carry": {
-          "address": 6858,
+          "address": 6998,
           "size": 5
         },
         "store_and_load": {
-          "address": 6965,
+          "address": 7105,
           "size": 14
         },
         "store_by_fs": {
-          "address": 7126,
+          "address": 7266,
           "size": 6
         },
         "store_by_gs": {
-          "address": 7103,
+          "address": 7243,
           "size": 6
         },
         "store_by_gs_in_halves": {
-          "address": 7109,
+          "address": 7249,
           "size": 17
         },
         "store_global": {
-          "address": 7038,
+          "address": 7178,
           "size": 9
         },
         "store_global_in_halves": {
-          "address": 7047,
+          "address": 7187,
           "size": 19
         },
         "store_half_a_global": {
-          "address": 7066,
+          "address": 7206,
           "size": 8
         },
         "swap_halves": {
-          "address": 6863,
+          "address": 7003,
           "size": 3
         },
         "twice_and_a_lost_register": {
-          "address": 6887,
+          "address": 7027,
           "size": 7
         },
         "twice_in_rax": {
-          "address": 6880,
+          "address": 7020,
           "size": 7
         },
         "twice_in_rbx": {
-          "address": 6875,
+          "address": 7015,
           "size": 5
         }
       }

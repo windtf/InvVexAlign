@@ -656,6 +656,11 @@ checks = [
     "tests/test_frames.py::test_a_register_that_the_caller_relies_on_has_to_survive",
     "tests/test_frames.py::test_a_register_that_nobody_relies_on_may_change",
     "tests/test_frames.py::test_the_registers_of_the_caller_are_those_of_the_calling_conventions",
+    "tests/test_places.py::test_a_result_takes_its_own_bits_and_no_others",
+    "tests/test_places.py::test_a_result_as_wide_as_the_register_has_to_say_that_it_is_given_up",
+    "tests/test_places.py::test_what_the_contract_leaves_open_is_not_proved",
+    "tests/test_places.py::test_the_claim_says_what_a_function_may_change",
+    "tests/test_places.py::test_a_replay_looks_at_the_bits_that_a_result_leaves_alone",
 ]
 
 [conditions."6.1.5"]

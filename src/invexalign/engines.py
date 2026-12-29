@@ -24,7 +24,6 @@ from .contract import HISTORICAL, Party, Problem
 from .isa import FLAG_WORD
 from .machine import EXIT, PUBLIC, RETURNED, STACK, Fault, Trace
 from .native import EXECUTE, PAGE, READ, WRITE, Area
-from .terms import mask
 from .traces import Ending, Output, Sample, Setup, flag_mask, output_of, prepare, results_in, start
 
 #: Longest run of the lifted code, in blocks, and of the others, in seconds.
@@ -436,7 +435,7 @@ def _replay(name: str, side: str, job: Job) -> Replay:
 def _compared(job: Job) -> set[str]:
     """The registers that matter to a caller."""
     results = {job.party.leaves(result).register for result in job.problem.contract.outputs} - {FLAG_WORD}
-    return results | {register for register, _ in job.party.kept.values()}
+    return results | {place.register for place in job.party.kept.values()}
 
 
 def _compare(job: Job, expected: Observed, seen: Observed) -> str:
@@ -459,8 +458,8 @@ def _compare(job: Job, expected: Observed, seen: Observed) -> str:
     for name, value in expected.output.values.items():
         if value != seen.output.values[name]:
             return f"the {name} is {value:#x} when lifted and {seen.output.values[name]:#x} here"
-    for name, (register, width) in job.party.kept.items():
-        a, b = (run.registers[register] & mask(width) for run in (expected, seen))
+    for name, place in job.party.kept.items():
+        a, b = (place.of(run.registers[place.register]) for run in (expected, seen))
         if a != b:
             return f"{name} is {a:#x} when lifted and {b:#x} here"
     return ""

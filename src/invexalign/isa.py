@@ -13,7 +13,7 @@ way of :mod:`invexalign.registers`. Only the choice of registers is made here.
 
 from __future__ import annotations
 
-from collections.abc import Collection, Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 
 from .registers import REGISTERS
@@ -34,6 +34,11 @@ class Place:
     register: str
     low: int
     width: int
+
+    @property
+    def bits(self) -> int:
+        """A number that has a one for each of these bits."""
+        return (1 << self.width) - 1 << self.low
 
     def of(self, value: int) -> int:
         """These bits, when that is what the register holds."""
@@ -109,6 +114,10 @@ class Abi:
     flags_out: frozenset[str] = frozenset()
     #: Whether the function has to put the stack pointer back.
     restores_stack: bool = True
+    #: What this one function need not preserve, although the convention asks for it: whole registers that the case
+    #: names, and the bits of a register that carry a result. It has to preserve all the other bits of that register.
+    waived: tuple[str, ...] = ()
+    results_in: Mapping[str, int] = field(default_factory=dict)
 
     @property
     def return_slot(self) -> int:
@@ -132,13 +141,52 @@ class Abi:
             raise ValueError(f"{name!r} is not at the start of a register of {self.isa}")
         return found.register, found.width
 
-    def changed(self, clobbers: Collection[str], flags_in: Collection[str], flags_out: Collection[str]) -> Abi:
-        """The same convention for a function that may overwrite some more registers, and that passes flags."""
-        if not (clobbers or flags_in or flags_out):
-            return self
+    def _pieces(self, carrying: bool) -> dict[str, Place]:
+        """The registers to preserve, cut where a result begins or ends: the pieces that carry one, or all the others."""
+        found = {}
+        for name in self.callee_saved:
+            register, width = self.view(name)
+            taken = self.results_in.get(register, 0)
+            for low, size in _stretches([n for n in range(width) if bool(taken >> n & 1) is carrying]):
+                bits = f"bits {low} to {low + size - 1}" if size > 1 else f"bit {low}"
+                found[name if size == width else f"{bits} of {name}"] = Place(register, low, size)
+        return found
+
+    @property
+    def preserved(self) -> dict[str, Place]:
+        """Everything that the function has to preserve, by a name for people."""
+        return self._pieces(carrying=False)
+
+    @property
+    def exceptions(self) -> list[str]:
+        """Everything that the function may change, although the convention asks for the opposite."""
+        return [*self.waived, *self._pieces(carrying=True)]
+
+    def changed(self, clobbers: Collection[str], flags_in: Collection[str], flags_out: Collection[str], results: Iterable[Place] = ()) -> Abi:
+        """The same convention for a function that may overwrite some more registers, that passes flags, and that leaves results in these places."""
         kept = tuple(name for name in self.callee_saved if name not in clobbers)
-        restores = self.restores_stack and self.stack_pointer not in clobbers
-        return replace(self, callee_saved=kept, flags_in=frozenset(flags_in), flags_out=frozenset(flags_out), restores_stack=restores)
+        carrying: dict[str, int] = {}
+        for place in results:
+            if any(self.view(name)[0] == place.register for name in kept):
+                carrying[place.register] = carrying.get(place.register, 0) | place.bits
+        if not (clobbers or flags_in or flags_out or carrying):
+            return self
+        return replace(
+            self,
+            callee_saved=kept,
+            flags_in=frozenset(flags_in),
+            flags_out=frozenset(flags_out),
+            restores_stack=self.restores_stack and self.stack_pointer not in clobbers,
+            waived=tuple(clobbers),
+            results_in=carrying,
+        )
+
+
+def _stretches(numbers: Sequence[int]) -> list[tuple[int, int]]:
+    """Ascending numbers as stretches without a gap: the first one, and how many."""
+    starts = [n for n in numbers if n - 1 not in numbers]
+    ends = [n for n in numbers if n + 1 not in numbers]
+    return [(first, last - first + 1) for first, last in zip(starts, ends, strict=True)]
 
 
 _X86 = (

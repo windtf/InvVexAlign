@@ -381,5 +381,11 @@ def judge(folder: pathlib.Path, frozen: Mapping, solver: pathlib.Path, store: pa
 
 
 def counts(judged: Mapping, entry: Mapping) -> bool:
-    """Whether an attempt gives the answer that its comparison should have, by itself and with evidence that holds."""
-    return judged["state"] == FINISHED and judged["verdict"] == entry["expected"] and judged["assistance"] == series.AUTOMATIC
+    """Whether an attempt gives the answer that its comparison should have, by itself, with evidence that holds, and for the whole calling convention."""
+    fits = judged["state"] == FINISHED and judged["verdict"] == entry["expected"]
+    return fits and judged["assistance"] == series.AUTOMATIC and not waived(entry)
+
+
+def waived(entry: Mapping) -> str:
+    """What a comparison lets a function change against its calling convention. Before these were written down, no case could ask for any."""
+    return " and ".join(f"the {side} function may change {', '.join(names)}" for side, names in entry.get("exceptions", {}).items())

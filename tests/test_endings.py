@@ -49,7 +49,7 @@ def pair(left, right, on, inputs=("X",), returns=True, pointer="kept", tests=Non
         stack = {"SP": top} if compared else {}
         data[side]["arguments"] = dict(zip(inputs, (first, second), strict=False)) | stack
         data[side]["results"] = dict.fromkeys(wide, out) | stack
-        if pointer == "lost":
+        if pointer != "kept":
             data[side]["clobbers"] = [top]
     return data | ({"tests": tests} if tests else {})
 
