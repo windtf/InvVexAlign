@@ -1,8 +1,8 @@
-"""R1 of the review of the first four pull requests: what a saved proof says about itself does not count.
+"""R1 and R2 of the review of the first four pull requests: what a saved proof says about itself does not count.
 
 The checker once believed a label. A row of the index that called a failed comparison of the results a "rank" moved
 it to the claim about termination, which nobody had made, and two functions that return 0 and 1 were accepted as
-equivalent.
+equivalent. It also believed an address range of 2**64 bytes, which is none at all in 64-bit arithmetic.
 """
 
 import json
@@ -16,15 +16,16 @@ import toy
 from evidence import edit, reseal, rows
 
 from invexalign import bundle
+from invexalign.aliasing import Layout, addresses
 from invexalign.case import from_mapping
-from invexalign.graph import Edge
+from invexalign.graph import Edge, make_graph
 from invexalign.lift import IMAGE_BASES, lift_symbol, open_binary
 from invexalign.machine import ENTRY, EXIT, STACK, Check, Load, Store
 from invexalign.outcome import Checked
 from invexalign.recheck import recheck
-from invexalign.rules import EQUIVALENCE, SAFETY, TERMINATION, claim_of
+from invexalign.rules import EQUIVALENCE, SAFETY, TERMINATION, Rules, claim_of
 from invexalign.solver import Budget
-from invexalign.terms import add, bv, eq, low, var
+from invexalign.terms import add, bv, eq, low, var, zext
 from invexalign.verify import EQUIVALENT, Settings, verify
 
 SIDE = {"binary": "none", "sha256": "0" * 64, "symbol": "f", "isa": "toy", "abi": "toy"}
@@ -447,11 +448,70 @@ def test_how_hard_to_try_is_not_part_of_the_question(told):
     assert from_mapping(data, building.ROOT).differs(case) == []
 
 
+# ---------------------------------------------------------------- R2, as a whole
+
+
+def order_case():
+    """The two functions of the review for the toy machine. Q is the second byte of the buffer."""
+    case = toy_case("order", {"B": 64, "Q": 64}, {"B": "a", "Q": "n"}, **ORDER)
+    load, store = Load("+0", toy.N, 1, var("load0", 8)), Store("+0", add(toy.A, bv(1, 64)), bv(0, 8))
+    exits = toy.go(EXIT, after=2, pc=toy.RA, r=zext(load.result, 64))
+    return case, [toy.function(name, toy.Block("+0", events=events, exits=exits)) for name, events in (("stores", (store, load)), ("loads", (load, store)))]
+
+
+ORDER = {
+    "returns": 64,
+    "assume": {"Q is the second byte": "(= Q (bvadd B #x0000000000000001))"},
+    "regions": [{"name": "buffer", "base": "B", "count": 2, "stride": 1}],
+}
+
+
+@pytest.fixture(scope="module", params=["toy", "x86_64", "aarch64"])
+def order(request):
+    if request.param == "toy":
+        return (*order_case(), None)
+    sides = [(request.param, "order.so", name) for name in ("store_then_load", "load_then_store")]
+    case = building.case(*sides, {"B": 64, "Q": 64}, ORDER["regions"], returns=64, assume=ORDER["assume"])
+    return case, lifted(case), again
+
+
+@pytest.mark.parametrize("gaps", [None, [], [[0, 1, 0, 0]], [[0, 1, 1, 1]], [[0, 1, 1, 2**63 - 1]], [[0, 1, -(2**63), 2**63 - 1]]], ids=str)
+def test_no_layout_makes_another_order_the_same(order, bitwuzla, tmp_path, gaps):
+    """The first loads the 0 that it has just stored, the second what was there before."""
+    case, functions, lifter = order
+    edges = [Edge(*map(straight, functions))]
+    wrong = next(o for o in Rules(case.problem(*functions), make_graph(edges), {}).all() if "return values are equal" in o.purpose)
+    places = [(0, 0), (1, 0), *[(1, 0)] * (len(addresses([a.term for a in wrong.assertions])) - 2)]
+    split_up = None if gaps is None else evidence.divided(wrong.id, Layout(tuple(places), tuple(map(tuple, gaps))))
+    checked = evidence.claim(tmp_path / "claimed", case, functions, edges, bitwuzla, answers=split_up)
+    assert {c.obligation.id for c in checked if not c.holds} & {wrong.id, f"{wrong.id}-layout"}
+    for way in {None, lifter}:
+        report = recheck(tmp_path / "claimed", bitwuzla, lifter=way)
+        assert not report.accepted
+        assert {p.partition(" ")[0] for p in report.problems if "no proof of equivalence" in p} <= {wrong.id, f"{wrong.id}-layout"}, report.problems
+
+
+@pytest.mark.parametrize("isa", [building.X86, building.ARM])
+def test_the_same_order_in_other_registers_is_a_proof(bitwuzla, tmp_path, isa):
+    """The control has the same contract and the same graph. It differs only in how it comes by its 0."""
+    sides = [(isa, "order.so", name) for name in ("store_then_load", "store_then_load_again")]
+    case = building.case(*sides, {"B": 64, "Q": 64}, ORDER["regions"], returns=64, assume=ORDER["assume"])
+    functions = lifted(case)
+    checked = evidence.claim(tmp_path / "claimed", case, functions, [Edge(*map(straight, functions))], bitwuzla)
+    assert all(c.holds for c in checked) and any(c.layout for c in checked)
+    edit("result.json", evidence.status(TERMINATION, "proved"))(tmp_path / "claimed")
+    reseal(tmp_path / "claimed")
+    report = recheck(tmp_path / "claimed", bitwuzla, lifter=again, case=case)
+    assert report.accepted, report.problems
+    assert report.shown == [EQUIVALENCE, TERMINATION] and report.regenerated
+
+
 # ------------------------------------------------------- what was accepted once
 
 ONCE = building.ROOT / "tests" / "accepted_once"
 REASONS = {
     "relabelled": "output-e0-1 has 'output' for its kind, but the index says 'rank'",
+    "gap": "18446744073709551616 is not a signed 64-bit distance",
 }
 
 

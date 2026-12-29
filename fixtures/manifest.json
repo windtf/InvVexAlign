@@ -319,6 +319,25 @@
         }
       }
     },
+    "aarch64/order.so": {
+      "sha256": "54ccd04f23088ab12d3faf88a45c9b70c70dcc034259e3d54f82eb83ecb171bb",
+      "source": "order.c",
+      "source_sha256": "f8f06370d230247064648bb68490deeb60e6cfcccf53b67dd5b5ba8b47751af7",
+      "symbols": {
+        "load_then_store": {
+          "address": 66196,
+          "size": 20
+        },
+        "store_then_load": {
+          "address": 66184,
+          "size": 12
+        },
+        "store_then_load_again": {
+          "address": 66216,
+          "size": 16
+        }
+      }
+    },
     "aarch64/samples.so": {
       "sha256": "414f746160ffcde65e219c6c02d486485fc06cc5ea394a733e7aa286bf335226",
       "source": "../samples.py",
@@ -640,6 +659,25 @@
         "mix_xor": {
           "address": 4768,
           "size": 5
+        }
+      }
+    },
+    "x86_64/order.so": {
+      "sha256": "3593126597b0fa8310cf9316ab6eeb376d1d6d20501ce8f526774c1014cfb21d",
+      "source": "order.c",
+      "source_sha256": "f8f06370d230247064648bb68490deeb60e6cfcccf53b67dd5b5ba8b47751af7",
+      "symbols": {
+        "load_then_store": {
+          "address": 4768,
+          "size": 8
+        },
+        "store_then_load": {
+          "address": 4752,
+          "size": 8
+        },
+        "store_then_load_again": {
+          "address": 4784,
+          "size": 9
         }
       }
     },

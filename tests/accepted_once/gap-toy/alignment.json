@@ -1,0 +1,39 @@
+{
+ "predicate": "match only the two entries and the two exits",
+ "nodes": {
+  "start": [
+   "entry",
+   "entry"
+  ],
+  "end": [
+   "exit",
+   "exit"
+  ]
+ },
+ "edges": [
+  {
+   "name": "e0",
+   "from": "start",
+   "to": "end",
+   "left": [
+    "entry",
+    "+0",
+    "exit"
+   ],
+   "right": [
+    "entry",
+    "+0",
+    "exit"
+   ],
+   "conditions": {
+    "left": [],
+    "right": []
+   },
+   "times seen": 0,
+   "examples": []
+  }
+ ],
+ "walks": {},
+ "simplification": [],
+ "tried": []
+}
