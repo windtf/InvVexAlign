@@ -379,9 +379,17 @@ def packed(entry: Entry, listed: Mapping | None = None, places: Places = USUAL) 
             raise Missing(f"the packed file of {entry.attempt} is not here" + (f". Commit {place[0]} has it" if place else ""))
         source = f"commit {place[0]}" if place else ""
     if (sha256(data), len(data)) != (said["sha256"], said["bytes"]):
-        genuine = f". Commit {place[0]} has the genuine one" if (place := where(entry, listed)) else ""
-        raise HistoryError(f"the packed file of {entry.attempt} in {source} is not the one on record{genuine}")
+        raise HistoryError(f"the packed file of {entry.attempt} in {source} is not the one on record{_genuine(entry, listed, places)}")
     return data
+
+
+def _genuine(entry: Entry, listed: Mapping | None, places: Places) -> str:
+    """Where to get the file that was published, for somebody who has met another one. Nothing if that place has the other one, too."""
+    if (place := where(entry, listed)) is None:
+        return ""
+    if (data := blob(*place, places.clone)) is None:
+        return f". It was published in commit {place[0]}"
+    return f". Commit {place[0]} has the genuine one" if sha256(data) == entry.published["pack"]["sha256"] else ""  # type: ignore[index]
 
 
 def fetch(history: History, places: Places = USUAL, remote: str = "origin") -> list[str]:

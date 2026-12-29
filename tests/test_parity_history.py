@@ -3,6 +3,7 @@
 These are quick tests of one rule at a time. test_r12.py asks the same of the production commands, with genuine runs.
 """
 
+import dataclasses
 import io
 import json
 import subprocess
@@ -247,6 +248,31 @@ def test_a_packed_file_comes_from_the_commit_that_the_inventory_names(book, tmp_
     entries.entries[FIRST].row["pack"]["sha256"] = "0" * 64
     with pytest.raises(HistoryError, match="is not the one on record"):
         history.packed(entries.entries[FIRST], entries.inventory, there)
+
+
+def test_only_a_commit_with_the_genuine_file_is_named(book, tmp_path):
+    """Whoever meets another file wants to know where the genuine one is. That is not always the commit in the inventory."""
+    path = book.places.ledgers / f"{FIRST}.tar.xz"
+    genuine, published = path.read_bytes(), book.publish()["packs"]["commit"]
+    path.write_bytes(genuine + b"0")
+    forged = book.commit()
+
+    def said(places):
+        entries = history.gather(NAME, places)
+        with pytest.raises(HistoryError, match="is not the one on record") as problem:
+            history.packed(entries.entries[FIRST], entries.inventory, places)
+        return str(problem.value).partition(" is not the one on record")[2]
+
+    assert said(book.places) == f". Commit {published} has the genuine one"
+    # A clone without this commit cannot look.
+    subprocess.run(["git", "init", "--quiet", tmp_path / "other"], check=True)
+    assert said(dataclasses.replace(book.places, clone=tmp_path / "other")) == f". It was published in commit {published}"
+    # The inventory names a commit that has the other file as well.
+    inventory = json.loads(book.places.inventory(NAME).read_text())
+    inventory["packs"]["commit"] = forged
+    book.places.inventory(NAME).write_text(json.dumps(inventory))
+    book.places.pins.write_text(json.dumps({"published": {NAME: series.sha256(book.places.inventory(NAME).read_bytes())}}))
+    assert said(book.places) == ""
 
 
 def test_a_packed_file_that_nobody_can_get_is_named(book, tmp_path):
