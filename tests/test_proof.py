@@ -256,6 +256,9 @@ def test_an_input_that_the_solver_finds_has_ordinary_addresses(bitwuzla, wrong, 
     for party in outcome.problem.parties:
         assert 2**46 <= found.ghosts[party.stack0.param] < 2**47
         assert 0x10000 <= found.ghosts[party.return_address.param] < 0x7F0000000000
+        # What the function pushes must not overwrite the code that it returns to.
+        frame = found.ghosts[party.stack0.param] - outcome.problem.contract.stack
+        assert found.ghosts[party.return_address.param] <= frame - 4096
 
 
 def test_an_input_that_the_solver_finds_is_never_too_large_to_run(bitwuzla):

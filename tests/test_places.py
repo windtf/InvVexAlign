@@ -3,7 +3,8 @@
 A command line of the original says ``--def_in { %ah %cf }`` and ``--live_out { %xmm0 %zf }``. A case
 file of schema 2 can say the same. It can also say that a condition is about the memory at entry, that
 nobody looks at memory afterwards, or that both functions run on one stack that is memory like any
-other. The programs are in fixtures/src/places.c, and what each contract allows is in the names.
+other. A historical contract does not have to name the memory that a function uses, even if the code has
+the address. The programs are in fixtures/src/places.c, and what each contract allows is in the names.
 """
 
 import copy
@@ -80,6 +81,12 @@ def loading(right, regions=IN_MEMORY, conditions=(("it is five", f"(= {WORD} #x0
     return pair(("load_a_word", {"P": "rdi"}), (right, {"P": "rdi"}), {"P": 64}, returns=32, regions=regions, assume=dict(conditions), **more)
 
 
+def anywhere(left, right, inputs=None, returns=64, there=None, **more):
+    """Memory that no region names."""
+    arguments = {name: register for name, register in zip(inputs or {}, ("rdi", "rsi"), strict=False)}
+    return pair((left, arguments), (right, there or arguments), inputs or {}, **({"returns": returns} if returns else {}), **ANY, **more)
+
+
 ONE = {"X": 64}
 SMALL_WORD, SIX = ("it is small", f"(bvult {WORD} #x00000008)"), ("it is six", f"(= {WORD} #x00000006)")
 SHIFT = {"X": "edi", "N": "esi"}
@@ -112,6 +119,11 @@ PROVED = {
     "a frame by way of another register": framed("store_and_load", "leave_nothing_below", ONE, frames="shared", memory="ignored"),
     "a word whose value is known": loading("just_five"),
     "a word whose value is known, somewhere": loading("just_five", (), **ANY),
+    "a load from an address in the code": anywhere("load_global", "load_global_by_pointer"),
+    "a load from an address in the code on both processors": anywhere("load_global", "load_global", on=CROSS),
+    "a store to an address in the code": anywhere("store_global", "store_global_in_halves", ONE, None),
+    "a load by way of a segment": anywhere("load_by_fs", "load_by_fs_in_halves", {"P": 64}),
+    "a store by way of a segment": anywhere("store_by_gs", "store_by_gs_in_halves", {"P": 64, "X": 64}, None),
 }  # fmt: skip
 
 DIFFER = {
@@ -130,6 +142,11 @@ DIFFER = {
     "a word left on a common stack": (framed("leave_a_word_below", "leave_nothing_below", ONE, frames="shared"), "the byte at"),
     "a word with another value": (loading("just_six"), "return value"),
     "a word whose value is not known": (loading("just_five", conditions=[SMALL_WORD]), "return value"),
+    "a load from the next address": (anywhere("load_global", "load_the_next_global"), "return value"),
+    "a store of only one half": (anywhere("store_global", "store_half_a_global", ONE, None), "the byte at"),
+    "a load without the segment": (anywhere("load_by_fs", "load_by_no_segment", {"P": 64}), "return value"),
+    "a load by way of the other segment": (anywhere("load_by_fs", "load_by_gs", {"P": 64}), "return value"),
+    "a store by way of the other segment": (anywhere("store_by_gs", "store_by_fs", {"P": 64, "X": 64}, None), "the byte at"),
 }
 
 OPEN = {
@@ -196,7 +213,7 @@ def test_an_address_over_the_end_of_memory_is_nobody_s_business():
     """An access there faults, and the historical claim is about runs without faults. Half of all corner cases are such addresses."""
     found = outcome("memory that nobody looks at")
     assert all(p.sample.inputs["X"] <= 2**64 - 8 for p in found.pairs)
-    assert "The memory accesses of both functions do not fault. Whether they stay in the named memory is a separate claim." in _assumptions(found)
+    assert "No access faults because of where it goes. Whether both functions stay in the named memory is a separate claim." in _assumptions(found)
     assert "Nobody looks at memory afterwards. Only the results in registers are compared." in _assumptions(found)
 
 

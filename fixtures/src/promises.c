@@ -51,6 +51,30 @@ FUNCTION(sum_down_again,
          "1: leaq -1(%rdx, %rcx), %rdx\n decq %rcx\n jne 1b\n"
          "2: movq %rdx, %rax\n ret");
 
+/* Two numbers added, multiplied and subtracted, in either order. If both are NaNs, the first one comes out. */
+FUNCTION(add_doubles, "movq %rdi, %xmm0\n movq %rsi, %xmm1\n addsd %xmm1, %xmm0\n movq %xmm0, %rax\n ret");
+FUNCTION(add_doubles_again, "movq %rdi, %xmm0\n movq %rsi, %xmm1\n addsd %xmm0, %xmm1\n movq %xmm1, %rax\n ret");
+FUNCTION(multiply_doubles, "movq %rdi, %xmm0\n movq %rsi, %xmm1\n mulsd %xmm1, %xmm0\n movq %xmm0, %rax\n ret");
+FUNCTION(multiply_doubles_again, "movq %rdi, %xmm0\n movq %rsi, %xmm1\n mulsd %xmm0, %xmm1\n movq %xmm1, %rax\n ret");
+FUNCTION(subtract_doubles, "movq %rdi, %xmm0\n movq %rsi, %xmm1\n subsd %xmm1, %xmm0\n movq %xmm0, %rax\n ret");
+FUNCTION(subtract_doubles_again, "movq %rdi, %xmm0\n movq %rsi, %xmm1\n subsd %xmm0, %xmm1\n movq %xmm1, %rax\n ret");
+FUNCTION(add_three, "movq %rdi, %xmm0\n movq %rsi, %xmm1\n movq %rdx, %xmm2\n addsd %xmm1, %xmm0\n addsd %xmm2, %xmm0\n movq %xmm0, %rax\n ret");
+FUNCTION(add_three_again, "movq %rdi, %xmm0\n movq %rsi, %xmm1\n movq %rdx, %xmm2\n addsd %xmm2, %xmm1\n addsd %xmm1, %xmm0\n movq %xmm0, %rax\n ret");
+
+/* N rounds of adding four numbers to four others in memory, one at a time and all at once. */
+FUNCTION(add_floats,
+         "testl %edx, %edx\n je 2f\n"
+         "1: movss (%rdi), %xmm0\n addss (%rsi), %xmm0\n movss 4(%rdi), %xmm1\n addss 4(%rsi), %xmm1\n"
+         "movss 8(%rdi), %xmm2\n addss 8(%rsi), %xmm2\n movss 12(%rdi), %xmm3\n addss 12(%rsi), %xmm3\n"
+         "movss %xmm0, (%rdi)\n movss %xmm1, 4(%rdi)\n movss %xmm2, 8(%rdi)\n movss %xmm3, 12(%rdi)\n"
+         "addq $16, %rdi\n addq $16, %rsi\n subl $1, %edx\n jne 1b\n"
+         "2: ret");
+FUNCTION(add_floats_at_once,
+         "xorl %eax, %eax\n testl %edx, %edx\n je 2f\n"
+         "1: movups (%rsi, %rax), %xmm0\n movups (%rdi, %rax), %xmm1\n addps %xmm1, %xmm0\n movups %xmm0, (%rdi, %rax)\n"
+         "addq $16, %rax\n subl $1, %edx\n jne 1b\n"
+         "2: ret");
+
 /* The same number into each of N words. */
 FUNCTION(fill,
          "testq %rsi, %rsi\n je 2f\n"

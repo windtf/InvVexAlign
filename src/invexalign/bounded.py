@@ -195,7 +195,7 @@ def _sizes(case: Case) -> list[int]:
 def _check(problem: Problem) -> None:
     """Refuse what this mode has no words for."""
     contract = problem.contract
-    if contract.results or contract.on_memory or contract.shared_stack or contract.left_out or not contract.compares_memory:
+    if contract.results or contract.on_entry or contract.shared_stack or contract.left_out or not contract.compares_memory:
         raise GaveUp("bounded", "bounded memory mode: it knows only one return value, a private stack, and conditions on the inputs alone")
     places = [(party.abi, party.carries(item)) for party in problem.parties for item in contract.inputs]
     if any(place.low or abi.registers.get(place.register) != 64 for abi, place in places):

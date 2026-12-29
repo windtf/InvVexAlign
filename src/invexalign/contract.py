@@ -33,12 +33,13 @@ from __future__ import annotations
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 
+from . import floats
 from .isa import FLAG_WORD, FLAGS_AS_THEY_ARE, Abi, Place
 from .machine import CONSTANTS, PUBLIC, STACK, Access, Function, Runner
 from .smtlib import Assertion
 from .terms import (
-    HEAP,
     FALSE,
+    HEAP,
     TRUE,
     Term,
     add,
@@ -186,9 +187,11 @@ class Contract:
     compares_memory: bool = True
     shared_stack: bool = False
     #: A historical contract can also say nothing about some runs: about those in which the index register of an
-    #: access to memory has a value outside of a range, and those that enter some block more often than a number.
+    #: access to memory has a value outside of a range, those that enter some block more often than a number, and
+    #: those that add or multiply two NaNs.
     indices: range | None = None
     rounds: int | None = None
+    two_nans: bool = True
 
     @property
     def outputs(self) -> tuple[Result, ...]:
@@ -197,10 +200,11 @@ class Contract:
 
     def grants(self, condition: Term) -> bool:
         """Whether a condition that saved evidence takes for granted is one that this contract promises."""
-        if self.indices is None:
-            return False
-        parts = {part for term in (condition, *condition.args) for part in (term, *term.args) if part.sort == 64}
-        return condition.is_const or any(within(part, self.indices) is condition for part in parts)
+        if self.indices is not None:
+            parts = {part for term in (condition, *condition.args) for part in (term, *term.args) if part.sort == 64}
+            if condition.is_const or any(within(part, self.indices) is condition for part in parts):
+                return True
+        return not self.two_nans and (condition.is_const or floats.speaks_of_nans(condition))
 
     @property
     def left_out(self) -> tuple[str, ...]:
@@ -210,17 +214,21 @@ class Contract:
             found.append(f"every index register is from {self.indices.start:#x} to {self.indices.stop - 1:#x} at each access to memory")
         if self.rounds is not None:
             found.append(f"no block of either function runs more than {self.rounds} times")
+        if not self.two_nans:
+            found.append("no addition or multiplication of floating-point numbers has two operands that are NaNs")
         return tuple(found)
 
     @property
     def on_inputs(self) -> tuple[tuple[str, Term], ...]:
         """The extra conditions that are about the inputs alone, and hold throughout."""
-        return tuple((text, term) for text, term in self.assume if MEMORY not in variables(term))
+        names = {i.name for i in self.inputs}
+        return tuple((text, term) for text, term in self.assume if variables(term).keys() <= names)
 
     @property
-    def on_memory(self) -> tuple[tuple[str, Term], ...]:
-        """The extra conditions about the memory at entry. A function may change what they are about."""
-        return tuple((text, term) for text, term in self.assume if MEMORY in variables(term))
+    def on_entry(self) -> tuple[tuple[str, Term], ...]:
+        """The extra conditions about memory and registers at entry. A function may change what they are about."""
+        names = {i.name for i in self.inputs}
+        return tuple((text, term) for text, term in self.assume if not variables(term).keys() <= names)
 
     def region(self, name: str) -> Region:
         return next(r for r in self.regions if r.name == name)
@@ -370,7 +378,7 @@ class Problem:
 
     def _entry_facts(self) -> Iterator[Fact]:
         yield self.heaps_equal("both functions start from the same public memory")
-        for text, term in self.contract.on_memory:
+        for text, term in self.contract.on_entry:
             yield Fact(ASSUMED, substitute(term, {MEMORY: self.heaps[0]}), f"contract: {text}")
         for party in self.parties:
             for item in self.contract.inputs:

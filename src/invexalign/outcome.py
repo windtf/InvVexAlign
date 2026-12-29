@@ -122,7 +122,8 @@ class Attempt:
 
     @property
     def terminates(self) -> bool:
-        return self.proved and not self.open(TERMINATION) and not loops_without_rank(self.graph, self.ranks)
+        faults = any(not c.holds and c.obligation.kind == "trap" for c in self.checked)
+        return self.proved and not self.open(TERMINATION) and not faults and not loops_without_rank(self.graph, self.ranks)
 
 
 @dataclass

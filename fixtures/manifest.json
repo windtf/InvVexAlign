@@ -184,6 +184,17 @@
         }
       }
     },
+    "aarch64/faults.so": {
+      "sha256": "735acaf16f7f401ba48879817bb9e8fbb3a35b3e4a54f04497e4cd22c2b16142",
+      "source": "faults.c",
+      "source_sha256": "29b3e727bf85bb5d15a7abc997bb1b1c35e02f58fb65fe09459df810625bd0e4",
+      "symbols": {
+        "copy": {
+          "address": 66080,
+          "size": 12
+        }
+      }
+    },
     "aarch64/fixed": {
       "linker script": "fixed.ld",
       "linker_script_sha256": "5943fbbb0702003bc8e243562baf8de1379f0783110aae561c66a40bc87d364c",
@@ -320,56 +331,60 @@
       }
     },
     "aarch64/places.so": {
-      "sha256": "c0252f64d7f8e606487caf5237c3def32781a778690eaa5bc7316315914a9874",
+      "sha256": "612c3c2e09792e37a3e832c2226dc0b6e0465dc4ab29c846e5b429ec9bc1f1d3",
       "source": "places.c",
-      "source_sha256": "5904e6ba7a1fa07d71ba69e00e7c45e2e26596109f7b2b155b9d0280d6bd667e",
+      "source_sha256": "abcfa2250468c50561fbcf751c2d5b947a741787e55ccd697e8842296b31e341",
       "symbols": {
         "add_and_a_bit": {
-          "address": 66604,
+          "address": 66660,
           "size": 16
         },
         "add_lanes": {
-          "address": 66652,
+          "address": 66708,
           "size": 8
         },
         "add_long_lanes": {
-          "address": 66660,
+          "address": 66716,
           "size": 8
         },
         "add_with_carry": {
-          "address": 66596,
+          "address": 66652,
           "size": 8
         },
         "add_without_carry": {
-          "address": 66620,
-          "size": 8
-        },
-        "compare": {
-          "address": 66628,
-          "size": 8
-        },
-        "compare_again": {
-          "address": 66636,
-          "size": 8
-        },
-        "compare_other_way": {
-          "address": 66644,
-          "size": 8
-        },
-        "leave_a_word_below": {
           "address": 66676,
           "size": 8
         },
-        "leave_nothing_below": {
+        "compare": {
           "address": 66684,
+          "size": 8
+        },
+        "compare_again": {
+          "address": 66692,
+          "size": 8
+        },
+        "compare_other_way": {
+          "address": 66700,
+          "size": 8
+        },
+        "leave_a_word_below": {
+          "address": 66732,
+          "size": 8
+        },
+        "leave_nothing_below": {
+          "address": 66740,
           "size": 4
         },
         "load_from_the_caller": {
-          "address": 66668,
+          "address": 66724,
           "size": 8
         },
+        "load_global": {
+          "address": 66636,
+          "size": 16
+        },
         "nothing": {
-          "address": 66688,
+          "address": 66744,
           "size": 4
         }
       }
@@ -377,7 +392,7 @@
     "aarch64/promises.so": {
       "sha256": "0ec057462cb4e9dd02430afe6ee4849977b698b3e9d11ebd822947ddf7197c40",
       "source": "promises.c",
-      "source_sha256": "f1214a92e2b9890bd09d494c9af674a0ff4d5e6a356660ecf1c83d9686041a46",
+      "source_sha256": "9f669bd4e6218736280237a3d088fbf858de6cd57af0706a112a392742856d03",
       "symbols": {
         "count_ones": {
           "address": 66192,
@@ -396,7 +411,7 @@
     "aarch64/samples.so": {
       "sha256": "9dac2b0ff20ab24c19ade0ed0851849d8a6f9c31990718de2c44f041382dd164",
       "source": "../samples.py",
-      "source_sha256": "1a4cbaf54d4b638fe9bec49a88780d6cb394defb6b6be083a69f1c4a915a9c60"
+      "source_sha256": "6a3f1ad2b609172c7a96bb5aecf8f927caeab903a3715268bd8000d52e8701ca"
     },
     "aarch64/step.so": {
       "sha256": "7156a3ea36ea09344ca12ee46008509cccd513e7183a89f009efc7a397861ae8",
@@ -586,6 +601,93 @@
         }
       }
     },
+    "x86_64/faults.so": {
+      "sha256": "711f5cfcd0ee014df3635578e33d7efa575544662a050544aa21f90bdbe2deee",
+      "source": "faults.c",
+      "source_sha256": "29b3e727bf85bb5d15a7abc997bb1b1c35e02f58fb65fe09459df810625bd0e4",
+      "symbols": {
+        "always_stopped": {
+          "address": 5764,
+          "size": 9
+        },
+        "copy": {
+          "address": 5504,
+          "size": 7
+        },
+        "copy_again": {
+          "address": 5511,
+          "size": 13
+        },
+        "copy_all": {
+          "address": 5568,
+          "size": 26
+        },
+        "copy_all_by_pointer": {
+          "address": 5594,
+          "size": 27
+        },
+        "copy_all_from_anywhere": {
+          "address": 5621,
+          "size": 27
+        },
+        "copy_anything": {
+          "address": 5538,
+          "size": 7
+        },
+        "copy_from_anywhere": {
+          "address": 5524,
+          "size": 7
+        },
+        "copy_if_aligned": {
+          "address": 5553,
+          "size": 15
+        },
+        "copy_the_next": {
+          "address": 5545,
+          "size": 8
+        },
+        "copy_to_anywhere": {
+          "address": 5531,
+          "size": 7
+        },
+        "divide": {
+          "address": 5648,
+          "size": 7
+        },
+        "divide_or_zero": {
+          "address": 5665,
+          "size": 13
+        },
+        "divide_signed": {
+          "address": 5687,
+          "size": 6
+        },
+        "divide_signed_wider": {
+          "address": 5693,
+          "size": 12
+        },
+        "divide_then_load": {
+          "address": 5745,
+          "size": 19
+        },
+        "divide_wider": {
+          "address": 5655,
+          "size": 10
+        },
+        "load_then_divide": {
+          "address": 5705,
+          "size": 19
+        },
+        "load_then_divide_again": {
+          "address": 5724,
+          "size": 21
+        },
+        "remainder": {
+          "address": 5678,
+          "size": 9
+        }
+      }
+    },
     "x86_64/fixed": {
       "linker script": "fixed.ld",
       "linker_script_sha256": "5943fbbb0702003bc8e243562baf8de1379f0783110aae561c66a40bc87d364c",
@@ -718,215 +820,307 @@
       }
     },
     "x86_64/places.so": {
-      "sha256": "ddd5b8e85ed80f961376e910b4e4bb39b31c54a60cdb39b12c7de71d334d0b6f",
+      "sha256": "46d07a36de0a40bb450ab442bda7a1cccc22cb23634a0bf99275624019bcf0bf",
       "source": "places.c",
-      "source_sha256": "5904e6ba7a1fa07d71ba69e00e7c45e2e26596109f7b2b155b9d0280d6bd667e",
+      "source_sha256": "abcfa2250468c50561fbcf751c2d5b947a741787e55ccd697e8842296b31e341",
       "symbols": {
         "add_and_a_bit": {
-          "address": 6143,
+          "address": 6803,
           "size": 11
         },
         "add_and_a_byte": {
-          "address": 6154,
+          "address": 6814,
           "size": 10
         },
         "add_half_the_lanes": {
-          "address": 6267,
+          "address": 6927,
           "size": 5
         },
         "add_lanes": {
-          "address": 6234,
+          "address": 6894,
           "size": 5
         },
         "add_lanes_again": {
-          "address": 6239,
+          "address": 6899,
           "size": 13
         },
         "add_long_lanes": {
-          "address": 6252,
+          "address": 6912,
           "size": 5
         },
         "add_wide_lanes": {
-          "address": 6257,
+          "address": 6917,
           "size": 5
         },
         "add_wide_lanes_again": {
-          "address": 6262,
+          "address": 6922,
           "size": 5
         },
         "add_with_carry": {
-          "address": 6136,
+          "address": 6796,
           "size": 7
         },
         "add_without_carry": {
-          "address": 6164,
+          "address": 6824,
           "size": 5
         },
         "compare": {
-          "address": 6169,
+          "address": 6829,
           "size": 4
         },
         "compare_again": {
-          "address": 6173,
+          "address": 6833,
           "size": 7
         },
         "compare_in_registers": {
-          "address": 6184,
+          "address": 6844,
           "size": 14
         },
         "compare_other_way": {
-          "address": 6180,
+          "address": 6840,
           "size": 4
         },
         "copy_a_half": {
-          "address": 6211,
+          "address": 6871,
           "size": 3
         },
         "double_with_a_note": {
-          "address": 6334,
+          "address": 6994,
           "size": 8
         },
         "double_without_a_note": {
-          "address": 6342,
+          "address": 7002,
           "size": 9
         },
         "just_five": {
-          "address": 6322,
+          "address": 6982,
           "size": 6
         },
         "just_six": {
-          "address": 6328,
+          "address": 6988,
           "size": 6
         },
         "leave_a_word_below": {
-          "address": 6292,
+          "address": 6952,
           "size": 9
         },
         "leave_nothing_below": {
-          "address": 6301,
+          "address": 6961,
           "size": 4
         },
         "load_a_word": {
-          "address": 6319,
+          "address": 6979,
           "size": 3
         },
         "load_by_another_register": {
-          "address": 6278,
+          "address": 6938,
           "size": 8
         },
+        "load_by_fs": {
+          "address": 7074,
+          "size": 5
+        },
+        "load_by_fs_in_halves": {
+          "address": 7079,
+          "size": 15
+        },
+        "load_by_gs": {
+          "address": 7094,
+          "size": 5
+        },
+        "load_by_no_segment": {
+          "address": 7099,
+          "size": 4
+        },
         "load_from_the_caller": {
-          "address": 6272,
+          "address": 6932,
           "size": 6
         },
         "load_further_up": {
-          "address": 6286,
+          "address": 6946,
           "size": 6
         },
+        "load_global": {
+          "address": 7011,
+          "size": 9
+        },
+        "load_global_by_pointer": {
+          "address": 7020,
+          "size": 9
+        },
+        "load_the_next_global": {
+          "address": 7029,
+          "size": 9
+        },
         "nothing": {
-          "address": 6214,
+          "address": 6874,
           "size": 1
         },
         "rotate_halves": {
-          "address": 6206,
+          "address": 6866,
           "size": 5
         },
         "shift_and_carry": {
-          "address": 6198,
+          "address": 6858,
           "size": 5
         },
         "store_and_load": {
-          "address": 6305,
+          "address": 6965,
           "size": 14
         },
+        "store_by_fs": {
+          "address": 7126,
+          "size": 6
+        },
+        "store_by_gs": {
+          "address": 7103,
+          "size": 6
+        },
+        "store_by_gs_in_halves": {
+          "address": 7109,
+          "size": 17
+        },
+        "store_global": {
+          "address": 7038,
+          "size": 9
+        },
+        "store_global_in_halves": {
+          "address": 7047,
+          "size": 19
+        },
+        "store_half_a_global": {
+          "address": 7066,
+          "size": 8
+        },
         "swap_halves": {
-          "address": 6203,
+          "address": 6863,
           "size": 3
         },
         "twice_and_a_lost_register": {
-          "address": 6227,
+          "address": 6887,
           "size": 7
         },
         "twice_in_rax": {
-          "address": 6220,
+          "address": 6880,
           "size": 7
         },
         "twice_in_rbx": {
-          "address": 6215,
+          "address": 6875,
           "size": 5
         }
       }
     },
     "x86_64/promises.so": {
-      "sha256": "816682f23f9ea127ea2b43c9ccda52b748e683f936e608ce44135cf505a3128b",
+      "sha256": "940c13b215223fdd5f1d7eea96d8372c67a1b09f2e644068cf3351e589043b51",
       "source": "promises.c",
-      "source_sha256": "f1214a92e2b9890bd09d494c9af674a0ff4d5e6a356660ecf1c83d9686041a46",
+      "source_sha256": "9f669bd4e6218736280237a3d088fbf858de6cd57af0706a112a392742856d03",
       "symbols": {
+        "add_doubles": {
+          "address": 5955,
+          "size": 20
+        },
+        "add_doubles_again": {
+          "address": 5975,
+          "size": 20
+        },
+        "add_floats": {
+          "address": 6133,
+          "size": 75
+        },
+        "add_floats_at_once": {
+          "address": 6208,
+          "size": 31
+        },
+        "add_three": {
+          "address": 6075,
+          "size": 29
+        },
+        "add_three_again": {
+          "address": 6104,
+          "size": 29
+        },
         "count_ones": {
-          "address": 5344,
+          "address": 5836,
           "size": 20
         },
         "count_up_to_one": {
-          "address": 5387,
+          "address": 5879,
           "size": 9
         },
         "count_up_to_two": {
-          "address": 5364,
+          "address": 5856,
           "size": 23
         },
         "element_address": {
-          "address": 5293,
+          "address": 5785,
           "size": 5
         },
         "element_address_by_half": {
-          "address": 5298,
+          "address": 5790,
           "size": 7
         },
         "fill": {
-          "address": 5463,
+          "address": 6239,
           "size": 18
         },
         "fill_by_index": {
-          "address": 5481,
+          "address": 6257,
           "size": 19
         },
         "load_element": {
-          "address": 5276,
+          "address": 5768,
           "size": 4
         },
         "load_element_by_half": {
-          "address": 5280,
+          "address": 5772,
           "size": 6
         },
         "load_next_element": {
-          "address": 5286,
+          "address": 5778,
           "size": 7
         },
+        "multiply_doubles": {
+          "address": 5995,
+          "size": 20
+        },
+        "multiply_doubles_again": {
+          "address": 6015,
+          "size": 20
+        },
+        "subtract_doubles": {
+          "address": 6035,
+          "size": 20
+        },
+        "subtract_doubles_again": {
+          "address": 6055,
+          "size": 20
+        },
         "sum_by_index": {
-          "address": 5305,
+          "address": 5797,
           "size": 18
         },
         "sum_by_pointer": {
-          "address": 5323,
+          "address": 5815,
           "size": 21
         },
         "sum_down": {
-          "address": 5419,
+          "address": 5911,
           "size": 20
         },
         "sum_down_again": {
-          "address": 5439,
+          "address": 5931,
           "size": 24
         },
         "two_or_three": {
-          "address": 5396,
+          "address": 5888,
           "size": 23
         }
       }
     },
     "x86_64/samples.so": {
-      "sha256": "3983f5e474124427ee74a5cdb3f3ce7cc9ea2f30442c425761b6cf3cb4e25258",
+      "sha256": "f4a9253eab20af7d6ff4fd82f73ba157508f05f5bcb6b2b97b209b76bb38a820",
       "source": "../samples.py",
-      "source_sha256": "1a4cbaf54d4b638fe9bec49a88780d6cb394defb6b6be083a69f1c4a915a9c60"
+      "source_sha256": "6a3f1ad2b609172c7a96bb5aecf8f927caeab903a3715268bd8000d52e8701ca"
     },
     "x86_64/step.so": {
       "sha256": "1d7b8448408b6a90049d1e4c6bde84f86e5ac44fad5e5b8e5b2248850bffd257",

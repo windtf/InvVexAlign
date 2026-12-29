@@ -59,7 +59,26 @@ FUNCTION(just_six, "movl $6, %eax\n ret");
 FUNCTION(double_with_a_note, "leaq (%rsi, %rsi), %rax\n movq %rax, (%rdi)\n ret");
 FUNCTION(double_without_a_note, "leaq (, %rsi, 2), %rax\n ret");
 
+/* A word at an address that the code itself has. */
+FUNCTION(load_global, "movq 0x601080, %rax\n ret");
+FUNCTION(load_global_by_pointer, "movl $0x601080, %ecx\n movq (%rcx), %rax\n ret");
+FUNCTION(load_the_next_global, "movq 0x601088, %rax\n ret");
+FUNCTION(store_global, "movq %rdi, 0x601080\n ret");
+FUNCTION(store_global_in_halves, "movl %edi, 0x601080\n shrq $32, %rdi\n movl %edi, 0x601084\n ret");
+FUNCTION(store_half_a_global, "movl %edi, 0x601080\n ret");
+
+/* The same with an address that is relative to a segment, which starts anywhere. */
+FUNCTION(load_by_fs, "movq %fs:(%rdi), %rax\n ret");
+FUNCTION(load_by_fs_in_halves, "movl %fs:(%rdi), %eax\n movl %fs:4(%rdi), %edx\n shlq $32, %rdx\n orq %rdx, %rax\n ret");
+FUNCTION(load_by_gs, "movq %gs:(%rdi), %rax\n ret");
+FUNCTION(load_by_no_segment, "movq (%rdi), %rax\n ret");
+FUNCTION(store_by_gs, "movq %rsi, %gs:16(%rdi)\n ret");
+FUNCTION(store_by_gs_in_halves, "movl %esi, %gs:16(%rdi)\n shrq $32, %rsi\n addq $4, %rdi\n movl %esi, %gs:16(%rdi)\n ret");
+FUNCTION(store_by_fs, "movq %rsi, %fs:16(%rdi)\n ret");
+
 #else
+
+FUNCTION(load_global, "mov x1, #0x1080\n movk x1, #0x60, lsl #16\n ldr x0, [x1]\n ret");
 
 FUNCTION(add_with_carry, "adc x0, x0, x1\n ret");
 FUNCTION(add_and_a_bit, "and x2, x2, #1\n add x0, x0, x1\n add x0, x0, x2\n ret");

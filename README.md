@@ -125,7 +125,7 @@ There are two ways to check a folder again, and they show different things.
 
 `aligncheck recheck FOLDER --regenerate` also lifts the binaries again and compares. So it shows that *today's lifter still produces the saved semantics*.
 
-Neither shows that the lifter is right. No check that uses the lifter can. For that there is outside evidence: the tests run 6,413 small functions, with every form of every accepted instruction among them, both as lifted and in the Unicorn emulator, and compare all registers, all memory and the order of all accesses. Where Unicorn is no judge, as with AVX and floating point on x86-64, the processor itself is. That is testing, not proof.
+Neither shows that the lifter is right. No check that uses the lifter can. For that there is outside evidence: the tests run 6,414 small functions, with every form of every accepted instruction among them, both as lifted and in the Unicorn emulator, and compare all registers, all memory and the order of all accesses. Where Unicorn is no judge, as with AVX and floating point on x86-64, the processor itself is. That is testing, not proof.
 
 The same emulator has judged the tool as a whole. `make mutants` flips each bit of the machine code of `flip_pairs` in turn and asks for a verdict. Of the 744 mutants, the tool proved 72 equivalent and 137 different, and the emulator [agreed every time](docs/mutants.md). The others ended in `UNKNOWN`. Only nine of those still work, and each of the nine has an instruction that the lifter refuses.
 
@@ -198,7 +198,7 @@ A misspelt setting is an error. [`cases/invalid.toml`](cases/invalid.toml) shows
 
 - The contract, and that each image is loaded at the address in the evidence.
 - That valid memory can be read and written without a fault, that nobody else touches it, and that code does not change.
-- That the lifted semantics are right, and so are Bitwuzla and the 14,000 lines of Python here.
+- That the lifted semantics are right, and so are Bitwuzla and the 15,000 lines of Python here.
 
 **What a proof leaves out**
 

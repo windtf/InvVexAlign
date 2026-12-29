@@ -98,8 +98,12 @@ class _Lifter:
     def __init__(self, project: angr.Project, symbol: str, abi: Abi, contract: Contract):
         self.project = project
         self.memory = contract.fixed
+        self.historical = contract.profile == HISTORICAL
+        #: Whether the code uses a fixed address that the contract does not name.
+        self.elsewhere = False
         self.shared_stack = contract.shared_stack
         self.indices = contract.indices
+        self.two_nans = contract.two_nans
         self.abi = abi
         self.image = project.loader.main_object
         self.symbol = symbol
@@ -134,6 +138,7 @@ class _Lifter:
                 self.refused[problem.address] = problem
                 self.constants.clear()
                 self.used.clear()
+                self.elsewhere = False
                 continue
             break
         first = self._name(self.code.start)
@@ -144,7 +149,7 @@ class _Lifter:
             image=(self.image.min_addr, self.image.max_addr + 1),
             address=self.code.start,
             notes=tuple(f"reads {len(data)} constant bytes of its own image at {at:#x}" for at, data in sorted(self.constants.items())),
-            fixed=self.fixed if self.memory else (),
+            fixed=self.fixed if self.memory or self.elsewhere else (),
             constants=tuple(sorted(self.constants.items())),
             tables=tuple((place.start, self._bytes(place.start, len(place))) for place in sorted(self.used, key=lambda place: place.start)),
             code=self._bytes(self.code.start, len(self.code)),
@@ -286,6 +291,7 @@ class _Lifter:
                 corrections={i.address: listing.correction(self.abi.isa, i) for i in block.instructions},
                 tables=lambda value, known=near[address]: self._look_up(value, known),
                 indices=self._indices(block),
+                two_nans=self.two_nans,
             )
             effects[address] = effect
             for leave in effect.exits:
@@ -311,8 +317,16 @@ class _Lifter:
         return {i.address: (name, self.indices) for i in block.instructions if (name := listing.index_register(self.abi.isa, i))}
 
     def _ordinary(self, address: int, size: int) -> bool:
-        """Whether a range at a fixed address belongs to the memory that the contract names."""
-        return any(address in place and address + size - 1 in place for place in self.memory.values())
+        """Whether a range at a fixed address is memory like any other.
+
+        It is if the contract names it. Under a historical contract, everything is but code and constants.
+        """
+        if any(address in place and address + size - 1 in place for place in self.memory.values()):
+            return True
+        if not self.historical or any(address < end and first < address + size for first, end in self.fixed):
+            return False
+        self.elsewhere = True
+        return True
 
     def _constant(self, address: int, size: int) -> bytes | None:
         """The bytes of a range of the image that is never written."""

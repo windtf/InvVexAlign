@@ -2,9 +2,10 @@
 
 Two lifted functions that end differently may only show a mistake in the lifter. So a
 difference is a verdict only if engines that read the machine code by themselves have run
-both functions, both came back to their caller, each left behind exactly what the lifted
-code did, and these outputs differ in the place where the lifted ones do. An engine that
-is missing, gives up or sees something else leaves the question open.
+both functions, each came back to its caller and left behind exactly what the lifted code
+did, or was stopped by the same fault at the same instruction, and these endings differ in
+the place where the lifted ones do. An engine that is missing, gives up or sees something
+else leaves the question open.
 """
 
 from __future__ import annotations
@@ -13,7 +14,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from .contract import HISTORICAL, Problem
-from .traces import Mismatch, Output, Sample, extent, first_difference, public_memory, stretches
+from .machine import Fault
+from .traces import Ending, Mismatch, Sample, extent, first_difference, public_memory, stretches
 
 AGREES, DISAGREES, SKIPPED = "agrees", "disagrees", "skipped"
 SIDES = ("left", "right")
@@ -29,8 +31,8 @@ class Replay:
     detail: str = ""
     #: Whether the engine reads the machine code by itself.
     independent: bool = False
-    #: What the function left behind, if it came back.
-    output: Output | None = None
+    #: What the function left behind, if it came back, or the fault that stopped it.
+    output: Ending | None = None
     #: How the program was laid out, and what the engine saw.
     record: Mapping[str, object] = field(default_factory=dict)
 
@@ -61,8 +63,10 @@ def doubt(problem: Problem, sample: Sample, mismatch: Mismatch, replays: Sequenc
     return ""
 
 
-def shown(problem: Problem, sample: Sample, output: Output) -> dict:
-    """What a caller sees after a function has returned: its observable memory and its results."""
+def shown(problem: Problem, sample: Sample, output: Ending) -> dict:
+    """What a caller sees after a function has returned: its observable memory and its results. Or the fault that stopped it."""
+    if isinstance(output, Fault):
+        return {"stopped by": output.signal.name, "at": output.at}
     contract = problem.contract
     everything = contract.profile == HISTORICAL
     before = public_memory(problem, sample)

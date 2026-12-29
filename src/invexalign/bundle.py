@@ -38,7 +38,7 @@ from .rules import EQUIVALENCE, SAFETY, TERMINATION, Invariants, Rank, Rules
 from .smtlib import Printer, Reader, logic_of, operations
 from .solver import peak_memory
 from .terms import HeapValue, Term, show, var
-from .traces import BLIND, HELD_OUT, Mismatch, extent, memory_to_json, output_of, pair_to_json, public_memory, rule_to_json
+from .traces import BLIND, HELD_OUT, Mismatch, ending_of, extent, memory_to_json, pair_to_json, public_memory, rule_to_json
 
 SCHEMA = 2
 #: Bundles of version 1 can be read, too. Theirs may lack the machine code of the functions, the contract's
@@ -62,7 +62,9 @@ def model(problem: Problem) -> Iterator[str]:
         if places := {address + i for first in (party.function.constants, party.function.tables) for address, data in first for i in range(len(data))}:
             yield f"{party.label} reads up to {len(places)} bytes of constants in its own image. They hold what the file says, and nothing writes to them."
     if problem.contract.profile == HISTORICAL:
-        yield "The memory accesses of both functions do not fault. Whether they stay in the named memory is a separate claim."
+        yield "No access faults because of where it goes. Whether both functions stay in the named memory is a separate claim."
+        if any(isinstance(e, Check) and not e.granted for e in events):
+            yield "A misaligned operand or a division without a result stops a function. That has to happen to both or to neither, with the same signal."
         if problem.contract.shared_stack:
             yield "Both functions start with the same stack pointer, and their stack is public memory like any other."
         else:
@@ -73,13 +75,15 @@ def model(problem: Problem) -> Iterator[str]:
         yield "The named memory and the stacks are ordinary memory: a valid access does not fault, unless its instruction needs an aligned address."
     else:
         yield "The buffer and the stacks are ordinary memory: valid accesses do not fault, at any alignment."
+    if segments := sorted({"fs", "gs"} & {name for p in problem.parties for name in p.function.used}):
+        yield f"The segment of {' and that of '.join(segments)} may start anywhere, but at the same address for both functions."
     if any(isinstance(e, Open) for e in events):
         yield "Where the processor's manual leaves a result open, nothing is known about it, and each time it may be another one."
     if abstract := [o.name for o in operations(*(term for p in problem.parties for term in p.function.terms))]:
         names = ", ".join(abstract)
         yield f"All that a proof knows about {names} is that equal operands and rounding modes give equal results, and the laws that a query states."
     yield "Nothing else runs: no other thread, signal or device touches the memory or the registers."
-    yield "Timing, faults and other side channels are not compared."
+    yield "Timing, what memory holds after a fault, and other side channels are not compared."
 
 
 class BundleError(ValueError):
@@ -284,7 +288,7 @@ def _counterexample(outcome: Outcome, case: Case) -> dict:
             "registers at entry": {name: hex(first.registers[name]) for name in party.abi.registers},
             "return address": hex(example.pair.ghosts[str(party.return_address.param)]),  # type: ignore[arg-type]
             "every other stack byte": rule_to_json(first.memory[STACK].background),  # type: ignore[arg-type]
-            "output": shown(problem, sample, output_of(problem, party, trace)),
+            "output": shown(problem, sample, ending_of(problem, party, trace)),  # type: ignore[arg-type]
         }
     memory = public_memory(problem, sample)
     unseen = {r.name: extent(r, sample.inputs) for r in problem.contract.regions if r.name not in sample.contents}
@@ -326,7 +330,7 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
         if name != SAFETY or not strict
     ]
     assumed = [a.note for a in (problem.assumptions() if strict else problem.premises())]
-    assumed += [fact.text for fact in problem.at_entry if fact.kind == ASSUMED]
+    assumed += [fact.text for fact in (*problem.everywhere, *problem.at_entry) if fact.kind == ASSUMED]
     assumed += [f"contract: {text}" for text in problem.contract.left_out]
     further = [a.note for a in problem.assumptions() if a.note not in assumed]
     counters: dict[str, Any] = {

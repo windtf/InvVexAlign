@@ -16,24 +16,26 @@ functions that ends differently, and that engines which do not share the lifter 
 from __future__ import annotations
 
 import time
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 
 from .aliasing import settle
 from .confirm import Replayer, conflict, doubt
 from .contract import Fact, Problem
 from .graph import START, Graph, Node, explore, graph_checks, structural_problems
 from .learn import Vocabulary, candidate_facts, states_at_nodes
-from .machine import ASTRAY, RETURNED, UNFINISHED, UNSAFE, UNSUPPORTED, in_words
+from .machine import ASTRAY, FAULTED, RETURNED, UNFINISHED, UNSAFE, UNSUPPORTED, in_words
 from .outcome import DIFFERENT, EQUIVALENT, UNDECIDED, Attempt, Checked, Counterexample, Outcome, Settings
 from .refine import find_ranks, minimise, refine
 from .rules import EQUIVALENCE, Obligation, Rules, claim_of
 from .search import Candidate, candidates, rejection, short_runs
 from .solver import SAT, UNSAT, in_parallel
-from .traces import BLIND, FOUND, HELD_OUT, TRAINING, Pair, Sample, compare, observe, plan_samples, smaller
+from .traces import BLIND, FOUND, HELD_OUT, TRAINING, Pair, Sample, TestPlan, compare, observe, plan_samples, rounder, smaller, stopped_alike
 from .witness import allowed_samples, entry_samples
 
 #: Longest pair of runs, in rows, that is worth adding to the training set.
 LONGEST_LESSON = 500
+#: Blocks that a planned run gets at first.
+SOON = 500
 #: How many different endings to run again before giving up on confirming one.
 REPLAYS = 8
 
@@ -68,8 +70,13 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
     if judge(outcome, outcome.pairs, replay):
         return outcome
 
-    training = [p for p in outcome.pairs if p.sample.split == TRAINING]
-    held_out = [p for p in outcome.pairs if p.sample.split == HELD_OUT]
+    # From here on, every run has returned, except for those that a fault stops on both sides. They teach nothing.
+    returned = [p for p in outcome.pairs if not stopped_alike(problem, p)]
+    if not returned:
+        outcome.kind, outcome.reason = "tests", "a fault stops both functions in every test"
+        return outcome
+    training = [p for p in returned if p.sample.split == TRAINING]
+    held_out = [p for p in returned if p.sample.split == HELD_OUT]
     attempts: list[Attempt] = []
     solved: list[Pair] = []  # runs on inputs that the solver found
     for number in range(settings.rounds):
@@ -113,6 +120,7 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
             with clock("counterexample search"):
                 fresh = _runs(problem, _inputs_from(attempt, problem, settings, asked, f"found-{number}-{len(attempts)}"), settings)
             outcome.pairs += fresh
+            fresh = [p for p in fresh if not stopped_alike(problem, p)]
             # An input from the solver can be too long to run. Then the next alignment may still do.
             if judge(outcome, fresh, replay, but_not=UNFINISHED):
                 outcome.attempt = attempt
@@ -146,23 +154,49 @@ def _runs(problem: Problem, samples: Iterable[Sample], settings: Settings) -> li
     return [p for s in samples if (p := observe(problem, s, settings.plan.limit)) is not None]
 
 
-def _planned_runs(problem: Problem, planned: Sequence[Sample], split: str, settings: Settings) -> list[Pair]:
-    """Run the planned samples of one kind. One that takes too long gives way to the first smaller one that does not.
+def _in_time(problem: Problem, sample: Sample, plan: TestPlan, helped: Collection[str]) -> Pair | None:
+    """Run both functions on a sample. If that takes too long, it gives way to the first one with smaller numbers that does not.
 
-    If the contract allows none of them, the solver finds some that it does allow.
+    Most runs of more than a few hundred blocks never end, so everything gets a short time at first.
     """
+    first = None
+    for limit in dict.fromkeys((min(SOON, plan.limit), plan.limit)):
+        if (first := observe(problem, sample, limit)) is None or first.finished:
+            return first
+        for other in smaller(problem, plan, sample, helped):
+            if (pair := observe(problem, other, limit)) is not None and pair.finished:
+                return pair
+    return first
+
+
+def _planned_runs(problem: Problem, planned: Sequence[Sample], split: str, settings: Settings) -> list[Pair]:
+    """Run the planned samples of one kind.
+
+    One in which a fault stops both functions stays, but gets company from a similar one without a fault. If the
+    contract allows none of the samples, or if a fault stops both functions in each, the solver finds some better ones.
+    """
+    runs: list[Pair] = []
+    helped: set[str] = set()
+
+    def ran(sample: Sample) -> Pair | None:
+        if (pair := _in_time(problem, sample, settings.plan, helped)) is not None and pair.sample is not sample:
+            # What made this run shorter will probably do the same for the next one.
+            helped.clear()
+            helped.update(name for name, value in pair.sample.inputs.items() if value != sample.inputs[name])
+        return pair
+
     samples = [s for s in planned if s.split == split]
-    runs = _runs(problem, samples, settings)
-    if samples and not runs and (problem.contract.assume or problem.contract.left_out):
+    for sample in samples:
+        if (pair := ran(sample)) is None:
+            continue
+        runs.append(pair)
+        if stopped_alike(problem, pair):
+            others = (p for s in rounder(problem, settings.plan, pair.sample) if (p := ran(s)) is not None)
+            runs += [other] if (other := next((p for p in others if not stopped_alike(problem, p)), None)) else []
+    if samples and all(stopped_alike(problem, p) for p in runs) and (runs or problem.contract.assume or problem.contract.left_out):
         asked = allowed_samples(problem, short_runs(problem), split, settings.plan.samples, settings.solver, settings.budget, settings.jobs)
-        runs = _runs(problem, asked, settings)
-    found = []
-    for pair in runs:
-        if not pair.finished:
-            shorter = (p for s in smaller(problem, settings.plan, pair.sample) for p in _runs(problem, [s], settings))
-            pair = next((p for p in shorter if p.finished), pair)
-        found.append(pair)
-    return found
+        runs += [pair for sample in asked if (pair := ran(sample)) is not None]
+    return runs
 
 
 def _contradiction(problem: Problem, graph: Graph, blind: Sequence[Pair]) -> str:
@@ -170,6 +204,8 @@ def _contradiction(problem: Problem, graph: Graph, blind: Sequence[Pair]) -> str
     for pair in blind:
         if mismatch := compare(problem, pair):
             return f"{mismatch.what} differs in the blind run {pair.sample.id}"
+        if stopped_alike(problem, pair):
+            continue
         if pair.finished and ({pair.left.status, pair.right.status} != {RETURNED} or _undescribed(graph, [pair])):
             return f"the graph does not describe the blind run {pair.sample.id}"
     return ""
@@ -233,19 +269,20 @@ def judge(outcome: Outcome, pairs: Sequence[Pair], replay: Replayer | None, but_
         pair, mismatch = example.pair, example.mismatch
         outcome.counterexample = example
         outcome.verdict, outcome.kind = DIFFERENT, "counterexample"
-        outcome.reason = f"{_inputs(pair.sample.inputs)}, {mismatch.what} is {mismatch.left:#x} on the left and {mismatch.right:#x} on the right"
+        outcome.reason = f"{_inputs(pair.sample.inputs)}, {mismatch}"
         if example.doubt:
             outcome.verdict, outcome.kind = UNDECIDED, "replay" if conflict(example.replays) else "unconfirmed"
             outcome.reason = f"{outcome.reason} when lifted, but {example.doubt}"
         return True
     endings = {
         UNSAFE: ("safety", "safety failure"),
+        FAULTED: ("safety", "safety failure"),
         ASTRAY: ("return", "a wrong return"),
         UNSUPPORTED: ("unsupported", "unsupported behaviour"),
         UNFINISHED: ("budget", "a run did not finish"),
     }
     for status, (kind, words) in endings.items():
-        for pair in pairs:
+        for pair in (p for p in pairs if not stopped_alike(problem, p)):
             for party, trace in zip(problem.parties, (pair.left, pair.right), strict=True):
                 if trace.status == status != but_not:
                     outcome.verdict, outcome.kind = UNDECIDED, kind
@@ -294,7 +331,7 @@ def _inputs_from(attempt: Attempt, problem: Problem, settings: Settings, asked: 
 
 # ----------------------------------------------------------------- explaining
 
-_IMPORTANCE = ("entry", "exits", "fault", "safety", "stack", "coverage", "frame", "preservation", "output")
+_IMPORTANCE = ("entry", "exits", "fault", "trap", "safety", "stack", "coverage", "frame", "preservation", "output")
 
 
 def explain(failures: Sequence[Checked], attempt: Attempt | None) -> tuple[str, str]:

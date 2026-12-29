@@ -28,15 +28,18 @@ import re
 import struct
 from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass
+from signal import SIGFPE, SIGSEGV, Signals
 from typing import Any, NoReturn
 
 from angr import SimState, claripy, sim_options
 from angr.engines.vex.heavy.heavy import HeavyVEXMixin
 from angr.errors import SimError
 from angr.state_plugins.plugin import SimStatePlugin
+from pyvex.const import get_type_size
+from pyvex.expr import op_arg_types
 
+from . import floats, operations
 from . import instructions as listing
-from . import operations
 from . import terms as t
 from .contract import within
 from .instructions import NOTHING, Correction
@@ -314,9 +317,9 @@ class SymbolicMemory(SimStatePlugin):
         self._expect_aligned(addr, value.sort // 8)  # type: ignore[operator]
         self._record(Store(self._here(), self.translate(addr), value, self._region(addr), guard, self._reached()))
 
-    def expect(self, condition: Term, fault: str, *, granted: bool = False) -> None:
+    def expect(self, condition: Term, fault: str, *, granted: bool = False, signal: Signals = SIGSEGV) -> None:
         """Note that the processor faults here unless a condition holds, or that the contract grants the condition."""
-        check = Check(self._here(), condition, fault, self._reached(), granted)
+        check = Check(self._here(), condition, fault, self._reached(), granted, signal)
         if condition is not t.TRUE and check not in self.events:
             self._record(check)
 
@@ -380,11 +383,14 @@ class _Leaving:
 class RecordingEngine(HeavyVEXMixin):
     """angr's VEX engine, with every exit written down and nothing approximated."""
 
-    def __init__(self, project: Any, abi: Abi, flag_operations: Collection[int | None], indices: Mapping[int, tuple[str, range]]):
+    def __init__(self, project: Any, abi: Abi, flag_operations: Collection[int | None], indices: Mapping[int, tuple[str, range]], two_nans: bool):
         super().__init__(project)
         self.abi = abi
         #: For some instructions by address, the index register and the values that the contract allows it to have there.
         self.indices = indices
+        #: Whether both operands of an addition or a multiplication may be NaNs, and which of those have been seen.
+        self.two_nans = two_nans
+        self._combined: set[Term] = set()
         #: What the flag operation can be when the block starts. None stands for
         #: whatever the function's caller left there.
         self.flag_operations = flag_operations
@@ -555,7 +561,9 @@ class RecordingEngine(HeavyVEXMixin):
         if self.correction.quotient and op.startswith("Iop_DivMod"):
             dividend, divisor = (self.state.memory.translate(a) for a in args)
             fits = operations.quotient_fits(op.startswith("Iop_DivModS"), self.correction.quotient, dividend, divisor)
-            self.state.memory.expect(fits, "a division by zero, or a quotient that does not fit")
+            self.state.memory.expect(fits, "a division by zero, or a quotient that does not fit", signal=SIGFPE)
+            if fits is t.FALSE:  # nothing comes after this, whatever the result
+                return claripy.BVV(0, get_type_size(op_arg_types(op)[0]))
         if FROM_ANGR.fullmatch(op):
             try:
                 return super()._perform_vex_expr_Op(op, args)
@@ -568,7 +576,18 @@ class RecordingEngine(HeavyVEXMixin):
             self._refuse(f"operation-{op.removeprefix('Iop_')}")
         translate = self.state.memory.translate
         mode = translate(self._register("sseround")) if "sseround" in self.abi.registers else None
-        return self._as_expression(meaning(operations.Machine(self.abi.isa, mode, self.correction.fused), [translate(a) for a in args]))
+        result = meaning(operations.Machine(self.abi.isa, mode, self.correction.fused), [translate(a) for a in args])
+        if not self.two_nans:
+            self._expect_numbers(result)
+        return self._as_expression(result)
+
+    def _expect_numbers(self, result: Term) -> None:
+        """Note that the contract promises something about each new addition and multiplication."""
+        for term in floats.commutative(result):
+            _, a, b = term.args
+            if a is not b and term not in self._combined:
+                self._combined.add(term)
+                self.state.memory.expect(floats.at_most_one_nan(a, b), "the contract allows only one of two operands to be a NaN", granted=True)
 
     def _as_expression(self, result: Term) -> Any:
         """A term for angr to carry along: a symbol that stands for it, unless it is a number."""
@@ -640,11 +659,12 @@ def execute(
     corrections: Mapping[int, Correction] | None = None,
     tables: Callable[[Term], Collection[range]] = lambda address: (),
     indices: Mapping[int, tuple[str, range]] | None = None,
+    two_nans: bool = True,
 ) -> Effect:
     """Run one block of the function that occupies ``code``, from an arbitrary state."""
     translate = Translator({**abi.registers, **{name: 8 * place(abi.isa, name)[1] for name in abi.ignored}})
     memory = SymbolicMemory(translate, constants, translate.variables[abi.stack_pointer], code.start, (), ordinary, frame, corrections, tables)
-    engine = RecordingEngine(project, abi, flag_operations, indices or {})
+    engine = RecordingEngine(project, abi, flag_operations, indices or {}, two_nans)
     try:
         outcome = engine.process(fresh_state(project, abi, memory), irsb=irsb, force_addr=irsb.addr)
     except Refused as problem:

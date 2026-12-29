@@ -25,7 +25,7 @@ from invexalign import image, isa, native
 from invexalign import instructions as listing
 from invexalign.forms import FORMS
 from invexalign.lift import IMAGE_BASES, lift_symbol, open_binary
-from invexalign.machine import EXIT, PUBLIC, RETURNED, STACK, UNSAFE, Check, Open, run
+from invexalign.machine import EXIT, FAULTED, PUBLIC, RETURNED, STACK, Check, Open, run
 from invexalign.terms import HeapValue, bvnot
 
 BUILD = pathlib.Path(__file__).resolve().parents[1] / "fixtures" / "build"
@@ -342,7 +342,7 @@ def test_a_division_faults_if_the_quotient_does_not_fit(bench):
             state = bench.state(draw, 0)
             if number % 3:  # a quotient that is the largest or the smallest one that fits, or one step beyond
                 on_the_border(state, sample.about == "idiv", width, sample.code[0].split(maxsplit=1)[1], draw)
-            fault = bench.lifted(function, state).status == UNSAFE
+            fault = bench.lifted(function, state).status == FAULTED
             assert bench.once(function.address, state).signal == (8 if fault else 0), (sample, number)
             found[form, fault] += 1
     assert len(found) == 2 * 18 and min(found.values()) >= 5, found

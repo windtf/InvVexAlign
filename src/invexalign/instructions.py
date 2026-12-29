@@ -121,6 +121,8 @@ _X86_BITS = ("bt", "btc", "btr", "bts")
 _X86_FUSED = ("vfmadd", "vfmsub", "vfnmadd", "vfnmsub")
 #: The prefix that makes operands 16 bits wide.
 _X86_SHORT = 0x66
+#: The prefixes for the two segments that do not start at zero, fs and gs.
+_X86_SEGMENTS = (0x64, 0x65)
 #: The prefixes from before AVX, without REX.
 _X86_PREFIXES = bytes((0xF0, 0xF2, 0xF3, 0x2E, 0x36, 0x3E, 0x26, 0x64, 0x65, _X86_SHORT, 0x67))
 #: Opcodes of one and of two bytes whose last three bits name a register.
@@ -170,8 +172,9 @@ def _x86_trap(instruction: Instruction) -> str | None:
     if " " in name:  # lock, rep and the like
         return name.replace(" ", "-")
     lock_or_repeat, segment, _, address_size = instruction.prefix
-    if address_size and any(o.type == _MEMORY for o in instruction.operands):
+    if any(o.type == _MEMORY for o in instruction.operands):
         address_size = 0  # an address of 32 bits, which the lifted code shows
+        segment = 0 if segment in _X86_SEGMENTS else segment  # the same goes for the start of a segment
     if (tested("x86_64", instruction) or name in ("mov", "lea")) and (lock_or_repeat or segment or address_size):
         return f"{name}-with-prefix"
     kinds = _x86_kinds(instruction)

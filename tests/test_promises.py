@@ -1,9 +1,11 @@
-"""Three more things that a command line of the original can say.
+"""Promises that the original has, and that a contract can make, too.
 
 With ``--bound`` it looks only at runs that enter each block a few times, and with ``--verify_nacl``
-the index register of each access to memory is a small number. Both narrow the claim: a proof says
-nothing about the other runs, and a difference that only they have is none. ``--alignment_predicate``
-narrows nothing. It helps the search, and the evidence says that there was help.
+the index register of each access to memory is a small number. It always takes for granted that the
+order of the operands of a sum or a product does not matter, which is true unless both are NaNs.
+All three narrow the claim: a proof says nothing about the other runs, and a difference that only
+they have is none. ``--alignment_predicate`` narrows nothing. It helps the search, and the evidence
+says that there was help.
 """
 
 import copy
@@ -18,6 +20,7 @@ from building import ARM, ROOT, X86, described
 from invexalign import bundle
 from invexalign.case import CaseError, MemoryPlan, from_mapping
 from invexalign.confirm import AGREES
+from invexalign.floats import F64
 from invexalign.graph import END, START
 from invexalign.lift import lift
 from invexalign.recheck import recheck
@@ -53,6 +56,16 @@ def ones(right, rounds=None, **more):
     return pair("count_ones", right, {"X": "rdi"}, 32, **({"rounds": rounds} if rounds else {}), **more)
 
 
+def numbers(name, nans="at most one", places=TWO):
+    """Two functions that do the same with floating-point numbers, in another order."""
+    return pair(name, f"{name}_again", places, 64, nans=nans)
+
+
+def sums(nans="at most one", right="add_floats_at_once"):
+    places = {"P": "rdi", "I": "rsi", "N": "edx"}
+    return pair("add_floats", right, places, inputs={"P": 64, "I": 64, "N": 32}, nans=nans)
+
+
 def helped(predicate, left="sum_down", right="sum_down_again", places=None, returns=64, **search):
     return pair(left, right, places or {"X": "rdi"}, returns, search={"predicate": predicate, **search})
 
@@ -68,6 +81,9 @@ PROVED = {
     "no more than one": ones("count_up_to_one", 1),
     "three rounds of the same loop on both processors": ones("count_ones", 3, on=(X86, ARM)),
     "both promises": summed(indices=NACL, rounds=2),
+    "a sum in either order": numbers("add_doubles"),
+    "a product in either order": numbers("multiply_doubles"),
+    "sums at once and in the other order": sums(),
     "a predicate from somebody else": helped("(= L.rdi R.rcx)"),
     "a predicate with memory": helped(SAME_ELEMENT, *FILL, predicate_with_memory=True),
 }
@@ -80,6 +96,11 @@ DIFFER = {
     "three ones": (ones("count_up_to_two", 3), "return value"),
     "any number of ones": (ones("count_up_to_two"), "return value"),
     "two ones": (ones("count_up_to_one", 2), "return value"),
+    "a sum of two NaNs": (numbers("add_doubles", "any"), "return value"),
+    "a product of two NaNs": (numbers("multiply_doubles", "any"), "return value"),
+    "sums of two NaNs at once": (sums("any"), "the byte"),
+    "a difference in either order": (numbers("subtract_doubles"), "return value"),
+    "three numbers, two of them first": (numbers("add_three", places={"X": "rdi", "Y": "rsi", "Z": "rdx"}), "return value"),
 }
 
 OPEN = {
@@ -126,6 +147,12 @@ def test_every_test_keeps_the_promises():
         assert all(0x10 <= p.sample.inputs["I"] <= 0xFFFF_FFF0 for p in outcome(name).pairs if p.sample.inputs.get("N", 1))
     assert outcome("three ones").counterexample.pair.sample.inputs["X"].bit_count() == 3
     assert outcome("two ones").counterexample.pair.sample.inputs["X"].bit_count() == 2
+    for name, both in (("a sum of two NaNs", True), ("a difference in either order", False)):
+        example = outcome(name).counterexample.pair
+        assert example.left.two_nans == example.right.two_nans == all(F64.is_nan(example.sample.inputs[i]) for i in TWO) == both
+    assert not any(
+        run.two_nans for name in ("a sum in either order", "sums at once and in the other order") for p in outcome(name).pairs for run in (p.left, p.right)
+    )
 
 
 def test_a_bounded_claim_lists_every_run():
@@ -138,7 +165,16 @@ def test_a_bounded_claim_lists_every_run():
 
 # ---------------------------------------------------------------- the evidence
 
-KEPT = ["an index below 2^32 on both processors", "an index in a loop", "both promises", "a predicate with memory", "another element", "two ones"]
+KEPT = [
+    "an index below 2^32 on both processors",
+    "an index in a loop",
+    "both promises",
+    "sums at once and in the other order",
+    "a predicate with memory",
+    "another element",
+    "two ones",
+    "a sum of two NaNs",
+]
 
 
 def relift(some, side):
@@ -173,12 +209,17 @@ def test_a_saved_difference_can_be_run_again(saved, name):
 
 
 def test_the_result_says_what_was_promised_and_who_helped(saved):
-    said = {name: json.loads((saved(name) / "result.json").read_text()) for name in ("both promises", "a predicate with memory")}
+    said = {
+        name: json.loads((saved(name) / "result.json").read_text())
+        for name in ("both promises", "a predicate with memory", "sums at once and in the other order")
+    }
     promises = {
         "contract: every index register is from 0x10 to 0xfffffff0 at each access to memory",
         "contract: no block of either function runs more than 2 times",
     }
     assert promises <= set(said["both promises"]["assumptions"]) and not promises & set(said["a predicate with memory"]["assumptions"])
+    numbers = "contract: no addition or multiplication of floating-point numbers has two operands that are NaNs"
+    assert [name for name, result in said.items() if numbers in result["assumptions"]] == ["sums at once and in the other order"]
     assert said["both promises"]["assistance"] == "none"
     assert said["a predicate with memory"]["assistance"] == f"the alignment predicate {SAME_ELEMENT}"
 
@@ -199,6 +240,7 @@ def altered(folder, target, change):
 CHANGED = {
     "a promise is gone": ("both promises", ("case.json", lambda c: c["contract"].pop("indices")), "what the contract does not promise"),
     "a promise is wider": ("both promises", ("case.json", lambda c: c["contract"].update(indices=[0, 1 << 32])), "what the contract does not promise"),
+    "any NaNs": ("sums at once and in the other order", ("case.json", lambda c: c["contract"].pop("nans")), "what the contract does not promise"),
     "more rounds": ("both promises", ("case.json", lambda c: c["contract"].update(rounds=3)), "obligation .* is missing"),
     "nobody helped": ("a predicate with memory", ("result.json", lambda r: r.update(assistance="none")), "had this help: none"),
     "the help is gone from the case": ("a predicate with memory", ("case.json", lambda c: c.pop("search")), "According to case.json it had: none"),
@@ -221,6 +263,11 @@ def test_a_changed_promise_is_found_out(saved, tmp_path, name, bitwuzla):
 
 REFUSED = {
     "a strict contract with a limit on rounds": (lambda d: d["contract"].update(profile="strict"), "only a historical contract"),
+    "a strict contract without two NaNs": (
+        lambda d: (d["contract"].pop("rounds"), d["contract"].pop("indices"), d["contract"].update(profile="strict", nans="at most one")),
+        "only a historical contract",
+    ),
+    "some other number of NaNs": (lambda d: d["contract"].update(nans="none"), "must be any or at most one"),
     "a limit of nothing": (lambda d: d["contract"].update(rounds=0), "at least 1"),
     "one end of a range": (lambda d: d["contract"].update(indices=[16]), "lowest and the highest"),
     "a range that is upside down": (lambda d: d["contract"].update(indices=[17, 16]), "lowest and the highest"),

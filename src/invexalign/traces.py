@@ -20,10 +20,12 @@ from collections import Counter
 from collections.abc import Collection, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from functools import cached_property
+from itertools import combinations, islice
+from signal import Signals
 
 from .contract import ASSUMED, HISTORICAL, Party, Problem, Region, merged
 from .isa import FLAGS_AS_THEY_ARE
-from .machine import CONSTANTS, ENTRY, LEFT_OUT, PUBLIC, RETURNED, STACK, UNFINISHED, Layout, Path, Trace, run
+from .machine import CONSTANTS, ENTRY, LEFT_OUT, PUBLIC, RETURNED, STACK, UNFINISHED, Fault, Layout, Path, Trace, run
 from .terms import HeapValue, evaluate, mask
 
 TRAINING, HELD_OUT, BLIND, FOUND = "training", "held-out", "blind", "found by the solver"
@@ -246,17 +248,33 @@ def _samples(problem: Problem, plan: TestPlan, split: str, counts: tuple[int, ..
                 yield Sample(name, split, values, _contents(contract.regions, values, pattern, draw), seed, background=_background(problem, seed))
 
 
-def smaller(problem: Problem, plan: TestPlan, sample: Sample) -> Iterator[Sample]:
-    """The same test with a small number for one input after the other, and at last for all of them.
+def smaller(problem: Problem, plan: TestPlan, sample: Sample, first: Collection[str] = ()) -> Iterator[Sample]:
+    """The same test with a small number for some inputs: for the ``first``, then for one after the other, and at last for all.
 
     This is for a run that takes too long, since a random number is often how many times a loop
     goes round. Where a region lies, how long it is and what the plan itself chose do not change.
     """
-    chosen = {str(term.param) for r in problem.contract.regions for term in (r.base, r.count) if not term.is_const} | set(plan.values)
-    free = [name for name, value in sample.inputs.items() if name not in chosen and value >= SMALL]
-    for names in dict.fromkeys((*((name,) for name in free), tuple(free))):
+    small = {name: value % SMALL for name, value in _free(problem, plan, sample) if value >= SMALL}
+    for names in dict.fromkeys((tuple(name for name in small if name in first), *((name,) for name in small), tuple(small))):
         if names:
-            yield replace(sample, id=f"{sample.id}-small", inputs={**sample.inputs, **{name: sample.inputs[name] % SMALL for name in names}})
+            yield replace(sample, id=f"{sample.id}-small", inputs={**sample.inputs, **{name: small[name] for name in names}})
+
+
+def rounder(problem: Problem, plan: TestPlan, sample: Sample) -> Iterator[Sample]:
+    """The same test with some inputs that are multiples of 64, as few as possible.
+
+    This is for a run that ends because an address is not aligned. Any input can be part of an address.
+    """
+    better = {name: value & -64 for name, value in _free(problem, plan, sample) if value % 64}
+    subsets = (names for count in range(1, len(better) + 1) for names in combinations(better, count))
+    for names in islice(subsets, TRIES):
+        yield replace(sample, id=f"{sample.id}-round", inputs={**sample.inputs, **{name: better[name] for name in names}})
+
+
+def _free(problem: Problem, plan: TestPlan, sample: Sample) -> list[tuple[str, int]]:
+    """The inputs that nobody has chosen: not where a region lies, not how long it is, and not what the plan has values for."""
+    chosen = {str(term.param) for r in problem.contract.regions for term in (r.base, r.count) if not term.is_const} | set(plan.values)
+    return [(name, value) for name, value in sample.inputs.items() if name not in chosen]
 
 
 def _background(problem: Problem, seed: str) -> int | Noise:
@@ -430,14 +448,25 @@ def too_often(problem: Problem, run: Iterable[str]) -> bool:
     return (rounds := problem.contract.rounds) is not None and max(Counter(run).values()) > rounds
 
 
+#: What differs if one function returns and a fault stops the other, or if they get different signals.
+SIGNAL = "signal"
+
+
 @dataclass(frozen=True)
 class Mismatch:
-    """The two functions returned with different observable results."""
+    """The first thing that a caller sees differ."""
 
     what: str
+    #: Two values, or the numbers of two signals. Zero stands for none.
     left: int
     right: int
     address: int | None = None
+
+    def __str__(self) -> str:
+        if self.what != SIGNAL:
+            return f"{self.what} is {self.left:#x} on the left and {self.right:#x} on the right"
+        left, right = (f"is stopped by {Signals(number).name}" if number else "returns" for number in (self.left, self.right))
+        return f"the left function {left} and the right one {right}"
 
 
 @dataclass(frozen=True)
@@ -446,6 +475,20 @@ class Output:
 
     changed: Mapping[int, int]
     values: Mapping[str, int]
+
+
+#: How a run ends that says something about the function: with an output, or with a fault.
+Ending = Output | Fault
+
+
+def ending_of(problem: Problem, party: Party, trace: Trace) -> Ending | None:
+    return output_of(problem, party, trace) if trace.status == RETURNED else trace.fault
+
+
+def stopped_alike(problem: Problem, pair: Pair) -> bool:
+    """Whether a fault stops both runs, with the same signal. A strict contract does not allow any fault."""
+    faults = pair.left.fault, pair.right.fault
+    return problem.contract.profile == HISTORICAL and None not in faults and faults[0].signal == faults[1].signal  # type: ignore[union-attr]
 
 
 def output_of(problem: Problem, party: Party, trace: Trace) -> Output:
@@ -460,15 +503,18 @@ def results_in(problem: Problem, party: Party, registers: Mapping[str, int]) -> 
 
 
 def compare(problem: Problem, pair: Pair) -> Mismatch | None:
-    """Compare what a caller can see after both functions returned."""
-    if pair.left.status != RETURNED or pair.right.status != RETURNED:
+    """Compare what a caller can see after each function has returned or been stopped."""
+    left, right = (ending_of(problem, party, trace) for party, trace in zip(problem.parties, (pair.left, pair.right), strict=True))
+    if left is None or right is None:
         return None
-    left, right = (output_of(problem, party, trace) for party, trace in zip(problem.parties, (pair.left, pair.right), strict=True))
     return first_difference(problem, pair.sample.inputs, pair.left.snapshots[0].memory[PUBLIC], left, right)
 
 
-def first_difference(problem: Problem, inputs: Mapping[str, int], before: HeapValue, left: Output, right: Output) -> Mismatch | None:
-    """The first thing that a caller sees differ: the lowest address in memory, and then the results."""
+def first_difference(problem: Problem, inputs: Mapping[str, int], before: HeapValue, left: Ending, right: Ending) -> Mismatch | None:
+    """The first thing that a caller sees differ: how the functions end, then the lowest address in memory, then the results."""
+    if isinstance(left, Fault) or isinstance(right, Fault):
+        ours, theirs = (int(side.signal) if isinstance(side, Fault) else 0 for side in (left, right))
+        return Mismatch(SIGNAL, ours, theirs) if ours != theirs else None
     contract = problem.contract
     places = [(r, extent(r, inputs)) for r in contract.regions]
     for address in sorted(left.changed.keys() | right.changed.keys()) if contract.compares_memory else ():
@@ -582,7 +628,8 @@ def stretches(cells: Mapping[int, int]) -> list[tuple[int, bytes]]:
 
 
 __all__ = [
-    "BLIND", "ENTRY", "FOUND", "HELD_OUT", "PATTERNS", "TRAINING", "Given", "Mismatch", "Noise", "Output", "Pair", "Sample", "Setup", "StateFile", "TestPlan",
-    "compare", "contents_to_json", "extent", "first_difference", "memory_from_json", "memory_to_json", "observe", "open_memory", "output_of",
-    "pair_to_json", "plan_samples", "prepare", "public_memory", "return_slot", "rule_from_json", "rule_to_json", "stretches",
+    "BLIND", "ENTRY", "FOUND", "HELD_OUT", "PATTERNS", "SIGNAL", "TRAINING", "Ending", "Given", "Mismatch", "Noise", "Output", "Pair", "Sample", "Setup",
+    "StateFile", "TestPlan", "compare", "contents_to_json", "ending_of", "extent", "first_difference", "memory_from_json", "memory_to_json", "observe",
+    "open_memory", "output_of", "pair_to_json", "plan_samples", "prepare", "public_memory", "return_slot", "rounder", "rule_from_json", "rule_to_json",
+    "smaller", "stopped_alike", "stretches",
 ]  # fmt: skip

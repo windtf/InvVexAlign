@@ -18,9 +18,10 @@ from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
 
 from .contract import Problem, Region
+from .floats import nans_come_out
 from .graph import START, Edge, Graph, Node
 from .machine import CONSTANTS, PUBLIC, STACK
-from .rules import Obligation, Rules
+from .rules import Obligation, Rules, laws_for
 from .smtlib import Assertion, script
 from .solver import SAT, Budget, Solver, in_parallel
 from .terms import HEAP, Term, add, and_, bv, eq, low, mask, or_, postorder, select, substitute, ule, ult, var, variables
@@ -123,6 +124,8 @@ def allowed_samples(problem: Problem, runs: Graph, split: str, count: int, solve
 def _question(problem: Problem, assertions: Sequence[Assertion]) -> _Question:
     labels = tuple(f"{p.label}." for p in problem.parties)
     inputs = [var(i.name, i.bits) for i in problem.contract.inputs]
+    terms = [a.term for a in assertions]
+    assertions = [*assertions, *laws_for(terms), *map(Assertion, nans_come_out(terms))]
     used = variables(*(a.term for a in assertions))
     registers = (term for name, term in used.items() if name.startswith(labels) and isinstance(term.sort, int))
     return _Question(tuple(assertions), (*inputs, *registers), tuple(_cells(a.term for a in assertions)))
@@ -162,7 +165,9 @@ def _ordinary(problem: Problem, question: _Question) -> list[Assertion]:
     found = [between(0x10000, address, 1 << 45) for address in data]
     for party in problem.parties:
         caller = party.return_address
-        found += [between(1 << 46, party.stack0, (1 << 47) - 4096), between(1 << 45, caller, 1 << 46)]
+        # The frame lies below the stack pointer. A push must not write over the code of the caller.
+        lowest = (1 << 46) + problem.contract.stack + 4096
+        found += [between(lowest, party.stack0, (1 << 47) - 4096), between(1 << 45, caller, 1 << 46)]
         found += [region.avoids(caller, add(caller, bv(1, 64))) for region in regions]
         taken = party.function.fixed or (party.function.image,)
         found += [or_(ult(address, bv(first, 64)), ule(bv(end, 64), address)) for first, end in taken for address in data if end > first]

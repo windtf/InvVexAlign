@@ -2,123 +2,217 @@ promises.so:	file format elf64-x86-64
 
 Disassembly of section .text:
 
-000000000000149c <load_element>:
-    149c:      	movl	(%rdi,%rsi,4), %eax
-    149f:      	retq
+0000000000001688 <load_element>:
+    1688:      	movl	(%rdi,%rsi,4), %eax
+    168b:      	retq
 
-00000000000014a0 <load_element_by_half>:
-    14a0:      	movl	%esi, %esi
-    14a2:      	movl	(%rdi,%rsi,4), %eax
-    14a5:      	retq
+000000000000168c <load_element_by_half>:
+    168c:      	movl	%esi, %esi
+    168e:      	movl	(%rdi,%rsi,4), %eax
+    1691:      	retq
 
-00000000000014a6 <load_next_element>:
-    14a6:      	movl	%esi, %esi
-    14a8:      	movl	0x4(%rdi,%rsi,4), %eax
-    14ac:      	retq
+0000000000001692 <load_next_element>:
+    1692:      	movl	%esi, %esi
+    1694:      	movl	0x4(%rdi,%rsi,4), %eax
+    1698:      	retq
 
-00000000000014ad <element_address>:
-    14ad:      	leaq	(%rdi,%rsi,4), %rax
-    14b1:      	retq
+0000000000001699 <element_address>:
+    1699:      	leaq	(%rdi,%rsi,4), %rax
+    169d:      	retq
 
-00000000000014b2 <element_address_by_half>:
-    14b2:      	movl	%esi, %esi
-    14b4:      	leaq	(%rdi,%rsi,4), %rax
-    14b8:      	retq
+000000000000169e <element_address_by_half>:
+    169e:      	movl	%esi, %esi
+    16a0:      	leaq	(%rdi,%rsi,4), %rax
+    16a4:      	retq
 
-00000000000014b9 <sum_by_index>:
-    14b9:      	xorl	%eax, %eax
-    14bb:      	testl	%edx, %edx
-    14bd:      	je	0x14ca <sum_by_index+0x11>
-    14bf:      	addl	(%rdi,%rsi), %eax
-    14c2:      	leal	0x4(%rsi), %esi
-    14c5:      	subl	$0x1, %edx
-    14c8:      	jne	0x14bf <sum_by_index+0x6>
-    14ca:      	retq
+00000000000016a5 <sum_by_index>:
+    16a5:      	xorl	%eax, %eax
+    16a7:      	testl	%edx, %edx
+    16a9:      	je	0x16b6 <sum_by_index+0x11>
+    16ab:      	addl	(%rdi,%rsi), %eax
+    16ae:      	leal	0x4(%rsi), %esi
+    16b1:      	subl	$0x1, %edx
+    16b4:      	jne	0x16ab <sum_by_index+0x6>
+    16b6:      	retq
 
-00000000000014cb <sum_by_pointer>:
-    14cb:      	xorl	%eax, %eax
-    14cd:      	testl	%edx, %edx
-    14cf:      	je	0x14df <sum_by_pointer+0x14>
-    14d1:      	addq	%rsi, %rdi
-    14d4:      	addl	(%rdi), %eax
-    14d6:      	addq	$0x4, %rdi
-    14da:      	subl	$0x1, %edx
-    14dd:      	jne	0x14d4 <sum_by_pointer+0x9>
-    14df:      	retq
+00000000000016b7 <sum_by_pointer>:
+    16b7:      	xorl	%eax, %eax
+    16b9:      	testl	%edx, %edx
+    16bb:      	je	0x16cb <sum_by_pointer+0x14>
+    16bd:      	addq	%rsi, %rdi
+    16c0:      	addl	(%rdi), %eax
+    16c2:      	addq	$0x4, %rdi
+    16c6:      	subl	$0x1, %edx
+    16c9:      	jne	0x16c0 <sum_by_pointer+0x9>
+    16cb:      	retq
 
-00000000000014e0 <count_ones>:
-    14e0:      	xorl	%eax, %eax
-    14e2:      	testq	%rdi, %rdi
-    14e5:      	je	0x14f3 <count_ones+0x13>
-    14e7:      	leaq	-0x1(%rdi), %rcx
-    14eb:      	addl	$0x1, %eax
-    14ee:      	andq	%rcx, %rdi
-    14f1:      	jne	0x14e7 <count_ones+0x7>
-    14f3:      	retq
+00000000000016cc <count_ones>:
+    16cc:      	xorl	%eax, %eax
+    16ce:      	testq	%rdi, %rdi
+    16d1:      	je	0x16df <count_ones+0x13>
+    16d3:      	leaq	-0x1(%rdi), %rcx
+    16d7:      	addl	$0x1, %eax
+    16da:      	andq	%rcx, %rdi
+    16dd:      	jne	0x16d3 <count_ones+0x7>
+    16df:      	retq
 
-00000000000014f4 <count_up_to_two>:
-    14f4:      	xorl	%eax, %eax
-    14f6:      	xorl	%ecx, %ecx
-    14f8:      	leaq	-0x1(%rdi), %rdx
-    14fc:      	testq	%rdi, %rdi
-    14ff:      	setne	%al
-    1502:      	testq	%rdx, %rdi
-    1505:      	setne	%cl
-    1508:      	addl	%ecx, %eax
-    150a:      	retq
+00000000000016e0 <count_up_to_two>:
+    16e0:      	xorl	%eax, %eax
+    16e2:      	xorl	%ecx, %ecx
+    16e4:      	leaq	-0x1(%rdi), %rdx
+    16e8:      	testq	%rdi, %rdi
+    16eb:      	setne	%al
+    16ee:      	testq	%rdx, %rdi
+    16f1:      	setne	%cl
+    16f4:      	addl	%ecx, %eax
+    16f6:      	retq
 
-000000000000150b <count_up_to_one>:
-    150b:      	xorl	%eax, %eax
-    150d:      	testq	%rdi, %rdi
-    1510:      	setne	%al
-    1513:      	retq
+00000000000016f7 <count_up_to_one>:
+    16f7:      	xorl	%eax, %eax
+    16f9:      	testq	%rdi, %rdi
+    16fc:      	setne	%al
+    16ff:      	retq
 
-0000000000001514 <two_or_three>:
-    1514:      	movl	$0x1, %eax
-    1519:      	testl	%edi, %edi
-    151b:      	jne	0x1522 <two_or_three+0xe>
-    151d:      	movl	$0x2, %eax
-    1522:      	addl	$0x1, %eax
-    1525:      	cmpl	$0x3, %eax
-    1528:      	jbe	0x1522 <two_or_three+0xe>
-    152a:      	retq
+0000000000001700 <two_or_three>:
+    1700:      	movl	$0x1, %eax
+    1705:      	testl	%edi, %edi
+    1707:      	jne	0x170e <two_or_three+0xe>
+    1709:      	movl	$0x2, %eax
+    170e:      	addl	$0x1, %eax
+    1711:      	cmpl	$0x3, %eax
+    1714:      	jbe	0x170e <two_or_three+0xe>
+    1716:      	retq
 
-000000000000152b <sum_down>:
-    152b:      	xorl	%eax, %eax
-    152d:      	testq	%rdi, %rdi
-    1530:      	je	0x153e <sum_down+0x13>
-    1532:      	subq	$0x1, %rdi
-    1536:      	addq	%rdi, %rax
-    1539:      	testq	%rdi, %rdi
-    153c:      	jne	0x1532 <sum_down+0x7>
-    153e:      	retq
+0000000000001717 <sum_down>:
+    1717:      	xorl	%eax, %eax
+    1719:      	testq	%rdi, %rdi
+    171c:      	je	0x172a <sum_down+0x13>
+    171e:      	subq	$0x1, %rdi
+    1722:      	addq	%rdi, %rax
+    1725:      	testq	%rdi, %rdi
+    1728:      	jne	0x171e <sum_down+0x7>
+    172a:      	retq
 
-000000000000153f <sum_down_again>:
-    153f:      	xorl	%edx, %edx
-    1541:      	movq	%rdi, %rcx
-    1544:      	testq	%rcx, %rcx
-    1547:      	je	0x1553 <sum_down_again+0x14>
-    1549:      	leaq	-0x1(%rdx,%rcx), %rdx
-    154e:      	decq	%rcx
-    1551:      	jne	0x1549 <sum_down_again+0xa>
-    1553:      	movq	%rdx, %rax
-    1556:      	retq
+000000000000172b <sum_down_again>:
+    172b:      	xorl	%edx, %edx
+    172d:      	movq	%rdi, %rcx
+    1730:      	testq	%rcx, %rcx
+    1733:      	je	0x173f <sum_down_again+0x14>
+    1735:      	leaq	-0x1(%rdx,%rcx), %rdx
+    173a:      	decq	%rcx
+    173d:      	jne	0x1735 <sum_down_again+0xa>
+    173f:      	movq	%rdx, %rax
+    1742:      	retq
 
-0000000000001557 <fill>:
-    1557:      	testq	%rsi, %rsi
-    155a:      	je	0x1568 <fill+0x11>
-    155c:      	movl	%edx, (%rdi)
-    155e:      	addq	$0x4, %rdi
-    1562:      	subq	$0x1, %rsi
-    1566:      	jne	0x155c <fill+0x5>
-    1568:      	retq
+0000000000001743 <add_doubles>:
+    1743:      	movq	%rdi, %xmm0
+    1748:      	movq	%rsi, %xmm1
+    174d:      	addsd	%xmm1, %xmm0
+    1751:      	movq	%xmm0, %rax
+    1756:      	retq
 
-0000000000001569 <fill_by_index>:
-    1569:      	xorl	%eax, %eax
-    156b:      	testq	%rsi, %rsi
-    156e:      	je	0x157b <fill_by_index+0x12>
-    1570:      	movl	%edx, (%rdi,%rax,4)
-    1573:      	incq	%rax
-    1576:      	cmpq	%rsi, %rax
-    1579:      	jne	0x1570 <fill_by_index+0x7>
-    157b:      	retq
+0000000000001757 <add_doubles_again>:
+    1757:      	movq	%rdi, %xmm0
+    175c:      	movq	%rsi, %xmm1
+    1761:      	addsd	%xmm0, %xmm1
+    1765:      	movq	%xmm1, %rax
+    176a:      	retq
+
+000000000000176b <multiply_doubles>:
+    176b:      	movq	%rdi, %xmm0
+    1770:      	movq	%rsi, %xmm1
+    1775:      	mulsd	%xmm1, %xmm0
+    1779:      	movq	%xmm0, %rax
+    177e:      	retq
+
+000000000000177f <multiply_doubles_again>:
+    177f:      	movq	%rdi, %xmm0
+    1784:      	movq	%rsi, %xmm1
+    1789:      	mulsd	%xmm0, %xmm1
+    178d:      	movq	%xmm1, %rax
+    1792:      	retq
+
+0000000000001793 <subtract_doubles>:
+    1793:      	movq	%rdi, %xmm0
+    1798:      	movq	%rsi, %xmm1
+    179d:      	subsd	%xmm1, %xmm0
+    17a1:      	movq	%xmm0, %rax
+    17a6:      	retq
+
+00000000000017a7 <subtract_doubles_again>:
+    17a7:      	movq	%rdi, %xmm0
+    17ac:      	movq	%rsi, %xmm1
+    17b1:      	subsd	%xmm0, %xmm1
+    17b5:      	movq	%xmm1, %rax
+    17ba:      	retq
+
+00000000000017bb <add_three>:
+    17bb:      	movq	%rdi, %xmm0
+    17c0:      	movq	%rsi, %xmm1
+    17c5:      	movq	%rdx, %xmm2
+    17ca:      	addsd	%xmm1, %xmm0
+    17ce:      	addsd	%xmm2, %xmm0
+    17d2:      	movq	%xmm0, %rax
+    17d7:      	retq
+
+00000000000017d8 <add_three_again>:
+    17d8:      	movq	%rdi, %xmm0
+    17dd:      	movq	%rsi, %xmm1
+    17e2:      	movq	%rdx, %xmm2
+    17e7:      	addsd	%xmm2, %xmm1
+    17eb:      	addsd	%xmm1, %xmm0
+    17ef:      	movq	%xmm0, %rax
+    17f4:      	retq
+
+00000000000017f5 <add_floats>:
+    17f5:      	testl	%edx, %edx
+    17f7:      	je	0x183f <add_floats+0x4a>
+    17f9:      	movss	(%rdi), %xmm0
+    17fd:      	addss	(%rsi), %xmm0
+    1801:      	movss	0x4(%rdi), %xmm1
+    1806:      	addss	0x4(%rsi), %xmm1
+    180b:      	movss	0x8(%rdi), %xmm2
+    1810:      	addss	0x8(%rsi), %xmm2
+    1815:      	movss	0xc(%rdi), %xmm3
+    181a:      	addss	0xc(%rsi), %xmm3
+    181f:      	movss	%xmm0, (%rdi)
+    1823:      	movss	%xmm1, 0x4(%rdi)
+    1828:      	movss	%xmm2, 0x8(%rdi)
+    182d:      	movss	%xmm3, 0xc(%rdi)
+    1832:      	addq	$0x10, %rdi
+    1836:      	addq	$0x10, %rsi
+    183a:      	subl	$0x1, %edx
+    183d:      	jne	0x17f9 <add_floats+0x4>
+    183f:      	retq
+
+0000000000001840 <add_floats_at_once>:
+    1840:      	xorl	%eax, %eax
+    1842:      	testl	%edx, %edx
+    1844:      	je	0x185e <add_floats_at_once+0x1e>
+    1846:      	movups	(%rsi,%rax), %xmm0
+    184a:      	movups	(%rdi,%rax), %xmm1
+    184e:      	addps	%xmm1, %xmm0
+    1851:      	movups	%xmm0, (%rdi,%rax)
+    1855:      	addq	$0x10, %rax
+    1859:      	subl	$0x1, %edx
+    185c:      	jne	0x1846 <add_floats_at_once+0x6>
+    185e:      	retq
+
+000000000000185f <fill>:
+    185f:      	testq	%rsi, %rsi
+    1862:      	je	0x1870 <fill+0x11>
+    1864:      	movl	%edx, (%rdi)
+    1866:      	addq	$0x4, %rdi
+    186a:      	subq	$0x1, %rsi
+    186e:      	jne	0x1864 <fill+0x5>
+    1870:      	retq
+
+0000000000001871 <fill_by_index>:
+    1871:      	xorl	%eax, %eax
+    1873:      	testq	%rsi, %rsi
+    1876:      	je	0x1883 <fill_by_index+0x12>
+    1878:      	movl	%edx, (%rdi,%rax,4)
+    187b:      	incq	%rax
+    187e:      	cmpq	%rsi, %rax
+    1881:      	jne	0x1878 <fill_by_index+0x7>
+    1883:      	retq

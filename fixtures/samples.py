@@ -222,6 +222,7 @@ def x86_64() -> Iterator[Sample]:
         ("lea", "lea eax, [r9d + r10d]"),
         ("lea", "lea ax, [4*edx + 0x12345]"),
         ("lea", "lea r11, [edx - 1]"),
+        ("lea", "lea rax, fs:[rdi + 1]"),  # the address within the segment
         ("pop", "push rdx", "push rcx", "pop word ptr [edi + 2*esi]", "add rsp, 6", "pop rax"),
         ("movdqu", "movdqu xmm1, xmmword ptr [edi + 3]"),
         ("movups", "movups xmmword ptr [edi + 2*esi + 5], xmm2"),
@@ -289,8 +290,6 @@ def x86_64() -> Iterator[Sample]:
         ("undecodable", "xlatb"),  # VEX does not know it
         ("rep-stosb", "xor ecx, ecx", "rep stosb"),
         ("stosb", "stosb"),
-        ("mov-with-prefix", "mov rax, qword ptr fs:[0]"),
-        ("lea-with-prefix", "lea rax, fs:[rdi + 1]"),
         ("mov-with-special-register", "mov eax, ds"),
         ("mov-with-special-register", "mov rax, cr0"),
         ("indirect-jump", "jmp rax"),

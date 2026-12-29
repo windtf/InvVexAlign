@@ -17,7 +17,7 @@ import hashlib
 import pathlib
 import re
 import tomllib
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, fields
 from itertools import combinations, pairwise
 from typing import Any
@@ -204,7 +204,8 @@ def from_mapping(data: Mapping[str, Any], folder: pathlib.Path) -> Case:
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name):
         raise CaseError(f"name must be lower-case words joined by dashes or underscores, not {name!r}")
     title = top.take("title", str, name)
-    contract = _contract(top.table("contract"), schema)
+    abis = [_abi(data.get(side)) for side in ("left", "right")]
+    contract = _contract(top.table("contract"), schema, abis)
     left, right = (_side(top.table(side), folder, contract, schema) for side in ("left", "right"))
     case = Case(
         name=name,
@@ -213,13 +214,21 @@ def from_mapping(data: Mapping[str, Any], folder: pathlib.Path) -> Case:
         right=right,
         contract=contract,
         tests=_tests(top.table("tests"), contract, folder),
-        search=_search(top.table("search"), _names(contract, left, right)),
+        search=_search(top.table("search"), {i.name: var(i.name, i.bits) for i in contract.inputs} | _state(left.abi, right.abi)),
         solver=_solver(top.table("solver")),
         memory=_memory(top.table("memory")),
         source=data,
     )
     top.done()
     return case
+
+
+def _abi(side: object) -> isa.Abi | None:
+    """The calling convention that a side names, if it names one. What is wrong with it comes up later."""
+    try:
+        return isa.find(side["isa"], side["abi"])  # type: ignore[index]
+    except (KeyError, TypeError, ValueError):
+        return None
 
 
 def _side(table: _Table, folder: pathlib.Path, contract: Contract, schema: int) -> Side:
@@ -282,13 +291,13 @@ def _places(where: str, named: Mapping[str, Any], wanted: Mapping[str, int], abi
     return found
 
 
-def _contract(table: _Table, schema: int) -> Contract:
+def _contract(table: _Table, schema: int, abis: Sequence[isa.Abi | None]) -> Contract:
     inputs = [Input(*item) for item in _named(table, "inputs", "an input", schema).items()]
     symbols = {i.name: var(i.name, i.bits) for i in inputs}
     regions, apart, profile = [], (), STRICT
     results: tuple[Result, ...] = ()
     compares_memory, shared_stack = True, False
-    indices, rounds = None, None
+    indices, rounds, two_nans = None, None, True
     if "buffer" in table.data:
         regions.append(_region(table.table("buffer"), symbols, "buffer"))
     if schema >= 2:
@@ -306,7 +315,8 @@ def _contract(table: _Table, schema: int) -> Contract:
         rounds = table.take("rounds", int, None)
         if rounds is not None and rounds < 1:
             raise CaseError(f"{table.name('rounds')} must be at least 1")
-        if profile != HISTORICAL and (shared_stack or not compares_memory or indices is not None or rounds is not None):
+        two_nans = _choice(table, "nans", "any", "at most one")
+        if profile != HISTORICAL and (shared_stack or not compares_memory or indices is not None or rounds is not None or not two_nans):
             raise CaseError(f"{table.where}: only a {HISTORICAL} contract can have a shared stack, ignore memory, or leave out some runs")
     returns = table.take("returns", int)
     if returns is not None and returns not in (8, 16, 32, 64):
@@ -314,11 +324,13 @@ def _contract(table: _Table, schema: int) -> Contract:
     stack = table.take("stack", int, 4096)
     if stack < 0 or stack % 16 or stack > 1 << 30:
         raise CaseError(f"{table.name('stack')} must be a multiple of 16 bytes, up to 1 GiB")
+    # A historical contract can also speak about what only one of the functions starts with.
+    entry = _state(*abis) if profile == HISTORICAL else {}
     contract = Contract(
         inputs=tuple(inputs),
         regions=tuple(regions),
         returns=returns,
-        assume=_conditions(table, "assume", symbols if schema == 1 else {**symbols, MEMORY: var(MEMORY, HEAP)}),
+        assume=_conditions(table, "assume", symbols if schema == 1 else {**symbols, MEMORY: var(MEMORY, HEAP), **entry}),
         must_admit=_conditions(table, "must_admit", symbols),
         stack=stack,
         apart=apart,
@@ -328,6 +340,7 @@ def _contract(table: _Table, schema: int) -> Contract:
         shared_stack=shared_stack,
         indices=indices,
         rounds=rounds,
+        two_nans=two_nans,
     )
     if not contract.outputs and not (compares_memory and (regions or profile == HISTORICAL)):
         raise CaseError("the contract has no output: give it a buffer or a return value")
@@ -488,12 +501,13 @@ def _pools(table: _Table, contract: Contract) -> dict[str, tuple[int, ...]]:
     return {name: tuple(values) for name, values in pools.data.items()}
 
 
-def _names(contract: Contract, left: Side, right: Side) -> dict[str, Term]:
-    """What a condition on both states can be about: the inputs, and the registers and memory of each side."""
-    found = {i.name: var(i.name, i.bits) for i in contract.inputs}
-    for label, side in (("L", left), ("R", right)):
-        found |= {f"{label}.{name}": var(f"{label}.{name}", bits) for name, bits in side.abi.registers.items()}
-        found |= {f"{label}.{name}": var(f"{label}.{name}", HEAP) for name in (PUBLIC, STACK)}
+def _state(left: isa.Abi | None, right: isa.Abi | None) -> dict[str, Term]:
+    """What a condition on both states can be about: the registers and the memory of each side."""
+    found = {}
+    for label, abi in (("L", left), ("R", right)):
+        if abi is not None:
+            found |= {f"{label}.{name}": var(f"{label}.{name}", bits) for name, bits in abi.registers.items()}
+            found |= {f"{label}.{name}": var(f"{label}.{name}", HEAP) for name in (PUBLIC, STACK)}
     return found
 
 

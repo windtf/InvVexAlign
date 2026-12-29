@@ -22,10 +22,10 @@ from . import native as process
 from .confirm import AGREES, DISAGREES, SIDES, SKIPPED, Replay, Replayer
 from .contract import HISTORICAL, Party, Problem
 from .isa import FLAG_WORD
-from .machine import PUBLIC, RETURNED, STACK, Trace, run
+from .machine import PUBLIC, RETURNED, STACK, Fault, Trace, run
 from .native import EXECUTE, PAGE, READ, WRITE, Area
 from .terms import mask
-from .traces import Output, Sample, Setup, flag_mask, output_of, prepare, results_in
+from .traces import Ending, Output, Sample, Setup, flag_mask, output_of, prepare, results_in
 
 #: Longest run of the lifted code, in blocks, and of the others, in seconds.
 BLOCKS, SECONDS = 1 << 20, 20
@@ -73,7 +73,8 @@ class Observed:
     """What one function did on one engine."""
 
     returned: bool
-    output: Output | None = None
+    #: What it left behind, or the fault that stopped it.
+    output: Ending | None = None
     #: The registers afterwards.
     registers: Mapping[str, int] = field(default_factory=dict)
     detail: str = ""
@@ -87,7 +88,7 @@ def lifted(job: Job) -> Observed:
     trace = job.trace
     accesses = [(touch.writes, touch.address, touch.size) for touch in trace.touches]
     if trace.status != RETURNED:
-        return Observed(False, detail=trace.detail, accesses=accesses)
+        return Observed(False, trace.fault, detail=trace.detail, accesses=accesses)
     return Observed(True, output_of(job.problem, job.party, trace), trace.last.registers, accesses=accesses)
 
 
@@ -171,6 +172,10 @@ def unicorn(job: Job) -> Observed:
     abi, setup = job.party.abi, job.setup
     if abi.isa == "x86_64" and (vector := next((line for line in _listing(job.party) if line.startswith("v")), None)):
         raise Skip(f"unicorn does not know AVX, and may take {vector} for something else")
+    if (fault := job.trace.fault) and fault.signal == signal.SIGSEGV:
+        raise Skip("unicorn does not care whether an address is aligned")
+    if abi.isa == "x86_64" and job.trace.two_nans:
+        raise Skip("unicorn does not pick the same NaN as a processor if there are two")
     if abi.isa == "x86_64":
         machine, names, prefix = uc.Uc(uc.UC_ARCH_X86, uc.UC_MODE_64), x86_const, "UC_X86_REG_"
     elif abi.isa == "aarch64":
@@ -203,6 +208,8 @@ def unicorn(job: Job) -> Observed:
         for name, value in setup.registers.items():
             if name == "sseround":
                 machine.reg_write(names.UC_X86_REG_MXCSR, _mxcsr(value))
+            elif name in ("fs", "gs"):  # the names without BASE are those of the selectors
+                machine.reg_write(getattr(names, f"{prefix}{name.upper()}_BASE"), value)
             elif (number := getattr(names, prefix + name.upper(), None)) is not None:
                 machine.reg_write(number, value)
         flags = names.UC_X86_REG_EFLAGS if abi.isa == "x86_64" else names.UC_ARM64_REG_NZCV
@@ -223,6 +230,14 @@ def unicorn(job: Job) -> Observed:
     def block(_: object, address: int, size: int, *__: object) -> None:
         watched.ran.update(range(address, address + size))
 
+    stopped: list[Fault] = []
+
+    def exception(_: object, number: int, *__: object) -> None:
+        if abi.isa == "x86_64" and number == _DIVISION_ERROR:
+            stopped.append(Fault(signal.SIGFPE, _within(job.party, machine.reg_read(names.UC_X86_REG_RIP))))
+        machine.emu_stop()
+
+    machine.hook_add(uc.UC_HOOK_INTR, exception)
     machine.hook_add(uc.UC_HOOK_BLOCK, block)
     machine.hook_add(uc.UC_HOOK_MEM_READ | uc.UC_HOOK_MEM_WRITE, access)
     machine.hook_add(uc.UC_HOOK_MEM_READ_UNMAPPED | uc.UC_HOOK_MEM_WRITE_UNMAPPED, missing)
@@ -236,6 +251,8 @@ def unicorn(job: Job) -> Observed:
     if watched.unknown:
         raise Skip(watched.unknown)
     record = {"version": f"unicorn {importlib.metadata.version('unicorn')}", **loaded.record, **watched.record()}
+    if stopped and not watched.stray:
+        return Observed(False, stopped[0], detail=f"it was stopped by {stopped[0]}", record=record, accesses=watched.accesses)
     counter = machine.reg_read(names.UC_X86_REG_RIP if abi.isa == "x86_64" else names.UC_ARM64_REG_PC)
     if ending or watched.stray or counter != setup.return_address:
         return Observed(False, detail=watched.stray or ending or "it did not return in time", record=record, accesses=watched.accesses)
@@ -245,6 +262,15 @@ def unicorn(job: Job) -> Observed:
     if abi.flags_out:
         registers[FLAG_WORD] = machine.reg_read(flags)
     return Observed(True, Output(changed, results_in(job.problem, job.party, registers)), registers, record=record, accesses=watched.accesses)
+
+
+#: The numbers that x86-64 has for a division without a result, and for a protection fault, such as one by a misaligned operand.
+_DIVISION_ERROR, _PROTECTION = 0, 13
+
+
+def _within(party: Party, address: int) -> str:
+    """An address in a function, as the lifted code names it."""
+    return f"+{address - party.function.address:#x}"
 
 
 class _Watch:
@@ -324,8 +350,13 @@ def native(job: Job) -> Observed:
     record = {"version": by, **loaded.record}
     if end.signal == signal.SIGILL:
         raise Skip("this processor does not know one of the instructions")
+    if end.signal < 0:
+        return Observed(False, detail="it did not return in time", record=record)
     if end.signal:
-        return Observed(False, detail="it did not return in time" if end.signal < 0 else f"it was ended by signal {end.signal}", record=record)
+        # A missing page is no fault that the lifted code speaks about. So the reason has to be the right one, too.
+        known = (end.signal, end.trap) in ((signal.SIGFPE, _DIVISION_ERROR), (signal.SIGSEGV, _PROTECTION))
+        fault = Fault(signal.Signals(end.signal), _within(job.party, end.at)) if known else None
+        return Observed(False, fault, detail=f"it was ended by signal {end.signal}{end.where}", record=record)
     changed = {address: byte for address, byte in end.changed.items() if address not in job.private}
     if stray := next((a for a in changed if not any(first <= a < last and w for first, last, w in setup.layout[PUBLIC])), None):
         return Observed(False, detail=f"it changed the byte at {stray:#x}, which is outside the allowed memory", record=record)
@@ -401,10 +432,14 @@ def _compare(job: Job, expected: Observed, seen: Observed) -> str:
     """Say how two runs of one function differ, or return an empty string."""
     if expected.returned != seen.returned:
         return f"it returned: {expected.returned} when lifted, {seen.returned} here ({seen.detail or expected.detail})"
+    if isinstance(expected.output, Fault) and seen.output != expected.output:
+        return f"it was stopped by {expected.output} when lifted, but here {seen.detail}"
     if expected.output is None or seen.output is None:
         return ""
     if seen.accesses is not None and (difference := _first_difference(expected.accesses or (), seen.accesses)):
         return difference
+    if isinstance(expected.output, Fault) or isinstance(seen.output, Fault):
+        return ""
     before = job.setup.memory[PUBLIC]
     for address in sorted(expected.output.changed.keys() | seen.output.changed.keys()):
         a, b = (run.changed.get(address, before[address]) for run in (expected.output, seen.output))

@@ -18,7 +18,10 @@ from .confirm import SIDES, Replay, doubt, shown
 from .contract import Problem
 from .engines import BLOCKS, replay_on
 from .machine import PUBLIC
-from .traces import FOUND, Mismatch, Sample, compare, extent, memory_from_json, observe, output_of, public_memory, return_slots, rule_from_json
+from .traces import FOUND, Mismatch, Sample, compare, ending_of, extent, memory_from_json, observe, public_memory, return_slots, rule_from_json
+
+#: Registers that the first files of version 2 do not know. No function in them uses one.
+LATER = {"fs", "gs"}
 
 
 @dataclass
@@ -61,8 +64,10 @@ def _sample(bundle: Bundle, saved: Mapping) -> Sample:
     stacks = {}
     for side, party in zip(SIDES, problem.parties, strict=True):
         state = saved[side]
-        if complete and (missing := sorted(party.abi.registers.keys() - state["registers at entry"].keys())):
+        missing = sorted(party.abi.registers.keys() - state["registers at entry"].keys())
+        if complete and missing and not (LATER.issuperset(missing) and party.function.used.isdisjoint(missing)):
             raise ValueError(f"it has no value for {', '.join(missing)} of the {side} function")
+        registers |= {f"{party.label}.{name}": 0 for name in missing if name in LATER}
         registers |= {f"{party.label}.{name}": int(value, 16) for name, value in state["registers at entry"].items()}
         registers[str(party.return_address.param)] = int(state["return address"], 16)
         if complete:
@@ -109,7 +114,8 @@ def _run(bundle: Bundle, engines: Sequence[str], found: Rerun, outputs: Mapping[
     if difference_to_json(mismatch) != first:
         found.problems.append(f"the first difference is {mismatch.what}, and not as recorded")
     for side, party, trace in zip(SIDES, problem.parties, (pair.left, pair.right), strict=True):
-        if shown(problem, sample, output_of(problem, party, trace)) != outputs[side]:
+        ending = ending_of(problem, party, trace)
+        if ending is None or shown(problem, sample, ending) != outputs[side]:
             found.problems.append(f"the {side} function leaves something else behind than was recorded")
     found.replays = replay_on(engines, [bundle.folder / "functions" / f"{side}.bin" for side in SIDES])(problem, sample)
     found.doubt = doubt(problem, sample, mismatch, found.replays)

@@ -145,6 +145,8 @@ _X86 = (
     "d",
     "sseround",
     *(f"ymm{n}" for n in range(16)),
+    "fs",
+    "gs",
 )
 _ARM = (*(f"x{n}" for n in range(31)), "sp", *FLAGS, *(f"q{n}" for n in range(32)))
 
@@ -158,7 +160,8 @@ SYSV = Abi(
     callee_saved=("rbx", "rbp", "r12", "r13", "r14", "r15"),
     stack_residue=8,  # aligned before the call pushed the return address
     fixed={"d": 1},  # the direction flag is clear: string operations go upwards
-    shared={"sseround": 4},
+    # For fs and gs this is where the segment starts. Linux lets a program choose any address of its own.
+    shared={"sseround": 4, "fs": (1 << 47) - 4096, "gs": (1 << 47) - 4096},
     ignored=tuple(f"zmm{n}hy" for n in range(16)),
     parts=_views("x86_64", _X86),
     flags={"cf": 0, "pf": 2, "af": 4, "zf": 6, "sf": 7, "of": 11},

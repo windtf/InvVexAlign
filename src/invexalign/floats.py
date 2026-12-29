@@ -18,7 +18,7 @@ fit is converted, so those operations come once for each.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from math import isqrt
 
@@ -339,6 +339,26 @@ def narrow(mode: Term, x: Term) -> Term:
 # ------------------------------------------------------------ exact operations
 
 
+def nans_come_out(terms: Iterable[Term]) -> Iterator[Term]:
+    """Which NaN an x86-64 processor gives if one goes in: that one, and the first of two.
+
+    Proofs do without this. It helps a search for inputs, since two sums of the same two NaNs differ only if
+    the NaNs do.
+    """
+    for term in postorder(*terms):
+        if term.op == "apply" and _BINARIES.get(term.param) == "x86":  # type: ignore[arg-type]
+            _, a, b = term.args
+            quiet = bv(_format(a).quiet, a.sort)  # type: ignore[arg-type]
+            yield ite(is_nan(a), eq(term, bvor(a, quiet)), or_(not_(is_nan(b)), eq(term, bvor(b, quiet))))
+
+
+def meets_two_nans(term: Term, values: Mapping[int, object]) -> bool:
+    """Whether a term is an operation on two numbers that are both NaNs, for given values of its parts."""
+    if term.op != "apply" or term.param not in _BINARIES or id(term) not in values:
+        return False
+    return all(_format(a).is_nan(values[id(a)]) for a in term.args[1:])  # type: ignore[arg-type]
+
+
 def _format(x: Term) -> Format:
     return _FORMATS[x.sort]  # type: ignore[index]
 
@@ -346,6 +366,27 @@ def _format(x: Term) -> Format:
 def is_nan(x: Term) -> Term:
     f = _format(x)
     return ult(bv(f.infinity, f.bits), bvand(x, bv(f.sign - 1, f.bits)))
+
+
+def at_most_one_nan(a: Term, b: Term) -> Term:
+    return not_(and_(is_nan(a), is_nan(b)))
+
+
+def commutative(*terms: Term) -> list[Term]:
+    """The additions and multiplications that some terms mention. Each has a rounding mode and two operands."""
+    return [term for term in postorder(*terms) if term.op == "apply" and term.param in _COMMUTATIVE]
+
+
+def speaks_of_nans(condition: Term) -> bool:
+    """Whether a condition is that some two numbers are not both NaNs."""
+    parts = {condition}
+    for _ in range(4):
+        parts |= {part for term in parts for part in term.args}
+    for width, f in _FORMATS.items():
+        operands = [part for part in parts if part.sort == width]
+        if any(at_most_one_nan(a, b) is condition for a in operands for b in (*operands, bv(f.infinity | f.quiet, width))):
+            return True
+    return False
 
 
 def _both_zero(a: Term, b: Term) -> Term:
@@ -386,6 +427,7 @@ def absolute(a: Term) -> Term:
 # ------------------------------------------------------------------------ laws
 
 _COMMUTATIVE = {f"{family}.{name}{width}" for family in FAMILY.values() for name in ("add", "mul") for width in _FORMATS}
+_BINARIES = {f"{family}.{name}{width}": family for family in FAMILY.values() for name in _BINARY for width in _FORMATS}
 _CONVERSIONS = {f"int{bits}-to-float{width}" for bits in (32, 64) for width in _FORMATS}
 
 
@@ -398,6 +440,6 @@ def laws(terms: Iterable[Term]) -> Iterator[tuple[str, Term]]:
             mode, a, b = term.args
             if a is not b:
                 swapped = apply(term.param, mode, b, a)
-                yield f"the order of the operands of {term.param} matters only if both are NaNs", or_(and_(is_nan(a), is_nan(b)), eq(term, swapped))
+                yield f"the order of the operands of {term.param} matters only if both are NaNs", or_(not_(at_most_one_nan(a, b)), eq(term, swapped))
         elif term.param in _CONVERSIONS:
             yield f"{term.param} never gives a NaN", not_(is_nan(term))

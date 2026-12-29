@@ -22,10 +22,12 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from functools import cached_property
+from signal import SIGFPE, SIGSEGV, Signals
 from typing import NamedTuple
 
+from .floats import meets_two_nans
 from .smtlib import Printer, Reader, parse
-from .terms import BOOL, FALSE, HEAP, OPERATIONS, TRUE, HeapValue, Term, and_, evaluate, ite, not_, or_, read, substitute, var, variables, write
+from .terms import BOOL, FALSE, HEAP, OPERATIONS, TRUE, HeapValue, Term, and_, evaluate, ite, not_, or_, postorder, read, substitute, var, variables, write
 
 ENTRY, EXIT = "entry", "exit"
 PUBLIC, STACK = "public", "stack"
@@ -106,6 +108,8 @@ class Check:
     fault: str
     reached: Term = TRUE
     granted: bool = False
+    #: What the process gets if it fails.
+    signal: Signals = SIGSEGV
 
     @property
     def terms(self) -> tuple[Term, ...]:
@@ -159,6 +163,16 @@ class Block:
         targets = [leave.target for leave in self.exits]
         if len(set(targets)) != len(targets):
             raise ValueError(f"{self.location} has two exits to one place: {targets}")
+
+    @property
+    def terms(self) -> list[Term]:
+        """Every formula in it."""
+        return [term for e in self.events for term in e.terms] + [term for e in self.exits for term in (e.guard, *e.registers.values())]
+
+    @cached_property
+    def arithmetic(self) -> tuple[Term, ...]:
+        """The operations that it leaves open, such as sums of floating-point numbers."""
+        return tuple(term for term in postorder(*self.terms) if term.op == "apply")
 
 
 def merge_exits(exits: Iterable[Exit]) -> tuple[Exit, ...]:
@@ -321,8 +335,7 @@ def _block_to_json(block: Block) -> dict:
         line: dict[str, object]
         if isinstance(event, Check):
             line = {"kind": "check", "at": event.at, "fault": event.fault, "condition": printer.text(event.condition)}
-            if event.granted:
-                line["granted"] = True
+            line |= {"granted": True} if event.granted else {"signal": event.signal.name}
         elif isinstance(event, Open):
             line = {"kind": "open", "at": event.at, "size": event.size, "result": event.result.param, "usual": printer.text(event.usual)}
         else:
@@ -365,7 +378,9 @@ def _block_from_json(location: str, data: Mapping, registers: Mapping[str, int])
     for e in data["events"]:
         reached = reader.read(e.get("reached", "true"))
         if e["kind"] == "check":
-            events.append(Check(e["at"], reader.read(e["condition"]), e["fault"], reached, e.get("granted", False)))
+            # Older files do not name the signal.
+            signal = Signals[e["signal"]] if "signal" in e else SIGFPE if "division" in e["fault"] else SIGSEGV
+            events.append(Check(e["at"], reader.read(e["condition"]), e["fault"], reached, e.get("granted", False), signal))
             continue
         if e["kind"] == "open":
             events.append(Open(e["at"], symbols[e["result"]], reader.read(e["usual"]), reached))
@@ -432,6 +447,7 @@ class Hazard:
     fault: str
     #: When it does, given that its block is reached.
     condition: Term
+    signal: Signals = SIGSEGV
 
 
 @dataclass(frozen=True)
@@ -461,7 +477,7 @@ def visit(block: Block, state: State, fresh: Callable[[int, Open], Term]) -> Vis
             if event.granted:
                 granted.append(not_(fails))
             else:
-                hazards.append(Hazard(number, event.at, event.fault, fails))
+                hazards.append(Hazard(number, event.at, event.fault, fails, event.signal))
             versions.append(versions[-1])
             continue
         if isinstance(event, Open):
@@ -551,8 +567,8 @@ class Runner:
 
 # -------------------------------------------------------- running on numbers
 
-#: How a run can end. An astray one does return, but not to its caller.
-RETURNED, ASTRAY, UNSUPPORTED, UNSAFE, UNFINISHED = "returned", "astray", "unsupported", "unsafe", "unfinished"
+#: How a run can end. An astray one does return, but not to its caller. The processor stops a faulting one.
+RETURNED, ASTRAY, UNSUPPORTED, UNSAFE, FAULTED, UNFINISHED = "returned", "astray", "unsupported", "unsafe", "faulted", "unfinished"
 #: The run is one that the contract says nothing about.
 LEFT_OUT = "left out"
 
@@ -574,6 +590,17 @@ class Touch(NamedTuple):
     size: int
 
 
+@dataclass(frozen=True)
+class Fault:
+    """Where the processor stops a function, and the signal that its process gets."""
+
+    signal: Signals
+    at: str
+
+    def __str__(self) -> str:
+        return f"{self.signal.name} at {self.at}"
+
+
 @dataclass
 class Trace:
     """One concrete run: a snapshot at every location visited, and how it ended."""
@@ -585,6 +612,10 @@ class Trace:
     touches: list[Touch] = field(default_factory=list)
     #: The region that it tried to leave, if that ended it.
     strayed: str = ""
+    #: The fault, if that ended it.
+    fault: Fault | None = None
+    #: Whether it added, subtracted, multiplied or divided two NaNs.
+    two_nans: bool = False
 
     @property
     def last(self) -> Snapshot:
@@ -630,9 +661,11 @@ def run(
                 break
             if isinstance(event, Check):
                 if not evaluate(event.condition, environment, known):
-                    trace.status, trace.detail = UNSAFE, f"the processor faults at {event.at}: {event.fault}"
                     if event.granted:
                         trace.status, trace.detail = LEFT_OUT, f"{event.fault} at {event.at}"
+                    else:
+                        trace.status, trace.detail = FAULTED, f"the processor faults at {event.at}: {event.fault}"
+                        trace.fault = Fault(event.signal, event.at)
                     return trace
                 versions.append(versions[-1])
                 continue
@@ -668,6 +701,7 @@ def run(
         changed = {name: evaluate(value, environment, known) for name, value in taken[0].registers.items()}
         here = Snapshot(taken[0].target, {**here.registers, **changed}, versions[taken[0].after])  # type: ignore[dict-item]
         trace.snapshots.append(here)
+        trace.two_nans |= any(meets_two_nans(term, known) for term in block.arithmetic)
         if here.location == EXIT:
             trace.status, trace.detail = RETURNED, ""
             if caller is not None and (goes_to := here.registers["pc"]) != caller:
@@ -686,7 +720,7 @@ def _permitted(layout: Layout, event: Load | Store, address: int) -> bool:
 
 
 __all__ = [
-    "BOOL", "CONSTANTS", "ENTRY", "EXIT", "FALSE", "PUBLIC", "RETURNED", "STACK", "UNFINISHED", "UNSAFE", "UNSUPPORTED",
-    "Access", "Block", "Check", "Event", "Exit", "Function", "Hazard", "Layout", "Load", "Open", "Path", "Refusal", "Runner", "Snapshot",
+    "BOOL", "CONSTANTS", "ENTRY", "EXIT", "FALSE", "FAULTED", "PUBLIC", "RETURNED", "STACK", "UNFINISHED", "UNSAFE", "UNSUPPORTED",
+    "Access", "Block", "Check", "Event", "Exit", "Fault", "Function", "Hazard", "Layout", "Load", "Open", "Path", "Refusal", "Runner", "Snapshot",
     "State", "Store", "Touch", "Trace", "Unsupported", "Visit", "entry_block", "merge_exits", "run", "visit", "was_open",
 ]  # fmt: skip
