@@ -18,8 +18,8 @@ import test_instructions
 
 from invexalign import native, tracing
 from invexalign.machine import RETURNED
-from invexalign.native import EXECUTE, PAGE, READ, WRITE, Area
-from invexalign.tracing import Untraceable, follow
+from invexalign.native import EXECUTE, PAGE, READ, WRITE, Area, Contradiction
+from invexalign.tracing import SAID_AND_SEEN, TWICE_WATCHED, Untraceable, follow
 
 X86 = "x86_64"
 pytestmark = pytest.mark.skipif(oracle.runner(X86) != [], reason="this needs an x86-64 processor")
@@ -225,13 +225,14 @@ def test_the_processor_contradicts_a_wrong_account(monkeypatch, mistake, code):
         pytest.skip("this processor has no AVX")
     assert len(listed(code)) == 1
     monkeypatch.setattr(tracing, "accesses", on_the_word(mistake))
-    with pytest.raises(Untraceable, match="the processor does not agree that"):
+    with pytest.raises(Contradiction, match="the processor does not agree that") as caught:
         watched(code)
+    assert caught.value.stage == SAID_AND_SEEN and caught.value.first["expected"] is not caught.value.second["seen"]
 
 
 def test_a_store_in_an_instruction_that_also_loads_is_not_forgotten(monkeypatch):
     monkeypatch.setattr(tracing, "accesses", on_the_word(lambda found: found[:1]))
-    with pytest.raises(Untraceable, match=r"'add dword ptr \[rdi\], eax' at 0x1ffffffe never stores to 0x10000"):
+    with pytest.raises(Contradiction, match=r"'add dword ptr \[rdi\], eax' at 0x1ffffffe never stores to 0x10000"):
         watched("0107")
 
 
@@ -244,8 +245,8 @@ WRONG = {
 
 
 @pytest.mark.parametrize("code", WRONG.values(), ids=WRONG)
-def test_an_instruction_with_another_rule_has_no_list(code):
-    with pytest.raises(Untraceable, match="the processor does not agree that"):
+def test_an_instruction_with_another_rule_is_contradicted(code):
+    with pytest.raises(Contradiction, match="the processor does not agree that"):
         watched(code, rsi=1000)
 
 
@@ -297,15 +298,16 @@ def test_no_process_is_left_behind(started, monkeypatch):
     listed("0107")
     watched("0f284701")  # it faults
     monkeypatch.setattr(tracing, "accesses", on_the_word(MISTAKES["half as wide"]))
-    with pytest.raises(Untraceable):
+    with pytest.raises(Contradiction):
         watched("8b07")
     assert len(started) > 3 and all(map(gone, started))
 
 
-def test_a_function_that_goes_another_way_each_time_has_no_list():
+def test_a_function_that_ends_in_another_way_each_time_contradicts_itself():
     # rdtsc; movl %eax, %ecx; movl (%rdi), %eax
-    with pytest.raises(Untraceable, match="the function took another way the second time"):
+    with pytest.raises(Contradiction, match="two watched runs") as caught:
         watched("0f31 89c1 8b07")
+    assert caught.value.stage == TWICE_WATCHED and caught.value.first != caught.value.second
 
 
 def test_a_kernel_that_does_not_allow_it(monkeypatch):

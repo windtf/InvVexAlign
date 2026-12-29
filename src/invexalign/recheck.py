@@ -24,7 +24,7 @@ from dataclasses import dataclass, field, replace
 from itertools import zip_longest
 
 from .aliasing import Layout, split
-from .bundle import ANSWERS, Bundle, BundleError, claimed, claims, damaged, described, digest, load_json, read, sizes, subject
+from .bundle import ANSWERS, COUNTEREXAMPLE, Bundle, BundleError, claimed, claims, damaged, described, digest, load_json, read, sizes, subject
 from .case import Case, CaseError
 from .confirm import SIDES
 from .graph import graph_checks
@@ -116,15 +116,27 @@ def recheck(
         _proof(bundle, ask, report)
     else:
         _listing(bundle, ask, report)
-    if report.verdict == DIFFERENT:
-        try:
-            again = rerun(bundle, engines)
-        except BundleError as problem:
-            report.problems.append(f"the verdict is DIFFERENT, but {problem}")
-        else:
-            report.problems += again.problems
-            report.doubt, report.open = again.doubt, again.open
+    if report.verdict == DIFFERENT and COUNTEREXAMPLE not in bundle.examples:
+        report.problems.append("the verdict is DIFFERENT, but there is no counterexample")
+    for name in bundle.examples:
+        _example(bundle, name, engines, report)
     return report
+
+
+def _example(bundle: Bundle, name: str, engines: Sequence[str], report: Report) -> None:
+    """Run an input again on which the lifted functions differ. The verdict rests on one at most, and all the others stay open."""
+    decides = (report.verdict, name) == (DIFFERENT, COUNTEREXAMPLE)
+    try:
+        again = rerun(bundle, engines, name)
+    except BundleError as problem:
+        report.problems.append(f"the verdict is DIFFERENT, but {problem}" if decides else str(problem))
+        return
+    report.problems += again.problems if decides else [f"{name}: {problem}" for problem in again.problems]
+    if decides:
+        report.doubt = again.doubt
+        report.open = [*again.open, *report.open]
+    else:
+        report.open.append(f"the functions differ on the input {again.saved['test']} as well, but {again.doubt or 'nobody had confirmed it then'} ({name})")
 
 
 def _identity(bundle: Bundle) -> Iterator[str]:
@@ -137,7 +149,7 @@ def _identity(bundle: Bundle) -> Iterator[str]:
         binary = bundle.folder / "functions" / f"{side}.bin"
         if binary.is_file() and digest(binary) != named[side]:
             yield f"functions/{side}.bin is not the binary that case.json names"
-    if bundle.result["verdict"] == EQUIVALENT and (bundle.folder / "counterexample.json").is_file():
+    if bundle.result["verdict"] == EQUIVALENT and bundle.examples:
         yield "the verdict is EQUIVALENT, but there is a counterexample"
 
 

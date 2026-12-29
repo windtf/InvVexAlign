@@ -169,6 +169,8 @@ class Outcome:
     candidates: list[Candidate] = field(default_factory=list)
     attempt: Attempt | None = None
     counterexample: Counterexample | None = None
+    #: Other inputs on which the lifted functions differ, and what speaks against each. None of them is confirmed.
+    unconfirmed: list[Counterexample] = field(default_factory=list)
     #: Obligations that do not depend on a graph, when nothing later was reached.
     preliminary: list[Checked] = field(default_factory=list)
     #: What the bounded memory mode listed, if that is what ran.

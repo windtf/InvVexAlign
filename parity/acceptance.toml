@@ -970,7 +970,7 @@ checks = [
     "tests/test_replay.py::test_every_access_of_the_engine_is_held_against_image_and_contract",
     "tests/test_replay.py::test_the_control_is_confirmed",
     "tests/test_replay.py::test_what_is_still_open_after_a_difference_is_confirmed",
-    "tests/test_replay.py::test_a_function_that_goes_another_way_while_it_is_watched_has_no_list",
+    "tests/test_replay.py::test_a_function_that_goes_another_way_while_it_is_watched_confirms_nothing",
     "tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed",
     "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed",
     "tests/test_unseen.py::test_it_is_noticed_even_where_every_address_is_allowed",

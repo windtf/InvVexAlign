@@ -117,6 +117,7 @@ Each run leaves a folder that others can check.
 | `invariants.json` | the facts at each node, and what was dropped and why |
 | `obligations/` | one `.smt2` file per question, and an index with purpose, expected answer, actual answer and time, and the checks on the graph |
 | `counterexample.json` | for `DIFFERENT`, the input, both outputs, the first byte that differs, and what each engine saw the functions load and store |
+| `unconfirmed-1.json` | another input on which the lifted functions differ, and why nobody has confirmed it. There can be several, or none |
 | `manifest.json` | a SHA-256 of every file above |
 
 There are two ways to check a folder again, and they show different things.
@@ -126,6 +127,8 @@ There are two ways to check a folder again, and they show different things.
 `aligncheck recheck FOLDER --regenerate` also lifts the binaries again, compares, and works out the questions from the fresh result. So it shows that *today's lifter still produces the saved semantics*.
 
 A difference needs a run of each program that has nothing to do with the lifter. Unicorn does that by default, and with `--native` this processor does it too. The record of a run lists every load and store in order, with address and size. Unicorn reports them by itself. For the processor, the tool runs the function once more, one instruction at a time. Capstone says which places in memory each instruction uses, and the debug registers of the processor confirm the first and the last byte of each access, its direction, and that the bytes around it were left alone. If the lifted code loads or stores anything else, the difference is not confirmed. If there is no such list, for instance because QEMU ran the code, the evidence says that this is still open.
+
+The runs on the processor also have to agree with each other. If a function returns one thing at full speed and another thing while it is watched, or if the debug registers contradict the list, then one of these observations is wrong, and nobody knows which. That is a *conflict*, and it blocks this input for good. No other engine can make up for it, and neither can another try that goes better. A different input may still show that the functions differ. Then the verdict names that one, and the input with the conflict stays in the evidence, where every recheck mentions it.
 
 A folder names its own question. A flawless proof of an easier one, say for short buffers only, passes both checks. `--case FILE` holds the folder against a case file of yours: the same binaries, functions, arguments and contract.
 
