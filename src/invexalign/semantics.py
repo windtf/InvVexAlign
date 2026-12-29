@@ -19,7 +19,8 @@ where an analysis could lose possible behaviours:
   :class:`~invexalign.instructions.Correction` of the instruction is applied.
 
 The results are :class:`~invexalign.machine.Block` objects, which no longer
-depend on angr.
+depend on angr. A number such as X47 is that of a row in ``docs/exceptions.md``,
+with an example that shows why angr's or VEX's own way would be wrong.
 """
 
 from __future__ import annotations
@@ -54,6 +55,8 @@ FLAG_OPERATION = "cc_op"
 #: that holds the flag operation. A few have no such argument.
 _HELPERS: dict[str, int | None] = {
     "amd64g_calculate_mmx_pmaddwd": None,
+    "amd64g_calculate_RCL": None,
+    "amd64g_calculate_RCR": None,
     "amd64g_calculate_condition": 1,
     "amd64g_calculate_rflags_all": 0,
     "amd64g_calculate_rflags_c": 0,
@@ -87,7 +90,7 @@ FROM_ANGR = re.compile(
     | Interleave(?:HI|LO){_LANES}{_COUNT} | Cat(?:Odd|Even)Lanes{_LANES}{_COUNT} | (?:Dup|GetElem|SetElem){_LANES}{_COUNT}
     | QNarrowBin{_LANES}[SU]to{_LANES}[SU]{_COUNT} | Perm(?:8x8|8x16|32x4|32x8) | PermOrZero8x(?:8|16) | GetMSBs8x(?:8|16)
     | SetV128lo(?:32|64) | (?:32|64)UtoV128 | 64HLtoV128 | V128HLtoV256 | 64x4toV256
-    | V128(?:HI)?to64 | V128to32 | V256to(?:V128|64)_\d
+    | V128(?:HI)?to64 | V128to32 | V256to(?:V128|64)_\d | Reverse32sIn64_x2
     )""",
     re.VERBOSE,
 )
@@ -203,7 +206,7 @@ class Translator:
 
 
 class SymbolicMemory(SimStatePlugin):
-    """Memory as the ordered list of loads and stores so far.
+    """Memory as the ordered list of loads and stores so far (X47).
 
     It stands where angr's own memory would, and is asked for every access
     before any address is turned into a number. The list is an immutable tuple,
@@ -264,8 +267,8 @@ class SymbolicMemory(SimStatePlugin):
         """Read ``size`` bytes. If ``condition`` is false, the result means nothing."""
         here = self.correction
         if here.bit_number is None:
-            return self._load(addr, here.widening * size, endness, condition)[8 * size - 1 : 0]
-        if here.word:
+            return self._load(addr, here.widening * size, endness, condition)[8 * size - 1 : 0]  # X06, X07
+        if here.word:  # X09, and X08 if there is none
             bits = 8 * here.word
             self.operand = self._load(addr - self._before(bits)[bits - 1 : 3].zero_extend(67 - bits), here.word, endness, condition)
         if 8 * size == len(self.operand):
@@ -307,7 +310,7 @@ class SymbolicMemory(SimStatePlugin):
 
     def store(self, addr: Any, data: Any, endness: str, condition: Any = None, **_: object) -> None:
         here = self.correction
-        if here.bit_number is not None:
+        if here.bit_number is not None:  # X08, X09
             self.operand = self._with_byte(data) if len(data) == 8 else data
             if not here.word:
                 return
@@ -336,7 +339,7 @@ class SymbolicMemory(SimStatePlugin):
         self._record(Open(self._here(), result, usual, self._reached()))
         return claripy.BVS(name, usual.sort, explicit_name=True)
 
-    def _expect_aligned(self, addr: Any, size: int, guard: Term) -> None:
+    def _expect_aligned(self, addr: Any, size: int, guard: Term) -> None:  # X05
         if (multiple := self.correction.alignment) > 1:
             bits = multiple.bit_length() - 1
             self.expect(t.eq(t.low(self.translate(addr), bits), t.bv(0, bits)), f"a {size}-byte access has to be aligned", guard)
@@ -432,12 +435,12 @@ class RecordingEngine(HeavyVEXMixin):
             name, allowed = self.indices[self.state.scratch.ins_addr]
             index = self.state.memory.translate(self._register(name))
             self.state.memory.expect(within(index, allowed), f"{name} is not an index that the contract allows", granted=True)
-        if self.correction.stack_is_base:
+        if self.correction.stack_is_base:  # X19
             stack = self._register(self.abi.stack_pointer)
             self._side_exit(stack[3:0] != 0, MISALIGNED_STACK, "Ijk_Boring")
 
-    def _perform_vex_stmt_Exit(self, guard: Any, target: Any, jumpkind: str) -> None:
-        # VEX writes some faults and a second try at an exchange as a jump back to the instruction itself.
+    def _perform_vex_stmt_Exit(self, guard: Any, target: Any, jumpkind: str) -> None:  # X48
+        # VEX writes some faults and a second try at an exchange (X20) as a jump back to the instruction itself.
         if jumpkind == "Ijk_SigSEGV":  # a misaligned address, and only for some instructions
             self._can_fault = self.state.scratch.ins_addr
             return
@@ -488,7 +491,7 @@ class RecordingEngine(HeavyVEXMixin):
         """Work out flags, one flag operation at a time.
 
         angr evaluates a helper only for a known flag operation, and for
-        some symbolic ones it silently assumes one. So give it known ones only.
+        some symbolic ones it silently assumes one (X49). So give it known ones only.
         """
         if meaning := operations.HELPERS.get(func_name):
             return self._as_expression(meaning(*(self.state.memory.translate(a) for a in args)))
@@ -528,7 +531,7 @@ class RecordingEngine(HeavyVEXMixin):
         super()._handle_vex_stmt_Put(stmt)
 
     def _perform_vex_stmt_Put(self, offset: Any, data: Any, **kwargs: Any) -> None:
-        if (size := listing.changed_bytes(self.correction, len(data))) < len(data) // 8:
+        if (size := listing.changed_bytes(self.correction, len(data))) < len(data) // 8:  # X12, X13
             data = data[8 * size - 1 : 0]
         super()._perform_vex_stmt_Put(offset, self._unless_open(data) if self._writes_result else data, **kwargs)
 
@@ -536,7 +539,7 @@ class RecordingEngine(HeavyVEXMixin):
         super()._perform_vex_stmt_Store(addr, self._unless_open(data), endness, **kwargs)
 
     def _unless_open(self, data: Any) -> Any:
-        """The result of an instruction, or anything at all when the manual leaves it open."""
+        """The result of an instruction, or anything at all when the manual leaves it open (X14, X15)."""
         match self.correction.open:
             case "":
                 return data
@@ -574,9 +577,9 @@ class RecordingEngine(HeavyVEXMixin):
         if op == "Iop_I64StoF64":
             self._converted = here, args[-1]
         elif op == "Iop_F64toF32" and self._converted[0] == here:
-            # `cvtsi2ss` of 64 bits. VEX goes by way of a wider float and rounds twice. The processor rounds once.
+            # `cvtsi2ss` of 64 bits. VEX goes by way of a wider float and rounds twice. The processor rounds once (X18).
             op, args = "Iop_I64StoF32", [args[0], self._converted[1]]
-        if self.correction.quotient and op.startswith("Iop_DivMod"):
+        if self.correction.quotient and op.startswith("Iop_DivMod"):  # X11
             dividend, divisor = (self.state.memory.translate(a) for a in args)
             fits = operations.quotient_fits(op.startswith("Iop_DivModS"), self.correction.quotient, dividend, divisor)
             self.state.memory.expect(fits, "a division by zero, or a quotient that does not fit", signal=SIGFPE)
@@ -588,7 +591,7 @@ class RecordingEngine(HeavyVEXMixin):
             except SimError:
                 self._refuse(f"operation-{op.removeprefix('Iop_')}")
         fused = self.correction.fused
-        if fused and fused[1] is not None and op.startswith("Iop_Neg"):
+        if fused and fused[1] is not None and op.startswith("Iop_Neg"):  # X16, X17
             return args[0]
         meaning = operations.find(op)
         if meaning is None:
@@ -621,7 +624,7 @@ class RecordingEngine(HeavyVEXMixin):
         self._refuse("exclusive-access")
 
     def _handle_vex_stmt_CAS(self, stmt: Any) -> None:
-        """The store of an exchange. VEX has just loaded the old value, and nothing else runs that could have changed it."""
+        """The store of an exchange (X20). VEX has just loaded the old value, and nothing else runs that could have changed it."""
         if stmt.dataHi is not None:
             self._refuse("atomic-access")
         self.exchanges.add(self.state.scratch.ins_addr)

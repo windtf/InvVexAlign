@@ -35,7 +35,7 @@ from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
-from .instructions import x86_bit_number, x86_places
+from .instructions import NO_INDEX, x86_bit_number, x86_places
 from .isa import place, whole
 from .native import Area, Finished, Unavailable, call, runner
 
@@ -55,7 +55,8 @@ _DEBUG = 848
 _EXECUTION, _STORE, _TOUCH = 0, 1, 3
 #: The flag that makes the processor stop after each instruction.
 _TRAP = 0x100
-#: What uses memory without an operand that says so. Neither Capstone nor the processor would tell us that something is missing.
+#: What uses memory without an operand that says so (docs/exceptions.md, X37). Neither Capstone nor the processor would tell us that
+#: something is missing.
 _SILENT = frozenset(
     "clzero enter int int1 int3 into iret iretd iretq lcall maskmovdqu maskmovq monitor monitorx popf pushf retf retfq "
     "syscall sysenter sysexit sysret vmaskmovdqu xlatb".split()
@@ -253,7 +254,7 @@ def accesses(instruction: Any, registers: Mapping[str, int]) -> list[Access]:
 def _address(instruction: Any, where: Any, registers: Mapping[str, int]) -> int:
     def value(number: int) -> int:
         name = instruction.reg_name(number) if number else None
-        if name in (None, "riz", "eiz"):
+        if name in NO_INDEX:
             return 0
         if name in ("rip", "eip"):
             return instruction.address + instruction.size

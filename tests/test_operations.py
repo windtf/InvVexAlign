@@ -3,8 +3,8 @@
 import itertools
 import logging
 import re
-import struct
 
+import exceptions
 import lanes
 import pytest
 import pyvex
@@ -22,7 +22,7 @@ from invexalign.terms import bv, evaluate, ne, signed, var
 logging.getLogger("angr").setLevel(logging.ERROR)
 
 ALL = [name for name in pyvex.enums.irop_enums_to_ints if name.startswith("Iop_")]
-VECTOR = re.compile(r"\d[SU]?x\d|V128|V256")
+VECTOR = re.compile(r"\d[SU]?_?x\d|V128|V256")
 #: Operations on the lanes of a vector that the lifter leaves to angr.
 SHARED = [name for name in ALL if FROM_ANGR.fullmatch(name) and VECTOR.search(name)]
 
@@ -41,7 +41,7 @@ def both(op, index=None):
 
 def test_angr_and_our_definitions_agree_on_every_vector_operation(bitwuzla):
     """Most come out as the very same term. The solver decides about the others."""
-    assert len(SHARED) == 341
+    assert len(SHARED) == 342
     pairs = {}
     for op in SHARED:
         if re.search("Elem|Slice", op):
@@ -75,58 +75,17 @@ def test_angr_knows_the_helper_that_multiplies_and_adds():
 # ------------------------------------------------- why some operations are ours
 
 
-def angr(op, *values):
-    result = irop.operations[f"Iop_{op}"].calculate(*values)
-    bits = result.raw_to_bv() if isinstance(result, claripy.ast.FP) else result
-    return claripy.Solver().eval(bits, 1)[0]
+def test_our_operations_are_those_that_accepted_instructions_need():
+    """On integers angr knows none of them. On floats its answers are of another kind, and some are wrong (docs/exceptions.md, X43 to X46)."""
+    left = {name for name in ALL if not FROM_ANGR.fullmatch(name) and operations.find(name)}
+    assert left == exceptions.ours() | {"Iop_I64StoF32"}  # the lifter puts this one in place of two (X18)
+    floats, unknown = set(filter(exceptions.on_floats, left)), left - irop.operations.keys()
+    assert left - floats <= unknown
+    assert (len(left - floats), len(floats), len(floats & unknown)) == (39, 82, 11)
 
 
-def ours(op, *values, mode=0):
-    found = operations.find(f"Iop_{op}")(operations.Machine("x86_64", bv(mode, 64)), values)
-    return evaluate(found, {})
-
-
-def single(value):
-    return int.from_bytes(struct.pack(">f", value))
-
-
-NAN = 0x7FC00000
-
-
-def test_each_of_our_operations_is_missing_in_angr_or_wrong_there():
-    """What angr does not know, and what is about floating-point numbers. Nothing else is left to us."""
-    left = [name for name in ALL if not FROM_ANGR.fullmatch(name) and operations.find(name)]
-    known = [name for name in left if name in irop.operations]
-    exceptions = {"Iop_Reverse32sIn64_x2"}  # one of a family of fourteen
-    assert {name for name in known if not re.search(r"F32|F64|\dF|Fx", name)} == exceptions
-    assert len(left) - len(known) == 132
-
-
-@pytest.mark.parametrize(
-    ("what", "theirs", "right"),
-    [
-        ("a NaN keeps its sign in a subtraction", lambda: angr("SubF32", claripy.BVV(0, 32), *numbers(1.0, NAN)), NAN),
-        ("too large for an integer", lambda: angr("F32toI32S", claripy.BVV(0, 32), *numbers(1e30)), 0x80000000),
-        ("no number at all", lambda: angr("F32toI32S", claripy.BVV(0, 32), *numbers(NAN)), 0x80000000),
-        ("round down when the processor is told to", lambda: angr("Add32F0x4", *vectors(1.0, 2.0**-30)) & 0xFFFFFFFF, single(1.0)),
-    ],
-)
-def test_where_angr_is_wrong_about_floating_point(what, theirs, right):
-    """The values on the right are those of a processor. In the last case it rounds up, as its control register may ask."""
-    one = [bv(0, 32), bv(single(1.0), 32), bv(NAN, 32)]
-    assert ours("SubF32", *one) == NAN
-    assert ours("F32toI32S", bv(0, 32), bv(single(1e30), 32)) == ours("F32toI32S", bv(0, 32), bv(NAN, 32)) == 0x80000000
-    found = theirs()
-    if "round" in what:
-        up = ours("Add32F0x4", bv(single(1.0), 128), bv(single(2.0**-30), 128), mode=2) & 0xFFFFFFFF
-        assert found == right and up == right + 1
-    else:
-        assert found != right
-
-
-def numbers(*values):
-    return [claripy.BVV(v if isinstance(v, int) else single(v), 32).raw_to_fp() for v in values]
-
-
-def vectors(*values):
-    return [claripy.BVV(single(v), 128) for v in values]
+def test_our_helper_is_the_one_that_accepted_instructions_need_and_angr_lacks():
+    codes = [code for name in (exceptions.X86, exceptions.ARM) for _, code in exceptions.statements(name)]
+    called = {e.cee.name for code in codes for statement in code.statements for e in statement.expressions if e.tag == "Iex_CCall"}
+    assert "amd64g_calculate_mmx_pmaddwd" in called
+    assert {name for name in called if not hasattr(ccall, name)} == operations.HELPERS.keys()

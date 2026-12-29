@@ -80,6 +80,8 @@ KNOWN = {
     "btl %esi, (%rdi), for a bit further on": ("0fa337", [(LOAD, P + 124, 4)]),
     "btsw %si, 64(%rdi), for a bit before": ("660fab7740", [(LOAD, P + 62, 2), (STORE, P + 62, 2)]),
     "btcq %rsi, 64(%rdi), for a bit before": ("480fbb7740", [(LOAD, P + 56, 8), (STORE, P + 56, 8)]),
+    "movl (%rdi,%riz), %eax, which has no index": ("8b0427", [(LOAD, P, 4)]),
+    "btsl %esi, 64(%rdi,%riz), which has no index": ("0fab742740", [(LOAD, P + 188, 4), (STORE, P + 188, 4)]),
     "movups (%rdi), %xmm0": ("0f1007", [(LOAD, P, 16)]),
     "movsd (%rdi), %xmm0": ("f20f1007", [(LOAD, P, 8)]),
     "movhps (%rdi), %xmm0": ("0f1607", [(LOAD, P, 8)]),
@@ -94,6 +96,7 @@ REGISTERS = {
     "cmpxchgl %esi, (%rdi), and the two are equal": {"rax": STOP},
     "btl %esi, (%rdi), for a bit further on": {"rsi": 1000},
     "btsw %si, 64(%rdi), for a bit before": {"rsi": 0xFFFF},
+    "btsl %esi, 64(%rdi,%riz), which has no index": {"rsi": 1000},
     "btcq %rsi, 64(%rdi), for a bit before": {"rsi": (1 << 64) - 1},
 }
 #: Unicorn does not run these. Here the processor is the only witness.

@@ -501,8 +501,8 @@ needs = "Code is lifted by PyVEX and executed by angr's VEX engine with Claripy.
 checks = [
     "tests/test_operations.py::test_angr_and_our_definitions_agree_on_every_vector_operation",
     "tests/test_operations.py::test_angr_knows_the_helper_that_multiplies_and_adds",
-    "tests/test_operations.py::test_each_of_our_operations_is_missing_in_angr_or_wrong_there",
-    "tests/test_operations.py::test_where_angr_is_wrong_about_floating_point",
+    "tests/test_operations.py::test_our_operations_are_those_that_accepted_instructions_need",
+    "tests/test_operations.py::test_our_helper_is_the_one_that_accepted_instructions_need_and_angr_lacks",
     "tests/test_libraries.py::test_vex_code_that_means_nothing_to_us_stops_the_verifier",
     "tests/test_instructions.py::test_lifted_code_does_what_a_machine_does",
     "tests/test_instructions.py::test_it_says_why_it_refuses",
@@ -567,8 +567,28 @@ checks = ["tests/test_matrix.py::test_the_evidence_is_enough_without_angr_or_z3"
 gate = "R"
 due = "M2"
 needs = "docs/reuse.md has an entry for each row of 5.1 and for each general subsystem that was added or kept, with the reason and the condition for looking again."
-checks = ["tests/test_docs.py::test_the_page_about_libraries_counts_right", "tests/test_docs.py::test_what_a_page_names_exists"]
+checks = [
+    "tests/test_docs.py::test_the_page_about_libraries_counts_right",
+    "tests/test_docs.py::test_what_a_page_names_exists",
+    "tests/test_exceptions.py::test_the_library_is_wrong_and_we_are_not",
+    "tests/test_exceptions.py::test_the_question_about_memory_in_small",
+    "tests/test_exceptions.py::test_eight_numbers_are_easy_with_our_help_and_hard_without_it",
+    "tests/test_exceptions.py::test_the_page_says_what_the_record_says",
+    "tests/test_exceptions.py::test_the_code_has_the_number_of_every_row_and_no_other",
+]
 review = "each retained exception"
+
+[conditions."5.3-scope"]
+gate = "R"
+due = "M5"
+needs = "What is kept in place of a library is the smallest part that does it, and accounts for every difference between the library alone and a judge."
+checks = [
+    "tests/test_exceptions.py::test_every_correction_changes_the_reading_of_an_instruction",
+    "tests/test_exceptions.py::test_angr_alone_is_wrong_only_where_a_row_says_so",
+    "tests/test_exceptions.py::test_code_that_looks_like_an_example_needs_nothing_else",
+    "tests/test_operations.py::test_our_operations_are_those_that_accepted_instructions_need",
+    "tests/test_operations.py::test_our_helper_is_the_one_that_accepted_instructions_need_and_angr_lacks",
+]
 
 [conditions."5.3-no-fallback"]
 gate = "R"
@@ -682,7 +702,7 @@ checks = [
     "tests/test_promises.py::test_the_promise_is_not_enough",
     "tests/test_promises.py::test_every_test_keeps_the_promises",
     "tests/test_promises.py::test_the_result_says_what_was_promised_and_who_helped",
-    "tests/test_operations.py::test_where_angr_is_wrong_about_floating_point",
+    "tests/test_exceptions.py::test_the_library_is_wrong_and_we_are_not",
 ]
 
 [conditions."6.2-bias"]

@@ -297,6 +297,37 @@
         }
       }
     },
+    "aarch64/exceptions.so": {
+      "sha256": "db6079a3d201be164176d9548eea3d5857029187fda85ecf4fb866558303e3a5",
+      "source": "exceptions.c",
+      "source_sha256": "287a505b45b6d720b58a14a8e578febf03ac8e62eefe4d7dc32e6e6ccfb4950b",
+      "symbols": {
+        "adds": {
+          "address": 66272,
+          "size": 8
+        },
+        "cmp": {
+          "address": 66264,
+          "size": 8
+        },
+        "cset": {
+          "address": 66296,
+          "size": 16
+        },
+        "ldr_stack": {
+          "address": 66256,
+          "size": 8
+        },
+        "str": {
+          "address": 66280,
+          "size": 8
+        },
+        "uqxtn": {
+          "address": 66288,
+          "size": 8
+        }
+      }
+    },
     "aarch64/faults.so": {
       "sha256": "735acaf16f7f401ba48879817bb9e8fbb3a35b3e4a54f04497e4cd22c2b16142",
       "source": "faults.c",
@@ -986,6 +1017,193 @@
         "twice_by_cases": {
           "address": 5390,
           "size": 13
+        }
+      }
+    },
+    "x86_64/exceptions.so": {
+      "sha256": "84c4500cbdb5aad72e0fe691e7e62c3c248e8bfbd2cc8b050e4b028df073828e",
+      "source": "exceptions.c",
+      "source_sha256": "287a505b45b6d720b58a14a8e578febf03ac8e62eefe4d7dc32e6e6ccfb4950b",
+      "symbols": {
+        "addq": {
+          "address": 6411,
+          "size": 10
+        },
+        "addss": {
+          "address": 6578,
+          "size": 5
+        },
+        "bsfl": {
+          "address": 6474,
+          "size": 4
+        },
+        "btsl_memory": {
+          "address": 6444,
+          "size": 4
+        },
+        "btsl_register": {
+          "address": 6440,
+          "size": 4
+        },
+        "btsq_stack_pointer": {
+          "address": 6448,
+          "size": 14
+        },
+        "cmc": {
+          "address": 6547,
+          "size": 2
+        },
+        "cmpltps": {
+          "address": 6542,
+          "size": 5
+        },
+        "cmpxchgb": {
+          "address": 6532,
+          "size": 4
+        },
+        "comisd": {
+          "address": 6517,
+          "size": 5
+        },
+        "cvtsi2ss": {
+          "address": 6495,
+          "size": 6
+        },
+        "cvttsd2si": {
+          "address": 6588,
+          "size": 5
+        },
+        "divl": {
+          "address": 6462,
+          "size": 3
+        },
+        "imull": {
+          "address": 6549,
+          "size": 4
+        },
+        "leaq": {
+          "address": 6522,
+          "size": 5
+        },
+        "leaw": {
+          "address": 6388,
+          "size": 5
+        },
+        "lzcntl": {
+          "address": 6553,
+          "size": 5
+        },
+        "movaps": {
+          "address": 6426,
+          "size": 4
+        },
+        "movl": {
+          "address": 6597,
+          "size": 3
+        },
+        "movq": {
+          "address": 6406,
+          "size": 5
+        },
+        "movss_registers": {
+          "address": 6469,
+          "size": 5
+        },
+        "movups_memory": {
+          "address": 6513,
+          "size": 4
+        },
+        "movups_registers": {
+          "address": 6465,
+          "size": 4
+        },
+        "paddd": {
+          "address": 6421,
+          "size": 5
+        },
+        "pavgb": {
+          "address": 6568,
+          "size": 5
+        },
+        "popcntl": {
+          "address": 6561,
+          "size": 5
+        },
+        "popq": {
+          "address": 6401,
+          "size": 5
+        },
+        "popw": {
+          "address": 6393,
+          "size": 8
+        },
+        "psadbw": {
+          "address": 6573,
+          "size": 5
+        },
+        "psllw": {
+          "address": 6430,
+          "size": 5
+        },
+        "pushq": {
+          "address": 6504,
+          "size": 3
+        },
+        "rolb": {
+          "address": 6507,
+          "size": 3
+        },
+        "shldw": {
+          "address": 6478,
+          "size": 5
+        },
+        "shll": {
+          "address": 6558,
+          "size": 3
+        },
+        "sqrtps": {
+          "address": 6593,
+          "size": 4
+        },
+        "subss": {
+          "address": 6583,
+          "size": 5
+        },
+        "testl_constant": {
+          "address": 6536,
+          "size": 6
+        },
+        "testl_memory": {
+          "address": 6510,
+          "size": 3
+        },
+        "vcvtpd2ps": {
+          "address": 6527,
+          "size": 5
+        },
+        "vfmaddsub": {
+          "address": 6489,
+          "size": 6
+        },
+        "vfnmadd": {
+          "address": 6483,
+          "size": 6
+        },
+        "vmovd": {
+          "address": 6600,
+          "size": 5
+        },
+        "vmovddup": {
+          "address": 6435,
+          "size": 5
+        },
+        "xchgl": {
+          "address": 6501,
+          "size": 3
+        },
+        "xlatb": {
+          "address": 6566,
+          "size": 2
         }
       }
     },

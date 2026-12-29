@@ -16,7 +16,11 @@ from invexalign.forms import FORMS
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROOFS = ["bitflip-x86", "bitflip-cross"]
-PAGES = ["README.md", "docs/benchmark.md", "docs/contracts.md", "docs/mutants.md", "docs/reuse.md", "docs/review.md", *(f"proofs/{name}.md" for name in PROOFS)]
+PAGES = [
+    "README.md",
+    *(f"docs/{name}.md" for name in ("benchmark", "contracts", "exceptions", "mutants", "reuse", "review")),
+    *(f"proofs/{name}.md" for name in PROOFS),
+]
 FENCE = re.compile(r"^```(\w+)(?: from=(\S+))?\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 WORDS = {"seven": 7, "eight": 8, "nine": 9, "twelve": 12}
 
@@ -151,7 +155,7 @@ def test_the_readme_counts_right():
     listed = re.search(r"lists the loads and stores of all ([\d,]+) functions for x86-64", page)
     assert number(listed[1]) == accepted["x86_64"]
     code = sum(path.read_text().count("\n") for path in (ROOT / "src" / "invexalign").glob("*.py"))
-    assert number(re.search(r"the ([\d,]+) lines of Python here", page)[1]) == code // 1000 * 1000
+    assert number(re.search(r"the ([\d,]+) lines of Python here", page)[1]) == round(code, -3)
 
 
 @pytest.mark.parametrize("page", PAGES)
@@ -232,3 +236,7 @@ def test_the_page_about_libraries_counts_right():
     assert len(unstable) == 2 and all(p["the same text in a new process"]["ours"] for p in trial["proofs"])
     corrections = (ROOT / "tools" / "registers.py").read_text()
     assert "Eight corrections" in page and all(name in corrections for name in ("spl", "sih", '"xsp": "sp"'))
+    rows = json.loads(text("docs/exceptions.json"))["rows"]
+    assert f"{len(rows)} of them, with the smallest example" in page.replace("\n", " ")
+    assert set(re.findall(r"\bX\d\d\b", page)) <= rows.keys()
+    assert (len(rows["X41"]["for"]), len(rows["X43"]["for"]) + 1, len(rows["X46"]["for"])) == (39, 82, 11)  # one is in place of two (X18)

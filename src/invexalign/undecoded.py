@@ -5,6 +5,8 @@ name memory, if it moves 16 bits or its target is a register after all, and ``mo
 two vector registers in the encoding of a store. pyvex asks this module for any instruction
 that VEX gives up on. What comes out goes the same way as VEX's own code: it is audited
 against Capstone's account, executed by angr, and tested next to a processor.
+
+``docs/exceptions.md`` has an example of each, under the number in the comment.
 """
 
 from __future__ import annotations
@@ -19,6 +21,7 @@ from pyvex.lifting.lifter import Lifter
 from pyvex.lifting.util import JumpKind, Type
 from pyvex.lifting.util.vex_helper import IRSBCustomizer
 
+from .instructions import NO_INDEX
 from .isa import place
 
 _REGISTER, _MEMORY = 1, 3
@@ -62,20 +65,20 @@ def _address(code: IRSBCustomizer, line: Any, operand: Any) -> Any:
     if at.base:
         name = line.reg_name(at.base)
         total = code.op_add(_number(code, line.address + line.size) if name in ("rip", "eip") else _get(code, name, Type.int_64), total)
-    if at.index:
+    if (index := line.reg_name(at.index) if at.index else None) not in NO_INDEX:
         scale = code.mkconst(at.scale.bit_length() - 1, Type.int_8)
-        total = code.op_add(total, code.op_shl(_get(code, line.reg_name(at.index), Type.int_64), scale))
+        total = code.op_add(total, code.op_shl(_get(code, index, Type.int_64), scale))
     return total if line.addr_size == 8 else code.cast_to(code.cast_to(total, Type.int_32), Type.int_64)
 
 
-def _lea(code: IRSBCustomizer, line: Any) -> None:
+def _lea(code: IRSBCustomizer, line: Any) -> None:  # X01
     target, source = line.operands
     if target.size != 2:
         raise LiftingException("VEX knows this one")
     _put(code, line.reg_name(target.reg), code.cast_to(_address(code, line, source), Type.int_16))
 
 
-def _pop(code: IRSBCustomizer, line: Any) -> None:
+def _pop(code: IRSBCustomizer, line: Any) -> None:  # X02
     target = line.operands[0]
     top = _get(code, "rsp", Type.int_64)
     value = code.load(top, _WORD[target.size])
@@ -87,7 +90,7 @@ def _pop(code: IRSBCustomizer, line: Any) -> None:
         code.store(_address(code, line, target), value)
 
 
-def _movq(code: IRSBCustomizer, line: Any) -> None:
+def _movq(code: IRSBCustomizer, line: Any) -> None:  # X03
     target, source = line.operands
     if target.type != _REGISTER or source.type != _REGISTER or not line.reg_name(target.reg).startswith("xmm"):
         raise LiftingException("VEX knows this one")

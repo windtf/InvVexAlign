@@ -3,19 +3,20 @@
 Integer operations, on one number or on the lanes of a vector, mean what angr says
 (``semantics.FROM_ANGR``). Two kinds are left for this file:
 
-* Vector operations that angr does not know, such as averages, pairwise sums and
-  most of the narrowing ones.
+* Vector operations that angr does not know, such as averages and most of the narrowing ones (X41).
 * Floating point. angr rounds to the nearest number whatever the processor's
-  control register says, keeps only one NaN, and turns a number that is too large
-  for an integer into 0. ``tests/test_operations.py`` shows each of these faults.
+  control register says (X43), turns the sign of a NaN around (X44), and makes 0 of a number
+  that is too large for an integer (X45). Some operations it does not know (X46).
 
-An operation that is in neither place is refused. ``tests/test_instructions.py`` runs
-every instruction that uses one next to a processor or an emulator.
+The numbers are those of the examples in ``docs/exceptions.md``.
+
+An operation that is in neither place is refused. Here are only those that some accepted
+instruction needs. ``tests/test_operations.py`` counts them, and ``tests/test_instructions.py``
+runs every instruction that uses one next to a processor or an emulator.
 """
 
 from __future__ import annotations
 
-import functools
 import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -46,45 +47,23 @@ def _mask(condition: Term, width: int) -> Term:
     return t.ite(condition, t.bv(-1, width), t.bv(0, width))
 
 
-def _extend(signed: bool, value: Term, width: int) -> Term:
-    return (t.sext if signed else t.zext)(value, width)
-
-
-def _less(signed: bool, a: Term, b: Term) -> Term:
-    return (t.slt if signed else t.ult)(a, b)
-
-
-def _smaller(signed: bool, a: Term, b: Term) -> Term:
-    return t.ite(_less(signed, a, b), a, b)
-
-
-def _larger(signed: bool, a: Term, b: Term) -> Term:
-    return t.ite(_less(signed, a, b), b, a)
-
-
 def _saturate(value: Term, from_signed: bool, width: int, to_signed: bool) -> Term:
     """Clamp a wide number into ``width`` bits."""
     assert isinstance(value.sort, int)
     lowest = -(1 << width - 1) if to_signed else 0
     highest = (1 << width - 1) - 1 if to_signed else (1 << width) - 1
     top = t.bv(highest, value.sort)
-    clamped = t.ite(_less(from_signed, top, value), top, value)
+    clamped = t.ite((t.slt if from_signed else t.ult)(top, value), top, value)
     if from_signed:
         bottom = t.bv(lowest, value.sort)
         clamped = t.ite(t.slt(value, bottom), bottom, clamped)
     return t.low(clamped, width)
 
 
-def _long_product(signed: bool, a: Term, b: Term) -> Term:
+def _average(a: Term, b: Term) -> Term:
     width = a.sort
     assert isinstance(width, int)
-    return t.mul(_extend(signed, a, 2 * width), _extend(signed, b, 2 * width))
-
-
-def _average(signed: bool, a: Term, b: Term) -> Term:
-    width = a.sort
-    assert isinstance(width, int)
-    total = t.add(t.add(_extend(signed, a, width + 1), _extend(signed, b, width + 1)), t.bv(1, width + 1))
+    total = t.add(t.add(t.zext(a, width + 1), t.zext(b, width + 1)), t.bv(1, width + 1))
     return t.extract(width, 1, total)
 
 
@@ -119,37 +98,8 @@ def _by_signed_amount(signed: bool, value: Term, amount: Term) -> Term:
     assert isinstance(width, int)
     amount = t.sext(t.low(amount, 8), max(width, 9))
     left, right = t.shl(t.zext(value, amount.sort), amount), t.neg(amount)  # type: ignore[arg-type]
-    shifted = (t.ashr if signed else t.lshr)(_extend(signed, value, amount.sort), right)  # type: ignore[arg-type]
+    shifted = (t.ashr if signed else t.lshr)((t.sext if signed else t.zext)(value, amount.sort), right)  # type: ignore[arg-type]
     return t.low(t.ite(t.slt(amount, t.bv(0, amount.sort)), shifted, left), width)  # type: ignore[arg-type]
-
-
-# ------------------------------------------------------------ integer families
-
-#: These come in a signed and an unsigned version.
-_SIGNED: dict[str, Callable[[bool, Term, Term], Term]] = {
-    "Max": _larger, "Min": _smaller, "Avg": _average, "Sh": _by_signed_amount,
-}  # fmt: skip
-
-
-def _alternate(width: int, a: Term, b: Term, odd: bool) -> Term:
-    x, y = split(a, width), split(b, width)
-    return join([lane for n in range(odd, len(x), 2) for lane in (y[n], x[n])])
-
-
-def _pairwise(function: Callable[[Term, Term], Term], width: int, a: Term, b: Term) -> Term:
-    found = []
-    for vector in (b, a):
-        lanes = split(vector, width)
-        found += [function(lanes[n], lanes[n + 1]) for n in range(0, len(lanes), 2)]
-    return join(found)
-
-
-def _reverse(small: int, large: int, value: Term) -> Term:
-    return _each(large, lambda lane: join(split(lane, small)[::-1]), value)
-
-
-def _long(signed: bool, width: int, value: Term) -> Term:
-    return join([_extend(signed, lane, 2 * width) for lane in split(value, width)])
 
 
 # --------------------------------------------------------------------- floats
@@ -225,66 +175,40 @@ def find(name: str) -> Callable[[Machine, Sequence[Term]], Term] | None:
     return None
 
 
-_LANE = r"(8|16|32|64)"
-_COUNT = r"x(?:1|2|4|8|16|32)"
+@_operation("Avg(8(?!Ux8)|16)Ux(?:8|16|32)")
+def _averages(_: Machine, width: str, a: Term, b: Term) -> Term:
+    return _each(int(width), _average, a, b)
 
 
-@_operation(f"(Avg|Sh){_LANE}([SU]){_COUNT}")
-def _signed_lanewise(_: Machine, name: str, width: str, sign: str, a: Term, b: Term) -> Term:
-    return _each(int(width), lambda x, y: _SIGNED[name](sign == "S", x, y), a, b)
+@_operation("Sh(8|16|32|64)([SU])x(?:2|4|8|16)")
+def _shifted_by_lanes(_: Machine, width: str, sign: str, a: Term, b: Term) -> Term:
+    return _each(int(width), lambda x, y: _by_signed_amount(sign == "S", x, y), a, b)
 
 
-@_operation(f"(Cnt|Cls){_LANE}{_COUNT}")
-def _single(_: Machine, name: str, width: str, a: Term) -> Term:
-    return _each(int(width), _count_ones if name == "Cnt" else _leading_signs, a)
+@_operation("Cnt8x16")
+def _ones(_: Machine, a: Term) -> Term:
+    return _each(8, _count_ones, a)
 
 
-@_operation(f"Interleave(Odd|Even)Lanes{_LANE}{_COUNT}")
-def _alternated(_: Machine, which: str, width: str, a: Term, b: Term) -> Term:
-    return _alternate(int(width), a, b, which == "Odd")
+@_operation("Cls(8(?=x16)|16(?=x8)|32)x(?:4|8|16)")
+def _signs(_: Machine, width: str, a: Term) -> Term:
+    return _each(int(width), _leading_signs, a)
 
 
-@_operation(f"PwAdd{_LANE}{_COUNT}")
-def _pairwise_sum(_: Machine, width: str, a: Term, b: Term) -> Term:
-    return _pairwise(t.add, int(width), a, b)
+@_operation("NarrowUn(16|32|64)to(?:8|16|32)x(?:2|4|8)")
+def _narrow(_: Machine, width: str, a: Term) -> Term:
+    return _each(int(width), lambda lane: t.low(lane, int(width) // 2), a)
 
 
-@_operation(f"Pw(Max|Min){_LANE}([SU]){_COUNT}")
-def _pairwise_choice(_: Machine, name: str, width: str, sign: str, a: Term, b: Term) -> Term:
-    return _pairwise(lambda x, y: _SIGNED[name](sign == "S", x, y), int(width), a, b)
-
-
-@_operation(f"PwAddL{_LANE}([SU]){_COUNT}")
-def _long_pairwise_sum(_: Machine, width: str, sign: str, a: Term) -> Term:
-    lanes = split(_long(sign == "S", int(width), a), 2 * int(width))
-    return join([t.add(lanes[n], lanes[n + 1]) for n in range(0, len(lanes), 2)])
-
-
-@_operation(f"MullEven{_LANE}([SU]){_COUNT}")
-def _long_multiply_even(_: Machine, width: str, sign: str, a: Term, b: Term) -> Term:
-    pairs = zip(split(a, int(width))[::2], split(b, int(width))[::2], strict=True)
-    return join([_long_product(sign == "S", x, y) for x, y in pairs])
-
-
-@_operation(f"Widen{_LANE}([SU])to(?:16|32|64){_COUNT}")
-def _widen(_: Machine, width: str, sign: str, a: Term) -> Term:
-    return _long(sign == "S", int(width), a)
-
-
-@_operation(f"Narrow(Bin|Un){_LANE}to(?:8|16|32){_COUNT}")
-def _narrow(_: Machine, form: str, width: str, a: Term, b: Term | None = None) -> Term:
-    lanes = [*(split(b, int(width)) if b is not None else ()), *split(a, int(width))]
-    return join([t.low(lane, int(width) // 2) for lane in lanes])
-
-
-@_operation(f"QNarrowUn{_LANE}([SU])to(?:8|16|32)([SU]){_COUNT}")
+@_operation("QNarrowUn(16|32|64)([SU])to(?:8|16|32)([SU])x(?:2|4|8)")
 def _saturating_narrow(_: Machine, width: str, old: str, new: str, a: Term) -> Term:
     return _each(int(width), lambda lane: _saturate(lane, old == "S", int(width) // 2, new == "S"), a)
 
 
-@_operation("Reverse(1|8|16|32)sIn(8|16|32|64)_x(?:1|2|4|8|16)")
-def _reversed(_: Machine, small: str, large: str, a: Term) -> Term:
-    return _reverse(int(small), int(large), a)
+@_operation("Reverse(1sIn8_x16|8sIn16_x8|8sIn32_x4|8sIn64_x2|16sIn32_x4|16sIn64_x2)")
+def _reversed(_: Machine, which: str, a: Term) -> Term:
+    small, large = map(int, re.findall(r"\d+", which)[:2])
+    return _each(large, lambda lane: join(split(lane, small)[::-1]), a)
 
 
 @_operation("ZeroHI(64|96|112|120)ofV128")
@@ -307,19 +231,19 @@ def _scalar_root(machine: Machine, width: str, a: Term) -> Term:
     return join([floats.arithmetic(machine.isa, "sqrt", machine.rounding(None), lanes[0]), *lanes[1:]])
 
 
-@_operation(r"(Add|Sub|Mul|Div)(32|64)Fx\d")
+@_operation("(Add|Sub|Mul|Div)(32(?=Fx[48])|64(?=Fx[24]))Fx[248]")
 def _vector_arithmetic(machine: Machine, name: str, width: str, mode: Term, a: Term, b: Term) -> Term:
     return _each(int(width), lambda x, y: floats.arithmetic(machine.isa, name.lower(), machine.rounding(mode), x, y), a, b)
 
 
-@_operation(r"Sqrt(32|64)Fx\d")
+@_operation("Sqrt(32|64)Fx[248]")
 def _vector_root(machine: Machine, width: str, *operands: Term) -> Term:
     """VEX leaves out the rounding mode for registers of 256 bits."""
     mode = machine.rounding(operands[0] if len(operands) == 2 else None)
     return _each(int(width), lambda x: floats.arithmetic(machine.isa, "sqrt", mode, x), operands[-1])
 
 
-@_operation(r"(Recip|RSqrt)Est32F(0?)x\d")
+@_operation("(Recip|RSqrt)Est32F(0?)x[48]")
 def _estimate(machine: Machine, name: str, lowest: str, a: Term) -> Term:
     """An approximation of 1/x or of 1/sqrt(x), which each kind of processor makes in its own way."""
     if machine.isa != "x86_64":
@@ -330,7 +254,7 @@ def _estimate(machine: Machine, name: str, lowest: str, a: Term) -> Term:
 
 
 def _negated_number(x: Term) -> Term:
-    """What a multiplication with an addition subtracts. A NaN comes out as it went in."""
+    """What a multiplication with an addition subtracts. A NaN comes out as it went in (X16, X17)."""
     return t.ite(floats.is_nan(x), x, floats.negated(x))
 
 
@@ -341,24 +265,14 @@ def _fused(machine: Machine, width: str, mode: Term, a: Term, b: Term, c: Term) 
     return floats.arithmetic(machine.isa, "fma", machine.rounding(mode), a, b, c)
 
 
-@_operation("(Add|Sub|Mul|Div)F(32|64)")
-def _scalar_arithmetic(machine: Machine, name: str, width: str, mode: Term, a: Term, b: Term) -> Term:
-    return floats.arithmetic(machine.isa, name.lower(), machine.rounding(mode), a, b)
-
-
-@_operation("SqrtF(32|64)")
-def _root(machine: Machine, width: str, mode: Term, a: Term) -> Term:
-    return floats.arithmetic(machine.isa, "sqrt", machine.rounding(mode), a)
-
-
-@_operation(r"Cmp(EQ|LT|LE|UN)(32|64)F(0?)x\d")
+@_operation("Cmp(EQ|LT|LE|UN)(32(?=F0?x4)|64)F(0?)x[24]")
 def _float_comparison(_: Machine, name: str, width: str, lowest: str, a: Term, b: Term) -> Term:
     w = int(width)
     lanes = [_mask(_COMPARE[name](x, y), w) for x, y in zip(split(a, w), split(b, w), strict=True)]
     return join([lanes[0], *split(a, w)[1:]] if lowest else lanes)
 
 
-@_operation(r"(Min|Max)(32|64)F(0?)x\d")
+@_operation("(Min|Max)(32(?=F0?x[48])|64)F(0?)x[248]")
 def _float_choice(machine: Machine, name: str, width: str, lowest: str, a: Term, b: Term) -> Term:
     if machine.isa != "x86_64":
         raise ValueError("only x86's minimum and maximum are known")
@@ -368,24 +282,25 @@ def _float_choice(machine: Machine, name: str, width: str, lowest: str, a: Term,
     return join([lanes[0], *split(a, w)[1:]] if lowest else lanes)
 
 
-@_operation("CmpF(?:32|64)")
+@_operation("CmpF64")
 def _float_order(_: Machine, a: Term, b: Term) -> Term:
     return _compared(*_narrowest(a, b))
 
 
-@_operation(r"(Neg|Abs)(?:F(32|64)|(32|64)Fx\d)")
-def _float_sign(machine: Machine, name: str, scalar: str | None, vector: str | None, a: Term) -> Term:
-    change = floats.absolute if name == "Abs" else _negated_number if machine.negated else floats.negated
-    return change(a) if scalar else _each(int(vector), change, a)  # type: ignore[arg-type]
+@_operation("NegF(?:32|64)")
+def _subtracted(machine: Machine, a: Term) -> Term:
+    if not machine.negated:
+        raise ValueError("a change of the sign is only known as a part of a multiplication with an addition")
+    return _negated_number(a)
 
 
-@_operation("I(?:32|64)StoF(32|64)")
+@_operation("I(?:32(?=StoF64)|64)StoF(32|64)")
 def _integer_to_float(_: Machine, width: str, *operands: Term) -> Term:
     mode = _stated(operands[0]) if len(operands) == 2 else t.bv(floats.NEAREST, floats.MODE_BITS)
     return floats.from_integer(mode, operands[-1], int(width))
 
 
-@_operation("F(?:32|64)toI(32|64)S")
+@_operation("F64toI(32|64)S")
 def _float_to_integer(machine: Machine, width: str, mode: Term, a: Term) -> Term:
     return floats.to_integer(machine.isa, _stated(mode), a, int(width))
 
@@ -400,12 +315,12 @@ def _float_narrowed(_: Machine, mode: Term, a: Term) -> Term:
     return floats.narrow(_stated(mode), a)
 
 
-@_operation(r"I32StoF32x\d")
+@_operation("I32StoF32x[48]")
 def _integers_to_floats(_: Machine, mode: Term, a: Term) -> Term:
     return _each(32, lambda x: floats.from_integer(_stated(mode), x, 32), a)
 
 
-@_operation(r"F32toI32Sx\d")
+@_operation("F32toI32Sx[48]")
 def _floats_to_integers(machine: Machine, mode: Term, a: Term) -> Term:
     return _each(32, lambda x: floats.to_integer(machine.isa, _stated(mode), x, 32), a)
 
@@ -417,13 +332,13 @@ def _mixed_multiply_add(_: Machine, a: Term, b: Term) -> Term:
     return join([_saturate(t.add(products[n], products[n + 1]), True, 16, True) for n in range(0, len(products), 2)])
 
 
-@_operation("Reinterp(?:F32asI32|I32asF32|F64asI64|I64asF64|V128asI128|I128asV128)")
+@_operation("Reinterp(?:F64asI64|I64asF64)")
 def _reinterpreted(_: Machine, a: Term) -> Term:
     return a
 
 
 def quotient_fits(signed: bool, width: int, dividend: Term, divisor: Term) -> Term:
-    """Whether a processor divides a number of twice ``width`` bits by one of ``width`` bits without a fault.
+    """Whether a processor divides a number of twice ``width`` bits by one of ``width`` bits without a fault (X11).
 
     It needs a divisor that is not zero, and a quotient that fits.
     """
@@ -449,30 +364,5 @@ def _sum_of_distances(a: Term, b: Term) -> Term:
     return total
 
 
-#: Where the carry flag and the overflow flag are in the register of flags.
-_CARRY, _OVERFLOW = 0, 11
-
-
-def _rotated_through_carry(left: bool, value: Term, count: Term, flags: Term, size: Term) -> Term:
-    """Rotate a number together with the carry flag. VEX asks for the result, or for the flags if the size is negative."""
-    if not size.is_const:
-        raise ValueError("the size of an operand is not fixed")
-    wanted = t.signed(size.value, 64)  # type: ignore[arg-type]
-    width = 8 * abs(wanted)
-    count, carry = t.extract(5 if width == 64 else 4, 0, count), t.extract(_CARRY, _CARRY, flags)
-    value = t.low(value, width)
-    turned = (t.rotate_left if left else t.rotate_right)(t.concat(carry, value), t.zext(count, width + 1))
-    result, carried = t.low(turned, width), t.extract(width, width, turned)
-    if wanted > 0:
-        return t.zext(result, 64)
-    top = t.extract(width - 1, width - 1, result if left else value)
-    overflow = t.bvxor(top, carried if left else carry)
-    return t.concat(t.extract(63, _OVERFLOW + 1, flags), overflow, t.extract(_OVERFLOW - 1, 1, flags), carried)
-
-
-#: VEX calls a C function for these. They only compute.
-HELPERS: dict[str, Callable[..., Term]] = {
-    "amd64g_calculate_mmx_psadbw": _sum_of_distances,
-    "amd64g_calculate_RCL": functools.partial(_rotated_through_carry, True),
-    "amd64g_calculate_RCR": functools.partial(_rotated_through_carry, False),
-}
+#: VEX calls a C function for this, which angr does not know (X42). It only computes.
+HELPERS: dict[str, Callable[..., Term]] = {"amd64g_calculate_mmx_psadbw": _sum_of_distances}

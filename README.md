@@ -132,6 +132,8 @@ A folder names its own question. A flawless proof of an easier one, say for shor
 
 Neither shows that the lifter is right. No check that uses the lifter can. For that there is outside evidence: the tests run 6,627 small functions, with every form of every accepted instruction among them, both as lifted and in the Unicorn emulator, and compare all registers, all memory and the order of all accesses. Where Unicorn is no judge, as with AVX and floating point on x86-64, the processor itself is. It also lists the loads and stores of all 3,761 functions for x86-64, and they are those of the lifted code. That is testing, not proof.
 
+[Libraries](docs/reuse.md) read the machine code, and sometimes they are wrong. [Another page](docs/exceptions.md) has every place where the lifter does not follow one, with an example that anybody can run again.
+
 The same emulator has judged the tool as a whole. `make mutants` flips each bit of the machine code of `flip_pairs` in turn and asks for a verdict. Of the 744 mutants, the tool proved 72 equivalent and 137 different, and the emulator [agreed every time](docs/mutants.md). The others ended in `UNKNOWN`. Only nine of those still work, and each of the nine has an instruction that the lifter refuses.
 
 `--second-solver z3` asks every final question a second time. A contradiction blocks the verdict. Z3's answers never count towards a proof.

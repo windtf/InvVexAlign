@@ -183,9 +183,9 @@ def unicorn(job: Job) -> Observed:
         raise Skip(f"{problem.name} is not installed") from problem
     abi, setup = job.party.abi, job.setup
     if (fault := job.trace.fault) and fault.signal == signal.SIGSEGV:
-        raise Skip("unicorn does not care whether an address is aligned")
+        raise Skip("unicorn does not care whether an address is aligned")  # docs/exceptions.md, X53
     if abi.isa == "x86_64" and job.trace.two_nans:
-        raise Skip("unicorn does not pick the same NaN as a processor if there are two")
+        raise Skip("unicorn does not pick the same NaN as a processor if there are two")  # X54
     if abi.isa == "x86_64":
         machine, names, prefix = uc.Uc(uc.UC_ARCH_X86, uc.UC_MODE_64), x86_const, "UC_X86_REG_"
     elif abi.isa == "aarch64":
@@ -205,7 +205,7 @@ def unicorn(job: Job) -> Observed:
                 if job.open:
                     machine.mem_write(page * PAGE, bytes(public[page * PAGE + i] for i in range(PAGE)))
 
-    # On x86-64 it drops the upper bits of an address without a word, and then uses another place.
+    # On x86-64 it drops the upper bits of an address without a word, and then uses another place (X55).
     ends = [end for places in setup.layout.values() for _, end, _ in places if end < 1 << 64]
     stops = job.ends or (setup.return_address,)
     used = [*stops, *ends, *(page * PAGE for page in job.trace.pages)]
@@ -264,7 +264,7 @@ def unicorn(job: Job) -> Observed:
         if problem.errno == uc.UC_ERR_INSN_INVALID:
             raise Skip("unicorn does not know one of the instructions") from problem
         ending = str(problem)
-    if abi.isa == "x86_64":  # the code itself says so, whatever the lifter made of it
+    if abi.isa == "x86_64":  # the code itself says so, whatever the lifter made of it (X52)
         ran = (line for address, size in sorted(blocks) for line in decode(bytes(machine.mem_read(address, size)), address))
         if vector := next((line for line in ran if line.name.startswith("v")), None):
             raise Skip(f"unicorn does not know AVX, and may take {vector.text} at {_within(job.party, vector.address)} for something else")

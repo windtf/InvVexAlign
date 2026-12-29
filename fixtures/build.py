@@ -69,6 +69,7 @@ LIBRARIES = {
     "promises": ["promises.c"],
     "ends": ["ends.c"],
     "faults": ["faults.c"],
+    "exceptions": ["exceptions.c"],
 }
 #: Programs that lie where a linker script puts them.
 FIXED = {"fixed": ("fixed.c", "fixed.ld")}

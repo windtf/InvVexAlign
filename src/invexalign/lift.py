@@ -209,7 +209,7 @@ class _Lifter:
 
     def _decode(self, address: int, leaders: set[int]) -> _Code:
         """Decode up to the next branch, leader or refused instruction."""
-        # VEX must not even see a refused instruction, since one can make it drop the whole block.
+        # VEX must not even see a refused instruction, since one can make it drop the whole block (X04).
         end = min((a for a in self.refused if a > address), default=self.code.stop)
         code = self._bytes(address, end - address)
         if address in self.refused:
@@ -245,7 +245,7 @@ class _Lifter:
         return pyvex.IRSB.empty_block(arch, line.address, [mark], here, pyvex.IRTypeEnv(arch), "Ijk_Ret", size=line.size)
 
     def _undecodable(self, address: int, code: bytes) -> int:
-        """The first instruction that VEX cannot take, when it does not say so itself."""
+        """The first instruction that VEX cannot take, when it does not say so itself (X04)."""
         for line in self._disassemble(address, code, 0):
             if not self.project.factory.block(line.address, size=line.size, opt_level=0).vex.instruction_addresses:
                 return line.address

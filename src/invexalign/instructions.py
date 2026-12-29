@@ -24,6 +24,9 @@ of them undefined, so processors may differ, yet the lifter quietly picks a
 value. And at function entry the flags are whatever the caller left. So
 :func:`flag_use` says which flags each instruction tests and sets, and code
 which depends on an undefined flag is refused too.
+
+Where Capstone or VEX is known to be wrong, a comment has the number of the row in
+``docs/exceptions.md`` that shows it.
 """
 
 from __future__ import annotations
@@ -99,26 +102,28 @@ _X86_REGISTERS: Mapping[str, str] = {
     **{f"{kind}{n}": kind for n in range(16) for kind in ("xmm", "ymm")},
 }
 _X86_SHIFTS = ("shl", "shr", "sar", "rol", "ror", "rcl", "rcr", "shld", "shrd")
-#: Their memory operand is only an address.
-_X86_ADDRESS_ONLY = ("lea", "nop", "endbr64")
-#: What Capstone's account of memory leaves out or has wrong.
+#: Their memory operand is only an address (X26).
+_X86_ADDRESS_ONLY = ("lea", "nop")
+#: What Capstone's account of memory leaves out (X21, X23) or has wrong (X22, X24, X25).
 _X86_STACK = {"push": (0, 1), "pop": (1, 0), "call": (0, 1), "ret": (1, 0), "repz ret": (1, 0), "leave": (1, 0)}
 _X86_ACCESS = {
-    **{"test": _READ, "bt": _READ, "vcvtpd2ps": _READ},
+    **{"test": _READ, "vcvtpd2ps": _READ},
     **dict.fromkeys(("rol", "ror", "rcl", "rcr", "cmpxchg"), _READ | _WRITE),
     **dict.fromkeys(("pextrb", "pextrw", "pextrd", "pextrq", "extractps", "stmxcsr"), _WRITE),
 }
 _X86_SIZE = {"comisd": 8}
-#: These use only half of the 16 bytes that they read, and the lifter reads only that half.
+#: These use only half of the 16 bytes that they read, and VEX reads only that half (X06).
 _X86_READ_TWICE_AS_MUCH = frozenset(f"{v}ps{way}" for v in ("", "v") for way in "llw lld llq rlw rld rlq raw rad".split())
-#: Capstone does not say that they change their first operand.
+#: Capstone does not say that they change their first operand (X27).
 _X86_CHANGES_FIRST = ("vcvtpd2ps",)
-#: Between two registers, these can have the encoding of a store. Then VEX also clears the upper half of the register, or for ``movss``
-#: takes the upper lanes from another register. The processor changes only so many bytes.
+#: Between two registers, these can have the encoding of a store. Then VEX also clears the upper half of the register (X12), or for
+#: ``movss`` takes the upper lanes from another register (X13). The processor changes only so many bytes.
 _X86_CHANGES_LESS = {"movups": 16, "movdqu": 16, "movss": 4}
 #: They get at a bit by its number.
 _X86_BITS = ("bt", "btc", "btr", "bts")
 _X86_FUSED = ("vfmadd", "vfmsub", "vfnmadd", "vfnmsub")
+#: What an address has in place of an index: nothing, or Capstone's names for a code that stands for zero.
+NO_INDEX = (None, "riz", "eiz")
 #: The prefix that makes operands 16 bits wide.
 _X86_SHORT = 0x66
 #: The prefixes for the two segments that do not start at zero, fs and gs.
@@ -129,12 +134,12 @@ _X86_PREFIXES = bytes((0xF0, 0xF2, 0xF3, 0x2E, 0x36, 0x3E, 0x26, 0x64, 0x65, _X8
 _X86_WITH_REGISTER = {1: (0x50, 0x58, 0x90, 0xB0, 0xB8), 2: (0xC8,)}
 #: Opcodes that share a byte. A field of the next byte tells them apart.
 _X86_GROUPS = frozenset("80 81 83 8f c0 c1 c6 c7 d0 d1 d2 d3 f6 f7 fe ff 0f00 0f01 0f0d 0f18 0f1f 0f71 0f72 0f73 0fae 0fba 0fc7 0f38f3".split())
-#: Registers that Capstone calls written although they are only read.
-_X86_KEPT = {("cwd", "ax"), ("cdq", "eax"), ("cqo", "rax"), *(("test", name) for name in ("al", "ax", "eax", "rax"))}
+#: Registers that Capstone calls written although they are only read (X29).
+_X86_KEPT = {("cwd", "ax"), ("cdq", "eax"), ("cqo", "rax"), ("test", "eax")}
 #: Legacy vector instructions that take 16 bytes from any address. The others fault if it is not a multiple of 16.
 _X86_ANYWHERE = frozenset("movdqu movups movupd lddqu".split())
 #: Of those with a VEX prefix, only these ask for an aligned address.
-_X86_VEX_ALIGNED = frozenset("vmovdqa vmovaps vmovapd vmovntdq vmovntps vmovntpd vmovntdqa".split())
+_X86_VEX_ALIGNED = ("vmovdqa", "vmovaps", "vmovapd")
 
 
 def _x86_kinds(instruction: Instruction) -> list[str]:
@@ -183,7 +188,7 @@ def _x86_trap(instruction: Instruction) -> str | None:
     if name == "jmp" and kinds != ["i"]:
         return "indirect-jump"
     if name in _X86_BITS and any(o.type == _REGISTER and instruction.reg_name(o.reg) in ("sp", "esp", "rsp") for o in instruction.operands):
-        return "bit-of-the-stack-pointer"  # VEX moves it before it reads it
+        return "bit-of-the-stack-pointer"  # VEX moves it before it reads it (X10)
     return None
 
 
@@ -193,7 +198,7 @@ def _x86_writes(instruction: Instruction) -> set[int]:
     if instruction.mnemonic in _X86_CHANGES_FIRST:
         written = [instruction.operands[0].reg]
     names = [instruction.reg_name(number) for number in written]
-    if instruction.mnemonic == "cmpxchg":  # Capstone leaves out the register that it compares with
+    if instruction.mnemonic == "cmpxchg":  # Capstone leaves out the register that it compares with (X28)
         names.append({1: "al", 2: "ax", 4: "eax", 8: "rax"}[instruction.operands[0].size])
     found: set[int] = set()
     for name in names:
@@ -229,7 +234,7 @@ def x86_places(instruction: Instruction) -> list[tuple[Any, int, bool, bool]]:
         if operand.type != _MEMORY:
             continue
         access, size = _X86_ACCESS.get(name, operand.access), _X86_SIZE.get(name, operand.size)
-        if name.startswith("set") or (position == 0 and _moves_a_vector(instruction)):
+        if name.startswith("set") or (position == 0 and _moves_a_vector(instruction)):  # X24
             access = _WRITE
         found.append((operand.mem, size, bool(access & _READ), bool(access & _WRITE)))
     pops, pushes = _X86_STACK.get(name, (0, 0))
@@ -262,7 +267,7 @@ def _x86_flag_use(instruction: Instruction) -> FlagUse:
     name = instruction.mnemonic
     if name in _X86_SHIFTS:
         return _x86_shift_flags(name, instruction.operands[0], instruction.operands[-1])
-    if name.startswith("cmp") and instruction.operands[0].size == 16:  # Capstone takes `cmpltps` for a relative of `cmp`
+    if name.startswith("cmp") and instruction.operands[0].size == 16:  # Capstone takes `cmpltps` for a relative of `cmp` (X30)
         return FlagUse()
     found: dict[str, set[str]] = {"tests": set(), "sets": set(), "spoils": set()}
     verbs = {"TEST": "tests", "MODIFY": "sets", "SET": "sets", "RESET": "sets", "UNDEFINED": "spoils"}
@@ -271,23 +276,19 @@ def _x86_flag_use(instruction: Instruction) -> FlagUse:
         if instruction.eflags & bit and verb in verbs:
             found[verbs[verb]].add(flag)
     match name:  # what Capstone leaves out or has wrong
-        case "cmc":
+        case "cmc":  # X31
             found["tests"].add("CF")
-        case "imul" | "mul":
+        case "imul":  # X32
             found |= {"sets": {"CF", "OF"}, "spoils": set(_X86_FLAGS - {"CF", "OF"})}
-        case "test":
+        case "test":  # X33
             found |= {"sets": set(_X86_FLAGS - {"AF"}), "spoils": {"AF"}}
-        case "bt" | "btc" | "btr" | "bts":
-            found |= {"sets": {"CF"}, "spoils": set(_X86_FLAGS - {"CF", "ZF"})}
-        case "blsr":
-            found["sets"].add("ZF")
-        case "lzcnt":
+        case "lzcnt":  # X34
             found["sets"].add("CF")
     return FlagUse(**{key: frozenset(flags) for key, flags in found.items()})
 
 
 def _x86_shift_flags(name: str, target: Any, amount: Any) -> FlagUse:
-    """These depend on the count, about which Capstone says nothing."""
+    """These depend on the count, about which Capstone says nothing (X35)."""
     bits = 8 * target.size
     rotates, through_carry = name in ("rol", "ror"), name in ("rcl", "rcr")
     changed = frozenset(("CF", "OF")) if rotates or through_carry else _X86_FLAGS
@@ -319,8 +320,8 @@ _ARM_REGISTERS: Mapping[str, str] = {
     **{"fp": "x", "x29": "x", "lr": "x", "x30": "x", "wzr": "w", "xzr": "x", "sp": "sp", "wsp": "wsp"},
 }
 _ARM_COMPARES = ("cmp", "cmn", "tst")
-#: Capstone does not always say that these write to their first operand.
-_ARM_LEFT_OUT = ("adds", "subs", "mov", "smov", "umov")
+#: Capstone does not always say that these write to their first operand (X39).
+_ARM_LEFT_OUT = ("adds", "mov", "smov", "umov")
 _ARM_TESTS_FLAGS = frozenset("adc adcs sbc sbcs ngc ngcs csel csinc csinv csneg cset csetm cinc cinv cneg ccmp ccmn".split())
 
 
@@ -377,7 +378,7 @@ def _arm_trap(instruction: Instruction) -> str | None:
 
 
 def _arm_writes(instruction: Instruction) -> set[int]:
-    if instruction.mnemonic in _ARM_COMPARES:  # Capstone takes the first operand for the result
+    if instruction.mnemonic in _ARM_COMPARES:  # Capstone takes the first operand for the result (X38)
         return set()
     _, written = instruction.regs_access()
     names = {_arm_name(instruction, number) for number in written}
@@ -396,7 +397,7 @@ def _arm_writes(instruction: Instruction) -> set[int]:
 
 
 def _arm_memory(instruction: Instruction) -> tuple[int, int]:
-    """How many bytes the instruction loads and stores. Capstone does not say."""
+    """How many bytes the instruction loads and stores. Capstone does not say (X40)."""
     operands = instruction.operands
     if not any(o.type == _MEMORY for o in operands) and not (instruction.mnemonic.startswith("ldr") and operands[-1].type == _IMMEDIATE):
         return 0, 0
@@ -428,7 +429,7 @@ def _arm_flag_use(instruction: Instruction) -> FlagUse:
 
 # ----------------------------------------------------------------- corrections
 
-#: When the manual leaves the result of an instruction open. The last two are about a shift, by ``cl`` or by a constant.
+#: When the manual leaves the result of an instruction open (X14, X15). The last two are about a shift, by ``cl`` or by a constant.
 EMPTY_SOURCE, LONG_SHIFT, ALWAYS = "the source is zero", "the count is larger than the operand", "always"
 
 
@@ -436,27 +437,27 @@ EMPTY_SOURCE, LONG_SHIFT, ALWAYS = "the source is zero", "the count is larger th
 class Correction:
     """What the processor does besides what the lifted code of an instruction says, or instead of it."""
 
-    #: The address of a vector operand has to be a multiple of this, or the processor faults.
+    #: The address of a vector operand has to be a multiple of this, or the processor faults (X05).
     alignment: int = 1
-    #: The processor reads so many times as many bytes. It could fault on the ones that the lifted code leaves out.
+    #: The processor reads so many times as many bytes. It could fault on the ones that the lifted code leaves out (X06, X07).
     widening: int = 1
-    #: The stack pointer is the base of an address. AArch64 traps if it is not a multiple of 16.
+    #: The stack pointer is the base of an address. AArch64 traps if it is not a multiple of 16 (X19).
     stack_is_base: bool = False
     #: The lifted code gets at a bit by way of the byte that holds it. This is where VEX keeps the register with the number of the bit:
     #: its first byte, and its size.
     bit_number: tuple[int, int] | None = None
-    #: The processor loads and stores all of the operand with that bit, which has so many bytes. If there are none, the operand is a
-    #: register. VEX puts it into scratch space on the stack, and the processor does not touch memory at all.
+    #: The processor loads and stores all of the operand with that bit, which has so many bytes (X09). If there are none, the operand is
+    #: a register. VEX puts it into scratch space on the stack, and the processor does not touch memory at all (X08).
     word: int = 0
-    #: The quotient has to fit into so many bits, or the processor faults.
+    #: The quotient has to fit into so many bits, or the processor faults (X11).
     quotient: int = 0
     #: The processor changes only so many bytes at the lower end of a vector register, and the lifted code changes more.
     changes: int = 0
     #: When the manual leaves the result open.
     open: str = ""
     #: A multiplication with an addition: whether the product and the other summand change their sign. The lifted code changes
-    #: the sign of the result instead, which is wrong for zero, for NaNs, and when numbers are rounded up or down. If every other
-    #: lane subtracts, the second is None, and the lifted code says which lanes. Only the sign of a NaN is wrong then.
+    #: the sign of the result instead, which is wrong for zero, for NaNs, and when numbers are rounded up or down (X16). If every
+    #: other lane subtracts, the second is None, and the lifted code says which lanes. Only the sign of a NaN is wrong then (X17).
     fused: tuple[bool, bool | None] | None = None
 
 
@@ -465,10 +466,10 @@ NOTHING = Correction()
 
 def index_register(isa: str, instruction: Instruction) -> str:
     """The whole register that an access to memory multiplies or adds to its base, if there is one."""
-    found = (o.mem.index for o in instruction.operands if o.type == _MEMORY and o.mem.index)
-    if instruction.mnemonic in _X86_ADDRESS_ONLY or (index := next(found, None)) is None:
+    found = (instruction.reg_name(o.mem.index) for o in instruction.operands if o.type == _MEMORY and o.mem.index)
+    if instruction.mnemonic in _X86_ADDRESS_ONLY or (index := next(found, None)) in NO_INDEX:
         return ""
-    return registers.whole(isa, instruction.reg_name(index))
+    return registers.whole(isa, index)
 
 
 def x86_bit_number(instruction: Instruction) -> str:
@@ -498,7 +499,7 @@ def correction(isa: str, instruction: Instruction) -> Correction:
     if name.startswith(_X86_FUSED):
         alternates = name.startswith(("vfmaddsub", "vfmsubadd"))
         return Correction(fused=(name.startswith("vfn"), None if alternates else "msub" in name))
-    # With 256 bits, `vmovddup` leaves out every other 8 bytes.
+    # With 256 bits, `vmovddup` leaves out every other 8 bytes (X07).
     half = name in _X86_READ_TWICE_AS_MUCH or (name == "vmovddup" and instruction.operands[1].size == 32)
     return Correction(alignment=_x86_alignment(instruction), widening=2 if half else 1)
 
@@ -516,11 +517,11 @@ def _x86_alignment(instruction: Instruction) -> int:
 
 #: What every processor of the ISA has.
 _BASELINE = frozenset("sse1 sse2 cmov neon fparmv8".split())
-_NO_FEATURE = frozenset("jump call ret int iret privilege branch_relative mode64 not64bitmode novlx vm pointer".split())
+_NO_FEATURE = frozenset("jump call ret int privilege branch_relative mode64 not64bitmode novlx".split())
 #: The manual's name for what Capstone calls otherwise.
 _FEATURES = {"sse41": "SSE4.1", "sse42": "SSE4.2", "bmi": "BMI1"}
-#: What Capstone does not say.
-_X86_UNSAID = {"popcnt": "POPCNT", "lzcnt": "LZCNT", "tzcnt": "BMI1", **dict.fromkeys(("palignr", "pabsb", "pabsw", "pabsd"), "SSSE3")}
+#: What Capstone does not say (X36).
+_X86_UNSAID = {"popcnt": "POPCNT", "lzcnt": "LZCNT", **dict.fromkeys(("palignr", "pabsb", "pabsw", "pabsd"), "SSSE3")}
 
 
 def features(isa: str, instruction: Instruction) -> set[str]:
@@ -530,7 +531,7 @@ def features(isa: str, instruction: Instruction) -> set[str]:
     if isa == "x86_64":
         if name in _X86_UNSAID:
             found.add(_X86_UNSAID[name])
-        elif name.startswith(_X86_FUSED):
+        elif name.startswith(_X86_FUSED):  # X36
             found.add("FMA")
         elif not found and _has_vex_prefix(instruction):  # integers in 256 bits came later
             found.add("AVX2" if name.startswith("vp") and "ymm" in _x86_kinds(instruction) else "AVX")

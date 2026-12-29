@@ -23,14 +23,14 @@ TARGET = pathlib.Path(__file__).resolve().parents[1] / "src" / "invexalign" / "r
 ARCHITECTURES = {"x86_64": archinfo.ArchAMD64, "aarch64": archinfo.ArchAArch64}
 
 #: Names that the processor manuals have and archinfo leaves out, or spells in its own way:
-#: for each register, the part, its first byte and its size.
+#: for each register, the part, its first byte and its size (docs/exceptions.md, X50).
 MISSING = {
     "x86_64": {"rsp": {"sp": (0, 2), "spl": (0, 1)}, "rbp": {"bp": (0, 2)}},
     "aarch64": {},
 }
-#: archinfo's names that no manual has. The high bytes of rbp, rsi and rdi cannot be named in an instruction.
+#: archinfo's names that no manual has. The high bytes of rbp, rsi and rdi cannot be named in an instruction (X51).
 INVENTED = {"x86_64": {"_bp", "bph", "sih", "dih"}, "aarch64": set()}
-#: The processor manual's name for a register, where archinfo has another.
+#: The processor manual's name for a register, where archinfo has another (X51).
 RENAMED = {"x86_64": {}, "aarch64": {"xsp": "sp"}}
 
 HEADER = '''"""Where VEX keeps each register. Written by tools/registers.py from {source}, so do not edit it.

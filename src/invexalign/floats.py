@@ -13,7 +13,8 @@ bitvector formulas.
 
 The other half of this module computes the operations for concrete runs. The two
 instruction sets differ in which NaN comes out and in how a number that does not
-fit is converted, so those operations come once for each.
+fit is converted, so those operations come once for each. ``docs/exceptions.md``
+says why angr's floats do for neither half (X43 to X46).
 """
 
 from __future__ import annotations
@@ -417,11 +418,6 @@ def less_or_equal(a: Term, b: Term) -> Term:
 def negated(a: Term) -> Term:
     f = _format(a)
     return bvxor(a, bv(f.sign, f.bits))
-
-
-def absolute(a: Term) -> Term:
-    f = _format(a)
-    return bvand(a, bv(f.sign - 1, f.bits))
 
 
 # ------------------------------------------------------------------------ laws
