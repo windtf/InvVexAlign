@@ -125,7 +125,7 @@ There are two ways to check a folder again, and they show different things.
 
 `aligncheck recheck FOLDER --regenerate` also lifts the binaries again, compares, and works out the questions from the fresh result. So it shows that *today's lifter still produces the saved semantics*.
 
-A folder names its own question. A flawless proof of an easier one, say for short buffers only, passes both checks. `--case FILE` holds the folder against a case file of yours: the same binaries, functions, arguments and contract.
+A folder names its own question. A flawless proof of an easier one, say for short buffers only, passes both checks. `--case FILE` holds the folder against a case file of yours: the same binaries, functions, arguments and contract. `--report FILE` writes down what the check found, as JSON, with the digests of the folder, the case file and the solver.
 
 Neither shows that the lifter is right. No check that uses the lifter can. For that there is outside evidence: the tests run 4,548 small functions, with every form of every accepted instruction among them, both as lifted and in the Unicorn emulator, and compare all registers, all memory and the order of all accesses. Where Unicorn is no judge, as with floating point on x86-64, the processor itself is. That is testing, not proof.
 

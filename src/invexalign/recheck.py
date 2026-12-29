@@ -26,7 +26,7 @@ from itertools import zip_longest
 from .aliasing import Layout, split
 from .bundle import ANSWERS, Bundle, BundleError, claimed, claims, damaged, described, digest, load_json, read, sizes, subject
 from .case import Case, CaseError
-from .confirm import SIDES
+from .confirm import SIDES, Replay
 from .graph import graph_checks
 from .machine import Function
 from .outcome import DIFFERENT, EQUIVALENT, UNDECIDED, Checked, Proof
@@ -58,6 +58,8 @@ class Report:
     pinned: bool = False
     #: Why a difference is not confirmed here, if it is not.
     doubt: str = ""
+    #: What each engine did with the input of a difference.
+    replays: list[Replay] = field(default_factory=list)
 
     @property
     def accepted(self) -> bool:
@@ -67,6 +69,24 @@ class Report:
     def shown(self) -> list[str]:
         """The claims that this check bears out."""
         return [claim for claim, lacks in self.lacking.items() if not lacks] if self.accepted and self.verdict == EQUIVALENT else []
+
+    def to_json(self) -> dict:
+        """The report for a program that has to decide something with it."""
+        return {
+            "accepted": self.accepted,
+            "verdict": self.verdict,
+            "claims": self.shown,
+            "problems": self.problems,
+            "queries": self.queries,
+            "reproduced": self.reproduced,
+            "discharged": self.discharged,
+            "lacking": self.lacking,
+            "asked now": self.added,
+            "held against a case": self.pinned,
+            "lifted again": self.regenerated,
+            "doubt": self.doubt,
+            "replays": [{"engine": r.engine, "side": r.side, "result": r.result, "independent": r.independent, "detail": r.detail} for r in self.replays],
+        }
 
 
 #: Lifts one side of the case again: ``"left"`` or ``"right"``.
@@ -122,6 +142,7 @@ def recheck(
         else:
             report.problems += again.problems
             report.doubt = again.doubt
+            report.replays = again.replays
     return report
 
 

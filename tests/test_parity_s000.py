@@ -14,15 +14,19 @@ import shutil
 import subprocess
 import sys
 import tomllib
+from collections import Counter
 
 import candidate
 import checker
 import contracts
+import judge
 import manifest
 import pytest
 import rebuild
+import series
 import transfer
 
+import cases
 from invexalign import bundle, engines, image
 from invexalign.cli import main
 from invexalign.decoding import decode
@@ -34,6 +38,7 @@ from invexalign.run import run
 from invexalign.traces import Sample
 
 CASE, MUTANT = "s000-gcc", "s000-gcc-wrong-lane"
+FROZEN = series.now(series.TRIAL)
 O1 = "0e1c7c388405d08afbcbf7faf26b505bceda4d02695967d22ca39f8f7e73dac4"
 O3 = "c85d9aa7fbeb4b1ce547aea26cdb4e88bd9aa56f3bcaeb5cafb875ebfb3da6cf"
 #: Where the linker script puts two arrays of 128 words and the four ones, as the review found them.
@@ -67,7 +72,7 @@ def raw(words):
 @pytest.fixture(scope="module")
 def prepared():
     """Case and problem of the original and of the mutant."""
-    return {name: transfer.prepared(candidate.CASES / f"{name}.toml") for name in (CASE, MUTANT)}
+    return {name: transfer.prepared(cases.CASES / f"{name}.toml") for name in (CASE, MUTANT)}
 
 
 def runs(prepared, name, count, a, b, wanted=("unicorn", "native")):
@@ -167,12 +172,24 @@ def work(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def proof(work):
-    return candidate.attempt(CASE, candidate.budgets()[0], "test", work)
+    return candidate.attempt(CASE, "standard", FROZEN, work)
 
 
 @pytest.fixture(scope="module")
 def difference(work):
-    return candidate.attempt(MUTANT, candidate.budgets()[0], "test", work)
+    return candidate.attempt(MUTANT, "standard", FROZEN, work)
+
+
+def judged(folder):
+    return candidate.judged(folder, FROZEN, folder.parents[1])
+
+
+def reports(folder):
+    """What the two fresh checks of an attempt said, with their logs."""
+    store = folder.parents[1] / "checks" / folder.name
+    check = store / judged(folder)["check"]
+    said = json.loads((check / "check.json").read_text())["checks"]
+    return {name: (said[name], (check / f"{name}.log").read_text()) for name in judge.CHECKS}
 
 
 def data(folder, name):
@@ -180,9 +197,9 @@ def data(folder, name):
 
 
 def test_v02_the_equivalence_is_proved_by_the_command_line_tool(proof):
-    found = candidate.judge(proof)
-    assert (found["state"], found["verdict"], found["problems"]) == ("finished", "EQUIVALENT", [])
-    assert set(found["claims"].values()) == {"proved"}
+    found = judged(proof)
+    assert (found["state"], found["verdict"], found["assistance"]) == ("finished", "EQUIVALENT", "automatic")
+    assert found["claims"] == ["equivalence", "safety", "termination"]
     index = data(proof, "obligations/index.json")
     assert len(index["obligations"]) == found["obligations"] > 50
     assert all(entry["actual"] == entry["expected"] for entry in index["obligations"])
@@ -279,15 +296,15 @@ def test_v03_exactly_one_lane_is_wrong(prepared, count, pattern):
 
 
 def test_v04_nothing_in_the_case_says_where_the_mistake_is():
-    one, other = (tomllib.loads((candidate.CASES / f"{name}.toml").read_text()) for name in (CASE, MUTANT))
+    one, other = (tomllib.loads((cases.CASES / f"{name}.toml").read_text()) for name in (CASE, MUTANT))
     changed = {key for key in one if one[key] != other[key]}
     assert changed == {"name", "title", "right"}
     assert {key for key in one["right"] if one["right"][key] != other["right"][key]} == {"binary", "sha256"}
 
 
 def test_v04_the_same_pipeline_finds_the_difference(difference):
-    found = candidate.judge(difference)
-    assert (found["state"], found["verdict"], found["problems"]) == ("finished", "DIFFERENT", [])
+    found = judged(difference)
+    assert (found["state"], found["verdict"], found["claims"]) == ("finished", "DIFFERENT", [])
     saved = data(difference, "counterexample.json")
     assert saved["confirmed"] is True
     count = int(saved["inputs"]["Rdi"], 16)
@@ -332,10 +349,9 @@ def reseal(folder):
 
 
 def without_edge(folder, name):
-    """The best that a forger can do: a smaller graph, with every query and every hash made to fit it."""
+    """The best that a forger can do: a smaller graph, with every query, number and hash made to fit it."""
     whole = bundle.read(folder)
-    names = {whole.graph.edge_name(e): e for e in whole.graph.edges}
-    graph = make_graph(e for e in whole.graph.edges if e is not names[name])
+    graph = make_graph(e for e in whole.graph.edges if whole.graph.edge_name(e) != name)
     alignment = json.loads((folder / "alignment.json").read_text())
     kept = {(tuple(e["left"]), tuple(e["right"])): e for e in alignment["edges"]}
     alignment["edges"] = [
@@ -358,12 +374,19 @@ def without_edge(folder, name):
     for path in queries.glob("*.smt2"):
         path.unlink()
     for o in Rules(whole.problem, graph, whole.invariants).all(ranks):
-        text = o.text()
-        (queries / f"{o.id}.smt2").write_text(text)
-        logic = next(line for line in text.splitlines() if line.startswith("(set-logic")).split()[1].rstrip(")")
-        entries.append({"id": o.id, "file": f"{o.id}.smt2", "logic": logic, "kind": o.kind, "purpose": o.purpose, "expected": o.expect, "actual": o.expect})
+        (queries / f"{o.id}.smt2").write_text(o.text())
+        entries.append({**bundle.described(o, o.text()), "actual": o.expect})
     checks = graph_checks(graph, *(p.function for p in whole.problem.parties))
     (queries / "index.json").write_text(json.dumps({**whole.index, "graph checks": checks, "obligations": entries}))
+    result = json.loads((folder / "result.json").read_text())
+    result["counters"] |= {
+        "nodes": len(graph.nodes),
+        "edges": len(graph.edges),
+        "facts kept": sum(len(node["kept"]) for node in invariants["nodes"].values()),
+        "obligations": Counter(entry["kind"] for entry in entries),
+        "obligations that hold": len(entries),
+    }
+    (folder / "result.json").write_text(json.dumps(result))
     reseal(folder)
 
 
@@ -377,15 +400,17 @@ def test_v05_a_proof_without_one_of_its_edges_is_rejected(proof, bitwuzla, tmp_p
         report = recheck(folder, bitwuzla)
         assert not report.accepted
         # Some state goes where no edge leads, or a loop has no way in or out.
-        assert all(re.search(r"^coverage-\S+ is sat, |^there is no |cannot be reached|no way", p) for p in report.problems), report.problems
+        words = r"^coverage-\S+ (is sat, but the bundle says unsat|needs unsat and got sat, )|^there is no |cannot be reached|no way"
+        assert all(re.search(words, p) for p in report.problems), report.problems
 
 
-def test_v05_the_forger_would_succeed_with_the_whole_graph(proof, bitwuzla, tmp_path, monkeypatch):
+def test_v05_the_forger_would_succeed_with_the_whole_graph(proof, bitwuzla, tmp_path):
     """The same tools leave an acceptable bundle if they remove nothing. So it is the missing edge that counts above."""
     folder = tmp_path / "same"
     shutil.copytree(proof / "bundle", folder)
-    reseal(folder)
-    assert recheck(folder, bitwuzla).accepted
+    without_edge(folder, None)
+    report = recheck(folder, bitwuzla)
+    assert report.accepted and report.shown == ["equivalence", "safety", "termination"]
 
 
 def one_sided(job):
@@ -414,19 +439,22 @@ def test_v05_without_both_independent_runs_the_mutant_is_not_different(prepared,
 # ---------------------------------------------------------------- V06, repeated
 
 
-def test_v06_the_evidence_was_checked_without_packages_and_from_the_programs(proof, difference):
-    for folder, last in ((proof, "recheck from the programs"), (difference, "replay")):
-        record = json.loads((folder / "record.json").read_text())
-        assert last in record["steps"]
-        for step in record["steps"].values():
-            assert step["command"] and step["wall seconds"] > 0 and step["peak memory of the largest process kB"] > 0
-        assert record["steps"]["recheck without packages"]["command"][1:3] == ["-I", "-S"]
-    assert "ACCEPTED: EQUIVALENT" in (proof / "recheck without packages.log").read_text()
-    assert "lifted again and gave the same semantics" in (proof / "recheck from the programs.log").read_text()
-    # Without an engine for machine code the difference stays open, and says so.
-    assert "UNCONFIRMED" in (difference / "recheck without packages.log").read_text()
-    replayed = (difference / "replay.log").read_text()
-    assert "reproduced: " in replayed and replayed.count("on unicorn") == 2 and replayed.count("as recorded") == 4
+def test_v06_the_evidence_is_checked_without_packages_and_from_the_programs(proof, difference):
+    for folder, verdict in ((proof, "EQUIVALENT"), (difference, "DIFFERENT")):
+        run = json.loads((folder / "record.json").read_text())["run"]
+        assert run["process"] == run["command"] and run["wall seconds"] > 0 and run["peak memory of the largest process kB"] > 0
+        for name, (said, log) in reports(folder).items():
+            assert said["accepted"] and said["verdict"] == verdict and said["queries"] == said["discharged"] > 0
+            assert f"ACCEPTED: {verdict}" in log and ("lifted again and gave the same semantics" in log) == (name == "from the programs")
+
+
+def test_v06_a_difference_needs_the_engine_for_machine_code(difference):
+    """Without packages there is none, so there the difference stays open, and the check says so."""
+    alone, again = reports(difference).values()
+    assert "UNCONFIRMED" in alone[1] and alone[0]["exit status"] == 2 and "no independent engine has run the" in alone[0]["doubt"]
+    assert again[0]["exit status"] == 0 and not again[0]["doubt"]
+    ran = {(r["engine"], r["side"], r["result"]) for r in again[0]["replays"] if r["independent"]}
+    assert ran == {("unicorn", "left", "agrees"), ("unicorn", "right", "agrees")}
 
 
 def test_v06_the_clean_check_really_has_no_packages():

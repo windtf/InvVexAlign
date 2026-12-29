@@ -89,7 +89,11 @@ checks = []
 gate = "R"
 due = "M4"
 needs = "No seed, compiler, profile, limit or result is chosen after the outcome is known."
-checks = ["tests/test_parity_checker.py::test_the_first_run_that_counts_is_reported_and_later_ones_are_not_picked"]
+checks = [
+    "tests/test_parity_checker.py::test_the_first_run_that_counts_is_reported_and_later_ones_are_not_picked",
+    "tests/test_parity_candidate.py::test_what_several_attempts_come_to",
+    "tests/test_parity_candidate.py::test_the_plan_decides_about_a_second_attempt",
+]
 
 # --------------------------------------------------------------- 2, order of delivery
 
@@ -825,7 +829,7 @@ gate = "R"
 due = "M3"
 needs = "The proof is rechecked cleanly and regenerated from the images, and the mutant's input is executed again."
 checks = [
-    "tests/test_parity_s000.py::test_v06_the_evidence_was_checked_without_packages_and_from_the_programs",
+    "tests/test_parity_s000.py::test_v06_the_evidence_is_checked_without_packages_and_from_the_programs",
     "tests/test_parity_s000.py::test_v06_the_clean_check_really_has_no_packages",
     "tests/test_parity_s000.py::test_v06_the_source_counts_in_steps_of_eight",
 ]
@@ -934,7 +938,12 @@ checks = []
 gate = "R"
 due = "M4"
 needs = "A cached answer belongs to one complete identity and one attempt, and is never a fresh proof."
-checks = []
+checks = [
+    "tests/test_parity_candidate.py::test_a_check_is_used_again_for_the_same_files_and_rules_only",
+    "tests/test_parity_candidate.py::test_a_check_that_somebody_changed_is_not_used",
+    "tests/test_parity_candidate.py::test_the_check_in_a_packed_file_is_never_used",
+]
+missing = "answers of the solver that a search keeps"
 
 # -------------------------------------------------------------------- 9, evidence
 
@@ -950,7 +959,7 @@ checks = [
     "tests/test_matrix.py::test_a_misspelt_case_is_refused",
     "tests/test_parity_candidate.py::test_a_run_that_gave_no_verdict_says_how_it_ended",
     "tests/test_parity_candidate.py::test_an_exception_is_told_from_a_wrong_case",
-    "tests/test_parity_candidate.py::test_a_verdict_counts_only_with_every_check",
+    "tests/test_parity_candidate.py::test_a_verdict_counts_only_if_both_checks_bear_it_out",
     "tests/test_case.py::test_a_wrong_case_is_refused_with_a_useful_message",
     "tests/test_contract.py::test_without_an_output_nothing_is_proved",
     "tests/test_contract.py::test_an_empty_buffer_stays_part_of_the_proof",
@@ -961,8 +970,11 @@ gate = "R"
 due = "M1"
 needs = "A run that never started, was stopped, ran out of memory or left bad records has a state of its own and no verdict."
 checks = [
-  "tests/test_parity_checker.py::test_a_run_that_never_started_is_not_an_attempt",
-  "tests/test_parity_checker.py::test_a_run_that_ends_early_is_a_result_without_an_answer",
+    "tests/test_parity_checker.py::test_a_run_that_never_started_is_not_an_attempt",
+    "tests/test_parity_checker.py::test_a_run_that_ends_early_is_a_result_without_an_answer",
+    "tests/test_parity_candidate.py::test_an_attempt_that_was_cut_off_stays_visible",
+    "tests/test_parity_candidate.py::test_a_check_that_cannot_run_says_nothing_about_the_attempt",
+    "tests/test_parity_candidate.py::test_a_check_that_is_cut_off_says_nothing_about_the_attempt",
 ]
 
 [conditions."9.2.1"]
@@ -1032,8 +1044,10 @@ needs = "What a bundle has to show is pinned outside of it."
 checks = [
     "tests/test_recheck.py::test_a_bundle_is_held_against_the_case_that_somebody_asked_about",
     "tests/test_recheck.py::test_every_part_of_the_question_counts",
+    "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing",
+    "tests/test_parity_candidate.py::test_files_that_do_not_fit_together_show_nothing",
 ]
-missing = "the pins of the release, and a run of each comparison that is held against them"
+missing = "the pins of the release"
 
 [conditions."9.4-clean"]
 gate = "R"
@@ -1065,8 +1079,9 @@ checks = [
     "tests/test_memory.py::test_the_evidence_holds_the_same_functions_and_survives_a_full_recheck",
     "tests/test_memory.py::test_another_place_for_the_second_access_is_noticed",
     "tests/test_memory.py::test_another_table_of_constants_is_noticed",
-    "tests/test_parity_s000.py::test_v06_the_evidence_was_checked_without_packages_and_from_the_programs",
+    "tests/test_parity_s000.py::test_v06_the_evidence_is_checked_without_packages_and_from_the_programs",
     "tests/test_recheck.py::test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again",
+    "tests/test_parity_s000.py::test_v06_a_difference_needs_the_engine_for_machine_code",
 ]
 
 # --------------------------------------------------------- 10, capability inventory
@@ -1427,19 +1442,38 @@ checks = []
 gate = "R"
 due = "M5"
 needs = "Seeds, contracts, expected IDs, probes, hashes, splits, budgets and the rules of the decision are fixed before a series is scored."
-checks = []
+checks = [
+    "tests/test_parity_candidate.py::test_a_series_is_frozen_once",
+    "tests/test_parity_candidate.py::test_a_frozen_series_has_to_agree_with_the_records",
+    "tests/test_parity_candidate.py::test_a_run_with_another_version_of_the_tool_is_a_trial",
+    "tests/test_parity_candidate.py::test_only_a_clean_checkout_can_add_to_a_frozen_series",
+]
+missing = "the probes and the inventory of gate D, and pins outside of the change under review"
 
 [conditions."12.2-attempts"]
 gate = "R"
 due = "M4"
 needs = "Every attempt is kept, and the plan of the run says in advance which one is reported."
-checks = []
+checks = [
+    "tests/test_parity_candidate.py::test_what_several_attempts_come_to",
+    "tests/test_parity_candidate.py::test_two_attempts_that_contradict_each_other_settle_nothing",
+    "tests/test_parity_candidate.py::test_the_plan_decides_about_a_second_attempt",
+    "tests/test_parity_candidate.py::test_the_ledger_says_what_counts_and_why_the_rest_does_not",
+    "tests/test_parity_candidate.py::test_an_attempt_that_was_cut_off_stays_visible",
+]
 
 [conditions."12.2-evaluator"]
 gate = "R"
 due = "M6"
 needs = "The evaluator joins IDs that are pinned outside with the evidence, and works out eligibility from the evidence alone. Tests show that it accepts complete evidence and turns down each flaw of 11.2."
-checks = []
+checks = [
+    "tests/test_parity_forged.py::test_the_genuine_attempt_counts",
+    "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing",
+    "tests/test_parity_forged.py::test_the_record_of_the_review_settles_nothing",
+    "tests/test_parity_candidate.py::test_a_verdict_counts_only_if_both_checks_bear_it_out",
+    "tests/test_parity_candidate.py::test_a_ledger_that_somebody_wrote_does_not_survive_a_fresh_judgement",
+]
+missing = "the release command that joins the pinned IDs with all six gates"
 
 [conditions."12.2-policy"]
 gate = "R"
@@ -1452,7 +1486,11 @@ review = "changes to tests, thresholds, pins, the lock, the validators and CI"
 gate = "R"
 due = "M1"
 needs = "docs/parity.md and report.json come from the same records, are up to date, and tell attempts apart from proofs and from pending runs."
-checks = ["tests/test_parity.py::test_the_report_is_up_to_date", "tests/test_parity_report.py"]
+checks = [
+    "tests/test_parity.py::test_the_report_is_up_to_date",
+    "tests/test_parity_report.py",
+    "tests/test_parity_candidate.py::test_an_entry_holds_only_for_the_tool_the_record_and_the_rules_that_it_was_judged_by",
+]
 
 [conditions."12.3-demonstration"]
 gate = "R"

@@ -3,12 +3,21 @@
 import json
 import re
 
+import candidate
 import checker
 import contracts
 import pytest
 import report
+import series
 
 REAL = checker.ledger()
+FROZEN = series.now("m3")
+
+
+@pytest.fixture(autouse=True)
+def read_once(monkeypatch):
+    """Judging every run of the authors' checker takes seconds, and the files do not change between two tests."""
+    monkeypatch.setattr(checker, "ledger", lambda: REAL)
 
 
 @pytest.fixture
@@ -20,6 +29,28 @@ def ledger(monkeypatch):
         return report.data()
 
     return use
+
+
+@pytest.fixture
+def standing(monkeypatch):
+    """Lets a test decide what the judge says about the runs of today's tool."""
+
+    def use(*rows):
+        answers = {}
+        for row in rows:
+            answers.setdefault(row["comparison"], []).append((row["attempt"], row["budget"], row))
+        decisions = {name: candidate.decision(name, FROZEN, answers.get(name, [])) for name in FROZEN["comparisons"]}
+        monkeypatch.setattr(candidate, "standing", lambda: {"series": "m3", "attempts": list(rows), "decisions": decisions})
+        return report.data()
+
+    return use
+
+
+def a_run(name, verdict=None, number=1, **facts):
+    """A run of today's tool as the judge describes it."""
+    answer = {"state": "finished", "verdict": verdict, "reason": "", "claims": ["equivalence"], "assistance": "automatic", "obligations": 80} if verdict else {}
+    used = {"wall seconds": 12.2}
+    return {"attempt": f"2027010{number}T000000Z-{name}-m3", "comparison": name, "budget": "standard", "used": used, **answer, **facts}
 
 
 def main_run(name, **facts):
@@ -64,11 +95,66 @@ def test_a_run_that_does_not_count_leaves_the_cell_pending_and_stays_visible(led
     assert f"`{row['attempt']}`" in report.page(found)
 
 
-def test_the_present_tool_has_not_been_run_and_the_page_says_so():
-    found = report.data()
-    assert found["now"] == {"attempted": 0, "proved": 0, "pending": 59}
-    assert "**InvVexAlign now:** 0 of 59 attempted, 59 pending." in report.page(found)
+def test_without_a_run_of_the_present_tool_the_page_says_so(standing):
+    found = standing()
+    assert found["now"] == {"series": "m3", "attempted": 0, "proved": [], "pending": contracts.names()}
+    page = report.page(found)
+    assert "**InvVexAlign now:** 0 of 59 attempted, 0 proved, 59 pending." in page and "There is no run yet." in page
     assert all(row["now"] == report.NOT_RUN and row["now attempts"] == [] for row in found["rows"])
+
+
+def test_the_page_names_every_run_that_counts_and_gives_a_reason_for_every_other(standing, monkeypatch, capsys, tmp_path):
+    found = standing(
+        a_run("s000-gcc", state="timed_out", reason="stopped after 900 seconds"),
+        a_run("s000-gcc", "EQUIVALENT", 2),
+        a_run("s000-gcc-wrong-lane", "DIFFERENT"),
+        a_run("strlen", state="invalid_evidence", reason="the evidence has no manifest"),
+        a_run("s112-gcc", "UNKNOWN", reason="the solver gave up"),
+        a_run("s112-llvm", "EQUIVALENT", assistance="assisted"),
+        a_run("s121-gcc", state="unchecked", reason="it was judged by other rules than today's"),
+    )
+    assert found["now"]["attempted"] == 5 and found["now"]["proved"] == ["s000-gcc"] and len(found["now"]["pending"]) == 54
+    why = {run["attempt"]: run["why not"] for run in found["runs"]}
+    assert why == {
+        "20270101T000000Z-s000-gcc-m3": "timed_out: stopped after 900 seconds",
+        "20270102T000000Z-s000-gcc-m3": "",
+        "20270101T000000Z-s000-gcc-wrong-lane-m3": "",
+        "20270101T000000Z-strlen-m3": "invalid_evidence: the evidence has no manifest",
+        "20270101T000000Z-s112-gcc-m3": "UNKNOWN: the solver gave up",
+        "20270101T000000Z-s112-llvm-m3": "the search was assisted",
+        "20270101T000000Z-s121-gcc-m3": "unchecked: it was judged by other rules than today's",
+    }
+    page = report.page(found)
+    assert "**InvVexAlign now:** 5 of 59 attempted, 1 proved, 54 pending." in page
+    assert "Proofs that count: `s000-gcc`." in page and "confirmed on both programs: `s000-gcc-wrong-lane`." in page
+    for run, reason in why.items():
+        (line,) = re.findall(rf"^\| `{run}` \|.*$", page, re.MULTILINE)
+        assert line.endswith(f"| {reason or 'yes'} |")
+    cells = {name: re.findall(rf"^\| {name}(?: \\\*)? \|.*\| ([^|]*) \|$", page, re.MULTILINE)[0] for name in ("s000-gcc", "strlen", "s112-gcc", "aplas17")}
+    assert cells["s000-gcc"] == "proved, 12 s" and cells["aplas17"] == "not run yet"
+    assert cells["strlen"] == "does not count: invalid_evidence: the evidence has no manifest"
+    # The command says the same.
+    monkeypatch.setattr(report, "PAGE", tmp_path / "page")
+    monkeypatch.setattr(report, "DATA", tmp_path / "data")
+    monkeypatch.setattr("sys.argv", ["report.py"])
+    assert report.main() == 0
+    said = capsys.readouterr().out
+    assert "report: 20270102T000000Z-s000-gcc-m3 counts: EQUIVALENT" in said
+    assert "report: 20270101T000000Z-strlen-m3 does not count. invalid_evidence: the evidence has no manifest" in said
+
+
+def test_an_attempt_without_a_proof_is_not_a_pending_comparison(standing):
+    """No attempt, attempts without a proof, and proofs that nobody could check are three different things."""
+    failed = standing(a_run("s000-gcc", state="timed_out", reason="stopped after 7200 seconds"))
+    assert (failed["now"]["attempted"], failed["now"]["proved"], len(failed["now"]["pending"])) == (1, [], 58)
+    assert failed["gates"]["C"]["attempted, not proved"] == ["s000-gcc"] and len(failed["gates"]["C"]["pending"]) == 58
+    assert "58 of 59 comparisons have not been run, 1 of 59 have been run without a proof that counts" in report.page(failed)
+
+
+def test_two_answers_that_contradict_each_other_are_both_shown(standing):
+    found = standing(a_run("s000-gcc", "EQUIVALENT"), a_run("s000-gcc", "DIFFERENT", 2))
+    assert found["now"]["proved"] == [] and [run["counts"] for run in found["runs"]] == [False, False]
+    assert found["runs"][0]["why not"] == "two attempts contradict each other"
 
 
 def test_the_old_proof_counts_under_its_old_contract_only():

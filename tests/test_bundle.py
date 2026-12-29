@@ -342,6 +342,27 @@ def test_recheck_on_the_command_line(proved, tmp_path, capsys):
     assert "REJECTED" in capsys.readouterr().out
 
 
+def test_the_report_of_a_check_says_what_it_was_about_and_what_it_found(proved, refuted, bitwuzla, tmp_path):
+    def report(folder, status):
+        assert main(["recheck", str(folder), "--report", str(tmp_path / "report.json")]) == status
+        return json.loads((tmp_path / "report.json").read_text())
+
+    solver = {"name": "bitwuzla", "version": bitwuzla.version, "sha256": bundle.digest(pathlib.Path(bitwuzla.path))}
+    found = report(proved[1], 0)
+    assert found["accepted"] and found["verdict"] == EQUIVALENT and found["claims"] == ["equivalence", "termination"]
+    assert (found["bundle sha256"], found["case sha256"], found["solver"]) == (bundle.digest(proved[1] / "manifest.json"), None, solver)
+    assert found["queries"] == found["reproduced"] == found["discharged"] > 0 and not found["held against a case"] and not found["lifted again"]
+    # No engine for machine code has seen the toy functions. So their difference is saved well, and not confirmed.
+    found = report(refuted[1], 2)
+    assert found["accepted"] and found["verdict"] == DIFFERENT and found["claims"] == [] and found["doubt"]
+    assert {(line["side"], line["independent"]) for line in found["replays"]} == {("left", False), ("right", False)}
+    folder = tmp_path / "copy"
+    shutil.copytree(proved[1], folder)
+    (folder / QUERY).unlink()
+    found = report(folder, 1)
+    assert not found["accepted"] and found["problems"] and (found["claims"], found["queries"]) == ([], 0)
+
+
 def test_replay_without_an_independent_engine_says_that_nothing_is_confirmed(refuted, capsys):
     assert main(["replay", str(refuted[1] / "counterexample.json")]) == 2
     shown = capsys.readouterr().out

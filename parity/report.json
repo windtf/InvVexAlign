@@ -1,11 +1,90 @@
 {
- "schema": 3,
+ "schema": 4,
  "contracts": 1,
  "now": {
+  "series": "m3",
   "attempted": 0,
-  "proved": 0,
-  "pending": 59
+  "proved": [],
+  "pending": [
+   "paper_example",
+   "strlen",
+   "aplas17",
+   "s000-gcc",
+   "s000-llvm",
+   "s1112-gcc",
+   "s1112-llvm",
+   "s112-gcc",
+   "s112-llvm",
+   "s121-gcc",
+   "s121-llvm",
+   "s1221-gcc",
+   "s1221-llvm",
+   "s122-gcc",
+   "s122-llvm",
+   "s1251-gcc",
+   "s1251-llvm",
+   "s127-gcc",
+   "s127-llvm",
+   "s1281-gcc",
+   "s1281-llvm",
+   "s1351-gcc",
+   "s1351-llvm",
+   "s162-gcc",
+   "s162-llvm",
+   "s173-gcc",
+   "s173-llvm",
+   "s176-gcc",
+   "s176-llvm",
+   "s2244-gcc",
+   "s2244-llvm",
+   "s243-gcc",
+   "s243-llvm",
+   "s251-gcc",
+   "s251-llvm",
+   "s3251-gcc",
+   "s3251-llvm",
+   "s351-gcc",
+   "s351-llvm",
+   "s452-gcc",
+   "s452-llvm",
+   "s453-gcc",
+   "s453-llvm",
+   "sum1d-gcc",
+   "sum1d-llvm",
+   "vdotr-gcc",
+   "vdotr-llvm",
+   "vpvpv-gcc",
+   "vpvpv-llvm",
+   "vpv-gcc",
+   "vpv-llvm",
+   "vpvts-gcc",
+   "vpvts-llvm",
+   "vpvtv-gcc",
+   "vpvtv-llvm",
+   "vtv-gcc",
+   "vtv-llvm",
+   "vtvtv-gcc",
+   "vtvtv-llvm"
+  ]
  },
+ "variants": {
+  "s000-gcc-wrong-lane": {
+   "state": "not_run"
+  },
+  "vdotr-gcc-sum": {
+   "state": "not_run"
+  },
+  "vdotr-llvm-sum": {
+   "state": "not_run"
+  },
+  "vdotr-gcc-wrong-sum": {
+   "state": "not_run"
+  },
+  "vdotr-llvm-wrong-sum": {
+   "state": "not_run"
+  }
+ },
+ "runs": [],
  "before": {
   "proved": [],
   "proved under the old contract": [
@@ -74,7 +153,8 @@
     "vpvtv-gcc",
     "vtv-gcc",
     "vtvtv-gcc"
-   ]
+   ],
+   "attempted, not proved": []
   },
   "C": {
    "name": "the 59 comparisons of the paper",
@@ -146,7 +226,8 @@
     "vtv-llvm",
     "vtvtv-gcc",
     "vtvtv-llvm"
-   ]
+   ],
+   "attempted, not proved": []
   },
   "D": {
    "name": "everything that the original supports",
@@ -201,7 +282,6 @@
     "8.3-limits",
     "8.3-restart",
     "8.3-aliasing",
-    "8.3-cache",
     "9.3-bundle",
     "10.3-blind",
     "10.3-new-case",
@@ -214,9 +294,6 @@
     "N15",
     "11.2-forms",
     "12.1-commands",
-    "12.2-frozen",
-    "12.2-attempts",
-    "12.2-evaluator",
     "12.2-policy",
     "12.3-demonstration"
    ]

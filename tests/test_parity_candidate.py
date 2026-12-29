@@ -1,39 +1,62 @@
-"""What an attempt shows is worked out from its files, and never from what it says about itself (4.1, 9.1, 12).
+"""What an attempt shows is worked out from its files and from a fresh check, and never from what it says (4.1, 9.1, 12).
 
 Two attempts are real, one for each definite verdict. The others are copies of these with something
-wrong, most of them with a seal that fits.
+wrong. test_parity_forged.py has the ones where everything else was made to fit.
 """
 
 import json
+import os
+import pathlib
 import shutil
 import signal
 
 import candidate
 import contracts
+import judge
 import pytest
+import series
 
 from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED
 
-QUICK = candidate.Budget("test", 3, 60, 600)
-PROVED, REFUTED = "paper_example", "s000-gcc-wrong-lane"
+PROVED, REFUTED = "sum1d-gcc", "s000-gcc-wrong-lane"
+FROZEN = series.now(series.TRIAL)
+ALONE, PROGRAMS = judge.CHECKS
+
+
+def quiet(_):
+    pass
 
 
 @pytest.fixture(scope="module")
 def attempts(tmp_path_factory):
-    """Real attempts, which leave their folders under a scratch one."""
+    """Two real attempts in a scratch folder, and each has been judged once."""
     work = tmp_path_factory.mktemp("candidate")
-    return {name: candidate.attempt(name, QUICK, "test", work, say=lambda _: None) for name in (PROVED, REFUTED)}
+    folders = {name: candidate.attempt(name, "standard", FROZEN, work, quiet) for name in (PROVED, REFUTED)}
+    for folder in folders.values():
+        candidate.judged(folder, FROZEN, work)
+    return folders
 
 
 @pytest.fixture
 def copy(attempts, tmp_path):
-    """A copy of an attempt that a test may damage."""
-    return lambda name: shutil.copytree(attempts[name], tmp_path / name)
+    """A copy of an attempt and of its check, which a test may damage."""
+
+    def copied(name):
+        work = attempts[name].parents[1]
+        for part in ("attempts", "checks"):
+            shutil.copytree(work / part / attempts[name].name, tmp_path / part / attempts[name].name)
+        return tmp_path / "attempts" / attempts[name].name
+
+    return copied
+
+
+def judged(folder, frozen=FROZEN, **options):
+    return candidate.judged(folder, frozen, folder.parents[1], **options)
 
 
 def seal(folder):
-    (folder / candidate.SEAL).unlink()
-    candidate._seal(folder)
+    (folder / judge.SEAL).unlink()
+    judge.write_seal(folder)
 
 
 def edited(path, change):
@@ -42,107 +65,130 @@ def edited(path, change):
     path.write_text(json.dumps(data, indent=1) + "\n")
 
 
+def reports(attempts, name):
+    """What the two checks said about a genuine attempt."""
+    (check,) = (attempts[name].parents[1] / "checks" / attempts[name].name).iterdir()
+    return json.loads((check / "check.json").read_text())["checks"]
+
+
 # ------------------------------------------------------------- what is right
 
 
 @pytest.mark.parametrize(("name", "verdict"), [(PROVED, EQUIVALENT), (REFUTED, DIFFERENT)])
 def test_an_attempt_from_the_command_line_to_checked_evidence(attempts, name, verdict):
-    folder, judged = attempts[name], candidate.judge(attempts[name])
-    assert (judged["state"], judged["verdict"], judged["problems"]) == (candidate.FINISHED, verdict, [])
-    assert candidate.satisfied(name, judged) and candidate.finished(judged)
-    record = json.loads((folder / "record.json").read_text())
-    steps = ["verify", "recheck without packages", "recheck from the programs", *(["replay"] if verdict == DIFFERENT else [])]
-    assert list(record["steps"]) == steps and all((folder / f"{step}.log").is_file() for step in steps)
-    assert (record["assistance"], record["profile"], record["series"]) == ("automatic", "historical", "test")
-    assert (record["case"], record["variant"]) == (contracts.parent(name), "wrong-lane" if name == REFUTED else None)
-    assert record["candidate"]["source sha256"] == candidate.source_digest()
+    folder, found = attempts[name], judged(attempts[name])
+    entry, record = FROZEN["comparisons"][name], json.loads((folder / "record.json").read_text())
+    assert (found["state"], found["verdict"], found["assistance"]) == (judge.FINISHED, verdict, "automatic")
+    assert judge.counts(found, entry) and candidate.over(found, FROZEN) and record["comparison"] == entry
+    assert (entry["case"], entry["variant"]) == (contracts.parent(name), "wrong-lane" if name == REFUTED else None)
+    assert (entry["profile"], entry["expected"]) == ("historical", verdict)
+    assert record["run"]["process"] == record["run"]["command"] and record["tool"] == FROZEN["tool"]
     # Nothing on the command line says which answer is expected.
-    assert not any(word in " ".join(record["steps"]["verify"]["command"]) for word in (EQUIVALENT, DIFFERENT, "expect"))
+    assert not any(word in " ".join(record["run"]["command"]) for word in (EQUIVALENT, DIFFERENT, "expect"))
 
 
-def test_the_check_without_packages_really_has_none(attempts):
-    """Without them there is no emulator, so a difference stays open there and is confirmed by the next step."""
-    steps = json.loads((attempts[REFUTED] / "record.json").read_text())["steps"]
-    command = steps["recheck without packages"]["command"]
-    assert command[1:3] == ["-I", "-S"] and steps["recheck without packages"]["exit status"] == candidate.STATUS[UNDECIDED]
-    assert steps["recheck from the programs"]["exit status"] == 0
+def test_the_checks_are_two_new_processes_and_one_has_no_packages(attempts):
+    """Without them there is no emulator, so a difference stays open there and is confirmed by the other check."""
+    proof, difference = reports(attempts, PROVED), reports(attempts, REFUTED)
+    assert [difference[name]["exit status"] for name in judge.CHECKS] == [judge.STATUS[UNDECIDED], 0]
+    assert [proof[name]["lifted again"] for name in judge.CHECKS] == [False, True]
+    assert all(proof[name]["queries"] == proof[name]["discharged"] > 50 for name in judge.CHECKS)
+    assert {r["side"] for r in difference[PROGRAMS]["replays"] if r["independent"]} == {"left", "right"}
 
 
-# ------------------------------------------------------------- what is wrong
-
-
-def altered(folder):
-    (folder / "verify.log").write_text((folder / "verify.log").read_text() + "\n")
-
-
-def with_a_file_too_many(folder):
-    (folder / "bundle" / "note.txt").write_text("proved")
-
-
-def with_a_file_too_few(folder):
-    (folder / "bundle" / "obligations" / "entry-contract.smt2").unlink()
+# --------------------------------------------- files that changed or do not fit
 
 
 @pytest.mark.parametrize(
     ("damage", "words"),
     [
-        (altered, "verify.log was changed after the attempt"),
-        (with_a_file_too_many, "does not list exactly the files"),
-        (with_a_file_too_few, "does not list exactly the files"),
-        (lambda folder: (folder / candidate.SEAL).unlink(), "No such file"),
+        (lambda f: (f / "verify.log").write_text((f / "verify.log").read_text() + "\n"), "verify.log was changed after the attempt"),
+        (lambda f: (f / "bundle" / "note.txt").write_text("proved"), "does not list exactly the files"),
+        (lambda f: (f / "bundle" / "obligations" / "entry-contract.smt2").unlink(), "does not list exactly the files"),
     ],
-    ids=["altered", "a file too many", "a file too few", "no seal"],
+    ids=["altered", "a file too many", "a file too few"],
 )
 def test_an_attempt_does_not_change_afterwards(copy, damage, words):
     folder = copy(PROVED)
+    assert judged(folder)["state"] == judge.FINISHED
     damage(folder)
-    judged = candidate.judge(folder)
-    assert judged["state"] == "invalid_evidence" and words in judged["reason"]
-    assert not candidate.satisfied(PROVED, judged)
+    found = judged(folder)
+    assert found["state"] == judge.INVALID and words in found["reason"] and "verdict" not in found
+
+
+def _run(folder, **changes):
+    edited(folder / "record.json", lambda record: record["run"].update(changes))
+
+
+def _record(folder, /, **changes):
+    edited(folder / "record.json", lambda record: record.update(changes))
 
 
 def _result(folder, **changes):
+    """The evidence says something else, and its manifest and the record go along."""
     edited(folder / "bundle" / "result.json", lambda result: result.update(changes))
+    _refit(folder)
 
 
-def _step(folder, step, **changes):
-    edited(folder / "record.json", lambda record: record["steps"][step].update(changes))
+def _refit(folder):
+    manifest = folder / "bundle" / "manifest.json"
+    files = [p for p in manifest.parent.rglob("*") if p.is_file() and p != manifest]
+    edited(manifest, lambda m: m.update(files={p.relative_to(manifest.parent).as_posix(): series.sha256(p.read_bytes()) for p in files}))
+    _run(folder, **{"manifest sha256": series.sha256(manifest.read_bytes())})
 
 
 def _another_case(folder):
-    case = json.loads((folder / "bundle" / "case.json").read_text())
-    case["contract"]["inputs"]["Rdi"] = 32
-    (folder / "bundle" / "case.json").write_text(json.dumps(case))
+    edited(folder / "bundle" / "case.json", lambda case: case.update(search={"predicates": 7}))
+    _refit(folder)
 
 
 def _another_program(folder):
     path = folder / "bundle" / "functions" / "right.bin"
     path.write_bytes(path.read_bytes() + bytes(1))
+    _refit(folder)
 
 
-def _renamed(folder):
-    edited(folder / "record.json", lambda record: record.update(case="strlen"))
+def _two_entries_with_one_name(folder):
+    path = folder / "record.json"
+    path.write_text(path.read_text().replace('"budget": "standard"', '"budget": "long",\n "budget": "standard"'))
 
 
-def _changed_by_a_check(folder):
-    edited(folder / "bundle" / "manifest.json", lambda manifest: manifest.update(note=""))
+def _another_name(folder):
+    """The proof of one comparison under the name of another."""
+    _record(folder, comparison=FROZEN["comparisons"]["s000-gcc"])
 
 
 #: Files at odds with each other, although the seal fits: how to get there, and what the judge says.
 AT_ODDS = {
     "a verdict that the program did not return": (lambda f: _result(f, verdict=DIFFERENT), "does not go with exit status 0"),
     "a verdict that the program did not print": (
-        lambda f: (_result(f, verdict=DIFFERENT), _step(f, "verify", **{"exit status": 1})),
+        lambda f: (_result(f, verdict=DIFFERENT), _run(f, **{"exit status": 1})),
         "the log does not show the verdict",
     ),
-    "another case": (_another_case, "the evidence is about another case"),
-    "another program": (_another_program, "the evidence has another right program"),
-    "a stricter profile": (lambda f: _result(f, **{"contract profile": "strict"}), "about another contract profile"),
-    "a profile that is never scored": (lambda f: _result(f, **{"contract profile": "diagnostic"}), "about another contract profile"),
-    "another name": (_renamed, "the evidence is about another case"),
-    "evidence that changed between the steps": (_changed_by_a_check, "a check changed the evidence"),
-    "another tool": (lambda f: _step(f, "verify", command=["echo", "EQUIVALENT: all 108 obligations hold"]), "did not start with the command line tool"),
-    "a comparison that does not exist": (lambda f: edited(f / "record.json", lambda r: r.update(case="s999-gcc")), "there is no comparison 's999-gcc'"),
+    "evidence that somebody replaced": (lambda f: _run(f, **{"manifest sha256": "0" * 64}), "not the one that the run left behind"),
+    "other settings of the search": (_another_case, "or about one with other settings: search"),
+    "another program": (_another_program, "functions/right.bin"),
+    "another profile": (lambda f: _result(f, **{"contract profile": "strict"}), "the check without packages says: "),
+    "packages of another version": (
+        lambda f: _result(f, versions={**json.loads((f / "bundle" / "result.json").read_text())["versions"], "pyvex": "10.0.9"}),
+        "other versions of the packages",
+    ),
+    "a proof of another comparison": (_another_name, "the comparison is not the one that was frozen"),
+    "another process": (lambda f: _run(f, process=["echo", "EQUIVALENT: all 62 obligations hold"]), "the process that ran is not the command"),
+    "nothing about the process": (lambda f: _run(f, process=[]), "the process that ran is not the command"),
+    "another start": (lambda f: _run(f, started="2026-12-01T00:00:00.000+00:00"), "did not start when the name of the attempt says"),
+    "more time than allowed": (lambda f: _run(f, **{"wall seconds": 5000.0}), "took longer than its limit allows"),
+    "a limit that it did not reach": (
+        lambda f: _run(f, **{"stopped at the limit": True, "exit status": -signal.SIGKILL}),
+        "the run was not stopped at its limit",
+    ),
+    "another series": (lambda f: _record(f, series="main"), "the attempt belongs to the series main"),
+    "another frozen record": (lambda f: _record(f, **{"frozen sha256": "0" * 64}), "made for another frozen record"),
+    "a budget that nobody planned": (lambda f: _record(f, budget="endless"), "there is no budget 'endless'"),
+    "one more word": (lambda f: _record(f, eligible=True), "something that does not belong there: eligible"),
+    "one word less": (lambda f: edited(f / "record.json", lambda r: r.pop("solver")), "the record does not say: solver"),
+    "a word instead of a number": (lambda f: _run(f, **{"exit status": "0"}), "wrong kind of value for exit status"),
+    "two entries with one name": (_two_entries_with_one_name, "record.json has two entries called budget"),
 }
 
 
@@ -152,69 +198,145 @@ def test_files_that_do_not_fit_together_show_nothing(copy, name):
     damage, words = AT_ODDS[name]
     damage(folder)
     seal(folder)
-    judged = candidate.judge(folder)
-    assert judged["state"] == "invalid_evidence" and words in judged["reason"], judged
-    assert "verdict" not in judged and not candidate.satisfied(PROVED, judged)
+    found = judged(folder)
+    assert found["state"] == judge.INVALID and words in found["reason"], found
+    assert "verdict" not in found and not judge.counts(found, FROZEN["comparisons"][PROVED])
 
 
-def _without(folder, step):
-    edited(folder / "record.json", lambda record: record["steps"].pop(step))
+# ------------------------------------------------------ what the checks have to say
 
 
-#: Checks that did not go through. The verdict is still there, but nothing rests on it.
-UNSUPPORTED = {
-    "no check without packages": (PROVED, lambda f: _without(f, "recheck without packages"), "there was no recheck without packages"),
-    "a check that rejects": (PROVED, lambda f: (f / "recheck without packages.log").write_text("REJECTED: 1 problem\n"), "did not accept every query"),
-    "a check of fewer questions": (
-        PROVED,
-        lambda f: (f / "recheck from the programs.log").write_text((f / "recheck from the programs.log").read_text().replace("108 of 108", "107 of 107")),
-        "did not accept every query",
-    ),
-    "a check that failed": (PROVED, lambda f: _step(f, "recheck from the programs", **{"exit status": 1}), "has exit status 1"),
-    "programs that nobody read again": (
-        PROVED,
-        lambda f: (f / "recheck from the programs.log").write_text(
-            (f / "recheck from the programs.log").read_text().replace("lifted again and gave the same semantics", "")
-        ),
-        "the programs were not lifted again",
-    ),
-    "a difference without a replay": (REFUTED, lambda f: _without(f, "replay"), "the replay did not reproduce"),
-    "a replay that shows nothing": (REFUTED, lambda f: (f / "replay.log").write_text("both sides agree\n"), "the replay did not reproduce"),
-    "a difference that no engine confirms": (
+def _none(checks, name, **changes):
+    checks[name].update(changes)
+
+
+#: One thing in the reports of the two checks: how to change it, and the objection.
+OBJECTIONS = {
+    "a check that rejects": (PROVED, lambda c: _none(c, ALONE, accepted=False, problems=["entry-contract is unknown"]), "says: entry-contract is unknown"),
+    "a check with a problem": (PROVED, lambda c: _none(c, PROGRAMS, problems=["something"]), "says: something"),
+    "an open question": (PROVED, lambda c: _none(c, ALONE, discharged=61), "only 61 of 62 obligations hold"),
+    "no question": (PROVED, lambda c: _none(c, PROGRAMS, queries=0, discharged=0), "only 0 of 0 obligations hold"),
+    "a missing claim": (PROVED, lambda c: _none(c, ALONE, claims=["termination"]), "does not show equivalence"),
+    "a check that failed": (PROVED, lambda c: c[ALONE].update({"exit status": 1}), "ended with status 1"),
+    "another verdict": (PROVED, lambda c: _none(c, PROGRAMS, verdict=DIFFERENT), "was about another verdict"),
+    "other evidence": (PROVED, lambda c: c[PROGRAMS].update({"bundle sha256": "0"}), "was about another bundle sha256"),
+    "another case file": (PROVED, lambda c: c[ALONE].update({"case sha256": "0"}), "was about another case sha256"),
+    "no case file": (PROVED, lambda c: c[ALONE].update({"held against a case": False}), "was about another held against a case"),
+    "another solver": (PROVED, lambda c: c[ALONE]["solver"].update(sha256="0"), "was about another solver"),
+    "programs that nobody read again": (PROVED, lambda c: c[PROGRAMS].update({"lifted again": False}), "the programs were not lifted again"),
+    "a confirmation without an engine": (REFUTED, lambda c: c[ALONE].update({"exit status": 0}), "claims to have confirmed a difference"),
+    "a difference that nobody confirms": (REFUTED, lambda c: c[PROGRAMS].update({"exit status": 2}), "no independent engine confirms"),
+    "a doubt": (REFUTED, lambda c: _none(c, PROGRAMS, doubt="no engine has run the right program"), "no independent engine confirms"),
+    "no replay": (REFUTED, lambda c: _none(c, PROGRAMS, replays=[]), "no independent engine confirms"),
+    "a replay on one side": (
         REFUTED,
-        lambda f: (f / "recheck from the programs.log").write_text(
-            (f / "recheck from the programs.log").read_text().replace("confirmed on both sides", "open")
-        ),
-        "did not confirm the difference",
+        lambda c: _none(c, PROGRAMS, replays=[r for r in c[PROGRAMS]["replays"] if r["side"] == "left"]),
+        "no independent engine confirms",
     ),
-    "a confirmation without an engine": (REFUTED, lambda f: _step(f, "recheck without packages", **{"exit status": 0}), "claims to have confirmed"),
-}  # fmt: skip
+    "a replay of our own model": (
+        REFUTED,
+        lambda c: _none(c, PROGRAMS, replays=[{**r, "independent": False} for r in c[PROGRAMS]["replays"]]),
+        "no independent engine confirms",
+    ),
+    "a replay that ends in another way": (
+        REFUTED,
+        lambda c: _none(c, PROGRAMS, replays=[{**r, "result": "disagrees" if r["side"] == "right" else r["result"]} for r in c[PROGRAMS]["replays"]]),
+        "no independent engine confirms",
+    ),
+}
 
 
-@pytest.mark.parametrize("name", UNSUPPORTED)
-def test_a_verdict_counts_only_with_every_check(copy, name):
-    case, damage, words = UNSUPPORTED[name]
-    folder = copy(case)
-    damage(folder)
-    seal(folder)
-    judged = candidate.judge(folder)
-    assert judged["state"] == candidate.FINISHED and any(words in problem for problem in judged["problems"]), judged
-    assert not candidate.satisfied(case, judged)
+@pytest.mark.parametrize("name", OBJECTIONS)
+def test_a_verdict_counts_only_if_both_checks_bear_it_out(attempts, copy, monkeypatch, name):
+    case, change, words = OBJECTIONS[name]
+    said = reports(attempts, case)
+    change(said)
+    monkeypatch.setattr(judge, "ask", lambda *_: said)
+    found = judged(copy(case), fresh=True)
+    assert found["state"] == judge.INVALID and any(words in problem for problem in found["problems"]), found
+    assert not judge.counts(found, FROZEN["comparisons"][case])
+
+
+@pytest.mark.parametrize("case", [PROVED, REFUTED])
+def test_the_same_reports_without_a_change_are_enough(attempts, copy, monkeypatch, case):
+    monkeypatch.setattr(judge, "ask", lambda *_: reports(attempts, case))
+    assert judge.counts(judged(copy(case), fresh=True), FROZEN["comparisons"][case])
 
 
 def test_the_right_answer_to_another_question_is_not_enough(attempts):
     """A proof does not help a comparison that has to come out different, and the other way round."""
-    proved, refuted = (candidate.judge(attempts[name]) for name in (PROVED, REFUTED))
-    assert not candidate.satisfied(REFUTED, proved) and not candidate.satisfied(PROVED, refuted)
+    proved, refuted = (judged(attempts[name]) for name in (PROVED, REFUTED))
+    assert not judge.counts(proved, FROZEN["comparisons"][REFUTED]) and not judge.counts(refuted, FROZEN["comparisons"][PROVED])
+
+
+# ------------------------------------------------------- when a check is used again
+
+
+def test_a_check_is_used_again_for_the_same_files_and_rules_only(copy, monkeypatch):
+    folder, asked = copy(PROVED), []
+    before = judge.ask
+    monkeypatch.setattr(judge, "ask", lambda *arguments: asked.append(1) or before(*arguments))
+    first = judged(folder)
+    assert judged(folder) == first and not asked
+    again = judged(folder, fresh=True)
+    assert len(asked) == 1 and {**again, "check": ""} == {**first, "check": ""}
+    monkeypatch.setattr(judge, "policy", lambda: "other rules")
+    assert judged(folder)["state"] == judge.FINISHED and len(asked) == 2
+    # Another seal is another attempt, even if every file says the same.
+    edited(folder / "record.json", lambda record: record["machine"].update(remark="the same machine"))
+    seal(folder)
+    assert judged(folder)["state"] == judge.FINISHED and len(asked) == 3
+
+
+def test_a_check_that_somebody_changed_is_not_used(copy, monkeypatch):
+    folder, asked = copy(PROVED), []
+    before = judge.ask
+    monkeypatch.setattr(judge, "ask", lambda *arguments: asked.append(1) or before(*arguments))
+    (check,) = (folder.parents[1] / "checks" / folder.name).iterdir()
+    edited(check / "check.json", lambda saved: saved["checks"][ALONE].update(queries=63, discharged=63))
+    assert judged(folder)["obligations"] == 62 and asked
+
+
+# ---------------------------------------------- failures around an attempt stay visible
+
+
+def test_a_check_that_cannot_run_says_nothing_about_the_attempt(copy, monkeypatch, tmp_path):
+    folder = copy(PROVED)
+    other = tmp_path / "solver"
+    other.write_text("another program")
+    monkeypatch.setattr(candidate, "solver_here", lambda: other)
+    found = judged(folder)
+    assert (found["state"], found["reason"]) == (judge.UNCHECKED, "the solver here is not the one that was frozen")
+    row = candidate.decided([PROVED], FROZEN, folder.parents[1])[PROVED]
+    assert row["counts"] is None and row["excluded"] == {folder.name: "unchecked: the solver here is not the one that was frozen"}
+
+
+def test_a_check_that_is_cut_off_says_nothing_about_the_attempt(copy):
+    folder = copy(PROVED)
+    hasty = json.loads(json.dumps(FROZEN))
+    hasty["plan"]["budgets"]["standard"]["seconds"] = 0
+    with pytest.raises(judge.Unfinished, match="the check without packages ended with status -9 and without a report"):
+        judge.checked(folder, "seal", hasty, candidate.solver_here(), folder.parents[1] / "checks", fresh=True)
+
+
+def test_an_attempt_that_was_cut_off_stays_visible(copy):
+    folder = copy(PROVED)
+    (folder / judge.SEAL).unlink()
+    assert judged(folder) == {"state": judge.CRASHED, "reason": "something cut the attempt off, and it has no complete record"}
+    judge.begin(folder)
+    (folder / judge.RUNNER).write_text(json.dumps({"process": os.getpid(), "boot": "another start of the machine"}))
+    assert judged(folder)["state"] == judge.CRASHED
+    row = candidate.decided([PROVED], FROZEN, folder.parents[1])[PROVED]
+    assert row["counts"] is None and row["why"].startswith("crashed: something cut the attempt off")
 
 
 # ---------------------------------------------------------- how a run can end
 
 ENDINGS = {
-    "timed_out": ({"stopped at the limit": True, "exit status": -signal.SIGKILL}, ""),
+    "timed_out": ({"stopped at the limit": True, "exit status": -signal.SIGKILL, "wall seconds": 900.2}, ""),
     "out_of_memory": ({"exit status": -signal.SIGKILL}, ""),
     "crashed": ({"exit status": -signal.SIGSEGV}, ""),
-    "blocked_before_start": ({"exit status": candidate.ERROR_STATUS}, "error: cannot read x: No such file or directory\n"),
+    "blocked_before_start": ({"exit status": judge.ERROR_STATUS}, "error: cannot read x: No such file or directory\n"),
 }
 
 
@@ -223,55 +345,115 @@ def test_a_run_that_gave_no_verdict_says_how_it_ended(copy, state):
     """Whatever evidence lies there, nothing is read from it."""
     folder = copy(PROVED)
     changes, log = ENDINGS[state]
-    _step(folder, "verify", **changes)
+    _run(folder, **changes)
     (folder / "verify.log").write_text(log)
     seal(folder)
-    judged = candidate.judge(folder)
-    assert judged["state"] == state and "verdict" not in judged and not candidate.satisfied(PROVED, judged)
+    found = judged(folder)
+    assert found["state"] == state and "verdict" not in found and not judge.counts(found, FROZEN["comparisons"][PROVED])
 
 
 @pytest.mark.parametrize(("log", "state"), [("Traceback (most recent call last):\nKeyError: 'a'\n", "crashed"), ("Traceback:\nMemoryError\n", "out_of_memory")])
 def test_an_exception_is_told_from_a_wrong_case(copy, log, state):
     folder = copy(PROVED)
-    _step(folder, "verify", **{"exit status": candidate.ERROR_STATUS})
+    _run(folder, **{"exit status": judge.ERROR_STATUS})
     (folder / "verify.log").write_text(log)
     seal(folder)
-    assert candidate.judge(folder)["state"] == state
+    assert judged(folder)["state"] == state
 
 
 # ------------------------------------------------------------------ the plan
 
 
-def ending(state, verdict=None, problems=()):
-    return {"state": state, "reason": "", **({"verdict": verdict, "problems": list(problems)} if verdict else {})}
+def answer(state, verdict=None, assistance="automatic"):
+    return {"state": state, "reason": "", **({"verdict": verdict, "assistance": assistance} if verdict else {})}
+
+
+PROOF, MISTAKE, OPEN = (answer("finished", verdict) for verdict in (EQUIVALENT, DIFFERENT, UNDECIDED))
 
 
 @pytest.mark.parametrize(
-    ("endings", "tried"),
+    ("answers", "tried"),
     [
-        ([ending("finished", EQUIVALENT)], 1),
+        ([PROOF], 1),
         # A wrong answer is an answer. Nobody may try again until a better one comes.
-        ([ending("finished", DIFFERENT), ending("finished", EQUIVALENT)], 1),
-        ([ending("finished", EQUIVALENT, ["the recheck did not accept"]), ending("finished", EQUIVALENT)], 1),
-        ([ending("finished", UNDECIDED), ending("finished", EQUIVALENT)], 2),
-        ([ending("timed_out"), ending("finished", EQUIVALENT)], 2),
-        ([ending("out_of_memory"), ending("timed_out")], 2),
-        ([ending("crashed"), ending("finished", EQUIVALENT)], 1),
-        ([ending("blocked_before_start"), ending("finished", EQUIVALENT)], 1),
-        ([ending("invalid_evidence"), ending("finished", EQUIVALENT)], 1),
+        ([MISTAKE, PROOF], 1),
+        ([answer("invalid_evidence"), PROOF], 1),
+        ([answer("unchecked"), PROOF], 1),
+        ([OPEN, PROOF], 2),
+        ([answer("timed_out"), PROOF], 2),
+        ([answer("out_of_memory"), answer("timed_out")], 2),
+        ([answer("crashed"), PROOF], 1),
+        ([answer("blocked_before_start"), PROOF], 1),
     ],
 )
-def test_the_plan_decides_about_a_second_attempt(monkeypatch, endings, tried):
+def test_the_plan_decides_about_a_second_attempt(monkeypatch, answers, tried):
     used = []
-    monkeypatch.setattr(candidate, "attempt", lambda name, budget, series, work, say: used.append(budget.profile))
-    monkeypatch.setattr(candidate, "judge", lambda _: endings[len(used) - 1])
-    assert candidate.run(PROVED, "test", say=lambda _: None) == endings[tried - 1]
+    monkeypatch.setattr(candidate, "attempt", lambda name, budget, frozen, work, say: used.append(budget))
+    monkeypatch.setattr(candidate, "judged", lambda *_: answers[len(used) - 1])
+    assert candidate.run(PROVED, FROZEN, say=quiet) == answers[tried - 1]
     assert used == ["standard", "long"][:tried]
 
 
 def test_the_budgets_grow():
-    small, large = candidate.budgets()
-    assert small.query_seconds < large.query_seconds and small.seconds < large.seconds
+    small, large = (FROZEN["plan"]["budgets"][name] for name in FROZEN["plan"]["order"])
+    assert small["query_seconds"] < large["query_seconds"] and small["seconds"] < large["seconds"]
+
+
+@pytest.mark.parametrize(
+    ("rows", "counts", "why"),
+    [
+        ([], None, "no attempt"),
+        ([("1", "standard", PROOF)], "1", ""),
+        # The first one that counts, in the order of the budgets and then of time.
+        ([("1", "long", PROOF), ("2", "standard", PROOF), ("3", "standard", PROOF)], "2", ""),
+        ([("1", "standard", OPEN), ("2", "long", PROOF)], "2", ""),
+        ([("1", "standard", answer("invalid_evidence")), ("2", "standard", PROOF)], "2", ""),
+        ([("1", "standard", answer("timed_out")), ("2", "long", answer("out_of_memory"))], None, "out_of_memory: "),
+        ([("1", "standard", MISTAKE)], None, "DIFFERENT: "),
+        # Whatever came first, and however often: a contradiction settles nothing.
+        ([("1", "standard", PROOF), ("2", "long", MISTAKE)], None, "two attempts contradict each other"),
+        ([("1", "standard", MISTAKE), ("2", "standard", PROOF), ("3", "standard", PROOF)], None, "two attempts contradict each other"),
+        ([("1", "standard", answer("finished", EQUIVALENT, "assisted"))], None, "the search was assisted"),
+    ],
+)
+def test_what_several_attempts_come_to(rows, counts, why):
+    found = candidate.decision(PROVED, FROZEN, rows)
+    assert (found["counts"], found["why"]) == (counts, why)
+    # Every attempt that does not count by itself is named, with the reason.
+    assert found["excluded"].keys() == {name for name, _, a in rows if not judge.counts(a, FROZEN["comparisons"][PROVED])}
+    assert all(found["excluded"].values())
+
+
+def test_two_attempts_that_contradict_each_other_settle_nothing(attempts, copy, monkeypatch):
+    """Both with files that fit and with checks that agree. The real checks would never do that, so here a stand-in does."""
+    folder = copy(PROVED)
+    second = folder.with_name("20270101T000000Z-" + folder.name.partition("-")[2])
+    shutil.copytree(folder, second)
+    _record(second, attempt=second.name, folder=str(second))
+    record = json.loads((second / "record.json").read_text())
+    _run(second, command=judge.command(FROZEN, PROVED, FROZEN["plan"]["budgets"]["standard"], record["machine"]["python program"], str(second)))
+    edited(second / "record.json", lambda r: r["run"].update({"process": r["run"]["command"], "exit status": 1, "started": _time_of(second)}))
+    _result(second, verdict=DIFFERENT)
+    log = second / "verify.log"
+    log.write_text(log.read_text().replace(f"{EQUIVALENT}: ", f"{DIFFERENT}: "))
+    seal(second)
+
+    def ask(bundle, case, out, *_):
+        proof, difference = reports(attempts, PROVED), reports(attempts, REFUTED)
+        if bundle.parent == folder:
+            return proof
+        about = {key: proof[ALONE][key] for key in ("case sha256", "solver")}
+        return {name: {**difference[name], **about, "bundle sha256": series.sha256((bundle / "manifest.json").read_bytes())} for name in judge.CHECKS}
+
+    monkeypatch.setattr(judge, "ask", ask)
+    assert [judged(f, fresh=True).get("verdict") for f in (folder, second)] == [EQUIVALENT, DIFFERENT]
+    row = candidate.decided([PROVED], FROZEN, folder.parents[1])[PROVED]
+    assert (row["counts"], row["why"]) == (None, "two attempts contradict each other")
+
+
+def _time_of(folder):
+    stamp = folder.name.partition("Z")[0]
+    return f"{stamp[:4]}-{stamp[4:6]}-{stamp[6:8]}T{stamp[9:11]}:{stamp[11:13]}:{stamp[13:15]}.000+00:00"
 
 
 # ----------------------------------------------------------- the command line
@@ -283,6 +465,7 @@ def test_the_budgets_grow():
         (["run", "s999-gcc"], "there is no comparison 's999-gcc'"),
         (["run", "s000-gcc", "--variant", "nothing"], "s000-gcc has no variant 'nothing', only wrong-lane"),
         (["run", "strlen", "--variant", "wrong-lane"], "strlen has no variant 'wrong-lane', only the original"),
+        (["run", "strlen", "--series", "nobody"], "there is no series 'nobody'"),
     ],
 )
 def test_a_name_that_nobody_defined_is_refused(monkeypatch, capsys, arguments, words):
@@ -291,17 +474,157 @@ def test_a_name_that_nobody_defined_is_refused(monkeypatch, capsys, arguments, w
     assert candidate.main() == 3 and words in capsys.readouterr().err
 
 
+@pytest.fixture
+def stand_ins(monkeypatch):
+    """The command line without real runs: what was run, and which cases count."""
+    ran, good = [], set()
+    monkeypatch.setattr(candidate, "run", lambda name, frozen, say: ran.append(name))
+    monkeypatch.setattr(
+        candidate, "decided", lambda names, frozen: {n: {"counts": n if n in good else None, "why": "timed_out: ", "excluded": {}} for n in names}
+    )
+    return ran, good
+
+
 @pytest.mark.parametrize(("good", "status"), [({"paper_example", "strlen"}, 0), ({"strlen"}, 1)])
-def test_a_batch_fails_unless_every_case_comes_out_as_expected(monkeypatch, capsys, good, status):
-    monkeypatch.setattr(candidate, "run", lambda name, series, say: ending("finished", EQUIVALENT if name in good else UNDECIDED))
+def test_a_batch_fails_unless_every_case_comes_out_as_expected(monkeypatch, capsys, stand_ins, good, status):
+    stand_ins[1].update(good)
     monkeypatch.setattr("sys.argv", ["candidate.py", "run", "paper_example", "strlen"])
     assert candidate.main() == status
     said = capsys.readouterr().out
     assert f"{len(good)} of 2 as expected" in said and ("paper_example is open" in said) == (status == 1)
 
 
-def test_only_todays_code_settles_a_case(attempts, monkeypatch):
-    work = attempts[PROVED].parents[1]
-    assert set(candidate.settled("test", work)) == {PROVED, REFUTED} and candidate.settled("main", work) == {}
-    monkeypatch.setattr(candidate, "source_digest", lambda: "0" * 64)
-    assert candidate.settled("test", work) == {}
+def test_pending_leaves_out_only_what_is_settled(monkeypatch, capsys, stand_ins):
+    ran, good = stand_ins
+    good.add("strlen")
+    monkeypatch.setattr("sys.argv", ["candidate.py", "run", "--pending", "paper_example", "strlen"])
+    assert candidate.main() == 1 and ran == ["paper_example"]
+
+
+# ----------------------------------------------------------------- the ledger
+
+
+@pytest.fixture
+def published(attempts, tmp_path, monkeypatch):
+    """A frozen series with both attempts, in a ledger with packed files, as the report finds it."""
+    monkeypatch.setattr(series, "SERIES", tmp_path / "series")
+    (tmp_path / "series").mkdir()
+    (tmp_path / "series" / "trial.json").write_text(json.dumps(FROZEN))
+    ledgers, packs = tmp_path / "ledgers", tmp_path / "packs"
+    candidate.collect(FROZEN, attempts[PROVED].parents[1], ledgers, packs)
+    return ledgers, packs
+
+
+def standing(published):
+    ledgers, packs = published
+    return candidate.standing("trial", ledgers, (packs,))
+
+
+def test_the_ledger_says_what_counts_and_why_the_rest_does_not(attempts, published):
+    found = standing(published)
+    assert {name for name, row in found["decisions"].items() if row["counts"]} == {PROVED, REFUTED}
+    assert found["decisions"][PROVED]["counts"] == attempts[PROVED].name
+    assert found["decisions"]["strlen"] == {"counts": None, "why": "no attempt", "excluded": {}}
+    assert [row["comparison"] for row in found["attempts"]] == [PROVED, REFUTED]
+
+
+def test_a_packed_file_that_changed_no_longer_counts(attempts, published):
+    path = published[1] / f"{attempts[PROVED].name}.tar.xz"
+    path.write_bytes(path.read_bytes() + bytes(1))
+    row = standing(published)["decisions"][PROVED]
+    assert row["counts"] is None and row["why"] == "invalid_evidence: its packed file is not the one that was judged"
+    assert candidate.again("trial", *published[:1], published[1:]) == [f"the packed file of {attempts[PROVED].name} is not the one that was judged"]
+
+
+@pytest.mark.parametrize(
+    ("change", "words"),
+    [
+        (lambda patch: patch.setattr(judge, "policy", lambda: "other rules"), "it was judged by other rules than today's"),
+        (lambda patch: patch.setattr(series, "source_digest", lambda *_: "0" * 64), "it is an attempt of another version of the tool"),
+        (lambda patch: (series.SERIES / "trial.json").write_text(json.dumps({**FROZEN, "note": ""})), "it was judged for another frozen record"),
+        (lambda patch: (series.SERIES / "trial.json").unlink(), "it was judged for another frozen record"),
+    ],
+    ids=["other rules", "another tool", "another record", "no record"],
+)
+def test_an_entry_holds_only_for_the_tool_the_record_and_the_rules_that_it_was_judged_by(published, monkeypatch, change, words):
+    change(monkeypatch)
+    found = standing(published)
+    assert not any(row["counts"] for row in found["decisions"].values())
+    assert found["decisions"][PROVED]["why"] == f"unchecked: {words}"
+
+
+def test_a_ledger_that_somebody_wrote_does_not_survive_a_fresh_judgement(published):
+    """The report reads the ledger. This is the test behind it, from the packed files alone."""
+    ledgers, packs = published
+    assert candidate.again("trial", ledgers, (packs,)) == []
+    edited(ledgers / "trial.json", lambda found: found["attempts"][0].update(obligations=63))
+    (name,) = {row["attempt"] for row in json.loads((ledgers / "trial.json").read_text())["attempts"] if row["obligations"] == 63}
+    assert candidate.again("trial", ledgers, (packs,)) == [f"not as in the ledger: attempts / {name} / obligations"]
+
+
+def test_the_check_in_a_packed_file_is_never_used(published, tmp_path):
+    ledgers, packs = published
+    assert candidate.unpack(json.loads((ledgers / "trial.json").read_text()), tmp_path / "work", (packs,)) == []
+    assert [p.name for p in (tmp_path / "work").iterdir()] == ["attempts"]
+
+
+# ------------------------------------------------------------------ the series
+
+
+def test_a_series_is_frozen_once(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(series, "SERIES", tmp_path)
+    monkeypatch.setattr("sys.argv", ["series.py", "freeze", "one"])
+    assert series.main() == 0 and series.frozen("one") == {**FROZEN, "series": "one"} and series.problems("one") == []
+    assert series.main() == 1 and "is frozen already" in capsys.readouterr().err
+
+
+def test_a_frozen_series_has_to_agree_with_the_records(tmp_path, monkeypatch):
+    monkeypatch.setattr(series, "SERIES", tmp_path)
+    changed = json.loads(json.dumps({**FROZEN, "series": "one"}))
+    changed["comparisons"][PROVED]["expected"] = DIFFERENT
+    (tmp_path / "one.json").write_text(json.dumps(changed))
+    assert series.problems("one") == [f"one: comparisons / {PROVED} / expected"]
+    with pytest.raises(series.SeriesError, match="frozen for something else"):
+        candidate.chosen("one")
+
+
+def test_a_run_with_another_version_of_the_tool_is_a_trial(tmp_path, monkeypatch):
+    monkeypatch.setattr(series, "SERIES", tmp_path)
+    (tmp_path / "one.json").write_text(json.dumps({**FROZEN, "series": "one"}))
+    assert candidate.chosen("one")["series"] == "one"
+    monkeypatch.setattr(series, "source_digest", lambda *_: "0" * 64)
+    assert candidate.chosen("one")["series"] == series.TRIAL
+
+
+def test_only_a_clean_checkout_can_add_to_a_frozen_series(copy):
+    folder = copy(PROVED)
+    frozen = {**FROZEN, "series": "one"}
+    renamed = folder.with_name(folder.name.replace("-trial", "-one"))
+    folder.rename(renamed)
+    record = json.loads((renamed / "record.json").read_text())
+    place = str(pathlib.Path(record["folder"]).with_name(renamed.name))
+    command = judge.command(frozen, PROVED, frozen["plan"]["budgets"]["standard"], record["machine"]["python program"], place)
+    _record(renamed, attempt=renamed.name, series="one", folder=place, **{"frozen sha256": series.digest(frozen)})
+    _run(renamed, command=command, process=command)
+    for revision, state in (
+        ({"commit": "", "changed since": False}, judge.INVALID),
+        ({"commit": "a" * 64, "changed since": True}, judge.INVALID),
+        ({"commit": "a" * 64, "changed since": False}, judge.FINISHED),
+    ):
+        _record(renamed, revision=revision)
+        seal(renamed)
+        found = judged(renamed, frozen)
+        assert found["state"] == state and (state == judge.FINISHED or "clean checkout" in found["reason"]), found
+
+
+@pytest.mark.parametrize(
+    ("search", "kind"),
+    [({}, "automatic"), ({"candidates": 40, "path": 9}, "automatic"), ({"predicate": "t_%rdi = r_%rdi"}, "assisted"), ({"patterns": ["x"]}, "assisted")],
+)
+def test_a_search_is_automatic_if_the_case_only_says_how_long_to_look(search, kind):
+    assert series.assistance({"search": search}) == kind
+
+
+def test_every_comparison_leaves_the_search_to_the_tool():
+    assert {entry["assistance"] for entry in FROZEN["comparisons"].values()} == {"automatic"}
+    assert len(FROZEN["comparisons"]) == 59 + len(contracts.variants())
