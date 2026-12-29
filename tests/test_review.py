@@ -26,7 +26,7 @@ def test_the_section_says_what_the_record_says(name):
     assert f"On `{finding['before'][:8]}`, {len(failed)} of {len(ends)} tests fail." in section
     assert f"make review FINDING={name}" in section
     for commit in finding["repaired"]:
-        assert f"`{commit}`" in section
+        assert f"`{commit[:7]}`" in section
     for control in finding["control"]:
         assert control.partition("::")[2] in section
 

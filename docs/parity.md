@@ -2,7 +2,7 @@
 
 This page is written by `parity/report.py` from recorded runs. Do not edit it. The same records are in [report.json](../parity/report.json).
 
-- **InvVexAlign now:** 1 of 59 attempted, 1 proved, 58 pending.
+- **InvVexAlign now:** 1 of 59 attempted, 0 proved, 58 pending.
 - **InvVexAlign before this work:** proved 0 of these theorems. It proved `paper_example` under its old contract,
   which keeps the buffer away from the image of the program. The theorem has no such condition: B = 0x601038 and N = 1 is one of its inputs,
   and the old proof leaves it out. Its contracts could not state the other 58 at all.
@@ -15,8 +15,8 @@ Every gate is open. The program that decides them does not exist yet, and this p
 | Gate | What is missing |
 | --- | --- |
 | A, existing behaviour | its tests have to pass on the release |
-| B, the 20 public comparisons | 19 of 20 comparisons have not been run, 4 of 4 conditions have no test yet |
-| C, the 59 comparisons of the paper | 58 of 59 comparisons have not been run, 4 of 6 conditions have no test yet |
+| B, the 20 public comparisons | 19 of 20 comparisons have not been run, 1 of 20 have been run without a proof that counts, 4 of 4 conditions have no test yet |
+| C, the 59 comparisons of the paper | 58 of 59 comparisons have not been run, 1 of 59 have been run without a proof that counts, 4 of 6 conditions have no test yet |
 | D, everything that the original supports | 5 of 5 conditions have no test yet |
 | E, wider coverage | 4 of 4 conditions have no test yet |
 | R, reliability and maintenance | 42 of 133 conditions have no test yet |
@@ -36,7 +36,7 @@ at fixed addresses, and *reads anywhere* that they only allowed reads from a buf
 | paper_example \* | proved | proved, 9 s | proved under the old contract | not run yet |
 | strlen \* | proved | proved, 5 min | cannot state it: reads anywhere | not run yet |
 | aplas17 \* | proved | proved, 8 min | cannot state it: fixed arrays | not run yet |
-| s000-gcc \* | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | proved, 8 s |
+| s000-gcc \* | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | does not count: unchecked: it is an attempt of another version of the tool |
 | s000-llvm \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | not run yet |
 | s1112-gcc \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | not run yet |
 | s1112-llvm | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | not run yet |
@@ -104,11 +104,11 @@ It believes nothing that a run says about itself. `make parity-recheck` repeats 
 
 | Run | Answer | Obligations | Time | Counts |
 | --- | --- | ---: | ---: | --- |
-| `20261229T123341Z-s000-gcc-wrong-lane-m3b` | DIFFERENT | 7 | 11 s | yes |
-| `20261229T123357Z-s000-gcc-m3b` | EQUIVALENT | 86 | 8 s | yes |
+| `20261229T123341Z-s000-gcc-wrong-lane-m3b` | unchecked |  | 11 s | unchecked: it is an attempt of another version of the tool |
+| `20261229T123357Z-s000-gcc-m3b` | unchecked |  | 8 s | unchecked: it is an attempt of another version of the tool |
 
-Proofs that count: `s000-gcc`.
-Mistakes that were found and confirmed on both programs: `s000-gcc-wrong-lane`.
+Proofs that count: none.
+Mistakes that were found and confirmed on both programs: none.
 
 ## What the archived logs show
 

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.metadata
+import json
 import pathlib
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -21,7 +22,7 @@ from . import native as process
 from .confirm import AGREES, DISAGREES, SIDES, SKIPPED, Replay, Replayer
 from .contract import HISTORICAL, Party, Problem
 from .machine import PUBLIC, RETURNED, STACK, Trace, run
-from .native import EXECUTE, PAGE, READ, WRITE, Area
+from .native import EXECUTE, PAGE, READ, WRITE, Area, Contradiction, Finished
 from .terms import mask
 from .traces import Output, Sample, Setup, output_of, prepare
 
@@ -74,6 +75,8 @@ class Observed:
     #: Every access that the lifted code makes, too, in order: whether it is a store, the first address and the size.
     #: None if the engine does not say.
     accesses: Sequence[tuple[bool, int, int]] | None = None
+    #: How the engine has contradicted itself. Then nothing else that it says counts.
+    conflict: str = ""
 
 
 def lifted(job: Job) -> Observed:
@@ -279,9 +282,7 @@ class _Watch:
             "stores": stores,
             "read": ranges(self.read),
             "written": ranges(self.written),
-            "accesses": lines[:LISTED],
-            **({"accesses left out": len(lines) - LISTED} if len(lines) > LISTED else {}),
-            "sha256 of all accesses": hashlib.sha256("\n".join(lines).encode()).hexdigest(),
+            **_listed("accesses", lines),
         }
 
 
@@ -303,7 +304,8 @@ def native(job: Job) -> Observed:
     """Run the machine code on this processor, or under QEMU if it is for another one.
 
     This really executes the code, in a process of its own. Only use it on binaries you trust. It runs once at full
-    speed, and then again step by step for a list of its loads and stores. Under QEMU there is no such list.
+    speed, and then again step by step for a list of its loads and stores. Under QEMU there is no such list. If one of
+    these runs contradicts another, that is the result, and neither of them is taken for the right one.
     """
     from . import tracing  # a recheck that needs no processor does not load it
 
@@ -327,9 +329,11 @@ def native(job: Job) -> Observed:
         return Observed(False, detail=f"it changed the byte at {stray:#x}, which is outside the allowed memory", record=record)
     output = Output(changed, end.registers[abi.result])
     try:
-        again, steps = tracing.follow(abi.isa, areas, *way, control=control, seconds=SECONDS)
-        if again != end:
-            raise tracing.Untraceable("the function took another way while it was watched")
+        again, steps = tracing.follow(abi.isa, areas, *way, control=control, seconds=SECONDS, first=end)
+        if difference := end.differs(again):
+            raise Contradiction(tracing.UNWATCHED_AND_WATCHED, end, again, difference)
+    except Contradiction as problem:
+        return Observed(True, output, end.registers, record={**record, "conflict": _contradiction(problem)}, conflict=str(problem))
     except tracing.Untraceable as problem:
         return Observed(True, output, end.registers, record={**record, "accesses": None, "no accesses because": str(problem)})
     watched = _Watch(job, loaded)
@@ -343,6 +347,33 @@ def native(job: Job) -> Observed:
     if watched.stray:
         return Observed(False, detail=watched.stray, record=record, accesses=watched.accesses)
     return Observed(True, output, end.registers, record=record, accesses=watched.accesses)
+
+
+def _contradiction(problem: Contradiction) -> dict[str, object]:
+    """Both observations in full, for the record."""
+
+    def told(observation: object) -> object:
+        if isinstance(observation, Finished):
+            changed = [f"{address:#x}: {byte:#04x}" for address, byte in sorted(observation.changed.items())]
+            registers = {name: hex(value) for name, value in observation.registers.items()}
+            return {"signal": observation.signal, "registers": registers, "flags": hex(observation.flags), **_listed("changed bytes", changed)}
+        if isinstance(observation, tuple):  # the steps of a watched run
+            lines = [
+                " ".join([hex(step.address), *(f"{'store' if writes else 'load'} {size} {address:#x}" for writes, address, size in step.accesses)])
+                for step in observation
+            ]
+            return _listed("instructions", lines)
+        return observation
+
+    found = {"between": problem.stage, "difference": problem.difference, "first": told(problem.first), "second": told(problem.second)}
+    lines = json.dumps(found, sort_keys=True)
+    return {**found, "sha256": hashlib.sha256(lines.encode()).hexdigest()}
+
+
+def _listed(name: str, lines: Sequence[str]) -> dict[str, object]:
+    """A list that is cut if it is long, and a digest of all of it."""
+    more = {f"{name} left out": len(lines) - LISTED} if len(lines) > LISTED else {}
+    return {name: list(lines[:LISTED]), **more, f"sha256 of all {name}": hashlib.sha256("\n".join(lines).encode()).hexdigest()}
 
 
 def _mxcsr(rounding: int) -> int:
@@ -384,7 +415,7 @@ def _replay(name: str, side: str, job: Job) -> Replay:
         seen = engine.run(job)
     except Skip as reason:
         return Replay(name, side, SKIPPED, str(reason), engine.independent)
-    difference = _compare(job, lifted(job), seen)
+    difference = seen.conflict or _compare(job, lifted(job), seen)
     return Replay(name, side, DISAGREES if difference else AGREES, difference or seen.detail, engine.independent, seen.output, seen.record)
 
 

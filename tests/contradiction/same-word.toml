@@ -1,0 +1,31 @@
+# For the tests of R11. Both functions are in fixtures/src/unseen.c.
+schema = 2
+name = "same-word"
+title = "A word, loaded alone and together with the one after it"
+
+[left]
+binary = "../../fixtures/build/x86_64/unseen.so"
+sha256 = "9fd6b11b263bdb0950fd8711d198f36dd762a73163c5c7c0895bd8b594933042"
+symbol = "one_word"
+isa = "x86_64"
+abi = "sysv"
+arguments = { P = "rdi" }
+
+[right]
+binary = "../../fixtures/build/x86_64/unseen.so"
+sha256 = "9fd6b11b263bdb0950fd8711d198f36dd762a73163c5c7c0895bd8b594933042"
+symbol = "loads_twice_as_much"
+isa = "x86_64"
+abi = "sysv"
+arguments = { P = "rdi" }
+
+[contract]
+inputs = { P = 64 }
+returns = 32
+
+[[contract.regions]]
+name = "word"
+base = "P"
+count = 2
+stride = 4
+align = 4

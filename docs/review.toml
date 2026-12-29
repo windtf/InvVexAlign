@@ -9,7 +9,7 @@
 [R1]
 title = "A changed label can hide an open question of a proof"
 before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
-repaired = ["d8ce332"]
+repaired = ["d8ce33280975a1e5ad47f334475c20d789712a99b0762f9fa994e6df2111b92b"]
 tests = [
     "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
     "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
@@ -36,7 +36,7 @@ control = [
 [R2]
 title = "A distance outside 64 bits makes a wrong shortcut about memory look proved"
 before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
-repaired = ["c3f6a69"]
+repaired = ["c3f6a697206b3ba9da837a7bff457bcd41c6d9f6477b829e5614f6cef5d7418b"]
 tests = [
     "tests/test_layout.py",
     "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
@@ -53,7 +53,7 @@ control = ["tests/test_recheck.py::test_the_same_order_in_other_registers_is_a_p
 [R3]
 title = "A contract without anything to compare is accepted"
 before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
-repaired = ["5482b81"]
+repaired = ["5482b81a46ee324b5deb16c6bb31cedcfa2c403a8fbc0c079d6db897bf39bb7b"]
 tests = [
     "tests/test_contract.py::test_without_an_output_nothing_is_proved",
     "tests/test_contract.py::test_a_buffer_that_is_always_empty_shows_nothing",
@@ -93,7 +93,7 @@ control = [
 [R5]
 title = "A record of the authors' checker can agree with itself and answer another question"
 before = "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7"
-repaired = ["8d7f667"]
+repaired = ["8d7f66750995f41a0952f8ea128c50327379c63f44e7db0fa29f5ca0637cd0ad"]
 tests = ["tests/test_parity_checker.py"]
 take = ["tests/test_parity_checker.py", "parity/success.py"]
 control = ["tests/test_parity_checker.py::test_the_real_run_counts"]
@@ -101,7 +101,7 @@ control = ["tests/test_parity_checker.py::test_the_real_run_counts"]
 [R6]
 title = "A load from constant memory loses its alignment fault"
 before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
-repaired = ["723783e"]
+repaired = ["723783eaa03023f8ff5e9dd49c8993986eef2cf170353e868bb7c20f666dfa1f"]
 tests = ["tests/test_constants.py", "tests/test_recheck.py::test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again[fault-x86]"]
 take = [
     "tests/test_constants.py", "tests/test_recheck.py", "tests/evidence.py", "tests/accepted_once",
@@ -116,7 +116,7 @@ control = [
 [R8]
 title = "A run on the processor has no list of its loads and stores"
 before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
-repaired = ["6e378a2"]
+repaired = ["6e378a22ce255603fa4f135b9b4f01b0b6ff918526e805bd31eb39410892cf33"]
 tests = ["tests/test_unseen.py"]
 take = ["tests/test_unseen.py", "fixtures/build.py", "fixtures/manifest.json", "fixtures/src/unseen.c", "fixtures/build/*/unseen.*"]
 control = [
@@ -129,7 +129,7 @@ control = [
 [MOVSS]
 title = "A move between two registers changes more than the processor does"
 before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
-repaired = ["65a690f"]
+repaired = ["65a690f13a2082acddc0e517457645b3263dc811bc4ad184ec75cf4dc4f2605a"]
 tests = ["tests/test_encodings.py", "tests/test_recheck.py::test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again[movss-x86]"]
 take = [
     "tests/test_encodings.py", "tests/test_recheck.py", "tests/evidence.py", "tests/accepted_once",
@@ -138,4 +138,39 @@ take = [
 control = [
     "tests/test_encodings.py::test_movss_between_registers_keeps_the_upper_lanes[merge_like_a_load]",
     "tests/test_encodings.py::test_the_answer_of_the_wrong_reading_is_a_difference[merge_like_a_load]",
+]
+
+# The second review, of 29 December. Its rows have numbers, such as R10.3, and every test says which row it is for.
+
+[R10]
+title = "A proof without an alignment is accepted"
+before = "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f"
+repaired = ["c2f69e027893e508876946d5b5cc959a2b67ea36eb035c6b2a3616d26f1858f0"]
+tests = ["tests/test_r10.py"]
+take = ["tests/test_r10.py", "tests/records.py", "tests/telling.py", "tests/unaligned"]
+control = [
+    "tests/test_r10.py::test_r10_1_the_reviewers_script[equal]",
+    "tests/test_r10.py::test_r10_1_the_reviewers_script[unequal]",
+    "tests/test_r10.py::test_r10_3_a_way_on_that_the_graph_leaves_out_is_found",
+    "tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-same-whole-a finished proof]",
+    "tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-whole-a finished proof]",
+    "tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-historical-whole-a finished proof]",
+    "tests/test_r10.py::test_r10_6_an_intact_proof_is_accepted",
+    "tests/test_r10.py::test_r10_6_the_first_two_proofs_still_hold",
+    "tests/test_r10.py::test_r10_6_an_open_claim_about_termination_stays_open",
+    "tests/test_r10.py::test_r10_6_a_run_without_a_graph_keeps_its_verdict",
+]
+
+[R11]
+title = "Two runs on the processor that contradict each other confirm a difference"
+before = "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f"
+repaired = ["b5beefb952670c04743d1aca87451d8461bb802181e65feb6e88195bf51386ad"]
+tests = ["tests/test_r11.py"]
+take = ["tests/test_r11.py", "tests/records.py", "tests/telling.py", "tests/contradiction"]
+control = [
+    "tests/test_r11.py::test_r11_1_a_real_difference_is_confirmed",
+    "tests/test_r11.py::test_r11_1_the_command_calls_it_different",
+    "tests/test_r11.py::test_r11_1_functions_that_are_equal_show_no_difference",
+    "tests/test_r11.py::test_r11_4_without_a_trace_the_evidence_stays_open",
+    "tests/test_r11.py::test_r11_5_the_genuine_evidence_is_confirmed_again",
 ]

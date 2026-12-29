@@ -128,6 +128,8 @@ def _verify(options: argparse.Namespace) -> int:
     if outcome.verdict == DIFFERENT:
         for line in unwatched(outcome.counterexample.replays):
             print(f"still open: {line}")
+    for example in outcome.unconfirmed:
+        print(f"still open: the functions differ on the input {example.pair.sample.id} as well, but {example.doubt}")
     if not options.quiet:
         if outcome.attempt and outcome.verdict == EQUIVALENT:
             print(f"termination: {'proved' if outcome.attempt.terminates else 'not proved'}")
@@ -177,13 +179,13 @@ def _recheck(options: argparse.Namespace) -> int:
         print(f"  {name} was not asked when this bundle was written, and holds")
     print(f"  the question is {f'the one of {options.case}' if report.pinned else 'the one that the bundle names (use --case to name it yourself)'}")
     print(f"  the binaries were {'lifted again and gave the same semantics' if report.regenerated else 'not lifted again (use --regenerate for that)'}")
+    for line in report.open:
+        print(f"  STILL OPEN: {line}")
     if report.doubt:
         print(f"  UNCONFIRMED: the lifted functions differ as recorded, but {report.doubt}")
         return UNDECIDED_STATUS
     if report.verdict == DIFFERENT:
         print("  the difference was run again and confirmed on both sides")
-        for line in report.open:
-            print(f"  STILL OPEN: {line}")
     return 0
 
 
@@ -201,9 +203,9 @@ def _replay(options: argparse.Namespace) -> int:
         if data:
             print(f"{name}: {data}")
     for line in again.replays:
-        output = shown(bundle.problem, again.sample, line.output) if line.output else None
+        output = shown(bundle.problem, again.sample, line.output) if line.output and not line.conflict else None
         mark = "" if output is None else "  as recorded" if output == saved[line.side]["output"] else "  NOT AS RECORDED"
-        result = {AGREES: json.dumps(output), DISAGREES: f"disagrees with the lifted code: {line.detail}"}.get(line.result, f"skipped: {line.detail}")
+        result = {AGREES: json.dumps(output), DISAGREES: line.conflict}.get(line.result, f"skipped: {line.detail}")
         print(f"  {line.side:5} on {line.engine:8} {result}{mark}")
     for problem in again.problems:
         print(f"  {problem}")
@@ -234,6 +236,7 @@ def _explain(options: argparse.Namespace) -> int:
         traces |= {t["test"]: t for t in map(json.loads, path.read_text().splitlines())}
     left, right = (p.function.symbol for p in bundle.problem.parties)
     print(f"{bundle.result['verdict']}: {bundle.result['reason']}")
+    print("(this shows what the bundle says, and `aligncheck recheck` finds out whether it is right)")
     print(f"L is {left}, R is {right}")
     print(f"aligned where {alignment['predicate']}")
     names = [e["name"] for e in alignment["edges"]]

@@ -1,0 +1,37 @@
+{
+ "schema": 2,
+ "tool": "invexalign 0.1.0",
+ "case": "same-historical",
+ "binaries": {
+  "left": "dd63a474b2cd1342150fce47271b15d0e5fc5e8a7e53a000e563fe7e50b1de52",
+  "right": "dd63a474b2cd1342150fce47271b15d0e5fc5e8a7e53a000e563fe7e50b1de52"
+ },
+ "files": {
+  "alignment.json": "5a7583052a980bd83d474f6f7eb5e1d91f1c5bb7c4eb83eead9d2b62f30f45fc",
+  "alignment.svg": "d1f94413ecad36d6304ac7ba5ef5e4c47cbf5f2ec2d052c00e0bdb90a872bb7d",
+  "case.json": "4992c7ccb3b92873dd4a845d95312bfc7fc63d27de1f616f3cf96523515c018e",
+  "functions/left.bin": "dd63a474b2cd1342150fce47271b15d0e5fc5e8a7e53a000e563fe7e50b1de52",
+  "functions/left.json": "6b48210400126229623d867b11fe32c4ba27ff772c9bab65909ca3107c4e84c5",
+  "functions/right.bin": "dd63a474b2cd1342150fce47271b15d0e5fc5e8a7e53a000e563fe7e50b1de52",
+  "functions/right.json": "91860a63c72198ed6ece31438b1059e75f6806c5657430f174d61f57f080375b",
+  "invariants.json": "edfb379472d294fbc95c62b67689689ddb50000e3a74128f73082612ad738f72",
+  "obligations/entry-contract.smt2": "e2cbfff624315c91a039776d40997691328ea4ceb55b7cf5ab30e57f643accd5",
+  "obligations/index.json": "e72da01d4e5706fbf329d293650611a62151ce80ab117fd535df4dc479143dd3",
+  "obligations/output-e0-0.smt2": "b90a707fe76b21e18c9749b6420fb5f122320bc5833ddc1826f0e4f3bad608d9",
+  "obligations/output-e0-1.smt2": "9c6f5751a1d985286c22fcc3c7080f3b9dab2ac4ef16811b1be9b4d0efbf50b6",
+  "obligations/output-e0-2.smt2": "592a10ad985950b3cb60fe5b646b6f9832fc88c524b6d1a7084451ef735adb67",
+  "obligations/output-e0-3.smt2": "638f94d979094e782ce97836e07e0b0d5b830ac2377d0d72373cb77bf63fa878",
+  "obligations/output-e0-4.smt2": "9f76ac53091a0033ca619fb56d55cf7794a4029c18209459c4df175a53a5dbe1",
+  "obligations/output-e0-5.smt2": "f89c0ee515985c2f39e50a8a4c67651e19942c1fb1ddf267d3b352f23b56621d",
+  "obligations/output-e0-6.smt2": "762b66ab4827a337472abccf069f9e96cb5a3cf360725f1adc9765819a1792f6",
+  "obligations/output-e0-7.smt2": "48223accdc7aabffaa2f9ffbedfe6beb8d36ff4888f41f879a3d266d86d962d1",
+  "obligations/safety-start-L1-0.smt2": "8e681c7a89837c9d77aaa4207209094a67e9dcb2a43d5aa8e5ba7bbc7ad277f1",
+  "obligations/safety-start-R1-0.smt2": "f07fec83f9f1a8d4c5ebdcec5923400b8c0fc589d506d8fd75a2f17a45155c2b",
+  "obligations/stack-start-L1-0.smt2": "06da962f032a9b8e8cb143a277e27292efb330df750baa39d37accab0ba29703",
+  "obligations/stack-start-R1-0.smt2": "2f5e257a59d61d01da36d17b5dd0f4da05d139a4318f0d4353abf89a2e0ada9a",
+  "result.json": "0dbcc07349319cb10d8403f47a17c54766e6ec794a6f491513911b0d25febe6c",
+  "traces/blind.jsonl": "37b6c8c7f7d68cf5a6db56531f17a287c5ae4ee1bd4da372422fe3209ac8260d",
+  "traces/held-out.jsonl": "b3a5ce63ceef854ffc0d785b8f854c031965e9354914920b7f9a7a536d72af93",
+  "traces/training.jsonl": "ebcb83530b9130a0fe3a06a9741010af71ec1a594f1b8bcdb2c30b1379a90faf"
+ }
+}

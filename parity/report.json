@@ -4,9 +4,7 @@
  "now": {
   "series": "m3b",
   "attempted": 1,
-  "proved": [
-   "s000-gcc"
-  ],
+  "proved": [],
   "pending": [
    "paper_example",
    "strlen",
@@ -71,12 +69,8 @@
  "variants": {
   "s000-gcc-wrong-lane": {
    "attempt": "20261229T123341Z-s000-gcc-wrong-lane-m3b",
-   "state": "finished",
-   "verdict": "DIFFERENT",
-   "reason": "with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, byte 12 of a is 0x7c on the left and 0x7b on the right",
-   "claims": [],
-   "assistance": "automatic",
-   "obligations": 7,
+   "state": "unchecked",
+   "reason": "it is an attempt of another version of the tool",
    "counters": {
     "tests": {
      "training": 64,
@@ -104,8 +98,8 @@
     "processor seconds": 7.14,
     "peak memory of the largest process kB": 335508
    },
-   "counts": true,
-   "why not": ""
+   "counts": false,
+   "why not": "unchecked: it is an attempt of another version of the tool"
   },
   "vdotr-gcc-sum": {
    "state": "not_run"
@@ -125,9 +119,7 @@
    "attempt": "20261229T123341Z-s000-gcc-wrong-lane-m3b",
    "comparison": "s000-gcc-wrong-lane",
    "budget": "standard",
-   "state": "finished",
-   "verdict": "DIFFERENT",
-   "obligations": 7,
+   "state": "unchecked",
    "commit": "e786493ff5f255232ca8b5c1b918ba13b652a2ee0d2b754f8faa142a81c13ba1",
    "used": {
     "started": "2026-12-29T12:33:41.660+00:00",
@@ -139,16 +131,14 @@
     "sha256": "c9b048f453e56c7ffd42be19ea28aaf0a8615674be4af918abf7e934d2efbf8f",
     "bytes": 605316
    },
-   "counts": true,
-   "why not": ""
+   "counts": false,
+   "why not": "unchecked: it is an attempt of another version of the tool"
   },
   {
    "attempt": "20261229T123357Z-s000-gcc-m3b",
    "comparison": "s000-gcc",
    "budget": "standard",
-   "state": "finished",
-   "verdict": "EQUIVALENT",
-   "obligations": 86,
+   "state": "unchecked",
    "commit": "e786493ff5f255232ca8b5c1b918ba13b652a2ee0d2b754f8faa142a81c13ba1",
    "used": {
     "started": "2026-12-29T12:33:58.074+00:00",
@@ -160,8 +150,8 @@
     "sha256": "0b89b60908d027f96a60275023ce7bfdf4a7e694159e4cae6788cc7d3ad99331",
     "bytes": 892724
    },
-   "counts": true,
-   "why not": ""
+   "counts": false,
+   "why not": "unchecked: it is an attempt of another version of the tool"
   }
  ],
  "before": {
@@ -232,7 +222,9 @@
     "vtv-gcc",
     "vtvtv-gcc"
    ],
-   "attempted, not proved": []
+   "attempted, not proved": [
+    "s000-gcc"
+   ]
   },
   "C": {
    "name": "the 59 comparisons of the paper",
@@ -304,7 +296,9 @@
     "vtvtv-gcc",
     "vtvtv-llvm"
    ],
-   "attempted, not proved": []
+   "attempted, not proved": [
+    "s000-gcc"
+   ]
   },
   "D": {
    "name": "everything that the original supports",
@@ -691,16 +685,8 @@
    },
    "now": {
     "attempt": "20261229T123357Z-s000-gcc-m3b",
-    "state": "finished",
-    "verdict": "EQUIVALENT",
-    "reason": "all 86 obligations hold",
-    "claims": [
-     "equivalence",
-     "safety",
-     "termination"
-    ],
-    "assistance": "automatic",
-    "obligations": 86,
+    "state": "unchecked",
+    "reason": "it is an attempt of another version of the tool",
     "counters": {
      "tests": {
       "training": 64,
@@ -737,8 +723,8 @@
      "processor seconds": 8.14,
      "peak memory of the largest process kB": 387452
     },
-    "counts": true,
-    "why not": ""
+    "counts": false,
+    "why not": "unchecked: it is an attempt of another version of the tool"
    },
    "now attempts": [
     "20261229T123357Z-s000-gcc-m3b"

@@ -4,6 +4,9 @@ The file is not taken at its word. The input is rebuilt from it, held against th
 contract, and run on the lifted code and on every engine at hand. Outputs and the first
 difference have to come out as they were saved, and an engine that reads the machine code
 by itself has to confirm both sides.
+
+If an engine once contradicted the lifted code or itself on this input, the file says so,
+and then the input stays open. Another run that goes well does not explain the first one.
 """
 
 from __future__ import annotations
@@ -12,11 +15,12 @@ import pathlib
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
-from .bundle import Bundle, BundleError, damaged, difference_to_json, load_json, read, sum_up
-from .confirm import SIDES, Replay, doubt, replay_to_json, retold, shown, unwatched
+from .bundle import COUNTEREXAMPLE, Bundle, BundleError, damaged, difference_to_json, load_json, read, sum_up
+from .confirm import SIDES, Replay, conflict, doubt, recorded, replay_to_json, retold, shown, unwatched
 from .contract import Problem
 from .engines import BLOCKS, replay_on
 from .machine import PUBLIC
+from .outcome import DIFFERENT
 from .traces import FOUND, Mismatch, Sample, compare, extent, memory_from_json, observe, output_of, prepare, public_memory, return_slot, rule_from_json
 
 
@@ -36,25 +40,34 @@ class Rerun:
 
 
 def replay(path: pathlib.Path, engines: Sequence[str]) -> tuple[Bundle, Rerun]:
-    """Run the input in a ``counterexample.json`` on every engine that can take it."""
+    """Run the input in a ``counterexample.json`` or an ``unconfirmed-1.json`` on every engine that can take it."""
     folder = path.parent
     if problems := damaged(folder):
         raise BundleError(f"the evidence was altered: {problems[0]}")
     bundle = read(folder)
-    return bundle, rerun(bundle, engines)
+    return bundle, rerun(bundle, engines, path.name)
 
 
-def rerun(bundle: Bundle, engines: Sequence[str]) -> Rerun:
+def rerun(bundle: Bundle, engines: Sequence[str], name: str = COUNTEREXAMPLE) -> Rerun:
+    """Run one of the inputs of a bundle again. If the verdict rests on it, its own record has to bear the difference out."""
     try:
-        saved = load_json(bundle.folder / "counterexample.json")
+        saved = load_json(bundle.folder / name)
         found = Rerun(saved, _sample(bundle, saved))
         records = [Replay(r["engine"], r["side"], r["result"], r["detail"], r["independent"], record=r) for r in saved["replayed on"]]
         said = {side: saved[side]["output"] for side in SIDES}, saved["first difference"], [then.record for then in records]
         if saved.get("still open", unwatched(records)) != unwatched(records):
             found.problems.append("what it calls still open is not what its own replays leave open")
+        believed = saved.get("confirmed") is True or (bundle.result["verdict"], name) == (DIFFERENT, COUNTEREXAMPLE)
+        if believed and (against := recorded(saved)):
+            found.problems.append(f"it calls the difference confirmed, but on its own record {against}")
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as problem:
-        raise BundleError(f"cannot read the counterexample in {bundle.folder}: {type(problem).__name__}: {problem}") from problem
+        what = "the counterexample" if name == COUNTEREXAMPLE else name
+        raise BundleError(f"cannot read {what} in {bundle.folder}: {type(problem).__name__}: {problem}") from problem
     _run(bundle, engines, found, *said)
+    if not found.doubt and (against := conflict(records)):
+        found.doubt = f"when this was recorded, {against}"
+    if found.doubt:
+        found.open = []
     return found
 
 

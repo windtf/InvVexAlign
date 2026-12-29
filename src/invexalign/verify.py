@@ -224,6 +224,7 @@ def judge(outcome: Outcome, pairs: Sequence[Pair], replay: Replayer | None, but_
     if example := next((e for e in examples if not e.doubt), examples[0] if examples else None):
         pair, mismatch = example.pair, example.mismatch
         outcome.counterexample = example
+        outcome.unconfirmed += [e for e in examples if e is not example]
         outcome.verdict, outcome.kind = DIFFERENT, "counterexample"
         outcome.reason = f"with {_inputs(pair.sample.inputs)}, {mismatch.what} is {mismatch.left:#x} on the left and {mismatch.right:#x} on the right"
         if example.doubt:
