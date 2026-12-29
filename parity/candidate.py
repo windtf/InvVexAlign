@@ -273,7 +273,7 @@ def _why_not(answer: Mapping, entry: Mapping) -> str:
         return f"{answer['verdict']}: {answer['reason']}"
     if answer["assistance"] != series.AUTOMATIC:
         return f"the search was {answer['assistance']}"
-    return f"{judge.waived(entry)}, against the calling convention"
+    return judge.barred(entry)
 
 
 def decided(names: Iterable[str], frozen: Mapping, work: pathlib.Path = WORK, fresh: bool = False) -> dict[str, dict]:

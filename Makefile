@@ -129,6 +129,7 @@ parity-paper: setup
 
 parity-recheck: setup
 	$(BIN)/python parity/series.py check
+	$(BIN)/python parity/transfer.py --check
 	$(BIN)/python parity/candidate.py check
 
 parity-report: setup

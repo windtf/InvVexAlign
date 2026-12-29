@@ -40,6 +40,8 @@ from series import ROOT, SOURCES, sha256
 from invexalign.bundle import load_json
 
 HERE = pathlib.Path(__file__).resolve().parent
+#: For each comparison, whether a proof for its case file is a proof of the authors' claim.
+TRANSFER = HERE / "transfer.json"
 SEAL, RUNNER = "complete", "runner.json"
 
 EQUIVALENT, DIFFERENT, UNKNOWN = "EQUIVALENT", "DIFFERENT", "UNKNOWN"
@@ -115,8 +117,8 @@ def unsealed(folder: pathlib.Path) -> dict:
 
 
 def policy() -> str:
-    """Identifies the rules by which an attempt is judged: this file, the one about frozen records, and the checker."""
-    files = [HERE / name for name in ("judge.py", "series.py")]
+    """Identifies the rules by which an attempt is judged: this file, the one about frozen records, the authors' claims, and the checker."""
+    files = [HERE / name for name in ("judge.py", "series.py", "transfer.json")]
     return sha256("".join([series.source_digest(), *(sha256(p.read_bytes()) for p in files)]).encode())
 
 
@@ -387,11 +389,24 @@ def judge(folder: pathlib.Path, frozen: Mapping, solver: pathlib.Path, store: pa
 
 
 def counts(judged: Mapping, entry: Mapping) -> bool:
-    """Whether an attempt gives the answer that its comparison should have, by itself, with evidence that holds, and for the whole calling convention."""
+    """Whether an attempt gives the answer that its comparison should have, by itself, with evidence that holds, to the whole question."""
     fits = judged["state"] == FINISHED and judged["verdict"] == entry["expected"]
-    return fits and judged["assistance"] == series.AUTOMATIC and not waived(entry)
+    return fits and judged["assistance"] == series.AUTOMATIC and not barred(entry)
 
 
-def waived(entry: Mapping) -> str:
-    """What a comparison lets a function change against its calling convention. Before these were written down, no case could ask for any."""
-    return " and ".join(f"the {side} function may change {', '.join(names)}" for side, names in entry.get("exceptions", {}).items())
+def barred(entry: Mapping) -> str:
+    """Why no attempt at a comparison can count, whatever its answer is."""
+    # Before these were written down, no case could ask for any.
+    if waived := " and ".join(f"the {side} function may change {', '.join(names)}" for side, names in entry.get("exceptions", {}).items()):
+        return f"{waived}, against the calling convention"
+    return _narrower(entry)
+
+
+def _narrower(entry: Mapping) -> str:
+    """Why a proof for this case file would not show what the authors claim. ``transfer.py`` asks the solver, and ``make parity-recheck`` asks again."""
+    if entry["variant"] is not None:
+        return ""  # The paper says nothing about it.
+    found = load_json(TRANSFER)["comparisons"].get(entry["case"], {})
+    if (found.get("contract"), found.get("case")) != (entry["contract"]["sha256"], entry["case file"]["sha256"]):
+        return f"nobody has shown that {entry['case file']['path']} asks for all that the authors claim"
+    return "" if found["holds"] else f"{entry['case file']['path']} asks for less than the authors claim: {found['lost'][0]}"

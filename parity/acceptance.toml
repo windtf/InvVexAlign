@@ -354,7 +354,8 @@ checks = [
     "tests/test_parity_cases.py::test_the_files_are_what_the_records_say",
     "tests/test_parity_cases.py::test_every_claim_carries_over",
     "tests/test_parity_cases.py::test_the_record_shows_what_was_asked",
-    "tests/test_parity_cases.py::test_a_weaker_claim_does_not_carry_over",
+    "tests/test_parity_cases.py::test_a_weaker_claim_does_not_carry_over_and_the_reason_names_what_is_lost",
+    "tests/test_parity_cases.py::test_a_contract_may_leave_out_what_cannot_differ",
     "tests/test_parity_cases.py::test_the_same_claim_in_another_file_does",
 ]
 
@@ -1474,7 +1475,20 @@ checks = [
 gate = "R"
 due = "M4"
 needs = "Another program, contract, set of outputs, image or stale result is caught by the pins or by a fresh regeneration."
-checks = []
+checks = [
+    "tests/test_substitutes.py::test_the_files_alone_are_right_about_their_own_question",
+    "tests/test_substitutes.py::test_the_case_that_somebody_asked_about_tells_them_apart",
+    "tests/test_substitutes.py::test_the_real_evidence_counts_when_it_goes_the_same_way",
+    "tests/test_substitutes.py::test_the_judge_does_not_take_it_for_the_comparison",
+    "tests/test_substitutes.py::test_a_new_label_does_not_help",
+    "tests/test_substitutes.py::test_the_right_program_next_to_a_proof_about_another_is_read_again",
+    "tests/test_substitutes.py::test_an_old_proof_does_not_hold_for_a_changed_program",
+    "tests/test_substitutes.py::test_an_old_graph_does_not_fit_new_semantics",
+    "tests/test_substitutes.py::test_an_old_result_does_not_go_with_a_new_program",
+    "tests/test_recheck.py::test_a_bundle_is_held_against_the_case_that_somebody_asked_about",
+    "tests/test_recheck.py::test_every_part_of_the_question_counts",
+    "tests/test_recheck.py::test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again",
+]
 
 [conditions."N12"]
 gate = "R"
@@ -1511,7 +1525,14 @@ checks = [
 gate = "R"
 due = "M4"
 needs = "A contract without an output, with fewer lengths, with extra assumptions, or tested on one input is not historical, and the lost input or output is shown."
-checks = []
+checks = [
+    "tests/test_parity_cases.py::test_a_weaker_claim_does_not_carry_over_and_the_reason_names_what_is_lost",
+    "tests/test_parity_cases.py::test_a_contract_that_compares_nothing_is_not_even_read",
+    "tests/test_parity_cases.py::test_the_claims_keep_their_empty_inputs",
+    "tests/test_parity_cases.py::test_the_same_claim_in_another_file_does",
+    "tests/test_parity_candidate.py::test_a_case_that_asks_for_less_than_the_authors_claim_gets_no_credit",
+    "tests/test_parity_candidate.py::test_every_comparison_can_get_credit",
+]
 
 [conditions."11.2-forms"]
 gate = "R"

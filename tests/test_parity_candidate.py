@@ -16,6 +16,7 @@ import contracts
 import judge
 import pytest
 import series
+import transfer
 from building import ROOT, X86, described
 
 from invexalign.case import from_mapping
@@ -726,6 +727,37 @@ def test_a_function_that_may_break_its_calling_convention_gets_no_credit():
     why = "the left function may change r12 and the right function may change bits 0 to 7 of rbx, against the calling convention"
     assert found == {"counts": None, "why": why, "excluded": {"1": why}}
     assert not any(entry["exceptions"] for entry in FROZEN["comparisons"].values())
+
+
+def test_a_case_that_asks_for_less_than_the_authors_claim_gets_no_credit(bitwuzla, tmp_path, monkeypatch):
+    """A proof for it can be right, and still say nothing about some inputs of the theorem (N15)."""
+    entry, path = FROZEN["comparisons"]["s000-gcc"], tmp_path / "s000-gcc.toml"
+    text = (ROOT / entry["case file"]["path"]).read_text()
+    assert text.count("#x000000000000000f") == 2
+    path.write_text(text.replace("(bvule Rdi #x000000000000000f)", "(bvule Rdi #x000000000000000e)").replace("../", f"{ROOT / 'parity'}/"))
+    narrow = {**entry, "case file": {"path": "s000-gcc.toml", "sha256": series.sha256(path.read_bytes())}}
+
+    def why(entry):
+        found = candidate.decision("s000-gcc", {**FROZEN, "comparisons": {"s000-gcc": entry}}, [("1", "standard", PROOF)])
+        assert (found["counts"] is None) == (not judge.counts(PROOF, entry)) == bool(found["why"])
+        return found["why"]
+
+    assert why(entry) == ""
+    assert why(narrow) == "nobody has shown that s000-gcc.toml asks for all that the authors claim"
+    # Somebody asks the solver. The answer does not help this case, and it does not hurt the real one either.
+    record = {"comparisons": {"s000-gcc": transfer.examine("s000-gcc", bitwuzla, path=path)}}
+    monkeypatch.setattr(judge, "TRANSFER", tmp_path / "transfer.json")
+    judge.TRANSFER.write_text(json.dumps(record))
+    lost = "ours asks for this: contract: count is at most 15. Theirs is also about other inputs, as with rdi = 0xf"
+    assert why(narrow) == f"s000-gcc.toml asks for less than the authors claim: {lost}"
+    assert why(entry) == "nobody has shown that parity/cases/s000-gcc.toml asks for all that the authors claim"
+    # The paper has no theorem about a variant, so there is nothing that it could fall short of.
+    assert not judge.barred(FROZEN["comparisons"]["s000-gcc-wrong-lane"])
+
+
+def test_every_comparison_can_get_credit():
+    """The record of the 59 claims is the one of these case files."""
+    assert {name: why for name, entry in FROZEN["comparisons"].items() if (why := judge.barred(entry))} == {}
 
 
 def test_every_comparison_leaves_the_search_to_the_tool():
