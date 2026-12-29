@@ -607,6 +607,8 @@ checks = [
     "tests/test_instructions.py::test_a_misaligned_address_is_a_fault",
     "tests/test_instructions.py::test_an_operand_in_memory_is_as_wide_as_the_lifter_says",
     "tests/test_instructions.py::test_it_says_why_it_refuses",
+    "tests/test_lift.py::test_a_function_says_what_the_processor_must_have",
+    "tests/test_lift.py::test_a_result_says_what_the_processor_must_have",
     "tests/test_libraries.py::test_a_decoder_that_names_another_instruction_does_not_agree_with_vex",
     "tests/test_libraries.py::test_vex_code_that_means_nothing_to_us_stops_the_verifier",
 ]

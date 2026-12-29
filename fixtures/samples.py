@@ -185,6 +185,14 @@ def x86_64() -> Iterator[Sample]:
         for operands in (f"{_r('a', w)}, {_r('d', w)}", f"{_r('c', w)}, {_r('c', w)}", f"{_m(w, _INDEXED)}, {_r('d', w)}"):
             yield from judged("xadd", f"xadd {operands}")
     yield s("xchg", "xchg byte ptr [rdi + 9], ah")
+    for w in (8, 16, 64):  # what VEX makes of 32 bits is wrong, so the lifter refuses it
+        for place in (_r("d", w), _r("a", w), _m(w, _INDEXED)):
+            yield from judged("cmpxchg", f"cmpxchg {place}, {_r('c', w)}")
+            # A random number is hardly ever equal to another one.
+            yield from judged("cmpxchg", f"mov {_r('a', w)}, {place}", f"cmpxchg {place}, {_r('c', w)}")
+    for operands in ("dl, ch", "dh, cl", "dh, ch", "ah, cl", "byte ptr [rdi + 9], ch"):
+        yield from judged("cmpxchg", f"cmpxchg {operands}")
+        yield from judged("cmpxchg", f"mov al, {operands.partition(',')[0]}", f"cmpxchg {operands}")
     for operands in ("ah, dl", "dl, ah", "ch, dh", "byte ptr [rdi + 9], ah"):
         yield from judged("xadd", f"xadd {operands}")
     yield s("movabs", "movabs rax, 0x123456789abcdef0")
@@ -267,6 +275,8 @@ def x86_64() -> Iterator[Sample]:
     yield s("jmp", "jmp 1f", "mov eax, 2", "ret", "1:", "mov eax, 3")
     yield s("jmp", "jmp 2f", "1: jmp 3f", "2: jmp 1b", "3:")
     yield s("jmp", "{disp32} jmp 1f", "mov eax, 2", "ret", "1:", "mov eax, 3")
+    for code in ("and ecx, 1", "shl rcx, 40", "mov ecx, ecx"):  # sometimes zero, never zero with a low half that is, and hardly ever
+        yield s("jrcxz", code, "jrcxz 1f", "mov r11d, 1", "ret", "1:", "mov r11d, 2")
     # Flags that one block sets and others test, along different ways.
     yield s("jb", "cmp eax, edx", "je 1f", "jb 2f", "mov r9d, 1", "ret", "1:", "mov r9d, 2", "ret", "2:", "mov r9d, 3")
     yield s("jg", "test sil, 1", "je 1f", "cmp eax, edx", "jmp 2f", "1:", "add r8, r9", "2:", "setg cl", "jg 3f", "mov r10d, 5", "3:")
@@ -297,7 +307,7 @@ def x86_64() -> Iterator[Sample]:
         ("lock-xadd", "lock xadd dword ptr [rdi], eax"),
         ("bit-of-the-stack-pointer", "bt rsp, rdx"),
         ("bit-of-the-stack-pointer", "bts rdx, rsp"),
-        ("tzcnt", "tzcnt eax, edx"),
+        ("pdep", "pdep eax, edx, ecx"),
         ("undecodable", "xlatb"),  # VEX does not know it
         ("rep-stosb", "xor ecx, ecx", "rep stosb"),
         ("stosb", "stosb"),
@@ -310,6 +320,7 @@ def x86_64() -> Iterator[Sample]:
         ("cpuid", "cpuid"),
         ("rdtsc", "rdtsc"),
         ("cmpxchg", "cmpxchg dword ptr [rdi], ecx"),
+        ("lock-cmpxchg", "lock cmpxchg qword ptr [rdi], rcx"),
         ("fld", "fld qword ptr [rdi]"),
         ("load-from-fixed-address", "mov eax, dword ptr [rip + cell]"),
         ("store-to-fixed-address", "mov dword ptr [rip + cell], eax"),
@@ -351,6 +362,15 @@ def _x86_long_shifts(judged: _Judged) -> Iterator[Sample]:
             # Beyond 16, a word is no longer defined, and neither are the flags.
             for operands in (f"{_r('a', w)}, {_r('d', w)}, cl", f"{_m(w)}, {_r('9', w)}, cl"):
                 yield from judged(op, _BEFORE, f"{op} {operands}", settled="" if w == 16 else "CZSP")
+    # These have a separate target, and keep the flags.
+    for w in WIDTHS[2:]:
+        a, d, c, e = _r("a", w), _r("d", w), _r("c", w), _r("9", w)
+        for op in ("sarx", "shlx", "shrx"):
+            for operands in (f"{a}, {d}, {c}", f"{e}, {_m(w, _INDEXED)}, {d}"):
+                yield from judged(op, _BEFORE, f"{op} {operands}", native=True)
+        for count in (0, 1, 7, w - 1, w, 255):
+            yield from judged("rorx", _BEFORE, f"rorx {a}, {d}, {count}", native=True)
+        yield from judged("rorx", _BEFORE, f"rorx {e}, {_m(w, _INDEXED)}, 11", native=True)
 
 
 def _x86_divisions(s: _Names, judged: _Judged) -> Iterator[Sample]:
@@ -381,17 +401,22 @@ def _x86_single_bits(judged: _Judged) -> Iterator[Sample]:
             yield from judged(op, "movsxd rdx, edx", "shl rdx, 6", "lea rdx, [rdx + 8*rsi + 3]", _BEFORE, f"{op} {_m(w)}, {number}", settled="CZ")
     for w in WIDTHS[1:]:
         a, d, c = _r("a", w), _r("d", w), _r("c", w)
-        for op, settled in (("bsf", "Z"), ("bsr", "Z"), ("popcnt", "OCZSP")):
-            yield from judged(op, _BEFORE, f"{op} {a}, {d}", settled=settled)
-            yield from judged(op, _BEFORE, f"{op} {c}, {_m(w, _INDEXED)}", settled=settled)
-            yield from judged(op, _BEFORE, f"{op} {a}, {a}", settled=settled)
-            yield from judged(op, f"and {d}, {c}", f"and {d}, {_r('9', w)}", f"{op} {a}, {d}", settled=settled)
+        # An emulator without the newer two takes them for the older two, as a processor would.
+        for op, settled, native in (("bsf", "Z", False), ("bsr", "Z", False), ("popcnt", "OCZSP", False), ("tzcnt", "CZ", True), ("lzcnt", "CZ", True)):
+            yield from judged(op, _BEFORE, f"{op} {a}, {d}", settled=settled, native=native)
+            yield from judged(op, _BEFORE, f"{op} {c}, {_m(w, _INDEXED)}", settled=settled, native=native)
+            yield from judged(op, _BEFORE, f"{op} {a}, {a}", settled=settled, native=native)
+            yield from judged(op, f"and {d}, {c}", f"and {d}, {_r('9', w)}", f"{op} {a}, {d}", settled=settled, native=native)
+            if native:
+                yield from judged(op, f"and {d}, 0", f"{op} {a}, {d}", settled=settled, native=native)
     for w in WIDTHS[2:]:
         a, d, c, e = _r("a", w), _r("d", w), _r("c", w), _r("9", w)
         for operands in (f"{a}, {d}, {c}", f"{e}, {d}, {_m(w, _INDEXED)}"):
             yield from judged("andn", _BEFORE, f"andn {operands}", settled="OCZS", native=True)
-        for operands in (f"{a}, {d}", f"{e}, {_m(w, _INDEXED)}"):
-            yield from judged("blsr", _BEFORE, f"blsr {operands}", settled="OCZS", native=True)
+        for op in ("blsr", "blsi", "blsmsk"):
+            for operands in (f"{a}, {d}", f"{e}, {_m(w, _INDEXED)}"):
+                yield from judged(op, _BEFORE, f"{op} {operands}", settled="OCZS", native=True)
+            yield from judged(op, f"and {d}, 0", f"{op} {a}, {d}", settled="OCZS", native=True)
         for operands in (f"{a}, {d}, {c}", f"{e}, {_m(w, _INDEXED)}, {c}"):
             yield from judged("bextr", _BEFORE, f"bextr {operands}", settled="OCZ", native=True)
             # A random start and length are nearly always too large.
@@ -581,10 +606,22 @@ def _x86_avx(s: _Names) -> Iterator[Sample]:
         for r, size in sizes:
             yield s(op, f"{op} {r}1, {r}2", native=True, close=True)
             yield s(op, f"{op} {r}1, {_WIDE[size]} [rdi]", native=True, close=True)
+    for op in ("vrcpss", "vrsqrtss"):
+        yield s(op, f"{op} xmm1, xmm2, xmm3", native=True, close=True)
+        yield s(op, f"{op} xmm3, xmm4, dword ptr [rdi]", native=True, close=True)
+    for kind, size in (("ss", 4), ("sd", 8)):
+        for source in ("edx", "rdx", "dword ptr [rdi]", "qword ptr [rdi]"):
+            yield s(f"vcvtsi2{kind}", f"vcvtsi2{kind} xmm1, xmm2, {source}", native=True)
+        for op in (f"vcvt{kind}2si", f"vcvtt{kind}2si"):
+            for target in ("edx", "rdx"):
+                yield s(op, f"{op} {target}, xmm1", native=True)
+                yield s(op, f"{op} {target}, {_WIDE[size]} [rdi]", native=True)
 
-    for op in "vfmadd vfmsub vfnmadd vfnmsub".split():
+    for op in "vfmadd vfmsub vfnmadd vfnmsub vfmaddsub vfmsubadd".split():
         for order in (132, 213, 231):
             for kind, r, size in (("ps", "xmm", 16), ("ps", "ymm", 32), ("pd", "xmm", 16), ("pd", "ymm", 32), ("ss", "xmm", 4), ("sd", "xmm", 8)):
+                if size < 16 and op in ("vfmaddsub", "vfmsubadd"):  # these add in every other lane
+                    continue
                 name = f"{op}{order}{kind}"
                 yield s(name, f"{name} {r}1, {r}2, {r}3", native=True)
                 yield s(name, f"{name} {r}1, {r}2, {_WIDE[size]} [rdi]", native=True)
@@ -616,6 +653,11 @@ def _x86_avx(s: _Names) -> Iterator[Sample]:
             yield s(op, *first, f"{op} {_WIDE[size]} [rdi - 32], {r}2", native=True)
         yield s("vlddqu", f"vlddqu {r}1, {_WIDE[size]} [rdi + 1]", native=True)
         yield s("vpmovmskb", f"vpmovmskb edx, {r}1", native=True)
+        for op in ("vmovmskps", "vmovmskpd"):
+            yield s(op, f"{op} edx, {r}1", native=True)
+        for op, narrow in (("vpbroadcastb", 1), ("vpbroadcastw", 2), ("vpbroadcastd", 4), ("vpbroadcastq", 8)):
+            yield s(op, f"{op} {r}1, xmm2", native=True)
+            yield s(op, f"{op} {r}1, {_WIDE[narrow]} [rdi + 3]", native=True)
         yield s("vbroadcastss", f"vbroadcastss {r}1, xmm2", native=True)
         yield s("vbroadcastss", f"vbroadcastss {r}1, dword ptr [rdi + 3]", native=True)
     yield s("vbroadcastsd", "vbroadcastsd ymm1, xmm2", native=True)
@@ -625,6 +667,15 @@ def _x86_avx(s: _Names) -> Iterator[Sample]:
         for code in (f"xmm1, {_WIDE[size]} [rdi + 5]", f"{_WIDE[size]} [rdi + 5], xmm1", "xmm1, xmm2, xmm3"):
             yield s(op, f"{op} {code}", native=True)
         yield s(op, f"{op}.s xmm1, xmm2, xmm3", native=True)
+    for code in ("xmm1, edx", "edx, xmm1", "xmm1, dword ptr [rdi]", "dword ptr [rdi], xmm1"):
+        yield s("vmovd", f"vmovd {code}", native=True)
+    for code in ("xmm1, rdx", "rdx, xmm1", "xmm1, xmm2", "xmm1, qword ptr [rdi]", "qword ptr [rdi], xmm1"):
+        yield s("vmovq", f"vmovq {code}", native=True)
+    yield s("vmovq", "vmovq.s xmm1, xmm2", native=True)
+    # The encodings with W, which are between a vector register and a general one, or memory.
+    yield s("vmovq", ".byte 0xc4, 0xe1, 0xf9, 0x7e, 0x0f", ".byte 0xc4, 0xe1, 0xf9, 0x6e, 0x57, 0x08", native=True)
+    for op in ("vmovhlps", "vmovlhps"):
+        yield s(op, f"{op} xmm1, xmm2, xmm3", native=True)
     for op in "vmovlps vmovhps vmovlpd vmovhpd".split():
         yield s(op, f"{op} xmm1, xmm2, qword ptr [rdi + 3]", native=True)
         yield s(op, f"{op} qword ptr [rdi + 3], xmm1", native=True)
@@ -1003,10 +1054,11 @@ def _mixtures(samples: tuple[Sample, ...], seed: str) -> Iterator[Sample]:
     """
 
     def fits(sample: Sample) -> bool:
-        """Whether the sample is one straight block that leaves the pointer to the buffer alone, and whose results are exact."""
+        """Whether the sample is one straight block with exact results. It leaves the pointer to the buffer alone, and no sample before
+        it can lead its addresses astray."""
         jumps = sample.refused or any(line.endswith(":") for line in sample.code)
-        moves_pointer = any(part in str(sample.code) for part in ("], #", "]!", "and rdi"))
-        return not (jumps or moves_pointer or sample.short or sample.close) and sample.about not in ("ret", "leave")
+        moves = any(part in str(sample.code) for part in ("], #", "]!", "and rdi", "movsxd rdx, edx"))
+        return not (jumps or moves or sample.short or sample.close) and sample.about not in ("ret", "leave")
 
     draw = random.Random(seed)
     first = [x for x in samples if fits(x)]

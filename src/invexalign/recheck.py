@@ -115,7 +115,7 @@ def _regenerate(bundle: Bundle, lifter: Lifter, report: Report) -> None:
     for side, party in zip(SIDES, bundle.problem.parties, strict=True):
         fresh, saved = lifter(bundle, side), party.function
         if bundle.result["schema"] == 1:  # it need not say these things
-            fresh = replace(fresh, code=fresh.code if saved.code else b"", constants=(), refusals=())
+            fresh = replace(fresh, code=fresh.code if saved.code else b"", constants=(), refusals=(), features=())
             saved = replace(saved, refusals=())
         if where := _changed(saved, fresh):
             report.problems.append(f"lifting the {side} binary again gives different block semantics: {where}")

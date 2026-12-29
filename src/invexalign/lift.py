@@ -156,6 +156,7 @@ class _Lifter:
             tables=tuple((place.start, self._bytes(place.start, len(place))) for place in sorted(self.used, key=lambda place: place.start)),
             code=self._bytes(self.code.start, len(self.code)),
             refusals=tuple(self._refusal(a) for a in sorted(self.refused) if a in blocks),
+            features=tuple(sorted({name for code in blocks.values() if code.irsb for i in code.instructions for name in listing.features(self.abi.isa, i)})),
         )
 
     def _name(self, address: int) -> str:

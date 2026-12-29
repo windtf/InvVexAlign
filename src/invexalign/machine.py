@@ -239,6 +239,8 @@ class Function:
     #: The machine code, as it lies in memory.
     code: bytes = b""
     refusals: tuple[Refusal, ...] = ()
+    #: What the processor must have beyond the baseline of its instruction set, such as ``AVX2``.
+    features: tuple[str, ...] = ()
 
     def successors(self, location: str) -> tuple[str, ...]:
         block = self.blocks.get(location)
@@ -300,6 +302,7 @@ class Function:
             "address": self.address,
             "image": list(self.image),
             **({"code": self.code.hex()} if self.code else {}),
+            **({"processor features": list(self.features)} if self.features else {}),
             "notes": list(self.notes),
             **({"never written": [list(place) for place in self.fixed]} if self.fixed else {}),
             **({"read from the image": [[first, data.hex()] for first, data in self.constants]} if self.constants else {}),
@@ -322,6 +325,7 @@ class Function:
             tables=tuple((first, bytes.fromhex(contents)) for first, contents in data.get("tables", ())),
             code=bytes.fromhex(data.get("code", "")),
             refusals=tuple(map(Refusal.from_json, data.get("refused", ()))),
+            features=tuple(data.get("processor features", ())),
         )
 
 

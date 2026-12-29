@@ -69,7 +69,7 @@ Each time a binary is opened, the table is compared with the running lifter (`li
 | Now | PyVEX 10.0.10 translates, and angr's VEX engine executes with Claripy. The 341 integer operations on vectors have angr's meaning. So do its functions for flags and for `pmaddwd`. |
 | Called from | `lift.py`, `semantics.py`. |
 | Deleted | 186 lines that gave the same meaning to vector operations a second time. They live on in `tests/lanes.py`, where a solver proves each of the 341 equal to angr's. |
-| Still ours | `operations.py`, 474 lines, for two groups of operations below. Also the memory plugin, which keeps symbolic addresses and all exits, and which section 5.3 of the contract leaves to us. |
+| Still ours | `operations.py`, 478 lines, for two groups of operations below. Also the memory plugin, which keeps symbolic addresses and all exits, and which section 5.3 of the contract leaves to us. |
 | Clean recheck | Not loaded. It starts from the saved semantics. |
 | Tests | `test_operations.py`, and `test_instructions.py`, which runs every accepted form at least 100 times next to a processor or an emulator. |
 
@@ -155,6 +155,6 @@ offers a strict reader and a printer whose output depends on the formula alone.
 | `floats.py`, 445 lines. Two thirds are arithmetic on the bits of a number, in four rounding modes. | A counterexample is evaluated during the clean recheck. Python's own floats only round to nearest, and lose the bits of a NaN, which x86 and Arm choose differently. | Python can do both. |
 | `native.py`, 508 lines. Runs a function on the real processor, or in QEMU, from given registers and memory. | Unicorn 2.1.4 has no AVX. It spoils the upper half of a register in `pshufb`, and computes `phaddw` wrongly if both operands are the same register. An independent judge has to start from any state at any address, and we know of no package that does. | Unicorn is built from a newer QEMU, with AVX. |
 | `picture.py`, 235 lines. Draws an alignment graph as SVG. | Every bundle has the picture, and Graphviz is a program that would have to be installed first. NetworkX can place nodes, but not route the edges of nested loops around boxes of text. | Somebody wants pictures of graphs with dozens of nodes. |
-| `instructions.py`, 589 lines. What Capstone says about an instruction, made exact. | Capstone recognizes an instruction, but does not say which flags are undefined after a shift by zero, or which memory operand has to be aligned. The Intel and Arm manuals do. | Capstone's metadata has these facts. `tools/forms.py --check` and `test_instructions.py` show whether a new version does. |
+| `instructions.py`, 603 lines. What Capstone says about an instruction, made exact. | Capstone recognizes an instruction, but does not say which flags are undefined after a shift by zero, or which memory operand has to be aligned. The Intel and Arm manuals do. | Capstone's metadata has these facts. `tools/forms.py --check` and `test_instructions.py` show whether a new version does. |
 | `parity/checker`. Runs the authors' tool under enforced limits. | Docker, `prlimit` and `taskset` do the enforcing. What is ours is the record of it. | |
 | `parity/listing.py`. The notation of a tool from 2019. | Nobody else reads it. | |

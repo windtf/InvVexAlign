@@ -105,7 +105,7 @@ _X86_ADDRESS_ONLY = ("lea", "nop", "endbr64")
 _X86_STACK = {"push": (0, 1), "pop": (1, 0), "call": (0, 1), "ret": (1, 0), "repz ret": (1, 0), "leave": (1, 0)}
 _X86_ACCESS = {
     **{"test": _READ, "bt": _READ, "vcvtpd2ps": _READ},
-    **dict.fromkeys(("rol", "ror", "rcl", "rcr"), _READ | _WRITE),
+    **dict.fromkeys(("rol", "ror", "rcl", "rcr", "cmpxchg"), _READ | _WRITE),
     **dict.fromkeys(("pextrb", "pextrw", "pextrd", "pextrq", "extractps"), _WRITE),
 }
 _X86_SIZE = {"comisd": 8}
@@ -192,9 +192,11 @@ def _x86_writes(instruction: Instruction) -> set[int]:
     _, written = instruction.regs_access()
     if instruction.mnemonic in _X86_CHANGES_FIRST:
         written = [instruction.operands[0].reg]
+    names = [instruction.reg_name(number) for number in written]
+    if instruction.mnemonic == "cmpxchg":  # Capstone leaves out the register that it compares with
+        names.append({1: "al", 2: "ax", 4: "eax", 8: "rax"}[instruction.operands[0].size])
     found: set[int] = set()
-    for number in written:
-        name = instruction.reg_name(number)
+    for name in names:
         if name in ("rflags", "eflags", "rip") or (instruction.mnemonic, name) in _X86_KEPT:
             continue
         kind = _X86_REGISTERS.get(name)
@@ -270,6 +272,8 @@ def _x86_flag_use(instruction: Instruction) -> FlagUse:
             found |= {"sets": {"CF"}, "spoils": set(_X86_FLAGS - {"CF", "ZF"})}
         case "blsr":
             found["sets"].add("ZF")
+        case "lzcnt":
+            found["sets"].add("CF")
     return FlagUse(**{key: frozenset(flags) for key, flags in found.items()})
 
 
@@ -442,8 +446,9 @@ class Correction:
     #: When the manual leaves the result open.
     open: str = ""
     #: A multiplication with an addition: whether the product and the other summand change their sign. The lifted code changes
-    #: the sign of the result instead, which is wrong for zero, for NaNs, and when numbers are rounded up or down.
-    fused: tuple[bool, bool] | None = None
+    #: the sign of the result instead, which is wrong for zero, for NaNs, and when numbers are rounded up or down. If every other
+    #: lane subtracts, the second is None, and the lifted code says which lanes. Only the sign of a NaN is wrong then.
+    fused: tuple[bool, bool | None] | None = None
 
 
 NOTHING = Correction()
@@ -476,7 +481,8 @@ def correction(isa: str, instruction: Instruction) -> Correction:
     if name in _X86_CHANGES_LESS and all(o.type == _REGISTER for o in instruction.operands):
         return Correction(changes=_X86_CHANGES_LESS[name])
     if name.startswith(_X86_FUSED):
-        return Correction(fused=(name.startswith("vfn"), "msub" in name))
+        alternates = name.startswith(("vfmaddsub", "vfmsubadd"))
+        return Correction(fused=(name.startswith("vfn"), None if alternates else "msub" in name))
     # With 256 bits, `vmovddup` leaves out every other 8 bytes.
     half = name in _X86_READ_TWICE_AS_MUCH or (name == "vmovddup" and instruction.operands[1].size == 32)
     return Correction(alignment=_x86_alignment(instruction), widening=2 if half else 1)
@@ -493,18 +499,26 @@ def _x86_alignment(instruction: Instruction) -> int:
 
 # -------------------------------------------------------------------- features
 
-#: What every processor of the ISA has. Capstone does not say everything.
+#: What every processor of the ISA has.
 _BASELINE = frozenset("sse1 sse2 cmov neon fparmv8".split())
 _NO_FEATURE = frozenset("jump call ret int iret privilege branch_relative mode64 not64bitmode novlx vm pointer".split())
-_X86_UNSAID = {"popcnt": "popcnt", "palignr": "ssse3", "lzcnt": "lzcnt", "tzcnt": "bmi"}
+#: The manual's name for what Capstone calls otherwise.
+_FEATURES = {"sse41": "SSE4.1", "sse42": "SSE4.2", "bmi": "BMI1"}
+#: What Capstone does not say.
+_X86_UNSAID = {"popcnt": "POPCNT", "lzcnt": "LZCNT", "tzcnt": "BMI1", **dict.fromkeys(("palignr", "pabsb", "pabsw", "pabsd"), "SSSE3")}
 
 
 def features(isa: str, instruction: Instruction) -> set[str]:
-    """What the processor needs besides the baseline."""
-    found = {instruction.group_name(number) for number in instruction.groups} - _NO_FEATURE - _BASELINE
+    """What the processor needs besides the baseline of its instruction set, by the names in its manual."""
+    groups = {instruction.group_name(number) for number in instruction.groups} - _NO_FEATURE - _BASELINE
+    found, name = {_FEATURES.get(group, group.upper()) for group in groups}, instruction.mnemonic
     if isa == "x86_64":
-        found |= {_X86_UNSAID[instruction.mnemonic]} if instruction.mnemonic in _X86_UNSAID else set()
-        found |= {"fma"} if instruction.mnemonic.startswith(_X86_FUSED) else set()
+        if name in _X86_UNSAID:
+            found.add(_X86_UNSAID[name])
+        elif name.startswith(_X86_FUSED):
+            found.add("FMA")
+        elif not found and _has_vex_prefix(instruction):  # integers in 256 bits came later
+            found.add("AVX2" if name.startswith("vp") and "ymm" in _x86_kinds(instruction) else "AVX")
     return found
 
 

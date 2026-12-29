@@ -58,6 +58,8 @@ def model(problem: Problem) -> Iterator[str]:
     events = [e for p in problem.parties for b in p.function.blocks.values() for e in b.events]
     yield "The lifted semantics in functions/ describe what the processor does for these instructions."
     yield "Code is immutable, and the image is loaded at the address recorded in functions/."
+    if needed := sorted({name for p in problem.parties for name in p.function.features}):
+        yield f"The processor has {' and '.join(needed)}. One without would stop at some instructions, and might take others for something else."
     for party in problem.parties:
         if places := {address + i for first in (party.function.constants, party.function.tables) for address, data in first for i in range(len(data))}:
             yield f"{party.label} reads up to {len(places)} bytes of constants in its own image. They hold what the file says, and nothing writes to them."

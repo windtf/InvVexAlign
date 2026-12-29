@@ -180,8 +180,8 @@ class Machine:
     #: The rounding mode in the processor's control register. Only x86 needs it:
     #: there, VEX does not say that arithmetic uses it.
     mode: Term | None = None
-    #: Whether a multiplication with an addition changes the sign of the product, and of the other summand.
-    negated: tuple[bool, bool] | None = None
+    #: Whether a multiplication with an addition changes the sign of the product, and of the other summand. None if the lifted code says so.
+    negated: tuple[bool, bool | None] | None = None
 
     def rounding(self, stated: Term | None) -> Term:
         chosen = self.mode if self.mode is not None else stated
@@ -329,11 +329,15 @@ def _estimate(machine: Machine, name: str, lowest: str, a: Term) -> Term:
     return join([*found, *lanes[len(found) :]])
 
 
+def _negated_number(x: Term) -> Term:
+    """What a multiplication with an addition subtracts. A NaN comes out as it went in."""
+    return t.ite(floats.is_nan(x), x, floats.negated(x))
+
+
 @_operation("MAddF(32|64)")
 def _fused(machine: Machine, width: str, mode: Term, a: Term, b: Term, c: Term) -> Term:
     product, summand = machine.negated or (False, False)
-    # A NaN comes out as it went in.
-    a, c = (t.ite(floats.is_nan(x), x, floats.negated(x)) if changes else x for x, changes in ((a, product), (c, summand)))
+    a, c = (_negated_number(x) if changes else x for x, changes in ((a, product), (c, summand)))
     return floats.arithmetic(machine.isa, "fma", machine.rounding(mode), a, b, c)
 
 
@@ -370,8 +374,8 @@ def _float_order(_: Machine, a: Term, b: Term) -> Term:
 
 
 @_operation(r"(Neg|Abs)(?:F(32|64)|(32|64)Fx\d)")
-def _float_sign(_: Machine, name: str, scalar: str | None, vector: str | None, a: Term) -> Term:
-    change = floats.negated if name == "Neg" else floats.absolute
+def _float_sign(machine: Machine, name: str, scalar: str | None, vector: str | None, a: Term) -> Term:
+    change = floats.absolute if name == "Abs" else _negated_number if machine.negated else floats.negated
     return change(a) if scalar else _each(int(vector), change, a)  # type: ignore[arg-type]
 
 

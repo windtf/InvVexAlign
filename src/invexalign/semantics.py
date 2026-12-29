@@ -569,14 +569,15 @@ class RecordingEngine(HeavyVEXMixin):
                 return super()._perform_vex_expr_Op(op, args)
             except SimError:
                 self._refuse(f"operation-{op.removeprefix('Iop_')}")
-        if self.correction.fused and op.startswith("Iop_Neg"):
+        fused = self.correction.fused
+        if fused and fused[1] is not None and op.startswith("Iop_Neg"):
             return args[0]
         meaning = operations.find(op)
         if meaning is None:
             self._refuse(f"operation-{op.removeprefix('Iop_')}")
         translate = self.state.memory.translate
         mode = translate(self._register("sseround")) if "sseround" in self.abi.registers else None
-        result = meaning(operations.Machine(self.abi.isa, mode, self.correction.fused), [translate(a) for a in args])
+        result = meaning(operations.Machine(self.abi.isa, mode, fused), [translate(a) for a in args])
         if not self.two_nans:
             self._expect_numbers(result)
         return self._as_expression(result)

@@ -125,7 +125,7 @@ There are two ways to check a folder again, and they show different things.
 
 `aligncheck recheck FOLDER --regenerate` also lifts the binaries again and compares. So it shows that *today's lifter still produces the saved semantics*.
 
-Neither shows that the lifter is right. No check that uses the lifter can. For that there is outside evidence: the tests run 6,417 small functions, with every form of every accepted instruction among them, both as lifted and in the Unicorn emulator, and compare all registers, all memory and the order of all accesses. Where Unicorn is no judge, as with AVX and floating point on x86-64, the processor itself is. That is testing, not proof.
+Neither shows that the lifter is right. No check that uses the lifter can. For that there is outside evidence: the tests run 6,627 small functions, with every form of every accepted instruction among them, both as lifted and in the Unicorn emulator, and compare all registers, all memory and the order of all accesses. Where Unicorn is no judge, as with AVX and floating point on x86-64, the processor itself is. That is testing, not proof.
 
 The same emulator has judged the tool as a whole. `make mutants` flips each bit of the machine code of `flip_pairs` in turn and asks for a verdict. Of the 744 mutants, the tool proved 72 equivalent and 137 different, and the emulator [agreed every time](docs/mutants.md). The others ended in `UNKNOWN`. Only nine of those still work, and each of the nine has an instruction that the lifter refuses.
 
@@ -189,7 +189,7 @@ A misspelt setting is an error. [`cases/invalid.toml`](cases/invalid.toml) shows
 **What it accepts**
 
 - Leaf functions that work on integers, on vectors (SSE, AVX, AVX2 and NEON) and on floating-point numbers (SSE, AVX and FMA). They may use any number of memory regions and their own stack frame. No calls, system calls, indirect jumps, atomics, AVX-512 or x87, and on AArch64 no division and no floating-point arithmetic.
-- 594 instruction names on x86-64 and 237 on AArch64, in 2,467 and 1,824 forms, listed in [`forms.py`](src/invexalign/forms.py). Anything else is refused. A refused instruction only matters if it can be reached.
+- 633 instruction names on x86-64 and 237 on AArch64, in 2,623 and 1,824 forms, listed in [`forms.py`](src/invexalign/forms.py). Anything else is refused. A refused instruction only matters if it can be reached.
 - Code that tests a flag which the instruction set leaves undefined, or which the caller left behind, is refused.
 - Floating-point arithmetic is not looked into. Two functions agree if they do the same operations on the same numbers. The tool knows that a sum or a product does not depend on the order of its two operands, unless both are NaNs, and nothing more.
 - Constants can be read from the binary, also through an index, if they lie in a part that nothing may write. Other fixed addresses need a region in the contract, unless its profile is `"historical"`.
@@ -197,7 +197,7 @@ A misspelt setting is an error. [`cases/invalid.toml`](cases/invalid.toml) shows
 
 **What a proof assumes**
 
-- The contract, and that each image is loaded at the address in the evidence.
+- The contract, that each image is loaded at the address in the evidence, and that the processor has the features named there, such as AVX2.
 - That valid memory can be read and written without a fault, that nobody else touches it, and that code does not change.
 - That the lifted semantics are right, and so are Bitwuzla and the 15,000 lines of Python here.
 
