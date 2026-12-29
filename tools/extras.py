@@ -27,6 +27,13 @@ PROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
 OURS = "invexalign (pyproject.toml)"
 #: The package without any extra.
 ALONE = "nothing"
+#: Runs both functions of a difference on the processor, and says which of them it could watch.
+WATCH = """
+import pathlib, sys
+from invexalign import bundle, replay
+for run in replay.rerun(bundle.read(pathlib.Path(sys.argv[1])), ("native",)).replays:
+    print(f"the {run.side} function was {'watched' if run.watched else 'not watched: ' + run.detail}")
+"""
 
 
 def locked() -> dict[str, tuple[str, set[str]]]:
@@ -93,6 +100,8 @@ def use(environment: Environment, difference: pathlib.Path) -> None:
             environment.expect(2, "UNKNOWN", "aligncheck", "verify", str(ROOT / "cases" / "wrong-mask-cross.toml"), "--out", str(difference))
         case "emulate":
             environment.expect(0, "reproduced", "aligncheck", "replay", str(difference / "counterexample.json"))
+            # The x86-64 function also runs on this processor, and the list of its loads and stores needs Capstone.
+            environment.expect(0, "left function was watched", "python", "-c", WATCH, str(difference))
         case "parity":
             environment.expect(0, "manifest", "python", str(ROOT / "parity" / "manifest.py"), "--check")
         case "binding":
