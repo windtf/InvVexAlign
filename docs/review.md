@@ -4,6 +4,8 @@ The first review found nine faults, R1 to R9, and the second one found three mor
 
 `make review` repeats the evidence. For each finding it unpacks the commit that had the fault, puts today's tests into it, and runs them there and here. [review.toml](review.toml) names the commits, the tests and the files that the old commit needs to run them. [review.json](review.json) keeps how each test ended on the old code, with its complaint. A *control* is a genuine case that has to pass on both sides. It shows that the others fail because of the finding, and not because they cannot run there. For each test and each parameter, `runs/review/` then says what was changed and what was not, what each side did, what was expected, and which control goes with it.
 
+Two of the old commits, `fe53001a` and `b49470e3`, need Python 3.13, because one line of their search calls `itertools.batched` with an argument that Python 3.12 does not know. The project promises 3.12, so that was a fault of its own. Commit `3a70b34` repairs it. So that `make review` can still show the old faults with Python 3.12, it adds one file with this function to the unpacked source. It changes no file of the old commit, and the rows name the file with its digest.
+
 ## R1: A changed label can hide an open question of a proof
 
 **What was wrong.** Every question of a proof has a row in `obligations/index.json`. The row says what kind of question it is, and the checker decided by that word whether the claim of equivalence needs it. The word came from the bundle. So an open question about the results could be called a `rank`, which only matters for termination, and the bundle was accepted. The tool never wrote such a bundle. But the checker is there for bundles that somebody else wrote.

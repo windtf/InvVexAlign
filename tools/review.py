@@ -8,7 +8,8 @@
 docs/review.toml says for each finding which commits had the fault and which tests are about it. The old source is
 unpacked into an empty folder. Then today's version of those tests goes in, with the files that they need and that the
 old commit did not have. A control has to pass on both sides. So a failure on the old side is about the finding, not
-about a test that cannot run there.
+about a test that cannot run there. Two of the old commits need a function of Python 3.13. An older Python gets it from
+one file that is added to the unpacked source. No file of an old commit is changed.
 
 For each finding, runs/review/NAME.json gets a row for every test and every parameter: what was changed and what was
 not, what each side did, what was expected, the control that goes with it, and the commands to repeat it. The tests of
@@ -40,6 +41,27 @@ ROWS = ROOT / "runs" / "review"
 PASSED = "passed"
 #: As much of a failure's message as the record keeps.
 WIDTH = 200
+#: Both commits call ``itertools.batched`` with ``strict``, which only Python 3.13 has. The project promises 3.12, and there
+#: their search ends with a TypeError before a test gets to its point.
+NEED_BATCHED = ("fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac", "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f")
+#: Python runs a file with this name before anything else.
+ADDED = "src/sitecustomize.py"
+BATCHED = '''"""tools/review.py added this file. It gives an older Python the itertools.batched of Python 3.13."""
+
+import itertools
+
+plain = itertools.batched
+
+
+def batched(iterable, n, *, strict=False):
+    for batch in plain(iterable, n):
+        if strict and len(batch) != n:
+            raise ValueError("batched(): incomplete batch")
+        yield batch
+
+
+itertools.batched = batched
+'''
 
 
 @dataclasses.dataclass
@@ -70,6 +92,11 @@ def unpack(commit: str, folder: pathlib.Path) -> None:
     packed = subprocess.run(["git", "-C", str(ROOT), "archive", commit], capture_output=True, check=True).stdout
     with tarfile.open(fileobj=io.BytesIO(packed)) as files:
         files.extractall(folder, filter="data")
+
+
+def added(commit: str) -> dict[str, str]:
+    """What an old commit gets besides the tests, so that it can run at all."""
+    return {ADDED: BATCHED} if commit in NEED_BATCHED and sys.version_info < (3, 13) else {}
 
 
 def bring(files: list[str], folder: pathlib.Path) -> None:
@@ -134,6 +161,8 @@ def sides(finding: dict) -> tuple[list[Side], Side]:
             old = pathlib.Path(scratch) / commit[:8]
             unpack(commit, old)
             bring(finding["take"], old)
+            for name, text in added(commit).items():
+                (old / name).write_text(text)
             olds.append(run(commit, old, finding["tests"], pathlib.Path(scratch) / f"{commit[:8]}.xml"))
         return olds, run(git("rev-parse", "HEAD"), ROOT, finding["tests"], pathlib.Path(scratch) / "after.xml")
 
@@ -245,6 +274,7 @@ def write_rows(name: str, finding: dict, olds: list[Side], now: Side) -> pathlib
         "changed files in the checkout": git("status", "--porcelain").splitlines(),
         "files of the tests": digests(finding),
         "taken along to the old commits": finding["take"],
+        "added to the old commits": {old.commit: {name: hashlib.sha256(text.encode()).hexdigest() for name, text in added(old.commit).items()} for old in olds},
         "ran on": around(),
         "folder": "the root of a checkout",
         "command": f"make review FINDING={name}",
@@ -279,6 +309,8 @@ def main() -> int:
         if olds[1:]:
             saved[name]["also"] = {old.commit: old.ends for old in olds[1:]}
     if options.record and not status:
+        # Findings can run side by side. So this writes only the ones that ran here, and leaves the others as they are by now.
+        saved = {**record(), **{name: saved[name] for name in options.names or findings}}
         RECORD.write_text(json.dumps({name: saved[name] for name in findings if name in saved}, indent=1) + "\n")
     return status
 
