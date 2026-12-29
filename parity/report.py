@@ -97,7 +97,8 @@ def _today(name: str, standing: dict) -> dict:
         return NOT_RUN
     decision = standing["decisions"][name]
     shown = next((row for row in mine if row["attempt"] == decision["counts"]), mine[-1])
-    keys = ("attempt", "state", "verdict", "reason", "claims", "open", "assistance", "obligations", "counters", "budget", "commit", "used")
+    keys = ("attempt", "state", "verdict", "reason", "claims", "open", "assistance", "abstract operations")
+    keys += ("obligations", "counters", "budget", "commit", "used")
     return {**{key: shown[key] for key in keys if key in shown}, "counts": decision["counts"] is not None, "why not": decision["why"]}
 
 
@@ -161,6 +162,7 @@ def data() -> dict:
             "proved": [row["id"] for row in found if proved(row, "now")],
             "pending": [row["id"] for row in found if row["now"] == NOT_RUN],
             "besides": {claim: _besides(found, claim) for claim in BESIDES},
+            "abstract": {row["id"]: kept for row in found if proved(row, "now") and (kept := row["now"]["abstract operations"])},
         },
         "variants": {name: _today(name, standing) for name in contracts.variants()},
         "runs": [_run(row, standing["decisions"].get(row["comparison"])) for row in standing["attempts"]],
@@ -328,7 +330,7 @@ def page(found: dict) -> str:
 
 
 def _apart(now: dict) -> list[str]:
-    """What the proofs that count leave open besides their theorems."""
+    """What the proofs that count leave open besides their theorems, and which of them do not know what an operation does."""
     if not now["proved"]:
         return []
     texts = {SAFETY: "stay in the memory of their contract", TERMINATION: "always return"}
@@ -336,6 +338,11 @@ def _apart(now: dict) -> list[str]:
     for claim, found in now["besides"].items():
         rest = " and ".join(f"`{name}`" for name in found["open"])
         lines.append(f"  In {len(found['shown'])} of these proofs, both functions also {texts[claim]}{f'. This is open for {rest}' if rest else ''}.")
+    abstract = " and ".join(f"`{name}`" for name in now["abstract"])
+    lines.append(f"  In {len(now['proved']) - len(now['abstract'])} of these proofs, every operation has its exact meaning.")
+    if abstract:
+        lines.append(f"  {abstract} compute with floating-point numbers. There a proof only knows that equal operands give equal results,")
+        lines.append("  as in the authors' tool.")
     return lines
 
 

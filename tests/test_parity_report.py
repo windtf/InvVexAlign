@@ -51,6 +51,7 @@ def a_run(name, verdict=None, number=1, **facts):
     """A run of today's tool as the judge describes it."""
     claims = {"claims": ["equivalence", "safety", "termination"] if verdict == "EQUIVALENT" else [], "open": {}}
     answer = {"state": "finished", "verdict": verdict, "reason": "", **claims, "assistance": "automatic", "obligations": 80} if verdict else {}
+    answer |= {"abstract operations": []} if verdict else {}
     used = {"wall seconds": 12.2}
     return {"attempt": f"2027010{number}T000000Z-{name}-m3", "comparison": name, "budget": "standard", "used": used, **answer, **facts}
 
@@ -82,6 +83,29 @@ def test_every_comparison_has_one_row_with_the_same_facts_on_the_page():
         assert (cells[3] == "proved") == (row["id"] in found["before"]["proved"])
 
 
+def test_help_purpose_and_meaning_are_facts_of_their_own():
+    """Whether the search had help, whether the contract is the authors' or stands in for it, and which operations have no meaning in the proof."""
+    rows = {row["id"]: row for row in report.data()["rows"]}
+    assert {row["now"]["assistance"] for row in rows.values()} == {"automatic"}
+    assert {row["contract"]["profile"] for row in rows.values()} == {"historical"}
+    floats = ["int32-to-float32", "x86.add32", "x86.float32-to-int32", "x86.mul32"]
+    assert {name: row["now"]["abstract operations"] for name, row in rows.items() if row["now"]["abstract operations"]} == {
+        "s452-gcc": floats,
+        "s452-llvm": floats,
+    }
+
+
+def test_only_the_59_comparisons_enter_a_score(standing):
+    """The five variants have a table of their own. A run of one of them, or of something that nobody defined, changes no number."""
+    others = [a_run("s000-gcc-wrong-lane", "DIFFERENT"), a_run("vdotr-gcc-sum", "EQUIVALENT"), a_run("an-example-of-our-own", "EQUIVALENT")]
+    before, after = standing(), standing(*others)
+    assert {row["comparison"] for row in others} & set(contracts.names()) == set()
+    assert [run["comparison"] for run in after["runs"]] == [row["comparison"] for row in others]
+    for part in ("now", "gates", "rows", "before", "reference"):
+        assert after[part] == before[part], part
+    assert after["variants"].keys() == set(contracts.variants()) and after["variants"] != before["variants"]
+
+
 def test_nothing_attempted_is_not_the_same_as_nothing_proved(ledger):
     found = ledger([])
     assert found["reference"] == {"attempted": 0, "proved": [], "pending": contracts.names()}
@@ -106,7 +130,8 @@ def test_a_run_that_does_not_count_leaves_the_cell_pending_and_stays_visible(led
 def test_without_a_run_of_the_present_tool_the_page_says_so(standing):
     found = standing()
     none = {"shown": [], "open": {}}
-    assert found["now"] == {"series": SERIES, "attempted": 0, "proved": [], "pending": contracts.names(), "besides": {"safety": none, "termination": none}}
+    nothing = {"series": SERIES, "attempted": 0, "proved": [], "pending": contracts.names()}
+    assert found["now"] == {**nothing, "besides": {"safety": none, "termination": none}, "abstract": {}}
     page = report.page(found)
     assert "**InvVexAlign now:** 0 of 59 attempted, 0 proved, 59 pending." in page and "There is no run yet." in page
     assert all(row["now"] == report.NOT_RUN and row["now attempts"] == [] for row in found["rows"])

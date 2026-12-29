@@ -17,6 +17,7 @@ import judge
 import pytest
 import series
 import transfer
+import watching
 from building import ROOT, X86, described
 
 from invexalign.case import from_mapping
@@ -98,6 +99,15 @@ def test_the_checks_are_two_new_processes_and_one_has_no_packages(attempts):
     assert [proof[name]["lifted again"] for name in judge.CHECKS] == [False, True]
     assert all(proof[name]["queries"] == proof[name]["discharged"] > 50 for name in judge.CHECKS)
     assert {r["side"] for r in difference[PROGRAMS]["replays"] if r["independent"]} == {"left", "right"}
+
+
+@pytest.mark.parametrize("name", [PROVED, REFUTED])
+def test_a_bundle_holds_everything_that_its_answer_rests_on(attempts, name, tmp_path):
+    """Far from this repository, the full check still has all that it needs. It reads the programs again, asks every question, and repeats the difference."""
+    shutil.copytree(attempts[name] / "bundle", tmp_path / "bundle")
+    done, opened = watching.of_the_project(tmp_path, "recheck", "bundle", "--regenerate", "--jobs", "3")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not opened
 
 
 # --------------------------------------------- files that changed or do not fit

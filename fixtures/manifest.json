@@ -439,6 +439,21 @@
         }
       }
     },
+    "aarch64/flags.so": {
+      "sha256": "17905e4c9654df6b5e22a3261f58d5d815936eee98dea8344bdbf81643868c76",
+      "source": "flags.c",
+      "source_sha256": "65c56346c88f564f421cea1ac929b0169c4b16ecc3e16d56553ac67721b69c04",
+      "symbols": {
+        "sum": {
+          "address": 66124,
+          "size": 44
+        },
+        "sum_jumps_first": {
+          "address": 66168,
+          "size": 36
+        }
+      }
+    },
     "aarch64/frames.so": {
       "further cflags": [
         "-fno-omit-frame-pointer",
@@ -1426,6 +1441,21 @@
         "sum_lost": {
           "address": 5308944,
           "size": 55
+        }
+      }
+    },
+    "x86_64/flags.so": {
+      "sha256": "8e90d972f72a173db08bde6cf47c25679b88e073cdb426194bcc748bedd6b666",
+      "source": "flags.c",
+      "source_sha256": "65c56346c88f564f421cea1ac929b0169c4b16ecc3e16d56553ac67721b69c04",
+      "symbols": {
+        "sum": {
+          "address": 4688,
+          "size": 31
+        },
+        "sum_jumps_first": {
+          "address": 4720,
+          "size": 18
         }
       }
     },

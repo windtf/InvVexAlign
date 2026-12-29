@@ -48,6 +48,7 @@ import tarfile
 import tempfile
 import threading
 import time
+from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
 
 import contracts
@@ -56,7 +57,9 @@ import series
 from judge import DIFFERENT, EQUIVALENT, FINISHED, INVALID, RUNNING, UNCHECKED, UNKNOWN
 from series import PLAN, ROOT, SOURCES, TRIAL, sha256
 
+from invexalign import bundle
 from invexalign.bundle import load_json
+from invexalign.smtlib import operations
 
 WORK = ROOT / ".tools" / "parity" / "candidate"
 LEDGERS = pathlib.Path(__file__).resolve().parent / "attempts" / "candidate"
@@ -313,19 +316,42 @@ def ledger(frozen: Mapping, work: pathlib.Path = WORK, fresh: bool = False) -> d
 
 
 #: What a run says about itself, in an entry of the ledger. No decision rests on it.
-SAID = ("commit", "used", "counters")
+SAID = ("commit", "used", "counters", "abstract operations", "kinds of facts", "never entered")
 
 
 def _said_by(folder: pathlib.Path) -> dict:
+    said: dict = {}
     try:
         record = load_json(folder / "record.json")
         run = {key: record["run"][key] for key in ("started", "wall seconds", "processor seconds", "peak memory of the largest process kB")}
-        said = {"commit": record["revision"]["commit"], "used": run}
-        if (result := folder / "bundle" / "result.json").is_file():
-            said["counters"] = load_json(result)["counters"]
-        return said
+        said |= {"commit": record["revision"]["commit"], "used": run}
+        if (folder / "bundle" / "result.json").is_file():
+            result = load_json(folder / "bundle" / "result.json")
+            said |= {"counters": result["counters"], "abstract operations": abstract(folder / "bundle")}
+            if result["verdict"] == EQUIVALENT:
+                said |= {"kinds of facts": kinds_of_facts(folder / "bundle"), "never entered": never_entered(folder / "bundle")}
     except (OSError, ValueError, KeyError, TypeError):
-        return {}
+        pass  # it says no more than this
+    return said
+
+
+def abstract(folder: pathlib.Path) -> list[str]:
+    """The operations of both functions that a proof gives no meaning, only that equal operands give equal results. Without any, it is exact."""
+    parties = bundle.read(folder).problem.parties
+    return [operation.name for operation in operations(*(term for party in parties for term in party.function.terms))]
+
+
+def kinds_of_facts(folder: pathlib.Path) -> dict[str, int]:
+    """How many facts of each kind a proof rests on at its nodes. Memory that is equal but for some stores is a kind of its own."""
+    kept = [fact for node in load_json(folder / "invariants.json")["nodes"].values() for fact in node["kept"]]
+    return dict(sorted(Counter("pending stores" if " but for " in fact["text"] else fact["kind"] for fact in kept).items()))
+
+
+def never_entered(folder: pathlib.Path) -> dict[str, list[str]]:
+    """The blocks of both functions that are on no edge of a proof. The edges cover every run that the contract allows, so these can never run."""
+    edges = load_json(folder / "alignment.json")["edges"]
+    ways = {side: {block for edge in edges for block in edge[side]} for side in ("left", "right")}
+    return {side: [block for block in load_json(folder / "functions" / f"{side}.json")["blocks"] if block not in ways[side]] for side in ways}
 
 
 def pack(row: Mapping, work: pathlib.Path) -> bytes:

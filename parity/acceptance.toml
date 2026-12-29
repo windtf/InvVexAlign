@@ -57,40 +57,62 @@ checks = [
     "tests/test_parity_s351.py::test_a_missing_run_is_noticed",
     "tests/test_parity_s351.py::test_the_longest_run_cannot_lose_its_last_step",
     "tests/test_parity_s351.py::test_the_longest_run_cannot_lose_the_last_round_of_its_loop",
+    "tests/test_parity_s351.py::test_it_has_run_for_the_record_like_all_others",
 ]
-missing = "a run for the record"
 
 [conditions."1.2-separate"]
 gate = "C"
 due = "M6"
 needs = "The project's own cases, probes, mutants, assisted runs and recompilations never enter a historical score."
-checks = []
+checks = [
+    "tests/test_parity_report.py::test_only_the_59_comparisons_enter_a_score",
+]
 
 [conditions."1.3-identity"]
 gate = "R"
 due = "M4"
 needs = "Nothing in the search or the proof depends on the name, hash, address or exact code of a benchmark."
-checks = []
+checks = [
+    "tests/test_parity_search.py::test_the_source_names_no_benchmark",
+    "tests/test_parity_search.py::test_other_names_and_hashes_give_the_same_proof",
+]
+missing = "the runs under other names of 10.3"
 review = "the source of the search, and the runs under other names of 10.3"
 
 [conditions."1.3-archive"]
 gate = "R"
 due = "M4"
 needs = "The search sees no archived predicate, graph, invariant or answer, and no earlier proof."
-checks = []
+checks = [
+    "tests/test_parity_search.py::test_the_search_opens_the_case_its_programs_and_nothing_else",
+    "tests/test_parity_search.py::test_the_environment_only_says_where_programs_are",
+]
 
 [conditions."1.3-facts"]
 gate = "R"
 due = "M4"
 needs = "No fact that the verifier has to find enters through a contract, a flag, a constant or a fixture."
-checks = []
+checks = [
+    "tests/test_parity_cases.py::test_a_case_says_what_is_compared_and_nothing_about_how",
+    "tests/test_parity_cases.py::test_a_hint_in_a_case_is_an_error",
+    "tests/test_parity_candidate.py::test_every_comparison_leaves_the_search_to_the_tool",
+    "tests/test_parity_search.py::test_the_environment_only_says_where_programs_are",
+    "tests/test_parity_search.py::test_facts_come_in_every_shape_and_what_only_the_tests_say_is_dropped",
+]
 review = "the generated case files next to contracts.toml"
 
 [conditions."1.3-substitutes"]
 gate = "R"
 due = "M4"
 needs = "No simpler program, summarized loop, dropped path, unrolling to a bound or concrete run stands in for a proof."
-checks = []
+checks = [
+    "tests/test_substitutes.py::test_the_judge_does_not_take_it_for_the_comparison",
+    "tests/test_substitutes.py::test_the_case_that_somebody_asked_about_tells_them_apart",
+    "tests/test_proof.py::test_training_on_even_lengths_only_never_gives_a_proof",
+    "tests/test_proof.py::test_the_list_of_all_runs_is_tried_last_even_when_the_attempts_are_used_up",
+    "tests/test_parity_s351.py::test_no_other_run_is_possible",
+    "tests/test_parity_s351.py::test_a_missing_run_is_noticed",
+]
 
 [conditions."1.3-picking"]
 gate = "R"
@@ -383,44 +405,70 @@ checks = [
 gate = "R"
 due = "M4"
 needs = "Automatic or assisted, proof or diagnosis, and exact or abstract are separate fields of a result."
-checks = []
+checks = [
+    "tests/test_parity_report.py::test_help_purpose_and_meaning_are_facts_of_their_own",
+    "tests/test_parity_candidate.py::test_an_attempt_from_the_command_line_to_checked_evidence",
+]
 
 [conditions."4.2.1"]
 gate = "R"
 due = "M4"
 needs = "For each comparison, no input that the authors' theorem allows is lost: a solver shows it."
-checks = []
+checks = [
+    "tests/test_parity_cases.py::test_every_claim_carries_over",
+    "tests/test_parity_cases.py::test_a_weaker_claim_does_not_carry_over_and_the_reason_names_what_is_lost",
+]
 
 [conditions."4.2.2"]
 gate = "R"
 due = "M4"
 needs = "Executions, exits, memory, return and faults correspond, and each difference in the treatment of the stack or of addresses is explained."
-checks = []
+checks = [
+    "tests/test_parity_cases.py::test_every_claim_carries_over",
+    "tests/test_parity_cases.py::test_a_weaker_claim_does_not_carry_over_and_the_reason_names_what_is_lost",
+    "tests/test_parity_cases.py::test_the_record_shows_what_was_asked",
+]
 review = "the mapping between the two models"
 
 [conditions."4.2.3"]
 gate = "R"
 due = "M4"
 needs = "For each comparison, our conclusion implies the authors' conclusion: a solver shows it where it can be written down."
-checks = []
+checks = [
+    "tests/test_parity_cases.py::test_every_claim_carries_over",
+    "tests/test_parity_cases.py::test_a_weaker_claim_does_not_carry_over_and_the_reason_names_what_is_lost",
+]
 
 [conditions."4.2.4"]
 gate = "R"
 due = "M4"
 needs = "Each contract, each boundary class and each vector, tail and loop path is satisfiable, and something is observed."
-checks = []
+checks = [
+    "tests/test_parity_cases.py::test_the_claims_keep_their_empty_inputs",
+    "tests/test_parity_paths.py::test_each_boundary_is_tried_and_something_is_seen",
+    "tests/test_parity_paths.py::test_all_vector_code_runs_and_so_does_a_loop",
+    "tests/test_parity_paths.py::test_the_code_that_no_test_enters_is_the_code_that_the_proof_rules_out",
+    "tests/test_contract.py::test_a_buffer_that_is_always_empty_shows_nothing",
+]
 
 [conditions."4.2.5"]
 gate = "R"
 due = "M4"
 needs = "These checks are files that Bitwuzla can answer by themselves. What cannot be written that way has an explicit argument."
-checks = []
+checks = [
+    "tests/test_parity_cases.py::test_questions_can_be_kept_and_asked_by_hand",
+    "tests/test_parity_cases.py::test_the_record_shows_what_was_asked",
+]
 
 [conditions."4.3-paper_example"]
 gate = "B"
 due = "M4"
 needs = "bitflip against bitflip_vec with the authors' two bounds and no result register. It earns no credit as a vector proof."
-checks = []
+checks = [
+    "tests/test_parity_traps.py::test_paper_example_keeps_the_two_bounds_of_the_authors",
+    "tests/test_parity_traps.py::test_paper_example_may_start_anywhere",
+    "tests/test_parity_traps.py::test_paper_example_is_no_vector_code",
+]
 
 [conditions."4.3-bit-flip"]
 gate = "A"
@@ -436,32 +484,49 @@ checks = [
 gate = "C"
 due = "M4"
 needs = "The count is an unsigned 64-bit number up to 15: 0, 1 and 15 are allowed, 16 is not. The 256 or 128 tests bound nothing."
-checks = []
+checks = [
+    "tests/test_parity_traps.py::test_a_count_is_an_unsigned_number_up_to_15",
+    "tests/test_parity_traps.py::test_the_number_of_tests_is_no_part_of_the_claim",
+]
 
 [conditions."4.3-sums"]
 gate = "C"
 due = "M5"
 needs = "sum1d compares rax and vdotr does not. Both vdotr pairs also have a separate run that compares the sum, with a mutant that changes only the sum."
-checks = ["tests/test_parity_contracts.py::test_a_result_that_is_not_compared_is_named"]
-missing = "the separate runs that compare the sum of vdotr"
+checks = [
+    "tests/test_parity_contracts.py::test_a_result_that_is_not_compared_is_named",
+    "tests/test_parity_traps.py::test_sum1d_compares_its_sum_and_vdotr_does_not",
+    "tests/test_parity_traps.py::test_the_sum_of_vdotr_has_a_comparison_of_its_own",
+    "tests/test_parity_traps.py::test_both_sums_have_run_for_the_record",
+]
 
 [conditions."4.3-labels"]
 gate = "C"
 due = "M5"
 needs = "s127-llvm keeps the paper's label next to its scalar code. s452 keeps its floating-point operations. Neither is left out."
-checks = []
+checks = [
+    "tests/test_parity_traps.py::test_the_label_of_the_paper_stays_next_to_what_the_code_does",
+    "tests/test_parity_traps.py::test_s452_still_computes_with_floating_point_numbers",
+]
 
 [conditions."4.3-strlen"]
 gate = "B"
 due = "M4"
 needs = "func_2 against func_1 without a made-up region or condition. Empty and nonempty strings are tested, and readable backing by itself."
-checks = []
+checks = [
+    "tests/test_parity_traps.py::test_strlen_has_no_condition_and_names_no_memory",
+    "tests/test_parity_traps.py::test_a_string_ends_at_its_first_zero_whatever_comes_after",
+    "tests/test_parity_traps.py::test_the_fast_version_reads_beyond_the_end_and_the_claim_allows_it",
+]
 
 [conditions."4.3-aplas17"]
 gate = "B"
 due = "M4"
 needs = "The O0 and O1 functions with the authors' condition, the global g of 144 words, any initial sum, the delayed store, and no result."
-checks = []
+checks = [
+    "tests/test_parity_traps.py::test_aplas17_has_the_condition_the_array_and_the_exit_of_the_authors",
+    "tests/test_parity_traps.py::test_aplas17_adds_to_any_sum_and_one_version_stores_it_at_the_end",
+]
 
 [conditions."4.3-discrepancies"]
 gate = "R"
@@ -539,7 +604,12 @@ checks = ["tests/test_smtlib.py", "tests/test_terms.py", "tests/test_binding.py:
 gate = "R"
 due = "M4"
 needs = "Contracts, states of runs and run data are defined once. Both report formats and both adapters come from them."
-checks = []
+checks = [
+    "tests/test_parity_cases.py::test_the_files_are_what_the_records_say",
+    "tests/test_parity_contracts.py::test_there_is_one_theorem_for_each_comparison",
+    "tests/test_parity_report.py::test_every_comparison_has_one_row_with_the_same_facts_on_the_page",
+    "tests/test_parity_checker.py::test_the_first_run_that_counts_is_reported_and_later_ones_are_not_picked",
+]
 
 [conditions."5.2.1"]
 gate = "R"
@@ -805,7 +875,10 @@ checks = [
 gate = "B"
 due = "M4"
 needs = "The string ends at its first zero, reads beyond it are legal, and padding and read sets are not assumed."
-checks = []
+checks = [
+    "tests/test_parity_traps.py::test_a_string_ends_at_its_first_zero_whatever_comes_after",
+    "tests/test_parity_traps.py::test_the_fast_version_reads_beyond_the_end_and_the_claim_allows_it",
+]
 
 [conditions."6.3-frame"]
 gate = "R"
@@ -885,7 +958,10 @@ checks = [
 gate = "R"
 due = "M4"
 needs = "The vector instructions of the corpus are counted from the pinned images, by case and by form."
-checks = []
+checks = [
+    "tests/test_parity_traps.py::test_the_groups_of_vector_instructions",
+    "tests/test_parity.py::test_the_manifest_follows_from_the_files",
+]
 
 # ------------------------------------------------------ 8, alignment and verification
 
@@ -893,13 +969,24 @@ checks = []
 gate = "R"
 due = "M4"
 needs = "Complete inputs are split into training, validation and blind sets before the search, without duplicates."
-checks = []
+checks = [
+    "tests/test_parity_paths.py::test_no_complete_input_is_in_two_sets",
+    "tests/test_parity_search.py::test_an_input_that_comes_up_again_is_used_once",
+    "tests/test_parity_search.py::test_the_sets_are_made_first_and_the_blind_one_stays_shut",
+]
+missing = "the same for inputs that the solver finds for a narrow contract"
 
 [conditions."8.1.2"]
 gate = "R"
 due = "M4"
 needs = "Match predicates cover the coefficients 1, 2, 4, 8 and 16, stack slots, views of registers, offsets, addresses and remaining counts, with and without equal memory."
-checks = []
+checks = [
+    "tests/test_parity_search.py::test_the_ratios_are_those_of_the_contract",
+    "tests/test_parity_search.py::test_every_ratio_is_found",
+    "tests/test_parity_search.py::test_every_kind_of_quantity_is_offered",
+    "tests/test_parity_search.py::test_a_counter_that_runs_down_meets_one_that_runs_up",
+    "tests/test_parity_search.py::test_a_variable_on_the_stack_is_matched_by_its_value",
+]
 
 [conditions."8.1.3"]
 gate = "R"
@@ -911,7 +998,14 @@ checks = ["tests/test_alignment.py::test_align_agrees_with_the_definition", "tes
 gate = "R"
 due = "M4"
 needs = "The automaton accepts every training and validation pair as a whole, and blind inputs stay out of the search."
-checks = []
+checks = [
+    "tests/test_parity_search.py::test_a_walk_consumes_both_runs_of_every_pair",
+    "tests/test_parity_search.py::test_a_graph_that_a_held_out_run_refutes_is_not_tried",
+    "tests/test_parity_search.py::test_the_sets_are_made_first_and_the_blind_one_stays_shut",
+    "tests/test_parity_search.py::test_other_blind_inputs_give_the_same_proof",
+    "tests/test_parity_s000.py::test_v02_guesses_were_tested_and_what_was_dropped_is_listed",
+]
+missing = "learning from the validation runs too, once a graph has taken them"
 
 [conditions."8.1.5"]
 gate = "R"
@@ -923,7 +1017,13 @@ checks = []
 gate = "R"
 due = "M4"
 needs = "Facts at nodes include equations, bounds, congruences, parity, memory, pointers, flags and pending stores, at full width."
-checks = []
+checks = [
+    "tests/test_parity_search.py::test_facts_come_in_every_shape_and_what_only_the_tests_say_is_dropped",
+    "tests/test_parity_search.py::test_the_proofs_for_the_record_rest_on_these_kinds_of_facts",
+    "tests/test_parity_search.py::test_the_flags_may_come_from_two_kinds_of_instructions",
+    "tests/test_parity_search.py::test_the_facts_about_a_vector_register_have_its_full_width",
+]
+missing = "signed bounds"
 
 [conditions."8.1.7"]
 gate = "R"
@@ -1113,7 +1213,10 @@ checks = [
 gate = "R"
 due = "M4"
 needs = "Each proof and each difference links to a bundle that holds everything it rests on."
-checks = []
+checks = [
+    "tests/test_parity_candidate.py::test_a_bundle_holds_everything_that_its_answer_rests_on",
+    "tests/test_parity_candidate.py::test_the_ledger_says_what_counts_and_why_the_rest_does_not",
+]
 
 [conditions."9.3-pins"]
 gate = "R"

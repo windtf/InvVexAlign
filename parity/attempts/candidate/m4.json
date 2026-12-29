@@ -42,6 +42,7 @@
     "solver calls": 7,
     "solver seconds": 0.056
    },
+   "abstract operations": [],
    "pack": {
     "sha256": "e771fb60b39d05358087ce5ada70bf2da097759979105cfab5c4ef58ccec3e26",
     "bytes": 595028
@@ -98,6 +99,17 @@
     "solver calls": 166,
     "solver seconds": 1.459
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 9,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "e224c7ee8e5c136b3f8c422019e42baece9a06319c9ba04e024997cd205cf39b",
     "bytes": 881552
@@ -152,6 +164,17 @@
     "obligations that hold": 108,
     "solver calls": 251,
     "solver seconds": 21.563
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "heap": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
    },
    "pack": {
     "sha256": "9e2ba789b7df2f1253025f8b828be50a9d26de705a2084c217494cb1e2b9de9f",
@@ -208,6 +231,18 @@
     "solver calls": 738,
     "solver seconds": 4.172
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "branch": 7,
+    "congruence": 1,
+    "distance": 2,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "64a168e34a100590583e112ede26c604e7280d0a2f1716a49046c79edb61a942",
     "bytes": 220492
@@ -262,6 +297,17 @@
     "obligations that hold": 152,
     "solver calls": 322,
     "solver seconds": 3.477
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "linear": 8,
+    "order": 1,
+    "pending stores": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
    },
    "pack": {
     "sha256": "bb78e205d8337e5a61284bb0830f9d35fa7658cc654f8c6e96445b346cd7448f",
@@ -319,6 +365,21 @@
     "solver calls": 198,
     "solver seconds": 1.785
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 10,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x7d",
+     "+0x80"
+    ]
+   },
    "pack": {
     "sha256": "7446af2c196d9ef179540cfa7bc393aa7c318927ebbd157f541d4b44edb2127b",
     "bytes": 885488
@@ -374,6 +435,17 @@
     "obligations that hold": 86,
     "solver calls": 168,
     "solver seconds": 1.704
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 2,
+    "heap": 1,
+    "linear": 9,
+    "order": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
    },
    "pack": {
     "sha256": "0a139b707fba5b8ca7f6c1d37035e47bdf5c7c24aeea8766fbb33ebaaffce989",
@@ -431,6 +503,21 @@
     "solver calls": 200,
     "solver seconds": 2.149
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 10,
+    "order": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0xaf",
+     "+0xb0"
+    ]
+   },
    "pack": {
     "sha256": "e7b2397e01a1dfbd6aeca24e00541d49d9fda137ff9b9d41c7ac7deee48dbe96",
     "bytes": 901108
@@ -487,6 +574,17 @@
     "solver calls": 205,
     "solver seconds": 2.582
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 3,
+    "heap": 1,
+    "linear": 8,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "e91b13060537adc2da4f3b218cab7bf124c5e76e5a97435f035afe0fe0674ce3",
     "bytes": 924296
@@ -541,6 +639,18 @@
     "obligations that hold": 69,
     "solver calls": 143,
     "solver seconds": 1.096
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 2,
+    "heap": 1,
+    "linear": 3,
+    "order": 1,
+    "range": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
    },
    "pack": {
     "sha256": "11603a20247d5b1ea2e39a4e9f6425ff92b4a5497a38487aef117c6197842228",
@@ -598,6 +708,19 @@
     "solver calls": 197,
     "solver seconds": 1.993
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 7,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0xc0"
+    ]
+   },
    "pack": {
     "sha256": "6c5fe1ee0704bcaa86626e56f9fa3afab3eb4aab8f2c341f91c7a92f81345a95",
     "bytes": 851456
@@ -653,6 +776,19 @@
     "obligations that hold": 162,
     "solver calls": 322,
     "solver seconds": 3.287
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "branch": 1,
+    "congruence": 1,
+    "distance": 3,
+    "heap": 2,
+    "linear": 9,
+    "order": 5
+   },
+   "never entered": {
+    "left": [],
+    "right": []
    },
    "pack": {
     "sha256": "6999b5562b3dd59f4a65f3a41c28f98129e5122cd20224411b029942a0b034c6",
@@ -710,6 +846,18 @@
     "solver calls": 173,
     "solver seconds": 1.596
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 5,
+    "memory": 4,
+    "order": 3
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "b73df90b8edb93d0d4ee388dac4f65a30f72872c64472504a4f5c94ccf849ea4",
     "bytes": 839280
@@ -765,6 +913,21 @@
     "obligations that hold": 97,
     "solver calls": 180,
     "solver seconds": 1.417
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 2,
+    "heap": 1,
+    "linear": 6,
+    "order": 3
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x5d",
+     "+0x60"
+    ]
    },
    "pack": {
     "sha256": "df1f23f1759b4ee8f7d8b781988785afd658e9a785bf428af068ac12a47c4466",
@@ -822,6 +985,26 @@
     "solver calls": 320,
     "solver seconds": 3.813
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 2,
+    "heap": 1,
+    "linear": 14,
+    "order": 3
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x7a",
+     "+0x97",
+     "+0x134",
+     "+0x15a",
+     "+0x180",
+     "+0x1a8",
+     "+0x1c0",
+     "+0x1f0"
+    ]
+   },
    "pack": {
     "sha256": "02db094570dd2bb5c5f932d90c6c41912d52dd2587b16712d030d49c6b82b353",
     "bytes": 898592
@@ -877,6 +1060,17 @@
     "obligations that hold": 65,
     "solver calls": 153,
     "solver seconds": 1.236
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "heap": 1,
+    "linear": 6,
+    "order": 1,
+    "range": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
    },
    "pack": {
     "sha256": "7c08f3bb772acc4f41170aca3bbeb0a82aa11ec0ebedd18c0106e82eae22afec",
@@ -934,6 +1128,17 @@
     "solver calls": 180,
     "solver seconds": 1.617
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "a46c9c631c2ab07932fea4390d1b21aac9b1b13ff1a33fb11d8835602f2960a5",
     "bytes": 997912
@@ -989,6 +1194,22 @@
     "obligations that hold": 121,
     "solver calls": 204,
     "solver seconds": 2.262
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "branch": 2,
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x91",
+     "+0xa0"
+    ]
    },
    "pack": {
     "sha256": "a341cc82d62bcbe08c711886f5472593f6b04c6216ad1cc65884598267d1d1cb",
@@ -1046,6 +1267,17 @@
     "solver calls": 304,
     "solver seconds": 3.684
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 7,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "edc5b7f7104b3e65c6b7c025df44b042b74d335c5ee34d5336ccf074d4629f39",
     "bytes": 879176
@@ -1100,6 +1332,17 @@
     "obligations that hold": 75,
     "solver calls": 149,
     "solver seconds": 1.537
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 4,
+    "order": 3
+   },
+   "never entered": {
+    "left": [],
+    "right": []
    },
    "pack": {
     "sha256": "171097b0884ffe9c653b27286ff53238452065705a9ae143c1e52dffb232eb3c",
@@ -1157,6 +1400,17 @@
     "solver calls": 196,
     "solver seconds": 2.142
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 9,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "e26ccf0a1cd2aa5d21cfd7336dedd4932c1167a4e002b0c25685049646911cb8",
     "bytes": 979292
@@ -1212,6 +1466,22 @@
     "obligations that hold": 129,
     "solver calls": 220,
     "solver seconds": 2.363
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "branch": 2,
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 10,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x9e",
+     "+0xb0"
+    ]
    },
    "pack": {
     "sha256": "99d85ca860d9c650e8332de3ae53e1caf48e6a95ff487f07162ae2e0a2c3215d",
@@ -1269,6 +1539,17 @@
     "solver calls": 156,
     "solver seconds": 1.683
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "cfdb7003442935af5934615a76852911907d2bb1311b5773e2cc863210a8c179",
     "bytes": 844564
@@ -1324,6 +1605,21 @@
     "obligations that hold": 119,
     "solver calls": 206,
     "solver seconds": 2.319
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "heap": 1,
+    "linear": 10,
+    "order": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0xa8",
+     "+0xaf",
+     "+0xb0"
+    ]
    },
    "pack": {
     "sha256": "cf296ea84fa4c474159fcebce45bb448f6ccc47aa5fa38daab51efe989be9f6c",
@@ -1381,6 +1677,19 @@
     "solver calls": 209,
     "solver seconds": 2.078
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 7,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0xe0"
+    ]
+   },
    "pack": {
     "sha256": "847c762be23bd4aab84a8fc73dbf628adf57679051aaf6e9f75a9513dcc6a950",
     "bytes": 899804
@@ -1436,6 +1745,19 @@
     "obligations that hold": 176,
     "solver calls": 336,
     "solver seconds": 3.609
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "branch": 1,
+    "congruence": 1,
+    "distance": 3,
+    "heap": 2,
+    "linear": 9,
+    "order": 5
+   },
+   "never entered": {
+    "left": [],
+    "right": []
    },
    "pack": {
     "sha256": "13acbfedbe36c25ccf1546c95b9e05c649fa329eef905f161511a052657fab47",
@@ -1493,6 +1815,18 @@
     "solver calls": 295,
     "solver seconds": 2.627
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 4,
+    "heap": 2,
+    "linear": 12,
+    "order": 2,
+    "range": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "7439986f25c1612b10cd737b60e55477054eade571c46605a502c7faf0ff0e3c",
     "bytes": 770824
@@ -1548,6 +1882,21 @@
     "obligations that hold": 123,
     "solver calls": 242,
     "solver seconds": 2.501
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 12,
+    "order": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0xcc",
+     "+0xe0"
+    ]
    },
    "pack": {
     "sha256": "9eaa9f2639bfe805c5888335c7129f569babdafb089e2551d38cdc446088a8c3",
@@ -1605,6 +1954,20 @@
     "solver calls": 1222,
     "solver seconds": 40.067
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "branch": 1,
+    "congruence": 1,
+    "distance": 4,
+    "heap": 2,
+    "linear": 54,
+    "order": 7,
+    "range": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "f11794c61d5d084147d982a93f84787a19be69b448d272f5b5114ec8a68a688f",
     "bytes": 1126172
@@ -1659,6 +2022,18 @@
     "obligations that hold": 116,
     "solver calls": 241,
     "solver seconds": 3.725
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 2,
+    "heap": 1,
+    "linear": 10,
+    "order": 2,
+    "range": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
    },
    "pack": {
     "sha256": "f3fca9a709b53893e1cc9d88b98bae7820b3653ef1083eba305be12303fd2af7",
@@ -1716,6 +2091,19 @@
     "solver calls": 221,
     "solver seconds": 2.331
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 7,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x110"
+    ]
+   },
    "pack": {
     "sha256": "43d2ec7c55e2221b2dafd710ae0c21b2844d5227603a9827b26ce0c717617083",
     "bytes": 972004
@@ -1772,6 +2160,19 @@
     "solver calls": 356,
     "solver seconds": 3.988
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 2,
+    "heap": 2,
+    "linear": 12,
+    "order": 4,
+    "range": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "d1e5f78410dbb2aa3597e5279837cbf0a4ab6f6d937bbf6794a68c458c6dd74b",
     "bytes": 987328
@@ -1826,6 +2227,19 @@
     "obligations that hold": 77,
     "solver calls": 149,
     "solver seconds": 1.26
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 4,
+    "order": 1,
+    "range": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
    },
    "pack": {
     "sha256": "b00aedf896819ac5ed9a18b88d3e3732ea6738ed71cd1a16a6f33d42e279aabb",
@@ -1883,6 +2297,18 @@
     "solver calls": 246,
     "solver seconds": 3.042
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 7,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "860c74a65d4ed1fb2d1793eb2ef5fc72a070e0546adfdc9ba95a4ac3a2b9887e",
     "bytes": 1103468
@@ -1938,6 +2364,17 @@
     "obligations that hold": 90,
     "solver calls": 162,
     "solver seconds": 1.729
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
    },
    "pack": {
     "sha256": "5078bac36a865ecb6d88a088f30ce2622835a2183b33226fbcef17058c99f78b",
@@ -1995,6 +2432,21 @@
     "solver calls": 206,
     "solver seconds": 2.276
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x95",
+     "+0xa0"
+    ]
+   },
    "pack": {
     "sha256": "6c76b52231192d9e56895c240a385b50a81a1f2aa670d983013d2cb877d11efb",
     "bytes": 852656
@@ -2051,6 +2503,24 @@
     "solver calls": 303,
     "solver seconds": 4.169
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 11,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x140",
+     "+0x1c3",
+     "+0x284",
+     "+0x2cc",
+     "+0x318",
+     "+0x320"
+    ]
+   },
    "pack": {
     "sha256": "ac705f337b1639ac5c8a946b4c3ea9dab4f3458d6ceb9101419924d7595c6a9f",
     "bytes": 1097580
@@ -2106,6 +2576,19 @@
     "solver calls": 151,
     "solver seconds": 1.614
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 4,
+    "memory": 1,
+    "order": 2,
+    "range": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "f7a316e12c0c59ca98d127a2836b88a801e2f8359be2421d465faf69cc9bf568",
     "bytes": 1118764
@@ -2159,6 +2642,12 @@
     "obligations that hold": 1146,
     "solver calls": 8374,
     "solver seconds": 279.549
+   },
+   "abstract operations": [],
+   "kinds of facts": {},
+   "never entered": {
+    "left": [],
+    "right": []
    },
    "pack": {
     "sha256": "8bfde8ff40a0e89b722189e8b2b026cc3beb389597ee81df71a00295e22a5e53",
@@ -2214,6 +2703,18 @@
     "obligations that hold": 100,
     "solver calls": 184,
     "solver seconds": 2.049
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 2,
+    "heap": 1,
+    "linear": 10,
+    "order": 1,
+    "range": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
    },
    "pack": {
     "sha256": "3467e9adb355ef15aeeb6a63df354f3198eda8dfa53f0c1f65d4e3c306349d3a",
@@ -2271,6 +2772,22 @@
     "solver calls": 204,
     "solver seconds": 2.381
    },
+   "abstract operations": [
+    "int32-to-float32",
+    "x86.add32",
+    "x86.float32-to-int32",
+    "x86.mul32"
+   ],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 17,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "60ab75e4246dc6d36077c5a6a2c39c7c67d2bbd8c6089cea28ef446f31fdc96e",
     "bytes": 985400
@@ -2325,6 +2842,21 @@
     "obligations that hold": 65,
     "solver calls": 135,
     "solver seconds": 1.267
+   },
+   "abstract operations": [
+    "int32-to-float32",
+    "x86.add32",
+    "x86.float32-to-int32",
+    "x86.mul32"
+   ],
+   "kinds of facts": {
+    "heap": 1,
+    "linear": 5,
+    "order": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
    },
    "pack": {
     "sha256": "93805b48b1dcc0619aa26f6ac475367400ff7d5ff5f4e75348d9de90b893b7a6",
@@ -2382,6 +2914,17 @@
     "solver calls": 202,
     "solver seconds": 2.185
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 18,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "5882b63fa344d8267e8690737b759c3c5dce27985793b8b1a4f9970f4300caff",
     "bytes": 887168
@@ -2436,6 +2979,17 @@
     "obligations that hold": 69,
     "solver calls": 143,
     "solver seconds": 1.146
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
    },
    "pack": {
     "sha256": "6dc74412ea8508865683687823f639bf486344a7bb1871f584c6b85a1fc943cd",
@@ -2492,6 +3046,17 @@
     "solver calls": 98,
     "solver seconds": 0.823
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "linear": 5,
+    "order": 1,
+    "range": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "6491e1bdec8e09bca1622a1eb31014b802617e35632a3b3f767e216b08d66bfa",
     "bytes": 780856
@@ -2546,6 +3111,21 @@
     "obligations that hold": 83,
     "solver calls": 134,
     "solver seconds": 1.52
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "linear": 7,
+    "order": 1,
+    "range": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x7b",
+     "+0x80"
+    ]
    },
    "pack": {
     "sha256": "f91090a2fe0a273c1e29d034ad3d92678336f9fdf0d521b1aa85609a681f75b5",
@@ -2602,6 +3182,16 @@
     "solver calls": 102,
     "solver seconds": 1.042
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "514928b7d4be4632dedab021ba4781975c6092ce855c56e4dca2d4032b54f689",
     "bytes": 849160
@@ -2656,6 +3246,20 @@
     "obligations that hold": 91,
     "solver calls": 134,
     "solver seconds": 1.479
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x9f",
+     "+0xa0"
+    ]
    },
    "pack": {
     "sha256": "2ab8e2d4dc9bff8bb3bbaf5dddfd420ec9b17bbde4117a208b1711748bffeb52",
@@ -2713,6 +3317,17 @@
     "solver calls": 162,
     "solver seconds": 1.918
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "ed204d06e2e43a0991b135ec2c33a07f0d169b753fccd0963e8f0c5730836c2e",
     "bytes": 862488
@@ -2768,6 +3383,21 @@
     "obligations that hold": 127,
     "solver calls": 206,
     "solver seconds": 1.805
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x8d",
+     "+0x90"
+    ]
    },
    "pack": {
     "sha256": "2b5524537d56ba9afb7e0831a28fa9cd0ce9ee943a78ab7b6471b7076eef307a",
@@ -2825,6 +3455,17 @@
     "solver calls": 156,
     "solver seconds": 1.468
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "fcab5b96236d3175e6ab7f0131f5951a452ef6dd37f6c89c38ab14ea435f42ca",
     "bytes": 862044
@@ -2880,6 +3521,21 @@
     "obligations that hold": 115,
     "solver calls": 194,
     "solver seconds": 2.138
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x7b",
+     "+0x80"
+    ]
    },
    "pack": {
     "sha256": "132ae00bb232affd3ca0ab9c27d528df668c2220edabb6653b3a13e81fa1caed",
@@ -2937,6 +3593,17 @@
     "solver calls": 184,
     "solver seconds": 2.075
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 11,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "4ddc8aa27ede78b03396bacafcd222de38464a45febdcd7a185406bdeb121d47",
     "bytes": 890272
@@ -2992,6 +3659,21 @@
     "obligations that hold": 123,
     "solver calls": 210,
     "solver seconds": 2.547
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 10,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x95",
+     "+0xa0"
+    ]
    },
    "pack": {
     "sha256": "bf12df2ef30f3777840fbcf32cfb1ce49d65ad5809643d35db36ae2bda9d9deb",
@@ -3049,6 +3731,17 @@
     "solver calls": 162,
     "solver seconds": 1.296
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "1fc7c4899127e38da164abdb3753de8cd420cf7164268d25b2e5342677be57f3",
     "bytes": 864116
@@ -3104,6 +3797,21 @@
     "obligations that hold": 127,
     "solver calls": 206,
     "solver seconds": 2.392
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x8f",
+     "+0x90"
+    ]
    },
    "pack": {
     "sha256": "1dd6d68fae4f9f491be9c599c72642f4dedb1a03a314aed2260505da7b17de54",
@@ -3161,6 +3869,17 @@
     "solver calls": 156,
     "solver seconds": 1.791
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "6e2f137631b2505e677f53eeefce393bb72b15459bfa09cb388b949718f05bfe",
     "bytes": 846564
@@ -3216,6 +3935,21 @@
     "obligations that hold": 115,
     "solver calls": 194,
     "solver seconds": 2.143
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x7d",
+     "+0x80"
+    ]
    },
    "pack": {
     "sha256": "582abad2e19f8031d7973e5585cff726e55a1c9fedf1a15dd8097b5e21473a04",
@@ -3273,6 +4007,17 @@
     "solver calls": 162,
     "solver seconds": 1.401
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "8dda8c44701547fb7d9fe18d26299d70614619de0779c7db99bf52ec5d135dde",
     "bytes": 844820
@@ -3329,6 +4074,21 @@
     "solver calls": 206,
     "solver seconds": 2.248
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x91",
+     "+0xa0"
+    ]
+   },
    "pack": {
     "sha256": "7c5888ff77fc2e62bccb1d2b9fee104ed4bfe9ba651223caa3a1a2fde125753a",
     "bytes": 878620
@@ -3384,6 +4144,17 @@
     "solver calls": 112,
     "solver seconds": 0.889
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "linear": 6,
+    "order": 2,
+    "range": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
    "pack": {
     "sha256": "6e88d7f2625468a2ed21b22b416a0a8da866af2865fc2123aa0e41b7b7e77675",
     "bytes": 850120
@@ -3427,6 +4198,7 @@
     "solver calls": 7,
     "solver seconds": 0.061
    },
+   "abstract operations": [],
    "pack": {
     "sha256": "54d0a3ad37f877ad2c409e6411306819eafb36b6c13d2540b1d4c5c5e7fdbde6",
     "bytes": 570188
@@ -3482,6 +4254,21 @@
     "solver calls": 144,
     "solver seconds": 1.223
    },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "linear": 7,
+    "order": 2,
+    "range": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x9f",
+     "+0xa0"
+    ]
+   },
    "pack": {
     "sha256": "e6513949451bfd22a97d944f69526ece9897ae6ec3f5868eb267453952c71f26",
     "bytes": 841760
@@ -3525,6 +4312,7 @@
     "solver calls": 10,
     "solver seconds": 0.06
    },
+   "abstract operations": [],
    "pack": {
     "sha256": "d6d1aafb75a4ea2be09921464ad40c6f9c4971a65744bf56f0e0dab9d0194e6d",
     "bytes": 564716

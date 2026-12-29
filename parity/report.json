@@ -197,6 +197,20 @@
      "strlen": 2
     }
    }
+  },
+  "abstract": {
+   "s452-gcc": [
+    "int32-to-float32",
+    "x86.add32",
+    "x86.float32-to-int32",
+    "x86.mul32"
+   ],
+   "s452-llvm": [
+    "int32-to-float32",
+    "x86.add32",
+    "x86.float32-to-int32",
+    "x86.mul32"
+   ]
   }
  },
  "variants": {
@@ -208,6 +222,7 @@
    "claims": [],
    "open": {},
    "assistance": "automatic",
+   "abstract operations": [],
    "obligations": 7,
    "counters": {
     "tests": {
@@ -251,6 +266,7 @@
    ],
    "open": {},
    "assistance": "automatic",
+   "abstract operations": [],
    "obligations": 72,
    "counters": {
     "tests": {
@@ -302,6 +318,7 @@
    ],
    "open": {},
    "assistance": "automatic",
+   "abstract operations": [],
    "obligations": 97,
    "counters": {
     "tests": {
@@ -349,6 +366,7 @@
    "claims": [],
    "open": {},
    "assistance": "automatic",
+   "abstract operations": [],
    "obligations": 7,
    "counters": {
     "tests": {
@@ -388,6 +406,7 @@
    "claims": [],
    "open": {},
    "assistance": "automatic",
+   "abstract operations": [],
    "obligations": 10,
    "counters": {
     "tests": {
@@ -2180,12 +2199,7 @@
   "B": {
    "name": "the 20 public comparisons",
    "conditions": 4,
-   "without a test": [
-    "4.3-paper_example",
-    "4.3-strlen",
-    "4.3-aplas17",
-    "6.3-strlen"
-   ],
+   "without a test": [],
    "comparisons": 20,
    "pending": [],
    "attempted, not proved": []
@@ -2193,11 +2207,7 @@
   "C": {
    "name": "the 59 comparisons of the paper",
    "conditions": 6,
-   "without a test": [
-    "1.2-separate",
-    "4.3-tsvc",
-    "4.3-labels"
-   ],
+   "without a test": [],
    "comparisons": 59,
    "pending": [],
    "attempted, not proved": []
@@ -2230,30 +2240,13 @@
     "1.1-record",
     "1.1-negative",
     "1.1-block",
-    "1.3-identity",
-    "1.3-archive",
-    "1.3-facts",
-    "1.3-substitutes",
     "2-prs",
     "3.4.4",
-    "4.1-fields",
-    "4.2.1",
-    "4.2.2",
-    "4.2.3",
-    "4.2.4",
-    "4.2.5",
     "4.3-discrepancies",
-    "5.1-records",
-    "7.3-inventory",
-    "8.1.1",
-    "8.1.2",
-    "8.1.4",
     "8.1.5",
-    "8.1.6",
     "8.3-limits",
     "8.3-restart",
     "8.3-aliasing",
-    "9.3-bundle",
     "10.3-blind",
     "10.3-new-case",
     "N04",
@@ -2372,6 +2365,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 108,
     "counters": {
      "tests": {
@@ -2512,6 +2506,7 @@
      "termination": 2
     },
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 284,
     "counters": {
      "tests": {
@@ -2647,6 +2642,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 152,
     "counters": {
      "tests": {
@@ -2784,6 +2780,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 86,
     "counters": {
      "tests": {
@@ -2920,6 +2917,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 111,
     "counters": {
      "tests": {
@@ -3056,6 +3054,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 86,
     "counters": {
      "tests": {
@@ -3191,6 +3190,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 109,
     "counters": {
      "tests": {
@@ -3326,6 +3326,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 121,
     "counters": {
      "tests": {
@@ -3461,6 +3462,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 69,
     "counters": {
      "tests": {
@@ -3595,6 +3597,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 115,
     "counters": {
      "tests": {
@@ -3731,6 +3734,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 162,
     "counters": {
      "tests": {
@@ -3867,6 +3871,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 93,
     "counters": {
      "tests": {
@@ -4003,6 +4008,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 97,
     "counters": {
      "tests": {
@@ -4138,6 +4144,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 152,
     "counters": {
      "tests": {
@@ -4274,6 +4281,7 @@
      "safety": 6
     },
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 71,
     "counters": {
      "tests": {
@@ -4408,6 +4416,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 108,
     "counters": {
      "tests": {
@@ -4542,6 +4551,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 121,
     "counters": {
      "tests": {
@@ -4676,6 +4686,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 208,
     "counters": {
      "tests": {
@@ -4810,6 +4821,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 75,
     "counters": {
      "tests": {
@@ -4944,6 +4956,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 116,
     "counters": {
      "tests": {
@@ -5079,6 +5092,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 129,
     "counters": {
      "tests": {
@@ -5215,6 +5229,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 84,
     "counters": {
      "tests": {
@@ -5351,6 +5366,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 119,
     "counters": {
      "tests": {
@@ -5485,6 +5501,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 127,
     "counters": {
      "tests": {
@@ -5620,6 +5637,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 176,
     "counters": {
      "tests": {
@@ -5756,6 +5774,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 143,
     "counters": {
      "tests": {
@@ -5891,6 +5910,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 123,
     "counters": {
      "tests": {
@@ -6025,6 +6045,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 677,
     "counters": {
      "tests": {
@@ -6159,6 +6180,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 116,
     "counters": {
      "tests": {
@@ -6294,6 +6316,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 139,
     "counters": {
      "tests": {
@@ -6428,6 +6451,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 192,
     "counters": {
      "tests": {
@@ -6563,6 +6587,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 77,
     "counters": {
      "tests": {
@@ -6696,6 +6721,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 165,
     "counters": {
      "tests": {
@@ -6830,6 +6856,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 90,
     "counters": {
      "tests": {
@@ -6964,6 +6991,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 127,
     "counters": {
      "tests": {
@@ -7098,6 +7126,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 184,
     "counters": {
      "tests": {
@@ -7233,6 +7262,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 79,
     "counters": {
      "tests": {
@@ -7366,6 +7396,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 1146,
     "counters": {
      "tests": {
@@ -7498,6 +7529,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 100,
     "counters": {
      "tests": {
@@ -7602,6 +7634,12 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [
+     "int32-to-float32",
+     "x86.add32",
+     "x86.float32-to-int32",
+     "x86.mul32"
+    ],
     "obligations": 108,
     "counters": {
      "tests": {
@@ -7707,6 +7745,12 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [
+     "int32-to-float32",
+     "x86.add32",
+     "x86.float32-to-int32",
+     "x86.mul32"
+    ],
     "obligations": 65,
     "counters": {
      "tests": {
@@ -7811,6 +7855,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 104,
     "counters": {
      "tests": {
@@ -7916,6 +7961,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 69,
     "counters": {
      "tests": {
@@ -8021,6 +8067,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 62,
     "counters": {
      "tests": {
@@ -8126,6 +8173,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 83,
     "counters": {
      "tests": {
@@ -8230,6 +8278,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 66,
     "counters": {
      "tests": {
@@ -8334,6 +8383,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 91,
     "counters": {
      "tests": {
@@ -8468,6 +8518,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 90,
     "counters": {
      "tests": {
@@ -8573,6 +8624,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 127,
     "counters": {
      "tests": {
@@ -8711,6 +8763,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 84,
     "counters": {
      "tests": {
@@ -8816,6 +8869,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 115,
     "counters": {
      "tests": {
@@ -8921,6 +8975,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 100,
     "counters": {
      "tests": {
@@ -9026,6 +9081,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 123,
     "counters": {
      "tests": {
@@ -9162,6 +9218,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 90,
     "counters": {
      "tests": {
@@ -9267,6 +9324,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 127,
     "counters": {
      "tests": {
@@ -9402,6 +9460,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 84,
     "counters": {
      "tests": {
@@ -9507,6 +9566,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 115,
     "counters": {
      "tests": {
@@ -9643,6 +9703,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 90,
     "counters": {
      "tests": {
@@ -9748,6 +9809,7 @@
     ],
     "open": {},
     "assistance": "automatic",
+    "abstract operations": [],
     "obligations": 127,
     "counters": {
      "tests": {

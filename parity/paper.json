@@ -5,7 +5,8 @@
     "S": "needed assumptions about the stack"
   },
   "notes": {
-    "s127-llvm": "Figure 10 counts it among the vectorized functions, but the archived listing has no vector instruction"
+    "s127-llvm": "Figure 10 counts it among the vectorized functions, but the archived listing has no vector instruction",
+    "s452-llvm": "Figure 10 counts it among the vectorized functions, but the archived listing computes one number at a time, in vector registers"
   },
   "columns": ["gcc -O1 lines", "gcc -O3 lines", "gcc -O3 outcome", "gcc -O3 marks", "clang -O3 lines", "clang -O3 outcome", "clang -O3 marks"],
   "rows": {

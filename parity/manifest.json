@@ -457,7 +457,8 @@
     "size": 34,
     "code sha256": "1d2c304ea9169793d5df2d2853de7f52ca0379329a0e8bff54aebdbd2d440257",
     "instructions": 11,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "authors' image": {
      "image": "provenance/authors-image/paper_example-gcc-O1",
      "address": "0x4004f6",
@@ -483,7 +484,8 @@
     "size": 33,
     "code sha256": "991dacc3e964892f210f2b08cadea6f337232779cf1c856c0b68055e008a0ef9",
     "instructions": 12,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "authors' image": {
      "image": "provenance/authors-image/paper_example-gcc-O1",
      "address": "0x400518",
@@ -541,7 +543,8 @@
     "size": 26,
     "code sha256": "2f1f64bd4da21a5969e95fb504e6e8fb7127c0cf5c7b49b9b8aa6ba01683e9e1",
     "instructions": 10,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/strlen.lst",
      "moved by": "0x4006a6",
@@ -576,7 +579,8 @@
     "size": 199,
     "code sha256": "c1c060c0e57c72c590dd57524c2978a42b7e58e80d4551ff13e7f3e28b0c929f",
     "instructions": 67,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/strlen.lst",
      "moved by": "0x4006a6",
@@ -658,7 +662,8 @@
     "size": 73,
     "code sha256": "7af11bab3b0feb6344cfbe73303beaa49074123eaaa123829908dd717d3818e0",
     "instructions": 22,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "authors' image": {
      "image": "provenance/authors-image/aplas17-gcc-O0",
      "address": "0x400536",
@@ -684,7 +689,8 @@
     "size": 46,
     "code sha256": "dc8cc37efe8ea9a109e72a8b9982537e6b6b111c1ac4ba44f2c03bd49a264f79",
     "instructions": 13,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "authors' image": {
      "image": "provenance/authors-image/aplas17-gcc-O1",
      "address": "0x400566",
@@ -743,7 +749,8 @@
     "size": 57,
     "code sha256": "2dcc09ad1a9266204bd1113cdf22e790d7c95ed9ae59331dac62a337238977a4",
     "instructions": 14,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s000-gcc.lst",
      "moved by": "0x1000",
@@ -773,7 +780,12 @@
     "size": 65,
     "code sha256": "b2ccbc8b3aa7397721baaa93b8f6a5134e2dad29ffa74405c1be610a21bc9600",
     "instructions": 18,
-    "vector instructions": 4,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 1,
+     "movdqa xmm, m128 [0f6f]": 2,
+     "paddd xmm, xmm [0ffe]": 1
+    },
+    "on several numbers at once": 4,
     "archived run": {
      "listing": "archive/s000-gcc.lst",
      "moved by": "0x1000",
@@ -860,7 +872,8 @@
     "size": 57,
     "code sha256": "2dcc09ad1a9266204bd1113cdf22e790d7c95ed9ae59331dac62a337238977a4",
     "instructions": 14,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s000-llvm.lst",
      "moved by": "0x1000",
@@ -890,7 +903,12 @@
     "size": 154,
     "code sha256": "fd695ee88cd25fc5a9d1cdd45e942a12be65b614c517439c11aa90bb3f2cc4a2",
     "instructions": 35,
-    "vector instructions": 7,
+    "vector instructions": {
+     "movdqa m128, xmm [0f7f]": 2,
+     "movdqa xmm, m128 [0f6f]": 3,
+     "paddd xmm, xmm [0ffe]": 2
+    },
+    "on several numbers at once": 7,
     "archived run": {
      "listing": "archive/s000-llvm.lst",
      "moved by": "0x1000",
@@ -981,7 +999,8 @@
     "size": 45,
     "code sha256": "164dd3700fc47dea0780da3b3e7c5720e6f65d8337d06827d5d5f27de8b336cf",
     "instructions": 12,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s1112-gcc.lst",
      "moved by": "0x104c",
@@ -1011,7 +1030,14 @@
     "size": 97,
     "code sha256": "170b369264f6e43cd6361dd3841d00f924c6b5df790f98cd567e266549481a42",
     "instructions": 24,
-    "vector instructions": 5,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 1,
+     "movdqa xmm, m128 [0f6f]": 1,
+     "paddd xmm, xmm [0ffe]": 1,
+     "pshufd xmm, m128, i [0f70]": 1,
+     "pshufd xmm, xmm, i [0f70]": 1
+    },
+    "on several numbers at once": 5,
     "archived run": {
      "listing": "archive/s1112-gcc.lst",
      "moved by": "0x11a0",
@@ -1100,7 +1126,8 @@
     "size": 45,
     "code sha256": "164dd3700fc47dea0780da3b3e7c5720e6f65d8337d06827d5d5f27de8b336cf",
     "instructions": 12,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s1112-llvm.lst",
      "moved by": "0x104c",
@@ -1130,7 +1157,14 @@
     "size": 203,
     "code sha256": "3e18bf20cb85b5370b6959c422e6887599eac50f1a860beb822c56ceb5da6484",
     "instructions": 49,
-    "vector instructions": 9,
+    "vector instructions": {
+     "movdqa m128, xmm [0f7f]": 2,
+     "movdqa xmm, m128 [0f6f]": 1,
+     "paddd xmm, xmm [0ffe]": 2,
+     "pshufd xmm, m128, i [0f70]": 2,
+     "pshufd xmm, xmm, i [0f70]": 2
+    },
+    "on several numbers at once": 9,
     "archived run": {
      "listing": "archive/s1112-llvm.lst",
      "moved by": "0x11c0",
@@ -1223,7 +1257,8 @@
     "size": 52,
     "code sha256": "6026e904e63237d884bd7254c9989504d9c9447d9854353e73d68a92854ed8c0",
     "instructions": 14,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s112-gcc.lst",
      "moved by": "0x1000",
@@ -1253,7 +1288,14 @@
     "size": 226,
     "code sha256": "0705c348cba42dc4b09b5d299734ca35b79323d08e80ab3204978750072bc880",
     "instructions": 55,
-    "vector instructions": 6,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 1,
+     "movdqu xmm, m128 [0f6f]": 1,
+     "paddd xmm, xmm [0ffe]": 1,
+     "pshufd xmm, m128, i [0f70]": 1,
+     "pshufd xmm, xmm, i [0f70]": 2
+    },
+    "on several numbers at once": 6,
     "archived run": {
      "listing": "archive/s112-gcc.lst",
      "moved by": "0x1000",
@@ -1328,7 +1370,8 @@
     "size": 52,
     "code sha256": "6026e904e63237d884bd7254c9989504d9c9447d9854353e73d68a92854ed8c0",
     "instructions": 14,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s112-llvm.lst",
      "moved by": "0x1000",
@@ -1358,7 +1401,8 @@
     "size": 79,
     "code sha256": "080b39af7d6dec50925878de8099f933556c7d4a0ec23d1cc1683e8771b671c0",
     "instructions": 20,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s112-llvm.lst",
      "moved by": "0x1000",
@@ -1439,7 +1483,8 @@
     "size": 65,
     "code sha256": "b42cad325b254d906beb217635c01cc26e061debccefc000a0ff12e467a96e15",
     "instructions": 16,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s121-gcc.lst",
      "moved by": "0x104c",
@@ -1469,7 +1514,12 @@
     "size": 196,
     "code sha256": "e6fab92136341d760571eb2c0c8b6798119e54ce8c69d8e8781d7bad76cc5eb0",
     "instructions": 47,
-    "vector instructions": 3,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 1,
+     "movdqu xmm, m128 [0f6f]": 1,
+     "paddd xmm, m128 [0ffe]": 1
+    },
+    "on several numbers at once": 3,
     "archived run": {
      "listing": "archive/s121-gcc.lst",
      "moved by": "0x11a0",
@@ -1550,7 +1600,8 @@
     "size": 65,
     "code sha256": "b42cad325b254d906beb217635c01cc26e061debccefc000a0ff12e467a96e15",
     "instructions": 16,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s121-llvm.lst",
      "moved by": "0x104c",
@@ -1580,7 +1631,12 @@
     "size": 176,
     "code sha256": "e9a840e99d7b0324c3d32bde938a1fbefbdefe58fa9ea98acf8c1dc7dff0172d",
     "instructions": 35,
-    "vector instructions": 6,
+    "vector instructions": {
+     "movdqa m128, xmm [0f7f]": 2,
+     "movdqu xmm, m128 [0f6f]": 2,
+     "paddd xmm, m128 [0ffe]": 2
+    },
+    "on several numbers at once": 6,
     "archived run": {
      "listing": "archive/s121-llvm.lst",
      "moved by": "0x11c0",
@@ -1661,7 +1717,8 @@
     "size": 61,
     "code sha256": "6ca4c3972f121970c7b97641ac2b9ffff1af8e6dec0e7d1b4e248df92d9eeeb5",
     "instructions": 14,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s1221-gcc.lst",
      "moved by": "0x104c",
@@ -1691,7 +1748,12 @@
     "size": 69,
     "code sha256": "dbde5e4b7915e976219ee6db32da799f44b8562116805a023a9f8c73fc1c35ef",
     "instructions": 18,
-    "vector instructions": 3,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 1,
+     "movdqa xmm, m128 [0f6f]": 1,
+     "paddd xmm, m128 [0ffe]": 1
+    },
+    "on several numbers at once": 3,
     "archived run": {
      "listing": "archive/s1221-gcc.lst",
      "moved by": "0x11a0",
@@ -1773,7 +1835,8 @@
     "size": 61,
     "code sha256": "6ca4c3972f121970c7b97641ac2b9ffff1af8e6dec0e7d1b4e248df92d9eeeb5",
     "instructions": 14,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s1221-llvm.lst",
      "moved by": "0x104c",
@@ -1803,7 +1866,12 @@
     "size": 127,
     "code sha256": "ab7f6cc753c6de5d33ae6e0f44b748c3e71ad25979de486b2f7c16a70a592c7b",
     "instructions": 29,
-    "vector instructions": 3,
+    "vector instructions": {
+     "movdqa m128, xmm [0f7f]": 1,
+     "movdqa xmm, m128 [0f6f]": 1,
+     "paddd xmm, m128 [0ffe]": 1
+    },
+    "on several numbers at once": 3,
     "archived run": {
      "listing": "archive/s1221-llvm.lst",
      "moved by": "0x11c0",
@@ -1883,7 +1951,8 @@
     "size": 63,
     "code sha256": "8616c10bb087ef3dbf034927d0ee3c30332a7e9f8a33f2e15ade21a3382150d1",
     "instructions": 17,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s122-gcc.lst",
      "moved by": "0x104c",
@@ -1913,7 +1982,13 @@
     "size": 513,
     "code sha256": "67f298ca7f6973624e25789064b12f854abc6f4c0918dbe84b7f730af49536df",
     "instructions": 121,
-    "vector instructions": 4,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 1,
+     "movdqu xmm, m128 [0f6f]": 1,
+     "paddd xmm, m128 [0ffe]": 1,
+     "pshufd xmm, xmm, i [0f70]": 1
+    },
+    "on several numbers at once": 4,
     "archived run": {
      "listing": "archive/s122-gcc.lst",
      "moved by": "0x11a0",
@@ -1998,7 +2073,8 @@
     "size": 63,
     "code sha256": "8616c10bb087ef3dbf034927d0ee3c30332a7e9f8a33f2e15ade21a3382150d1",
     "instructions": 17,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s122-llvm.lst",
      "moved by": "0x104c",
@@ -2028,7 +2104,8 @@
     "size": 54,
     "code sha256": "afd609420e3733890eef58111e3a1bb79883115d3d99bf653be49ccba843b520",
     "instructions": 14,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s122-llvm.lst",
      "moved by": "0x11c0",
@@ -2108,7 +2185,8 @@
     "size": 85,
     "code sha256": "6c97762b7f7ecbf6a1c8769c989ae076456561a3e25a707f880c7a887c50a87d",
     "instructions": 18,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s1251-gcc.lst",
      "moved by": "0x104c",
@@ -2138,7 +2216,13 @@
     "size": 101,
     "code sha256": "5cbfccdad30a8796dacbea06ecdcda6d49a9bcddceefe9581a5ff6e66a3bdd90",
     "instructions": 22,
-    "vector instructions": 7,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 2,
+     "movdqa xmm, m128 [0f6f]": 2,
+     "paddd xmm, m128 [0ffe]": 2,
+     "pmulld xmm, m128 [0f3840]": 1
+    },
+    "on several numbers at once": 7,
     "archived run": {
      "listing": "archive/s1251-gcc.lst",
      "moved by": "0x11a0",
@@ -2217,7 +2301,8 @@
     "size": 85,
     "code sha256": "6c97762b7f7ecbf6a1c8769c989ae076456561a3e25a707f880c7a887c50a87d",
     "instructions": 18,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s1251-llvm.lst",
      "moved by": "0x104c",
@@ -2247,7 +2332,13 @@
     "size": 225,
     "code sha256": "3eb8b3c870a44bc7626d44d47fc032ccadb6fa44cf928bd0d66e0f63cb9caa06",
     "instructions": 43,
-    "vector instructions": 7,
+    "vector instructions": {
+     "movdqa m128, xmm [0f7f]": 2,
+     "movdqa xmm, m128 [0f6f]": 2,
+     "paddd xmm, m128 [0ffe]": 2,
+     "pmulld xmm, m128 [0f3840]": 1
+    },
+    "on several numbers at once": 7,
     "archived run": {
      "listing": "archive/s1251-llvm.lst",
      "moved by": "0x11c0",
@@ -2328,7 +2419,8 @@
     "size": 93,
     "code sha256": "c66877b2f8b9de3e51a8e2814df8083c90479e47a1c8a5c1a5ceacb2f3dbd9f3",
     "instructions": 22,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s127-gcc.lst",
      "moved by": "0x104c",
@@ -2358,7 +2450,17 @@
     "size": 404,
     "code sha256": "1cd5827a61b9eaf82de3cfb93675f19a4ea4dae43d53bf627da4ca3f67e75fd2",
     "instructions": 86,
-    "vector instructions": 12,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 2,
+     "movdqa xmm, m128 [0f6f]": 3,
+     "movdqa xmm, xmm [0f6f]": 1,
+     "paddd xmm, xmm [0ffe]": 2,
+     "pmulld xmm, m128 [0f3840]": 1,
+     "pmulld xmm, xmm [0f3840]": 1,
+     "punpckhdq xmm, xmm [0f6a]": 1,
+     "punpckldq xmm, xmm [0f62]": 1
+    },
+    "on several numbers at once": 12,
     "archived run": {
      "listing": "archive/s127-gcc.lst",
      "moved by": "0x11a0",
@@ -2439,7 +2541,8 @@
     "size": 93,
     "code sha256": "c66877b2f8b9de3e51a8e2814df8083c90479e47a1c8a5c1a5ceacb2f3dbd9f3",
     "instructions": 22,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s127-llvm.lst",
      "moved by": "0x104c",
@@ -2469,7 +2572,8 @@
     "size": 92,
     "code sha256": "4e78d75c1cd02cbf4d737e0dd81c5b164973cad322d9d53de0dedd4ccf94a4a4",
     "instructions": 20,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s127-llvm.lst",
      "moved by": "0x11c0",
@@ -2549,7 +2653,8 @@
     "size": 93,
     "code sha256": "bb839b28c950adf8fb2c2e4c2374cd21890ef65847710c9d3723792cd03294bd",
     "instructions": 21,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s1281-gcc.lst",
      "moved by": "0x104c",
@@ -2579,7 +2684,17 @@
     "size": 118,
     "code sha256": "6ff4b55bbc48cd72c3996ac5488c589951dda9d9bf418b5cdafba844341de7ce",
     "instructions": 27,
-    "vector instructions": 12,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 2,
+     "movdqa xmm, m128 [0f6f]": 3,
+     "movdqa xmm, xmm [0f6f]": 1,
+     "paddd xmm, m128 [0ffe]": 1,
+     "paddd xmm, xmm [0ffe]": 2,
+     "pcmpeqd xmm, xmm [0f76]": 1,
+     "pmulld xmm, m128 [0f3840]": 1,
+     "pmulld xmm, xmm [0f3840]": 1
+    },
+    "on several numbers at once": 12,
     "archived run": {
      "listing": "archive/s1281-gcc.lst",
      "moved by": "0x11a0",
@@ -2658,7 +2773,8 @@
     "size": 93,
     "code sha256": "bb839b28c950adf8fb2c2e4c2374cd21890ef65847710c9d3723792cd03294bd",
     "instructions": 21,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s1281-llvm.lst",
      "moved by": "0x104c",
@@ -2688,7 +2804,16 @@
     "size": 253,
     "code sha256": "149150fb02035b2125789dcf5444211b606000328b4f210816296eb9e8923493",
     "instructions": 50,
-    "vector instructions": 11,
+    "vector instructions": {
+     "movdqa m128, xmm [0f7f]": 2,
+     "movdqa xmm, m128 [0f6f]": 2,
+     "movdqa xmm, xmm [0f6f]": 1,
+     "paddd xmm, m128 [0ffe]": 1,
+     "paddd xmm, xmm [0ffe]": 2,
+     "pcmpeqd xmm, xmm [0f76]": 1,
+     "pmulld xmm, m128 [0f3840]": 2
+    },
+    "on several numbers at once": 11,
     "archived run": {
      "listing": "archive/s1281-llvm.lst",
      "moved by": "0x11c0",
@@ -2769,7 +2894,8 @@
     "size": 47,
     "code sha256": "2b3efcf608c4bf6b139cfcf0a2945d1470f798adbb203fd8c654ab1cf0decb35",
     "instructions": 12,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s1351-gcc.lst",
      "moved by": "0x104c",
@@ -2799,7 +2925,12 @@
     "size": 57,
     "code sha256": "92f82a13c7e34f812d79846e5857a73e8532cffb25f0dbf1ad729308f15770ac",
     "instructions": 17,
-    "vector instructions": 3,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 1,
+     "movdqa xmm, m128 [0f6f]": 1,
+     "paddd xmm, m128 [0ffe]": 1
+    },
+    "on several numbers at once": 3,
     "archived run": {
      "listing": "archive/s1351-gcc.lst",
      "moved by": "0x11a0",
@@ -2874,7 +3005,8 @@
     "size": 47,
     "code sha256": "2b3efcf608c4bf6b139cfcf0a2945d1470f798adbb203fd8c654ab1cf0decb35",
     "instructions": 12,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s1351-llvm.lst",
      "moved by": "0x104c",
@@ -2904,7 +3036,13 @@
     "size": 204,
     "code sha256": "c2e6ae8cbe5d4ca45be1dfdd91be23d64ccecf35ff46b2bcb39dc6eecc3a39ff",
     "instructions": 46,
-    "vector instructions": 7,
+    "vector instructions": {
+     "movdqa m128, xmm [0f7f]": 2,
+     "movdqa xmm, m128 [0f6f]": 3,
+     "paddd xmm, m128 [0ffe]": 1,
+     "paddd xmm, xmm [0ffe]": 1
+    },
+    "on several numbers at once": 7,
     "archived run": {
      "listing": "archive/s1351-llvm.lst",
      "moved by": "0x11c0",
@@ -2987,7 +3125,8 @@
     "size": 72,
     "code sha256": "075ee3f5de511c743dbe558266a133f367a1cc789eda7791961f4780de265482",
     "instructions": 17,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s162-gcc.lst",
      "moved by": "0x104c",
@@ -3017,7 +3156,14 @@
     "size": 231,
     "code sha256": "4a2509ab528cdf521727d16be3a92a6858b0dda0e9332f113b15bcd4977a32b6",
     "instructions": 52,
-    "vector instructions": 5,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 1,
+     "movdqa xmm, m128 [0f6f]": 1,
+     "movdqu xmm, m128 [0f6f]": 1,
+     "paddd xmm, xmm [0ffe]": 1,
+     "pmulld xmm, m128 [0f3840]": 1
+    },
+    "on several numbers at once": 5,
     "archived run": {
      "listing": "archive/s162-gcc.lst",
      "moved by": "0x11a0",
@@ -3098,7 +3244,8 @@
     "size": 72,
     "code sha256": "075ee3f5de511c743dbe558266a133f367a1cc789eda7791961f4780de265482",
     "instructions": 17,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s162-llvm.lst",
      "moved by": "0x104c",
@@ -3128,7 +3275,14 @@
     "size": 216,
     "code sha256": "872216bb442f4506c9d3666b2b60de9fdd609d53bc181cffd616dbc83469a002",
     "instructions": 40,
-    "vector instructions": 10,
+    "vector instructions": {
+     "movdqa m128, xmm [0f7f]": 2,
+     "movdqa xmm, m128 [0f6f]": 2,
+     "movdqu xmm, m128 [0f6f]": 2,
+     "paddd xmm, xmm [0ffe]": 2,
+     "pmulld xmm, m128 [0f3840]": 2
+    },
+    "on several numbers at once": 10,
     "archived run": {
      "listing": "archive/s162-llvm.lst",
      "moved by": "0x11c0",
@@ -3209,7 +3363,8 @@
     "size": 67,
     "code sha256": "0f16805dc4f3a7abd64ab9ee2fc1f51930b515c88ac419e677ccd06ae1e623c9",
     "instructions": 17,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s173-gcc.lst",
      "moved by": "0x104c",
@@ -3239,7 +3394,12 @@
     "size": 151,
     "code sha256": "60ebecaa41bffa2a60399ddbb18ade4556a7f8ad0b9c32ff04b0dee9a90275dc",
     "instructions": 39,
-    "vector instructions": 3,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 1,
+     "movdqa xmm, m128 [0f6f]": 1,
+     "paddd xmm, m128 [0ffe]": 1
+    },
+    "on several numbers at once": 3,
     "archived run": {
      "listing": "archive/s173-gcc.lst",
      "moved by": "0x11a0",
@@ -3318,7 +3478,8 @@
     "size": 67,
     "code sha256": "0f16805dc4f3a7abd64ab9ee2fc1f51930b515c88ac419e677ccd06ae1e623c9",
     "instructions": 17,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s173-llvm.lst",
      "moved by": "0x104c",
@@ -3348,7 +3509,12 @@
     "size": 257,
     "code sha256": "33408545dcd7170450c85665732fc843133100352503a073106375224c75c209",
     "instructions": 62,
-    "vector instructions": 3,
+    "vector instructions": {
+     "movdqa m128, xmm [0f7f]": 1,
+     "movdqa xmm, m128 [0f6f]": 1,
+     "paddd xmm, m128 [0ffe]": 1
+    },
+    "on several numbers at once": 3,
     "archived run": {
      "listing": "archive/s173-llvm.lst",
      "moved by": "0x11c0",
@@ -3431,7 +3597,8 @@
     "size": 85,
     "code sha256": "c5d931fe8b4be21091b24da887b7a1de5311ee0c8f64bdc4cfc40756cc4a3369",
     "instructions": 25,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s176-gcc.lst",
      "moved by": "0x104c",
@@ -3465,7 +3632,15 @@
     "size": 335,
     "code sha256": "09f755d1aef0bf12f38b876ca452b74040cccc06ab4f869c10e4abb6081308dc",
     "instructions": 91,
-    "vector instructions": 6,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 1,
+     "movd xmm, m32 [0f6e]": 1,
+     "movdqu xmm, m128 [0f6f]": 1,
+     "paddd xmm, m128 [0ffe]": 1,
+     "pmulld xmm, xmm [0f3840]": 1,
+     "pshufd xmm, xmm, i [0f70]": 1
+    },
+    "on several numbers at once": 5,
     "archived run": {
      "listing": "archive/s176-gcc.lst",
      "moved by": "0x11a0",
@@ -3546,7 +3721,8 @@
     "size": 85,
     "code sha256": "c5d931fe8b4be21091b24da887b7a1de5311ee0c8f64bdc4cfc40756cc4a3369",
     "instructions": 25,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s176-llvm.lst",
      "moved by": "0x104c",
@@ -3580,7 +3756,8 @@
     "size": 75,
     "code sha256": "50854a91f4dd86f3ff1cfd443a8753e286fc60c567d37a8f8256a3aba11ae17c",
     "instructions": 24,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s176-llvm.lst",
      "moved by": "0x11c0",
@@ -3660,7 +3837,8 @@
     "size": 79,
     "code sha256": "4b2df88ad75f145831424a99765f9452144efcce7156f68c9aac5b100526482f",
     "instructions": 19,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s2244-gcc.lst",
      "moved by": "0x104c",
@@ -3690,7 +3868,14 @@
     "size": 279,
     "code sha256": "7fdf4d5a90a469a34ec3e68f04a636c8b4ee7fd852ae70cbe375fee50eba4692",
     "instructions": 59,
-    "vector instructions": 6,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 1,
+     "movdqa xmm, m128 [0f6f]": 2,
+     "movups m128, xmm [0f11]": 1,
+     "paddd xmm, m128 [0ffe]": 1,
+     "paddd xmm, xmm [0ffe]": 1
+    },
+    "on several numbers at once": 6,
     "archived run": {
      "listing": "archive/s2244-gcc.lst",
      "moved by": "0x11a0",
@@ -3771,7 +3956,8 @@
     "size": 79,
     "code sha256": "4b2df88ad75f145831424a99765f9452144efcce7156f68c9aac5b100526482f",
     "instructions": 19,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s2244-llvm.lst",
      "moved by": "0x104c",
@@ -3801,7 +3987,14 @@
     "size": 255,
     "code sha256": "293a366c3689d37f6cf0d57861a1778b86443843829c434ab4bd7aec02f89dbe",
     "instructions": 47,
-    "vector instructions": 12,
+    "vector instructions": {
+     "movdqa m128, xmm [0f7f]": 2,
+     "movdqa xmm, m128 [0f6f]": 4,
+     "movdqu m128, xmm [0f7f]": 2,
+     "paddd xmm, m128 [0ffe]": 2,
+     "paddd xmm, xmm [0ffe]": 2
+    },
+    "on several numbers at once": 12,
     "archived run": {
      "listing": "archive/s2244-llvm.lst",
      "moved by": "0x11c0",
@@ -3882,7 +4075,8 @@
     "size": 102,
     "code sha256": "c8965807a43c790506dc7694bd79aeac215d3c85f525c74f677d742f26c1a3c8",
     "instructions": 25,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s243-gcc.lst",
      "moved by": "0x104c",
@@ -3912,7 +4106,8 @@
     "size": 99,
     "code sha256": "a55c77c0d12c9b95c3a9f2538c4188c48393c0b2de9652fe5d1ff943bcd2ce2d",
     "instructions": 24,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s243-gcc.lst",
      "moved by": "0x11a0",
@@ -3991,7 +4186,8 @@
     "size": 102,
     "code sha256": "c8965807a43c790506dc7694bd79aeac215d3c85f525c74f677d742f26c1a3c8",
     "instructions": 25,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s243-llvm.lst",
      "moved by": "0x104c",
@@ -4021,7 +4217,15 @@
     "size": 263,
     "code sha256": "c5561824c1e88ec449983f9c8b6373e58013c78bd7a5d8be3a2fab1b086b2da4",
     "instructions": 51,
-    "vector instructions": 12,
+    "vector instructions": {
+     "movdqa m128, xmm [0f7f]": 2,
+     "movdqa xmm, m128 [0f6f]": 3,
+     "movdqu xmm, m128 [0f6f]": 1,
+     "paddd xmm, m128 [0ffe]": 1,
+     "paddd xmm, xmm [0ffe]": 2,
+     "pmulld xmm, xmm [0f3840]": 3
+    },
+    "on several numbers at once": 12,
     "archived run": {
      "listing": "archive/s243-llvm.lst",
      "moved by": "0x11c0",
@@ -4102,7 +4306,8 @@
     "size": 70,
     "code sha256": "9c569e4ade07144da977a2d272de2e87a1824837fd2c0df12d755510775a01f1",
     "instructions": 16,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s251-gcc.lst",
      "moved by": "0x104c",
@@ -4132,7 +4337,14 @@
     "size": 83,
     "code sha256": "b648b1ff7fb3906d9a56d25f68c90e1c8943edc2b507f08e9308b7620a6add0f",
     "instructions": 20,
-    "vector instructions": 5,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 1,
+     "movdqa xmm, m128 [0f6f]": 1,
+     "paddd xmm, m128 [0ffe]": 1,
+     "pmulld xmm, m128 [0f3840]": 1,
+     "pmulld xmm, xmm [0f3840]": 1
+    },
+    "on several numbers at once": 5,
     "archived run": {
      "listing": "archive/s251-gcc.lst",
      "moved by": "0x11a0",
@@ -4211,7 +4423,8 @@
     "size": 70,
     "code sha256": "9c569e4ade07144da977a2d272de2e87a1824837fd2c0df12d755510775a01f1",
     "instructions": 16,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s251-llvm.lst",
      "moved by": "0x104c",
@@ -4241,7 +4454,14 @@
     "size": 202,
     "code sha256": "2ebf31d5693b91c15838200f202d4d8f4bf797adc5e39b72c6d4246ed5f8e0cd",
     "instructions": 39,
-    "vector instructions": 10,
+    "vector instructions": {
+     "movdqa m128, xmm [0f7f]": 2,
+     "movdqa xmm, m128 [0f6f]": 2,
+     "paddd xmm, m128 [0ffe]": 2,
+     "pmulld xmm, m128 [0f3840]": 2,
+     "pmulld xmm, xmm [0f3840]": 2
+    },
+    "on several numbers at once": 10,
     "archived run": {
      "listing": "archive/s251-llvm.lst",
      "moved by": "0x11c0",
@@ -4322,7 +4542,8 @@
     "size": 95,
     "code sha256": "b30da1a6175ac97a0a00e9af29a98a8720d38df13e5aa776f0a05015fec45897",
     "instructions": 22,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s3251-gcc.lst",
      "moved by": "0x104c",
@@ -4352,7 +4573,15 @@
     "size": 811,
     "code sha256": "f9cc4b9d447d1d6aca9c086f76abb60df8fcfedcb27269cf9ea6a39bb188482d",
     "instructions": 156,
-    "vector instructions": 9,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 2,
+     "movdqa xmm, m128 [0f6f]": 3,
+     "movups m128, xmm [0f11]": 1,
+     "paddd xmm, xmm [0ffe]": 1,
+     "pmulld xmm, m128 [0f3840]": 1,
+     "pmulld xmm, xmm [0f3840]": 1
+    },
+    "on several numbers at once": 9,
     "archived run": {
      "listing": "archive/s3251-gcc.lst",
      "moved by": "0x11a0",
@@ -4436,7 +4665,8 @@
     "size": 95,
     "code sha256": "b30da1a6175ac97a0a00e9af29a98a8720d38df13e5aa776f0a05015fec45897",
     "instructions": 22,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s3251-llvm.lst",
      "moved by": "0x104c",
@@ -4466,7 +4696,8 @@
     "size": 96,
     "code sha256": "7b6bf1727e8134189b7b5a01c0014cf91df0993256d6f375f8d413150aa530cd",
     "instructions": 22,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s3251-llvm.lst",
      "moved by": "0x11c0",
@@ -4548,7 +4779,8 @@
     "size": 99,
     "code sha256": "8cd087fdc6888ad1b7eed103f7c5f2a8497c317e44bbbe53b36bf174282ed966",
     "instructions": 29,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s351-gcc.lst",
      "moved by": "0x104c",
@@ -4582,7 +4814,15 @@
     "size": 583,
     "code sha256": "fce12ba84efc4b16d532316aa977e487493b374194b8f0daf7804bef9c43722c",
     "instructions": 133,
-    "vector instructions": 22,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 5,
+     "movd xmm, m32 [0f6e]": 1,
+     "movdqa xmm, m128 [0f6f]": 5,
+     "paddd xmm, m128 [0ffe]": 5,
+     "pmulld xmm, xmm [0f3840]": 5,
+     "pshufd xmm, xmm, i [0f70]": 1
+    },
+    "on several numbers at once": 21,
     "archived run": {
      "listing": "archive/s351-gcc.lst",
      "moved by": "0x11a0",
@@ -4663,7 +4903,8 @@
     "size": 99,
     "code sha256": "8cd087fdc6888ad1b7eed103f7c5f2a8497c317e44bbbe53b36bf174282ed966",
     "instructions": 29,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s351-llvm.lst",
      "moved by": "0x104c",
@@ -4697,7 +4938,15 @@
     "size": 96,
     "code sha256": "e7a549df46dd36068389ad886317f7dd4739dccaa39293aeaeef31c0aa5851bb",
     "instructions": 21,
-    "vector instructions": 7,
+    "vector instructions": {
+     "movd xmm, r32 [0f6e]": 1,
+     "movdqu m128, xmm [0f7f]": 1,
+     "movdqu xmm, m128 [0f6f]": 2,
+     "paddd xmm, xmm [0ffe]": 1,
+     "pmulld xmm, xmm [0f3840]": 1,
+     "pshufd xmm, xmm, i [0f70]": 1
+    },
+    "on several numbers at once": 6,
     "archived run": {
      "listing": "archive/s351-llvm.lst",
      "moved by": "0x11c0",
@@ -4779,7 +5028,15 @@
     "size": 94,
     "code sha256": "8520330ef15d154d3eabd90f6afbb4da6444f807eade64d9c6d837ae05024f1c",
     "instructions": 22,
-    "vector instructions": 9,
+    "vector instructions": {
+     "addss xmm, xmm [0f58]": 1,
+     "cvtsi2ss xmm, m32 [0f2a]": 2,
+     "cvtsi2ss xmm, r32 [0f2a]": 1,
+     "cvttss2si r32, xmm [0f2c]": 1,
+     "mulss xmm, xmm [0f59]": 1,
+     "pxor xmm, xmm [0fef]": 3
+    },
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s452-gcc.lst",
      "moved by": "0x104c",
@@ -4809,7 +5066,18 @@
     "size": 108,
     "code sha256": "7e0de25116971ac9ae11eab52b8e3048786b5d96bb84e67c91e361ec7d3520e2",
     "instructions": 27,
-    "vector instructions": 13,
+    "vector instructions": {
+     "addps xmm, xmm [0f58]": 1,
+     "cvtdq2ps xmm, m128 [0f5b]": 2,
+     "cvtdq2ps xmm, xmm [0f5b]": 1,
+     "cvttps2dq xmm, xmm [0f5b]": 1,
+     "movaps m128, xmm [0f29]": 1,
+     "movdqa xmm, m128 [0f6f]": 3,
+     "movdqa xmm, xmm [0f6f]": 1,
+     "mulps xmm, xmm [0f59]": 1,
+     "paddd xmm, xmm [0ffe]": 2
+    },
+    "on several numbers at once": 13,
     "archived run": {
      "listing": "archive/s452-gcc.lst",
      "moved by": "0x11a0",
@@ -4906,7 +5174,15 @@
     "size": 94,
     "code sha256": "8520330ef15d154d3eabd90f6afbb4da6444f807eade64d9c6d837ae05024f1c",
     "instructions": 22,
-    "vector instructions": 9,
+    "vector instructions": {
+     "addss xmm, xmm [0f58]": 1,
+     "cvtsi2ss xmm, m32 [0f2a]": 2,
+     "cvtsi2ss xmm, r32 [0f2a]": 1,
+     "cvttss2si r32, xmm [0f2c]": 1,
+     "mulss xmm, xmm [0f59]": 1,
+     "pxor xmm, xmm [0fef]": 3
+    },
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s452-llvm.lst",
      "moved by": "0x104c",
@@ -4936,7 +5212,15 @@
     "size": 74,
     "code sha256": "d58ca3024630580669faf505f0831088233cefdc6f2ea2f83cb8596cd374199a",
     "instructions": 19,
-    "vector instructions": 7,
+    "vector instructions": {
+     "addss xmm, xmm [0f58]": 1,
+     "cvtsi2ss xmm, m32 [0f2a]": 2,
+     "cvtsi2ss xmm, r32 [0f2a]": 1,
+     "cvttss2si r32, xmm [0f2c]": 1,
+     "mulss xmm, xmm [0f59]": 1,
+     "xorps xmm, xmm [0f57]": 1
+    },
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s452-llvm.lst",
      "moved by": "0x11c0",
@@ -4987,7 +5271,8 @@
    "paper": {
     "outcome": "proved",
     "vectorized": true,
-    "lines": [22, 25]
+    "lines": [22, 25],
+    "note": "Figure 10 counts it among the vectorized functions, but the archived listing computes one number at a time, in vector registers"
    },
    "archived run": {
     "member": "pldi19-traces/s452_baseline_llvm",
@@ -5016,7 +5301,8 @@
     "size": 55,
     "code sha256": "f15bc7243e6fb723833b670e751c35d57aa217ca7948c9dc05758efc738c72c2",
     "instructions": 15,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s453-gcc.lst",
      "moved by": "0x104c",
@@ -5046,7 +5332,14 @@
     "size": 90,
     "code sha256": "9a7949580bd9e32def921d478d74025afc15a2db772716e095aadce65f3b3df6",
     "instructions": 22,
-    "vector instructions": 8,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 1,
+     "movdqa xmm, m128 [0f6f]": 3,
+     "movdqa xmm, xmm [0f6f]": 1,
+     "paddd xmm, xmm [0ffe]": 2,
+     "pmulld xmm, m128 [0f3840]": 1
+    },
+    "on several numbers at once": 8,
     "archived run": {
      "listing": "archive/s453-gcc.lst",
      "moved by": "0x11a0",
@@ -5143,7 +5436,8 @@
     "size": 55,
     "code sha256": "f15bc7243e6fb723833b670e751c35d57aa217ca7948c9dc05758efc738c72c2",
     "instructions": 15,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s453-llvm.lst",
      "moved by": "0x104c",
@@ -5173,7 +5467,8 @@
     "size": 46,
     "code sha256": "02f6330454e9302e90d08551b88ac69b4c92a8e7e41611d4d8d56b1380ea375d",
     "instructions": 15,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/s453-llvm.lst",
      "moved by": "0x11c0",
@@ -5253,7 +5548,8 @@
     "size": 51,
     "code sha256": "e39b68d5bb57fd5d1c680c14e4c371dfbcca7382497702c04356fecd28fd2bf4",
     "instructions": 14,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/sum1d-gcc.lst",
      "moved by": "0x1000",
@@ -5287,7 +5583,15 @@
     "size": 89,
     "code sha256": "4cd13432c985bf0cf6be006335a0ddee63abb842ee9ae013adf1ca8187d3266c",
     "instructions": 25,
-    "vector instructions": 9,
+    "vector instructions": {
+     "movd r32, xmm [0f7e]": 1,
+     "movdqa xmm, xmm [0f6f]": 2,
+     "paddd xmm, m128 [0ffe]": 1,
+     "paddd xmm, xmm [0ffe]": 2,
+     "psrldq xmm, i [0f73/3]": 2,
+     "pxor xmm, xmm [0fef]": 1
+    },
+    "on several numbers at once": 7,
     "archived run": {
      "listing": "archive/sum1d-gcc.lst",
      "moved by": "0x1000",
@@ -5366,7 +5670,8 @@
     "size": 51,
     "code sha256": "e39b68d5bb57fd5d1c680c14e4c371dfbcca7382497702c04356fecd28fd2bf4",
     "instructions": 14,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/sum1d-llvm.lst",
      "moved by": "0x1000",
@@ -5400,7 +5705,16 @@
     "size": 143,
     "code sha256": "3815b0371bc30cdfd42eb9f87af1111b7cd6d4800b098a1bbac7b28482227b00",
     "instructions": 36,
-    "vector instructions": 10,
+    "vector instructions": {
+     "movd r32, xmm [0f7e]": 1,
+     "movdqa xmm, xmm [0f6f]": 1,
+     "movhlps xmm, xmm [0f12]": 1,
+     "paddd xmm, m128 [0ffe]": 2,
+     "paddd xmm, xmm [0ffe]": 2,
+     "phaddd xmm, xmm [0f3802]": 1,
+     "pxor xmm, xmm [0fef]": 2
+    },
+    "on several numbers at once": 7,
     "archived run": {
      "listing": "archive/sum1d-llvm.lst",
      "moved by": "0x1000",
@@ -5481,7 +5795,8 @@
     "size": 64,
     "code sha256": "5a8383feb93bb632ba30275bf64bb856cf6ec1cb828e3ddcdc97cd41355f99aa",
     "instructions": 16,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/vdotr-gcc.lst",
      "moved by": "0x104c",
@@ -5515,7 +5830,16 @@
     "size": 98,
     "code sha256": "745b7a64f4905bcf502acc876c181ec6d40660adabf9b9ceac82388b190a30c4",
     "instructions": 27,
-    "vector instructions": 11,
+    "vector instructions": {
+     "movd r32, xmm [0f7e]": 1,
+     "movdqa xmm, m128 [0f6f]": 1,
+     "movdqa xmm, xmm [0f6f]": 2,
+     "paddd xmm, xmm [0ffe]": 3,
+     "pmulld xmm, m128 [0f3840]": 1,
+     "psrldq xmm, i [0f73/3]": 2,
+     "pxor xmm, xmm [0fef]": 1
+    },
+    "on several numbers at once": 9,
     "archived run": {
      "listing": "archive/vdotr-gcc.lst",
      "moved by": "0x11a0",
@@ -5594,7 +5918,8 @@
     "size": 64,
     "code sha256": "5a8383feb93bb632ba30275bf64bb856cf6ec1cb828e3ddcdc97cd41355f99aa",
     "instructions": 16,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/vdotr-llvm.lst",
      "moved by": "0x104c",
@@ -5628,7 +5953,17 @@
     "size": 185,
     "code sha256": "2b044b7da9eff85b4f06156631bb7999de6d41713aa6905c94f7df7ab1df62ad",
     "instructions": 44,
-    "vector instructions": 16,
+    "vector instructions": {
+     "movd r32, xmm [0f7e]": 1,
+     "movdqa xmm, m128 [0f6f]": 2,
+     "movdqa xmm, xmm [0f6f]": 3,
+     "movhlps xmm, xmm [0f12]": 1,
+     "paddd xmm, xmm [0ffe]": 4,
+     "phaddd xmm, xmm [0f3802]": 1,
+     "pmulld xmm, m128 [0f3840]": 2,
+     "pxor xmm, xmm [0fef]": 2
+    },
+    "on several numbers at once": 13,
     "archived run": {
      "listing": "archive/vdotr-llvm.lst",
      "moved by": "0x11c0",
@@ -5709,7 +6044,8 @@
     "size": 60,
     "code sha256": "bbd500c4fa06cc6b90608015c7ce500915adcc74c0c09e61b3676dd45e3ae263",
     "instructions": 14,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/vpvpv-gcc.lst",
      "moved by": "0x104c",
@@ -5739,7 +6075,12 @@
     "size": 77,
     "code sha256": "ac554e2f082f52b7501040b22f696538b613a7cf6e5c014a633912c32ee04a1f",
     "instructions": 19,
-    "vector instructions": 4,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 1,
+     "movdqa xmm, m128 [0f6f]": 1,
+     "paddd xmm, m128 [0ffe]": 2
+    },
+    "on several numbers at once": 4,
     "archived run": {
      "listing": "archive/vpvpv-gcc.lst",
      "moved by": "0x11a0",
@@ -5818,7 +6159,8 @@
     "size": 60,
     "code sha256": "bbd500c4fa06cc6b90608015c7ce500915adcc74c0c09e61b3676dd45e3ae263",
     "instructions": 14,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/vpvpv-llvm.lst",
      "moved by": "0x104c",
@@ -5848,7 +6190,13 @@
     "size": 175,
     "code sha256": "7bf487a3afc9db12c06bdd3692a4f129f8d78c095942f698a9e7e4405727196e",
     "instructions": 36,
-    "vector instructions": 9,
+    "vector instructions": {
+     "movdqa m128, xmm [0f7f]": 2,
+     "movdqa xmm, m128 [0f6f]": 3,
+     "paddd xmm, m128 [0ffe]": 3,
+     "paddd xmm, xmm [0ffe]": 1
+    },
+    "on several numbers at once": 9,
     "archived run": {
      "listing": "archive/vpvpv-llvm.lst",
      "moved by": "0x11c0",
@@ -5929,7 +6277,8 @@
     "size": 54,
     "code sha256": "5da27a4650f4fa0132895f438c0852b00ce72a2bf092faee8c661a5ab1b4213f",
     "instructions": 13,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/vpv-gcc.lst",
      "moved by": "0x104c",
@@ -5959,7 +6308,12 @@
     "size": 69,
     "code sha256": "7376d448b64583cae8e7b146f2fa94538606dff96f900770fc19ca362edcefa0",
     "instructions": 18,
-    "vector instructions": 3,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 1,
+     "movdqa xmm, m128 [0f6f]": 1,
+     "paddd xmm, m128 [0ffe]": 1
+    },
+    "on several numbers at once": 3,
     "archived run": {
      "listing": "archive/vpv-gcc.lst",
      "moved by": "0x11a0",
@@ -6038,7 +6392,8 @@
     "size": 54,
     "code sha256": "5da27a4650f4fa0132895f438c0852b00ce72a2bf092faee8c661a5ab1b4213f",
     "instructions": 13,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/vpv-llvm.lst",
      "moved by": "0x104c",
@@ -6068,7 +6423,13 @@
     "size": 152,
     "code sha256": "37b265a0731ebc9096e1b4a1322f12083deee2dd3d67c21b61185da832ca42ef",
     "instructions": 33,
-    "vector instructions": 7,
+    "vector instructions": {
+     "movdqa m128, xmm [0f7f]": 2,
+     "movdqa xmm, m128 [0f6f]": 3,
+     "paddd xmm, m128 [0ffe]": 1,
+     "paddd xmm, xmm [0ffe]": 1
+    },
+    "on several numbers at once": 7,
     "archived run": {
      "listing": "archive/vpv-llvm.lst",
      "moved by": "0x11c0",
@@ -6149,7 +6510,8 @@
     "size": 57,
     "code sha256": "5e13413324c4ba788298fb53c214dfb2fad859b1b18f229504414a9ac1d4604f",
     "instructions": 14,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/vpvts-gcc.lst",
      "moved by": "0x104c",
@@ -6179,7 +6541,15 @@
     "size": 90,
     "code sha256": "d16cf63e3d696fc261e5c61f7a7b0098756c7f57151f72daf1d150f06e629cf5",
     "instructions": 22,
-    "vector instructions": 6,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 1,
+     "movd xmm, m32 [0f6e]": 1,
+     "movdqa xmm, m128 [0f6f]": 1,
+     "paddd xmm, m128 [0ffe]": 1,
+     "pmulld xmm, xmm [0f3840]": 1,
+     "pshufd xmm, xmm, i [0f70]": 1
+    },
+    "on several numbers at once": 5,
     "archived run": {
      "listing": "archive/vpvts-gcc.lst",
      "moved by": "0x11a0",
@@ -6259,7 +6629,8 @@
     "size": 57,
     "code sha256": "5e13413324c4ba788298fb53c214dfb2fad859b1b18f229504414a9ac1d4604f",
     "instructions": 14,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/vpvts-llvm.lst",
      "moved by": "0x104c",
@@ -6289,7 +6660,16 @@
     "size": 187,
     "code sha256": "3f744abee66b53c481728385998e8389806ae8ef14858aa5bf2d7e17f353b407",
     "instructions": 40,
-    "vector instructions": 11,
+    "vector instructions": {
+     "movd xmm, r32 [0f6e]": 1,
+     "movdqa m128, xmm [0f7f]": 2,
+     "movdqa xmm, m128 [0f6f]": 3,
+     "paddd xmm, m128 [0ffe]": 1,
+     "paddd xmm, xmm [0ffe]": 1,
+     "pmulld xmm, xmm [0f3840]": 2,
+     "pshufd xmm, xmm, i [0f70]": 1
+    },
+    "on several numbers at once": 10,
     "archived run": {
      "listing": "archive/vpvts-llvm.lst",
      "moved by": "0x11c0",
@@ -6370,7 +6750,8 @@
     "size": 61,
     "code sha256": "22ac970fecd3b561f64b4122be1a5d9e90b7c7a44a07715d09a8da0c864761f3",
     "instructions": 14,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/vpvtv-gcc.lst",
      "moved by": "0x104c",
@@ -6400,7 +6781,13 @@
     "size": 78,
     "code sha256": "fdbb4842156ec8da7b4609f353641cab9fae516f0362798e0319f9bf1fa4ef83",
     "instructions": 19,
-    "vector instructions": 4,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 1,
+     "movdqa xmm, m128 [0f6f]": 1,
+     "paddd xmm, m128 [0ffe]": 1,
+     "pmulld xmm, m128 [0f3840]": 1
+    },
+    "on several numbers at once": 4,
     "archived run": {
      "listing": "archive/vpvtv-gcc.lst",
      "moved by": "0x11a0",
@@ -6479,7 +6866,8 @@
     "size": 61,
     "code sha256": "22ac970fecd3b561f64b4122be1a5d9e90b7c7a44a07715d09a8da0c864761f3",
     "instructions": 14,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/vpvtv-llvm.lst",
      "moved by": "0x104c",
@@ -6509,7 +6897,14 @@
     "size": 176,
     "code sha256": "3519da11b7179e9391b84bb10d2adc356a957d69023b5cc04e29db41ea9658fa",
     "instructions": 36,
-    "vector instructions": 9,
+    "vector instructions": {
+     "movdqa m128, xmm [0f7f]": 2,
+     "movdqa xmm, m128 [0f6f]": 3,
+     "paddd xmm, m128 [0ffe]": 1,
+     "paddd xmm, xmm [0ffe]": 1,
+     "pmulld xmm, m128 [0f3840]": 2
+    },
+    "on several numbers at once": 9,
     "archived run": {
      "listing": "archive/vpvtv-llvm.lst",
      "moved by": "0x11c0",
@@ -6590,7 +6985,8 @@
     "size": 61,
     "code sha256": "5a85a43aefb89e8ce3441f0719be9c4cc25ba6e3122db9cd9ed20b36193b2350",
     "instructions": 14,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/vtv-gcc.lst",
      "moved by": "0x104c",
@@ -6620,7 +7016,12 @@
     "size": 70,
     "code sha256": "3109496311bfb1cd8bfcdbee4be371cf881a404944a443ebe24715f6a3cb6f3e",
     "instructions": 18,
-    "vector instructions": 3,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 1,
+     "movdqa xmm, m128 [0f6f]": 1,
+     "pmulld xmm, m128 [0f3840]": 1
+    },
+    "on several numbers at once": 3,
     "archived run": {
      "listing": "archive/vtv-gcc.lst",
      "moved by": "0x11a0",
@@ -6699,7 +7100,8 @@
     "size": 61,
     "code sha256": "5a85a43aefb89e8ce3441f0719be9c4cc25ba6e3122db9cd9ed20b36193b2350",
     "instructions": 14,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/vtv-llvm.lst",
      "moved by": "0x104c",
@@ -6729,7 +7131,13 @@
     "size": 160,
     "code sha256": "df4461809bc718d1a3ee5e7406b2e690615870e57de69f314bc98943c898b3e3",
     "instructions": 34,
-    "vector instructions": 7,
+    "vector instructions": {
+     "movdqa m128, xmm [0f7f]": 2,
+     "movdqa xmm, m128 [0f6f]": 3,
+     "pmulld xmm, m128 [0f3840]": 1,
+     "pmulld xmm, xmm [0f3840]": 1
+    },
+    "on several numbers at once": 7,
     "archived run": {
      "listing": "archive/vtv-llvm.lst",
      "moved by": "0x11c0",
@@ -6810,7 +7218,8 @@
     "size": 68,
     "code sha256": "308b085ef5e7d30157d87a145eb59322fa103ad8aa960e683c93355e9b7b409e",
     "instructions": 15,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/vtvtv-gcc.lst",
      "moved by": "0x104c",
@@ -6840,7 +7249,12 @@
     "size": 79,
     "code sha256": "a4cdec6cea8caf316a5213fdd32296cb218f1bcd532b5708cafc314abd396fab",
     "instructions": 19,
-    "vector instructions": 4,
+    "vector instructions": {
+     "movaps m128, xmm [0f29]": 1,
+     "movdqa xmm, m128 [0f6f]": 1,
+     "pmulld xmm, m128 [0f3840]": 2
+    },
+    "on several numbers at once": 4,
     "archived run": {
      "listing": "archive/vtvtv-gcc.lst",
      "moved by": "0x11a0",
@@ -6919,7 +7333,8 @@
     "size": 68,
     "code sha256": "308b085ef5e7d30157d87a145eb59322fa103ad8aa960e683c93355e9b7b409e",
     "instructions": 15,
-    "vector instructions": 0,
+    "vector instructions": {},
+    "on several numbers at once": 0,
     "archived run": {
      "listing": "archive/vtvtv-llvm.lst",
      "moved by": "0x104c",
@@ -6949,7 +7364,13 @@
     "size": 200,
     "code sha256": "ca3b505f0d3a9f347541798a1bd02bc5b8f4efb8ab27a3460db20fd16d8f0ff5",
     "instructions": 37,
-    "vector instructions": 9,
+    "vector instructions": {
+     "movdqa m128, xmm [0f7f]": 2,
+     "movdqa xmm, m128 [0f6f]": 3,
+     "pmulld xmm, m128 [0f3840]": 3,
+     "pmulld xmm, xmm [0f3840]": 1
+    },
+    "on several numbers at once": 9,
     "archived run": {
      "listing": "archive/vtvtv-llvm.lst",
      "moved by": "0x11c0",

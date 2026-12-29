@@ -1,0 +1,27 @@
+flags.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+000000000001024c <sum>:
+   1024c:      	cbz	w1, 0x10270 <sum+0x24>
+   10250:      	mov	x8, x0
+   10254:      	mov	w0, wzr
+   10258:      	mov	w9, w1
+   1025c:      	ldr	w10, [x8], #0x4
+   10260:      	subs	x9, x9, #0x1
+   10264:      	add	w0, w10, w0
+   10268:      	b.ne	0x1025c <sum+0x10>
+   1026c:      	ret
+   10270:      	mov	w0, wzr
+   10274:      	ret
+
+0000000000010278 <sum_jumps_first>:
+   10278:      	mov	w8, #0x0                // =0
+   1027c:      	tst	w1, w1
+   10280:      	b	0x10290 <sum_jumps_first+0x18>
+   10284:      	ldr	w9, [x0], #0x4
+   10288:      	add	w8, w8, w9
+   1028c:      	subs	w1, w1, #0x1
+   10290:      	b.ne	0x10284 <sum_jumps_first+0xc>
+   10294:      	mov	w0, w8
+   10298:      	ret

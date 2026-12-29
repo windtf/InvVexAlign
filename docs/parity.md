@@ -5,6 +5,9 @@ This page is written by `parity/report.py` from recorded runs. Do not edit it. T
 - **InvVexAlign now:** 59 of 59 attempted, 59 proved, 0 pending.
   In 57 of these proofs, both functions also stay in the memory of their contract. This is open for `strlen` and `s122-llvm`.
   In 58 of these proofs, both functions also always return. This is open for `strlen`.
+  In 57 of these proofs, every operation has its exact meaning.
+  `s452-gcc` and `s452-llvm` compute with floating-point numbers. There a proof only knows that equal operands give equal results,
+  as in the authors' tool.
 - **InvVexAlign before this work:** proved 0 of these theorems. It proved `paper_example` under its old contract,
   which keeps the buffer away from the image of the program. The theorem has no such condition: B = 0x601038 and N = 1 is one of its inputs,
   and the old proof leaves it out. Its contracts could not state the other 58 at all.
@@ -17,11 +20,11 @@ Every gate is open. The program that decides them does not exist yet, and this p
 | Gate | What is missing |
 | --- | --- |
 | A, existing behaviour | its tests have to pass on the release |
-| B, the 20 public comparisons | 4 of 4 conditions have no test yet |
-| C, the 59 comparisons of the paper | 3 of 6 conditions have no test yet |
+| B, the 20 public comparisons | its tests have to pass on the release |
+| C, the 59 comparisons of the paper | its tests have to pass on the release |
 | D, everything that the original supports | 5 of 5 conditions have no test yet |
 | E, wider coverage | 4 of 4 conditions have no test yet |
-| R, reliability and maintenance | 35 of 134 conditions have no test yet |
+| R, reliability and maintenance | 18 of 134 conditions have no test yet |
 
 The conditions are in [acceptance.toml](../parity/acceptance.toml), each with the tests that show it.
 
