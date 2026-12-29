@@ -19,8 +19,14 @@
 #                         one comparison: prove it or refute it, and check the evidence
 #   make parity-public    the twenty comparisons that anybody can try
 #   make parity-paper     all 59, except those that this series has already settled
-#   make parity-recheck   unpack every run that the results rest on, and check it afresh
+#   make parity-collect   add the runs of this machine to the ledger, and pack them
+#   make parity-fetch     get the packed runs that were published in another branch
+#   make parity-recheck   unpack every run that is on record, and check it afresh
 #   make parity-report    write docs/parity.md and parity/report.json from the recorded runs
+#
+# SERIES=NAME names another series than the current one, and SERIES=trial is for runs that never
+# count. ARGS=... goes to parity/candidate.py, as in make parity-paper ARGS=--dry-run, which only
+# lists what would run.
 #
 # Needs Python 3.12 or later. Rebuilding the fixtures needs clang, lld and llvm
 # (version 18). Running the AArch64 fixtures needs qemu-user, or an AArch64 host.
@@ -31,7 +37,7 @@ VENV := .venv
 BIN := $(VENV)/bin
 READY := $(VENV)/ready
 
-.PHONY: setup solver fixtures check-fixtures appendix lint test demo report mutants proofs extras review parity-prepare parity-baseline parity-case parity-public parity-paper parity-recheck parity-report lock
+.PHONY: setup solver fixtures check-fixtures appendix lint test demo report mutants proofs extras review parity-prepare parity-baseline parity-case parity-public parity-paper parity-collect parity-fetch parity-recheck parity-report lock
 
 setup: $(READY) solver
 
@@ -111,19 +117,29 @@ parity-baseline: setup
 	$(BIN)/python parity/checker.py run --pending
 	$(BIN)/python parity/checker.py collect
 
+CHOSEN = $(if $(SERIES),--series $(SERIES)) $(ARGS)
+
 # Every run starts cold and leaves its evidence in a new folder under .tools/parity/candidate.
 parity-case: setup
-	$(BIN)/python parity/candidate.py run $(or $(CASE),$(error say which one, as in make parity-case CASE=s000-gcc)) $(if $(VARIANT),--variant $(VARIANT))
+	$(BIN)/python parity/candidate.py run $(or $(CASE),$(error say which one, as in make parity-case CASE=s000-gcc)) $(if $(VARIANT),--variant $(VARIANT)) $(CHOSEN)
 
 parity-public: setup
-	$(BIN)/python parity/candidate.py run --public
+	$(BIN)/python parity/candidate.py run --public $(CHOSEN)
 
 parity-paper: setup
-	$(BIN)/python parity/candidate.py run --paper --pending
+	$(BIN)/python parity/candidate.py run --paper --pending $(CHOSEN)
 
+parity-collect: setup
+	$(BIN)/python parity/candidate.py collect $(CHOSEN)
+
+parity-fetch: setup
+	$(BIN)/python parity/candidate.py fetch
+
+# Without SERIES, every series that was published and the current one.
 parity-recheck: setup
+	$(BIN)/python parity/frozen.py --inventories
 	$(BIN)/python parity/series.py check
-	$(BIN)/python parity/candidate.py check
+	$(BIN)/python parity/candidate.py check $(if $(SERIES),,--every) $(CHOSEN)
 
 parity-report: setup
 	$(BIN)/python parity/report.py

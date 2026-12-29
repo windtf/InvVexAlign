@@ -9,11 +9,13 @@ An attempt says what it ran: which comparison, which programs, which tool, which
 budget and with which command. All of that is only worth something next to a list that was there
 before, so judge.py compares each part with the frozen record of the series. The record comes from
 contracts.toml, the case files, the images, plan.toml and the source of the tool. It never comes from
-an attempt.
+an attempt. It also says which comparisons are asked for. So nobody can call a series complete that
+lacks one of them, and nobody can choose them after seeing the answers.
 
 A series belongs to one version of the tool. After a change of the source a new series begins, and
 the old attempts stay where they are, as answers of the old version. The series ``trial`` is never
-frozen. Its record is whatever holds today, and nothing reports it.
+frozen. Its record is whatever holds today, and nothing reports it. An attempt only goes there if
+somebody asks for it by name.
 """
 
 from __future__ import annotations
@@ -25,11 +27,12 @@ import pathlib
 import re
 import sys
 import tomllib
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 
 import contracts
 
 import cases
+from invexalign.bundle import load_json
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -73,11 +76,34 @@ def assistance(case: Mapping) -> str:
     return AUTOMATIC if all(type(value) is int for value in case.get("search", {}).values()) else ASSISTED
 
 
+#: Names for several comparisons at once.
+GROUPS = {
+    "public": lambda: [*contracts.SEED["examples"], *contracts.SEED["public"]],
+    "paper": contracts.names,
+    "variants": contracts.variants,
+}
+
+
+def members(wanted: Iterable[str]) -> list[str]:
+    """The comparisons that some names stand for, each one once. A name that nobody has defined is an error."""
+    found = [name for one in wanted for name in (GROUPS[one]() if one in GROUPS else [one])]
+    if unknown := [name for name in found if name not in {*contracts.names(), *contracts.variants()}]:
+        raise SeriesError(f"there is no comparison {unknown[0]!r}")
+    return list(dict.fromkeys(found))
+
+
+def _program(image: str, path: pathlib.Path, said: Mapping) -> dict:
+    """One of the two programs, as it is here. The case names its digest, too, and they have to be the same."""
+    if (here := sha256(path.read_bytes())) != said["sha256"]:
+        here = f"{here}, and the case says {said['sha256']}"
+    return {"image": image, "sha256": here, "symbol": said["symbol"]}
+
+
 def comparison(name: str) -> dict:
     """What one comparison is about, from the records and not from any run."""
     contract, path = contracts.contract(name), cases.CASES / f"{name}.toml"
     case = tomllib.loads(path.read_text())
-    sides = {side: {"image": getattr(contract, side).image, "sha256": case[side]["sha256"], "symbol": case[side]["symbol"]} for side in ("left", "right")}
+    sides = {side: _program(getattr(contract, side).image, path.parent / case[side]["binary"], case[side]) for side in ("left", "right")}
     parent = contracts.parent(name)
     return {
         "case": parent,
@@ -96,8 +122,9 @@ def comparison(name: str) -> dict:
 def now(name: str) -> dict:
     """The record that this checkout would freeze for a series of this name."""
     return {
-        "schema": 1,
+        "schema": 2,
         "series": name,
+        "requested": members(PLAN["requested"]),
         "plan": {"version": PLAN["version"], "order": PLAN["order"], "budgets": PLAN["profiles"], "retry": PLAN["retry"]},
         "tool": {
             "source sha256": source_digest(),
@@ -117,10 +144,11 @@ def path_of(name: str) -> pathlib.Path:
 def frozen(name: str) -> dict:
     """The record of a series as it was frozen."""
     try:
-        record = json.loads(path_of(name).read_text())
+        record = load_json(path_of(name))
     except OSError:
         raise SeriesError(f"there is no series {name!r}. Freeze it with series.py freeze {name}") from None
-    if record["schema"] != 1 or record["series"] != name:
+    # The records of the first kind do not say which comparisons were asked for. For these the published inventory does.
+    if record["schema"] not in (1, 2) or record["series"] != name:
         raise SeriesError(f"series/{name}.json is not the record of the series {name}")
     return record
 

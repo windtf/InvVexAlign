@@ -950,6 +950,9 @@ checks = [
     "tests/test_parity_candidate.py::test_a_check_is_used_again_for_the_same_files_and_rules_only",
     "tests/test_parity_candidate.py::test_a_check_that_somebody_changed_is_not_used",
     "tests/test_parity_candidate.py::test_the_check_in_a_packed_file_is_never_used",
+    "tests/test_r12.py::test_r12_7_after_a_change_old_evidence_settles_nothing",
+    "tests/test_r12.py::test_r12_7_a_new_check_under_new_rules_counts_again",
+    "tests/test_r12.py::test_r12_7_a_cold_run_is_always_possible",
 ]
 missing = "answers of the solver that a search keeps"
 
@@ -1086,6 +1089,11 @@ checks = [
     "tests/test_recheck.py::test_every_part_of_the_question_counts",
     "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing",
     "tests/test_parity_candidate.py::test_files_that_do_not_fit_together_show_nothing",
+    "tests/test_r12.py::test_r12_1_the_published_series_is_the_reviewed_one",
+    "tests/test_r12.py::test_r12_3_a_check_names_what_is_gone",
+    "tests/test_r12.py::test_r12_4_another_variant_in_its_place",
+    "tests/test_parity_history.py::test_a_ledger_that_does_not_fit_the_published_attempts_is_noticed",
+    "tests/test_parity_history.py::test_an_inventory_and_its_pin_go_together",
 ]
 missing = "the pins of the release"
 
@@ -1112,6 +1120,8 @@ checks = [
     "tests/test_r10.py::test_r10_1_the_reviewers_script",
     "tests/test_r10.py::test_r10_2_and_4_a_proof_without_a_graph_is_refused",
     "tests/test_r10.py::test_r10_6_a_run_without_a_graph_keeps_its_verdict",
+    "tests/test_r12.py::test_r12_9_a_complete_series_holds_in_a_fresh_checkout",
+    "tests/test_r12.py::test_r12_9_bad_evidence_is_turned_down_for_its_own_defect",
 ]
 
 [conditions."9.4-full"]
@@ -1125,6 +1135,7 @@ checks = [
     "tests/test_parity_s000.py::test_v06_the_evidence_is_checked_without_packages_and_from_the_programs",
     "tests/test_recheck.py::test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again",
     "tests/test_parity_s000.py::test_v06_a_difference_needs_the_engine_for_machine_code",
+    "tests/test_r12.py::test_r12_9_a_complete_series_holds_in_a_fresh_checkout",
 ]
 
 # --------------------------------------------------------- 10, capability inventory
@@ -1446,12 +1457,15 @@ gate = "R"
 due = "M1"
 needs = "Another checkout under the same label, another budget, a failed retry, a log cut after its answer and a pending job are each noticed for what they are."
 checks = [
-  "tests/test_parity_checker.py::test_the_run_must_be_what_the_request_says",
-  "tests/test_parity_checker.py::test_what_was_measured_has_to_be_what_was_asked_for",
-  "tests/test_parity_checker.py::test_only_whole_runs_in_the_main_series_count",
-  "tests/test_parity_checker.py::test_the_first_run_that_counts_is_reported_and_later_ones_are_not_picked",
-  "tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer",
-  "tests/test_parity_checker.py::test_a_success_marker_does_not_outweigh_the_exit_status",
+    "tests/test_parity_checker.py::test_the_run_must_be_what_the_request_says",
+    "tests/test_parity_checker.py::test_what_was_measured_has_to_be_what_was_asked_for",
+    "tests/test_parity_checker.py::test_only_whole_runs_in_the_main_series_count",
+    "tests/test_parity_checker.py::test_the_first_run_that_counts_is_reported_and_later_ones_are_not_picked",
+    "tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer",
+    "tests/test_parity_checker.py::test_a_success_marker_does_not_outweigh_the_exit_status",
+    "tests/test_r12.py::test_r12_3_a_check_names_what_is_gone",
+    "tests/test_r12.py::test_r12_5_a_run_that_was_cut_off_stays_known",
+    "tests/test_r12.py::test_r12_6_the_first_run_that_counts_is_the_answer",
 ]
 
 [conditions."N14"]
@@ -1493,8 +1507,10 @@ needs = "Seeds, contracts, expected IDs, probes, hashes, splits, budgets and the
 checks = [
     "tests/test_parity_candidate.py::test_a_series_is_frozen_once",
     "tests/test_parity_candidate.py::test_a_frozen_series_has_to_agree_with_the_records",
-    "tests/test_parity_candidate.py::test_a_run_with_another_version_of_the_tool_is_a_trial",
+    "tests/test_parity_candidate.py::test_a_series_for_another_version_of_the_tool_takes_no_run",
     "tests/test_parity_candidate.py::test_only_a_clean_checkout_can_add_to_a_frozen_series",
+    "tests/test_r12.py::test_r12_2_an_old_series_takes_no_new_run",
+    "tests/test_parity_candidate.py::test_a_checkout_with_changes_starts_no_run_that_could_not_count",
 ]
 missing = "the probes and the inventory of gate D, and pins outside of the change under review"
 
@@ -1508,6 +1524,22 @@ checks = [
     "tests/test_parity_candidate.py::test_the_plan_decides_about_a_second_attempt",
     "tests/test_parity_candidate.py::test_the_ledger_says_what_counts_and_why_the_rest_does_not",
     "tests/test_parity_candidate.py::test_an_attempt_that_was_cut_off_stays_visible",
+    "tests/test_r12.py::test_r12_1_collecting_nothing_loses_nothing",
+    "tests/test_r12.py::test_r12_1_the_make_commands_do_the_same",
+    "tests/test_r12.py::test_r12_2_a_few_runs_on_this_machine_replace_nothing",
+    "tests/test_r12.py::test_r12_2_a_new_run_is_added_once",
+    "tests/test_r12.py::test_r12_4_an_id_with_other_bytes",
+    "tests/test_r12.py::test_r12_4_a_row_that_is_there_twice",
+    "tests/test_r12.py::test_r12_4_a_key_that_is_there_twice",
+    "tests/test_r12.py::test_r12_4_the_same_bytes_are_one_run",
+    "tests/test_r12.py::test_r12_5_collecting_is_cut_off",
+    "tests/test_r12.py::test_r12_5_publishing_is_cut_off",
+    "tests/test_r12.py::test_r12_5_a_run_that_was_cut_off_stays_known",
+    "tests/test_r12.py::test_r12_6_the_first_run_that_counts_is_the_answer",
+    "tests/test_r12.py::test_r12_6_contrary_answers_settle_nothing",
+    "tests/test_parity_history.py::test_a_log_of_launches_that_somebody_changed_is_noticed",
+    "tests/test_parity_history.py::test_the_end_of_a_log_is_protected_once_the_series_is_published",
+    "tests/test_parity_history.py::test_nothing_can_be_published_over_what_was_there",
 ]
 
 [conditions."12.2-evaluator"]
@@ -1520,6 +1552,13 @@ checks = [
     "tests/test_parity_forged.py::test_the_record_of_the_review_settles_nothing",
     "tests/test_parity_candidate.py::test_a_verdict_counts_only_if_both_checks_bear_it_out",
     "tests/test_parity_candidate.py::test_a_ledger_that_somebody_wrote_does_not_survive_a_fresh_judgement",
+    "tests/test_r12.py::test_r12_5_without_its_packed_file_a_run_gives_no_credit",
+    "tests/test_r12.py::test_r12_5_the_genuine_file_brings_the_credit_back",
+    "tests/test_r12.py::test_r12_5_a_damaged_packed_file_is_noticed",
+    "tests/test_r12.py::test_r12_7_report_plan_and_launches_agree",
+    "tests/test_r12.py::test_r12_8_a_part_does_not_pass_for_the_whole",
+    "tests/test_r12.py::test_r12_8_a_run_without_an_answer_is_no_proof",
+    "tests/test_r12.py::test_r12_9_bad_evidence_is_turned_down_for_its_own_defect",
 ]
 missing = "the release command that joins the pinned IDs with all six gates"
 

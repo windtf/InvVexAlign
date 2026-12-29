@@ -457,18 +457,26 @@ def _others(folder: pathlib.Path) -> list[str]:
 
 def load_json(path: pathlib.Path) -> Any:
     """Read one file of a bundle. Two entries with one name are an error, because a reader may see the other one."""
+    return read_json(path.read_text(), path.name)
+
+
+def read_json(text: str, name: str) -> Any:
+    """The same for a text that somebody has read already."""
 
     def table(pairs: list[tuple[str, Any]]) -> dict:
         found = dict(pairs)
         if len(found) < len(pairs):
             twice = next(name for name, times in Counter(name for name, _ in pairs).items() if times > 1)
-            raise ValueError(f"{path.name} has two entries called {twice}")
+            raise ValueError(f"{name} has two entries called {twice}")
         return found
 
     def number(text: str) -> None:
-        raise ValueError(f"{path.name} contains {text}")
+        raise ValueError(f"{name} contains {text}")
 
-    return json.loads(path.read_text(), object_pairs_hook=table, parse_constant=number)
+    try:
+        return json.loads(text, object_pairs_hook=table, parse_constant=number)
+    except json.JSONDecodeError as problem:
+        raise ValueError(f"{name} is not JSON: {problem}") from problem
 
 
 def damaged(folder: pathlib.Path) -> list[str]:

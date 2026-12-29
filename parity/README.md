@@ -18,7 +18,9 @@ The paper [*Semantic Program Alignment for Equivalence Checking*](https://theory
 | `attempts/` | every launch of the authors' checker, sealed, and the ledger that follows from them | `checker.py`, `success.py` |
 | `cases/` | the same 59 comparisons as case files of this project's tool, and five variants | `cases.py` |
 | `plan.toml`, `series/` | how this project's tool runs on them, and what each run of a series has to be | hand, frozen by `series.py` |
-| `attempts/candidate/` | the runs of this project's tool that the results rest on, and a ledger for each series | `candidate.py`, `judge.py` |
+| `attempts/candidate/` | the runs of this project's tool that the results rest on, and for each series a ledger and a log of what was started | `candidate.py`, `judge.py`, `history.py` |
+| `published/` | the inventory of each published series: every run that there has to be, and where its files are | `candidate.py`, `history.py` |
+| `validated/` | what a check by today's rules found out about the runs of a series, also of an older one | `candidate.py` |
 | `baseline/before.json` | what this project's tool said about the 59 before this work | `baseline.py` |
 | `baseline/suite.json`, `baseline/suite.md` | the outcomes of the project's own 40 cases at that time, and the report on them | `suite.py` |
 | `frozen.json`, `reviewed/` | hashes of the state that was reviewed, and a copy of it | `frozen.py` |
@@ -75,9 +77,31 @@ Anybody can write a folder that looks like a run. So a run shows nothing by itse
 2. **Its evidence is checked again.** `judge.py` starts two new processes. One has no installed package and works out the whole proof from the saved semantics. The other lifts both programs again and runs the input of a difference on both of them. Both hold the evidence against the case file of this checkout, which has the hashes of the programs. The solver answers every question again.
 3. **Only then does it count,** and only if its answer is the expected one. Two runs with contradictory answers settle nothing. A run that fails any of this stays where it is as `invalid_evidence`, with the reason, and the comparison stays open. If a check cannot run, or something cuts it off, the run is `unchecked`.
 
-`make parity-paper` leaves out a comparison only if this judge says that it is settled. The page with the results asks the same judge. Its ledger, `attempts/candidate/SERIES.json`, keeps one entry per run, and an entry holds only for the frozen record, the rules and the packed file that it was judged by. If one of them changes, the run no longer counts until somebody judges it again. `make parity-recheck` does that: it unpacks every run of the series into an empty folder and checks everything afresh.
+Which runs count is one decision, and `standing` in `candidate.py` makes it. The report, the score and `make parity-paper`, which leaves out what is settled, all ask there. So nothing can be counted by one of them and run again by another. A run counts only as long as its packed file is here and has its digest, and only for the frozen record and the rules that it was judged by. If one of them changes, it no longer counts until somebody judges it again. The rules are the source of the tool and the four scripts that judge, keep and count the runs.
 
-A series belongs to one version of the tool. After a change of the source, runs go to the series `trial`, which nothing reports, until somebody freezes a new one.
+### No run gets lost
+
+The ledger of a series, `attempts/candidate/SERIES.json`, has one row per run. But a ledger is made from the runs that somebody found, so it cannot say which ones are missing. Three other records can:
+
+- **What was started.** Before a run starts, it gets a line in `attempts/candidate/SERIES.launches`. Each line has the digest of the one before it, so a line that is changed or taken out leaves a trace.
+- **What was published.** `published/SERIES.json` lists the comparisons that somebody asked for, every run with its outcome and the digest of its packed file, and the commit that has these files. `frozen.json` has the digest of this inventory.
+- **What was asked.** The frozen record names the comparisons that the series has to answer, from before its first run.
+
+`python parity/candidate.py collect` puts new runs next to the ones on record. It takes nothing away. If a run is gone that was started or published, if one name stands for two different runs, or if a packed file has other bytes than on record, it says so and leaves the ledger alone. When something cuts it off, the old ledger is still there. If nothing is left of a run but its line in the log, `collect --lost NAME` puts it on record as lost.
+
+`python parity/candidate.py publish --series NAME --ledger-at COMMIT --packs-at COMMIT` writes the inventory and pins it. A later inventory of the same series can only add runs.
+
+A series belongs to one version of the tool. After a change of the source it is closed. Its ledger never changes again, and `candidate.py run` refuses to add a run to it. Experiments go to the series `trial`, which nothing reports, but only if somebody asks for `--series trial`.
+
+### Checking the runs again
+
+`make parity-recheck` takes every run of every published series, unpacks it into an empty folder, and checks everything afresh, as described above. First it prints the digests of the frozen record, the inventory and the ledger that it goes by. It wants every run in the inventory and an answer to every comparison that was asked for. If one is missing or differs, it names it and fails. If a packed file is not in this checkout, it comes from the commit in the inventory, and it has to have its digest there as well.
+
+A run stays what it was, but the rules can get stricter. So the version that checks does not have to be the one that ran:
+
+    python parity/candidate.py check --series m3b --record
+
+This judges the runs of the older series `m3b` by today's rules, and writes what it finds to `validated/`. That record names both sides: the commit and the source of the tool that made the runs, and of the one that checked them. The old records stay as they were. The [results](../docs/parity.md) show for each older run what it said then and what holds today.
 
 ## Four oddities
 

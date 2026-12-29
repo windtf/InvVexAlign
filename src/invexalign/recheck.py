@@ -31,7 +31,7 @@ from .graph import graph_checks
 from .machine import Function
 from .outcome import DIFFERENT, EQUIVALENT, UNDECIDED, Checked, Proof
 from .replay import rerun
-from .rules import EQUIVALENCE, Obligation, Rules
+from .rules import EQUIVALENCE, Obligation, Rules, claim_of
 from .smtlib import SyntaxProblem, read_script
 from .solver import SAT, UNSAT, Answer, Budget, Solver, in_parallel
 
@@ -62,6 +62,10 @@ class Report:
     open: list[str] = field(default_factory=list)
     #: What each engine did with the input of a difference.
     replays: list[Replay] = field(default_factory=list)
+    #: The size of the graph that a proof rests on, and what is wrong with it.
+    structure: dict = field(default_factory=dict)
+    #: How many obligations each claim has of its own, and how many of them hold.
+    tally: dict[str, dict[str, int]] = field(default_factory=dict)
 
     @property
     def accepted(self) -> bool:
@@ -83,12 +87,17 @@ class Report:
             "reproduced": self.reproduced,
             "discharged": self.discharged,
             "lacking": self.lacking,
+            "structure": self.structure,
+            "obligations": self.tally,
             "asked now": self.added,
             "held against a case": self.pinned,
             "lifted again": self.regenerated,
             "doubt": self.doubt,
             "open": self.open,
-            "replays": [{"engine": r.engine, "side": r.side, "result": r.result, "independent": r.independent, "detail": r.detail} for r in self.replays],
+            "replays": [
+                {"engine": r.engine, "side": r.side, "result": r.result, "independent": r.independent, "detail": r.detail, "conflict": r.conflict}
+                for r in self.replays
+            ],
         }
 
 
@@ -287,10 +296,13 @@ def _proof(bundle: Bundle, ask: _Questions, report: Report) -> None:
     if bundle.index.get("graph checks") != (checks if graph.edges else {}):
         report.problems.append("the graph checks in the index are not the ones that this graph passes")
     # But a proof needs a graph that leads from the start through both functions, whatever the index says about it.
-    if report.verdict == EQUIVALENT and (faults := Proof(graph, bundle.ranks, checks, [], problem.contract.profile).structure):
-        report.problems += faults
-        report.lacking = {name: faults for name in claims(problem.contract)}
-        return
+    if report.verdict == EQUIVALENT:
+        faults = Proof(graph, bundle.ranks, checks, [], problem.contract.profile).structure
+        report.structure = {"nodes": len(graph.nodes), "edges": len(graph.edges), "faults": faults}
+        if faults:
+            report.problems += faults
+            report.lacking = {name: faults for name in claims(problem.contract)}
+            return
     try:
         needed = list(_needed(bundle, rows))
     except (ValueError, KeyError, TypeError) as wrong:
@@ -312,6 +324,10 @@ def _proof(bundle: Bundle, ask: _Questions, report: Report) -> None:
     reported = proof({name: _reported(row) for name, row in rows.items() if name in texts})
     report.discharged = sum(c.holds for c in fresh.checked)
     report.lacking = {name: fresh.lacks(name) for name in claims(problem.contract)}
+    for one in fresh.checked:
+        tally = report.tally.setdefault(claim_of(one.obligation.kind, problem.contract.profile), {"required": 0, "discharged": 0})
+        tally["required"] += 1
+        tally["discharged"] += one.holds
     report.problems += _result(bundle, reported, report)
 
 

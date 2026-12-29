@@ -40,7 +40,8 @@ def standing(monkeypatch):
         for row in rows:
             answers.setdefault(row["comparison"], []).append((row["attempt"], row["budget"], row))
         decisions = {name: candidate.decision(name, FROZEN, answers.get(name, [])) for name in FROZEN["comparisons"]}
-        monkeypatch.setattr(candidate, "standing", lambda: {"series": "m3", "attempts": list(rows), "decisions": decisions})
+        head = {"series": "m3", "requested": FROZEN["requested"], "published in": None, "checked by": None, "problems": []}
+        monkeypatch.setattr(report, "series_now", lambda: {**head, "attempts": list(rows), "decisions": decisions})
         return report.data()
 
     return use
@@ -97,7 +98,8 @@ def test_a_run_that_does_not_count_leaves_the_cell_pending_and_stays_visible(led
 
 def test_without_a_run_of_the_present_tool_the_page_says_so(standing):
     found = standing()
-    assert found["now"] == {"series": "m3", "attempted": 0, "proved": [], "pending": contracts.names()}
+    now = {"series": "m3", "attempted": 0, "proved": [], "pending": contracts.names()}
+    assert {key: found["now"][key] for key in now} == now and found["now"]["unsettled"] == [*contracts.names(), *contracts.variants()]
     page = report.page(found)
     assert "**InvVexAlign now:** 0 of 59 attempted, 0 proved, 59 pending." in page and "There is no run yet." in page
     assert all(row["now"] == report.NOT_RUN and row["now attempts"] == [] for row in found["rows"])
@@ -154,7 +156,40 @@ def test_an_attempt_without_a_proof_is_not_a_pending_comparison(standing):
 def test_two_answers_that_contradict_each_other_are_both_shown(standing):
     found = standing(a_run("s000-gcc", "EQUIVALENT"), a_run("s000-gcc", "DIFFERENT", 2))
     assert found["now"]["proved"] == [] and [run["counts"] for run in found["runs"]] == [False, False]
-    assert found["runs"][0]["why not"] == "two attempts contradict each other"
+    first, second = (run["attempt"] for run in found["runs"])
+    assert found["runs"][0]["why not"] == f"two attempts contradict each other: {first} and {second}"
+
+
+def test_a_run_that_no_ledger_has_keeps_the_report_from_being_written(monkeypatch, capsys):
+    """A page about it could be written only here, and it would say less anywhere else."""
+    row = {**a_run("s000-gcc", "EQUIVALENT"), "on record": False}
+    standing = {"series": "m3", "attempts": [row], "decisions": {}}
+    monkeypatch.setattr(report, "series_now", lambda: report._complete(standing))
+    monkeypatch.setattr("sys.argv", ["report.py"])
+    before = {path: path.read_bytes() for path in (report.PAGE, report.DATA)}
+    assert report.main() == 1 and {path: path.read_bytes() for path in before} == before
+    said = capsys.readouterr().err
+    assert said.startswith(f"report: nothing was written. {row['attempt']} is on this machine and in no ledger.")
+    assert report._complete({**standing, "attempts": [{**row, "on record": True}, {**row, "state": candidate.MISSING}]})
+
+
+def test_the_unsettled_comparisons_are_the_ones_that_pending_would_run(standing):
+    """Both ask for the decision, so a run that does not count leaves its comparison unsettled. It is no longer pending, because it was tried."""
+    found = standing(a_run("s000-gcc", "EQUIVALENT"), a_run("strlen", state="timed_out", reason="stopped after 900 seconds"))
+    assert "strlen" in found["now"]["unsettled"] and "strlen" not in found["now"]["pending"]
+    assert len(found["now"]["unsettled"]) == 58 + len(contracts.variants()) and "s000-gcc" not in found["now"]["unsettled"]
+
+
+def test_the_page_shows_the_runs_of_earlier_versions_apart():
+    """What a run said then, and what a check by today's rules found, stand next to each other. No table counts them."""
+    found = report.data()
+    page = report.page(found)
+    assert [one["series"] for one in found["archive"]] == [name for name in candidate.history.names() if name != found["now"]["series"]]
+    for one in found["archive"]:
+        assert one["problems"] == [] and f"**`{one['series']}`**, run by commit " in page and f"published in {one['published in'][:12]}" in page
+        for run in one["runs"]:
+            (line,) = re.findall(rf"^\| `{run['attempt']}` \|.*$", page, re.MULTILINE)
+            assert run["its run said"]["verdict"] in line and run["attempt"] not in {mine["attempt"] for mine in found["runs"]}
 
 
 def test_the_old_proof_counts_under_its_old_contract_only():

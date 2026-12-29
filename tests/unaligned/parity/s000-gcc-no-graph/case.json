@@ -1,0 +1,118 @@
+{
+ "schema": 2,
+ "name": "s000-gcc",
+ "title": "s000 in tsvc-gcc-O1 and s000 in tsvc-gcc-O3",
+ "left": {
+  "binary": "../binaries/tsvc-gcc-O1",
+  "sha256": "0e1c7c388405d08afbcbf7faf26b505bceda4d02695967d22ca39f8f7e73dac4",
+  "symbol": "s000",
+  "isa": "x86_64",
+  "abi": "sysv",
+  "arguments": {
+   "Rdi": "rdi",
+   "Rsi": "rsi",
+   "Rdx": "rdx",
+   "Rcx": "rcx"
+  }
+ },
+ "right": {
+  "binary": "../binaries/tsvc-gcc-O3",
+  "sha256": "c85d9aa7fbeb4b1ce547aea26cdb4e88bd9aa56f3bcaeb5cafb875ebfb3da6cf",
+  "symbol": "s000",
+  "isa": "x86_64",
+  "abi": "sysv",
+  "arguments": {
+   "Rdi": "rdi",
+   "Rsi": "rsi",
+   "Rdx": "rdx",
+   "Rcx": "rcx"
+  }
+ },
+ "contract": {
+  "profile": "historical",
+  "inputs": {
+   "Rdi": 64,
+   "Rsi": 64,
+   "Rdx": 64,
+   "Rcx": 64
+  },
+  "assume": {
+   "count is at most 15": "(bvule Rdi #x000000000000000f)"
+  },
+  "must_admit": {
+   "a count of zero": "(= Rdi #x0000000000000000)",
+   "a count of 15": "(= Rdi #x000000000000000f)"
+  },
+  "regions": [
+   {
+    "name": "a",
+    "address": 6295680,
+    "count": 128,
+    "stride": 4,
+    "align": 4
+   },
+   {
+    "name": "b",
+    "address": 6296192,
+    "count": 128,
+    "stride": 4,
+    "align": 4
+   },
+   {
+    "name": "c",
+    "address": 6296704,
+    "count": 128,
+    "stride": 4,
+    "align": 4
+   },
+   {
+    "name": "d",
+    "address": 6297216,
+    "count": 128,
+    "stride": 4,
+    "align": 4
+   },
+   {
+    "name": "e",
+    "address": 6297728,
+    "count": 128,
+    "stride": 4,
+    "align": 4
+   },
+   {
+    "name": "aa",
+    "address": 6299648,
+    "count": 256,
+    "stride": 4,
+    "align": 4
+   }
+  ]
+ },
+ "tests": {
+  "states": {
+   "file": "../states/tsvc.json",
+   "sha256": "057e2b0d8a63689ccbee87175b83ff250f4e3433db29e28f46b8fea335fd040f"
+  },
+  "samples": 32,
+  "values": {
+   "Rdi": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ]
+  }
+ }
+}

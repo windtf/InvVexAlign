@@ -12,14 +12,16 @@ import signal
 
 import candidate
 import contracts
+import history
 import judge
 import pytest
 import series
+from candidate import Places
 
 from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED
 
 PROVED, REFUTED = "sum1d-gcc", "s000-gcc-wrong-lane"
-FROZEN = series.now(series.TRIAL)
+FROZEN, NAMED = series.now(series.TRIAL), series.now("one")
 ALONE, PROGRAMS = judge.CHECKS
 
 
@@ -31,9 +33,9 @@ def quiet(_):
 def attempts(tmp_path_factory):
     """Two real attempts in a scratch folder, and each has been judged once."""
     work = tmp_path_factory.mktemp("candidate")
-    folders = {name: candidate.attempt(name, "standard", FROZEN, work, quiet) for name in (PROVED, REFUTED)}
+    folders = {name: candidate.attempt(name, "standard", FROZEN, Places(work=work), quiet) for name in (PROVED, REFUTED)}
     for folder in folders.values():
-        candidate.judged(folder, FROZEN, work)
+        candidate.judged(folder, FROZEN, Places(work=work))
     return folders
 
 
@@ -51,7 +53,7 @@ def copy(attempts, tmp_path):
 
 
 def judged(folder, frozen=FROZEN, **options):
-    return candidate.judged(folder, frozen, folder.parents[1], **options)
+    return candidate.judged(folder, frozen, Places(work=folder.parents[1]), **options)
 
 
 def seal(folder):
@@ -307,7 +309,7 @@ def test_a_check_that_cannot_run_says_nothing_about_the_attempt(copy, monkeypatc
     monkeypatch.setattr(candidate, "solver_here", lambda: other)
     found = judged(folder)
     assert (found["state"], found["reason"]) == (judge.UNCHECKED, "the solver here is not the one that was frozen")
-    row = candidate.decided([PROVED], FROZEN, folder.parents[1])[PROVED]
+    row = candidate.decided([PROVED], FROZEN, Places(work=folder.parents[1]))[PROVED]
     assert row["counts"] is None and row["excluded"] == {folder.name: "unchecked: the solver here is not the one that was frozen"}
 
 
@@ -326,7 +328,7 @@ def test_an_attempt_that_was_cut_off_stays_visible(copy):
     judge.begin(folder)
     (folder / judge.RUNNER).write_text(json.dumps({"process": os.getpid(), "boot": "another start of the machine"}))
     assert judged(folder)["state"] == judge.CRASHED
-    row = candidate.decided([PROVED], FROZEN, folder.parents[1])[PROVED]
+    row = candidate.decided([PROVED], FROZEN, Places(work=folder.parents[1]))[PROVED]
     assert row["counts"] is None and row["why"].startswith("crashed: something cut the attempt off")
 
 
@@ -411,8 +413,15 @@ def test_the_budgets_grow():
         ([("1", "standard", answer("timed_out")), ("2", "long", answer("out_of_memory"))], None, "out_of_memory: "),
         ([("1", "standard", MISTAKE)], None, "DIFFERENT: "),
         # Whatever came first, and however often: a contradiction settles nothing.
-        ([("1", "standard", PROOF), ("2", "long", MISTAKE)], None, "two attempts contradict each other"),
-        ([("1", "standard", MISTAKE), ("2", "standard", PROOF), ("3", "standard", PROOF)], None, "two attempts contradict each other"),
+        ([("1", "standard", PROOF), ("2", "long", MISTAKE)], None, "two attempts contradict each other: 1 and 2"),
+        ([("1", "standard", MISTAKE), ("2", "standard", PROOF), ("3", "standard", PROOF)], None, "two attempts contradict each other: 1 and 2"),
+        # That also holds for an answer on record that nobody can check now.
+        ([("1", "standard", {**answer("unchecked"), "reported": DIFFERENT}), ("2", "standard", PROOF)], None, "two attempts contradict each other: 1 and 2"),
+        ([("1", "standard", PROOF), ("2", "standard", {**answer("unavailable"), "reported": DIFFERENT})], None, "two attempts contradict each other: 1 and 2"),
+        ([("1", "standard", {**answer("unchecked"), "reported": EQUIVALENT}), ("2", "standard", PROOF)], "2", ""),
+        # As long as nobody knows what became of a run, it could be the one that says no.
+        ([("1", "standard", PROOF), ("2", "standard", answer("missing"))], None, "missing: "),
+        ([("1", "standard", PROOF), ("2", "standard", answer("lost"))], "1", ""),
         ([("1", "standard", answer("finished", EQUIVALENT, "assisted"))], None, "the search was assisted"),
     ],
 )
@@ -447,8 +456,8 @@ def test_two_attempts_that_contradict_each_other_settle_nothing(attempts, copy, 
 
     monkeypatch.setattr(judge, "ask", ask)
     assert [judged(f, fresh=True).get("verdict") for f in (folder, second)] == [EQUIVALENT, DIFFERENT]
-    row = candidate.decided([PROVED], FROZEN, folder.parents[1])[PROVED]
-    assert (row["counts"], row["why"]) == (None, "two attempts contradict each other")
+    row = candidate.decided([PROVED], FROZEN, Places(work=folder.parents[1]))[PROVED]
+    assert (row["counts"], row["why"]) == (None, f"two attempts contradict each other: {folder.name} and {second.name}")
 
 
 def _time_of(folder):
@@ -488,7 +497,7 @@ def stand_ins(monkeypatch):
 @pytest.mark.parametrize(("good", "status"), [({"paper_example", "strlen"}, 0), ({"strlen"}, 1)])
 def test_a_batch_fails_unless_every_case_comes_out_as_expected(monkeypatch, capsys, stand_ins, good, status):
     stand_ins[1].update(good)
-    monkeypatch.setattr("sys.argv", ["candidate.py", "run", "paper_example", "strlen"])
+    monkeypatch.setattr("sys.argv", ["candidate.py", "run", "paper_example", "strlen", "--series", "trial"])
     assert candidate.main() == status
     said = capsys.readouterr().out
     assert f"{len(good)} of 2 as expected" in said and ("paper_example is open" in said) == (status == 1)
@@ -497,97 +506,160 @@ def test_a_batch_fails_unless_every_case_comes_out_as_expected(monkeypatch, caps
 def test_pending_leaves_out_only_what_is_settled(monkeypatch, capsys, stand_ins):
     ran, good = stand_ins
     good.add("strlen")
-    monkeypatch.setattr("sys.argv", ["candidate.py", "run", "--pending", "paper_example", "strlen"])
+    monkeypatch.setattr("sys.argv", ["candidate.py", "run", "--pending", "paper_example", "strlen", "--series", "trial"])
     assert candidate.main() == 1 and ran == ["paper_example"]
+
+
+def test_a_list_of_what_would_run_runs_nothing(monkeypatch, capsys, stand_ins):
+    ran, good = stand_ins
+    good.add("strlen")
+    monkeypatch.setattr("sys.argv", ["candidate.py", "run", "--pending", "--dry-run", "paper_example", "strlen", "--series", "trial"])
+    assert candidate.main() == 0 and ran == []
+    assert "candidate: paper_example would run" in capsys.readouterr().out
+
+
+def test_a_checkout_with_changes_starts_no_run_that_could_not_count(tmp_path, monkeypatch, capsys, stand_ins):
+    """Its record would say so, and the judge would turn it down. That is known before the run."""
+    monkeypatch.setattr(series, "SERIES", tmp_path)
+    (tmp_path / "one.json").write_text(json.dumps(NAMED))
+    monkeypatch.setattr(candidate, "changed", lambda: True)
+    monkeypatch.setattr("sys.argv", ["candidate.py", "run", "strlen", "--series", "one"])
+    assert candidate.main() == 3 and stand_ins[0] == [] and "changes that are in no commit" in capsys.readouterr().err
 
 
 # ----------------------------------------------------------------- the ledger
 
 
+def places_in(top):
+    return Places(top / "work", top / "ledgers", top / "published", top / "validated", top / "frozen.json", top)
+
+
+def belongs(folder, frozen, revision):
+    """Turn a copy of a trial into an attempt of a frozen series that started from this commit."""
+    record = json.loads((folder / "record.json").read_text())
+    name, place = record["comparison"]["case"], str(pathlib.Path(record["folder"]).with_name(folder.name))
+    name += f"-{record['comparison']['variant']}" if record["comparison"]["variant"] else ""
+    command = judge.command(frozen, name, frozen["plan"]["budgets"]["standard"], record["machine"]["python program"], place)
+    _record(folder, attempt=folder.name, series=frozen["series"], folder=place, revision=revision, **{"frozen sha256": series.digest(frozen)})
+    _run(folder, command=command, process=command)
+    seal(folder)
+    return {"attempt": folder.name, "comparison": name, "budget": "standard", "commit": revision["commit"]}
+
+
+@pytest.fixture(scope="module")
+def recorded(attempts, tmp_path_factory):
+    """Both attempts in a frozen series of their own, with a ledger, the packed files and the launches."""
+    top = tmp_path_factory.mktemp("recorded")
+    places = places_in(top)
+    (top / "series").mkdir()
+    (top / "series" / "one.json").write_text(json.dumps(NAMED))
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(series, "SERIES", top / "series")
+        for folder in attempts.values():
+            copy = shutil.copytree(folder, places.work / "attempts" / folder.name.replace("-trial", "-one"))
+            history.launch("one", NAMED, belongs(copy, NAMED, {"commit": "a" * 64, "changed since": False}), places)
+        assert candidate.collect("one", places, places.ledgers)["open"] == []
+    shutil.rmtree(places.work)
+    return top
+
+
 @pytest.fixture
-def published(attempts, tmp_path, monkeypatch):
-    """A frozen series with both attempts, in a ledger with packed files, as the report finds it."""
+def published(recorded, tmp_path, monkeypatch):
+    """A copy of all that, as the report finds it in another clone. It has no attempts in its work folder."""
+    shutil.copytree(recorded, tmp_path, dirs_exist_ok=True)
     monkeypatch.setattr(series, "SERIES", tmp_path / "series")
-    (tmp_path / "series").mkdir()
-    (tmp_path / "series" / "trial.json").write_text(json.dumps(FROZEN))
-    ledgers, packs = tmp_path / "ledgers", tmp_path / "packs"
-    candidate.collect(FROZEN, attempts[PROVED].parents[1], ledgers, packs)
-    return ledgers, packs
+    return places_in(tmp_path)
 
 
-def standing(published):
-    ledgers, packs = published
-    return candidate.standing("trial", ledgers, (packs,))
+def of(attempts, name):
+    return attempts[name].name.replace("-trial", "-one")
+
+
+def checked(places):
+    return candidate.check("one", [PROVED, REFUTED], places, say=quiet)
 
 
 def test_the_ledger_says_what_counts_and_why_the_rest_does_not(attempts, published):
-    found = standing(published)
+    found = candidate.standing("one", published)
     assert {name for name, row in found["decisions"].items() if row["counts"]} == {PROVED, REFUTED}
-    assert found["decisions"][PROVED]["counts"] == attempts[PROVED].name
+    assert found["decisions"][PROVED]["counts"] == of(attempts, PROVED)
     assert found["decisions"]["strlen"] == {"counts": None, "why": "no attempt", "excluded": {}}
     assert [row["comparison"] for row in found["attempts"]] == [PROVED, REFUTED]
 
 
 def test_a_packed_file_that_changed_no_longer_counts(attempts, published):
-    path = published[1] / f"{attempts[PROVED].name}.tar.xz"
+    path = published.ledgers / f"{of(attempts, PROVED)}.tar.xz"
     path.write_bytes(path.read_bytes() + bytes(1))
-    row = standing(published)["decisions"][PROVED]
-    assert row["counts"] is None and row["why"] == "invalid_evidence: its packed file is not the one that was judged"
-    assert candidate.again("trial", *published[:1], published[1:]) == [f"the packed file of {attempts[PROVED].name} is not the one that was judged"]
+    words = f"the packed file of {of(attempts, PROVED)} in {path} is not the one on record"
+    row = candidate.standing("one", published)["decisions"][PROVED]
+    assert row["counts"] is None and row["why"] == f"invalid_evidence: {words}"
+    assert checked(published)["problems"][0] == words
 
 
 @pytest.mark.parametrize(
     ("change", "words"),
     [
-        (lambda patch: patch.setattr(judge, "policy", lambda: "other rules"), "it was judged by other rules than today's"),
-        (lambda patch: patch.setattr(series, "source_digest", lambda *_: "0" * 64), "it is an attempt of another version of the tool"),
-        (lambda patch: (series.SERIES / "trial.json").write_text(json.dumps({**FROZEN, "note": ""})), "it was judged for another frozen record"),
-        (lambda patch: (series.SERIES / "trial.json").unlink(), "it was judged for another frozen record"),
+        (lambda patch: patch.setattr(judge, "policy", lambda: "other rules"), "unchecked: nobody has checked it by today's rules"),
+        (lambda patch: patch.setattr(series, "source_digest", lambda *_: "0" * 64), "unchecked: nobody has checked it by today's rules"),
+        (
+            lambda patch: (series.SERIES / "one.json").write_text(json.dumps({**NAMED, "note": ""})),
+            "the series one was frozen for something else than what is here: note",
+        ),
     ],
-    ids=["other rules", "another tool", "another record", "no record"],
+    ids=["other rules", "another tool", "another record"],
 )
 def test_an_entry_holds_only_for_the_tool_the_record_and_the_rules_that_it_was_judged_by(published, monkeypatch, change, words):
     change(monkeypatch)
-    found = standing(published)
+    found = candidate.standing("one", published)
     assert not any(row["counts"] for row in found["decisions"].values())
-    assert found["decisions"][PROVED]["why"] == f"unchecked: {words}"
+    assert found["decisions"][PROVED]["why"].startswith(words)
 
 
-def test_a_ledger_that_somebody_wrote_does_not_survive_a_fresh_judgement(published):
+def test_a_ledger_without_its_frozen_record_says_nothing(published):
+    (series.SERIES / "one.json").unlink()
+    for ask in (candidate.standing, candidate.collect, history.gather):
+        with pytest.raises(series.SeriesError, match="there is no series 'one'"):
+            ask("one", published)
+
+
+def test_a_ledger_that_somebody_wrote_does_not_survive_a_fresh_judgement(attempts, published):
     """The report reads the ledger. This is the test behind it, from the packed files alone."""
-    ledgers, packs = published
-    assert candidate.again("trial", ledgers, (packs,)) == []
-    edited(ledgers / "trial.json", lambda found: found["attempts"][0].update(obligations=63))
-    (name,) = {row["attempt"] for row in json.loads((ledgers / "trial.json").read_text())["attempts"] if row["obligations"] == 63}
-    assert candidate.again("trial", ledgers, (packs,)) == [f"not as in the ledger: attempts / {name} / obligations"]
+    assert checked(published)["problems"] == []
+    edited(published.ledger("one"), lambda found: next(r for r in found["attempts"] if r["comparison"] == PROVED).update(verdict=DIFFERENT))
+    assert checked(published)["problems"] == [f"{of(attempts, PROVED)} is on record as finished DIFFERENT, and now it is finished EQUIVALENT"]
+
+
+def test_a_check_that_somebody_wrote_does_not_survive_a_fresh_one(attempts, published):
+    """The report believes the record of a check. A new check says where that record is wrong."""
+    [path] = published.validated.iterdir()
+    edited(path, lambda found: found["attempts"][of(attempts, PROVED)]["answer"].update(state="timed_out"))
+    edited(path, lambda found: found["attempts"].update(nobody=found["attempts"][of(attempts, PROVED)]))
+    [first, second] = checked(published)["problems"]
+    assert first.startswith(f"validated/{path.name} says that {of(attempts, PROVED)} is timed_out")
+    assert second == f"validated/{path.name} speaks of nobody, and nobody knows such an attempt"
 
 
 def test_a_series_without_a_ledger_has_nothing_to_check(published, monkeypatch, capsys):
-    _, packs = published
-    with pytest.raises(series.SeriesError, match="the series trial has no ledger"):
-        candidate.again("trial", packs, (packs,))
+    published.ledger("one").unlink()
+    assert "the series one has no ledger. `candidate.py collect` writes one" in checked(published)["problems"]
     monkeypatch.setattr("sys.argv", ["candidate.py", "check", "--series", "never"])
-    assert candidate.main() == 3 and capsys.readouterr().err == "candidate: the series never has no ledger. `candidate.py collect` writes one\n"
+    assert candidate.main() == 3 and capsys.readouterr().err.startswith("candidate: there is no series 'never'")
 
 
-#: The series with a ledger in this repository, unless its evidence is too large to be here as well.
-LEDGERS = {path.stem: json.loads(path.read_text())["attempts"] for path in sorted(candidate.LEDGERS.glob("*.json"))}
-HERE = [name for name, rows in LEDGERS.items() if all((candidate.LEDGERS / f"{row['attempt']}.tar.xz").is_file() for row in rows)]
-
-
-@pytest.mark.parametrize("name", HERE)
+@pytest.mark.parametrize("name", history.names())
 def test_the_runs_in_this_repository_are_judged_afresh(name):
     """What the page says about the present tool rests on these files alone. `make parity-recheck` does the same."""
-    if series.of_this_tool(series.frozen(name)):
-        assert series.problems(name) == [] and candidate.again(name) == []
-    else:
-        assert not any(row["counts"] for row in candidate.standing(name)["decisions"].values())
+    assert series.problems(name) == []
+    found = candidate.check(name, fetch=False, say=quiet)
+    assert found["problems"] == [] and found["checked"] and set(found["checked"]) <= set(found["expected"])
 
 
-def test_the_check_in_a_packed_file_is_never_used(published, tmp_path):
-    ledgers, packs = published
-    assert candidate.unpack(json.loads((ledgers / "trial.json").read_text()), tmp_path / "work", (packs,)) == []
-    assert [p.name for p in (tmp_path / "work").iterdir()] == ["attempts"]
+def test_the_check_in_a_packed_file_is_never_used(attempts, published, tmp_path):
+    one = of(attempts, PROVED)
+    data = (published.ledgers / f"{one}.tar.xz").read_bytes()
+    assert {name.split("/")[0] for name in history.members(data, one)} == {"attempts", "checks"}
+    history.unpack(data, one, tmp_path / "unpacked")
+    assert [p.name for p in (tmp_path / "unpacked").iterdir()] == ["attempts"]
 
 
 # ------------------------------------------------------------------ the series
@@ -610,12 +682,15 @@ def test_a_frozen_series_has_to_agree_with_the_records(tmp_path, monkeypatch):
         candidate.chosen("one")
 
 
-def test_a_run_with_another_version_of_the_tool_is_a_trial(tmp_path, monkeypatch):
+def test_a_series_for_another_version_of_the_tool_takes_no_run(tmp_path, monkeypatch):
+    """A run could never count there. It is a trial only if somebody asks for one."""
     monkeypatch.setattr(series, "SERIES", tmp_path)
-    (tmp_path / "one.json").write_text(json.dumps({**FROZEN, "series": "one"}))
+    (tmp_path / "one.json").write_text(json.dumps(NAMED))
     assert candidate.chosen("one")["series"] == "one"
     monkeypatch.setattr(series, "source_digest", lambda *_: "0" * 64)
-    assert candidate.chosen("one")["series"] == series.TRIAL
+    with pytest.raises(series.SeriesError, match="the series one was frozen for another version of the tool"):
+        candidate.chosen("one")
+    assert candidate.chosen("trial")["series"] == series.TRIAL
 
 
 def test_only_a_clean_checkout_can_add_to_a_frozen_series(copy):
@@ -623,18 +698,12 @@ def test_only_a_clean_checkout_can_add_to_a_frozen_series(copy):
     frozen = {**FROZEN, "series": "one"}
     renamed = folder.with_name(folder.name.replace("-trial", "-one"))
     folder.rename(renamed)
-    record = json.loads((renamed / "record.json").read_text())
-    place = str(pathlib.Path(record["folder"]).with_name(renamed.name))
-    command = judge.command(frozen, PROVED, frozen["plan"]["budgets"]["standard"], record["machine"]["python program"], place)
-    _record(renamed, attempt=renamed.name, series="one", folder=place, **{"frozen sha256": series.digest(frozen)})
-    _run(renamed, command=command, process=command)
     for revision, state in (
         ({"commit": "", "changed since": False}, judge.INVALID),
         ({"commit": "a" * 64, "changed since": True}, judge.INVALID),
         ({"commit": "a" * 64, "changed since": False}, judge.FINISHED),
     ):
-        _record(renamed, revision=revision)
-        seal(renamed)
+        belongs(renamed, frozen, revision)
         found = judged(renamed, frozen)
         assert found["state"] == state and (state == judge.FINISHED or "clean checkout" in found["reason"]), found
 

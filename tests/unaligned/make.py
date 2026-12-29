@@ -5,8 +5,11 @@
     cd /tmp/before && PYTHONPATH=src:tests python tests/unaligned/make.py second
 
 The same with 3c0375c129e2c1b26c59370b9be8ffba927670d3afd52e1197de93f0f39c2ae8 and ``first`` writes the ones in the
-first format. The solver has given every answer in them, and the old writer has written every file. In ``no-beginning``
-and ``path-left-out``, and in the first format, somebody who wants to be believed has changed the verdict or the claims
+first format, and with 61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56 and ``parity`` the one about a
+comparison of the paper, which the tests of the benchmark runner put into an attempt.
+
+The solver has given every answer in them, and the old writer has written every file. In ``no-beginning`` and
+``path-left-out``, and in the first format, somebody who wants to be believed has changed the verdict or the claims
 afterwards and made the manifest fit again. In all the others nothing was changed.
 
     whole              a finished proof, as the tool found it
@@ -36,6 +39,7 @@ CASES = HERE.parents[1] / "cases"
 #: The case files stand outside the bundles. The strict ones are among the project's first 40 cases.
 STRICT = {"one-bit": CASES / "mix-one-bit.toml", "same": CASES / "mix-x86.toml", "loops": CASES / "bitflip-x86.toml"}
 HISTORICAL = {f"{name}-historical": HERE / "cases" / f"{name}-historical.toml" for name in STRICT}
+PARITY = {"s000-gcc": HERE.parents[1] / "parity" / "cases" / "s000-gcc.toml"}
 
 
 def write(folder, case, outcome):
@@ -79,6 +83,11 @@ def lessened(folder, case, found, solver, edges):
 
 def main(era):
     solver = find_bitwuzla()
+    if era == "parity":
+        for name, path in PARITY.items():
+            case = load(path)
+            write(HERE / "parity" / f"{name}-no-graph", case, without_a_graph(case, run(case, solver, jobs=3), solver))
+        return
     for name, path in (STRICT if era == "first" else STRICT | HISTORICAL).items():
         case = load(path)
         found = run(case, solver, jobs=3)

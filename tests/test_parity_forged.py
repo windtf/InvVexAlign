@@ -28,14 +28,14 @@ def attempt(name, work):
     """A genuine attempt, by the runner that is there."""
     if OLD:
         return candidate.attempt(name, candidate.budgets()[0], "trial", work, say=lambda _: None)
-    return candidate.attempt(name, "standard", candidate.chosen("trial"), work, say=lambda _: None)
+    return candidate.attempt(name, "standard", candidate.chosen("trial"), candidate.Places(work=work), say=lambda _: None)
 
 
 def settled(name, work):
     """Whether ``run --pending`` would leave out this case, and why it would not."""
     if OLD:
         return name in candidate.settled("trial", work), ""
-    found = candidate.decided([name], candidate.chosen("trial"), work)[name]
+    found = candidate.decided([name], candidate.chosen("trial"), candidate.Places(work=work))[name]
     return found["counts"] is not None, found["why"]
 
 

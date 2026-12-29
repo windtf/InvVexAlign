@@ -8,9 +8,13 @@
 # run. "memory_mb" is what each solver process may use. It is the default of the command line tool.
 
 schema = 1
-version = 2
-series = "m3b"
+version = 3
+series = "m3c"
 order = ["standard", "long"]
+
+# What the series has to answer, written down before its first attempt. "public", "paper" and
+# "variants" stand for all comparisons of that kind.
+requested = ["s000-gcc", "s000-gcc-wrong-lane"]
 
 [profiles.standard]
 jobs = 3

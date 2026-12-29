@@ -103,6 +103,11 @@ def finish(folder: pathlib.Path) -> None:
     write_seal(folder)
 
 
+def busy(folder: pathlib.Path) -> bool:
+    """Whether somebody still works on an attempt."""
+    return not (folder / SEAL).is_file() and unsealed(folder)["state"] == RUNNING
+
+
 def unsealed(folder: pathlib.Path) -> dict:
     """What can be said about an attempt without a seal: somebody still works on it, or something cut it off."""
     try:
@@ -114,9 +119,13 @@ def unsealed(folder: pathlib.Path) -> dict:
     return {"state": CRASHED, "reason": "something cut the attempt off, and it has no complete record"}
 
 
+#: Whatever decides which attempts there are, what each one shows, and which one counts.
+RULES = ("judge.py", "series.py", "history.py", "candidate.py")
+
+
 def policy() -> str:
-    """Identifies the rules by which an attempt is judged: this file, the one about frozen records, and the checker."""
-    files = [HERE / name for name in ("judge.py", "series.py")]
+    """Identifies the rules by which an attempt is judged: the files that decide it, and the checker."""
+    files = [HERE / name for name in RULES]
     return sha256("".join([series.source_digest(), *(sha256(p.read_bytes()) for p in files)]).encode())
 
 

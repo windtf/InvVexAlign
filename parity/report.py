@@ -10,7 +10,13 @@ record of the old tool, the ledger of today's tool, and the acceptance matrix. W
 is called pending. It is not a failure, and never counts as one.
 
 Which attempts of today's tool count is not for this program to say. ``candidate.standing``
-says it, and gives the reason for each one that does not.
+says it, and gives the reason for each one that does not. ``run --pending`` asks the same
+question, so it runs exactly the comparisons that are unsettled here.
+
+The tables speak of the current series alone. Runs of earlier versions of the tool have a
+section of their own, with what each one said then and what a check by today's rules found.
+An attempt that is on this machine and in no ledger would make a page that nobody else can
+write. So this program refuses, and says which one to collect first.
 """
 
 from __future__ import annotations
@@ -30,6 +36,12 @@ HERE = pathlib.Path(__file__).resolve().parent
 PAGE = HERE.parent / "docs" / "parity.md"
 DATA = HERE / "report.json"
 NOT_RUN = {"state": "not_run"}
+
+
+class NotRecorded(RuntimeError):
+    """There is an attempt that no ledger has, so a report would leave something out."""
+
+
 GATES = {
     "A": "existing behaviour",
     "B": "the 20 public comparisons",
@@ -93,7 +105,7 @@ def _today(name: str, standing: dict) -> dict:
         return NOT_RUN
     decision = standing["decisions"][name]
     shown = next((row for row in mine if row["attempt"] == decision["counts"]), mine[-1])
-    keys = ("attempt", "state", "verdict", "reason", "claims", "assistance", "obligations", "counters", "budget", "commit", "used")
+    keys = ("attempt", "state", "verdict", "reported", "reason", "claims", "assistance", "obligations", "counters", "budget", "commit", "used")
     return {**{key: shown[key] for key in keys if key in shown}, "counts": decision["counts"] is not None, "why not": decision["why"]}
 
 
@@ -136,18 +148,54 @@ def gates(found: list[dict]) -> dict[str, dict]:
     return state
 
 
+def _complete(standing: dict) -> dict:
+    """The same, if every attempt in it is on record."""
+    for row in standing["attempts"]:
+        if not row["on record"] and row["state"] != candidate.MISSING:
+            raise NotRecorded(f"{row['attempt']} is on this machine and in no ledger. `candidate.py collect --series {standing['series']}` adds it")
+    return standing
+
+
+def series_now() -> dict:
+    """What the attempts of the current series come to. A series that nobody has frozen yet has none."""
+    name = candidate.PLAN["series"]
+    if name in candidate.series.names():
+        return _complete(candidate.standing(name))
+    empty = {"counts": None, "why": "no attempt", "excluded": {}}
+    names = (*contracts.names(), *contracts.variants())
+    head = {"series": name, "requested": candidate.series.members(candidate.PLAN["requested"]), "published in": None, "checked by": None}
+    return {**head, "problems": [f"the series {name} is not frozen yet"], "attempts": [], "decisions": dict.fromkeys(names, empty)}
+
+
+def archive() -> list[dict]:
+    """The series of earlier versions of the tool. They are worth what a check by today's rules finds, and no table counts them."""
+    found = []
+    for name in candidate.history.names():
+        if name == candidate.PLAN["series"]:
+            continue
+        standing = _complete(candidate.standing(name))
+        runs = [{**_run(row, standing["decisions"].get(row["comparison"])), "its run said": row.get("its run said")} for row in standing["attempts"]]
+        head = {key: standing[key] for key in ("series", "requested", "published in", "checked by", "problems")}
+        found.append({**head, "settled": sorted(n for n, row in standing["decisions"].items() if row["counts"]), "runs": runs})
+    return found
+
+
 def data() -> dict:
-    ledger, standing = checker.ledger(), candidate.standing()
+    ledger, standing = checker.ledger(), series_now()
     found, counts = rows(ledger, standing), ledger["summary"]
     return {
-        "schema": 4,
+        "schema": 5,
         "contracts": contracts.contract("s000-gcc").version,
         "now": {
-            "series": standing["series"],
+            **{key: standing[key] for key in ("series", "requested", "published in", "checked by", "problems")},
             "attempted": sum(row["now"] != NOT_RUN for row in found),
             "proved": [row["id"] for row in found if proved(row, "now")],
+            # Nobody has run these.
             "pending": [row["id"] for row in found if row["now"] == NOT_RUN],
+            # `candidate.py run --pending` would run these. It is every comparison and every variant that has no run that counts.
+            "unsettled": [name for name, row in standing["decisions"].items() if row["counts"] is None],
         },
+        "archive": archive(),
         "variants": {name: _today(name, standing) for name in contracts.variants()},
         "runs": [_run(row, standing["decisions"].get(row["comparison"])) for row in standing["attempts"]],
         "before": {
@@ -163,7 +211,7 @@ def data() -> dict:
 
 def _run(row: dict, decision: dict | None) -> dict:
     """One attempt of today's tool, and whether it counts."""
-    keys = ("attempt", "comparison", "budget", "state", "verdict", "obligations", "commit", "used", "pack")
+    keys = ("attempt", "comparison", "budget", "state", "verdict", "reported", "obligations", "commit", "used", "pack", "checked")
     if decision is None:
         return {**{key: row[key] for key in keys if key in row}, "counts": False, "why not": "nobody has defined such a comparison"}
     first = row["attempt"] == decision["counts"]
@@ -308,10 +356,12 @@ def _runs(found: dict) -> list[str]:
         "contract, the two programs, the source of the tool, the solver, the limits and the whole command. `parity/judge.py` holds every run against that",
         "file, and lets two new processes check the evidence, one without any installed package and one from the programs themselves.",
         "It believes nothing that a run says about itself. `make parity-recheck` repeats all of this from the packed files.",
+        "`parity/history.py` knows every run that was started or published, so none of them can disappear from this list.",
         "",
+        *(f"**Something is wrong with the records:** {problem}.\n" for problem in found["now"]["problems"]),
     ]
     if not found["runs"]:
-        return [*lines, "There is no run yet.", ""]
+        return [*lines, "There is no run yet.", "", *_archive(found)]
     lines += ["| Run | Answer | Obligations | Time | Counts |", "| --- | --- | ---: | ---: | --- |"]
     for run in found["runs"]:
         seconds = f"{run['used']['wall seconds']:.0f} s" if "used" in run else ""
@@ -324,7 +374,41 @@ def _runs(found: dict) -> list[str]:
         f"Proofs that count: {', '.join(proofs) or 'none'}.",
         f"Mistakes that were found and confirmed on both programs: {', '.join(wrong) or 'none'}.",
         "",
+        *_archive(found),
     ]
+
+
+def _archive(found: dict) -> list[str]:
+    """The published runs of earlier versions, with what they said then and what they are worth today."""
+    if not found["archive"]:
+        return []
+    lines = [
+        "## Runs of earlier versions",
+        "",
+        "These runs were published, and then the tool changed. They stay as they were, and none of them counts in the tables above. *It said* is only what",
+        "the run itself put on record on that day. *Today's check* comes from two new processes with today's rules, which start from the packed file.",
+        "",
+    ]
+    for one in found["archive"]:
+        made = sorted({run["commit"][:12] for run in one["runs"] if "commit" in run})
+        lines += [f"**`{one['series']}`**, run by commit {' and '.join(made)}, published in {one['published in'][:12]}. {_checked_by(one)}", ""]
+        lines += [f"**Something is wrong with its records:** {problem}.\n" for problem in one["problems"]]
+        lines += ["| Run | It said | Today's check |", "| --- | --- | --- |"]
+        for run in one["runs"]:
+            said = run["its run said"] or {}
+            today = f"holds, {run['verdict']}" if run["state"] == candidate.FINISHED else f"{run['state']}: {run['why not'].partition(': ')[2]}"
+            lines.append(f"| `{run['attempt']}` | {said.get('verdict') or said.get('state', '')} | {today} |")
+        lines.append("")
+    return lines
+
+
+def _checked_by(one: dict) -> str:
+    """Who checked an old series by today's rules, and when."""
+    if (by := one["checked by"]) is None:
+        return "Nobody has checked it by today's rules yet."
+    days = sorted({run["checked"][:10] for run in one["runs"] if "checked" in run})
+    dirty = ", with changes that are in no commit" if by["changed since"] else ""
+    return f"Checked again on {' and '.join(days)} by commit {by['commit'][:12]}{dirty}, with the rules {by['rules sha256'][:12]}."
 
 
 def _proof(row: dict) -> str:
@@ -344,28 +428,42 @@ def texts() -> dict[pathlib.Path, str]:
     return {PAGE: page(found), DATA: json.dumps(found, indent=1) + "\n"}
 
 
-def stale() -> list[str]:
+def stale(written: dict[pathlib.Path, str] | None = None) -> list[str]:
     """The files that do not say what the records say."""
-    return [str(path.relative_to(HERE.parent)) for path, text in texts().items() if not path.exists() or path.read_text() != text]
+    return [str(path.relative_to(HERE.parent)) for path, text in (written or texts()).items() if not path.exists() or path.read_text() != text]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true")
-    if parser.parse_args().check:
-        found = stale()
-        print(f"report: {'out of date: ' + ', '.join(found) if found else 'up to date'}")
-        return 1 if found else 0
-    for path, text in texts().items():
+    options = parser.parse_args()
+    try:
+        written = texts()
+    except NotRecorded as problem:
+        print(f"report: nothing was {'compared' if options.check else 'written'}. {problem}", file=sys.stderr)
+        return 1
+    found = json.loads(written[DATA])
+    problems = [problem for one in (found["now"], *found["archive"]) for problem in one["problems"]]
+    if away := [run["attempt"] for one in (found, *found["archive"]) for run in one["runs"] if run["state"] == candidate.UNAVAILABLE]:
+        print(f"report: the packed files of {len(away)} runs are not here, so they do not count. `candidate.py fetch` gets them")
+    if options.check:
+        old = stale(written)
+        print(f"report: {'out of date: ' + ', '.join(old) if old else 'up to date'}")
+        return 1 if old else 0
+    for path, text in written.items():
         path.write_text(text)
-    found = json.loads(DATA.read_text())
     total, now, reference = len(found["rows"]), found["now"], found["reference"]
     print(f"report: authors' checker {reference['attempted']} of {total} attempted, {len(reference['proved'])} proved")
     print(f"report: InvVexAlign {now['attempted']} of {total} attempted, {len(now['proved'])} proved")
     for run in found["runs"]:
         print(f"report: {run['attempt']} {'counts: ' + run['verdict'] if run['counts'] else 'does not count. ' + run['why not']}")
+    for one in found["archive"]:
+        held = sum(run["state"] == candidate.FINISHED for run in one["runs"])
+        print(f"report: of the {len(one['runs'])} runs of the earlier series {one['series']}, {held} hold by today's rules. They do not count for this version")
+    for problem in problems:
+        print(f"report: {problem}")
     print("report: all six gates are open")
-    return 0
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":
