@@ -1,0 +1,2 @@
+Bitwuzla  installed at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+aligncheck: /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla is Bitwuzla , but this project is pinned to 0.11.1. Run `make solver`, or pass --any-solver-version to accept it.

@@ -1,0 +1,30 @@
+Bitwuzla 0.11.1 is already at /tmp/work/review2/clean/pr1/work/import/repo/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python parity/frozen.py
+frozen: 14 pinned files, 2 revisions, 0 problems
+.venv/bin/python parity/importer.py --check
+importer: 84 files, 0 differ
+.venv/bin/python parity/rebuild.py --check
+build: 14 files, 0 differ
+.venv/bin/python parity/contracts.py --check
+Traceback (most recent call last):
+  File "/tmp/work/review2/clean/pr1/work/import/repo/parity/contracts.py", line 320, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/tmp/work/review2/clean/pr1/work/import/repo/parity/contracts.py", line 311, in main
+    found = [line for name in names() for line in disagreements(name)]
+                                                  ^^^^^^^^^^^^^^^^^^^
+  File "/tmp/work/review2/clean/pr1/work/import/repo/parity/contracts.py", line 294, in disagreements
+    ours, theirs = settings(reference_command(name)), settings(their_command(name))
+                                                               ^^^^^^^^^^^^^^^^^^^
+  File "/tmp/work/review2/clean/pr1/work/import/repo/parity/contracts.py", line 285, in their_command
+    done = subprocess.run(script, cwd=place, env=environment, capture_output=True, text=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/usr/lib/python3.12/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'ruby'
+make: *** [Makefile:85: parity-prepare] Error 1

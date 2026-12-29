@@ -1,0 +1,431 @@
+{
+ "revision": "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa",
+ "base": "3c0375c129e2c1b26c59370b9be8ffba927670d3afd52e1197de93f0f39c2ae8",
+ "the base is an ancestor": true,
+ "runner": "be8e36982ba668245dbbbf4c36528630f2bc18b53d8e1def4469508aa9b6e4ae",
+ "started": "2026-12-29T18:36:43.475Z",
+ "jobs": [
+  {
+   "job": "verify",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:d083fd70a0dcfb82979744de5fcf836cbef0a2ec78b3814f1e207704cc43716b",
+   "checkout": {
+    "commit": "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": true,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-29T18:36:47.145Z",
+     "exit status": 0,
+     "seconds": 14.6,
+     "log": "logs/verify/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "9c5ad8421ee6042659bdd50a52c9a309673d2162c3f9a5bd0b593a623248f48e"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": true,
+     "script": "make setup",
+     "started": "2026-12-29T18:37:01.833Z",
+     "exit status": 0,
+     "seconds": 36.3,
+     "log": "logs/verify/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "Run both cases of Appendix A",
+     "in the workflow": true,
+     "script": "make appendix",
+     "started": "2026-12-29T18:37:38.237Z",
+     "exit status": 0,
+     "seconds": 0.2,
+     "log": "logs/verify/03-run-both-cases-of-appendix-a.log",
+     "sha256": "d277f4b4923c543de72ce44641daad435026850c809bc736b547228118bde2e5"
+    },
+    {
+     "step": "Rebuild the fixtures and compare",
+     "in the workflow": true,
+     "script": "make check-fixtures",
+     "started": "2026-12-29T18:37:38.545Z",
+     "exit status": 0,
+     "seconds": 2.6,
+     "log": "logs/verify/04-rebuild-the-fixtures-and-compare.log",
+     "sha256": "c66b97e0fd27762f7ab93f2f2097fa1c7c0fa94e4d9069684ba9f620ab1521d6"
+    },
+    {
+     "step": "Lint",
+     "in the workflow": true,
+     "script": "make lint",
+     "started": "2026-12-29T18:37:41.239Z",
+     "exit status": 0,
+     "seconds": 0.3,
+     "log": "logs/verify/05-lint.log",
+     "sha256": "a0c73bfa201419aa54055b6516148209b963c6edfb69cff492c191d987df4086"
+    },
+    {
+     "step": "Test",
+     "in the workflow": true,
+     "script": "make test",
+     "started": "2026-12-29T18:37:41.615Z",
+     "exit status": 0,
+     "seconds": 1612.6,
+     "log": "logs/verify/06-test.log",
+     "sha256": "1a05c450f26a76e5f1a00dc74029e982d41b77bec91661c19e799f8a79602356"
+    },
+    {
+     "step": "Run the demonstration",
+     "in the workflow": true,
+     "script": "make demo",
+     "started": "2026-12-29T19:04:34.290Z",
+     "exit status": 0,
+     "seconds": 66.1,
+     "log": "logs/verify/07-run-the-demonstration.log",
+     "sha256": "8b3f994054ab7d08a9b5797b31b662039e3a311b27d38f33766b36fc364258a1"
+    },
+    {
+     "step": "What this job ran on",
+     "in the workflow": false,
+     "script": "echo \"system: $(. /etc/os-release; echo \"$PRETTY_NAME\")\"\necho \"kernel: $(uname -srm)\"\necho \"processor: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs), $(nproc) of $(grep -c ^processor /proc/cpuinfo) cores for this job\"\necho \"processor features: $(grep -m1 ^flags /proc/cpuinfo | cut -d: -f2 | tr ' ' '\\n' | grep -x -E 'sse4_2|popcnt|avx|avx2|bmi1|bmi2|fma|f16c|avx512f' | tr '\\n' ' ')\"\necho \"memory: $(grep MemTotal /proc/meminfo | awk '{print $2, $3}')\"\necho \"virtualisation: $(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) $(grep -q hypervisor /proc/cpuinfo && echo hypervisor), in a container\"\necho \"ptrace_scope: $(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null || echo 'no yama')\"\necho \"seccomp: $(grep Seccomp: /proc/self/status | awk '{print $2}')\"\necho \"user: $(id)\"\necho \"python: $(python3 --version 2>&1)\"\nfor tool in git make gcc clang-18 ld.lld-18 llvm-objdump-18 qemu-aarch64 qemu-x86_64; do\n  command -v $tool >/dev/null && echo \"$tool: $($tool --version 2>/dev/null | head -1)\"\ndone\nif [ -x .venv/bin/python ]; then\n  echo \"python of the tests: $(.venv/bin/python --version)\"\n  .venv/bin/python -m pip list --format=freeze --disable-pip-version-check | sed 's/^/package: /'\nfi\necho \"requirements.lock: $(sha256sum requirements.lock | cut -d' ' -f1)\"\nif [ -x .tools/bitwuzla/bin/bitwuzla ]; then\n  echo \"bitwuzla: $(.tools/bitwuzla/bin/bitwuzla --version)\"\n  echo \"bitwuzla program: $(sha256sum .tools/bitwuzla/bin/bitwuzla | cut -d' ' -f1)\"\nfi\n\nif [ -x .venv/bin/python ] && [ -f src/invexalign/tracing.py ]; then\n  PYTHONPATH=src .venv/bin/python - <<'PYTHON'\nimport ctypes, os, signal\n# A child that stops itself, and an execution breakpoint in a debug register of that child.\nlibc = ctypes.CDLL(None, use_errno=True)\nlibc.ptrace.argtypes = [ctypes.c_long] * 4\nlibc.ptrace.restype = ctypes.c_long\nchild = os.fork()\nif child == 0:\n    libc.ptrace(0, 0, 0, 0)\n    os.kill(os.getpid(), signal.SIGSTOP)\n    os._exit(0)\nos.waitpid(child, 0)\nprint(\"ptrace: works\")\nOFFSET = 848  # offsetof(struct user, u_debugreg)\nwrote = libc.ptrace(6, child, OFFSET, 0x1000), libc.ptrace(6, child, OFFSET + 56, 1)\nprint(\"debug registers:\", \"work\" if wrote == (0, 0) else f\"refused, errno {ctypes.get_errno()}\")\nos.kill(child, signal.SIGKILL)\nos.waitpid(child, 0)\nPYTHON\nfi",
+     "started": "2026-12-29T19:05:40.641Z",
+     "exit status": 0,
+     "seconds": 0.9,
+     "log": "logs/verify/08-what-this-job-ran-on.log",
+     "sha256": "97013f5ac31cf9a2672752b2443bae029912a4f120991a41a341ab309a7ae244"
+    },
+    {
+     "step": "The names of all tests",
+     "in the workflow": false,
+     "script": ".venv/bin/python -m pytest --collect-only -q -o addopts=",
+     "started": "2026-12-29T19:05:41.640Z",
+     "exit status": 0,
+     "seconds": 9.5,
+     "log": "logs/verify/09-the-names-of-all-tests.log",
+     "sha256": "bcba8e274d27e1329836b51972ee35f9a50a22eb41f9ccbfd73797426f08b4e8"
+    }
+   ]
+  },
+  {
+   "job": "recheck",
+   "passed": false,
+   "failed steps": [
+    "Check the saved proofs again"
+   ],
+   "image": "sha256:68f33c01221007f13e0eab7cbc3df2592a879fa71c02ff49d63634eb248c8a52",
+   "checkout": {
+    "commit": "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Make sure that angr and Z3 are absent",
+     "in the workflow": true,
+     "script": "for package in angr claripy pyvex z3 unicorn; do\n  if python3 -c \"import $package\" 2>/dev/null; then echo \"$package is installed\"; exit 1; fi\ndone\nif command -v z3; then echo \"z3 is installed\"; exit 1; fi",
+     "started": "2026-12-29T19:05:56.363Z",
+     "exit status": 0,
+     "seconds": 0.2,
+     "log": "logs/recheck/01-make-sure-that-angr-and-z3-are-absent.log",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "step": "Check the saved proofs again",
+     "in the workflow": true,
+     "script": "python3 tools/get_bitwuzla.py\nfor run in runs/bitflip-x86 runs/bitflip-cross proofs/bitflip-x86 proofs/bitflip-cross; do\n  PYTHONPATH=src python3 -m invexalign.cli recheck \"$run\"\ndone",
+     "started": "2026-12-29T19:05:56.695Z",
+     "exit status": 3,
+     "seconds": 1.2,
+     "log": "logs/recheck/02-check-the-saved-proofs-again.log",
+     "sha256": "84cbe7a6ce5d5295636936c44a3f61d1e2280525687de4d7a5df0bc0f5d11e97"
+    },
+    {
+     "step": "What this job ran on",
+     "in the workflow": false,
+     "script": "echo \"system: $(. /etc/os-release; echo \"$PRETTY_NAME\")\"\necho \"kernel: $(uname -srm)\"\necho \"processor: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs), $(nproc) of $(grep -c ^processor /proc/cpuinfo) cores for this job\"\necho \"processor features: $(grep -m1 ^flags /proc/cpuinfo | cut -d: -f2 | tr ' ' '\\n' | grep -x -E 'sse4_2|popcnt|avx|avx2|bmi1|bmi2|fma|f16c|avx512f' | tr '\\n' ' ')\"\necho \"memory: $(grep MemTotal /proc/meminfo | awk '{print $2, $3}')\"\necho \"virtualisation: $(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) $(grep -q hypervisor /proc/cpuinfo && echo hypervisor), in a container\"\necho \"ptrace_scope: $(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null || echo 'no yama')\"\necho \"seccomp: $(grep Seccomp: /proc/self/status | awk '{print $2}')\"\necho \"user: $(id)\"\necho \"python: $(python3 --version 2>&1)\"\nfor tool in git make gcc clang-18 ld.lld-18 llvm-objdump-18 qemu-aarch64 qemu-x86_64; do\n  command -v $tool >/dev/null && echo \"$tool: $($tool --version 2>/dev/null | head -1)\"\ndone\nif [ -x .venv/bin/python ]; then\n  echo \"python of the tests: $(.venv/bin/python --version)\"\n  .venv/bin/python -m pip list --format=freeze --disable-pip-version-check | sed 's/^/package: /'\nfi\necho \"requirements.lock: $(sha256sum requirements.lock | cut -d' ' -f1)\"\nif [ -x .tools/bitwuzla/bin/bitwuzla ]; then\n  echo \"bitwuzla: $(.tools/bitwuzla/bin/bitwuzla --version)\"\n  echo \"bitwuzla program: $(sha256sum .tools/bitwuzla/bin/bitwuzla | cut -d' ' -f1)\"\nfi",
+     "started": "2026-12-29T19:05:57.932Z",
+     "exit status": 0,
+     "seconds": 0.1,
+     "log": "logs/recheck/03-what-this-job-ran-on.log",
+     "sha256": "673988c73a605645f0754105e0827c1f0f3a83f1f55a2cfb243b78523442fe0c"
+    }
+   ]
+  },
+  {
+   "job": "import",
+   "passed": false,
+   "failed steps": [
+    "Make the import again, build the programs again with the old compilers, and run P01 to P06"
+   ],
+   "image": "sha256:d083fd70a0dcfb82979744de5fcf836cbef0a2ec78b3814f1e207704cc43716b",
+   "checkout": {
+    "commit": "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-29T18:36:46.526Z",
+     "exit status": 0,
+     "seconds": 13.5,
+     "log": "logs/import/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "1d6b0eb9bb561dfb8496a0abd85c646af60025045bf44b4d1be17c7a1897a48e"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-29T18:37:00.057Z",
+     "exit status": 0,
+     "seconds": 36.4,
+     "log": "logs/import/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "ec31cc54f1f63c0d8c73cd9d74f5a2a0088a8bcea99a49f2f202acdda147cdd8"
+    },
+    {
+     "step": "Make the import again, build the programs again with the old compilers, and run P01 to P06",
+     "in the workflow": false,
+     "script": "make parity-prepare",
+     "started": "2026-12-29T18:37:36.623Z",
+     "exit status": 2,
+     "seconds": 157.6,
+     "log": "logs/import/03-make-the-import-again-build-the-programs-again-with-the-old-.log",
+     "sha256": "38b135c55619d425889c0ac0dc38e10af1665da63be19c294f75e349348a4a51"
+    },
+    {
+     "step": "P01 to P06, test by test",
+     "in the workflow": false,
+     "script": ".venv/bin/python -m pytest -o addopts= -v tests/test_parity_listing.py",
+     "started": "2026-12-29T18:40:14.295Z",
+     "exit status": 0,
+     "seconds": 3.2,
+     "log": "logs/import/04-p01-to-p06-test-by-test.log",
+     "sha256": "b5d99c31fc8fbe483a756c799bbcb93704a9e1e0083ab5103c97581efca260d1"
+    },
+    {
+     "step": "R5 on the reviewed code and on this revision",
+     "in the workflow": false,
+     "script": "make review FINDING=R5",
+     "started": "2026-12-29T18:40:17.607Z",
+     "exit status": 0,
+     "seconds": 13.7,
+     "log": "logs/import/05-r5-on-the-reviewed-code-and-on-this-revision.log",
+     "sha256": "73aa116606cd11565323fe26298b6d18ec3e0519423bf53eb582140136b693dd"
+    },
+    {
+     "step": "The 59 comparisons with the tool as it was before this work",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/baseline.py --check",
+     "started": "2026-12-29T18:40:31.394Z",
+     "exit status": 0,
+     "seconds": 47.3,
+     "log": "logs/import/06-the-59-comparisons-with-the-tool-as-it-was-before-this-work.log",
+     "sha256": "dffe7af5a0e766b928830572f843e6bb4c84ae1a7c8f9eed011470f444ef4db5"
+    },
+    {
+     "step": "The report agrees with the records",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/report.py --check",
+     "started": "2026-12-29T18:41:18.848Z",
+     "exit status": 0,
+     "seconds": 11.1,
+     "log": "logs/import/07-the-report-agrees-with-the-records.log",
+     "sha256": "352eeef4ecf375739a5abf4edadc72c3dd20147250d7226307c5bf035f3a4208"
+    },
+    {
+     "step": "The reference runs that are still pending",
+     "in the workflow": false,
+     "script": "python3 - <<'PYTHON'\nimport json\nfound = json.load(open('parity/attempts/ledger.json'))['summary']\nprint(found['attempted'], 'of 59 attempted:', ' '.join(found['main']))\nprint(len(found['pending']), 'pending:', ' '.join(found['pending']))\nassert found['attempted'] + len(found['pending']) == 59 and not set(found['main']) & set(found['pending'])\nPYTHON",
+     "started": "2026-12-29T18:41:30.046Z",
+     "exit status": 0,
+     "seconds": 0.2,
+     "log": "logs/import/08-the-reference-runs-that-are-still-pending.log",
+     "sha256": "ea7e52839559e9b74e06252371067febcf459968328d9cd1167ae29b50c36c1f"
+    }
+   ]
+  },
+  {
+   "job": "original-40",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:d083fd70a0dcfb82979744de5fcf836cbef0a2ec78b3814f1e207704cc43716b",
+   "checkout": {
+    "commit": "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa",
+    "changed files before the first step": [],
+    "changed files after the last step": [
+     " M docs/benchmark.md"
+    ]
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-29T18:36:47.145Z",
+     "exit status": 0,
+     "seconds": 13.5,
+     "log": "logs/original-40/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "f8b3b53ecb8bf4cbf20e959d72eed2eb4615b3d842e43c8cb585169f4395662c"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-29T18:37:00.739Z",
+     "exit status": 0,
+     "seconds": 37.2,
+     "log": "logs/original-40/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "Run the project's own 40 cases",
+     "in the workflow": false,
+     "script": "make report",
+     "started": "2026-12-29T18:37:37.987Z",
+     "exit status": 0,
+     "seconds": 682.3,
+     "log": "logs/original-40/03-run-the-project-s-own-40-cases.log",
+     "sha256": "4d0559337a6e90741a744482e81485a47da810fc766a62f03922cf8b692c4ebe"
+    },
+    {
+     "step": "Compare their outcomes, name by name, with those from before this work",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/suite.py",
+     "started": "2026-12-29T18:49:00.374Z",
+     "exit status": 0,
+     "seconds": 0.2,
+     "log": "logs/original-40/04-compare-their-outcomes-name-by-name-with-those-from-before-t.log",
+     "sha256": "4046ccb22987b4c14d8f2425b66fceffd8981942c3f866304ca0bdacca3aa069"
+    }
+   ]
+  }
+ ],
+ "ended": "2026-12-29T19:05:58.367Z",
+ "tests": {
+  "tests": 1825,
+  "passed": 1806,
+  "failure": 0,
+  "error": 0,
+  "skipped": 19,
+  "not passed": [
+   {
+    "test": "tests/test_parity_contracts.py::test_our_command_asks_for_what_the_authors_script_asks_for[paper_example]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_our_command_asks_for_what_the_authors_script_asks_for[strlen]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_our_command_asks_for_what_the_authors_script_asks_for[aplas17]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_our_command_asks_for_what_the_authors_script_asks_for[s000-gcc]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_our_command_asks_for_what_the_authors_script_asks_for[s112-llvm]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_our_command_asks_for_what_the_authors_script_asks_for[s176-gcc]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_our_command_asks_for_what_the_authors_script_asks_for[sum1d-gcc]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_our_command_asks_for_what_the_authors_script_asks_for[vpvts-llvm]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[contract-change0---assume]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[contract-change1---live_out]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[contract-change2---def_in]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[contract-change3---heap_out]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[contract-change4---stack_out]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[contract-change5---rodata]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[search-change6---target_bound]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[search-change7---rewrite_bound]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[search-change8---testcases]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[search-change9---solver]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_swaps_the_programs_is_caught",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   }
+  ]
+ }
+}

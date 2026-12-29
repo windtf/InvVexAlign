@@ -1,0 +1,4 @@
+python3 fixtures/build.py --check
+fixtures: all 16 files match the committed manifest
+python3 tools/bind_cases.py --check
+cases: every case names the current binaries

@@ -1,0 +1,72 @@
+system: Ubuntu 24.04.5 LTS
+kernel: Linux 6.18.44-fc-v5796 x86_64
+processor: Intel(R) Xeon(R) Processor @ 2.10GHz, 3 of 4 cores for this job
+processor features: fma sse4_2 popcnt avx f16c bmi1 avx2 bmi2 avx512f 
+memory: 16473216 kB
+virtualisation:  hypervisor, in a container
+ptrace_scope: no yama
+seccomp: 0
+user: uid=1001(runner) gid=1001(runner) groups=1001(runner)
+python: Python 3.12.3
+git: git version 2.43.0
+make: GNU Make 4.3
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+clang-18: Ubuntu clang version 18.1.3 (1ubuntu1)
+ld.lld-18: Ubuntu LLD 18.1.3 (compatible with GNU linkers)
+llvm-objdump-18: Ubuntu LLVM version 18.1.3
+qemu-aarch64: qemu-aarch64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+qemu-x86_64: qemu-x86_64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+python of the tests: Python 3.12.3
+package: angr==10.0.10
+package: angr-data==0.4.1
+package: archinfo==10.0.10
+package: arpy==1.1.1
+package: bitarray==3.13.0
+package: bitstring==4.4.0
+package: cachetools==8.0.5
+package: capstone==5.0.9
+package: cart==1.2.3
+package: cffi==2.1.1
+package: cle==10.0.10
+package: cxxheaderparser==2.2.0
+package: gitdb==4.0.12
+package: GitPython==3.2.1
+package: iniconfig==2.3.1
+package: invexalign==0.1.0
+package: lmdb==3.0.0
+package: markdown-it-py==4.4.0
+package: mdurl==0.1.2
+package: minidump==0.0.24
+package: msgspec==0.23.0
+package: mulpyplexer==0.9
+package: networkx==3.7
+package: packaging==26.4
+package: pefile==2024.8.26
+package: pip==24.0
+package: platformdirs==4.16.0
+package: pluggy==1.7.0
+package: protobuf==7.37.1
+package: psutil==7.2.2
+package: pycparser==3.12
+package: pycryptodome==4.8.1
+package: pydemumble==0.1.3
+package: pyelftools==0.33
+package: Pygments==2.21.1
+package: pypcode==4.1.0
+package: pytest==9.1.1
+package: pyvex==10.0.10
+package: pyxbe==1.0.4
+package: pyxdia==0.1.1
+package: rich==15.0.0
+package: ruff==0.16.9
+package: setuptools==84.2.1
+package: smmap==5.0.3
+package: sortedcontainers==2.4.0
+package: tibs==0.5.7
+package: typing_extensions==4.16.0
+package: uefi_firmware==1.17
+package: unicorn==2.1.4
+package: z3-solver==5.5.0.0
+requirements.lock: e5740f20a5a7636432d28029be825afec7ab5b381b5d765f72900df57c763439
+bitwuzla: 0.11.1
+bitwuzla program: 050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33

@@ -1,0 +1,9 @@
+# The second job of the workflow: a new Ubuntu 24.04 with Python's standard library and nothing of ours.
+# The static build of Bitwuzla still asks the system for libmpfr and libgmp. GitHub's runner has both.
+FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
+COPY ca-bundle.crt /opt/runner/ca-bundle.crt
+COPY apt-proxy.conf /etc/apt/apt.conf.d/90proxy
+RUN sed -i 's|http://|https://|' /etc/apt/sources.list.d/ubuntu.sources \
+ && apt-get update --quiet \
+ && apt-get install --yes --quiet --no-install-recommends git libgmp10 libmpfr6 python3
+RUN useradd --create-home --uid 1001 --shell /bin/bash runner

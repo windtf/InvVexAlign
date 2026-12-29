@@ -1,0 +1,179 @@
+{
+ "revision": "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa",
+ "base": "3c0375c129e2c1b26c59370b9be8ffba927670d3afd52e1197de93f0f39c2ae8",
+ "the base is an ancestor": true,
+ "runner": "0a31ff686ee32622c89a3aa6bb145f3c17479d6d13e55c3f9598dca8baafff93",
+ "started": "2026-12-29T19:06:47.953Z",
+ "left out": [
+  "verify"
+ ],
+ "jobs": [
+  {
+   "job": "recheck",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:59b9af699644054e344148949efaeda457df82a3a877c7b304aa159fd0451006",
+   "checkout": {
+    "commit": "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Make sure that angr and Z3 are absent",
+     "in the workflow": true,
+     "script": "for package in angr claripy pyvex z3 unicorn; do\n  if python3 -c \"import $package\" 2>/dev/null; then echo \"$package is installed\"; exit 1; fi\ndone\nif command -v z3; then echo \"z3 is installed\"; exit 1; fi",
+     "started": "2026-12-29T19:06:50.977Z",
+     "exit status": 0,
+     "seconds": 0.1,
+     "log": "logs/recheck/01-make-sure-that-angr-and-z3-are-absent.log",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "step": "Check the saved proofs again",
+     "in the workflow": true,
+     "script": "python3 tools/get_bitwuzla.py\nfor run in runs/bitflip-x86 runs/bitflip-cross proofs/bitflip-x86 proofs/bitflip-cross; do\n  PYTHONPATH=src python3 -m invexalign.cli recheck \"$run\"\ndone",
+     "started": "2026-12-29T19:06:51.186Z",
+     "exit status": 0,
+     "seconds": 25.5,
+     "log": "logs/recheck/02-check-the-saved-proofs-again.log",
+     "sha256": "169924cd71a99661cb52a27e15e5820e8b3deec1218da596b6bf9d75a7e17ad8"
+    },
+    {
+     "step": "What this job ran on",
+     "in the workflow": false,
+     "script": "echo \"system: $(. /etc/os-release; echo \"$PRETTY_NAME\")\"\necho \"kernel: $(uname -srm)\"\necho \"processor: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs), $(nproc) of $(grep -c ^processor /proc/cpuinfo) cores for this job\"\necho \"processor features: $(grep -m1 ^flags /proc/cpuinfo | cut -d: -f2 | tr ' ' '\\n' | grep -x -E 'sse4_2|popcnt|avx|avx2|bmi1|bmi2|fma|f16c|avx512f' | tr '\\n' ' ')\"\necho \"memory: $(grep MemTotal /proc/meminfo | awk '{print $2, $3}')\"\necho \"virtualisation: $(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) $(grep -q hypervisor /proc/cpuinfo && echo hypervisor), in a container\"\necho \"ptrace_scope: $(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null || echo 'no yama')\"\necho \"seccomp: $(grep Seccomp: /proc/self/status | awk '{print $2}')\"\necho \"user: $(id)\"\necho \"python: $(python3 --version 2>&1)\"\nfor tool in git make gcc clang-18 ld.lld-18 llvm-objdump-18 qemu-aarch64 qemu-x86_64; do\n  command -v $tool >/dev/null && echo \"$tool: $($tool --version 2>/dev/null | head -1)\"\ndone\nif [ -x .venv/bin/python ]; then\n  echo \"python of the tests: $(.venv/bin/python --version)\"\n  .venv/bin/python -m pip list --format=freeze --disable-pip-version-check | sed 's/^/package: /'\nfi\necho \"requirements.lock: $(sha256sum requirements.lock | cut -d' ' -f1)\"\nif [ -x .tools/bitwuzla/bin/bitwuzla ]; then\n  echo \"bitwuzla: $(.tools/bitwuzla/bin/bitwuzla --version)\"\n  echo \"bitwuzla program: $(sha256sum .tools/bitwuzla/bin/bitwuzla | cut -d' ' -f1)\"\nfi",
+     "started": "2026-12-29T19:07:16.776Z",
+     "exit status": 0,
+     "seconds": 0.1,
+     "log": "logs/recheck/03-what-this-job-ran-on.log",
+     "sha256": "1fa504bd71b9091dc63f5d62c7ee65c57faaba654ef1c669fafc859005501d77"
+    }
+   ]
+  }
+ ],
+ "ended": "2026-12-29T19:07:17.173Z",
+ "tests": {
+  "tests": 1825,
+  "passed": 1806,
+  "failure": 0,
+  "error": 0,
+  "skipped": 19,
+  "not passed": [
+   {
+    "test": "tests/test_parity_contracts.py::test_our_command_asks_for_what_the_authors_script_asks_for[paper_example]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_our_command_asks_for_what_the_authors_script_asks_for[strlen]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_our_command_asks_for_what_the_authors_script_asks_for[aplas17]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_our_command_asks_for_what_the_authors_script_asks_for[s000-gcc]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_our_command_asks_for_what_the_authors_script_asks_for[s112-llvm]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_our_command_asks_for_what_the_authors_script_asks_for[s176-gcc]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_our_command_asks_for_what_the_authors_script_asks_for[sum1d-gcc]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_our_command_asks_for_what_the_authors_script_asks_for[vpvts-llvm]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[contract-change0---assume]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[contract-change1---live_out]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[contract-change2---def_in]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[contract-change3---heap_out]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[contract-change4---stack_out]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[contract-change5---rodata]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[search-change6---target_bound]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[search-change7---rewrite_bound]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[search-change8---testcases]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught[search-change9---solver]",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   },
+   {
+    "test": "tests/test_parity_contracts.py::test_an_adapter_that_swaps_the_programs_is_caught",
+    "end": "skipped",
+    "seconds": 0.0,
+    "message": "the authors' script for TSVC is written in Ruby"
+   }
+  ]
+ }
+}

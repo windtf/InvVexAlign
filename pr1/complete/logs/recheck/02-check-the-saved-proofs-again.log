@@ -1,0 +1,13 @@
+Bitwuzla 0.11.1 installed at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+ACCEPTED: EQUIVALENT, 100 of 100 saved queries gave the recorded answer under bitwuzla 0.11.1
+  every query was regenerated from the saved semantics, graph and invariants, and the graph checks were redone
+  the binaries were not lifted again (use --regenerate for that)
+ACCEPTED: EQUIVALENT, 76 of 76 saved queries gave the recorded answer under bitwuzla 0.11.1
+  every query was regenerated from the saved semantics, graph and invariants, and the graph checks were redone
+  the binaries were not lifted again (use --regenerate for that)
+ACCEPTED: EQUIVALENT, 100 of 100 saved queries gave the recorded answer under bitwuzla 0.11.1
+  every query was regenerated from the saved semantics, graph and invariants, and the graph checks were redone
+  the binaries were not lifted again (use --regenerate for that)
+ACCEPTED: EQUIVALENT, 76 of 76 saved queries gave the recorded answer under bitwuzla 0.11.1
+  every query was regenerated from the saved semantics, graph and invariants, and the graph checks were redone
+  the binaries were not lifted again (use --regenerate for that)

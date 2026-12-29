@@ -1,0 +1,108 @@
+{
+ "revision": "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa",
+ "base": "3c0375c129e2c1b26c59370b9be8ffba927670d3afd52e1197de93f0f39c2ae8",
+ "the base is an ancestor": true,
+ "runner": "23f300a9bbb5286b5ccc9613b56450b845ff9751ffa519a0c8b602142d42b8b5",
+ "started": "2026-12-29T18:42:12.787Z",
+ "left out": [
+  "original-40",
+  "recheck",
+  "verify"
+ ],
+ "jobs": [
+  {
+   "job": "import",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-29T18:42:16.269Z",
+     "exit status": 0,
+     "seconds": 23.1,
+     "log": "logs/import/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "bc0f2bbd936e15f08f0321378ff4b55bcebe5c687880e60f4f03989b1483a987"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-29T18:42:39.535Z",
+     "exit status": 0,
+     "seconds": 66.5,
+     "log": "logs/import/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "85f87419a2483a7c6691ea4ebdb298ad652ab3fed5acb4efd005db58a34ae546"
+    },
+    {
+     "step": "Make the import again, build the programs again with the old compilers, and run P01 to P06",
+     "in the workflow": false,
+     "script": "make parity-prepare",
+     "started": "2026-12-29T18:43:46.174Z",
+     "exit status": 0,
+     "seconds": 299.1,
+     "log": "logs/import/03-make-the-import-again-build-the-programs-again-with-the-old-.log",
+     "sha256": "c7f877b9ce0345c93fdc2ab8051e59931c499ce3cfc51702ea5c43d37b0d242b"
+    },
+    {
+     "step": "P01 to P06, test by test",
+     "in the workflow": false,
+     "script": ".venv/bin/python -m pytest -o addopts= -v tests/test_parity_listing.py",
+     "started": "2026-12-29T18:48:45.375Z",
+     "exit status": 0,
+     "seconds": 3.4,
+     "log": "logs/import/04-p01-to-p06-test-by-test.log",
+     "sha256": "299a00aa87527cf57b2e0e757cd30cf8facd11d269023274e4ae8498ac67551e"
+    },
+    {
+     "step": "R5 on the reviewed code and on this revision",
+     "in the workflow": false,
+     "script": "make review FINDING=R5",
+     "started": "2026-12-29T18:48:48.917Z",
+     "exit status": 0,
+     "seconds": 17.3,
+     "log": "logs/import/05-r5-on-the-reviewed-code-and-on-this-revision.log",
+     "sha256": "011e15f640833b954a3d6fde60b7a1f5c85f2459c1d264dcf6890fc219d2061d"
+    },
+    {
+     "step": "The 59 comparisons with the tool as it was before this work",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/baseline.py --check",
+     "started": "2026-12-29T18:49:06.254Z",
+     "exit status": 0,
+     "seconds": 35.7,
+     "log": "logs/import/06-the-59-comparisons-with-the-tool-as-it-was-before-this-work.log",
+     "sha256": "dffe7af5a0e766b928830572f843e6bb4c84ae1a7c8f9eed011470f444ef4db5"
+    },
+    {
+     "step": "The report agrees with the records",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/report.py --check",
+     "started": "2026-12-29T18:49:42.079Z",
+     "exit status": 0,
+     "seconds": 6.7,
+     "log": "logs/import/07-the-report-agrees-with-the-records.log",
+     "sha256": "352eeef4ecf375739a5abf4edadc72c3dd20147250d7226307c5bf035f3a4208"
+    },
+    {
+     "step": "The reference runs that are still pending",
+     "in the workflow": false,
+     "script": "python3 - <<'PYTHON'\nimport json\nfound = json.load(open('parity/attempts/ledger.json'))['summary']\nprint(found['attempted'], 'of 59 attempted:', ' '.join(found['main']))\nprint(len(found['pending']), 'pending:', ' '.join(found['pending']))\nassert found['attempted'] + len(found['pending']) == 59 and not set(found['main']) & set(found['pending'])\nPYTHON",
+     "started": "2026-12-29T18:49:48.858Z",
+     "exit status": 0,
+     "seconds": 0.1,
+     "log": "logs/import/08-the-reference-runs-that-are-still-pending.log",
+     "sha256": "ea7e52839559e9b74e06252371067febcf459968328d9cd1167ae29b50c36c1f"
+    }
+   ]
+  }
+ ],
+ "ended": "2026-12-29T18:49:49.280Z"
+}
