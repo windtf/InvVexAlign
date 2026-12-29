@@ -1,0 +1,51 @@
+{
+ "schema": 1,
+ "series": "m3c",
+ "record": {
+  "commit": "28a84674bb5d14f8faf54d65e4f6256b4591c166a4271c0312f7e195cb789068",
+  "path": "parity/series/m3c.json",
+  "sha256": "3dbdc3fb07f1e76a777e22cf5c1f4d00c7d4e18e2fc510730cac00c01725d3d9"
+ },
+ "ledger": {
+  "commit": "28a84674bb5d14f8faf54d65e4f6256b4591c166a4271c0312f7e195cb789068",
+  "path": "parity/attempts/candidate/m3c.json",
+  "sha256": "d0b7ea6a56498756c316cbd54b37b747f428a786cb426f36ac4bfd4cb44b5936"
+ },
+ "requested": [
+  "s000-gcc",
+  "s000-gcc-wrong-lane"
+ ],
+ "launches": {
+  "lines": 2,
+  "last sha256": "138512ad97a7d2deb8fdc3d27ecd0129dd5fa9f5c51ba55ec9a750f53d1b2786"
+ },
+ "packs": {
+  "commit": "28a84674bb5d14f8faf54d65e4f6256b4591c166a4271c0312f7e195cb789068",
+  "folder": "parity/attempts/candidate",
+  "branch": null
+ },
+ "attempts": {
+  "20261229T211708Z-s000-gcc-m3c": {
+   "comparison": "s000-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "f67422f6f1df76116e04e36c31c3da32b2d98096b0cf7764cf47207f5d96b2a9",
+   "pack": {
+    "sha256": "e6122958271e7043e5945bb226fd57caeff40010d4ba3d3452c74bc2b456ed58",
+    "bytes": 893464
+   }
+  },
+  "20261229T211723Z-s000-gcc-wrong-lane-m3c": {
+   "comparison": "s000-gcc-wrong-lane",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "commit": "f67422f6f1df76116e04e36c31c3da32b2d98096b0cf7764cf47207f5d96b2a9",
+   "pack": {
+    "sha256": "53adbde3af4cca04a9170e5fdbde40818764dc69aa55c25591c8f4aa1040db8d",
+    "bytes": 605600
+   }
+  }
+ }
+}
