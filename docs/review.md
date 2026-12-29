@@ -1,8 +1,8 @@
-# The review of PRs 1 to 4
+# The reviews of PRs 1 to 4
 
-The review found nine faults, R1 to R9. This page says for each one what was wrong, what holds now, and which evidence there is. A finding has its section here once its repair is in this branch.
+The first review found nine faults, R1 to R9, and the second one found three more, R10 to R12. This page says for each one what was wrong, what holds now, and which evidence there is. A finding has its section here once its repair is in this branch.
 
-`make review` repeats the evidence. For each finding it unpacks the commit that had the fault, puts today's tests into it, and runs them there and here. [review.toml](review.toml) names the commits, the tests and the files that the old commit needs to run them. [review.json](review.json) keeps how each test ended on the old code, with its complaint. A *control* is a genuine case that has to pass on both sides. It shows that the others fail because of the finding, and not because they cannot run there.
+`make review` repeats the evidence. For each finding it unpacks the commit that had the fault, puts today's tests into it, and runs them there and here. [review.toml](review.toml) names the commits, the tests and the files that the old commit needs to run them. [review.json](review.json) keeps how each test ended on the old code, with its complaint. A *control* is a genuine case that has to pass on both sides. It shows that the others fail because of the finding, and not because they cannot run there. For each test and each parameter, `runs/review/` then says what was changed and what was not, what each side did, what was expected, and which control goes with it.
 
 ## R1: A changed label can hide an open question of a proof
 
@@ -86,7 +86,7 @@ Two more things changed on the way:
 
 **What holds now.** The function runs on the processor a second time, one instruction at a time. Before each instruction the kernel hands over the registers, and Capstone says which places in memory the instruction uses. Together they give the address, the size, the direction and the order of each access. Nothing of this comes from the lifter. Then the debug registers of the processor have their say. They watch the first and the last byte of each access, which have to be touched, and the bytes on both sides of it, which must not. In another run they only look for stores, so nobody can call a store a load. The list is held against the contract, the image and the lifted code, and goes into the evidence.
 
-If the processor contradicts the list, or cannot be asked, there is no list. The result of the run still counts, as before. But the evidence says for each side that this is open, and so do `verify`, `recheck` and `replay`. This is how it goes for AArch64 code in QEMU. A list that was altered later is refused as soon as the function runs again.
+If the processor cannot be asked, there is no list. The result of the run still counts, as before. But the evidence says for each side that this is open, and so do `verify`, `recheck` and `replay`. This is how it goes for AArch64 code in QEMU. If the processor contradicts the list, the input confirms nothing. That was different at first, and it is the subject of R11. A list that was altered later is refused as soon as the function runs again.
 
 One thing stays unseen: a store that also loads what it is about to replace.
 
@@ -107,3 +107,35 @@ One thing stays unseen: a store that also loads what it is about to replace.
     make review FINDING=MOVSS
 
 **Checked again.** Both proofs in `proofs/` are accepted with `--regenerate`. None of the functions in the 59 comparisons has a move with this encoding.
+
+## R10: A proof without an alignment is accepted
+
+**What was wrong.** A proof is an induction over a graph that leads both functions from their start to their end. The checker looked at the graph only if it had an edge. So an empty graph passed, and the only questions left were whether the contract allows any input and how the functions can end. The solver answers them correctly, but the answers say nothing about what the functions compute. Somebody could take the evidence for two functions that differ, empty its graph, and get `ACCEPTED: EQUIVALENT` from both kinds of recheck. The tool never wrote such a bundle, because without a graph that fits its answer is `UNKNOWN`. But the code that writes a bundle would not have objected.
+
+**What holds now.** No claim holds without a graph that leaves the start of both functions. One place decides this, `Proof.structure` in `outcome.py`. It looks at the graph itself, and the search, the writer and the checker all ask it. A check of the graph that nobody has made counts as one that failed. The writer works out from the graph which questions need an answer, so a list of answers that is too short is no proof either. And the nodes that a bundle names have to follow from the paths of its edges.
+
+A run that ended without a graph keeps its verdict. It found a difference, or no alignment that fits, so it has nothing to prove. Its evidence is still accepted for what it is.
+
+**Evidence.** Commit `c2f69e0`. On `b49470e3`, 31 of 65 tests fail. In 18 of them the old checker accepts a bundle without a graph: nine bundles, each checked from its files alone and with the programs lifted again. They are about functions with loops, functions that differ in one bit, and functions that are the same, in both profiles and in both versions of the evidence. `tests/unaligned/make.py` made them, with the questions and answers that go with an empty graph and with a manifest that fits. In eleven tests the old writer calls something a proof whose graph is missing, has no beginning, was never checked, or has questions that nobody asked. One is the script from the review, `tests/unaligned/check_empty_alignment.py`, byte for byte as it came. And one asks which graphs have a beginning: neither a node with the right name nor an edge back to the start is one.
+
+The controls are `test_r10_1_the_reviewers_script[equal]` and `test_r10_1_the_reviewers_script[unequal]`, `test_r10_3_a_way_on_that_the_graph_leaves_out_is_found`, `test_r10_5_the_writer_turns_down_what_is_no_proof[second-same-whole-a finished proof]` and the same for `test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-whole-a finished proof]` and `test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-historical-whole-a finished proof]`, `test_r10_6_an_intact_proof_is_accepted`, `test_r10_6_the_first_two_proofs_still_hold`, `test_r10_6_an_open_claim_about_termination_stays_open` and `test_r10_6_a_run_without_a_graph_keeps_its_verdict`. Four tests show no fault of the old code: it already refused a graph that has edges, but none from the start.
+
+    make review FINDING=R10
+
+**Checked again.** Both proofs in `proofs/` have a graph, and are accepted in both ways.
+
+## R11: Two runs on the processor that contradict each other confirm a difference
+
+**What was wrong.** For one input a function runs on the processor at full speed first. Then it runs again while the debug registers watch its accesses, as often as it takes to ask about all of them. If a watched run did not agree with the first one, the tool took this for a list that it could not get. It dropped the list, called it open, and let the result of the first run confirm the difference. But a contradiction is not a gap. One of the two observations is wrong, and nobody knows which.
+
+**What holds now.** The tool compares the runs with each other: how each one ended, every register, every byte of memory, the instructions and their accesses. If two of them do not agree, that is a *conflict*. It names the function, both runs and the first thing that differs. An input with a conflict confirms nothing, whatever other engines say, and nobody tries the same input again until it goes well. The tool goes on with the next input. If that one shows a difference without a conflict, the verdict is `DIFFERENT` and names that input. The first one stays on record as `unconfirmed-1.json`, and `verify`, `recheck` and `replay` all tell about it. If there is no such input, the verdict is `UNKNOWN`.
+
+The same goes for evidence. A replay that meets a contradiction withdraws the confirmation, and a saved difference with a conflict in its own record is refused. If the processor cannot be watched at all, the list is still only open, as R8 says.
+
+**Evidence.** Commit `b5beefb`. On `b49470e3`, 50 of 56 tests fail. The fault is always the same: right after a genuine run on the processor, before anybody has compared it, a test changes one thing that this run saw. The programs, the solver, the case and the other runs stay as they are. In eighteen tests a watched run returns another number. The other engines still see the true difference, in every order, and still the old tool calls the functions different. In twenty tests the runs differ in something else: a byte in memory, a signal instead of a return, an instruction, or an access that the debug registers deny. In seven a saved or fresh conflict does not keep the old checker from saying `ACCEPTED: DIFFERENT`, and in five nothing is left of an input that was in doubt.
+
+The controls are `test_r11_1_a_real_difference_is_confirmed`, `test_r11_1_the_command_calls_it_different`, `test_r11_1_functions_that_are_equal_show_no_difference`, `test_r11_4_without_a_trace_the_evidence_stays_open` and `test_r11_5_the_genuine_evidence_is_confirmed_again`.
+
+    make review FINDING=R11
+
+**Checked again.** Nothing that was published rests on a run on the processor, because the runs for the 59 comparisons do not ask for one.
