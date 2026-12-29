@@ -116,7 +116,7 @@ Each run leaves a folder that others can check.
 | `alignment.json`, `alignment.svg` | the graph, its conditions, the trace rows behind each edge, and the alignments that were tried |
 | `invariants.json` | the facts at each node, and what was dropped and why |
 | `obligations/` | one `.smt2` file per question, and an index with purpose, expected answer, actual answer and time, and the checks on the graph |
-| `counterexample.json` | for `DIFFERENT`, the input, both outputs and the first byte that differs |
+| `counterexample.json` | for `DIFFERENT`, the input, both outputs, the first byte that differs, and what each engine saw the functions load and store |
 | `manifest.json` | a SHA-256 of every file above |
 
 There are two ways to check a folder again, and they show different things.
@@ -125,9 +125,11 @@ There are two ways to check a folder again, and they show different things.
 
 `aligncheck recheck FOLDER --regenerate` also lifts the binaries again, compares, and works out the questions from the fresh result. So it shows that *today's lifter still produces the saved semantics*.
 
+A difference needs a run of each program that has nothing to do with the lifter. Unicorn does that by default, and with `--native` this processor does it too. The record of a run lists every load and store in order, with address and size. Unicorn reports them by itself. For the processor, the tool runs the function once more, one instruction at a time. Capstone says which places in memory each instruction uses, and the debug registers of the processor confirm the first and the last byte of each access, its direction, and that the bytes around it were left alone. If the lifted code loads or stores anything else, the difference is not confirmed. If there is no such list, for instance because QEMU ran the code, the evidence says that this is still open.
+
 A folder names its own question. A flawless proof of an easier one, say for short buffers only, passes both checks. `--case FILE` holds the folder against a case file of yours: the same binaries, functions, arguments and contract.
 
-Neither shows that the lifter is right. No check that uses the lifter can. For that there is outside evidence: the tests run 4,548 small functions, with every form of every accepted instruction among them, both as lifted and in the Unicorn emulator, and compare all registers, all memory and the order of all accesses. Where Unicorn is no judge, as with floating point on x86-64, the processor itself is. That is testing, not proof.
+Neither shows that the lifter is right. No check that uses the lifter can. For that there is outside evidence: the tests run 4,548 small functions, with every form of every accepted instruction among them, both as lifted and in the Unicorn emulator, and compare all registers, all memory and the order of all accesses. Where Unicorn is no judge, as with floating point on x86-64, the processor itself is. It also lists the loads and stores of all 1,684 functions for x86-64, and they are those of the lifted code. That is testing, not proof.
 
 The same emulator has judged the tool as a whole. `make mutants` flips each bit of the machine code of `flip_pairs` in turn and asks for a verdict. Of the 744 mutants, the tool proved 72 equivalent and 137 different, and the emulator [agreed every time](docs/mutants.md). The others ended in `UNKNOWN`. Only nine of those still work, and each of the nine has an instruction that the lifter refuses.
 
@@ -203,7 +205,7 @@ A misspelt setting is an error. [`cases/invalid.toml`](cases/invalid.toml) shows
 
 - The contract, and that each image is loaded at the address in the evidence.
 - That valid memory can be read and written without a fault, that nobody else touches it, and that code does not change.
-- That the lifted semantics are right, and so are Bitwuzla and the 12,000 lines of Python here.
+- That the lifted semantics are right, and so are Bitwuzla and the 13,000 lines of Python here.
 
 **What a proof leaves out**
 

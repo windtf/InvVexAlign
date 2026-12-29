@@ -6,6 +6,7 @@ every reason away, one after the other, for which two runs may count as a differ
 """
 
 import dataclasses
+import hashlib
 import json
 import pathlib
 import re
@@ -21,10 +22,10 @@ import samples
 import transfer
 
 import cases
-from invexalign import bundle, engines, image, lift, native
+from invexalign import bundle, engines, image, lift, native, tracing
 from invexalign.case import from_mapping, load
 from invexalign.cli import main
-from invexalign.confirm import AGREES, DISAGREES, SKIPPED, Replay, doubt
+from invexalign.confirm import AGREES, DISAGREES, SKIPPED, Replay, doubt, unwatched
 from invexalign.machine import PUBLIC
 from invexalign.outcome import Outcome, Settings
 from invexalign.run import run
@@ -375,6 +376,14 @@ def another_index(data):
         data[side]["registers at entry"]["rsi"] = "0x1"
 
 
+def seen_by(engine, change):
+    """A change in what one engine says about the left function."""
+    return lambda data: change(next(r for r in data["replayed on"] if (r["engine"], r["side"]) == (engine, "left")))
+
+
+OTHER_ENTRY = "the run of the left function on {} has another entry for {!r} than was recorded"
+OTHER_GAP = "what it calls still open is not what its own replays leave open"
+DIGEST = "sha256 of all accesses"
 #: What a forger may try, and the words that turn it down. Exit status 1 means that the evidence does not hold, 3 that it is no evidence.
 UNREADABLE = "cannot read the counterexample"
 ALTERED = {
@@ -395,6 +404,14 @@ ALTERED = {
     "a rule that nobody knows": (lambda d: d["left"]["every other stack byte"].update(rule="7"), 3, "is not one that we know"),
     "a byte said twice": (said_twice("public", lambda d: hex(int(d["inputs"]["B"], 16) + 7)), 3, "it has two entries for the byte at"),
     "a second return address": (said_twice("L", lambda d: d["left"]["registers at entry"]["rsp"]), 3, "it has two entries for the byte at"),
+    "a load left out": (seen_by("unicorn", lambda r: r["accesses"].pop(0)), 1, OTHER_ENTRY.format("unicorn", "accesses")),
+    "one load more": (seen_by("unicorn", lambda r: r.update(loads=r["loads"] + 1)), 1, OTHER_ENTRY.format("unicorn", "loads")),
+    "another digest": (seen_by("unicorn", lambda r: r.update({DIGEST: "0" * 64})), 1, OTHER_ENTRY.format("unicorn", DIGEST)),
+    "other code that ran": (seen_by("unicorn", lambda r: r["executed"].pop()), 1, OTHER_ENTRY.format("unicorn", "executed")),
+    "another result of a run": (seen_by("unicorn", lambda r: r["output"].update({"return value": "0x5"})), 1, OTHER_ENTRY.format("unicorn", "output")),
+    "a run without its engine": (seen_by("unicorn", lambda r: r.pop("engine")), 3, UNREADABLE),
+    "a list that is missing without a word": (seen_by("unicorn", lambda r: r.pop("accesses")), 1, OTHER_GAP),
+    "a gap that is not there": (lambda d: d.update({"still open": ["the left function"]}), 1, OTHER_GAP),
 }
 
 
@@ -408,6 +425,30 @@ def test_an_altered_witness_is_rejected_even_with_fresh_hashes(far, tmp_path, ca
     assert main(["recheck", str(copy), "--regenerate"]) == 1
     shown = capsys.readouterr().out
     assert words in shown and "REJECTED" in shown
+
+
+def test_an_altered_list_of_the_processor_is_rejected_when_it_runs_again(tmp_path, capsys):
+    if oracle.runner("x86_64") != []:
+        pytest.skip("this needs an x86-64 processor")
+    case = far_case()
+    outcome = run(case, find_bitwuzla(), engines=("lifted", "unicorn", "native"))
+    assert outcome.verdict == DIFFERENT, outcome.reason
+    bundle.write(outcome, case, tmp_path / "bundle")
+    folder = forged(tmp_path / "bundle", tmp_path / "same", lambda data: None)
+    assert main(["replay", "--native", str(folder / "counterexample.json")]) == 0
+    folder = forged(tmp_path / "bundle", tmp_path / "other", seen_by("native", lambda r: r["accesses"].reverse()))
+    capsys.readouterr()
+    assert main(["replay", str(folder / "counterexample.json")]) == 0  # Unicorn knows nothing about the other run
+    assert main(["replay", "--native", str(folder / "counterexample.json")]) == 1
+    assert OTHER_ENTRY.format("native", "accesses") in capsys.readouterr().out
+
+
+def test_another_version_of_the_emulator_may_split_a_load(far, tmp_path):
+    def older(record):
+        record.update(version="unicorn 2.0.0", accesses=[], loads=0)
+
+    copy = forged(far, tmp_path, seen_by("unicorn", older))
+    assert main(["replay", str(copy / "counterexample.json")]) == 0
 
 
 def test_a_strict_witness_need_not_say_what_nobody_may_read(far, tmp_path):
@@ -559,6 +600,42 @@ def test_the_outputs_of_the_engines_are_compared_with_each_other(far):
     assert "native disagree about the right function" in doubt(found.problem, sample, mismatch, against)
 
 
+def test_what_is_still_open_after_a_difference_is_confirmed():
+    def ran(engine, side, result=AGREES, independent=True, **record):
+        return Replay(engine, side, result, "", independent, record=record)
+
+    def missing(side, why=""):
+        return f"no independent engine has recorded what the {side} function loads and stores{why}"
+
+    listed, unlisted = {"accesses": []}, {"accesses": None, "no accesses because": "nobody looked"}
+    assert unwatched([ran("unicorn", "left", **listed), ran("unicorn", "right", **listed)]) == []
+    assert unwatched([ran("native", "left", **unlisted), ran("unicorn", "left", **listed), ran("native", "right", **listed)]) == []
+    assert unwatched([ran("native", "left", **unlisted), ran("native", "right", **listed)]) == [missing("left", ", because nobody looked")]
+    assert unwatched([ran("lifted", "left", independent=False, **listed), ran("unicorn", "right", **listed)]) == [missing("left")]
+    assert unwatched([ran("unicorn", "left", **listed), ran("unicorn", "right", SKIPPED, **listed)]) == [missing("right")]
+    assert unwatched([]) == [missing("left"), missing("right")]
+
+
+def test_a_function_that_goes_another_way_while_it_is_watched_has_no_list(wrong_lane, monkeypatch):
+    """Its results count as before. The difference says what is missing."""
+    if oracle.runner("x86_64") != []:
+        pytest.skip("this needs an x86-64 processor")
+
+    def noticing(*arguments, **options):
+        end, steps = watch(*arguments, **options)
+        return dataclasses.replace(end, flags=end.flags ^ 1), steps
+
+    watch = tracing.follow
+    case, problem = wrong_lane
+    assert unwatched(concluded(case, problem, control(), wanted=("native",)).counterexample.replays) == []
+    monkeypatch.setattr(tracing, "follow", noticing)
+    outcome = concluded(case, problem, control(), wanted=("native",))
+    assert outcome.verdict == DIFFERENT
+    left, right = unwatched(outcome.counterexample.replays)
+    assert left == "no independent engine has recorded what the left function loads and stores, because the function took another way while it was watched"
+    assert right.startswith("no independent engine has recorded what the right function")
+
+
 def test_a_second_input_can_be_confirmed_after_the_first_was_not(wrong_lane, monkeypatch):
     case, problem = wrong_lane
     engine, calls = engines.unicorn, []
@@ -589,6 +666,19 @@ def test_the_record_of_each_run_names_engine_program_layout_and_accesses(far):
             assert int(entry["entry point"], 16) - int(entry["load bias"], 16) > 0
             assert entry["executed"] and entry["read"] and entry["loads"] > 0
             assert (entry["stores"] > 0) == bool(entry["written"])
+            kinds = [line.split()[0] for line in entry["accesses"]]
+            assert (kinds.count("load"), kinds.count("store"), len(kinds)) == (entry["loads"], entry["stores"], entry["loads"] + entry["stores"])
+            assert entry["sha256 of all accesses"] == hashlib.sha256("\n".join(entry["accesses"]).encode()).hexdigest()
+
+
+def test_a_long_list_is_cut_but_not_its_digest(wrong_lane, monkeypatch):
+    case, problem = wrong_lane
+    whole = concluded(case, problem, control(8)).counterexample.replays[1].record
+    monkeypatch.setattr(engines, "LISTED", 10)
+    cut = concluded(case, problem, control(8)).counterexample.replays[1].record
+    assert len(whole["accesses"]) > 20 and "accesses left out" not in whole
+    assert cut["accesses"] == whole["accesses"][:10] and cut["accesses left out"] == len(whole["accesses"]) - 10
+    assert cut["sha256 of all accesses"] == whole["sha256 of all accesses"]
 
 
 def test_a_clean_python_leaves_the_difference_open(far):

@@ -913,7 +913,8 @@ checks = []
 [conditions."9.1-verdicts"]
 gate = "R"
 due = "M2"
-needs = "Exit codes 0, 1, 2 and 3 keep their meaning, and execution, verdict, scope, replay and eligibility are separate values."
+needs = """Exit codes 0, 1, 2 and 3 keep their meaning, and execution, verdict, scope, replay and eligibility are separate values. \
+A difference needs one legal entry state, two programs that return normally, and an observable mismatch that independent runs confirm on both sides."""
 checks = [
     "tests/test_bundle.py::test_the_result_keeps_the_two_claims_apart",
     "tests/test_bundle.py::test_recheck_on_the_command_line",
@@ -937,7 +938,7 @@ checks = [
 [conditions."9.2.1"]
 gate = "R"
 due = "M2"
-needs = "A counterexample is one legal entry state, checked against every precondition on both sides."
+needs = "A counterexample is one legal entry state, rebuilt in full and checked against every precondition on both sides. A countermodel of an induction step is not one."
 checks = [
     "tests/test_replay.py::test_the_solver_finds_an_input_that_needs_a_byte_beyond_the_first_24",
     "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes",
@@ -947,7 +948,7 @@ checks = [
 [conditions."9.2.2"]
 gate = "R"
 due = "M2"
-needs = "A witness has every byte that the runs and the comparison need, and never fills one in silently."
+needs = "A witness has every byte that the runs and the comparison need, and never fills one in silently. Large inputs have a digest and a rule that makes them."
 checks = [
     "tests/test_replay.py::test_a_strict_witness_need_not_say_what_nobody_may_read",
     "tests/test_replay.py::test_a_historical_witness_has_to_say_what_every_other_byte_holds",
@@ -958,18 +959,36 @@ checks = [
 [conditions."9.2.3"]
 gate = "R"
 due = "M2"
-needs = "Independent engines run both images from their entries, and their two outputs are compared with each other."
+needs = """Independent engines run both images from their entries. Both runs have to return normally and to agree with what was reported about their side. \
+Then their two outputs are compared with each other, in a fixed order. \
+The record names engine, version, side, mapping, accesses, status, outputs and the first difference. \
+The accesses have an address, a width, a direction and an order, and nothing about them comes from the lifted code. \
+Where they are missing, the result of the run counts, and the evidence says that they are still open."""
 checks = [
     "tests/test_replay.py::test_the_outputs_of_the_engines_are_compared_with_each_other",
     "tests/test_replay.py::test_the_record_of_each_run_names_engine_program_layout_and_accesses",
     "tests/test_replay.py::test_every_access_of_the_engine_is_held_against_image_and_contract",
     "tests/test_replay.py::test_the_control_is_confirmed",
+    "tests/test_replay.py::test_what_is_still_open_after_a_difference_is_confirmed",
+    "tests/test_replay.py::test_a_function_that_goes_another_way_while_it_is_watched_has_no_list",
+    "tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed",
+    "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed",
+    "tests/test_unseen.py::test_it_is_noticed_even_where_every_address_is_allowed",
+    "tests/test_unseen.py::test_a_native_run_alone_does_not_confirm_such_a_difference",
+    "tests/test_unseen.py::test_the_evidence_lists_every_load_and_store",
+    "tests/test_unseen.py::test_without_such_a_list_the_evidence_says_what_is_missing",
+    "tests/test_tracing.py::test_what_an_instruction_loads_and_stores",
+    "tests/test_tracing.py::test_the_lifted_code_makes_the_same_accesses",
+    "tests/test_tracing.py::test_the_processor_contradicts_a_wrong_account",
 ]
 
 [conditions."9.2.4"]
 gate = "R"
 due = "M2"
-needs = "Without a positive independent result for each side there is no difference."
+needs = """Without a positive independent result for each side there is no difference. No engine, two lifted runs, a skipped side, a missing byte, \
+a wrong mapping, a trap or a run that does not return cannot establish one, and a conflicting result blocks it. \
+Then the verdict is UNKNOWN and the candidate is kept, unless another complete witness is confirmed. \
+A safety violation, a failed invariant or a timeout is no counterexample."""
 checks = [
     "tests/test_replay.py::test_a_difference_needs_an_independent_run_of_each_side",
     "tests/test_replay.py::test_the_two_sides_may_be_confirmed_by_different_engines",
@@ -981,10 +1000,11 @@ checks = [
 [conditions."9.2.5"]
 gate = "R"
 due = "M3"
-needs = "A full recheck executes the saved witness again and rejects one that was altered."
+needs = "A full recheck executes the saved witness again. It rejects a changed witness, a wrong observable, a wrong first difference and a missing byte."
 checks = [
     "tests/test_replay.py::test_the_untouched_witness_is_confirmed_again",
     "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes",
+    "tests/test_replay.py::test_an_altered_list_of_the_processor_is_rejected_when_it_runs_again",
     "tests/test_replay.py::test_a_clean_python_leaves_the_difference_open",
 ]
 

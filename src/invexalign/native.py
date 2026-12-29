@@ -15,15 +15,18 @@ This executes the code for real. Only use it on binaries you trust.
 
 from __future__ import annotations
 
+import functools
 import os
 import pathlib
 import platform
 import shutil
+import signal
 import struct
 import subprocess
 import tempfile
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from typing import BinaryIO
 
 PAGE = 4096
 READ, WRITE, EXECUTE = 4, 2, 1
@@ -100,20 +103,22 @@ def call(
     flags: int = 0,
     control: int | None = None,
     seconds: float = 20,
+    tracer: Tracer | None = None,
 ) -> Finished:
     """Jump to ``start`` with these registers, and stop when control reaches ``stop``.
 
     ``flags`` are the condition flags as RFLAGS or NZCV has them, and ``control`` is the value
-    of MXCSR or FPCR. On AArch64, x17 always holds ``start``: something has to.
+    of MXCSR or FPCR. On AArch64, x17 always holds ``start``: something has to. A ``tracer``
+    gets the process while it waits just before that jump, and has to let it go in the end.
     """
     command, stub = runner(isa), _STUBS[isa]
     pages = _Pages(areas)
     ours, watched = pages.free(3 * PAGE, stop), pages.writable()
     data = ours + 2 * PAGE
     pages.place(stop, stub.bridge(stop, ours + PAGE), READ | EXECUTE)
-    code = stub.code(ours, data, start, pages.runs(), watched)
+    code = stub.code(ours, data, start, pages.runs(), watched, tracer is not None)
     state = stub.state(data, registers, flags, stub.control if control is None else control)
-    output = _execute(command, _executable(ours, stub.machine, [(ours, code, READ | EXECUTE), (data, state, READ | WRITE)], pages), seconds)
+    output = _execute(command, _executable(ours, stub.machine, [(ours, code, READ | EXECUTE), (data, state, READ | WRITE)], pages), seconds, tracer)
     if isinstance(output, int):
         return Finished(signal=output)
     return stub.read(output, pages, watched)
@@ -186,15 +191,20 @@ def _executable(entry: int, machine: int, ours: Sequence[tuple[int, bytes, int]]
 
 def noise(page: int) -> bytes:
     """What fills a page around the areas on it."""
-    return bytes((7 * i + 3 * page + 1) & 0xFF for i in range(PAGE))
+    return _noise(3 * page + 1 & 0xFF)
+
+
+@functools.cache
+def _noise(first: int) -> bytes:
+    return bytes((7 * i + first) & 0xFF for i in range(PAGE))
 
 
 # ------------------------------------------------------------ our own code
 
 #: The state to start from is at the start of our data page, and the one that was found has the same form.
 _FOUND = 1024
-#: The exit status that says that some address is not free.
-_NO_ROOM = 77
+#: The exit statuses that say that some address is not free, and that the kernel lets nobody trace this process.
+_NO_ROOM, _NO_TRACE = 77, 78
 #: How many processes get a try. Linux gives each one a stack and a vDSO at random places, and rarely at one that the run needs.
 _STARTS = 5
 
@@ -251,7 +261,7 @@ class _Stub:
                 at += PAGE
         return Finished(registers, flags, changed)
 
-    def code(self, ours: int, data: int, start: int, runs: Sequence[tuple[int, int, int]], writable: Sequence[tuple[int, int]]) -> bytes:
+    def code(self, ours: int, data: int, start: int, runs: Sequence[tuple[int, int, int]], writable: Sequence[tuple[int, int]], traced: bool) -> bytes:
         """Two pages: how a run begins, and what happens when it comes back."""
         maps, offset = b"", _CONTENTS
         for first, last, access in runs:
@@ -259,6 +269,7 @@ class _Stub:
             # The numbers for reading and for execution are the other way round here than in an ELF file.
             maps += self.map(first * PAGE, size, access & WRITE | access >> 2 | (access & EXECUTE) << 2, offset)
             offset += size
+        maps += self.wait() if traced else b""
         begin, end = self.begin(ours, data, start, maps), self.end(ours + PAGE, data, [(data + _FOUND, self.size), *writable])
         if max(len(begin), len(end)) > PAGE:
             raise Unavailable("there are too many separate areas of memory")
@@ -267,6 +278,10 @@ class _Stub:
     def map(self, address: int, size: int, access: int, offset: int) -> bytes:
         """``mmap`` a piece of the file on standard input, and leave with status ``_NO_ROOM`` if it ends up elsewhere."""
         raise NotImplementedError
+
+    def wait(self) -> bytes:
+        """Ask the parent process to trace this one, and stop."""
+        raise Unavailable("there is no tracer for this instruction set")
 
     def begin(self, here: int, data: int, start: int, maps: bytes) -> bytes:
         raise NotImplementedError
@@ -301,6 +316,10 @@ class _X86(_Stub):
         call += b"\x41\xba\x02\0\0\0\x45\x31\xc0\x41\xb9" + struct.pack("<I", offset) + b"\xb8\x09\0\0\0\x0f\x05"  # r10d = MAP_PRIVATE, r8d = 0
         # cmp rax, rdi; je over; exit_group(_NO_ROOM)
         return call + b"\x48\x39\xf8\x74\x0c\xb8\xe7\0\0\0\xbf" + struct.pack("<I", _NO_ROOM) + b"\x0f\x05"
+
+    def wait(self) -> bytes:
+        # ptrace(PTRACE_TRACEME); test eax, eax; je over; exit_group(_NO_TRACE); over: int3
+        return b"\x31\xff\xb8\x65\0\0\0\x0f\x05\x85\xc0\x74\x0c\xb8\xe7\0\0\0\xbf" + struct.pack("<I", _NO_TRACE) + b"\x0f\x05\xcc"
 
     def begin(self, here: int, data: int, start: int, maps: bytes) -> bytes:
         code, rsp = _X86Code(here), self.general.index("rsp")
@@ -424,7 +443,11 @@ _STUBS: Mapping[str, _Stub] = {"x86_64": _X86(), "aarch64": _Arm()}
 # -------------------------------------------------------------------- running
 
 
-def _execute(command: Sequence[str], image: bytes, seconds: float) -> bytes | int:
+#: Follows a process that has asked for it, and detaches from it.
+Tracer = Callable[["subprocess.Popen[bytes]"], None]
+
+
+def _execute(command: Sequence[str], image: bytes, seconds: float, tracer: Tracer | None) -> bytes | int:
     """What the new process writes, or the signal that stopped it."""
     with tempfile.TemporaryDirectory(prefix="invexalign-") as folder:
         path = pathlib.Path(folder) / "run"
@@ -433,7 +456,10 @@ def _execute(command: Sequence[str], image: bytes, seconds: float) -> bytes | in
         try:
             for _ in range(1 if command else _STARTS):  # QEMU would find the same addresses taken
                 with path.open("rb") as contents:
-                    done = subprocess.run([*command, os.fspath(path)], stdin=contents, capture_output=True, timeout=seconds)
+                    if tracer:
+                        done = _follow([*command, os.fspath(path)], contents, seconds, tracer)
+                    else:
+                        done = subprocess.run([*command, os.fspath(path)], stdin=contents, capture_output=True, timeout=seconds)
                 if done.returncode != _NO_ROOM:
                     break
         except subprocess.TimeoutExpired:
@@ -442,8 +468,25 @@ def _execute(command: Sequence[str], image: bytes, seconds: float) -> bytes | in
             raise Unavailable(f"the system does not start this process: {problem.strerror}") from problem
     if done.returncode == _NO_ROOM:
         raise Unavailable(f"some address that the function needs is taken{' by the emulator' if command else ''}")
+    if done.returncode == _NO_TRACE and tracer:
+        raise Unavailable("the kernel lets nobody trace a process here")
     if done.returncode > 128 and command:  # how `setarch` and QEMU pass on a signal
         return done.returncode - 128
     if done.returncode > 0:
         raise Unavailable(f"the new process ended with status {done.returncode} {done.stderr.decode(errors='replace').strip()[:200]}".rstrip())
     return done.stdout if done.returncode == 0 else -done.returncode
+
+
+def _follow(command: Sequence[str], contents: BinaryIO, seconds: float, tracer: Tracer) -> subprocess.CompletedProcess[bytes]:
+    with subprocess.Popen(command, stdin=contents, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
+        try:
+            tracer(process)
+            output, errors = process.communicate(timeout=seconds)
+        except BaseException:
+            if process.returncode is None:
+                os.kill(process.pid, signal.SIGKILL)
+                while os.WIFSTOPPED(status := os.waitpid(process.pid, 0)[1]):  # it may have stopped once more before
+                    pass
+                process.returncode = os.waitstatus_to_exitcode(status)
+            raise
+    return subprocess.CompletedProcess(command, process.returncode, output, errors)

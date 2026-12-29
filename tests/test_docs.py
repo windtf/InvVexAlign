@@ -130,7 +130,12 @@ def test_the_readme_counts_right():
     names, forms = ([count(FORMS[isa]) for isa in ("x86_64", "aarch64")] for count in (len, lambda table: sum(map(len, table.values()))))
     assert [number(n) for n in said.groups()] == names + forms
     samples = re.search(r"the tests run ([\d,]+) small functions", page)
-    assert number(samples[1]) == sum(not sample.refused for isa in SAMPLES for sample in SAMPLES[isa])
+    accepted = {isa: sum(not sample.refused for sample in SAMPLES[isa]) for isa in SAMPLES}
+    assert number(samples[1]) == sum(accepted.values())
+    listed = re.search(r"lists the loads and stores of all ([\d,]+) functions for x86-64", page)
+    assert number(listed[1]) == accepted["x86_64"]
+    code = sum(path.read_text().count("\n") for path in (ROOT / "src" / "invexalign").glob("*.py"))
+    assert number(re.search(r"the ([\d,]+) lines of Python here", page)[1]) == code // 1000 * 1000
 
 
 @pytest.mark.parametrize("page", PAGES)

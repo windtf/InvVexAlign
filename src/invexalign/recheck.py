@@ -58,6 +58,8 @@ class Report:
     pinned: bool = False
     #: Why a difference is not confirmed here, if it is not.
     doubt: str = ""
+    #: What evidence is still missing for a difference that is confirmed.
+    open: list[str] = field(default_factory=list)
 
     @property
     def accepted(self) -> bool:
@@ -121,7 +123,7 @@ def recheck(
             report.problems.append(f"the verdict is DIFFERENT, but {problem}")
         else:
             report.problems += again.problems
-            report.doubt = again.doubt
+            report.doubt, report.open = again.doubt, again.open
     return report
 
 
