@@ -252,6 +252,26 @@
    "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[zero-x86]": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=16, confirmed=16, seconds=0.12360737699782476, regenerated=False, doubt='').accepted"
   }
  },
+ "R4": {
+  "before": "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0",
+  "on the old code": {
+   "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[a claim left out]": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has a claim left out assert not True",
+   "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[a claim that is open]": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has a claim that is open assert not True",
+   "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[an older tool]": "passed",
+   "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[another budget]": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has another budget assert not True",
+   "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[another command]": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has another command assert not True",
+   "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[another contract]": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has another contract assert not True",
+   "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[another solver]": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has another solver assert not True",
+   "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[another version of the solver]": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has another version of the solver assert not True",
+   "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[help with the search]": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has help with the search assert not True",
+   "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[made-up numbers]": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has made-up numbers assert not True",
+   "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[no manifest]": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has no manifest assert not True",
+   "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[no obligation]": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has no obligation assert not True",
+   "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[questions about nothing]": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has questions about nothing assert not True",
+   "tests/test_parity_forged.py::test_the_genuine_attempt_counts": "passed",
+   "tests/test_parity_forged.py::test_the_record_of_the_review_settles_nothing": "failure: AssertionError: a case without a single obligation counts as settled assert not True"
+  }
+ },
  "R5": {
   "before": "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7",
   "on the old code": {

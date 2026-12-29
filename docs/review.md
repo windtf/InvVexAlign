@@ -42,6 +42,40 @@ A bundle can still be a flawless proof of an easier question. `aligncheck rechec
 
 **Checked again.** None of the 40 cases of this project and none of the 59 comparisons has such a contract. In the historical profile all of memory is compared.
 
+## R4: A run without evidence counts, and its case is skipped
+
+**What was wrong.** The runner kept a folder for each run, and later asked that folder what the run had shown. The answer came from logs, from a verdict and from a number, and all of them were in the folder. So a folder with two programs, a verdict and three lines of text was a proof. `make parity-paper` then left the case out as settled.
+
+**What holds now.** A folder shows nothing by itself.
+
+- Before the first run of a series, `parity/series.py` writes down what every run has to be: the comparison with its variant, contract, case file and programs, the source of the tool, the packages that read machine code, the solver, the limits, and the command word by word. A run has to agree with that record in every part. Whether the search was automatic follows from the case file, not from a remark.
+- `parity/judge.py` checks the evidence again, in two new processes. One has no installed package. The other lifts both programs again, and runs the input of a difference on both. Both hold the evidence against the case file of this checkout, which has the hashes of the programs, and the solver answers every question again.
+- `--pending`, `show` and the page with the results all ask this judge. A run that fails stays where it is as `invalid_evidence`, with the reason, and its case stays open. A check that cannot run makes a run `unchecked`, and a run that something cut off stays visible as `crashed`.
+- A check is used a second time only for the same files, the same frozen record and the same rules. The check that comes in a packed run is never used. `make parity-recheck` unpacks every run and checks it afresh.
+
+A forger who changes one thing also makes the rest fit: the manifest, the numbers in the logs, the record and the seal. The tests do that, too.
+
+| What is changed in a genuine run | Before | Now |
+| --- | --- | --- |
+| no manifest | counted | "the evidence has no manifest" |
+| no obligation, and zeros everywhere | counted | "the obligation entry-contract is missing" |
+| no obligation, but the numbers of the genuine run | counted | "the obligation entry-contract is missing" |
+| questions with the right names and answers that ask nothing | counted | "is not the query that the graph and invariants call for" |
+| a claim left out, or marked as open | counted | "the claims in result.json are not the ones that follow from the answers in the index" |
+| the record says that the search was assisted | counted | "the comparison is not the one that was frozen: assistance" |
+| another solver program | counted | "the solver is not the one that was frozen: sha256" |
+| another version of the solver in the evidence | counted | "the evidence names another solver, or other options for it" |
+| ten times as long for each question, in the command and in the evidence | counted | "the command is not the one that was frozen" |
+| another limit for the whole run | counted | "the run had another time limit than its budget" |
+| the digest of another contract | counted | "the comparison is not the one that was frozen: contract / sha256" |
+| an older version of the tool | did not count | "the tool is not the one that was frozen: source sha256" |
+
+**Evidence.** Commit `6da4177`. On `6715c34d`, 13 of 15 tests fail. In each of them the old runner counts a case as settled that is not. One of them is the folder that the review describes, `test_the_record_of_the_review_settles_nothing`. The controls are `test_the_genuine_attempt_counts`, where the genuine run goes through the same hands and counts, and `test_a_forged_attempt_settles_nothing[an older tool]`, which the old runner got right. `tests/test_parity_candidate.py` covers the rest: 20 more ways in which files can be at odds, 19 changes in what the two checks report, two runs with contradictory answers, a missing solver, and a ledger that somebody wrote by hand.
+
+    make review FINDING=R4
+
+**Checked again.** No run had counted before, so no result is lost. The runs of the old runner are all trials, and none of them counts for today's judge.
+
 ## R5: A record of the authors' checker can agree with itself and answer another question
 
 **What was wrong.** A run of the authors' checker counted if its records agreed with each other. So a copy with every record changed in the same way counted too, although it was about another theorem, or showed no proof at all.

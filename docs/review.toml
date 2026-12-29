@@ -79,6 +79,17 @@ control = [
     "tests/test_case.py::test_a_wrong_case_is_refused_with_a_useful_message[no output at all]",
 ]
 
+[R4]
+title = "A run without evidence counts, and its case is skipped"
+before = "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0"
+repaired = ["6da4177"]
+tests = ["tests/test_parity_forged.py"]
+take = ["tests/test_parity_forged.py"]
+control = [
+    "tests/test_parity_forged.py::test_the_genuine_attempt_counts",
+    "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[an older tool]",
+]
+
 [R5]
 title = "A record of the authors' checker can agree with itself and answer another question"
 before = "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7"
