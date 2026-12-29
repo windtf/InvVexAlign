@@ -213,13 +213,26 @@ def _none(checks, name, **changes):
     checks[name].update(changes)
 
 
+def _open(checks, name, claim):
+    """What the checker reports if one question has the wrong answer, and what it still shows then."""
+    found = checks[name]
+    kept = [other for other in found["claims"] if claim != "equivalence" and other != claim]
+    lacks = {other: ["coverage-start needs unsat and got sat"] if other not in kept else [] for other in found["lacking"]}
+    found.update(claims=kept, lacking=lacks, discharged=found["queries"] - 1)
+
+
 #: One thing in the reports of the two checks: how to change it, and the objection.
 OBJECTIONS = {
     "a check that rejects": (PROVED, lambda c: _none(c, ALONE, accepted=False, problems=["entry-contract is unknown"]), "says: entry-contract is unknown"),
     "a check with a problem": (PROVED, lambda c: _none(c, PROGRAMS, problems=["something"]), "says: something"),
-    "an open question": (PROVED, lambda c: _none(c, ALONE, discharged=61), "only 61 of 62 obligations hold"),
-    "no question": (PROVED, lambda c: _none(c, PROGRAMS, queries=0, discharged=0), "only 0 of 0 obligations hold"),
-    "a missing claim": (PROVED, lambda c: _none(c, ALONE, claims=["termination"]), "does not show equivalence"),
+    "an open question": (
+        PROVED,
+        lambda c: _open(c, ALONE, "equivalence"),
+        "without packages does not show equivalence: coverage-start needs unsat and got sat",
+    ),
+    "a gap that a claim does not mention": (PROVED, lambda c: c[ALONE]["lacking"].update(equivalence=["a gap"]), "does not show equivalence: a gap"),
+    "no question": (PROVED, lambda c: _none(c, PROGRAMS, queries=0, discharged=0), "from the programs asked nothing"),
+    "a missing claim": (PROVED, lambda c: _none(c, ALONE, claims=["termination"]), "does not show equivalence: it does not say why"),
     "a check that failed": (PROVED, lambda c: c[ALONE].update({"exit status": 1}), "ended with status 1"),
     "another verdict": (PROVED, lambda c: _none(c, PROGRAMS, verdict=DIFFERENT), "was about another verdict"),
     "other evidence": (PROVED, lambda c: c[PROGRAMS].update({"bundle sha256": "0"}), "was about another bundle sha256"),
@@ -264,6 +277,22 @@ def test_a_verdict_counts_only_if_both_checks_bear_it_out(attempts, copy, monkey
 def test_the_same_reports_without_a_change_are_enough(attempts, copy, monkeypatch, case):
     monkeypatch.setattr(judge, "ask", lambda *_: reports(attempts, case))
     assert judge.counts(judged(copy(case), fresh=True), FROZEN["comparisons"][case])
+
+
+@pytest.mark.parametrize("claim", ["safety", "termination"])
+def test_an_open_question_of_another_claim_does_not_spoil_the_proof(attempts, copy, monkeypatch, claim):
+    """That is so for `strlen` and for `s122-llvm`. Their results are equal, although both functions read outside of their memory."""
+    said = reports(attempts, PROVED)
+    for name in judge.CHECKS:
+        assert set(said[name]["claims"]) == {"equivalence", "safety", "termination"}
+        _open(said, name, claim)
+    monkeypatch.setattr(judge, "ask", lambda *_: said)
+    found, entry = judged(copy(PROVED), fresh=True), FROZEN["comparisons"][PROVED]
+    assert judge.counts(found, entry) and "equivalence" in found["claims"] and claim not in found["claims"]
+    # A comparison that needs this claim, too, would not be settled by it.
+    evidence, needy = {"verdict": EQUIVALENT, "manifest sha256": said[ALONE]["bundle sha256"]}, {**entry, "needs": ["equivalence", claim]}
+    problems = list(judge.objections(said, evidence, needy, FROZEN["solver"]))
+    assert problems == [f"the check {name} does not show {claim}: coverage-start needs unsat and got sat" for name in judge.CHECKS]
 
 
 def test_the_right_answer_to_another_question_is_not_enough(attempts):

@@ -26,10 +26,14 @@ import checker
 import contracts
 import erratum
 
+from invexalign.bundle import SAFETY, TERMINATION
+
 HERE = pathlib.Path(__file__).resolve().parent
 PAGE = HERE.parent / "docs" / "parity.md"
 DATA = HERE / "report.json"
 NOT_RUN = {"state": "not_run"}
+#: What a proof can show besides the theorem, and the head of its column.
+BESIDES = {SAFETY: "Memory", TERMINATION: "Return"}
 GATES = {
     "A": "existing behaviour",
     "B": "the 20 public comparisons",
@@ -93,7 +97,7 @@ def _today(name: str, standing: dict) -> dict:
         return NOT_RUN
     decision = standing["decisions"][name]
     shown = next((row for row in mine if row["attempt"] == decision["counts"]), mine[-1])
-    keys = ("attempt", "state", "verdict", "reason", "claims", "assistance", "obligations", "counters", "budget", "commit", "used")
+    keys = ("attempt", "state", "verdict", "reason", "claims", "open", "assistance", "obligations", "counters", "budget", "commit", "used")
     return {**{key: shown[key] for key in keys if key in shown}, "counts": decision["counts"] is not None, "why not": decision["why"]}
 
 
@@ -120,6 +124,15 @@ def proved(row: dict, column: str) -> bool:
     return run.get("counts", False) and run["verdict"] == candidate.EQUIVALENT
 
 
+def _besides(found: list[dict], claim: str) -> dict:
+    """The proofs that count and also show a claim that no theorem of the paper makes, and those that leave it open."""
+    mine = [row for row in found if proved(row, "now")]
+    return {
+        "shown": [row["id"] for row in mine if claim in row["now"]["claims"]],
+        "open": {row["id"]: row["now"]["open"][claim] for row in mine if claim not in row["now"]["claims"]},
+    }
+
+
 def gates(found: list[dict]) -> dict[str, dict]:
     """What keeps each gate open, as far as these records show it."""
     state = {}
@@ -140,13 +153,14 @@ def data() -> dict:
     ledger, standing = checker.ledger(), candidate.standing()
     found, counts = rows(ledger, standing), ledger["summary"]
     return {
-        "schema": 4,
+        "schema": 5,
         "contracts": contracts.contract("s000-gcc").version,
         "now": {
             "series": standing["series"],
             "attempted": sum(row["now"] != NOT_RUN for row in found),
             "proved": [row["id"] for row in found if proved(row, "now")],
             "pending": [row["id"] for row in found if row["now"] == NOT_RUN],
+            "besides": {claim: _besides(found, claim) for claim in BESIDES},
         },
         "variants": {name: _today(name, standing) for name in contracts.variants()},
         "runs": [_run(row, standing["decisions"].get(row["comparison"])) for row in standing["attempts"]],
@@ -163,7 +177,7 @@ def data() -> dict:
 
 def _run(row: dict, decision: dict | None) -> dict:
     """One attempt of today's tool, and whether it counts."""
-    keys = ("attempt", "comparison", "budget", "state", "verdict", "obligations", "commit", "used", "pack")
+    keys = ("attempt", "comparison", "budget", "state", "verdict", "claims", "open", "obligations", "commit", "used", "pack")
     if decision is None:
         return {**{key: row[key] for key in keys if key in row}, "counts": False, "why not": "nobody has defined such a comparison"}
     first = row["attempt"] == decision["counts"]
@@ -205,6 +219,13 @@ def _shown(run: dict) -> str:
     return f"{answer}, {_time(run['used']['wall seconds'])}"
 
 
+def _also(run: dict, claim: str) -> str:
+    """Whether the proof that counts also shows a claim that the theorem does not make."""
+    if not run.get("counts") or run["verdict"] != candidate.EQUIVALENT:
+        return ""
+    return "yes" if claim in run["claims"] else f"open: {run['open'][claim]}"
+
+
 def _gate(state: dict) -> str:
     parts = []
     if state.get("pending"):
@@ -229,6 +250,7 @@ def page(found: dict) -> str:
         "This page is written by `parity/report.py` from recorded runs. Do not edit it. The same records are in [report.json](../parity/report.json).",
         "",
         f"- **InvVexAlign now:** {now['attempted']} of {total} attempted, {len(now['proved'])} proved, {len(now['pending'])} pending.",
+        *_apart(now),
         f"- **InvVexAlign before this work:** proved {len(before['proved'])} of these theorems. It proved `{old['id']}` under its old contract,",
         f"  which keeps the buffer away from the image of the program. The theorem has no such condition: {outside} is one of its inputs,",
         f"  and the old proof leaves it out. Its contracts could not state the other {total - 1} at all.",
@@ -253,12 +275,17 @@ def page(found: dict) -> str:
         "at fixed addresses, and *reads anywhere* that they only allowed reads from a buffer.",
         "*Now* is the present version. A proof counts if it is automatic, and if two fresh checks accept it.",
         "",
-        "| Comparison | Paper | Authors' checker | Before | Now |",
-        "| --- | --- | --- | --- | --- |",
+        "The last two columns are claims of our own, and no theorem of the paper makes them. *Memory* says that every access stays in the memory",
+        "that the contract names, and that nothing faults. *Return* says that both functions return. *Open* is the number of obligations without",
+        "a proof. Such a gap is a gap in that claim. It says nothing against the theorem, which compares the results of runs that return.",
+        "",
+        "| Comparison | Paper | Authors' checker | Before | Now | Memory | Return |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for row in found["rows"]:
         name = row["id"] + (" \\*" if "B" in row["gates"] else "")
-        lines.append(f"| {name} | {row['paper']} | {_ended(row['reference'])} | {_before(row)} | {_shown(row['now'])} |")
+        cells = (name, row["paper"], _ended(row["reference"]), _before(row), _shown(row["now"]), *(_also(row["now"], claim) for claim in BESIDES))
+        lines.append(f"| {' | '.join(cells)} |")
     lines += [
         "",
         "\\* one of the authors' 20 public comparisons.",
@@ -298,6 +325,18 @@ def page(found: dict) -> str:
         memory = max(row.get("peak resident kB", 0), row.get("peak resident kB, sampled", 0))
         lines.append(f"| `{row['attempt']}` | {_ended(row)} | {f'{memory / 1024:,.0f} MiB' if memory else ''} |")
     return "\n".join([*lines, ""])
+
+
+def _apart(now: dict) -> list[str]:
+    """What the proofs that count leave open besides their theorems."""
+    if not now["proved"]:
+        return []
+    texts = {SAFETY: "stay in the memory of their contract", TERMINATION: "always return"}
+    lines = []
+    for claim, found in now["besides"].items():
+        rest = " and ".join(f"`{name}`" for name in found["open"])
+        lines.append(f"  In {len(found['shown'])} of these proofs, both functions also {texts[claim]}{f'. This is open for {rest}' if rest else ''}.")
+    return lines
 
 
 def _older_contracts(launches: list[dict]) -> list[str]:

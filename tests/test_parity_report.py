@@ -49,9 +49,16 @@ def standing(monkeypatch):
 
 def a_run(name, verdict=None, number=1, **facts):
     """A run of today's tool as the judge describes it."""
-    answer = {"state": "finished", "verdict": verdict, "reason": "", "claims": ["equivalence"], "assistance": "automatic", "obligations": 80} if verdict else {}
+    claims = {"claims": ["equivalence", "safety", "termination"] if verdict == "EQUIVALENT" else [], "open": {}}
+    answer = {"state": "finished", "verdict": verdict, "reason": "", **claims, "assistance": "automatic", "obligations": 80} if verdict else {}
     used = {"wall seconds": 12.2}
     return {"attempt": f"2027010{number}T000000Z-{name}-m3", "comparison": name, "budget": "standard", "used": used, **answer, **facts}
+
+
+def today(page, name):
+    """What the page says about today's tool in the row of a comparison: its answer, and the two claims besides."""
+    (line,) = re.findall(rf"^\| {re.escape(name)}(?: \\\*)? \|.*\|$", page, re.MULTILINE)
+    return [cell.strip() for cell in line.strip("|").split("|")][4:]
 
 
 def main_run(name, **facts):
@@ -98,7 +105,8 @@ def test_a_run_that_does_not_count_leaves_the_cell_pending_and_stays_visible(led
 
 def test_without_a_run_of_the_present_tool_the_page_says_so(standing):
     found = standing()
-    assert found["now"] == {"series": SERIES, "attempted": 0, "proved": [], "pending": contracts.names()}
+    none = {"shown": [], "open": {}}
+    assert found["now"] == {"series": SERIES, "attempted": 0, "proved": [], "pending": contracts.names(), "besides": {"safety": none, "termination": none}}
     page = report.page(found)
     assert "**InvVexAlign now:** 0 of 59 attempted, 0 proved, 59 pending." in page and "There is no run yet." in page
     assert all(row["now"] == report.NOT_RUN and row["now attempts"] == [] for row in found["rows"])
@@ -131,9 +139,9 @@ def test_the_page_names_every_run_that_counts_and_gives_a_reason_for_every_other
     for run, reason in why.items():
         (line,) = re.findall(rf"^\| `{run}` \|.*$", page, re.MULTILINE)
         assert line.endswith(f"| {reason or 'yes'} |")
-    cells = {name: re.findall(rf"^\| {name}(?: \\\*)? \|.*\| ([^|]*) \|$", page, re.MULTILINE)[0] for name in ("s000-gcc", "strlen", "s112-gcc", "aplas17")}
-    assert cells["s000-gcc"] == "proved, 12 s" and cells["aplas17"] == "not run yet"
-    assert cells["strlen"] == "does not count: invalid_evidence: the evidence has no manifest"
+    cells = {name: today(page, name) for name in ("s000-gcc", "strlen", "s112-gcc", "aplas17")}
+    assert cells["s000-gcc"] == ["proved, 12 s", "yes", "yes"] and cells["aplas17"] == ["not run yet", "", ""]
+    assert cells["strlen"] == ["does not count: invalid_evidence: the evidence has no manifest", "", ""]
     # The command says the same.
     monkeypatch.setattr(report, "PAGE", tmp_path / "page")
     monkeypatch.setattr(report, "DATA", tmp_path / "data")
@@ -142,6 +150,19 @@ def test_the_page_names_every_run_that_counts_and_gives_a_reason_for_every_other
     said = capsys.readouterr().out
     assert "report: 20270102T000000Z-s000-gcc-m3 counts: EQUIVALENT" in said
     assert "report: 20270101T000000Z-strlen-m3 does not count. invalid_evidence: the evidence has no manifest" in said
+
+
+def test_a_gap_in_another_claim_is_shown_next_to_the_proof_and_not_in_place_of_it(standing):
+    """The results of `strlen` are equal, but the proof does not show that the functions stay in the memory of their string."""
+    gap = {"claims": ["equivalence", "termination"], "open": {"safety": 27}}
+    found = standing(a_run("strlen", "EQUIVALENT", **gap), a_run("s000-gcc", "EQUIVALENT"), a_run("s112-gcc", "UNKNOWN", reason="the solver gave up"))
+    assert found["now"]["proved"] == ["strlen", "s000-gcc"]
+    assert found["now"]["besides"] == {"safety": {"shown": ["s000-gcc"], "open": {"strlen": 27}}, "termination": {"shown": ["strlen", "s000-gcc"], "open": {}}}
+    page = report.page(found)
+    assert today(page, "strlen") == ["proved, 12 s", "open: 27", "yes"] and today(page, "s000-gcc") == ["proved, 12 s", "yes", "yes"]
+    assert today(page, "s112-gcc")[1:] == ["", ""]
+    assert "In 1 of these proofs, both functions also stay in the memory of their contract. This is open for `strlen`." in page
+    assert "In 2 of these proofs, both functions also always return.\n" in page
 
 
 def test_an_attempt_without_a_proof_is_not_a_pending_comparison(standing):

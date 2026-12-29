@@ -330,9 +330,12 @@ def objections(checks: Mapping, evidence: Mapping, entry: Mapping, solver: Mappi
         if verdict == EQUIVALENT:
             if found["exit status"]:
                 yield f"the check {name} ended with status {found['exit status']}"
-            if not 0 < found["queries"] == found["discharged"]:
-                yield f"in the check {name} only {found['discharged']} of {found['queries']} obligations hold"
-            yield from (f"the check {name} does not show {claim}" for claim in entry["needs"] if claim not in found["claims"])
+            if not found["queries"]:
+                yield f"the check {name} asked nothing"
+            for claim in entry["needs"]:
+                # An obligation of another claim may be open. The report then says that this claim is not shown.
+                if claim not in found["claims"] or found["lacking"][claim]:
+                    yield f"the check {name} does not show {claim}: {(found['lacking'].get(claim) or ['it does not say why'])[0]}"
     if not all(checks[name]["accepted"] for name in CHECKS):
         return
     alone, again = (checks[name] for name in CHECKS)
@@ -375,6 +378,8 @@ def judge(folder: pathlib.Path, frozen: Mapping, solver: pathlib.Path, store: pa
         "verdict": evidence["verdict"],
         "reason": evidence["reason"],
         "claims": again["claims"],
+        #: How many obligations of each other claim are open.
+        "open": {claim: len(lacks) for claim, lacks in again["lacking"].items() if lacks} if evidence["verdict"] == EQUIVALENT else {},
         "obligations": again["queries"],
         "assistance": entry["assistance"],
         "check": check.name,
