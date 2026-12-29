@@ -8,6 +8,13 @@
 #   make report      run every case and rewrite docs/benchmark.md
 #   make mutants     break one function bit by bit and rewrite docs/mutants.md
 #   make proofs      prove both bit-flip pairs again and replace proofs/
+#   make review      run the tests for the findings of the review on the code before their repair and on today's
+#
+# Parity with the PLDI 2019 checker, see parity/README.md:
+#
+#   make parity-prepare   repeat the import and the builds, and validate every pinned input (needs Docker)
+#   make parity-baseline  measure what is still pending of the authors' checker and of the old tool (hours)
+#   make parity-report    write docs/parity.md and parity/report.json from the recorded runs
 #
 # Needs Python 3.12 or later. Rebuilding the fixtures needs clang, lld and llvm
 # (version 18). Running the AArch64 fixtures needs qemu-user, or an AArch64 host.
@@ -17,7 +24,7 @@ VENV := .venv
 BIN := $(VENV)/bin
 READY := $(VENV)/ready
 
-.PHONY: setup solver fixtures check-fixtures appendix lint test demo report mutants proofs lock
+.PHONY: setup solver fixtures check-fixtures appendix lint test demo report mutants proofs review parity-prepare parity-baseline parity-report lock
 
 setup: $(READY) solver
 
@@ -50,7 +57,7 @@ lint: $(READY)
 	$(BIN)/ruff format --check .
 
 test: setup
-	$(BIN)/python -m pytest
+	$(BIN)/python -m pytest --junitxml=runs/tests.xml
 
 demo: setup
 	$(BIN)/python tools/demo.py
@@ -65,6 +72,33 @@ mutants: setup
 proofs: setup
 	$(BIN)/aligncheck verify cases/bitflip-x86.toml --out proofs/bitflip-x86
 	$(BIN)/aligncheck verify cases/bitflip-cross.toml --out proofs/bitflip-cross
+
+# FINDING=R5 repeats one finding. Without it all of them run.
+review: setup
+	$(BIN)/python tools/review.py $(FINDING)
+
+# Nothing here replaces a pinned file. Each step compares a fresh result with the committed one.
+parity-prepare: setup
+	$(BIN)/python parity/frozen.py
+	$(BIN)/python parity/importer.py --check
+	$(BIN)/python parity/rebuild.py --check
+	$(BIN)/python parity/contracts.py --check
+	$(BIN)/python parity/manifest.py --check
+	$(BIN)/python parity/erratum.py check
+	$(BIN)/python -m pytest tests/test_parity_listing.py tests/test_parity_contracts.py tests/test_parity.py
+
+# The old suite first. Then the authors' checker, which goes on where it stopped, one case at a time.
+parity-baseline: setup
+	$(BIN)/python parity/frozen.py
+	$(BIN)/python tools/benchmark.py
+	$(BIN)/python parity/suite.py
+	$(BIN)/python parity/baseline.py --record
+	$(BIN)/python parity/checker.py prepare
+	$(BIN)/python parity/checker.py run --pending
+	$(BIN)/python parity/checker.py collect
+
+parity-report: setup
+	$(BIN)/python parity/report.py
 
 # Choose new package versions. Review the difference before committing it.
 lock:

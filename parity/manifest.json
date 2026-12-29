@@ -1,0 +1,7019 @@
+{
+ "schema": 2,
+ "reference": {
+  "repository": "https://github.com/bchurchill/pldi19-equivalence-checker",
+  "revision": "2e7707be99c10828970f1d96c2bcbb058936cbdc"
+ },
+ "images": {
+  "tsvc-gcc-O1": {
+   "sha256": "0e1c7c388405d08afbcbf7faf26b505bceda4d02695967d22ca39f8f7e73dac4",
+   "format": "64-bit little-endian ELF, ET_EXEC",
+   "isa": "x86_64",
+   "abi": "sysv",
+   "entry": "0x603000",
+   "provenance": "historically validated rebuild",
+   "recipe": {
+    "compiler": "gcc-4.9.2",
+    "flags": "-std=c99 -msse4.2 -O1",
+    "source": "sources/TSVC/clean.c",
+    "source sha256": "b54986aaeb48a94b982bc0be99957eeba5c76ee9d5873ea3ba090e1d29e8ac04",
+    "link": "ld -T TSVC/static_segments.ld",
+    "linker script sha256": "860bc8db7dffc62d9426a8d30202e29fec2a314e97bd4955c359e4e2eb559f94",
+    "compiled in": "debian/eol:jessie@sha256:81cc60273fcd009665b917085e8edb4a44af01130e42a9349545bcaaf05236a2",
+    "linked in": "bchurchill/pldi19:latest@sha256:3d75bf8109e3cca390b857fb336fd20c2278fc4453e1659d9ccd624e371787fd"
+   },
+   "segments": [
+    {
+     "address": "0x600000",
+     "size": 4736,
+     "bytes in the file": 4736,
+     "permissions": "rw",
+     "sha256": "b6d914ef519d92cab6d3835ce6db3e813873b97ed42c6af8f53dde9aa760bafe"
+    },
+    {
+     "address": "0x601280",
+     "size": 512,
+     "bytes in the file": 512,
+     "permissions": "rw",
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    {
+     "address": "0x601480",
+     "size": 512,
+     "bytes in the file": 512,
+     "permissions": "rw",
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    {
+     "address": "0x601680",
+     "size": 512,
+     "bytes in the file": 512,
+     "permissions": "rw",
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    {
+     "address": "0x601880",
+     "size": 512,
+     "bytes in the file": 512,
+     "permissions": "rw",
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    {
+     "address": "0x602000",
+     "size": 1024,
+     "bytes in the file": 1024,
+     "permissions": "rw",
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+    },
+    {
+     "address": "0x603000",
+     "size": 3832,
+     "bytes in the file": 3832,
+     "permissions": "rx",
+     "sha256": "a7f32e215f71516206c3a66ed6fc0feadb1af096f47834404cdddb4dc844e70a"
+    }
+   ],
+   "variables": {
+    "a": ["0x601080", 512],
+    "b": ["0x601280", 512],
+    "c": ["0x601480", 512],
+    "d": ["0x601680", 512],
+    "e": ["0x601880", 512],
+    "aa": ["0x602000", 1024]
+   },
+   "relocations": [],
+   "disassembly": "binaries/tsvc-gcc-O1.dis"
+  },
+  "tsvc-gcc-O3": {
+   "sha256": "c85d9aa7fbeb4b1ce547aea26cdb4e88bd9aa56f3bcaeb5cafb875ebfb3da6cf",
+   "format": "64-bit little-endian ELF, ET_EXEC",
+   "isa": "x86_64",
+   "abi": "sysv",
+   "entry": "0x603000",
+   "provenance": "historically validated rebuild",
+   "recipe": {
+    "compiler": "gcc-4.9.2",
+    "flags": "-std=c99 -msse4.2 -O3",
+    "source": "sources/TSVC/clean.c",
+    "source sha256": "b54986aaeb48a94b982bc0be99957eeba5c76ee9d5873ea3ba090e1d29e8ac04",
+    "link": "ld -T TSVC/static_segments.ld",
+    "linker script sha256": "860bc8db7dffc62d9426a8d30202e29fec2a314e97bd4955c359e4e2eb559f94",
+    "compiled in": "debian/eol:jessie@sha256:81cc60273fcd009665b917085e8edb4a44af01130e42a9349545bcaaf05236a2",
+    "linked in": "bchurchill/pldi19:latest@sha256:3d75bf8109e3cca390b857fb336fd20c2278fc4453e1659d9ccd624e371787fd"
+   },
+   "segments": [
+    {
+     "address": "0x600000",
+     "size": 4736,
+     "bytes in the file": 4736,
+     "permissions": "rw",
+     "sha256": "a829705e913834c9cf3b05720a0bf1ffe32d55c44e251f6e03582ab31cb2cf75"
+    },
+    {
+     "address": "0x601280",
+     "size": 512,
+     "bytes in the file": 512,
+     "permissions": "rw",
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    {
+     "address": "0x601480",
+     "size": 512,
+     "bytes in the file": 512,
+     "permissions": "rw",
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    {
+     "address": "0x601680",
+     "size": 512,
+     "bytes in the file": 512,
+     "permissions": "rw",
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    {
+     "address": "0x601880",
+     "size": 512,
+     "bytes in the file": 512,
+     "permissions": "rw",
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    {
+     "address": "0x601a80",
+     "size": 96,
+     "bytes in the file": 96,
+     "permissions": "r",
+     "sha256": "fae2ce71cc11aa78c7f5e26ed624ea51ef18d64abd2afbd31d92b8507b6a2da2"
+    },
+    {
+     "address": "0x602000",
+     "size": 1024,
+     "bytes in the file": 1024,
+     "permissions": "rw",
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+    },
+    {
+     "address": "0x603000",
+     "size": 8368,
+     "bytes in the file": 8368,
+     "permissions": "rx",
+     "sha256": "17d9268dfa1b242c125cac4a95fa389bba8044f09d5c54b7785e6a3c74abd073"
+    }
+   ],
+   "variables": {
+    "a": ["0x601080", 512],
+    "b": ["0x601280", 512],
+    "c": ["0x601480", 512],
+    "d": ["0x601680", 512],
+    "e": ["0x601880", 512],
+    "aa": ["0x602000", 1024]
+   },
+   "relocations": [],
+   "disassembly": "binaries/tsvc-gcc-O3.dis"
+  },
+  "tsvc-clang-O3": {
+   "sha256": "d1cde74b51d64660ad005801f2882d3eec8790f75a513f5709f30aac2fe0736f",
+   "format": "64-bit little-endian ELF, ET_EXEC",
+   "isa": "x86_64",
+   "abi": "sysv",
+   "entry": "0x603000",
+   "provenance": "historically validated rebuild",
+   "recipe": {
+    "compiler": "clang-3.4",
+    "flags": "-std=c99 -msse4.2 -O3",
+    "source": "sources/TSVC/clean.c",
+    "source sha256": "b54986aaeb48a94b982bc0be99957eeba5c76ee9d5873ea3ba090e1d29e8ac04",
+    "link": "ld -T TSVC/static_segments_llvm.ld",
+    "linker script sha256": "1a1363cce600425c183119b80c91209d827e8ff5b36be07275fa15f22cb34132",
+    "compiled in": "bchurchill/pldi19:latest@sha256:3d75bf8109e3cca390b857fb336fd20c2278fc4453e1659d9ccd624e371787fd",
+    "linked in": "bchurchill/pldi19:latest@sha256:3d75bf8109e3cca390b857fb336fd20c2278fc4453e1659d9ccd624e371787fd"
+   },
+   "segments": [
+    {
+     "address": "0x600000",
+     "size": 4736,
+     "bytes in the file": 4736,
+     "permissions": "rw",
+     "sha256": "507874f207217456fa7d41b8dfb1dcc77de7828b3c8cd337d236f6493a27e730"
+    },
+    {
+     "address": "0x601280",
+     "size": 512,
+     "bytes in the file": 512,
+     "permissions": "rw",
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    {
+     "address": "0x601480",
+     "size": 512,
+     "bytes in the file": 512,
+     "permissions": "rw",
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    {
+     "address": "0x601680",
+     "size": 512,
+     "bytes in the file": 512,
+     "permissions": "rw",
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    {
+     "address": "0x601880",
+     "size": 512,
+     "bytes in the file": 512,
+     "permissions": "rw",
+     "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    {
+     "address": "0x601c80",
+     "size": 16,
+     "bytes in the file": 16,
+     "permissions": "r",
+     "sha256": "1b897dddd4c151e2a2e6e3e91b7ea0f7fc4fd5ed00ef1c9669e8566393a02586"
+    },
+    {
+     "address": "0x602000",
+     "size": 1024,
+     "bytes in the file": 1024,
+     "permissions": "rw",
+     "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+    },
+    {
+     "address": "0x603000",
+     "size": 7408,
+     "bytes in the file": 7408,
+     "permissions": "rx",
+     "sha256": "cb470ea4a55510c05fe2e2d8368bec74e689e10fb6b691e017fadee6801f689c"
+    }
+   ],
+   "variables": {
+    "a": ["0x601080", 512],
+    "b": ["0x601280", 512],
+    "c": ["0x601480", 512],
+    "d": ["0x601680", 512],
+    "e": ["0x601880", 512],
+    "aa": ["0x602000", 1024]
+   },
+   "relocations": [],
+   "disassembly": "binaries/tsvc-clang-O3.dis"
+  },
+  "paper_example-gcc-O1": {
+   "sha256": "54c51ba5b48a81e37cd90fdf292834f7ff52c2083d9fadf878aecd99618b47fe",
+   "format": "64-bit little-endian ELF, ET_EXEC",
+   "isa": "x86_64",
+   "abi": "sysv",
+   "entry": "0x400400",
+   "provenance": "recipe-only rebuild",
+   "recipe": {
+    "compiler": "gcc-4.9.2",
+    "flags": "-std=c99 -O1",
+    "source": "sources/paper_example/source.c",
+    "source sha256": "fc61a8d963701c8846b1c64bb59a4a9e6ddbc45460511963faf0820328347a52",
+    "link": "gcc",
+    "compiled in": "debian/eol:jessie@sha256:81cc60273fcd009665b917085e8edb4a44af01130e42a9349545bcaaf05236a2",
+    "linked in": "bchurchill/pldi19:latest@sha256:3d75bf8109e3cca390b857fb336fd20c2278fc4453e1659d9ccd624e371787fd"
+   },
+   "segments": [
+    {
+     "address": "0x400000",
+     "size": 1828,
+     "bytes in the file": 1828,
+     "permissions": "rx",
+     "sha256": "a8b860009bf512dc4dafe6fdf5b1252027bdd3b6159a73fba907c7b306087a31"
+    },
+    {
+     "address": "0x600e10",
+     "size": 560,
+     "bytes in the file": 552,
+     "permissions": "rw",
+     "sha256": "d68c73d72c526a7ccd74478aaf19d6eb059627c88a32acd43d34169f912238d9"
+    }
+   ],
+   "variables": {
+    "_IO_stdin_used": ["0x4005c0", 4],
+    "completed.7262": ["0x601038", 1]
+   },
+   "relocations": [
+    ["0x600ff8", 6, "__gmon_start__", 0],
+    ["0x601018", 7, "__libc_start_main", 0],
+    ["0x601020", 7, "__gmon_start__", 0]
+   ],
+   "disassembly": "binaries/paper_example-gcc-O1.dis"
+  },
+  "strlen-gcc-O1": {
+   "sha256": "3f9b6cf2142c03ae8e40fb0cbf0767efc4532fcefdc66fe247795ba2173f1bda",
+   "format": "64-bit little-endian ELF, ET_EXEC",
+   "isa": "x86_64",
+   "abi": "sysv",
+   "entry": "0x4005b0",
+   "provenance": "historically validated rebuild",
+   "recipe": {
+    "compiler": "gcc-4.9.2",
+    "flags": "-std=c99 -O1",
+    "source": "sources/strlen/source.c",
+    "source sha256": "b692c9245abe3132ebf71f202eb6d241c4550be35f18128135c938dd8480c4b9",
+    "link": "gcc",
+    "compiled in": "debian/eol:jessie@sha256:81cc60273fcd009665b917085e8edb4a44af01130e42a9349545bcaaf05236a2",
+    "linked in": "bchurchill/pldi19:latest@sha256:3d75bf8109e3cca390b857fb336fd20c2278fc4453e1659d9ccd624e371787fd"
+   },
+   "segments": [
+    {
+     "address": "0x400000",
+     "size": 3412,
+     "bytes in the file": 3412,
+     "permissions": "rx",
+     "sha256": "4bfbd0b947366498d52bf56924d69947fccdbf321ca1876f2fa51c48e8c09477"
+    },
+    {
+     "address": "0x600e10",
+     "size": 608,
+     "bytes in the file": 600,
+     "permissions": "rw",
+     "sha256": "b359e1b131b1302b101128f4cccc575784e04513af25316e52c68bc6895b3f23"
+    }
+   ],
+   "variables": {
+    "_IO_stdin_used": ["0x400b30", 4],
+    "completed.7262": ["0x601068", 1]
+   },
+   "relocations": [
+    ["0x600ff8", 6, "__gmon_start__", 0],
+    ["0x601018", 7, "free", 0],
+    ["0x601020", 7, "puts", 0],
+    ["0x601028", 7, "printf", 0],
+    ["0x601030", 7, "gettimeofday", 0],
+    ["0x601038", 7, "__libc_start_main", 0],
+    ["0x601040", 7, "__gmon_start__", 0],
+    ["0x601048", 7, "malloc", 0],
+    ["0x601050", 7, "rand", 0]
+   ],
+   "disassembly": "binaries/strlen-gcc-O1.dis"
+  },
+  "aplas17-gcc-O0": {
+   "sha256": "6aa5308e6812e1659b1f0e81d3948594659434a88a4d55976aa4852bc20d33dc",
+   "format": "64-bit little-endian ELF, ET_EXEC",
+   "isa": "x86_64",
+   "abi": "sysv",
+   "entry": "0x400440",
+   "provenance": "recipe-only rebuild",
+   "recipe": {
+    "compiler": "gcc-4.9.2",
+    "flags": "-std=c99 -O0",
+    "source": "sources/aplas17/source.c",
+    "source sha256": "1abd7a51874056b9cc70fca3797b6904c18401ef7bdbcf652808fcf53b752ab9",
+    "link": "gcc",
+    "compiled in": "debian/eol:jessie@sha256:81cc60273fcd009665b917085e8edb4a44af01130e42a9349545bcaaf05236a2",
+    "linked in": "bchurchill/pldi19:latest@sha256:3d75bf8109e3cca390b857fb336fd20c2278fc4453e1659d9ccd624e371787fd"
+   },
+   "segments": [
+    {
+     "address": "0x400000",
+     "size": 1996,
+     "bytes in the file": 1996,
+     "permissions": "rx",
+     "sha256": "bae0c866daf4d1a1d599422ea68c6641829e5c908b6b2b8e3a5a0fe67627f25a"
+    },
+    {
+     "address": "0x600e10",
+     "size": 1264,
+     "bytes in the file": 560,
+     "permissions": "rw",
+     "sha256": "7d285f00e6cd95bf71f96bda51c215e8c13471fcfb6228b01e84f13d2d44ab5e"
+    }
+   ],
+   "variables": {
+    "_IO_stdin_used": ["0x400660", 4],
+    "completed.7262": ["0x601040", 1],
+    "sum": ["0x601080", 4],
+    "g": ["0x6010c0", 576]
+   },
+   "relocations": [
+    ["0x600ff8", 6, "__gmon_start__", 0],
+    ["0x601018", 7, "printf", 0],
+    ["0x601020", 7, "__libc_start_main", 0],
+    ["0x601028", 7, "__gmon_start__", 0]
+   ],
+   "disassembly": "binaries/aplas17-gcc-O0.dis"
+  },
+  "aplas17-gcc-O1": {
+   "sha256": "f831236888cd9e8a9530e80e21985fad21d68e577b19df94b63d5aefac4673cb",
+   "format": "64-bit little-endian ELF, ET_EXEC",
+   "isa": "x86_64",
+   "abi": "sysv",
+   "entry": "0x400440",
+   "provenance": "recipe-only rebuild",
+   "recipe": {
+    "compiler": "gcc-4.9.2",
+    "flags": "-std=c99 -O1",
+    "source": "sources/aplas17/source.c",
+    "source sha256": "1abd7a51874056b9cc70fca3797b6904c18401ef7bdbcf652808fcf53b752ab9",
+    "link": "gcc",
+    "compiled in": "debian/eol:jessie@sha256:81cc60273fcd009665b917085e8edb4a44af01130e42a9349545bcaaf05236a2",
+    "linked in": "bchurchill/pldi19:latest@sha256:3d75bf8109e3cca390b857fb336fd20c2278fc4453e1659d9ccd624e371787fd"
+   },
+   "segments": [
+    {
+     "address": "0x400000",
+     "size": 1932,
+     "bytes in the file": 1932,
+     "permissions": "rx",
+     "sha256": "139c4e0b65f85f88a49f662a05d9c8e9f36f915a173cdeb180cb37f22a42f331"
+    },
+    {
+     "address": "0x600e10",
+     "size": 1264,
+     "bytes in the file": 560,
+     "permissions": "rw",
+     "sha256": "ed0321fcdbf995dbe87bd0d3d427c68c560e70a9dc53d54af4c3ee076d95f51e"
+    }
+   ],
+   "variables": {
+    "_IO_stdin_used": ["0x400630", 4],
+    "completed.7262": ["0x601040", 1],
+    "sum": ["0x601080", 4],
+    "g": ["0x6010c0", 576]
+   },
+   "relocations": [
+    ["0x600ff8", 6, "__gmon_start__", 0],
+    ["0x601018", 7, "printf", 0],
+    ["0x601020", 7, "__libc_start_main", 0],
+    ["0x601028", 7, "__gmon_start__", 0]
+   ],
+   "disassembly": "binaries/aplas17-gcc-O1.dis"
+  }
+ },
+ "cases": {
+  "paper_example": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "6838fcf6d5403f6553f3492a77e92230b3a899a2c6b23ba49551c429d40cb442"
+   },
+   "left": {
+    "image": "paper_example-gcc-O1",
+    "function": "bitflip",
+    "address": "0x4004f6",
+    "size": 34,
+    "code sha256": "1d2c304ea9169793d5df2d2853de7f52ca0379329a0e8bff54aebdbd2d440257",
+    "instructions": 11,
+    "vector instructions": 0,
+    "authors' image": {
+     "image": "provenance/authors-image/paper_example-gcc-O1",
+     "address": "0x4004f6",
+     "size": 34,
+     "same code": false,
+     "first difference": "instruction at 0x4004fd: 83 ee 01 is subl $1, %esi, the listing has leal -1(%rsi), %edx"
+    },
+    "reference input": {
+     "file": "checker/inputs/paper_example/opt1/bitflip.s",
+     "sha256": "7da36a8c10368abd7b27695ac1a84b3e702f6979745fe163f0a3ef911ed1ac0a",
+     "padding after": 0,
+     "instructions": 11,
+     "bytes": 34,
+     "spellings": {
+      "repeated return": 1
+     }
+    }
+   },
+   "right": {
+    "image": "paper_example-gcc-O1",
+    "function": "bitflip_vec",
+    "address": "0x400518",
+    "size": 33,
+    "code sha256": "991dacc3e964892f210f2b08cadea6f337232779cf1c856c0b68055e008a0ef9",
+    "instructions": 12,
+    "vector instructions": 0,
+    "authors' image": {
+     "image": "provenance/authors-image/paper_example-gcc-O1",
+     "address": "0x400518",
+     "size": 33,
+     "same code": true
+    },
+    "reference input": {
+     "file": "checker/inputs/paper_example/opt1/bitflip_vec.s",
+     "sha256": "9d4da607bbb1e796fe2b659e11d0af43a06653d1670ae32951ff81c65e3f2bfa",
+     "padding after": 0,
+     "instructions": 12,
+     "bytes": 33,
+     "spellings": {
+      "repeated return": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "opt1/bitflip.s",
+     "rewrite": "opt1/bitflip_vec.s",
+     "testcases": "testcases"
+    },
+    "settings": {
+     "target_bound": 8,
+     "rewrite_bound": 2,
+     "training_set_size": 20,
+     "max_jumps": 1024,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": false
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "note": "proved, section 2"
+   }
+  },
+  "strlen": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "818f8a5e43694f8d0cc9ff8c8024c290174f98781f23b3bea93d7df254157348"
+   },
+   "left": {
+    "image": "strlen-gcc-O1",
+    "function": "func_2",
+    "address": "0x4006a6",
+    "size": 26,
+    "code sha256": "2f1f64bd4da21a5969e95fb504e6e8fb7127c0cf5c7b49b9b8aa6ba01683e9e1",
+    "instructions": 10,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/strlen.lst",
+     "moved by": "0x4006a6",
+     "padding after": 0,
+     "instructions": 10,
+     "bytes": 26,
+     "spellings": {
+      "jmpq": 1
+     }
+    },
+    "authors' image": {
+     "image": "provenance/authors-image/strlen-gcc-O1",
+     "address": "0x400686",
+     "size": 26,
+     "same code": true
+    },
+    "reference input": {
+     "file": "checker/inputs/strlen/opt1/func_2.s",
+     "sha256": "66bc4b270f105c41c3a6307bcb72cefc808e6793542c64be5f66815387741f4c",
+     "padding after": 0,
+     "instructions": 10,
+     "bytes": 26,
+     "spellings": {
+      "jmpq": 1
+     }
+    }
+   },
+   "right": {
+    "image": "strlen-gcc-O1",
+    "function": "func_1",
+    "address": "0x4006c0",
+    "size": 199,
+    "code sha256": "c1c060c0e57c72c590dd57524c2978a42b7e58e80d4551ff13e7f3e28b0c929f",
+    "instructions": 67,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/strlen.lst",
+     "moved by": "0x4006a6",
+     "padding after": 0,
+     "instructions": 67,
+     "bytes": 199,
+     "spellings": {
+      "jmpq": 4,
+      "movq": 2
+     }
+    },
+    "authors' image": {
+     "image": "provenance/authors-image/strlen-gcc-O1",
+     "address": "0x4006a0",
+     "size": 199,
+     "same code": true
+    },
+    "reference input": {
+     "file": "checker/inputs/strlen/opt1/func_1.s",
+     "sha256": "d75f850903ccde7e953490f052b908e4704e64aeecfe55a7f318bb189cec8394",
+     "padding after": 0,
+     "instructions": 67,
+     "bytes": 199,
+     "spellings": {
+      "jmpq": 4,
+      "movq": 2
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "opt1/func_2.s",
+     "rewrite": "opt1/func_1.s",
+     "testcases": "testcases.good"
+    },
+    "settings": {
+     "target_bound": 40,
+     "rewrite_bound": 2,
+     "training_set_size": 200,
+     "max_jumps": 1024,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "note": "proved in 3.3 minutes on one core, section 5.3"
+   },
+   "archived run": {
+    "file": "pldi19/strlen/trace.good",
+    "bytes": 1364669,
+    "sha256": "df362d8bb01dd62f2f1696a6e8ad6df3c51547cca18f4d213796cdf8b516b5e3",
+    "outcome": "Equivalent: yes",
+    "checker revision": "ca3820010c3f896aff07ee9e61bebfb12bd92923-dirty",
+    "started": "Wed Feb 20 00:16:06 2019",
+    "automaton": {
+     "nodes": 43,
+     "edges": 343
+    }
+   }
+  },
+  "aplas17": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "6eaa175dcbafa09dfb11a9374bb6b1e92e1ca5ed8b3d3984f94d501107bae448"
+   },
+   "left": {
+    "image": "aplas17-gcc-O0",
+    "function": "sum_positive",
+    "address": "0x400536",
+    "size": 73,
+    "code sha256": "7af11bab3b0feb6344cfbe73303beaa49074123eaaa123829908dd717d3818e0",
+    "instructions": 22,
+    "vector instructions": 0,
+    "authors' image": {
+     "image": "provenance/authors-image/aplas17-gcc-O0",
+     "address": "0x400536",
+     "size": 73,
+     "same code": true
+    },
+    "reference input": {
+     "file": "checker/inputs/aplas17/opt0/sum_positive.s",
+     "sha256": "e554dd54385882054d7c515f8e36a86a5b54f9d820c7c2ce0da0ba4835a5ea57",
+     "padding after": 0,
+     "instructions": 22,
+     "bytes": 73,
+     "spellings": {
+      "jmpq": 1,
+      "relative address": 2
+     }
+    }
+   },
+   "right": {
+    "image": "aplas17-gcc-O1",
+    "function": "sum_positive",
+    "address": "0x400536",
+    "size": 46,
+    "code sha256": "dc8cc37efe8ea9a109e72a8b9982537e6b6b111c1ac4ba44f2c03bd49a264f79",
+    "instructions": 13,
+    "vector instructions": 0,
+    "authors' image": {
+     "image": "provenance/authors-image/aplas17-gcc-O1",
+     "address": "0x400566",
+     "size": 46,
+     "same code": true
+    },
+    "reference input": {
+     "file": "checker/inputs/aplas17/opt1/sum_positive.s",
+     "sha256": "266cdb4c451d34e3314253c8721647ec5fbbf146ec9436d15131c45e62963929",
+     "padding after": 0,
+     "instructions": 13,
+     "bytes": 46,
+     "spellings": {
+      "relative address": 2,
+      "repeated return": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "opt0/sum_positive.s",
+     "rewrite": "opt1/sum_positive.s",
+     "testcases": "testcases.good"
+    },
+    "settings": {
+     "target_bound": 6,
+     "rewrite_bound": 6,
+     "training_set_size": 20,
+     "max_jumps": 1024,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": false
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "note": "proved, section 5.4"
+   }
+  },
+  "s000-gcc": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "850a7db796e7de06b444746b1a70ccdb402f624434874b50237e10b27d584afe"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s000",
+    "address": "0x603066",
+    "size": 57,
+    "code sha256": "2dcc09ad1a9266204bd1113cdf22e790d7c95ed9ae59331dac62a337238977a4",
+    "instructions": 14,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s000-gcc.lst",
+     "moved by": "0x1000",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 57,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 57
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s000.s",
+     "sha256": "26212cd3d154a32452447d078de367414fc2e46a6ba3feb94c01ceaedefb4325",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 57,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s000",
+    "address": "0x6030b0",
+    "size": 65,
+    "code sha256": "b2ccbc8b3aa7397721baaa93b8f6a5134e2dad29ffa74405c1be610a21bc9600",
+    "instructions": 18,
+    "vector instructions": 4,
+    "archived run": {
+     "listing": "archive/s000-gcc.lst",
+     "moved by": "0x1000",
+     "padding after": 15,
+     "instructions": 18,
+     "bytes": 65,
+     "spellings": {
+      "relative address": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 65
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s000.s",
+     "sha256": "f1eacfe77dd9c1142ab4c4450843bd9bc2eaf2aea1375794f2711e88b45f7ce7",
+     "padding after": 15,
+     "instructions": 18,
+     "bytes": 65,
+     "spellings": {
+      "relative address": 1
+     }
+    },
+    "constants": [
+     {
+      "address": "0x601a80",
+      "bytes": "01000000010000000100000001000000",
+      "in the authors' file": "the same"
+     }
+    ]
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s000.s",
+     "rewrite": "gcc/s000.s",
+     "testcases": "testcases/256",
+     "rodata": "rodata"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [14, 18]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s000_baseline_gcc",
+    "bytes": 34554348,
+    "sha256": "55eb359df817c92154aaf037e36b96723193d117ba6ea11d5c5dac999418a630",
+    "outcome": "Equivalent: yes",
+    "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s000-llvm": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "f0c2a4dfbdba3a16d21865b546c679491df6f1d3b41da33abe7b51d07f25122c"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s000",
+    "address": "0x603066",
+    "size": 57,
+    "code sha256": "2dcc09ad1a9266204bd1113cdf22e790d7c95ed9ae59331dac62a337238977a4",
+    "instructions": 14,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s000-llvm.lst",
+     "moved by": "0x1000",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 57,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 57
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s000.s",
+     "sha256": "26212cd3d154a32452447d078de367414fc2e46a6ba3feb94c01ceaedefb4325",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 57,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s000",
+    "address": "0x6030d0",
+    "size": 154,
+    "code sha256": "fd695ee88cd25fc5a9d1cdd45e942a12be65b614c517439c11aa90bb3f2cc4a2",
+    "instructions": 35,
+    "vector instructions": 7,
+    "archived run": {
+     "listing": "archive/s000-llvm.lst",
+     "moved by": "0x1000",
+     "padding after": 6,
+     "instructions": 35,
+     "bytes": 154,
+     "spellings": {
+      "padding": 2,
+      "relative address": 1,
+      "signed constant": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 154
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s000.s",
+     "sha256": "080ac658b4c90a156d3823b18fee82ca661ac7b915cee5c3197862b3941bb33c",
+     "padding after": 6,
+     "instructions": 35,
+     "bytes": 154,
+     "spellings": {
+      "padding": 2,
+      "relative address": 1,
+      "signed constant": 1
+     }
+    },
+    "constants": [
+     {
+      "address": "0x601c80",
+      "bytes": "01000000010000000100000001000000",
+      "in the authors' file": "the same"
+     }
+    ]
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s000.s",
+     "rewrite": "llvm/s000.s",
+     "testcases": "testcases/256",
+     "rodata": "rodata"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [14, 44]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s000_baseline_llvm",
+    "bytes": 89898612,
+    "sha256": "06463c835e40aa51092989568bd508c069888349ca641c4f6a92253f440c82db",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s1112-gcc": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "faeedbe681863d59ceb44d2934c9471ecd326ddc3745105234ff1c41ed193d1c"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s1112",
+    "address": "0x6031be",
+    "size": 45,
+    "code sha256": "164dd3700fc47dea0780da3b3e7c5720e6f65d8337d06827d5d5f27de8b336cf",
+    "instructions": 12,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s1112-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 12,
+     "bytes": 45,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 45
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s1112.s",
+     "sha256": "3284088a8b1724d841a2148304564d3457e469d6e5493d7b0efc5202fb549c37",
+     "padding after": 0,
+     "instructions": 12,
+     "bytes": 45,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s1112",
+    "address": "0x603430",
+    "size": 97,
+    "code sha256": "170b369264f6e43cd6361dd3841d00f924c6b5df790f98cd567e266549481a42",
+    "instructions": 24,
+    "vector instructions": 5,
+    "archived run": {
+     "listing": "archive/s1112-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 15,
+     "instructions": 24,
+     "bytes": 97,
+     "spellings": {
+      "padding": 1,
+      "relative address": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 97
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s1112.s",
+     "sha256": "9d238cddac90f3c55daadb618a5ced3b1b137e1775f02a68b0796c0d041f72de",
+     "padding after": 15,
+     "instructions": 24,
+     "bytes": 97,
+     "spellings": {
+      "padding": 1,
+      "relative address": 1
+     }
+    },
+    "constants": [
+     {
+      "address": "0x601a80",
+      "bytes": "01000000010000000100000001000000",
+      "in the authors' file": "the same"
+     }
+    ]
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s1112.s",
+     "rewrite": "gcc/s1112.s",
+     "testcases": "testcases/256",
+     "rodata": "rodata"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [12, 31]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s1112_baseline_gcc",
+    "bytes": 48497675,
+    "sha256": "0ba8ee1240803c28c8fb41fe9bc251cc2b3d772885134530681f812eae706376",
+    "outcome": "Equivalent: yes",
+    "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s1112-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "6a9fef4bedc1dee8e8bf580482e20b116c866f389d2216f39fc8202daa2da3ac"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s1112",
+    "address": "0x6031be",
+    "size": 45,
+    "code sha256": "164dd3700fc47dea0780da3b3e7c5720e6f65d8337d06827d5d5f27de8b336cf",
+    "instructions": 12,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s1112-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 12,
+     "bytes": 45,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 45
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s1112.s",
+     "sha256": "3284088a8b1724d841a2148304564d3457e469d6e5493d7b0efc5202fb549c37",
+     "padding after": 0,
+     "instructions": 12,
+     "bytes": 45,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s1112",
+    "address": "0x603400",
+    "size": 203,
+    "code sha256": "3e18bf20cb85b5370b6959c422e6887599eac50f1a860beb822c56ceb5da6484",
+    "instructions": 49,
+    "vector instructions": 9,
+    "archived run": {
+     "listing": "archive/s1112-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 5,
+     "instructions": 49,
+     "bytes": 203,
+     "spellings": {
+      "movq": 1,
+      "padding": 2,
+      "relative address": 1,
+      "signed constant": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 203
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s1112.s",
+     "sha256": "56dd18e9f7e2afa062beca4e9beedc13701eaa9a2046c388abcf61623c888ba6",
+     "padding after": 5,
+     "instructions": 49,
+     "bytes": 203,
+     "spellings": {
+      "movq": 1,
+      "padding": 2,
+      "relative address": 1,
+      "signed constant": 1
+     }
+    },
+    "constants": [
+     {
+      "address": "0x601c80",
+      "bytes": "01000000010000000100000001000000",
+      "in the authors' file": "the same"
+     }
+    ]
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s1112.s",
+     "rewrite": "llvm/s1112.s",
+     "testcases": "testcases/256",
+     "rodata": "rodata"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [12, 59]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s1112_baseline_llvm",
+    "bytes": 61421292,
+    "sha256": "7a395b27ce7b26c11ab243425d3d9639f039359e5d09da6cd24fdfde925fa947",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s112-gcc": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "a16ef2ad67a84879a1a75709db4af268525370c4f3083ac1a3b66cd72f5bbab5"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s112",
+    "address": "0x60313e",
+    "size": 52,
+    "code sha256": "6026e904e63237d884bd7254c9989504d9c9447d9854353e73d68a92854ed8c0",
+    "instructions": 14,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s112-gcc.lst",
+     "moved by": "0x1000",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 52,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 52
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s112.s",
+     "sha256": "b5114a3c9bf171b4c17a8d584c566e6ed7402ba257b73a001ffab533880d10f4",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 52,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s112",
+    "address": "0x6031a0",
+    "size": 226,
+    "code sha256": "0705c348cba42dc4b09b5d299734ca35b79323d08e80ab3204978750072bc880",
+    "instructions": 55,
+    "vector instructions": 6,
+    "archived run": {
+     "listing": "archive/s112-gcc.lst",
+     "moved by": "0x1000",
+     "padding after": 14,
+     "instructions": 55,
+     "bytes": 226,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 226
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s112.s",
+     "sha256": "ed24e097afafc5010b534909e3f624759df4a38bdf09ee6e4ddfe43f0059d6cf",
+     "padding after": 14,
+     "instructions": 55,
+     "bytes": 226,
+     "spellings": {}
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s112.s",
+     "rewrite": "gcc/s112.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [14, 55]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s112_baseline_gcc",
+    "bytes": 29476538,
+    "sha256": "543a3b3df1ea28846a0a66ed6de58e61112046daa39a2bce29c989a56b009af3",
+    "outcome": "Equivalent: yes",
+    "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s112-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "52b86e63a622393bfb87d9bbfd6808c78f4a92a2ec4cba1c78070a05eaa87361"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s112",
+    "address": "0x60313e",
+    "size": 52,
+    "code sha256": "6026e904e63237d884bd7254c9989504d9c9447d9854353e73d68a92854ed8c0",
+    "instructions": 14,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s112-llvm.lst",
+     "moved by": "0x1000",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 52,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 52
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s112.s",
+     "sha256": "b5114a3c9bf171b4c17a8d584c566e6ed7402ba257b73a001ffab533880d10f4",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 52,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s112",
+    "address": "0x6031f0",
+    "size": 79,
+    "code sha256": "080b39af7d6dec50925878de8099f933556c7d4a0ec23d1cc1683e8771b671c0",
+    "instructions": 20,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s112-llvm.lst",
+     "moved by": "0x1000",
+     "padding after": 1,
+     "instructions": 20,
+     "bytes": 79,
+     "spellings": {
+      "padding": 1,
+      "signed constant": 2
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 79
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s112.s",
+     "sha256": "9b03ad0cc62e5cc9faecb9c9a26aa37535ca6a8097834d9bd1c47c2e4f95b747",
+     "padding after": 1,
+     "instructions": 20,
+     "bytes": 79,
+     "spellings": {
+      "padding": 1,
+      "signed constant": 2
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s112.s",
+     "rewrite": "llvm/s112.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": false,
+    "lines": [14, 24]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s112_baseline_llvm",
+    "bytes": 59376062,
+    "sha256": "84cb249c964ad295814fbb45e6dbc3a6026bba6acc37ac28033251f544036387",
+    "outcome": "Equivalent: yes",
+    "checker revision": "966550d7ee031fc23641397290ba0e5ebba284f2-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s121-gcc": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "eda63066d466ef6b35c17fdd347413f545e38564f88424b62572477951788f37"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s121",
+    "address": "0x603240",
+    "size": 65,
+    "code sha256": "b42cad325b254d906beb217635c01cc26e061debccefc000a0ff12e467a96e15",
+    "instructions": 16,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s121-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 16,
+     "bytes": 65,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 65
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s121.s",
+     "sha256": "cff560d2cd3364fb864f64a22ef80eebf05ce7ef0065271520b064a7f075c376",
+     "padding after": 0,
+     "instructions": 16,
+     "bytes": 65,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s121",
+    "address": "0x603500",
+    "size": 196,
+    "code sha256": "e6fab92136341d760571eb2c0c8b6798119e54ce8c69d8e8781d7bad76cc5eb0",
+    "instructions": 47,
+    "vector instructions": 3,
+    "archived run": {
+     "listing": "archive/s121-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 12,
+     "instructions": 47,
+     "bytes": 196,
+     "spellings": {
+      "jmpq": 1,
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 196
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s121.s",
+     "sha256": "6cf3ff432722d8e2b96eca91486bc41ae5a7d56f82494d53619ab38ff65162af",
+     "padding after": 12,
+     "instructions": 47,
+     "bytes": 196,
+     "spellings": {
+      "jmpq": 1,
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s121.s",
+     "rewrite": "gcc/s121.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [16, 44]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s121_baseline_gcc",
+    "bytes": 57863559,
+    "sha256": "3bb1f80377b0b963a9a87739ea840471c6a683ba73f964b9e59a6848c2380116",
+    "outcome": "Equivalent: yes",
+    "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s121-llvm": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "5bbe6625cba9e2cff66fe1d02b2b30cf313588283ac2b6b3bf8229b7effaa6a0"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s121",
+    "address": "0x603240",
+    "size": 65,
+    "code sha256": "b42cad325b254d906beb217635c01cc26e061debccefc000a0ff12e467a96e15",
+    "instructions": 16,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s121-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 16,
+     "bytes": 65,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 65
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s121.s",
+     "sha256": "cff560d2cd3364fb864f64a22ef80eebf05ce7ef0065271520b064a7f075c376",
+     "padding after": 0,
+     "instructions": 16,
+     "bytes": 65,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s121",
+    "address": "0x603550",
+    "size": 176,
+    "code sha256": "e9a840e99d7b0324c3d32bde938a1fbefbdefe58fa9ea98acf8c1dc7dff0172d",
+    "instructions": 35,
+    "vector instructions": 6,
+    "archived run": {
+     "listing": "archive/s121-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 0,
+     "instructions": 35,
+     "bytes": 176,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 2
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 176
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s121.s",
+     "sha256": "db5ab7e686a78dea377b0114746988f520fd2ca6b9441524e8dc9dd7b2a3f42f",
+     "padding after": 0,
+     "instructions": 35,
+     "bytes": 176,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 2
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s121.s",
+     "rewrite": "llvm/s121.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [16, 48]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s121_baseline_llvm",
+    "bytes": 102358413,
+    "sha256": "8102219681cc451a162ba29ed52768f860145b632d9471a0e7ca0eed4f015910",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 4,
+     "edges": 7
+    }
+   }
+  },
+  "s1221-gcc": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "f71aa1505b1eae808dc4f8f890a2e59aef50ec0dd928cdb8347753d131144906"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s1221",
+    "address": "0x6033e9",
+    "size": 61,
+    "code sha256": "6ca4c3972f121970c7b97641ac2b9ffff1af8e6dec0e7d1b4e248df92d9eeeb5",
+    "instructions": 14,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s1221-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 61,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 61
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s1221.s",
+     "sha256": "296f4d240fe77501b079b20fb5bba7df4f6b50c2ff3e3bf7183618a7a79a27c5",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 61,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s1221",
+    "address": "0x603be0",
+    "size": 69,
+    "code sha256": "dbde5e4b7915e976219ee6db32da799f44b8562116805a023a9f8c73fc1c35ef",
+    "instructions": 18,
+    "vector instructions": 3,
+    "archived run": {
+     "listing": "archive/s1221-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 11,
+     "instructions": 18,
+     "bytes": 69,
+     "spellings": {
+      "padding": 1,
+      "relative address": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 69
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s1221.s",
+     "sha256": "b732fdb041ed3e8725421bf0b608eeedbfd46655a61b079c495febfc16c8aba4",
+     "padding after": 11,
+     "instructions": 18,
+     "bytes": 69,
+     "spellings": {
+      "padding": 1,
+      "relative address": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s1221.s",
+     "rewrite": "gcc/s1221.s",
+     "testcases": "testcases/256",
+     "rodata": "rodata"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [14, 24]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s1221_baseline_gcc",
+    "bytes": 44469588,
+    "sha256": "9871620d0231c116e92ac4e34c0c9fec9593ecfca28c4ec93412b90709f7b7e5",
+    "outcome": "Equivalent: yes",
+    "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s1221-llvm": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "e9656982de7d1c15c0b7e2434ed09b7ceb005e74b9084f44300c5282c0d12d5f"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s1221",
+    "address": "0x6033e9",
+    "size": 61,
+    "code sha256": "6ca4c3972f121970c7b97641ac2b9ffff1af8e6dec0e7d1b4e248df92d9eeeb5",
+    "instructions": 14,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s1221-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 61,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 61
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s1221.s",
+     "sha256": "296f4d240fe77501b079b20fb5bba7df4f6b50c2ff3e3bf7183618a7a79a27c5",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 61,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s1221",
+    "address": "0x603940",
+    "size": 127,
+    "code sha256": "ab7f6cc753c6de5d33ae6e0f44b748c3e71ad25979de486b2f7c16a70a592c7b",
+    "instructions": 29,
+    "vector instructions": 3,
+    "archived run": {
+     "listing": "archive/s1221-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 1,
+     "instructions": 29,
+     "bytes": 127,
+     "spellings": {
+      "padding": 2
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 127
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s1221.s",
+     "sha256": "64c325b7b4fad1be046bd4b90dd1e87ad5a90f0648e74da3d49e8d5333714639",
+     "padding after": 1,
+     "instructions": 29,
+     "bytes": 127,
+     "spellings": {
+      "padding": 2
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s1221.s",
+     "rewrite": "llvm/s1221.s",
+     "testcases": "testcases/256",
+     "rodata": "rodata"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [14, 37]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s1221_baseline_llvm",
+    "bytes": 63324616,
+    "sha256": "da981b6797bb7d8c11b369d4b3cbb7c7be61fff2a73cd510c284ee8cb20ace0d",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s122-gcc": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "e0e5f99e556829c6427915d13c94da88f4957acf383c2d68ba3558a50b611418"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s122",
+    "address": "0x603281",
+    "size": 63,
+    "code sha256": "8616c10bb087ef3dbf034927d0ee3c30332a7e9f8a33f2e15ade21a3382150d1",
+    "instructions": 17,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s122-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 17,
+     "bytes": 63,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 63
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s122.s",
+     "sha256": "a889c35f5b4a7a3d7fc5f609e667e60883f91291c18abc44ca9178e6716266c5",
+     "padding after": 0,
+     "instructions": 17,
+     "bytes": 63,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s122",
+    "address": "0x6035d0",
+    "size": 513,
+    "code sha256": "67f298ca7f6973624e25789064b12f854abc6f4c0918dbe84b7f730af49536df",
+    "instructions": 121,
+    "vector instructions": 4,
+    "archived run": {
+     "listing": "archive/s122-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 15,
+     "instructions": 121,
+     "bytes": 513,
+     "spellings": {
+      "jmpq": 4,
+      "padding": 6,
+      "relative address": 5
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 513
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s122.s",
+     "sha256": "2c805c24914fd0e95e44382baf2121ed341f7bbbb1b02cfc0c6c77e88209e147",
+     "padding after": 15,
+     "instructions": 121,
+     "bytes": 513,
+     "spellings": {
+      "jmpq": 4,
+      "padding": 6,
+      "relative address": 5
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s122.s",
+     "rewrite": "gcc/s122.s",
+     "testcases": "testcases/256",
+     "rodata": "rodata"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [17, 108],
+    "stack assumptions": true
+   },
+   "archived run": {
+    "member": "pldi19-traces/s122_baseline_gcc",
+    "bytes": 190290300,
+    "sha256": "9e62a1c9e3ea87c2eac72aea99afcf6a6df954f7f990f88443b3d33933dcbb72",
+    "outcome": "Equivalent: yes",
+    "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s122-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "5b2cefe20ff0eec5883565533da9ecf0ebdae336c5aaf22ae7af1c564f14ccb2"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s122",
+    "address": "0x603281",
+    "size": 63,
+    "code sha256": "8616c10bb087ef3dbf034927d0ee3c30332a7e9f8a33f2e15ade21a3382150d1",
+    "instructions": 17,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s122-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 17,
+     "bytes": 63,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 63
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s122.s",
+     "sha256": "a889c35f5b4a7a3d7fc5f609e667e60883f91291c18abc44ca9178e6716266c5",
+     "padding after": 0,
+     "instructions": 17,
+     "bytes": 63,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s122",
+    "address": "0x603600",
+    "size": 54,
+    "code sha256": "afd609420e3733890eef58111e3a1bb79883115d3d99bf653be49ccba843b520",
+    "instructions": 14,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s122-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 10,
+     "instructions": 14,
+     "bytes": 54,
+     "spellings": {
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 54
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s122.s",
+     "sha256": "37925c04fb1bb76bdfbed83ce32b01fb66bb2b9eae44b3608975cddfeea03186",
+     "padding after": 10,
+     "instructions": 14,
+     "bytes": 54,
+     "spellings": {
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s122.s",
+     "rewrite": "llvm/s122.s",
+     "testcases": "testcases/256",
+     "rodata": "rodata"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": false,
+    "lines": [17, 21]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s122_baseline_llvm",
+    "bytes": 54987208,
+    "sha256": "b3f6c037724f36316f820403b4ab50463c64e00c390c9fe4c3576c372e62d236",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s1251-gcc": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "dac811d60901f09baf14405f963c2c5ba8822892a5efce1554e27ffe41bf2d1b"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s1251",
+    "address": "0x603521",
+    "size": 85,
+    "code sha256": "6c97762b7f7ecbf6a1c8769c989ae076456561a3e25a707f880c7a887c50a87d",
+    "instructions": 18,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s1251-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 18,
+     "bytes": 85,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 85
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s1251.s",
+     "sha256": "5d4cba7fcd46e65e0d23056eba5e339bc17261559263e3895597e461612adff5",
+     "padding after": 0,
+     "instructions": 18,
+     "bytes": 85,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s1251",
+    "address": "0x603e20",
+    "size": 101,
+    "code sha256": "5cbfccdad30a8796dacbea06ecdcda6d49a9bcddceefe9581a5ff6e66a3bdd90",
+    "instructions": 22,
+    "vector instructions": 7,
+    "archived run": {
+     "listing": "archive/s1251-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 11,
+     "instructions": 22,
+     "bytes": 101,
+     "spellings": {
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 101
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s1251.s",
+     "sha256": "63db5be71c7968390df5af6b83e10f6231b38fcd65f92003e89ad85a44f3e8b9",
+     "padding after": 11,
+     "instructions": 22,
+     "bytes": 101,
+     "spellings": {
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s1251.s",
+     "rewrite": "gcc/s1251.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [18, 29]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s1251_baseline_gcc",
+    "bytes": 101613000,
+    "sha256": "3e02718e1f1cfb2b5698f03ce7b1c4e7228930498a889a9d1ba0a1422cb54a15",
+    "outcome": "Equivalent: yes",
+    "checker revision": "5a6850e6b637a86d152cb571f84c824f62b47498-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s1251-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "130a03c3bf91d07956e9d052ad0dd94d2f32fd365a150086bda8bc329de332ad"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s1251",
+    "address": "0x603521",
+    "size": 85,
+    "code sha256": "6c97762b7f7ecbf6a1c8769c989ae076456561a3e25a707f880c7a887c50a87d",
+    "instructions": 18,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s1251-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 18,
+     "bytes": 85,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 85
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s1251.s",
+     "sha256": "5d4cba7fcd46e65e0d23056eba5e339bc17261559263e3895597e461612adff5",
+     "padding after": 0,
+     "instructions": 18,
+     "bytes": 85,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s1251",
+    "address": "0x603ca0",
+    "size": 225,
+    "code sha256": "3eb8b3c870a44bc7626d44d47fc032ccadb6fa44cf928bd0d66e0f63cb9caa06",
+    "instructions": 43,
+    "vector instructions": 7,
+    "archived run": {
+     "listing": "archive/s1251-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 15,
+     "instructions": 43,
+     "bytes": 225,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 225
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s1251.s",
+     "sha256": "0e8b0bf899806e11e76424a7c27b4b9a7324ec110122bcd2466a867a6b4ecbdf",
+     "padding after": 15,
+     "instructions": 43,
+     "bytes": 225,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s1251.s",
+     "rewrite": "llvm/s1251.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [18, 60]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s1251_baseline_llvm",
+    "bytes": 93697755,
+    "sha256": "490922925a88730c32773e8d2dfa5441ac573dabef60966d5f396911b6b08dea",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s127-gcc": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "3f9e0c9d50c747144a4730ac7dff54ee15baca78e665f94a99a17c747a289819"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s127",
+    "address": "0x6032c0",
+    "size": 93,
+    "code sha256": "c66877b2f8b9de3e51a8e2814df8083c90479e47a1c8a5c1a5ceacb2f3dbd9f3",
+    "instructions": 22,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s127-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 22,
+     "bytes": 93,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 93
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s127.s",
+     "sha256": "66b0357832877f467b6ce9eeaca0ead924f9d4fe313d70377272eaf7aa037b1b",
+     "padding after": 0,
+     "instructions": 22,
+     "bytes": 93,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s127",
+    "address": "0x6037e0",
+    "size": 404,
+    "code sha256": "1cd5827a61b9eaf82de3cfb93675f19a4ea4dae43d53bf627da4ca3f67e75fd2",
+    "instructions": 86,
+    "vector instructions": 12,
+    "archived run": {
+     "listing": "archive/s127-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 12,
+     "instructions": 86,
+     "bytes": 404,
+     "spellings": {
+      "jmpq": 1,
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 404
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s127.s",
+     "sha256": "591a4ec5c50de01d26df83e3a32818a224cbc7db2e7d4f7d6b7bae39ca3254b3",
+     "padding after": 12,
+     "instructions": 86,
+     "bytes": 404,
+     "spellings": {
+      "jmpq": 1,
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s127.s",
+     "rewrite": "gcc/s127.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [22, 82]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s127_baseline_gcc",
+    "bytes": 60899763,
+    "sha256": "4629367a3aa965eba9dab4526e680e4ff0b0366541372095bb2713a63bce810b",
+    "outcome": "Equivalent: yes",
+    "checker revision": "5a6850e6b637a86d152cb571f84c824f62b47498-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 5
+    }
+   }
+  },
+  "s127-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "9f24f32d4229fe3155cf7560ee91aca5cf0985654e18fb1fcfeb3fa3da5f6c41"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s127",
+    "address": "0x6032c0",
+    "size": 93,
+    "code sha256": "c66877b2f8b9de3e51a8e2814df8083c90479e47a1c8a5c1a5ceacb2f3dbd9f3",
+    "instructions": 22,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s127-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 22,
+     "bytes": 93,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 93
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s127.s",
+     "sha256": "66b0357832877f467b6ce9eeaca0ead924f9d4fe313d70377272eaf7aa037b1b",
+     "padding after": 0,
+     "instructions": 22,
+     "bytes": 93,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s127",
+    "address": "0x603640",
+    "size": 92,
+    "code sha256": "4e78d75c1cd02cbf4d737e0dd81c5b164973cad322d9d53de0dedd4ccf94a4a4",
+    "instructions": 20,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s127-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 4,
+     "instructions": 20,
+     "bytes": 92,
+     "spellings": {
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 92
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s127.s",
+     "sha256": "23c22341b45cc52b38b7e5e1d8efecdc988022b3d4171425cabb20798df270c6",
+     "padding after": 4,
+     "instructions": 20,
+     "bytes": 92,
+     "spellings": {
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s127.s",
+     "rewrite": "llvm/s127.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [22, 31],
+    "note": "Figure 10 counts it among the vectorized functions, but the archived listing has no vector instruction"
+   },
+   "archived run": {
+    "member": "pldi19-traces/s127_baseline_llvm",
+    "bytes": 42669415,
+    "sha256": "775157670a1ae660127cbd9feeb126a26eec37cb326abeb1dda0bea2627155fa",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s1281-gcc": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "4a8ca016b5660b37d2e94d5bc7e05a5d398d667bdead52716c53cae72e1a0bfa"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s1281",
+    "address": "0x6035d5",
+    "size": 93,
+    "code sha256": "bb839b28c950adf8fb2c2e4c2374cd21890ef65847710c9d3723792cd03294bd",
+    "instructions": 21,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s1281-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 21,
+     "bytes": 93,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 93
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s1281.s",
+     "sha256": "d8ef3acac4c22cc4961b7e115093318daa82c63bab54eafe8dcc1c1933aa73b6",
+     "padding after": 0,
+     "instructions": 21,
+     "bytes": 93,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s1281",
+    "address": "0x6041c0",
+    "size": 118,
+    "code sha256": "6ff4b55bbc48cd72c3996ac5488c589951dda9d9bf418b5cdafba844341de7ce",
+    "instructions": 27,
+    "vector instructions": 12,
+    "archived run": {
+     "listing": "archive/s1281-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 10,
+     "instructions": 27,
+     "bytes": 118,
+     "spellings": {
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 118
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s1281.s",
+     "sha256": "e1036c74c010330be58a3106c062356a9ae724de0abc99b0ee3044efc59a9862",
+     "padding after": 10,
+     "instructions": 27,
+     "bytes": 118,
+     "spellings": {
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s1281.s",
+     "rewrite": "gcc/s1281.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [21, 30]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s1281_baseline_gcc",
+    "bytes": 66750116,
+    "sha256": "d67bd1a45ce73b2766e14f65605391891a62073aa668d951147cc64daf6b7274",
+    "outcome": "Equivalent: yes",
+    "checker revision": "6d4fe2275c63e994a09f3296b1077361ac845205-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s1281-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "52f2284e2f15ddb00265c2683fa0ce8091abb9baf1dd512571c9ff8c86249c07"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s1281",
+    "address": "0x6035d5",
+    "size": 93,
+    "code sha256": "bb839b28c950adf8fb2c2e4c2374cd21890ef65847710c9d3723792cd03294bd",
+    "instructions": 21,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s1281-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 21,
+     "bytes": 93,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 93
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s1281.s",
+     "sha256": "d8ef3acac4c22cc4961b7e115093318daa82c63bab54eafe8dcc1c1933aa73b6",
+     "padding after": 0,
+     "instructions": 21,
+     "bytes": 93,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s1281",
+    "address": "0x603df0",
+    "size": 253,
+    "code sha256": "149150fb02035b2125789dcf5444211b606000328b4f210816296eb9e8923493",
+    "instructions": 50,
+    "vector instructions": 11,
+    "archived run": {
+     "listing": "archive/s1281-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 3,
+     "instructions": 50,
+     "bytes": 253,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 253
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s1281.s",
+     "sha256": "5d11db67fe26ff23eeea9f905d2e17e6131e6cadb98dd8fd19f372241968a9dc",
+     "padding after": 3,
+     "instructions": 50,
+     "bytes": 253,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s1281.s",
+     "rewrite": "llvm/s1281.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [21, 66]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s1281_baseline_llvm",
+    "bytes": 117692732,
+    "sha256": "092b9e40444d6e45cfa59c073afa158c774e2e988f067cc468a47bc73e7c5428",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s1351-gcc": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "a25dcd75da3828e46ca5687328e0d3a12b80b17f28085636c397a3f6d4981d73"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s1351",
+    "address": "0x60373b",
+    "size": 47,
+    "code sha256": "2b3efcf608c4bf6b139cfcf0a2945d1470f798adbb203fd8c654ab1cf0decb35",
+    "instructions": 12,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s1351-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 12,
+     "bytes": 47,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 47
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s1351.s",
+     "sha256": "5f0e5107081e7a77018b0c8c9f27e622662a78abe0e5d2241ca30db10c83d374",
+     "padding after": 0,
+     "instructions": 12,
+     "bytes": 47,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s1351",
+    "address": "0x604540",
+    "size": 57,
+    "code sha256": "92f82a13c7e34f812d79846e5857a73e8532cffb25f0dbf1ad729308f15770ac",
+    "instructions": 17,
+    "vector instructions": 3,
+    "archived run": {
+     "listing": "archive/s1351-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 7,
+     "instructions": 17,
+     "bytes": 57,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 57
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s1351.s",
+     "sha256": "822fbce0fa2a952b911e253e93befaa52c108e6bd62944091c6a66f5b2e0a065",
+     "padding after": 7,
+     "instructions": 17,
+     "bytes": 57,
+     "spellings": {}
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s1351.s",
+     "rewrite": "gcc/s1351.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [12, 17]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s1351_baseline_gcc",
+    "bytes": 51489272,
+    "sha256": "97a15f221bb723b3f8ab3f981f4c0dc8996b4d2d23673ec5a46c09b9f789ff27",
+    "outcome": "Equivalent: yes",
+    "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s1351-llvm": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "150719098125cbb3593e6e0c450069d600e34b7215703e531da925e02d49d905"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s1351",
+    "address": "0x60373b",
+    "size": 47,
+    "code sha256": "2b3efcf608c4bf6b139cfcf0a2945d1470f798adbb203fd8c654ab1cf0decb35",
+    "instructions": 12,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s1351-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 12,
+     "bytes": 47,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 47
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s1351.s",
+     "sha256": "5f0e5107081e7a77018b0c8c9f27e622662a78abe0e5d2241ca30db10c83d374",
+     "padding after": 0,
+     "instructions": 12,
+     "bytes": 47,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s1351",
+    "address": "0x603ff0",
+    "size": 204,
+    "code sha256": "c2e6ae8cbe5d4ca45be1dfdd91be23d64ccecf35ff46b2bcb39dc6eecc3a39ff",
+    "instructions": 46,
+    "vector instructions": 7,
+    "archived run": {
+     "listing": "archive/s1351-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 4,
+     "instructions": 46,
+     "bytes": 204,
+     "spellings": {
+      "jmpq": 1,
+      "padding": 2,
+      "signed constant": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 204
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s1351.s",
+     "sha256": "3809c9050b51f54a8cef6ddf698419cc5b239a01a54546ae9ff77a9dc13da9a6",
+     "padding after": 4,
+     "instructions": 46,
+     "bytes": 204,
+     "spellings": {
+      "jmpq": 1,
+      "padding": 2,
+      "signed constant": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s1351.s",
+     "rewrite": "llvm/s1351.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [12, 51]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s1351_baseline_llvm",
+    "bytes": 53322671,
+    "sha256": "57d9bd36d34c600d652d150f9ba92557ed4b602fb9ecd90755d1507ac3f8c935",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s162-gcc": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "9c738f1bd44a9685919c1cd8a94dcf8d4a5071995c46a07509212a7d5fc7d16f"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s162",
+    "address": "0x60331d",
+    "size": 72,
+    "code sha256": "075ee3f5de511c743dbe558266a133f367a1cc789eda7791961f4780de265482",
+    "instructions": 17,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s162-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 17,
+     "bytes": 72,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 72
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s162.s",
+     "sha256": "d3b9c14c7b77e75cbdf0cc5b05ba9307d092227aa618fa4eddea088f23fff62e",
+     "padding after": 0,
+     "instructions": 17,
+     "bytes": 72,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s162",
+    "address": "0x603980",
+    "size": 231,
+    "code sha256": "4a2509ab528cdf521727d16be3a92a6858b0dda0e9332f113b15bcd4977a32b6",
+    "instructions": 52,
+    "vector instructions": 5,
+    "archived run": {
+     "listing": "archive/s162-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 9,
+     "instructions": 52,
+     "bytes": 231,
+     "spellings": {
+      "jmpq": 1,
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 231
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s162.s",
+     "sha256": "6d39bd56602096c90c79b02b2fb9d5614f13fe5459d6175bdd96b62f4f5141bb",
+     "padding after": 9,
+     "instructions": 52,
+     "bytes": 231,
+     "spellings": {
+      "jmpq": 1,
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s162.s",
+     "rewrite": "gcc/s162.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [17, 49]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s162_baseline_gcc",
+    "bytes": 62748626,
+    "sha256": "0777a91a10dacb791e5944f55fe5706184bc30daf955fc9217e58ec82e84d515",
+    "outcome": "Equivalent: yes",
+    "checker revision": "1dbb23dbcc649e7699ae78d61f53972e0aff89be-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s162-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "60378e0dcf3de03a423cc284a180fbbd69b9bc4a83f1cd886e6a7eea56c5a79f"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s162",
+    "address": "0x60331d",
+    "size": 72,
+    "code sha256": "075ee3f5de511c743dbe558266a133f367a1cc789eda7791961f4780de265482",
+    "instructions": 17,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s162-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 17,
+     "bytes": 72,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 72
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s162.s",
+     "sha256": "d3b9c14c7b77e75cbdf0cc5b05ba9307d092227aa618fa4eddea088f23fff62e",
+     "padding after": 0,
+     "instructions": 17,
+     "bytes": 72,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s162",
+    "address": "0x6036a0",
+    "size": 216,
+    "code sha256": "872216bb442f4506c9d3666b2b60de9fdd609d53bc181cffd616dbc83469a002",
+    "instructions": 40,
+    "vector instructions": 10,
+    "archived run": {
+     "listing": "archive/s162-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 8,
+     "instructions": 40,
+     "bytes": 216,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 2
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 216
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s162.s",
+     "sha256": "f97ebba3287df44036046480dcf2df54347d07412cec6493f29288ef8da45583",
+     "padding after": 8,
+     "instructions": 40,
+     "bytes": 216,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 2
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s162.s",
+     "rewrite": "llvm/s162.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [17, 58]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s162_baseline_llvm",
+    "bytes": 84713686,
+    "sha256": "8cd1813cd7527494af833a326b206a0c706194b41217a56d81cf451a0f51da81",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 4,
+     "edges": 7
+    }
+   }
+  },
+  "s173-gcc": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "1329ce0780c8630e2c72e451cb8ee21e6d62c76014a68a165f830c1fe4ae3545"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s173",
+    "address": "0x603365",
+    "size": 67,
+    "code sha256": "0f16805dc4f3a7abd64ab9ee2fc1f51930b515c88ac419e677ccd06ae1e623c9",
+    "instructions": 17,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s173-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 17,
+     "bytes": 67,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 67
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s173.s",
+     "sha256": "6fc89eccc3c4422c09bc3d5ee4ed450ef73b4b8039c7b06376ddb1e9e1da6aee",
+     "padding after": 0,
+     "instructions": 17,
+     "bytes": 67,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s173",
+    "address": "0x603a70",
+    "size": 151,
+    "code sha256": "60ebecaa41bffa2a60399ddbb18ade4556a7f8ad0b9c32ff04b0dee9a90275dc",
+    "instructions": 39,
+    "vector instructions": 3,
+    "archived run": {
+     "listing": "archive/s173-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 9,
+     "instructions": 39,
+     "bytes": 151,
+     "spellings": {
+      "padding": 3
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 151
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s173.s",
+     "sha256": "47027d1606ec320cf163050564548a74e7023af3eb93b2c4b3046428ba2127f3",
+     "padding after": 9,
+     "instructions": 39,
+     "bytes": 151,
+     "spellings": {
+      "padding": 3
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s173.s",
+     "rewrite": "gcc/s173.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [17, 56]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s173_baseline_gcc",
+    "bytes": 184808679,
+    "sha256": "094ed6ad976f2729857a5b92f900cd4d85c215406531f13d15160297952cad22",
+    "outcome": "Equivalent: yes",
+    "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+    "automaton": {
+     "nodes": 4,
+     "edges": 7
+    }
+   }
+  },
+  "s173-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "91f48dcc29522d099a2de3d59bef39d5c02e8676905f595c2a5690f0a4019517"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s173",
+    "address": "0x603365",
+    "size": 67,
+    "code sha256": "0f16805dc4f3a7abd64ab9ee2fc1f51930b515c88ac419e677ccd06ae1e623c9",
+    "instructions": 17,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s173-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 17,
+     "bytes": 67,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 67
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s173.s",
+     "sha256": "6fc89eccc3c4422c09bc3d5ee4ed450ef73b4b8039c7b06376ddb1e9e1da6aee",
+     "padding after": 0,
+     "instructions": 17,
+     "bytes": 67,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s173",
+    "address": "0x603780",
+    "size": 257,
+    "code sha256": "33408545dcd7170450c85665732fc843133100352503a073106375224c75c209",
+    "instructions": 62,
+    "vector instructions": 3,
+    "archived run": {
+     "listing": "archive/s173-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 15,
+     "instructions": 62,
+     "bytes": 257,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 257
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s173.s",
+     "sha256": "247551bb2ad0659676a4d8c48be28027f0a116cf6e1af1f72bfd7f790eb3678b",
+     "padding after": 15,
+     "instructions": 62,
+     "bytes": 257,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s173.s",
+     "rewrite": "llvm/s173.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [17, 70],
+    "stack assumptions": true
+   },
+   "archived run": {
+    "member": "pldi19-traces/s173_baseline_llvm",
+    "bytes": 7353740,
+    "sha256": "9f90b13ad3577370c24169384fef1f96363ac8abac5130816378282aa1b6855f",
+    "outcome": "Equivalent: yes",
+    "checker revision": "9a0198df9e6f32224fd1009d4d457e7b7b55a982-dirty",
+    "started": "Fri Nov 23 16:09:59 2018",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s176-gcc": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "e024130ff4369f1346f68d92f417bfbe4b5f4dda0f7ad1525a5dc3c8a65a1204"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s176",
+    "address": "0x603abf",
+    "size": 85,
+    "code sha256": "c5d931fe8b4be21091b24da887b7a1de5311ee0c8f64bdc4cfc40756cc4a3369",
+    "instructions": 25,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s176-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 25,
+     "bytes": 85,
+     "spellings": {
+      "jmpq": 2
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 85
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s176.s",
+     "sha256": "084a3b4810c89874befa3ebb72409279f08128be17848d9a8889d6273f951008",
+     "padding after": 0,
+     "instructions": 25,
+     "bytes": 85,
+     "spellings": {
+      "jmpq": 2
+     }
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s176",
+    "address": "0x604b40",
+    "size": 335,
+    "code sha256": "09f755d1aef0bf12f38b876ca452b74040cccc06ab4f869c10e4abb6081308dc",
+    "instructions": 91,
+    "vector instructions": 6,
+    "archived run": {
+     "listing": "archive/s176-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 0,
+     "instructions": 91,
+     "bytes": 335,
+     "spellings": {
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 335
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s176.s",
+     "sha256": "2678467bb4e05aee7dc2df90dbb9a0859d00860ce23b0dd45771e828d095f963",
+     "padding after": 0,
+     "instructions": 91,
+     "bytes": 335,
+     "spellings": {
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s176.s",
+     "rewrite": "gcc/s176.s",
+     "testcases": "testcases/128"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [29, 99],
+    "stack assumptions": true
+   },
+   "archived run": {
+    "member": "pldi19-traces/s176_baseline_gcc",
+    "bytes": 91137935,
+    "sha256": "99f484f2c4c656ca097c9748a097a17bf960dcc0d20a956c65b1cbbab7af5e87",
+    "outcome": "Equivalent: yes",
+    "checker revision": "87e6a2b9fe1566866a510abe19d3cc7de4c30074-dirty",
+    "started": "Tue Dec  4 22:33:14 2018",
+    "automaton": {
+     "nodes": 3,
+     "edges": 31
+    }
+   }
+  },
+  "s176-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "064074015e399677e1c49dbf7f84299dffb130d80e98296250b35dd6e26df378"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s176",
+    "address": "0x603abf",
+    "size": 85,
+    "code sha256": "c5d931fe8b4be21091b24da887b7a1de5311ee0c8f64bdc4cfc40756cc4a3369",
+    "instructions": 25,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s176-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 25,
+     "bytes": 85,
+     "spellings": {
+      "jmpq": 2
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 85
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s176.s",
+     "sha256": "084a3b4810c89874befa3ebb72409279f08128be17848d9a8889d6273f951008",
+     "padding after": 0,
+     "instructions": 25,
+     "bytes": 85,
+     "spellings": {
+      "jmpq": 2
+     }
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s176",
+    "address": "0x6048a0",
+    "size": 75,
+    "code sha256": "50854a91f4dd86f3ff1cfd443a8753e286fc60c567d37a8f8256a3aba11ae17c",
+    "instructions": 24,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s176-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 5,
+     "instructions": 24,
+     "bytes": 75,
+     "spellings": {
+      "padding": 2
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 75
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s176.s",
+     "sha256": "ccd238ca6de9605d66e880cc293048485c703670d01e87f219eccb5c152d3232",
+     "padding after": 5,
+     "instructions": 24,
+     "bytes": 75,
+     "spellings": {
+      "padding": 2
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s176.s",
+     "rewrite": "llvm/s176.s",
+     "testcases": "testcases/128"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": false,
+    "lines": [29, 34]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s176_baseline_llvm",
+    "bytes": 11964180,
+    "sha256": "8e22782d1c976092fa7678bb827fb131fac546e5f8a1ad130bcc2f514a04895f",
+    "outcome": "Equivalent: yes",
+    "checker revision": "9a0198df9e6f32224fd1009d4d457e7b7b55a982-dirty",
+    "started": "Fri Nov 23 16:09:58 2018",
+    "automaton": {
+     "nodes": 3,
+     "edges": 5
+    }
+   }
+  },
+  "s2244-gcc": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "38c910c6c7fd3c478ebc2612a509f31f34741ba21c1b94ca61a5dad0f0d603eb"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s2244",
+    "address": "0x60348c",
+    "size": 79,
+    "code sha256": "4b2df88ad75f145831424a99765f9452144efcce7156f68c9aac5b100526482f",
+    "instructions": 19,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s2244-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 19,
+     "bytes": 79,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 79
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s2244.s",
+     "sha256": "7641c883e8593e3f83514957aabfd0162752cee6b1f08d8b2e01a8677fb06a37",
+     "padding after": 0,
+     "instructions": 19,
+     "bytes": 79,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s2244",
+    "address": "0x603ca0",
+    "size": 279,
+    "code sha256": "7fdf4d5a90a469a34ec3e68f04a636c8b4ee7fd852ae70cbe375fee50eba4692",
+    "instructions": 59,
+    "vector instructions": 6,
+    "archived run": {
+     "listing": "archive/s2244-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 9,
+     "instructions": 59,
+     "bytes": 279,
+     "spellings": {
+      "jmpq": 1,
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 279
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s2244.s",
+     "sha256": "47cae78b115153e930c61db9523110cd6cff9a7d2455cdfef1d899cab763342c",
+     "padding after": 9,
+     "instructions": 59,
+     "bytes": 279,
+     "spellings": {
+      "jmpq": 1,
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s2244.s",
+     "rewrite": "gcc/s2244.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [19, 56]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s2244_baseline_gcc",
+    "bytes": 82958245,
+    "sha256": "2a01100b118910d543bab0c5ed0a440361a3ea317c1c13978f0015bd8decfc73",
+    "outcome": "Equivalent: yes",
+    "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s2244-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "ef9f6a78236bafbeff175f78d43220582433d5e0ca1e7afe3a90412e78d54b6b"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s2244",
+    "address": "0x60348c",
+    "size": 79,
+    "code sha256": "4b2df88ad75f145831424a99765f9452144efcce7156f68c9aac5b100526482f",
+    "instructions": 19,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s2244-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 19,
+     "bytes": 79,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 79
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s2244.s",
+     "sha256": "7641c883e8593e3f83514957aabfd0162752cee6b1f08d8b2e01a8677fb06a37",
+     "padding after": 0,
+     "instructions": 19,
+     "bytes": 79,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s2244",
+    "address": "0x603ad0",
+    "size": 255,
+    "code sha256": "293a366c3689d37f6cf0d57861a1778b86443843829c434ab4bd7aec02f89dbe",
+    "instructions": 47,
+    "vector instructions": 12,
+    "archived run": {
+     "listing": "archive/s2244-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 1,
+     "instructions": 47,
+     "bytes": 255,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 2
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 255
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s2244.s",
+     "sha256": "cd4a106f4c76516664520ce03cd04f10ff5946c5dc309536f741a7dfac0f4c45",
+     "padding after": 1,
+     "instructions": 47,
+     "bytes": 255,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 2
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s2244.s",
+     "rewrite": "llvm/s2244.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [19, 65]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s2244_baseline_llvm",
+    "bytes": 107846138,
+    "sha256": "4bb0451c0b6f0c91d80408d13c42f022829c7585f113676531127eecd1819f54",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 4,
+     "edges": 7
+    }
+   }
+  },
+  "s243-gcc": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "becabd8cdd7db5eda86d16ecc79de6f660adb031d8de115ff1ff4d6b4ccfb428"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s243",
+    "address": "0x603426",
+    "size": 102,
+    "code sha256": "c8965807a43c790506dc7694bd79aeac215d3c85f525c74f677d742f26c1a3c8",
+    "instructions": 25,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s243-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 25,
+     "bytes": 102,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 102
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s243.s",
+     "sha256": "c79d55dc30d6ab906494fbb01f0178c62dfa0b9bcb04aed45d12415218cef526",
+     "padding after": 0,
+     "instructions": 25,
+     "bytes": 102,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s243",
+    "address": "0x603c30",
+    "size": 99,
+    "code sha256": "a55c77c0d12c9b95c3a9f2538c4188c48393c0b2de9652fe5d1ff943bcd2ce2d",
+    "instructions": 24,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s243-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 13,
+     "instructions": 24,
+     "bytes": 99,
+     "spellings": {
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 99
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s243.s",
+     "sha256": "e2cc616c31c4b887999cc05ce9247730ce9f752d3a7742e5f73ff05014965190",
+     "padding after": 13,
+     "instructions": 24,
+     "bytes": 99,
+     "spellings": {
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s243.s",
+     "rewrite": "gcc/s243.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": false,
+    "lines": [25, 30]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s243_baseline_gcc",
+    "bytes": 90931898,
+    "sha256": "54f4ec988850bbfb1650be3cdb547dc7bab2c1a650d20b541a6d036062030ddd",
+    "outcome": "Equivalent: yes",
+    "checker revision": "5a6850e6b637a86d152cb571f84c824f62b47498-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s243-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "993538c3c896f16f7d1024623d59d71db5581d7f0975af43f5b100250608fe63"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s243",
+    "address": "0x603426",
+    "size": 102,
+    "code sha256": "c8965807a43c790506dc7694bd79aeac215d3c85f525c74f677d742f26c1a3c8",
+    "instructions": 25,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s243-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 25,
+     "bytes": 102,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 102
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s243.s",
+     "sha256": "c79d55dc30d6ab906494fbb01f0178c62dfa0b9bcb04aed45d12415218cef526",
+     "padding after": 0,
+     "instructions": 25,
+     "bytes": 102,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s243",
+    "address": "0x6039c0",
+    "size": 263,
+    "code sha256": "c5561824c1e88ec449983f9c8b6373e58013c78bd7a5d8be3a2fab1b086b2da4",
+    "instructions": 51,
+    "vector instructions": 12,
+    "archived run": {
+     "listing": "archive/s243-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 9,
+     "instructions": 51,
+     "bytes": 263,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 263
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s243.s",
+     "sha256": "9dff419b9ad910f444319ebf4a09e2a437a2fdad418ea140926216bafdaa6ac5",
+     "padding after": 9,
+     "instructions": 51,
+     "bytes": 263,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s243.s",
+     "rewrite": "llvm/s243.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [25, 68]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s243_baseline_llvm",
+    "bytes": 99054861,
+    "sha256": "dde746b53eab9a57d409c9931c8cb8bbbd51ef279261294e971db5c942569c12",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 4,
+     "edges": 6
+    }
+   }
+  },
+  "s251-gcc": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "12dbb690f86a27f2daac5a46359113eab98aa55a4b753f391af8554504b13768"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s251",
+    "address": "0x6034db",
+    "size": 70,
+    "code sha256": "9c569e4ade07144da977a2d272de2e87a1824837fd2c0df12d755510775a01f1",
+    "instructions": 16,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s251-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 16,
+     "bytes": 70,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 70
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s251.s",
+     "sha256": "3abf9f7fded8fc4c0165a574ffe2853aea5008221d5a0ac0e52013cb6347e960",
+     "padding after": 0,
+     "instructions": 16,
+     "bytes": 70,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s251",
+    "address": "0x603dc0",
+    "size": 83,
+    "code sha256": "b648b1ff7fb3906d9a56d25f68c90e1c8943edc2b507f08e9308b7620a6add0f",
+    "instructions": 20,
+    "vector instructions": 5,
+    "archived run": {
+     "listing": "archive/s251-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 13,
+     "instructions": 20,
+     "bytes": 83,
+     "spellings": {
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 83
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s251.s",
+     "sha256": "78cd43dc4c9335954214a6f2dd7ccd37ee244efd13560d0eed4b9671533476b3",
+     "padding after": 13,
+     "instructions": 20,
+     "bytes": 83,
+     "spellings": {
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s251.s",
+     "rewrite": "gcc/s251.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [16, 27]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s251_baseline_gcc",
+    "bytes": 34623696,
+    "sha256": "e6345dc6d5b86e3b20b7758a26d5c1c1d7e039969ef449f128af02b017ace30f",
+    "outcome": "Equivalent: yes",
+    "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s251-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "b82e550a49dda8f69036865df34068cff2986da62b4c9f1f7b89964f8774bcf2"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s251",
+    "address": "0x6034db",
+    "size": 70,
+    "code sha256": "9c569e4ade07144da977a2d272de2e87a1824837fd2c0df12d755510775a01f1",
+    "instructions": 16,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s251-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 16,
+     "bytes": 70,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 70
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s251.s",
+     "sha256": "3abf9f7fded8fc4c0165a574ffe2853aea5008221d5a0ac0e52013cb6347e960",
+     "padding after": 0,
+     "instructions": 16,
+     "bytes": 70,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s251",
+    "address": "0x603bd0",
+    "size": 202,
+    "code sha256": "2ebf31d5693b91c15838200f202d4d8f4bf797adc5e39b72c6d4246ed5f8e0cd",
+    "instructions": 39,
+    "vector instructions": 10,
+    "archived run": {
+     "listing": "archive/s251-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 6,
+     "instructions": 39,
+     "bytes": 202,
+     "spellings": {
+      "padding": 1,
+      "signed constant": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 202
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s251.s",
+     "sha256": "1ce21ed9c9f39dc008121df4e6cffc15241a20e46ea6a0877aa1adcfb0112878",
+     "padding after": 6,
+     "instructions": 39,
+     "bytes": 202,
+     "spellings": {
+      "padding": 1,
+      "signed constant": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s251.s",
+     "rewrite": "llvm/s251.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [16, 49]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s251_baseline_llvm",
+    "bytes": 79060627,
+    "sha256": "792c51dae9bc90b4c204821b30f99b89066c4f2d676a783d33dd261abd64a11d",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s3251-gcc": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "3533ebaffa3dbd0afde5e742c7f8b48bb6bac867bee10cf3457e1bd088b507a7"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s3251",
+    "address": "0x603576",
+    "size": 95,
+    "code sha256": "b30da1a6175ac97a0a00e9af29a98a8720d38df13e5aa776f0a05015fec45897",
+    "instructions": 22,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s3251-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 22,
+     "bytes": 95,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 95
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s3251.s",
+     "sha256": "88a2bbea7a2f3eac858af5ea7541e6d5810539270fe6a09eed96530733888515",
+     "padding after": 0,
+     "instructions": 22,
+     "bytes": 95,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s3251",
+    "address": "0x603e90",
+    "size": 811,
+    "code sha256": "f9cc4b9d447d1d6aca9c086f76abb60df8fcfedcb27269cf9ea6a39bb188482d",
+    "instructions": 156,
+    "vector instructions": 9,
+    "archived run": {
+     "listing": "archive/s3251-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 5,
+     "instructions": 156,
+     "bytes": 811,
+     "spellings": {
+      "jmpq": 2,
+      "padding": 2
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 811
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s3251.s",
+     "sha256": "1967d1eccbe800d2411bdd1b386a076f60f94b61c5af1ea4357c4787f9e2d1f1",
+     "padding after": 5,
+     "instructions": 156,
+     "bytes": 811,
+     "spellings": {
+      "jmpq": 2,
+      "padding": 2
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s3251.s",
+     "rewrite": "gcc/s3251.s",
+     "testcases": "testcases/256",
+     "rodata": "rodata"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [22, 149],
+    "stack assumptions": true
+   },
+   "archived run": {
+    "member": "pldi19-traces/s3251_baseline_gcc",
+    "bytes": 8421847,
+    "sha256": "a9ea8b5df8829720f12e4231e939a1e8f3674e8a64dbb04816d88f36e4f4a592",
+    "outcome": "Equivalent: yes",
+    "checker revision": "9a0198df9e6f32224fd1009d4d457e7b7b55a982-dirty",
+    "started": "Fri Nov 23 16:56:20 2018",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s3251-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "3146541146a4b600dcf517b114355db0a059904eb1e207a26c4fe14b19dcedac"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s3251",
+    "address": "0x603576",
+    "size": 95,
+    "code sha256": "b30da1a6175ac97a0a00e9af29a98a8720d38df13e5aa776f0a05015fec45897",
+    "instructions": 22,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s3251-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 22,
+     "bytes": 95,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 95
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s3251.s",
+     "sha256": "88a2bbea7a2f3eac858af5ea7541e6d5810539270fe6a09eed96530733888515",
+     "padding after": 0,
+     "instructions": 22,
+     "bytes": 95,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s3251",
+    "address": "0x603d90",
+    "size": 96,
+    "code sha256": "7b6bf1727e8134189b7b5a01c0014cf91df0993256d6f375f8d413150aa530cd",
+    "instructions": 22,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s3251-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 0,
+     "instructions": 22,
+     "bytes": 96,
+     "spellings": {
+      "padding": 1,
+      "relative address": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 96
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s3251.s",
+     "sha256": "869101ee9615af87953d22861fdfcff09f6f9b387b7fc13f8416a55db4637cea",
+     "padding after": 0,
+     "instructions": 22,
+     "bytes": 96,
+     "spellings": {
+      "padding": 1,
+      "relative address": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s3251.s",
+     "rewrite": "llvm/s3251.s",
+     "testcases": "testcases/256",
+     "rodata": "rodata"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": false,
+    "lines": [22, 26]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s3251_baseline_llvm",
+    "bytes": 60460062,
+    "sha256": "307736dda455afbaaf7338f39972661be0432213b4f35a2e69cb49c6d9bb4a6e",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s351-gcc": {
+   "gates": ["C"],
+   "required": false,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "cefb6efbb6d6ffbc0318652ea3a97595850772a970014c96ce9d74026f0e1208"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s351",
+    "address": "0x6036d8",
+    "size": 99,
+    "code sha256": "8cd087fdc6888ad1b7eed103f7c5f2a8497c317e44bbbe53b36bf174282ed966",
+    "instructions": 29,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s351-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 29,
+     "bytes": 99,
+     "spellings": {
+      "relative address": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 99
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s351.s",
+     "sha256": "a21f738ce683b20543c918fc4f089bdf2fa682d19df45a83e0d72c9930b738da",
+     "padding after": 0,
+     "instructions": 29,
+     "bytes": 99,
+     "spellings": {
+      "relative address": 1
+     }
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s351",
+    "address": "0x6042f0",
+    "size": 583,
+    "code sha256": "fce12ba84efc4b16d532316aa977e487493b374194b8f0daf7804bef9c43722c",
+    "instructions": 133,
+    "vector instructions": 22,
+    "archived run": {
+     "listing": "archive/s351-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 9,
+     "instructions": 133,
+     "bytes": 583,
+     "spellings": {
+      "jmpq": 1,
+      "padding": 1,
+      "relative address": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 583
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s351.s",
+     "sha256": "95098d1c790f3b93426c99e2212d7fab632564c7f29fb53f3b6d2ed82bb2d1db",
+     "padding after": 9,
+     "instructions": 133,
+     "bytes": 583,
+     "spellings": {
+      "jmpq": 1,
+      "padding": 1,
+      "relative address": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s351.s",
+     "rewrite": "gcc/s351.s",
+     "testcases": "testcases/256",
+     "rodata": "rodata"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "timed out",
+    "vectorized": true,
+    "lines": [29, 130],
+    "stack assumptions": true
+   },
+   "archived run": {
+    "member": "pldi19-traces/s351_baseline_gcc",
+    "bytes": 268010780,
+    "sha256": "7fdcd630271d63a3528817caf089c817953113ae90af77225046e6bf2f6a308d",
+    "outcome": "none recorded",
+    "checker revision": "1dbb23dbcc649e7699ae78d61f53972e0aff89be-dirty"
+   }
+  },
+  "s351-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "7a314afe768ae0ee8ff498974d5ba8542e33bf25a6d0849db53577cd2f2750d7"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s351",
+    "address": "0x6036d8",
+    "size": 99,
+    "code sha256": "8cd087fdc6888ad1b7eed103f7c5f2a8497c317e44bbbe53b36bf174282ed966",
+    "instructions": 29,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s351-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 29,
+     "bytes": 99,
+     "spellings": {
+      "relative address": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 99
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s351.s",
+     "sha256": "a21f738ce683b20543c918fc4f089bdf2fa682d19df45a83e0d72c9930b738da",
+     "padding after": 0,
+     "instructions": 29,
+     "bytes": 99,
+     "spellings": {
+      "relative address": 1
+     }
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s351",
+    "address": "0x603f90",
+    "size": 96,
+    "code sha256": "e7a549df46dd36068389ad886317f7dd4739dccaa39293aeaeef31c0aa5851bb",
+    "instructions": 21,
+    "vector instructions": 7,
+    "archived run": {
+     "listing": "archive/s351-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 0,
+     "instructions": 21,
+     "bytes": 96,
+     "spellings": {
+      "padding": 1,
+      "relative address": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 96
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s351.s",
+     "sha256": "d6350ae6b0fd6e8bca0926f5715671deb31d5906eced2a574c3644ce54860383",
+     "padding after": 0,
+     "instructions": 21,
+     "bytes": 96,
+     "spellings": {
+      "padding": 1,
+      "relative address": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s351.s",
+     "rewrite": "llvm/s351.s",
+     "testcases": "testcases/256",
+     "rodata": "rodata"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [29, 24]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s351_baseline_llvm",
+    "bytes": 34972447,
+    "sha256": "9b2a1a129fa066528f2ff72adfa17f73e659a1d25de3788e07e240c765a93d82",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s452-gcc": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "9dbe569a1aa8e51b25c31398b676f105fd6a70362b7f295ee1f75c5f43d49a18"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s452",
+    "address": "0x60376a",
+    "size": 94,
+    "code sha256": "8520330ef15d154d3eabd90f6afbb4da6444f807eade64d9c6d837ae05024f1c",
+    "instructions": 22,
+    "vector instructions": 9,
+    "archived run": {
+     "listing": "archive/s452-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 22,
+     "bytes": 94,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 94
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s452.s",
+     "sha256": "e8b04c9e380b123e1249d3c93159806fae31f180960f2442bc3a8ade16a1e552",
+     "padding after": 0,
+     "instructions": 22,
+     "bytes": 94,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s452",
+    "address": "0x604580",
+    "size": 108,
+    "code sha256": "7e0de25116971ac9ae11eab52b8e3048786b5d96bb84e67c91e361ec7d3520e2",
+    "instructions": 27,
+    "vector instructions": 13,
+    "archived run": {
+     "listing": "archive/s452-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 4,
+     "instructions": 27,
+     "bytes": 108,
+     "spellings": {
+      "relative address": 3
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 108
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s452.s",
+     "sha256": "c422ec47c25cbc14aacdc11f8763c6e578d5f96e19f81eb5fb3bcdd418070e6f",
+     "padding after": 4,
+     "instructions": 27,
+     "bytes": 108,
+     "spellings": {
+      "relative address": 3
+     }
+    },
+    "constants": [
+     {
+      "address": "0x601a80",
+      "bytes": "01000000010000000100000001000000",
+      "in the authors' file": "the same"
+     },
+     {
+      "address": "0x601a90",
+      "bytes": "00000000010000000200000003000000",
+      "in the authors' file": "the same"
+     },
+     {
+      "address": "0x601aa0",
+      "bytes": "04000000040000000400000004000000",
+      "in the authors' file": "the same"
+     }
+    ]
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s452.s",
+     "rewrite": "gcc/s452.s",
+     "testcases": "testcases/256",
+     "rodata": "rodata"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [22, 27]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s452_baseline_gcc",
+    "bytes": 66935073,
+    "sha256": "52ab6be40536abe7923f373be2cec9ca71f2867d93c8bd25373f6af509c19e1d",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s452-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "f6dbcf81818633a2ed6a0f980d5f641484091914c1526770c181d739fa979874"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s452",
+    "address": "0x60376a",
+    "size": 94,
+    "code sha256": "8520330ef15d154d3eabd90f6afbb4da6444f807eade64d9c6d837ae05024f1c",
+    "instructions": 22,
+    "vector instructions": 9,
+    "archived run": {
+     "listing": "archive/s452-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 22,
+     "bytes": 94,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 94
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s452.s",
+     "sha256": "e8b04c9e380b123e1249d3c93159806fae31f180960f2442bc3a8ade16a1e552",
+     "padding after": 0,
+     "instructions": 22,
+     "bytes": 94,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s452",
+    "address": "0x6040c0",
+    "size": 74,
+    "code sha256": "d58ca3024630580669faf505f0831088233cefdc6f2ea2f83cb8596cd374199a",
+    "instructions": 19,
+    "vector instructions": 7,
+    "archived run": {
+     "listing": "archive/s452-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 6,
+     "instructions": 19,
+     "bytes": 74,
+     "spellings": {
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 74
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s452.s",
+     "sha256": "43c7f5eb6326dcc5caf8674fa948c934be1a38997b410ab167c37090f9cdfe1e",
+     "padding after": 6,
+     "instructions": 19,
+     "bytes": 74,
+     "spellings": {
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s452.s",
+     "rewrite": "llvm/s452.s",
+     "testcases": "testcases/256",
+     "rodata": "rodata"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [22, 25]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s452_baseline_llvm",
+    "bytes": 128883001,
+    "sha256": "bcbcbd9384605f27909ac5fe97bce591acdef061885d5d421621a11c2b8ac14e",
+    "outcome": "Equivalent: yes",
+    "checker revision": "966550d7ee031fc23641397290ba0e5ebba284f2-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s453-gcc": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "3a436fb6216044d92306d0728854c7dfff08eef09cf76697b0c7d37557799778"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s453",
+    "address": "0x603a4f",
+    "size": 55,
+    "code sha256": "f15bc7243e6fb723833b670e751c35d57aa217ca7948c9dc05758efc738c72c2",
+    "instructions": 15,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s453-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 15,
+     "bytes": 55,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 55
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s453.s",
+     "sha256": "6fa4c07b54d695254ddac3fe9a8f6bb13dde0b9f32ae3a9790306198c47e98e1",
+     "padding after": 0,
+     "instructions": 15,
+     "bytes": 55,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "s453",
+    "address": "0x604a90",
+    "size": 90,
+    "code sha256": "9a7949580bd9e32def921d478d74025afc15a2db772716e095aadce65f3b3df6",
+    "instructions": 22,
+    "vector instructions": 8,
+    "archived run": {
+     "listing": "archive/s453-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 6,
+     "instructions": 22,
+     "bytes": 90,
+     "spellings": {
+      "relative address": 3
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 90
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/s453.s",
+     "sha256": "b6fc8e84433c56c87e8c09c0964b76dae6a39d6d8881498d32a8de20fd2344c5",
+     "padding after": 6,
+     "instructions": 22,
+     "bytes": 90,
+     "spellings": {
+      "relative address": 3
+     }
+    },
+    "constants": [
+     {
+      "address": "0x601ab0",
+      "bytes": "00000000020000000400000006000000",
+      "in the authors' file": "the same"
+     },
+     {
+      "address": "0x601ac0",
+      "bytes": "08000000080000000800000008000000",
+      "in the authors' file": "the same"
+     },
+     {
+      "address": "0x601ad0",
+      "bytes": "02000000020000000200000002000000",
+      "in the authors' file": "the same"
+     }
+    ]
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s453.s",
+     "rewrite": "gcc/s453.s",
+     "testcases": "testcases/256",
+     "rodata": "rodata"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [15, 22]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s453_baseline_gcc",
+    "bytes": 88890282,
+    "sha256": "b31fcdf1befcf384874696b09b87b38bdd45f1e9a68b71e958c0f682d905cb5c",
+    "outcome": "Equivalent: yes",
+    "checker revision": "5a6850e6b637a86d152cb571f84c824f62b47498-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "s453-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "f9bba2eaa700891a8e452d70f359e45cd92cbcde28f82b9716fce2b2b57b280c"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "s453",
+    "address": "0x603a4f",
+    "size": 55,
+    "code sha256": "f15bc7243e6fb723833b670e751c35d57aa217ca7948c9dc05758efc738c72c2",
+    "instructions": 15,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s453-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 15,
+     "bytes": 55,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 55
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/s453.s",
+     "sha256": "6fa4c07b54d695254ddac3fe9a8f6bb13dde0b9f32ae3a9790306198c47e98e1",
+     "padding after": 0,
+     "instructions": 15,
+     "bytes": 55,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "s453",
+    "address": "0x6047d0",
+    "size": 46,
+    "code sha256": "02f6330454e9302e90d08551b88ac69b4c92a8e7e41611d4d8d56b1380ea375d",
+    "instructions": 15,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/s453-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 2,
+     "instructions": 15,
+     "bytes": 46,
+     "spellings": {
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 46
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/s453.s",
+     "sha256": "54081e6936bf9706b74e96dd25a629ba1ebe5ef75d3afa84eb428de3cca8f6ea",
+     "padding after": 2,
+     "instructions": 15,
+     "bytes": 46,
+     "spellings": {
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/s453.s",
+     "rewrite": "llvm/s453.s",
+     "testcases": "testcases/256",
+     "rodata": "rodata"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": false,
+    "lines": [15, 15]
+   },
+   "archived run": {
+    "member": "pldi19-traces/s453_baseline_llvm",
+    "bytes": 66993467,
+    "sha256": "f0d2ad0311d1b60c1a756218067fb7238ed942fac2cd66c5291c29ea1c603b7c",
+    "outcome": "Equivalent: yes",
+    "checker revision": "966550d7ee031fc23641397290ba0e5ebba284f2-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "sum1d-gcc": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "0c8fdf177316ab910815507578d77cdf90989d38e5f4f2673f23ed6c89fb9700"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "sum1d",
+    "address": "0x603033",
+    "size": 51,
+    "code sha256": "e39b68d5bb57fd5d1c680c14e4c371dfbcca7382497702c04356fecd28fd2bf4",
+    "instructions": 14,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/sum1d-gcc.lst",
+     "moved by": "0x1000",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 51,
+     "spellings": {
+      "repeated return": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 51
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/sum1d.s",
+     "sha256": "187687a1826dca2ab13f6f47cdb8ba0fee4cf335ab50a59210a1a5d091ead4c5",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 51,
+     "spellings": {
+      "repeated return": 1
+     }
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "sum1d",
+    "address": "0x603050",
+    "size": 89,
+    "code sha256": "4cd13432c985bf0cf6be006335a0ddee63abb842ee9ae013adf1ca8187d3266c",
+    "instructions": 25,
+    "vector instructions": 9,
+    "archived run": {
+     "listing": "archive/sum1d-gcc.lst",
+     "moved by": "0x1000",
+     "padding after": 7,
+     "instructions": 25,
+     "bytes": 89,
+     "spellings": {
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 89
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/sum1d.s",
+     "sha256": "1481c7b9e3182309f5975abd09eafd41a04fdc1fd9e88dfb154327cfa884c36e",
+     "padding after": 7,
+     "instructions": 25,
+     "bytes": 89,
+     "spellings": {
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/sum1d.s",
+     "rewrite": "gcc/sum1d.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [15, 28]
+   },
+   "archived run": {
+    "member": "pldi19-traces/sum1d_baseline_gcc",
+    "bytes": 120878155,
+    "sha256": "b441c520bff712c3b22e28bfe8f9ca88f8c39b49d3459012979105f42596e702",
+    "outcome": "Equivalent: yes",
+    "checker revision": "966550d7ee031fc23641397290ba0e5ebba284f2-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 5
+    }
+   }
+  },
+  "sum1d-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "dea1bfb245fb90db29d2ed174bd449d3e7c9915b191513498c540cdb7beb4efb"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "sum1d",
+    "address": "0x603033",
+    "size": 51,
+    "code sha256": "e39b68d5bb57fd5d1c680c14e4c371dfbcca7382497702c04356fecd28fd2bf4",
+    "instructions": 14,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/sum1d-llvm.lst",
+     "moved by": "0x1000",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 51,
+     "spellings": {
+      "repeated return": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 51
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/sum1d.s",
+     "sha256": "187687a1826dca2ab13f6f47cdb8ba0fee4cf335ab50a59210a1a5d091ead4c5",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 51,
+     "spellings": {
+      "repeated return": 1
+     }
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "sum1d",
+    "address": "0x603040",
+    "size": 143,
+    "code sha256": "3815b0371bc30cdfd42eb9f87af1111b7cd6d4800b098a1bbac7b28482227b00",
+    "instructions": 36,
+    "vector instructions": 10,
+    "archived run": {
+     "listing": "archive/sum1d-llvm.lst",
+     "moved by": "0x1000",
+     "padding after": 1,
+     "instructions": 36,
+     "bytes": 143,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 143
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/sum1d.s",
+     "sha256": "40315ba3243c5297c2bf19f25cc2faf06fd58bda2ed70bbf1076f2260e9b459d",
+     "padding after": 1,
+     "instructions": 36,
+     "bytes": 143,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/sum1d.s",
+     "rewrite": "llvm/sum1d.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [15, 45]
+   },
+   "archived run": {
+    "member": "pldi19-traces/sum1d_baseline_llvm",
+    "bytes": 152420477,
+    "sha256": "c42e6a138815f388a1f0c204dbff913299c0ffaa6abf838b5ca8e91b1dc2e506",
+    "outcome": "Equivalent: yes",
+    "checker revision": "966550d7ee031fc23641397290ba0e5ebba284f2-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 5
+    }
+   }
+  },
+  "vdotr-gcc": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "15a82100de86a1bfed6e2efe39ea3aa1f7bf38ff5d2d5edf00c008a03a10f15c"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "vdotr",
+    "address": "0x60396b",
+    "size": 64,
+    "code sha256": "5a8383feb93bb632ba30275bf64bb856cf6ec1cb828e3ddcdc97cd41355f99aa",
+    "instructions": 16,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/vdotr-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 16,
+     "bytes": 64,
+     "spellings": {
+      "repeated return": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 64
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/vdotr.s",
+     "sha256": "075c39582bced5310579339c810628e486cf80844e16ad89459d1a40fbac9eea",
+     "padding after": 0,
+     "instructions": 16,
+     "bytes": 64,
+     "spellings": {
+      "repeated return": 1
+     }
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "vdotr",
+    "address": "0x604820",
+    "size": 98,
+    "code sha256": "745b7a64f4905bcf502acc876c181ec6d40660adabf9b9ceac82388b190a30c4",
+    "instructions": 27,
+    "vector instructions": 11,
+    "archived run": {
+     "listing": "archive/vdotr-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 14,
+     "instructions": 27,
+     "bytes": 98,
+     "spellings": {
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 98
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/vdotr.s",
+     "sha256": "822e28904aa6cb42615486e75794192e1a1e447616f149c2b784e35363c150ad",
+     "padding after": 14,
+     "instructions": 27,
+     "bytes": 98,
+     "spellings": {
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/vdotr.s",
+     "rewrite": "gcc/vdotr.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [17, 28]
+   },
+   "archived run": {
+    "member": "pldi19-traces/vdotr_baseline_gcc",
+    "bytes": 37054932,
+    "sha256": "f50f354fc5294ba7f65b64aa004b9e7c59fc6d10dd9fedb8f9cc747a4933cd89",
+    "outcome": "Equivalent: yes",
+    "checker revision": "1dbb23dbcc649e7699ae78d61f53972e0aff89be-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 5
+    }
+   }
+  },
+  "vdotr-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "c6d203fabb991727a4920c8b792a97e4ead3751da39136f6a1198d850979667f"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "vdotr",
+    "address": "0x60396b",
+    "size": 64,
+    "code sha256": "5a8383feb93bb632ba30275bf64bb856cf6ec1cb828e3ddcdc97cd41355f99aa",
+    "instructions": 16,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/vdotr-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 16,
+     "bytes": 64,
+     "spellings": {
+      "repeated return": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 64
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/vdotr.s",
+     "sha256": "075c39582bced5310579339c810628e486cf80844e16ad89459d1a40fbac9eea",
+     "padding after": 0,
+     "instructions": 16,
+     "bytes": 64,
+     "spellings": {
+      "repeated return": 1
+     }
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "vdotr",
+    "address": "0x604570",
+    "size": 185,
+    "code sha256": "2b044b7da9eff85b4f06156631bb7999de6d41713aa6905c94f7df7ab1df62ad",
+    "instructions": 44,
+    "vector instructions": 16,
+    "archived run": {
+     "listing": "archive/vdotr-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 7,
+     "instructions": 44,
+     "bytes": 185,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 185
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/vdotr.s",
+     "sha256": "dba11c31847b29ae525457c4848f22b0f44568a77b5e19e8a9b58af4d774975b",
+     "padding after": 7,
+     "instructions": 44,
+     "bytes": 185,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/vdotr.s",
+     "rewrite": "llvm/vdotr.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [17, 49]
+   },
+   "archived run": {
+    "member": "pldi19-traces/vdotr_baseline_llvm",
+    "bytes": 154300621,
+    "sha256": "8c82f9be53c8f7db63ed0f700503fd53f29043cab827356e23680d214f2f326f",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "vpvpv-gcc": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "7c56c24d800d7a3cbaf5a6e9ecddabf15bf7455f3f34fbac220cc59488abf7b6"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "vpvpv",
+    "address": "0x6038eb",
+    "size": 60,
+    "code sha256": "bbd500c4fa06cc6b90608015c7ce500915adcc74c0c09e61b3676dd45e3ae263",
+    "instructions": 14,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/vpvpv-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 60,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 60
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/vpvpv.s",
+     "sha256": "afb612a785c63b78a86e3ca591380fd8f086224ea1e5d819aeced2d94ccc1a15",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 60,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "vpvpv",
+    "address": "0x604780",
+    "size": 77,
+    "code sha256": "ac554e2f082f52b7501040b22f696538b613a7cf6e5c014a633912c32ee04a1f",
+    "instructions": 19,
+    "vector instructions": 4,
+    "archived run": {
+     "listing": "archive/vpvpv-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 3,
+     "instructions": 19,
+     "bytes": 77,
+     "spellings": {
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 77
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/vpvpv.s",
+     "sha256": "dc239dfeae7a702b407b3f166105946cf221cfbebd843077fc4723a75362d8dd",
+     "padding after": 3,
+     "instructions": 19,
+     "bytes": 77,
+     "spellings": {
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/vpvpv.s",
+     "rewrite": "gcc/vpvpv.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [15, 26]
+   },
+   "archived run": {
+    "member": "pldi19-traces/vpvpv_baseline_gcc",
+    "bytes": 37298273,
+    "sha256": "73b5daed82894c47cc4ccaf0ff70576b1bf4acba1345e69ed1013ec8bba3cd31",
+    "outcome": "Equivalent: yes",
+    "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "vpvpv-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "aa7c7b3c247e2491d59baf83169ebb3b1be6487c1c603a42a7599500291e037d"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "vpvpv",
+    "address": "0x6038eb",
+    "size": 60,
+    "code sha256": "bbd500c4fa06cc6b90608015c7ce500915adcc74c0c09e61b3676dd45e3ae263",
+    "instructions": 14,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/vpvpv-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 60,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 60
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/vpvpv.s",
+     "sha256": "afb612a785c63b78a86e3ca591380fd8f086224ea1e5d819aeced2d94ccc1a15",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 60,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "vpvpv",
+    "address": "0x6043f0",
+    "size": 175,
+    "code sha256": "7bf487a3afc9db12c06bdd3692a4f129f8d78c095942f698a9e7e4405727196e",
+    "instructions": 36,
+    "vector instructions": 9,
+    "archived run": {
+     "listing": "archive/vpvpv-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 1,
+     "instructions": 36,
+     "bytes": 175,
+     "spellings": {
+      "padding": 1,
+      "signed constant": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 175
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/vpvpv.s",
+     "sha256": "44920cf21d6afd71693ea6699f9378e0fba6123c27049c9a769470645eeee593",
+     "padding after": 1,
+     "instructions": 36,
+     "bytes": 175,
+     "spellings": {
+      "padding": 1,
+      "signed constant": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/vpvpv.s",
+     "rewrite": "llvm/vpvpv.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [15, 38]
+   },
+   "archived run": {
+    "member": "pldi19-traces/vpvpv_baseline_llvm",
+    "bytes": 85775071,
+    "sha256": "3233cf6ed4246e065d28a098d438cf6a7a582afb219c9d51502d87135e465745",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "vpv-gcc": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "c78d9cac594646102d4ca91ef886b2fa03c8cce1aa937a63c56dd8d31670ab85"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "vpv",
+    "address": "0x603802",
+    "size": 54,
+    "code sha256": "5da27a4650f4fa0132895f438c0852b00ce72a2bf092faee8c661a5ab1b4213f",
+    "instructions": 13,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/vpv-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 13,
+     "bytes": 54,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 54
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/vpv.s",
+     "sha256": "0329c0957de672dff367cd45f027b8504e0fe3545e46b5506a5db507262393c8",
+     "padding after": 0,
+     "instructions": 13,
+     "bytes": 54,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "vpv",
+    "address": "0x604630",
+    "size": 69,
+    "code sha256": "7376d448b64583cae8e7b146f2fa94538606dff96f900770fc19ca362edcefa0",
+    "instructions": 18,
+    "vector instructions": 3,
+    "archived run": {
+     "listing": "archive/vpv-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 11,
+     "instructions": 18,
+     "bytes": 69,
+     "spellings": {
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 69
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/vpv.s",
+     "sha256": "10f9598351fc3722c8602d764cfd376d8b7954143c0e5c3aa64c0c4c87bfd939",
+     "padding after": 11,
+     "instructions": 18,
+     "bytes": 69,
+     "spellings": {
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/vpv.s",
+     "rewrite": "gcc/vpv.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [13, 25]
+   },
+   "archived run": {
+    "member": "pldi19-traces/vpv_baseline_gcc",
+    "bytes": 42586546,
+    "sha256": "5b27df4cd5c1b6007fcf2e879b6c7cb7a46b7c4e399f78efc119f4345fc8db9b",
+    "outcome": "Equivalent: yes",
+    "checker revision": "205146220576ed31058fcb96b6adfb46f4efa18f-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "vpv-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "3cd75996cb3495f690613d221b9a2c56f656873057fd1cf08e20d7a170318209"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "vpv",
+    "address": "0x603802",
+    "size": 54,
+    "code sha256": "5da27a4650f4fa0132895f438c0852b00ce72a2bf092faee8c661a5ab1b4213f",
+    "instructions": 13,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/vpv-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 13,
+     "bytes": 54,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 54
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/vpv.s",
+     "sha256": "0329c0957de672dff367cd45f027b8504e0fe3545e46b5506a5db507262393c8",
+     "padding after": 0,
+     "instructions": 13,
+     "bytes": 54,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "vpv",
+    "address": "0x604140",
+    "size": 152,
+    "code sha256": "37b265a0731ebc9096e1b4a1322f12083deee2dd3d67c21b61185da832ca42ef",
+    "instructions": 33,
+    "vector instructions": 7,
+    "archived run": {
+     "listing": "archive/vpv-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 8,
+     "instructions": 33,
+     "bytes": 152,
+     "spellings": {
+      "padding": 1,
+      "signed constant": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 152
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/vpv.s",
+     "sha256": "a676d84782192d3bb7704898bb2dca47eabd44061fcab570f6e8cf85eabb09cb",
+     "padding after": 8,
+     "instructions": 33,
+     "bytes": 152,
+     "spellings": {
+      "padding": 1,
+      "signed constant": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/vpv.s",
+     "rewrite": "llvm/vpv.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [13, 37]
+   },
+   "archived run": {
+    "member": "pldi19-traces/vpv_baseline_llvm",
+    "bytes": 92366114,
+    "sha256": "9879397038a1eb7bc63ed8f0e191ea5cf8f0afe58f71eed86c744d1400cc7583",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "vpvts-gcc": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "0209f0f6c0ed70c0d828cc5d2aa8653c2ea85c0725f85699ea8ac18fe4820a66"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "vpvts",
+    "address": "0x6038b2",
+    "size": 57,
+    "code sha256": "5e13413324c4ba788298fb53c214dfb2fad859b1b18f229504414a9ac1d4604f",
+    "instructions": 14,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/vpvts-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 57,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 57
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/vpvts.s",
+     "sha256": "6415577adf0504d5c3d7ab00e638d348be08ac83bcad215585ac7bc5fb7c1c5f",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 57,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "vpvts",
+    "address": "0x604720",
+    "size": 90,
+    "code sha256": "d16cf63e3d696fc261e5c61f7a7b0098756c7f57151f72daf1d150f06e629cf5",
+    "instructions": 22,
+    "vector instructions": 6,
+    "archived run": {
+     "listing": "archive/vpvts-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 6,
+     "instructions": 22,
+     "bytes": 90,
+     "spellings": {
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 90
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/vpvts.s",
+     "sha256": "37eabd537e6047acebca66e20f1ebfec99f737c4db24b58aeeb7f2c991833915",
+     "padding after": 6,
+     "instructions": 22,
+     "bytes": 90,
+     "spellings": {
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/vpvts.s",
+     "rewrite": "gcc/vpvts.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [14, 30],
+    "stack assumptions": true
+   },
+   "archived run": {
+    "member": "pldi19-traces/vpvts_baseline_gcc",
+    "bytes": 86350537,
+    "sha256": "f1e336d12b61a9352692e02281be336600ea3950260d3dbd8395a88d2ac7c097",
+    "outcome": "Equivalent: yes",
+    "checker revision": "1dbb23dbcc649e7699ae78d61f53972e0aff89be-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "vpvts-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "3d8c8b63b7e1f0090b3c1931767fb731b805cd355c1c937a9437703bc65944f6"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "vpvts",
+    "address": "0x6038b2",
+    "size": 57,
+    "code sha256": "5e13413324c4ba788298fb53c214dfb2fad859b1b18f229504414a9ac1d4604f",
+    "instructions": 14,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/vpvts-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 57,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 57
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/vpvts.s",
+     "sha256": "6415577adf0504d5c3d7ab00e638d348be08ac83bcad215585ac7bc5fb7c1c5f",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 57,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "vpvts",
+    "address": "0x604330",
+    "size": 187,
+    "code sha256": "3f744abee66b53c481728385998e8389806ae8ef14858aa5bf2d7e17f353b407",
+    "instructions": 40,
+    "vector instructions": 11,
+    "archived run": {
+     "listing": "archive/vpvts-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 5,
+     "instructions": 40,
+     "bytes": 187,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 187
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/vpvts.s",
+     "sha256": "1368b5ed910101f1b228e91c572e4dea4462aa1e188cd73bf2cad686f97c31b3",
+     "padding after": 5,
+     "instructions": 40,
+     "bytes": 187,
+     "spellings": {
+      "padding": 2,
+      "signed constant": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/vpvts.s",
+     "rewrite": "llvm/vpvts.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [14, 54]
+   },
+   "archived run": {
+    "member": "pldi19-traces/vpvts_baseline_llvm",
+    "bytes": 90208337,
+    "sha256": "1d025a84d0833de58f222911bdf5701760aa03c60ab51fb4b47f8029757acc9e",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "vpvtv-gcc": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "aa411a5db324599d464dc125804a3726422be6181ac8b25043a4fa4750c57bde"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "vpvtv",
+    "address": "0x603875",
+    "size": 61,
+    "code sha256": "22ac970fecd3b561f64b4122be1a5d9e90b7c7a44a07715d09a8da0c864761f3",
+    "instructions": 14,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/vpvtv-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 61,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 61
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/vpvtv.s",
+     "sha256": "ccd3f7c3f6ac5bc0fda767f2c5f24406e8212648c52bef0a75db8b9bb1905ab6",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 61,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "vpvtv",
+    "address": "0x6046d0",
+    "size": 78,
+    "code sha256": "fdbb4842156ec8da7b4609f353641cab9fae516f0362798e0319f9bf1fa4ef83",
+    "instructions": 19,
+    "vector instructions": 4,
+    "archived run": {
+     "listing": "archive/vpvtv-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 2,
+     "instructions": 19,
+     "bytes": 78,
+     "spellings": {
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 78
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/vpvtv.s",
+     "sha256": "2cd3533dbc8b3c58fb1c1367105bab7bf96dc89fc0fc3dc22a28df4ff8b0ab8b",
+     "padding after": 2,
+     "instructions": 19,
+     "bytes": 78,
+     "spellings": {
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/vpvtv.s",
+     "rewrite": "gcc/vpvtv.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [14, 26]
+   },
+   "archived run": {
+    "member": "pldi19-traces/vpvtv_baseline_gcc",
+    "bytes": 86710641,
+    "sha256": "1ebe6404807094bf00425bb74f6b713f480ac4d8622d2d60615f32089bb7ca04",
+    "outcome": "Equivalent: yes",
+    "checker revision": "1dbb23dbcc649e7699ae78d61f53972e0aff89be-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "vpvtv-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "b6530c44f2752d79e993a0792b264783c8fae79c043f81041e32e2a682749510"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "vpvtv",
+    "address": "0x603875",
+    "size": 61,
+    "code sha256": "22ac970fecd3b561f64b4122be1a5d9e90b7c7a44a07715d09a8da0c864761f3",
+    "instructions": 14,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/vpvtv-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 61,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 61
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/vpvtv.s",
+     "sha256": "ccd3f7c3f6ac5bc0fda767f2c5f24406e8212648c52bef0a75db8b9bb1905ab6",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 61,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "vpvtv",
+    "address": "0x604280",
+    "size": 176,
+    "code sha256": "3519da11b7179e9391b84bb10d2adc356a957d69023b5cc04e29db41ea9658fa",
+    "instructions": 36,
+    "vector instructions": 9,
+    "archived run": {
+     "listing": "archive/vpvtv-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 0,
+     "instructions": 36,
+     "bytes": 176,
+     "spellings": {
+      "padding": 1,
+      "signed constant": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 176
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/vpvtv.s",
+     "sha256": "21e69ee093588fe9bd1bf5aa98ec86596e5af7b2107e483ef4411ae40d678e6e",
+     "padding after": 0,
+     "instructions": 36,
+     "bytes": 176,
+     "spellings": {
+      "padding": 1,
+      "signed constant": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/vpvtv.s",
+     "rewrite": "llvm/vpvtv.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [14, 36]
+   },
+   "archived run": {
+    "member": "pldi19-traces/vpvtv_baseline_llvm",
+    "bytes": 81172015,
+    "sha256": "4c65e722cac3868966b5fe9e2a68a5053c8c0dd169730aa90af3d40832bcebde",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "vtv-gcc": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "b8d6b6de75f81731229e58f1e6feb24adb1272732ee0cfe6e35181c56f6cc12b"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "vtv",
+    "address": "0x603838",
+    "size": 61,
+    "code sha256": "5a85a43aefb89e8ce3441f0719be9c4cc25ba6e3122db9cd9ed20b36193b2350",
+    "instructions": 14,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/vtv-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 61,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 61
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/vtv.s",
+     "sha256": "8df16a3b246267cde963f8f8916eb10ea3961a8c20c0fd60f43ef28b0458f3c0",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 61,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "vtv",
+    "address": "0x604680",
+    "size": 70,
+    "code sha256": "3109496311bfb1cd8bfcdbee4be371cf881a404944a443ebe24715f6a3cb6f3e",
+    "instructions": 18,
+    "vector instructions": 3,
+    "archived run": {
+     "listing": "archive/vtv-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 10,
+     "instructions": 18,
+     "bytes": 70,
+     "spellings": {
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 70
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/vtv.s",
+     "sha256": "d3db736ed24ab58b10fbb7a88e6d8365cc26400368b619e4ae2c2447f14da7d2",
+     "padding after": 10,
+     "instructions": 18,
+     "bytes": 70,
+     "spellings": {
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/vtv.s",
+     "rewrite": "gcc/vtv.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [14, 25]
+   },
+   "archived run": {
+    "member": "pldi19-traces/vtv_baseline_gcc",
+    "bytes": 91564252,
+    "sha256": "c24fdc79d329e6b369f9bf532267e1a01b3fdc7bbe529deadeb9e7d9bbd71ab5",
+    "outcome": "Equivalent: yes",
+    "checker revision": "1dbb23dbcc649e7699ae78d61f53972e0aff89be-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "vtv-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "6026ccd11fd70a0622353205345bc18a2386a14f6e71de6b8df8f87a4122cebc"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "vtv",
+    "address": "0x603838",
+    "size": 61,
+    "code sha256": "5a85a43aefb89e8ce3441f0719be9c4cc25ba6e3122db9cd9ed20b36193b2350",
+    "instructions": 14,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/vtv-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 61,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 61
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/vtv.s",
+     "sha256": "8df16a3b246267cde963f8f8916eb10ea3961a8c20c0fd60f43ef28b0458f3c0",
+     "padding after": 0,
+     "instructions": 14,
+     "bytes": 61,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "vtv",
+    "address": "0x6041e0",
+    "size": 160,
+    "code sha256": "df4461809bc718d1a3ee5e7406b2e690615870e57de69f314bc98943c898b3e3",
+    "instructions": 34,
+    "vector instructions": 7,
+    "archived run": {
+     "listing": "archive/vtv-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 0,
+     "instructions": 34,
+     "bytes": 160,
+     "spellings": {
+      "padding": 1,
+      "signed constant": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 160
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/vtv.s",
+     "sha256": "7ccb62e74527d88649101ed019d2d76594ac9e4700c45ee9be117492d105da03",
+     "padding after": 0,
+     "instructions": 34,
+     "bytes": 160,
+     "spellings": {
+      "padding": 1,
+      "signed constant": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/vtv.s",
+     "rewrite": "llvm/vtv.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [14, 36]
+   },
+   "archived run": {
+    "member": "pldi19-traces/vtv_baseline_llvm",
+    "bytes": 106525266,
+    "sha256": "e7045fb36746c63bbf63ffc198077537b478dccfc85d71b629df398a654b2a1a",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "vtvtv-gcc": {
+   "gates": ["B", "C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "7b5b5f8d1320c32dfc88c1e972014f6195362b2822a32bf9d70445501407a4d9"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "vtvtv",
+    "address": "0x603927",
+    "size": 68,
+    "code sha256": "308b085ef5e7d30157d87a145eb59322fa103ad8aa960e683c93355e9b7b409e",
+    "instructions": 15,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/vtvtv-gcc.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 15,
+     "bytes": 68,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 68
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/vtvtv.s",
+     "sha256": "b46e356a37726390777ed2de3ed90138c36539ae075786c3e61b4eb9009e0388",
+     "padding after": 0,
+     "instructions": 15,
+     "bytes": 68,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-gcc-O3",
+    "function": "vtvtv",
+    "address": "0x6047d0",
+    "size": 79,
+    "code sha256": "a4cdec6cea8caf316a5213fdd32296cb218f1bcd532b5708cafc314abd396fab",
+    "instructions": 19,
+    "vector instructions": 4,
+    "archived run": {
+     "listing": "archive/vtvtv-gcc.lst",
+     "moved by": "0x11a0",
+     "padding after": 1,
+     "instructions": 19,
+     "bytes": 79,
+     "spellings": {
+      "padding": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O3",
+      "moved by": "0x0",
+      "bytes": 79
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/gcc/vtvtv.s",
+     "sha256": "526d2b83b13dbee4ad4f0ee4e9de1315f0099b61db97733ef1c9d7de38ca62c5",
+     "padding after": 1,
+     "instructions": 19,
+     "bytes": 79,
+     "spellings": {
+      "padding": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/vtvtv.s",
+     "rewrite": "gcc/vtvtv.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [15, 26]
+   },
+   "archived run": {
+    "member": "pldi19-traces/vtvtv_baseline_gcc",
+    "bytes": 90092228,
+    "sha256": "c60af6684e034c87b830278c51ab1601ac3aba6d6036ac9cb9704cde28deedc4",
+    "outcome": "Equivalent: yes",
+    "checker revision": "1dbb23dbcc649e7699ae78d61f53972e0aff89be-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  },
+  "vtvtv-llvm": {
+   "gates": ["C"],
+   "required": true,
+   "expected": "EQUIVALENT",
+   "contract": {
+    "version": 1,
+    "sha256": "1144b46f3333dbf997cfba5c26ad4b6f0d88b3342115a14a7a2ba61326c30e50"
+   },
+   "left": {
+    "image": "tsvc-gcc-O1",
+    "function": "vtvtv",
+    "address": "0x603927",
+    "size": 68,
+    "code sha256": "308b085ef5e7d30157d87a145eb59322fa103ad8aa960e683c93355e9b7b409e",
+    "instructions": 15,
+    "vector instructions": 0,
+    "archived run": {
+     "listing": "archive/vtvtv-llvm.lst",
+     "moved by": "0x104c",
+     "padding after": 0,
+     "instructions": 15,
+     "bytes": 68,
+     "spellings": {},
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-gcc-O1",
+      "moved by": "0x0",
+      "bytes": 68
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/baseline/vtvtv.s",
+     "sha256": "b46e356a37726390777ed2de3ed90138c36539ae075786c3e61b4eb9009e0388",
+     "padding after": 0,
+     "instructions": 15,
+     "bytes": 68,
+     "spellings": {}
+    }
+   },
+   "right": {
+    "image": "tsvc-clang-O3",
+    "function": "vtvtv",
+    "address": "0x6044a0",
+    "size": 200,
+    "code sha256": "ca3b505f0d3a9f347541798a1bd02bc5b8f4efb8ab27a3460db20fd16d8f0ff5",
+    "instructions": 37,
+    "vector instructions": 9,
+    "archived run": {
+     "listing": "archive/vtvtv-llvm.lst",
+     "moved by": "0x11c0",
+     "padding after": 8,
+     "instructions": 37,
+     "bytes": 200,
+     "spellings": {
+      "padding": 1,
+      "signed constant": 1
+     },
+     "in the archived layout": {
+      "image": "provenance/archived-layout/tsvc-clang-O3",
+      "moved by": "0x0",
+      "bytes": 200
+     }
+    },
+    "reference input": {
+     "file": "checker/inputs/TSVC/llvm/vtvtv.s",
+     "sha256": "6597e6d72dd201839c5eee81b1f1d010b788c53989fe71b2ff71950eedde6057",
+     "padding after": 8,
+     "instructions": 37,
+     "bytes": 200,
+     "spellings": {
+      "padding": 1,
+      "signed constant": 1
+     }
+    }
+   },
+   "reference": {
+    "files": {
+     "target": "baseline/vtvtv.s",
+     "rewrite": "llvm/vtvtv.s",
+     "testcases": "testcases/256"
+    },
+    "settings": {
+     "target_bound": 30,
+     "rewrite_bound": 30,
+     "training_set_size": 20,
+     "max_jumps": 129000,
+     "solver": "z3",
+     "solver_timeout_ms": 0,
+     "alias_strategy": "flat",
+     "obligation_checker": "smt",
+     "process_count": 1,
+     "seed": 0,
+     "vector_invariants": true
+    }
+   },
+   "paper": {
+    "outcome": "proved",
+    "vectorized": true,
+    "lines": [15, 51]
+   },
+   "archived run": {
+    "member": "pldi19-traces/vtvtv_baseline_llvm",
+    "bytes": 110530378,
+    "sha256": "1abebf904e4b4b6cf344b9fcf012aa47de750bfd79d25e93b58a444a3ac55e3b",
+    "outcome": "Equivalent: yes",
+    "checker revision": "4c7e6fe78e5f8f14804113322ffec63d73c0a599-dirty",
+    "automaton": {
+     "nodes": 3,
+     "edges": 4
+    }
+   }
+  }
+ }
+}

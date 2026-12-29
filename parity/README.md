@@ -1,0 +1,72 @@
+# The comparisons of the PLDI 2019 paper
+
+The paper [*Semantic Program Alignment for Equivalence Checking*](https://theory.stanford.edu/~aiken/publications/papers/pldi19.pdf) reports 59 comparisons: 28 loops from the TSVC suite, each compiled by GCC 4.9.2 with `-O1` and compared with two optimized versions, plus three examples. This folder holds all 59, as machine code, with everything needed to make them again. The [results](../docs/parity.md) are on their own page.
+
+| Here | What it is | Made by |
+| --- | --- | --- |
+| `benchmarks.json`, `paper.json` | the list of comparisons, and the outcomes in the paper's Figure 10 | hand |
+| `contracts.toml` | what each comparison claims, and how the authors searched for the proof | hand, read by `contracts.py` |
+| `acceptance.toml` | every condition for finishing this work, with the tests that show it | hand, read by `acceptance.py` |
+| `toolchain.json` | the compilers, pinned by hash | hand |
+| `sources/` | the authors' C files, linker scripts, options and read-only data, unchanged | `importer.py` |
+| `archive/` | the assembly text of both functions in each of the authors' 57 archived runs, and how the run ended | `importer.py` |
+| `tests/` | the test inputs that came with the three examples | `importer.py` |
+| `binaries/` | seven binaries, and their disassembly for people to read | `rebuild.py`, `manifest.py` |
+| `provenance/` | the same programs built in two other ways, to explain where they differ from the authors' | `rebuild.py` |
+| `manifest.json` | one record per comparison: both functions, their code, where it comes from, and how it agrees with the authors' evidence | `manifest.py` |
+| `checker/` | scripts that build and run the authors' checker, and the exact files that it reads | `checker.py` |
+| `attempts/` | every launch of the authors' checker, sealed, and the ledger that follows from them | `checker.py`, `success.py` |
+| `baseline/before.json` | what this project's tool said about the 59 before this work | `baseline.py` |
+| `baseline/suite.json`, `baseline/suite.md` | the outcomes of the project's own 40 cases at that time, and the report on them | `suite.py` |
+| `frozen.json`, `reviewed/` | hashes of the state that was reviewed, and a copy of it | `frozen.py` |
+
+Each script says at its top how to run it.
+
+`make parity-prepare` repeats the import and the builds, compares both with the committed files, and runs the checks below. It needs Docker, and it fetches the authors' repository. `make parity-baseline` measures what is still pending. That takes days, because each of the 59 comparisons gets up to an hour, and it can be interrupted.
+
+## Are these the programs from the paper?
+
+The authors published their sources and the logs of their runs, but no binaries. The logs contain both functions as assembly text. `listing.py` compares our machine code with that text. It decodes the bytes that the symbol table assigns to each function, turns both sides into typed operands, and reports the first difference with its address, its bytes and both readings. The authors' notation has a few spellings of its own. Each is explained at the top of `listing.py`, and the manifest counts its uses.
+
+All 112 functions agree, and every byte of each is accounted for.
+
+The code lies at other addresses than in the logs, and we know why. The authors later added a kernel, `s115`, and a matrix for it. Without these two, the same compilers put all 112 functions exactly where the logs have them. `provenance/archived-layout` holds these builds.
+
+It took the right compiler. "GCC 4.9.2" is not enough to say which one it was:
+
+| Compiler for `-O1` and `-O3` | Functions that agree with the archive |
+| --- | ---: |
+| Debian 8's GCC 4.9.2 | 112 of 112 |
+| the official `gcc:4.9.2` image | 110 of 112 |
+| GCC 4.9.4, which the authors' Docker image has today | 80 of 112 |
+
+Clang's side was built by Clang 3.4 from the authors' image in every case.
+
+The evidence for the three examples is weaker:
+
+- `strlen` has a log of its own in the artifact, next to its source. Both functions agree with it.
+- `aplas17` has no log. We know its source, its flags and its compiler, and the authors' own makefile gives the same code in their image.
+- `paper_example` has no log either, and here the compiler matters. GCC 4.9.4 computes the end of the array in `bitflip` with two other instructions than GCC 4.9.2. The manifest records both versions.
+
+The authors' checker does not read binaries. It reads assembly that `stoke extract` makes of them. `checker/inputs` holds these files, and the same comparison shows that all 118 are the code in our binaries.
+
+## Runs of the authors' checker
+
+`checker.py` launches the public version of their tool in their own Docker image, built again from a clean checkout. Each launch records its inputs before and after the run, the limits in force, the one core it may use, the hashes of every program involved, and both output streams. A run counts only if all of this fits together. A log that is cut, stale or contradictory gives no answer, whatever it says.
+
+Records can fit together and still answer another question. So a run is also held against what is known outside it. The comparison in `contracts.toml` decides the command, the settings of the search and the files, and the series decides the limits. What GNU time was given, and which program the process table shows under the number of the process, have to say the same.
+
+*Equivalent: yes* is one line at the end of a log, and one line is easily copied. `success.py` reads the rest: the alignment that the log ends with, and the solver's answer to each question about it. Every edge must lead through the two programs. Every step must have its answer, given after the last change to what was known at its start. And the entry and the exit must say what the theorem says. Their tool goes on without an answer in two cases, after an error of its solver, and when one fact takes the place of another that failed. Such steps are counted and shown in the report.
+
+A crash is reported with its signal. If the process was close to its memory limit, the report says so, but the limit is then only a guess.
+
+The series `main` has one core, one hour and 12,000,000 KiB of address space. Other limits go into other series, which never count for the main one.
+
+## Four oddities
+
+- The archived logs come from versions of the checker that were never published, and the oldest public version did not really compare memory at the end. `erratum.py` shows this on a small pair of programs. The pinned version is free of the flaw.
+- `s127-llvm` counts as vectorized in Figure 10, but the archived listing has no vector instruction, and neither has our build.
+- `vdotr` returns a sum, yet the authors' runs never compared it. The logs say so: their final condition lists `%rbx %rsp %rbp %r12 %r13 %r14 %r15` and memory, without `%rax`. `sum1d` has `%rax` on its list. `contracts.toml` keeps that difference.
+- The authors' run script passes `--rodata` to a kernel on its list whatever the compiler.
+
+The sources, the archive and `checker/inputs` are the work of the artifact's authors, under the [Apache License 2.0](sources/LICENSE) and the [copyright notices](sources/COPYRIGHT) that came with them. `strlen` is adapted from the GNU C Library.

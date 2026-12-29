@@ -1,0 +1,1201 @@
+# Every condition that the contract of 28 December 2026 sets, each under an ID that stays.
+#
+# An ID starts with the section that sets the condition. Where the contract has its own IDs, such
+# as P01 or V03, they are used as they are. "gate" is the release decision that needs the condition,
+# "due" the milestone by which it has to hold.
+#
+# "checks" lists what shows the condition: tests, and commands that start with "make". Nothing here
+# says that a condition holds. acceptance.py works that out from the results of a test run. Without
+# a check, or with one that did not run, was skipped or failed, a condition is open.
+#
+# "review" marks a condition that a person has to judge, and says on what.
+
+schema = 1
+version = 1
+contract = { revision = 3, sha256 = "01b91acfffd5fe1d86484ced6b78d9b4b96833812dc49907a7b7f574d9130bf6" }
+
+# ------------------------------------------------------------------ 1, acceptance
+
+[conditions."1.1-matrix"]
+gate = "R"
+due = "M1"
+needs = "Every mandatory condition has a stable ID here, with a test or a review. Tests that are missing, skipped or expected to fail earn nothing."
+checks = ["tests/test_parity_acceptance.py"]
+
+[conditions."1.1-record"]
+gate = "R"
+due = "M6"
+needs = "For each condition the evidence names the revision, the test, the command, the inputs, what was expected and seen, the exit status and where to find it."
+checks = []
+
+[conditions."1.1-negative"]
+gate = "R"
+due = "M6"
+needs = "Each negative test has a working control, reaches the defect, and is turned down by the check it is about."
+checks = []
+review = "the negative tests listed here, one by one"
+
+[conditions."1.1-block"]
+gate = "R"
+due = "M6"
+needs = "One false verdict, a contradiction between solvers, omitted behaviour or an open discrepancy blocks the release."
+checks = []
+
+[conditions."1.2-universe"]
+gate = "C"
+due = "M1"
+needs = "The historical set has 59 members, 58 of them mandatory and 20 public, each counted once."
+checks = ["tests/test_parity.py::test_the_gates_ask_for_the_right_comparisons"]
+
+[conditions."1.2-s351"]
+gate = "C"
+due = "M5"
+needs = "s351-gcc is run like the others, with a budget fixed in advance. UNKNOWN is a permitted answer for it alone."
+checks = []
+
+[conditions."1.2-separate"]
+gate = "C"
+due = "M6"
+needs = "The project's own cases, probes, mutants, assisted runs and recompilations never enter a historical score."
+checks = []
+
+[conditions."1.3-identity"]
+gate = "R"
+due = "M4"
+needs = "Nothing in the search or the proof depends on the name, hash, address or exact code of a benchmark."
+checks = []
+review = "the source of the search, and the runs under other names of 10.3"
+
+[conditions."1.3-archive"]
+gate = "R"
+due = "M4"
+needs = "The search sees no archived predicate, graph, invariant or answer, and no earlier proof."
+checks = []
+
+[conditions."1.3-facts"]
+gate = "R"
+due = "M4"
+needs = "No fact that the verifier has to find enters through a contract, a flag, a constant or a fixture."
+checks = []
+review = "the generated case files next to contracts.toml"
+
+[conditions."1.3-substitutes"]
+gate = "R"
+due = "M4"
+needs = "No simpler program, summarized loop, dropped path, unrolling to a bound or concrete run stands in for a proof."
+checks = []
+
+[conditions."1.3-picking"]
+gate = "R"
+due = "M4"
+needs = "No seed, compiler, profile, limit or result is chosen after the outcome is known."
+checks = ["tests/test_parity_checker.py::test_the_first_run_that_counts_is_reported_and_later_ones_are_not_picked"]
+
+# --------------------------------------------------------------- 2, order of delivery
+
+[conditions."2-scalar-memory"]
+gate = "R"
+due = "M2"
+needs = "Both sides of s112-llvm agree with an independent engine at counts 0, 1 and 15, on addresses, widths, outputs and untouched bytes. A load reads the right array, and sees an earlier store to the same address. A moved base, guessed contents and an omitted output fail."
+checks = []
+
+[conditions."2-prs"]
+gate = "R"
+due = "M6"
+needs = "Import, infrastructure, verifier and results come as separate changes, each with its milestone and the IDs it is about."
+checks = []
+review = "the descriptions of the pull requests"
+
+# ------------------------------------------------------------ 3, baseline repairs
+
+[conditions."3.1-archive"]
+gate = "R"
+due = "M1"
+needs = "The reviewed import and the tool as it was before are pinned by revision, and a copy of the import is kept."
+checks = [
+  "tests/test_parity_frozen.py::test_the_reviewed_state_is_the_one_in_the_history",
+  "tests/test_parity_frozen.py::test_a_changed_pin_is_noticed",
+  "tests/test_parity_frozen.py::test_a_revision_that_is_not_there_is_a_problem",
+]
+
+[conditions."3.1-forty"]
+gate = "A"
+due = "M1"
+needs = "All 40 outcomes of the old tool are saved, and a missing, changed or weaker one is a regression."
+checks = [
+  "tests/test_parity_frozen.py::test_all_forty_outcomes_are_saved",
+  "tests/test_parity_frozen.py::test_a_run_that_is_missing_or_different_is_a_regression",
+]
+
+[conditions."3.1-missing"]
+gate = "R"
+due = "M1"
+needs = "A run that is missing is told apart from a case that the verifier refused."
+checks = ["tests/test_parity_frozen.py::test_a_missing_run_is_not_a_refusal"]
+
+[conditions."3.2.1"]
+gate = "R"
+due = "M1"
+needs = "Sources, scripts, tests, constants and logs come from the pinned artifact. The archive and each member are checked before anything is taken from them."
+checks = [
+  "tests/test_parity.py::test_an_archive_with_other_bytes_is_not_opened",
+  "tests/test_parity.py::test_an_unexpected_member_stops_the_import",
+  "tests/test_parity.py::test_a_run_that_is_exchanged_or_missing_stops_the_import",
+  "tests/test_parity.py::test_the_tests_of_the_examples_are_there",
+]
+
+[conditions."3.2.2"]
+gate = "R"
+due = "M1"
+needs = "The images come from the authors' recipes with Debian 8's GCC 4.9.2 and with Clang 3.4, pinned by image and package hashes."
+checks = ["make parity-prepare"]
+
+[conditions."3.2.3"]
+gate = "A"
+due = "M1"
+needs = "The project's own bit-flip programs keep their build, and its flags stay out of the historical ones."
+checks = ["make check-fixtures", "make parity-prepare"]
+
+[conditions."3.2.4"]
+gate = "R"
+due = "M1"
+needs = "For each side the manifest binds the image, format, ISA, ABI, entry, extent, code, segments, permissions, relocations, constants, recipe and disassembly."
+checks = ["tests/test_parity.py::test_the_manifest_follows_from_the_files", "tests/test_parity.py::test_a_record_that_does_not_hold_together_is_a_problem"]
+
+[conditions."3.2.5"]
+gate = "R"
+due = "M1"
+needs = "The manifest says for each image whether an archived run validates it or only the recipe does."
+checks = ["tests/test_parity.py::test_the_provenance_says_how_much_is_known", "tests/test_parity.py::test_every_kernel_agrees_with_the_run_that_the_authors_archived"]
+
+[conditions."3.2.6"]
+gate = "R"
+due = "M1"
+needs = "The code that the authors' checker reads is the code in our images, with every difference in notation recorded."
+checks = ["tests/test_parity.py::test_the_manifest_follows_from_the_files", "tests/test_parity_listing.py::test_the_manifest_names_what_it_found"]
+
+[conditions."3.3-bytes"]
+gate = "R"
+due = "M1"
+needs = "Bounds and bytes come from the ELF file and are decoded anew. A saved listing is never an input."
+checks = [
+  "tests/test_parity_listing.py::test_the_image_reader_refuses_what_it_cannot_vouch_for",
+  "tests/test_parity_listing.py::test_p04_changed_code_is_noticed_whatever_the_saved_text_and_hash_say",
+]
+
+[conditions."3.3-notation"]
+gate = "R"
+due = "M1"
+needs = "The reader of the archive's notation is narrow, and each spelling it permits is documented and counted."
+checks = ["tests/test_parity_listing.py::test_a_row_outside_the_notation_is_refused", "tests/test_parity_listing.py::test_the_manifest_names_what_it_found"]
+
+[conditions."P01"]
+gate = "R"
+due = "M1"
+needs = "All 112 archived sides agree with the pinned images, decoded anew."
+checks = ["tests/test_parity_listing.py::test_p01_all_archived_sides_are_our_code"]
+
+[conditions."P02"]
+gate = "R"
+due = "M1"
+needs = "An immediate with the same low byte is another immediate."
+checks = ["tests/test_parity_listing.py::test_the_unchanged_sides_agree", "tests/test_parity_listing.py::test_p02_a_constant_with_the_same_low_byte_is_another_constant"]
+
+[conditions."P03"]
+gate = "R"
+due = "M1"
+needs = "A missing return and an extra instruction are noticed on either side."
+checks = [
+  "tests/test_parity_listing.py::test_p03_a_missing_return_is_noticed",
+  "tests/test_parity_listing.py::test_p03_an_extra_instruction_in_the_listing_is_noticed",
+  "tests/test_parity_listing.py::test_p03_an_extra_instruction_inside_the_symbol_is_noticed",
+  "tests/test_parity_listing.py::test_p03_a_symbol_that_ends_inside_an_instruction_is_refused",
+]
+
+[conditions."P04"]
+gate = "R"
+due = "M1"
+needs = "Changed code is noticed although its saved disassembly and hash look right."
+checks = ["tests/test_parity_listing.py::test_p04_changed_code_is_noticed_whatever_the_saved_text_and_hash_say"]
+
+[conditions."P05"]
+gate = "R"
+due = "M1"
+needs = "A changed branch target, register, scale, displacement, width or constant is noticed, each by itself."
+checks = ["tests/test_parity_listing.py::test_p05_every_part_of_an_instruction_counts", "tests/test_parity_listing.py::test_p05_the_bytes_of_a_constant_count"]
+
+[conditions."P06"]
+gate = "R"
+due = "M1"
+needs = "Another spelling of the same code is accepted, and code that only looks similar is not."
+checks = [
+  "tests/test_parity_listing.py::test_p06_a_negative_constant_is_accepted_only_in_its_own_spelling",
+  "tests/test_parity_listing.py::test_p06_padding_is_accepted_only_with_all_its_bytes",
+  "tests/test_parity_listing.py::test_p06_moved_code_is_accepted_only_if_everything_it_refers_to_stays",
+]
+
+[conditions."3.4.1"]
+gate = "R"
+due = "M1"
+needs = "The authors' checker is built from verified sources, and every run records the hashes and versions of what ran."
+checks = ["tests/test_parity_checker.py::test_the_run_must_be_what_the_request_says"]
+
+[conditions."3.4.2"]
+gate = "R"
+due = "M1"
+needs = "The flaw in the authors' comparison of memory is reproduced, and each of their runs is marked as original, patched or uncertain."
+checks = ["tests/test_parity_erratum.py"]
+
+[conditions."3.4.3"]
+gate = "R"
+due = "M1"
+needs = "Commands, assemblies, test inputs and constants of each run are kept byte for byte. Nothing claims to know a seed that nobody recorded."
+checks = [
+  "tests/test_parity_checker.py::test_the_run_must_be_of_the_right_files",
+  "tests/test_parity_checker.py::test_the_seed_that_was_drawn_is_kept_beside_the_one_that_was_asked_for",
+]
+
+[conditions."3.4.4"]
+gate = "R"
+due = "M4"
+needs = "The authors' checker has a measured outcome for all 59 comparisons."
+checks = []
+
+[conditions."3.4.5"]
+gate = "R"
+due = "M1"
+needs = "The main series has one core, 3,600 seconds and 12,000,000 KiB of address space, enforced and recorded. Resident memory is measured apart."
+checks = [
+  "tests/test_parity_checker.py::test_the_real_run_counts",
+  "tests/test_parity_checker.py::test_only_whole_runs_in_the_main_series_count",
+  "tests/test_parity_checker.py::test_a_run_under_the_main_name_needs_the_main_budget",
+]
+
+[conditions."3.4.6"]
+gate = "R"
+due = "M1"
+needs = "The old tool has a record for all 59 comparisons, and one about another contract is never its answer."
+checks = [
+  "tests/test_parity_frozen.py::test_the_old_tool_has_a_record_for_each_comparison",
+  "tests/test_parity_frozen.py::test_a_verdict_about_another_contract_is_never_the_outcome",
+  "tests/test_parity_frozen.py::test_the_old_tool_still_says_what_is_recorded",
+  "tests/test_parity_report.py::test_the_old_proof_counts_under_its_old_contract_only",
+]
+
+[conditions."3.4.7"]
+gate = "R"
+due = "M1"
+needs = "Each launch has an ID of its own and whole records. A cut, stale, altered or contradictory log gives no answer."
+checks = [
+  "tests/test_parity_success.py",
+  "tests/test_parity_checker.py::test_a_log_without_its_trace_shows_no_proof",
+  "tests/test_parity_checker.py::test_a_narrower_theorem_is_not_the_one_that_was_asked_for",
+  "tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run",
+  "tests/test_parity_checker.py::test_what_was_measured_has_to_be_what_was_asked_for",
+  "tests/test_parity_checker.py::test_a_crash_next_to_the_memory_limit_is_a_crash_with_its_signal",
+  "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
+  "tests/test_parity_checker.py::test_a_record_that_nobody_sealed_spoils_the_run",
+  "tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer",
+  "tests/test_parity_checker.py::test_a_success_marker_does_not_outweigh_the_exit_status",
+  "tests/test_parity_checker.py::test_a_run_that_ends_early_is_a_result_without_an_answer",
+  "tests/test_parity_checker.py::test_only_the_time_limit_makes_a_timeout",
+  "tests/test_parity_checker.py::test_a_run_that_never_started_is_not_an_attempt",
+  "tests/test_parity_checker.py::test_runs_from_before_the_limits_were_enforced_never_count",
+  "tests/test_parity_checker.py::test_the_ledger_follows_from_the_sealed_runs",
+  "tests/test_parity_checker.py::test_a_sealed_run_cannot_be_exchanged",
+]
+
+# ------------------------------------------------------------ 4, contract fidelity
+
+[conditions."4.1-record"]
+gate = "R"
+due = "M1"
+needs = "Each comparison has one typed, versioned record, with the rules of the authors' tool that no option names. Search settings are apart from it."
+checks = [
+  "tests/test_parity_contracts.py::test_there_is_one_theorem_for_each_comparison",
+  "tests/test_parity_contracts.py::test_a_fact_about_the_theorem_changes_its_identity",
+  "tests/test_parity_contracts.py::test_what_a_command_leaves_out_has_a_value_too",
+]
+review = "the [semantics] table of contracts.toml against the lines of source that it names"
+
+[conditions."4.1-reference"]
+gate = "R"
+due = "M1"
+needs = "The command for the authors' checker comes from the record and asks for what their own script asks for."
+checks = [
+  "tests/test_parity_contracts.py::test_our_command_asks_for_what_the_authors_script_asks_for",
+  "tests/test_parity_contracts.py::test_the_order_of_options_and_registers_does_not_matter",
+  "make parity-prepare",
+]
+
+[conditions."4.1-candidate"]
+gate = "R"
+due = "M2"
+needs = "The case for InvVexAlign comes from the same record, and reading it back gives the same theorem."
+checks = []
+
+[conditions."4.1-inconsistent"]
+gate = "R"
+due = "M1"
+needs = "An adapter that changes a setting, a register list or the programs is caught."
+checks = [
+  "tests/test_parity_contracts.py::test_an_adapter_that_changes_a_setting_is_caught",
+  "tests/test_parity_contracts.py::test_an_adapter_that_swaps_the_programs_is_caught",
+]
+
+[conditions."4.1-profiles"]
+gate = "R"
+due = "M3"
+needs = "There are three profiles. historical has to be asked for, strict is the default of the command line, diagnostic never counts."
+checks = []
+
+[conditions."4.1-fields"]
+gate = "R"
+due = "M4"
+needs = "Automatic or assisted, proof or diagnosis, and exact or abstract are separate fields of a result."
+checks = []
+
+[conditions."4.2.1"]
+gate = "R"
+due = "M4"
+needs = "For each comparison, no input that the authors' theorem allows is lost: a solver shows it."
+checks = []
+
+[conditions."4.2.2"]
+gate = "R"
+due = "M4"
+needs = "Executions, exits, memory, return and faults correspond, and each difference in the treatment of the stack or of addresses is explained."
+checks = []
+review = "the mapping between the two models"
+
+[conditions."4.2.3"]
+gate = "R"
+due = "M4"
+needs = "For each comparison, our conclusion implies the authors' conclusion: a solver shows it where it can be written down."
+checks = []
+
+[conditions."4.2.4"]
+gate = "R"
+due = "M4"
+needs = "Each contract, each boundary class and each vector, tail and loop path is satisfiable, and something is observed."
+checks = []
+
+[conditions."4.2.5"]
+gate = "R"
+due = "M4"
+needs = "These checks are files that Bitwuzla can answer by themselves. What cannot be written that way has an explicit argument."
+checks = []
+
+[conditions."4.3-paper_example"]
+gate = "B"
+due = "M4"
+needs = "bitflip against bitflip_vec with the authors' two bounds and no result register. It earns no credit as a vector proof."
+checks = []
+
+[conditions."4.3-bit-flip"]
+gate = "A"
+due = "M1"
+needs = "The project's own bit-flip proofs keep their contract, their oracle and their termination claim."
+checks = [
+  "tests/test_matrix.py::test_a_proof_is_complete_and_stands_on_its_own",
+  "tests/test_matrix.py::test_the_result_says_what_it_rests_on",
+  "tests/test_contract.py::test_nothing_is_assumed_about_the_upper_half_of_a_32_bit_argument",
+]
+
+[conditions."4.3-tsvc"]
+gate = "C"
+due = "M4"
+needs = "The count is an unsigned 64-bit number up to 15: 0, 1 and 15 are allowed, 16 is not. The 256 or 128 tests bound nothing."
+checks = []
+
+[conditions."4.3-sums"]
+gate = "C"
+due = "M5"
+needs = "sum1d compares rax and vdotr does not. Both vdotr pairs also have a separate run that compares the sum, with a mutant that changes only the sum."
+checks = ["tests/test_parity_contracts.py::test_a_result_that_is_not_compared_is_named"]
+missing = "the separate runs that compare the sum of vdotr"
+
+[conditions."4.3-labels"]
+gate = "C"
+due = "M5"
+needs = "s127-llvm keeps the paper's label next to its scalar code. s452 keeps its floating-point operations. Neither is left out."
+checks = []
+
+[conditions."4.3-strlen"]
+gate = "B"
+due = "M4"
+needs = "func_2 against func_1 without a made-up region or condition. Empty and nonempty strings are tested, and readable backing by itself."
+checks = []
+
+[conditions."4.3-aplas17"]
+gate = "B"
+due = "M4"
+needs = "The O0 and O1 functions with the authors' condition, the global g of 144 words, any initial sum, the delayed store, and no result."
+checks = []
+
+[conditions."4.3-discrepancies"]
+gate = "R"
+due = "M5"
+needs = "Each discrepancy with the reference has an ID, the evidence, a small reproducer and a reasoned resolution."
+checks = []
+
+# ---------------------------------------------------------------- 5, library reuse
+
+[conditions."5.1-elf"]
+gate = "R"
+due = "M2"
+needs = "ELF files are read by pyelftools and loaded by CLE. Fixed and relocatable images, zero-filled tails, symbol bounds, read-only data, broken offsets and a load bias are tested, and the bytes that a replay uses are compared with the image."
+checks = []
+
+[conditions."5.1-decoding"]
+gate = "R"
+due = "M1"
+needs = "Machine code is decoded by Capstone. Only the archive's notation and the comparison are the project's own."
+checks = ["tests/test_parity_listing.py"]
+
+[conditions."5.1-registers"]
+gate = "R"
+due = "M2"
+needs = "One register layout, generated from archinfo, serves lifting, states, contracts, traces, files and replay. Drift is noticed, and missing or conflicting data is refused."
+checks = []
+
+[conditions."5.1-vex"]
+gate = "R"
+due = "M2"
+needs = "Code is lifted by PyVEX and executed by angr's VEX engine with Claripy. Encodings with the same operation share one path. Unsupported effects are refused."
+checks = []
+
+[conditions."5.1-graphs"]
+gate = "R"
+due = "M2"
+needs = "Reachability, components and cycles come from NetworkX in the search. Self-loops, nested components, parallel edges, empty paths and several exits are tested."
+checks = []
+
+[conditions."5.1-smt"]
+gate = "R"
+due = "M2"
+needs = "Terms, parsing and printing have one production path each, chosen by the experiment of 5.2."
+checks = []
+
+[conditions."5.1-records"]
+gate = "R"
+due = "M4"
+needs = "Contracts, states of runs and run data are defined once. Both report formats and both adapters come from them."
+checks = []
+
+[conditions."5.2.1"]
+gate = "R"
+due = "M2"
+needs = "An official Bitwuzla binding for Python is pinned, and its terms, arrays, substitution, parsing, models and export are tried."
+checks = []
+
+[conditions."5.2.2"]
+gate = "R"
+due = "M2"
+needs = "An alternative on the binding covers a complete bit-flip proof, the mixed-width heap step with its wrong mask, and the vector step."
+checks = []
+
+[conditions."5.2.3"]
+gate = "R"
+due = "M2"
+needs = "Both ways are compared from the same facts, by structure or by implication both ways, with times, memory, sizes and the code that would remain."
+checks = []
+
+[conditions."5.2.4"]
+gate = "R"
+due = "M2"
+needs = "Each responsibility goes to the library where it passes, and the old production path is removed."
+checks = []
+
+[conditions."5.2.5"]
+gate = "R"
+due = "M2"
+needs = "The clean recheck still rebuilds the obligations from the saved semantics, with the standard library and the Bitwuzla program alone."
+checks = ["tests/test_matrix.py::test_the_evidence_is_enough_without_angr_or_z3"]
+
+[conditions."5.3-document"]
+gate = "R"
+due = "M2"
+needs = "docs/reuse.md has an entry for each row of 5.1 and for each general subsystem that was added or kept, with the reason and the condition for looking again."
+checks = []
+review = "each retained exception"
+
+[conditions."5.3-no-fallback"]
+gate = "R"
+due = "M2"
+needs = "With a broken decoder or broken register data, the command line and the manifest fail instead of falling back."
+checks = []
+
+[conditions."5.3-extras"]
+gate = "R"
+due = "M2"
+needs = "Direct dependencies are declared in the extras that use them, each extra works in an installation of its own, and the base package can recheck."
+checks = []
+
+[conditions."5.3-prepare"]
+gate = "R"
+due = "M1"
+needs = "make parity-prepare uses the locked environment."
+checks = ["make parity-prepare"]
+
+# ---------------------------------------------------------------- 6, VEX and memory
+
+[conditions."6.1.1"]
+gate = "R"
+due = "M2"
+needs = "The bytes that are decoded are the bytes that are lifted, and every effect and exit is accounted for."
+checks = ["tests/test_bounded.py::test_a_path_that_angr_forgets_is_noticed", "tests/test_matrix.py::test_a_lost_successor_blocks_the_claim"]
+missing = "a comparison of the bytes that are lifted with the bytes that are decoded"
+
+[conditions."6.1.2"]
+gate = "R"
+due = "M2"
+needs = "What may be proved depends on checked VEX effects, not on a list of mnemonics alone."
+checks = []
+
+[conditions."6.1.3"]
+gate = "R"
+due = "M2"
+needs = "Every value has its own width, from the lifter to the files. A wide register and its parts share one state."
+checks = []
+
+[conditions."6.1.4"]
+gate = "R"
+due = "M2"
+needs = "Entry and return masks of both ABIs cover vector registers and partial obligations, and unspecified state is never zero."
+checks = []
+
+[conditions."6.1.5"]
+gate = "R"
+due = "M2"
+needs = "An unsupported effect is recorded with side, symbol, addresses, bytes, operands, IR, guard and reason, and ignored only if a solver shows that it cannot happen."
+checks = []
+
+[conditions."6.1-floats"]
+gate = "R"
+due = "M5"
+needs = "Floating-point operations are exact or abstract by a stated rule, and the claim says which."
+checks = []
+
+[conditions."6.2-bias"]
+gate = "R"
+due = "M2"
+needs = "The replay maps an image with one bias, zero for a fixed one. s000 is fetched at 0x603066 and 0x6030b0, and a rebased relocatable image works too."
+checks = []
+
+[conditions."6.2-independent"]
+gate = "R"
+due = "M2"
+needs = "The bytes and accesses of the independent engine are compared with the image and the contract. A relocation or address it cannot handle is a failure to replay."
+checks = []
+
+[conditions."6.3-regions"]
+gate = "R"
+due = "M2"
+needs = "At least five writable arrays with arbitrary overlap, fixed globals, constants that share a page with data, and symbolic sizes. File zeros say nothing about the contents of an array."
+checks = []
+
+[conditions."6.3-addresses"]
+gate = "R"
+due = "M2"
+needs = "Addresses stay symbolic, loads read the right version of the heap, and stores are ordered, guarded and split into bytes."
+checks = [
+  "tests/test_semantics.py::test_no_address_is_ever_turned_into_a_number",
+  "tests/test_semantics.py::test_a_symbolic_address_is_kept_as_it_is",
+  "tests/test_semantics.py::test_forked_states_share_nothing_that_can_change",
+  "tests/test_semantics.py::test_states_are_never_merged",
+  "tests/test_machine.py::test_a_load_after_a_store_at_every_overlap",
+]
+
+[conditions."6.3-widths"]
+gate = "R"
+due = "M2"
+needs = "Bounds are computed in enough bits that the check itself cannot wrap."
+checks = ["tests/test_contract.py::test_extent_arithmetic_is_done_in_65_bits", "tests/test_contract.py::test_which_buffers_the_contract_allows"]
+missing = "regions at fixed addresses, and elements wider than four bytes"
+
+[conditions."6.3-prefixes"]
+gate = "R"
+due = "M3"
+needs = "Each access is justified by what is known before it, and two accesses at one address of code are two events."
+checks = []
+
+[conditions."6.3-stack"]
+gate = "R"
+due = "M4"
+needs = "Spills, reloads and frames are followed through blocks. The authors' separate stack is an assumption that a profile names."
+checks = []
+
+[conditions."6.3-strlen"]
+gate = "B"
+due = "M4"
+needs = "The string ends at its first zero, reads beyond it are legal, and padding and read sets are not assumed."
+checks = []
+
+[conditions."6.3-frame"]
+gate = "R"
+due = "M3"
+needs = "Observed memory is equal at an arbitrary address, and a delayed store is tracked until both sides agree again."
+checks = []
+
+# ------------------------------------------------------------- 7, first vector proof
+
+[conditions."V01"]
+gate = "R"
+due = "M3"
+needs = "Hashes, command, code, initial states and outputs of s000-gcc are validated, and the packed path runs for a legal input."
+checks = []
+
+[conditions."V02"]
+gate = "R"
+due = "M3"
+needs = "s000-gcc is proved from empty caches on its whole domain, by induction."
+checks = []
+
+[conditions."V03"]
+gate = "R"
+due = "M3"
+needs = "A separately built image has one wrong lane and nothing else changed, and an independent run confirms the defect."
+checks = []
+
+[conditions."V04"]
+gate = "R"
+due = "M3"
+needs = "The same pipeline finds the difference by itself, with a complete legal input and independent runs of both sides."
+checks = []
+
+[conditions."V05"]
+gate = "R"
+due = "M3"
+needs = "A proof without one feasible edge is rejected, and without an independent engine for each side no difference is confirmed."
+checks = []
+
+[conditions."V06"]
+gate = "R"
+due = "M3"
+needs = "The proof is rechecked cleanly and regenerated from the images, and the mutant's input is executed again."
+checks = []
+
+[conditions."7.3-inventory"]
+gate = "R"
+due = "M4"
+needs = "The vector instructions of the corpus are counted from the pinned images, by case and by form."
+checks = []
+
+# ------------------------------------------------------ 8, alignment and verification
+
+[conditions."8.1.1"]
+gate = "R"
+due = "M4"
+needs = "Complete inputs are split into training, validation and blind sets before the search, without duplicates."
+checks = []
+
+[conditions."8.1.2"]
+gate = "R"
+due = "M4"
+needs = "Match predicates cover the coefficients 1, 2, 4, 8 and 16, stack slots, views of registers, offsets, addresses and remaining counts, with and without equal memory."
+checks = []
+
+[conditions."8.1.3"]
+gate = "R"
+due = "M4"
+needs = "All compatible matches are kept, and the paths between them follow the partial order of the paper."
+checks = ["tests/test_alignment.py::test_align_agrees_with_the_definition", "tests/test_alignment.py::test_the_length_five_trace_of_figure_4"]
+
+[conditions."8.1.4"]
+gate = "R"
+due = "M4"
+needs = "The automaton accepts every training and validation pair as a whole, and blind inputs stay out of the search."
+checks = []
+
+[conditions."8.1.5"]
+gate = "R"
+due = "M4"
+needs = "If no global predicate works, relations by pairs of loop locations are tried, with checked transitions."
+checks = []
+
+[conditions."8.1.6"]
+gate = "R"
+due = "M4"
+needs = "Facts at nodes include equations, bounds, congruences, parity, memory, pointers, flags and pending stores, at full width."
+checks = []
+
+[conditions."8.1.7"]
+gate = "R"
+due = "M4"
+needs = "Refuted facts are dropped until nothing changes, the final set is checked from scratch, and new reachable inputs go back to the search."
+checks = ["tests/test_proof.py::test_houdini_drops_what_cannot_be_kept", "tests/test_proof.py::test_the_missed_input_repairs_the_graph"]
+missing = "a test that the final set is checked from scratch"
+
+[conditions."8.2-checks"]
+gate = "R"
+due = "M4"
+needs = "Entry, semantics, prefix safety, coverage, preservation, progress, exit and frame are proved for every accepted graph, from arbitrary states."
+checks = ["tests/test_proof.py::test_every_kind_of_obligation_is_present_and_holds"]
+missing = "frame and access checks for several regions"
+
+[conditions."8.2-progress"]
+gate = "R"
+due = "M2"
+needs = "The edges on which one side stands still contain no cycle, of one edge or of several."
+checks = ["tests/test_alignment.py::test_a_cycle_that_leaves_one_side_standing_is_refused", "tests/test_matrix.py::test_a_loop_that_leaves_one_function_standing_is_rejected"]
+
+[conditions."8.2-termination"]
+gate = "R"
+due = "M5"
+needs = "Termination is a claim of its own, with ranks for every cycle, nested ones included."
+checks = ["tests/test_proof.py::test_termination_is_a_claim_of_its_own"]
+missing = "ranks for nested loops"
+
+[conditions."8.3-bitwuzla"]
+gate = "R"
+due = "M4"
+needs = "Bitwuzla decides every obligation from a file of its own. Anything but an answer leaves it open, and another solver can block but not decide."
+checks = [
+  "tests/test_proof.py::test_a_second_solver_that_disagrees_blocks_the_verdict",
+  "tests/test_proof.py::test_a_silent_second_solver_does_not_block",
+  "tests/test_solver.py::test_reading_the_answer",
+  "tests/test_solver.py::test_malformed_input_is_an_error_not_an_answer",
+]
+
+[conditions."8.3-limits"]
+gate = "R"
+due = "M4"
+needs = "Limits grow in recorded steps, and a valid graph of at least 254 edges is processed and checked."
+checks = []
+
+[conditions."8.3-restart"]
+gate = "R"
+due = "M4"
+needs = "A run that is interrupted and resumed accepts the same obligations as a cold run."
+checks = []
+
+[conditions."8.3-aliasing"]
+gate = "R"
+due = "M4"
+needs = "Next to plain byte arrays there is an encoding that uses proved facts about aliasing, and falls back when a fact is not proved."
+checks = []
+
+[conditions."8.3-cache"]
+gate = "R"
+due = "M4"
+needs = "A cached answer belongs to one complete identity and one attempt, and is never a fresh proof."
+checks = []
+
+# -------------------------------------------------------------------- 9, evidence
+
+[conditions."9.1-verdicts"]
+gate = "R"
+due = "M2"
+needs = "Exit codes 0, 1, 2 and 3 keep their meaning, and execution, verdict, scope, replay and eligibility are separate values."
+checks = []
+
+[conditions."9.1-states"]
+gate = "R"
+due = "M1"
+needs = "A run that never started, was stopped, ran out of memory or left bad records has a state of its own and no verdict."
+checks = [
+  "tests/test_parity_checker.py::test_a_run_that_never_started_is_not_an_attempt",
+  "tests/test_parity_checker.py::test_a_run_that_ends_early_is_a_result_without_an_answer",
+]
+
+[conditions."9.2.1"]
+gate = "R"
+due = "M2"
+needs = "A counterexample is one legal entry state, checked against every precondition on both sides."
+checks = []
+
+[conditions."9.2.2"]
+gate = "R"
+due = "M2"
+needs = "A witness has every byte that the runs and the comparison need, and never fills one in silently."
+checks = []
+
+[conditions."9.2.3"]
+gate = "R"
+due = "M2"
+needs = "Independent engines run both images from their entries, and their two outputs are compared with each other."
+checks = []
+
+[conditions."9.2.4"]
+gate = "R"
+due = "M2"
+needs = "Without a positive independent result for each side there is no difference."
+checks = []
+
+[conditions."9.2.5"]
+gate = "R"
+due = "M3"
+needs = "A full recheck executes the saved witness again and rejects one that was altered."
+checks = []
+
+[conditions."9.3-bundle"]
+gate = "R"
+due = "M4"
+needs = "Each proof and each difference links to a bundle that holds everything it rests on."
+checks = []
+
+[conditions."9.3-pins"]
+gate = "R"
+due = "M4"
+needs = "What a bundle has to show is pinned outside of it."
+checks = []
+
+[conditions."9.4-clean"]
+gate = "R"
+due = "M3"
+needs = "The clean recheck rebuilds each expected query, matches them one to one with the saved ones, and runs them all."
+checks = ["tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest"]
+missing = "an exact match between the expected queries and the files in the bundle"
+
+[conditions."9.4-full"]
+gate = "R"
+due = "M3"
+needs = "The full recheck lifts the pinned images again, identifies each event by side, block, instruction and index, and works out its region anew."
+checks = []
+
+# --------------------------------------------------------- 10, capability inventory
+
+[conditions."10.1.1"]
+gate = "D"
+due = "M4"
+needs = "A command extracts the inventory from the authors' source, and every entry has an ID or a reason for leaving it out."
+checks = []
+
+[conditions."10.1.2"]
+gate = "D"
+due = "M4"
+needs = "Forms are split by operation, width, operands, addressing, immediates, flags and mode, never by mnemonic alone."
+checks = []
+
+[conditions."10.1.3"]
+gate = "D"
+due = "M5"
+needs = "The support of each form is measured on the authors' checker with a working control."
+checks = []
+
+[conditions."10.1.4"]
+gate = "D"
+due = "M5"
+needs = "The inventory, the probes and the reference's answers are frozen before our own score."
+checks = []
+
+[conditions."10.1.5"]
+gate = "D"
+due = "M5"
+needs = "For each form the support of both tools is reported separately, with a proof and a confirmed wrong variant here."
+checks = []
+
+[conditions."E01"]
+gate = "E"
+due = "M5"
+needs = "One x86-64 form that the authors' checker refuses because of the instruction is proved here, with a confirmed wrong variant."
+checks = []
+
+[conditions."E02"]
+gate = "E"
+due = "M5"
+needs = "A scalar x86-64 loop is proved against a NEON loop for every length, and a wrong lane is confirmed."
+checks = []
+
+[conditions."E03"]
+gate = "E"
+due = "M5"
+needs = "An SSE loop is proved against a NEON loop for every length, and a wrong lane is confirmed on each side."
+checks = []
+
+[conditions."E04"]
+gate = "E"
+due = "M5"
+needs = "Both pairs are proved again after a rebuild with other registers and another layout."
+checks = []
+
+[conditions."10.3-blind"]
+gate = "R"
+due = "M6"
+needs = "Under new names, paths and symbols, without the expected answers, the verdicts stay the same."
+checks = []
+
+[conditions."10.3-new-case"]
+gate = "R"
+due = "M6"
+needs = "A reviewer can hand in a new case on the command line without changing the source."
+checks = []
+
+# ----------------------------------------------------------- 11, regression tests
+
+[conditions."T01"]
+gate = "A"
+due = "M1"
+needs = "Value functions on both pairings, with one-bit and rare differences replayed."
+checks = ["tests/test_matrix.py::test_the_verdict_and_its_reason", "tests/test_matrix.py::test_a_difference_is_replayed_from_function_entry"]
+
+[conditions."T02"]
+gate = "A"
+due = "M1"
+needs = "The bit-flip programs agree with an oracle at small and larger lengths, both alignments and many contents."
+checks = [
+  "tests/test_fixtures.py::test_buffer_functions",
+  "tests/test_fixtures.py::test_mutants_differ_from_the_specification_only_where_intended",
+  "tests/test_fixtures.py::test_value_functions",
+]
+
+[conditions."T03"]
+gate = "A"
+due = "M1"
+needs = "The paper's trace of length five, and the same loop in the real programs."
+checks = [
+  "tests/test_alignment.py::test_the_length_five_trace_of_figure_4",
+  "tests/test_alignment.py::test_the_paper_model_gives_one_reusable_two_to_one_loop",
+  "tests/test_matrix.py::test_the_loop_pairs_two_short_steps_with_one_long_step",
+]
+
+[conditions."T04"]
+gate = "A"
+due = "M1"
+needs = "Mixed-width accesses at any address, equal, apart and overlapping, with guards and forks."
+checks = [
+  "tests/test_matrix.py::test_the_verdict_and_its_reason",
+  "tests/test_semantics.py::test_a_load_after_a_store_at_every_distance",
+  "tests/test_semantics.py::test_the_branch_without_the_store_leaves_memory_alone",
+  "tests/test_instructions.py::test_lifted_code_does_what_the_emulator_does",
+]
+
+[conditions."T05"]
+gate = "A"
+due = "M1"
+needs = "The bounded mode lists 256 addresses, refuses 257, and never proves. The symbolic heap proves without a list."
+checks = [
+  "tests/test_bounded.py::test_it_lists_all_256_addresses",
+  "tests/test_bounded.py::test_it_refuses_257_addresses",
+  "tests/test_bounded.py::test_the_symbolic_heap_proves_the_same_without_listing",
+]
+
+[conditions."T06"]
+gate = "A"
+due = "M1"
+needs = "Bit-flip is proved with termination within and across ISAs, also for the short loops and with dead unsupported code."
+checks = ["tests/test_matrix.py::test_the_verdict_and_its_reason", "tests/test_matrix.py::test_a_proof_is_complete_and_stands_on_its_own"]
+
+[conditions."T07"]
+gate = "A"
+due = "M1"
+needs = "The three wrong bit-flips differ, with legal inputs that are replayed."
+checks = ["tests/test_matrix.py::test_the_verdict_and_its_reason", "tests/test_matrix.py::test_a_difference_is_replayed_from_function_entry"]
+
+[conditions."T08"]
+gate = "A"
+due = "M1"
+needs = "A removed odd entry and a cycle without progress are rejected, and the repaired graph passes."
+checks = [
+  "tests/test_matrix.py::test_a_graph_without_the_odd_entry_is_rejected_and_the_whole_one_passes",
+  "tests/test_matrix.py::test_a_loop_that_leaves_one_function_standing_is_rejected",
+]
+
+[conditions."T09"]
+gate = "A"
+due = "M1"
+needs = "A timeout, unsupported code, a lost successor, an empty domain, a stray store and a malformed case each stop the claim for their own reason."
+checks = [
+  "tests/test_matrix.py::test_the_verdict_and_its_reason",
+  "tests/test_matrix.py::test_a_lost_successor_blocks_the_claim",
+  "tests/test_matrix.py::test_a_misspelt_case_is_refused",
+]
+
+[conditions."T10"]
+gate = "A"
+due = "M1"
+needs = "A guess that fails only out of reach is no difference, and altered evidence is rejected."
+checks = [
+  "tests/test_matrix.py::test_a_fact_that_only_breaks_where_no_run_goes_is_no_difference",
+  "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest",
+]
+
+[conditions."T11"]
+gate = "A"
+due = "M1"
+needs = "The recheck runs without angr and Z3, and refuses bad queries, timeouts and solvers that disagree."
+checks = [
+  "tests/test_matrix.py::test_the_evidence_is_enough_without_angr_or_z3",
+  "tests/test_bundle.py::test_a_timeout_during_recheck_is_not_a_confirmation",
+  "tests/test_bundle.py::test_a_contradicting_second_solver_blocks_acceptance",
+  "tests/test_smtlib.py::test_malformed_queries_are_refused",
+]
+
+[conditions."T12"]
+gate = "A"
+due = "M1"
+needs = "Machine arithmetic is translated exactly at every width, and a wrapping buffer and a forbidden logic are refused."
+checks = [
+  "tests/test_semantics.py::test_operators_with_one_operand",
+  "tests/test_semantics.py::test_operators_with_two_operands",
+  "tests/test_terms.py::test_bitwuzla_agrees_with_every_operator",
+  "tests/test_contract.py::test_which_buffers_the_contract_allows",
+]
+
+[conditions."11.1-counts"]
+gate = "A"
+due = "M1"
+needs = "17 cases are equivalent with termination, 12 different, 10 unknown and one refused, for the same IDs as before."
+checks = ["tests/test_matrix.py::test_every_case_has_a_row", "tests/test_matrix.py::test_both_pairings_get_the_same_cases", "tests/test_parity_frozen.py::test_all_forty_outcomes_are_saved"]
+
+[conditions."11.1-mutations"]
+gate = "A"
+due = "M1"
+needs = "None of the 744 programs with one wrong bit is called equivalent when it is not."
+checks = ["make mutants", "tests/test_mutants.py::test_one_wrong_bit"]
+
+[conditions."11.1-interface"]
+gate = "A"
+due = "M1"
+needs = "verify, recheck, recheck --regenerate, replay and explain work as documented."
+checks = ["tests/test_docs.py::test_a_shown_command_prints_what_is_shown", "tests/test_bundle.py::test_recheck_on_the_command_line", "tests/test_bundle.py::test_replay_on_the_command_line"]
+
+[conditions."N01"]
+gate = "R"
+due = "M5"
+needs = "Vector operations agree with an independent engine at edge values, in every lane, with masks, shuffles, reductions and misaligned operands."
+checks = []
+
+[conditions."N02"]
+gate = "R"
+due = "M3"
+needs = "Five arrays that may overlap, and a separate profile without aliasing. Dropping an array from the outputs or assuming separation without a proof is caught."
+checks = []
+
+[conditions."N03"]
+gate = "R"
+due = "M3"
+needs = "Constants next to data, stores across a boundary, false guards, two accesses at one address of code, partial overlap and an address near the top."
+checks = []
+
+[conditions."N04"]
+gate = "R"
+due = "M4"
+needs = "All 64 combinations of alignment and terminator, empty and longer strings, nonzero padding and an unreadable last word."
+checks = []
+
+[conditions."N05"]
+gate = "R"
+due = "M5"
+needs = "Loops in sequence and nested, with zero trips and resets. A missing inner exit and a false rank are refused."
+checks = []
+
+[conditions."N06"]
+gate = "R"
+due = "M4"
+needs = "A frame pointer across blocks, a spilled pointer, an indexed constant and a delayed global. A dropped store and a clobbered register are caught."
+checks = []
+
+[conditions."N07"]
+gate = "R"
+due = "M4"
+needs = "Inverted branches, conditional moves and the trace of length five. A dropped branch and a wrong comparison are caught."
+checks = []
+
+[conditions."N08"]
+gate = "R"
+due = "M2"
+needs = "A witness that depends on a byte beyond the first 24 elements is confirmed, and rejected once that byte or the recorded difference is altered."
+checks = []
+
+[conditions."N09"]
+gate = "R"
+due = "M2"
+needs = "No engine, only the lifter, a skipped side, a conflict, a run that does not return and an input that cannot be mapped never confirm a difference."
+checks = []
+
+[conditions."N10"]
+gate = "R"
+due = "M3"
+needs = "A missing, extra or duplicate query, a changed polarity, exit or second access, a timeout and a reachable unknown helper are caught, also in a bundle with fresh hashes."
+checks = []
+
+[conditions."N11"]
+gate = "R"
+due = "M4"
+needs = "Another program, contract, set of outputs, image or stale result is caught by the pins or by a fresh regeneration."
+checks = []
+
+[conditions."N12"]
+gate = "R"
+due = "M6"
+needs = "The release command names the offending ID for a bare verdict, an assisted result, a duplicate, unknown or missing case, swapped IDs or an incomplete gate, also with 58 apparent successes."
+checks = []
+
+[conditions."N13"]
+gate = "R"
+due = "M1"
+needs = "Another checkout under the same label, another budget, a failed retry, a log cut after its answer and a pending job are each noticed for what they are."
+checks = [
+  "tests/test_parity_checker.py::test_the_run_must_be_what_the_request_says",
+  "tests/test_parity_checker.py::test_what_was_measured_has_to_be_what_was_asked_for",
+  "tests/test_parity_checker.py::test_only_whole_runs_in_the_main_series_count",
+  "tests/test_parity_checker.py::test_the_first_run_that_counts_is_reported_and_later_ones_are_not_picked",
+  "tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer",
+  "tests/test_parity_checker.py::test_a_success_marker_does_not_outweigh_the_exit_status",
+]
+
+[conditions."N14"]
+gate = "R"
+due = "M2"
+needs = "A broken decoder, broken ELF data, the old loader bias and a changed register width are noticed by the production path."
+checks = []
+
+[conditions."N15"]
+gate = "R"
+due = "M4"
+needs = "A contract without an output, with fewer lengths, with extra assumptions, or tested on one input is not historical, and the lost input or output is shown."
+checks = []
+
+[conditions."11.2-forms"]
+gate = "R"
+due = "M5"
+needs = "Each claimed form runs on every boundary class and on at least 100 distinct random states against an independent engine."
+checks = []
+
+# ------------------------------------------------------------------- 12, release
+
+[conditions."12.1-commands"]
+gate = "R"
+due = "M6"
+needs = "All commands of the contract exist, and each fails clearly when it cannot do its work."
+checks = []
+
+[conditions."12.2-frozen"]
+gate = "R"
+due = "M5"
+needs = "Seeds, contracts, expected IDs, probes, hashes, splits, budgets and the rules of the decision are fixed before a series is scored."
+checks = []
+
+[conditions."12.2-attempts"]
+gate = "R"
+due = "M4"
+needs = "Every attempt is kept, and the plan of the run says in advance which one is reported."
+checks = []
+
+[conditions."12.2-evaluator"]
+gate = "R"
+due = "M6"
+needs = "The evaluator joins IDs that are pinned outside with the evidence, and works out eligibility from the evidence alone. Tests show that it accepts complete evidence and turns down each flaw of 11.2."
+checks = []
+
+[conditions."12.2-policy"]
+gate = "R"
+due = "M6"
+needs = "A change cannot replace the rules that judge it."
+checks = []
+review = "changes to tests, thresholds, pins, the lock, the validators and CI"
+
+[conditions."12.3-report"]
+gate = "R"
+due = "M1"
+needs = "docs/parity.md and report.json come from the same records, are up to date, and tell attempts apart from proofs and from pending runs."
+checks = ["tests/test_parity.py::test_the_report_is_up_to_date", "tests/test_parity_report.py"]
+
+[conditions."12.3-demonstration"]
+gate = "R"
+due = "M6"
+needs = "A reviewer can follow the six steps of 12.3 from a clean checkout."
+checks = []
+review = "the demonstration itself"

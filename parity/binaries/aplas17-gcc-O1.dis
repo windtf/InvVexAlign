@@ -1,0 +1,69 @@
+400536 <sum_positive>, 46 bytes
+400536:  85 ff                                          testl %edi, %edi
+400538:  7e 28                                          jle 0x400562
+40053a:  8b 0d 40 0b 20 00                              movl 0x200b40(%rip), %ecx
+400540:  b8 00 00 00 00                                 movl $0, %eax
+400545:  8b 14 85 c0 10 60 00                           movl 0x6010c0(, %rax, 4), %edx
+40054c:  8d 34 11                                       leal (%rcx, %rdx), %esi
+40054f:  85 d2                                          testl %edx, %edx
+400551:  0f 4f ce                                       cmovgl %esi, %ecx
+400554:  48 83 c0 01                                    addq $1, %rax
+400558:  39 c7                                          cmpl %eax, %edi
+40055a:  7f e9                                          jg 0x400545
+40055c:  89 0d 1e 0b 20 00                              movl %ecx, 0x200b1e(%rip)
+400562:  f3 c3                                          repz retq
+
+400564 <main>, 68 bytes
+400564:  c7 05 12 0b 20 00 00 00 00 00                  movl $0, 0x200b12(%rip)
+40056e:  b8 00 00 00 00                                 movl $0, %eax
+400573:  89 04 85 c0 10 60 00                           movl %eax, 0x6010c0(, %rax, 4)
+40057a:  48 83 c0 01                                    addq $1, %rax
+40057e:  48 3d 90 00 00 00                              cmpq $0x90, %rax
+400584:  75 ed                                          jne 0x400573
+400586:  48 83 ec 08                                    subq $8, %rsp
+40058a:  be 00 00 00 00                                 movl $0, %esi
+40058f:  bf 34 06 40 00                                 movl $0x400634, %edi
+400594:  b8 00 00 00 00                                 movl $0, %eax
+400599:  e8 72 fe ff ff                                 callq 0x400410
+40059e:  b8 00 00 00 00                                 movl $0, %eax
+4005a3:  48 83 c4 08                                    addq $8, %rsp
+4005a7:  c3                                             retq
+
+4005b0 <__libc_csu_init>, 101 bytes
+4005b0:  41 57                                          pushq %r15
+4005b2:  41 89 ff                                       movl %edi, %r15d
+4005b5:  41 56                                          pushq %r14
+4005b7:  49 89 f6                                       movq %rsi, %r14
+4005ba:  41 55                                          pushq %r13
+4005bc:  49 89 d5                                       movq %rdx, %r13
+4005bf:  41 54                                          pushq %r12
+4005c1:  4c 8d 25 48 08 20 00                           leaq 0x200848(%rip), %r12
+4005c8:  55                                             pushq %rbp
+4005c9:  48 8d 2d 48 08 20 00                           leaq 0x200848(%rip), %rbp
+4005d0:  53                                             pushq %rbx
+4005d1:  4c 29 e5                                       subq %r12, %rbp
+4005d4:  31 db                                          xorl %ebx, %ebx
+4005d6:  48 c1 fd 03                                    sarq $3, %rbp
+4005da:  48 83 ec 08                                    subq $8, %rsp
+4005de:  e8 fd fd ff ff                                 callq 0x4003e0
+4005e3:  48 85 ed                                       testq %rbp, %rbp
+4005e6:  74 1e                                          je 0x400606
+4005e8:  0f 1f 84 00 00 00 00 00                        nopl (%rax, %rax)
+4005f0:  4c 89 ea                                       movq %r13, %rdx
+4005f3:  4c 89 f6                                       movq %r14, %rsi
+4005f6:  44 89 ff                                       movl %r15d, %edi
+4005f9:  41 ff 14 dc                                    callq *(%r12, %rbx, 8)
+4005fd:  48 83 c3 01                                    addq $1, %rbx
+400601:  48 39 eb                                       cmpq %rbp, %rbx
+400604:  75 ea                                          jne 0x4005f0
+400606:  48 83 c4 08                                    addq $8, %rsp
+40060a:  5b                                             popq %rbx
+40060b:  5d                                             popq %rbp
+40060c:  41 5c                                          popq %r12
+40060e:  41 5d                                          popq %r13
+400610:  41 5e                                          popq %r14
+400612:  41 5f                                          popq %r15
+400614:  c3                                             retq
+
+400620 <__libc_csu_fini>, 2 bytes
+400620:  f3 c3                                          repz retq

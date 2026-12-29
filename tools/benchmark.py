@@ -15,6 +15,7 @@ import os
 import pathlib
 import platform
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -30,6 +31,7 @@ sys.path.insert(0, str(ROOT / "fixtures"))
 from samples import SAMPLES  # noqa: E402
 
 from invexalign import instructions  # noqa: E402
+from invexalign.cli import ERROR_STATUS  # noqa: E402
 from invexalign.solver import Budget, Solver, find_bitwuzla  # noqa: E402
 
 RUNS = ROOT / "runs"
@@ -71,7 +73,7 @@ class Run:
 
     @property
     def verdict(self) -> str:
-        return self.result.get("verdict", "refused")
+        return "refused" if self.status == ERROR_STATUS else self.result["verdict"]
 
     @property
     def expected(self) -> bool:
@@ -95,10 +97,17 @@ def run_case(name: str) -> Run:
     """Verify one case and read back its evidence."""
     folder = RUNS / name
     command = [sys.executable, "-m", "invexalign.cli", "verify", f"cases/{name}.toml", "--out", str(folder), "--quiet"]
+    shutil.rmtree(folder, ignore_errors=True)
     started = time.perf_counter()
     done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
     run = Run(name, done.returncode, time.perf_counter() - started, (done.stdout or done.stderr).strip())
-    if done.returncode in (0, 1, 2):
+    if done.returncode == ERROR_STATUS:
+        # A refusal leaves no evidence of its own. Say so, or it would look like a run that never happened.
+        folder.mkdir(parents=True)
+        (folder / "refused.json").write_text(json.dumps({"exit status": done.returncode, "reason": run.message}, indent=2) + "\n")
+    elif done.returncode not in (0, 1, 2):
+        sys.exit(f"benchmark: {name} ended with status {done.returncode}: {run.message}")
+    else:
         run.result = json.loads((folder / "result.json").read_text())
         run.index = json.loads((folder / "obligations" / "index.json").read_text())
         run.functions = [json.loads((folder / "functions" / f"{side}.json").read_text()) for side in ("left", "right")]

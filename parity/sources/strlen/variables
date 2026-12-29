@@ -1,0 +1,10 @@
+
+TARGET_BOUND=40
+REWRITE_BOUND=40
+NAME=strlen
+TARGET=opt1/func_2.s
+REWRITE=opt1/func_1.s
+DEF_INS="{ %rdi }"
+LIVE_OUTS="{ %rax }"
+
+

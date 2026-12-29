@@ -1,0 +1,20 @@
+{
+  "paper_example": {
+    "source": "pldi19/paper_example/testcases",
+    "source sha256": "f141e53177ed6d360c61660d1836a04014500e983774ca230654feeb64dd582a",
+    "tests": 52,
+    "sha256": "feee80e7a5026455a3eb3e8b0b2bde0690bcc9f25159b69da525c03484b2d1e0"
+  },
+  "strlen": {
+    "source": "pldi19/strlen/testcases.good",
+    "source sha256": "80f37f800233773a6c1d3e25517b4170001be95bc4b186237476cb2e6584421a",
+    "tests": 16824,
+    "sha256": "520249bcccb2c49c398e3f2eb2aa1037be2722abd44497a6aa049509661c97c0"
+  },
+  "aplas17": {
+    "source": "pldi19/aplas17/testcases.good",
+    "source sha256": "932663522f73df52571f63eed23024c03f5038cd28076e4836b4c0772902b4c7",
+    "tests": 260,
+    "sha256": "46afe316e2254dedb3b8d0ee642f806ea4b289af23de2d2f2dac7fdca2c4e946"
+  }
+}

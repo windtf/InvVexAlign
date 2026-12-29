@@ -1,0 +1,78 @@
+; left
+.s1351:
+shll $0x3, %edi
+testl %edi, %edi
+jle .L_602718
+movl $0x0, %eax
+.L_6026fb:
+movl 0x601480(,%rax,4), %edx
+addl 0x601280(,%rax,4), %edx
+movl %edx, 0x601080(,%rax,4)
+addq $0x1, %rax
+cmpl %eax, %edi
+jg .L_6026fb
+.L_602718:
+movl $0x0, %eax
+retq
+; right
+.s1351:
+testl %edi, %edi
+jle .L_602ef9
+leal (,%rdi,8), %r9d
+leal -0x1(,%rdi,8), %eax
+incq %rax
+cmpl $0x1, %r9d
+movl $0x1, %r8d
+cmovgq %rax, %r8
+xorl %ecx, %ecx
+movq %r8, %rax
+andq $0xfffffff8, %rax
+movl $0x601480, %edx
+movl $0x601280, %esi
+movl $0x601080, %edi
+je .L_602ed8
+leaq 0x601480(,%rax,4), %rdx
+leaq 0x601280(,%rax,4), %rsi
+leaq 0x601080(,%rax,4), %rdi
+nop
+nop
+nop
+nop
+nop
+nop
+.L_602e90:
+movdqa 0x601290(,%rcx,4), %xmm0
+movdqa 0x601480(,%rcx,4), %xmm1
+movdqa 0x601490(,%rcx,4), %xmm2
+paddd 0x601280(,%rcx,4), %xmm1
+paddd %xmm0, %xmm2
+movdqa %xmm1, 0x601080(,%rcx,4)
+movdqa %xmm2, 0x601090(,%rcx,4)
+addq $0x8, %rcx
+cmpq %rcx, %rax
+jne .L_602e90
+movq %rax, %rcx
+jmpq .L_602eda
+.L_602ed8:
+xorl %eax, %eax
+.L_602eda:
+cmpq %rcx, %r8
+je .L_602ef9
+nop
+.L_602ee0:
+movl (%rdx), %ecx
+addl (%rsi), %ecx
+movl %ecx, (%rdi)
+addq $0x4, %rdi
+addq $0x4, %rsi
+addq $0x4, %rdx
+incl %eax
+cmpl %r9d, %eax
+jl .L_602ee0
+.L_602ef9:
+xorl %eax, %eax
+retq
+nop
+nop
+nop
+nop

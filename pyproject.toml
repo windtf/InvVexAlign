@@ -16,6 +16,8 @@ dependencies = []
 lift = ["angr==10.0.10"]
 # Replaying differences on an emulated processor.
 emulate = ["unicorn==2.1.4"]
+# Reading ELF files and decoding x86-64 for the comparison with the PLDI 2019 checker.
+parity = ["capstone==5.0.9", "pyelftools==0.33"]
 dev = ["pytest==9.1.1", "ruff==0.16.9", "setuptools>=77"]
 
 [project.scripts]
@@ -26,7 +28,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src", "tests", "fixtures", "tools"]
+pythonpath = ["src", "tests", "fixtures", "tools", "parity"]
 addopts = "-q"
 
 [tool.ruff]

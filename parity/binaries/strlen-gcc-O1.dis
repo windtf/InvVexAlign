@@ -1,0 +1,370 @@
+4006a6 <func_2>, 26 bytes
+4006a6:  80 3f 00                                       cmpb $0, (%rdi)
+4006a9:  74 0e                                          je 0x4006b9
+4006ab:  48 89 f8                                       movq %rdi, %rax
+4006ae:  48 83 c0 01                                    addq $1, %rax
+4006b2:  80 38 00                                       cmpb $0, (%rax)
+4006b5:  75 f7                                          jne 0x4006ae
+4006b7:  eb 03                                          jmp 0x4006bc
+4006b9:  48 89 f8                                       movq %rdi, %rax
+4006bc:  48 29 f8                                       subq %rdi, %rax
+4006bf:  c3                                             retq
+
+4006c0 <func_1>, 199 bytes
+4006c0:  40 f6 c7 07                                    testb $7, %dil
+4006c4:  74 22                                          je 0x4006e8
+4006c6:  80 3f 00                                       cmpb $0, (%rdi)
+4006c9:  74 0c                                          je 0x4006d7
+4006cb:  48 89 f8                                       movq %rdi, %rax
+4006ce:  eb 0e                                          jmp 0x4006de
+4006d0:  80 38 00                                       cmpb $0, (%rax)
+4006d3:  75 09                                          jne 0x4006de
+4006d5:  eb 03                                          jmp 0x4006da
+4006d7:  48 89 f8                                       movq %rdi, %rax
+4006da:  48 29 f8                                       subq %rdi, %rax
+4006dd:  c3                                             retq
+4006de:  48 83 c0 01                                    addq $1, %rax
+4006e2:  a8 07                                          testb $7, %al
+4006e4:  75 ea                                          jne 0x4006d0
+4006e6:  eb 03                                          jmp 0x4006eb
+4006e8:  48 89 f8                                       movq %rdi, %rax
+4006eb:  49 b9 ff fe fe fe fe fe fe fe                  movabsq $18374403900871474943, %r9
+4006f5:  49 b8 80 80 80 80 80 80 80 80                  movabsq $9259542123273814144, %r8
+4006ff:  eb 03                                          jmp 0x400704
+400701:  48 89 c8                                       movq %rcx, %rax
+400704:  48 8d 48 08                                    leaq 8(%rax), %rcx
+400708:  48 8b 51 f8                                    movq -8(%rcx), %rdx
+40070c:  4a 8d 34 0a                                    leaq (%rdx, %r9), %rsi
+400710:  48 f7 d2                                       notq %rdx
+400713:  48 21 f2                                       andq %rsi, %rdx
+400716:  4c 85 c2                                       testq %r8, %rdx
+400719:  74 e6                                          je 0x400701
+40071b:  80 79 f8 00                                    cmpb $0, -8(%rcx)
+40071f:  75 04                                          jne 0x400725
+400721:  48 29 f8                                       subq %rdi, %rax
+400724:  c3                                             retq
+400725:  80 79 f9 00                                    cmpb $0, -7(%rcx)
+400729:  75 08                                          jne 0x400733
+40072b:  48 29 f8                                       subq %rdi, %rax
+40072e:  48 83 c0 01                                    addq $1, %rax
+400732:  c3                                             retq
+400733:  80 79 fa 00                                    cmpb $0, -6(%rcx)
+400737:  75 08                                          jne 0x400741
+400739:  48 29 f8                                       subq %rdi, %rax
+40073c:  48 83 c0 02                                    addq $2, %rax
+400740:  c3                                             retq
+400741:  80 79 fb 00                                    cmpb $0, -5(%rcx)
+400745:  75 08                                          jne 0x40074f
+400747:  48 29 f8                                       subq %rdi, %rax
+40074a:  48 83 c0 03                                    addq $3, %rax
+40074e:  c3                                             retq
+40074f:  80 79 fc 00                                    cmpb $0, -4(%rcx)
+400753:  75 08                                          jne 0x40075d
+400755:  48 29 f8                                       subq %rdi, %rax
+400758:  48 83 c0 04                                    addq $4, %rax
+40075c:  c3                                             retq
+40075d:  80 79 fd 00                                    cmpb $0, -3(%rcx)
+400761:  75 08                                          jne 0x40076b
+400763:  48 29 f8                                       subq %rdi, %rax
+400766:  48 83 c0 05                                    addq $5, %rax
+40076a:  c3                                             retq
+40076b:  80 79 fe 00                                    cmpb $0, -2(%rcx)
+40076f:  75 08                                          jne 0x400779
+400771:  48 29 f8                                       subq %rdi, %rax
+400774:  48 83 c0 06                                    addq $6, %rax
+400778:  c3                                             retq
+400779:  80 79 ff 00                                    cmpb $0, -1(%rcx)
+40077d:  75 82                                          jne 0x400701
+40077f:  48 29 f8                                       subq %rdi, %rax
+400782:  48 83 c0 07                                    addq $7, %rax
+400786:  c3                                             retq
+
+400787 <func_3>, 200 bytes
+400787:  40 f6 c7 07                                    testb $7, %dil
+40078b:  74 22                                          je 0x4007af
+40078d:  80 3f 00                                       cmpb $0, (%rdi)
+400790:  74 0c                                          je 0x40079e
+400792:  48 89 f8                                       movq %rdi, %rax
+400795:  eb 0e                                          jmp 0x4007a5
+400797:  80 38 00                                       cmpb $0, (%rax)
+40079a:  75 09                                          jne 0x4007a5
+40079c:  eb 03                                          jmp 0x4007a1
+40079e:  48 89 f8                                       movq %rdi, %rax
+4007a1:  48 29 f8                                       subq %rdi, %rax
+4007a4:  c3                                             retq
+4007a5:  48 83 c0 01                                    addq $1, %rax
+4007a9:  a8 07                                          testb $7, %al
+4007ab:  75 ea                                          jne 0x400797
+4007ad:  eb 03                                          jmp 0x4007b2
+4007af:  48 89 f8                                       movq %rdi, %rax
+4007b2:  49 b9 ff fe fe fe fe fe fe fe                  movabsq $18374403900871474943, %r9
+4007bc:  49 b8 80 80 80 80 80 80 80 80                  movabsq $9259542123273814144, %r8
+4007c6:  eb 03                                          jmp 0x4007cb
+4007c8:  48 89 c8                                       movq %rcx, %rax
+4007cb:  48 8d 48 08                                    leaq 8(%rax), %rcx
+4007cf:  48 8b 51 f8                                    movq -8(%rcx), %rdx
+4007d3:  4a 8d 34 0a                                    leaq (%rdx, %r9), %rsi
+4007d7:  48 f7 d2                                       notq %rdx
+4007da:  48 21 f2                                       andq %rsi, %rdx
+4007dd:  4c 85 c2                                       testq %r8, %rdx
+4007e0:  74 e6                                          je 0x4007c8
+4007e2:  80 38 00                                       cmpb $0, (%rax)
+4007e5:  75 04                                          jne 0x4007eb
+4007e7:  48 29 f8                                       subq %rdi, %rax
+4007ea:  c3                                             retq
+4007eb:  80 78 01 00                                    cmpb $0, 1(%rax)
+4007ef:  75 08                                          jne 0x4007f9
+4007f1:  48 29 f8                                       subq %rdi, %rax
+4007f4:  48 83 c0 01                                    addq $1, %rax
+4007f8:  c3                                             retq
+4007f9:  80 78 02 00                                    cmpb $0, 2(%rax)
+4007fd:  75 08                                          jne 0x400807
+4007ff:  48 29 f8                                       subq %rdi, %rax
+400802:  48 83 c0 02                                    addq $2, %rax
+400806:  c3                                             retq
+400807:  80 78 03 00                                    cmpb $0, 3(%rax)
+40080b:  75 08                                          jne 0x400815
+40080d:  48 29 f8                                       subq %rdi, %rax
+400810:  48 83 c0 03                                    addq $3, %rax
+400814:  c3                                             retq
+400815:  80 78 04 00                                    cmpb $0, 4(%rax)
+400819:  75 08                                          jne 0x400823
+40081b:  48 29 f8                                       subq %rdi, %rax
+40081e:  48 83 c0 04                                    addq $4, %rax
+400822:  c3                                             retq
+400823:  80 78 05 00                                    cmpb $0, 5(%rax)
+400827:  75 08                                          jne 0x400831
+400829:  48 29 f8                                       subq %rdi, %rax
+40082c:  48 83 c0 05                                    addq $5, %rax
+400830:  c3                                             retq
+400831:  80 78 06 00                                    cmpb $0, 6(%rax)
+400835:  75 08                                          jne 0x40083f
+400837:  48 29 f8                                       subq %rdi, %rax
+40083a:  48 83 c0 06                                    addq $6, %rax
+40083e:  c3                                             retq
+40083f:  80 78 07 00                                    cmpb $0, 7(%rax)
+400843:  75 08                                          jne 0x40084d
+400845:  48 29 f8                                       subq %rdi, %rax
+400848:  48 83 c0 07                                    addq $7, %rax
+40084c:  c3                                             retq
+40084d:  f3 c3                                          repz retq
+
+40084f <buggy_strlen>, 192 bytes
+40084f:  40 f6 c7 07                                    testb $7, %dil
+400853:  74 22                                          je 0x400877
+400855:  80 3f 00                                       cmpb $0, (%rdi)
+400858:  74 0c                                          je 0x400866
+40085a:  48 89 f8                                       movq %rdi, %rax
+40085d:  eb 0e                                          jmp 0x40086d
+40085f:  80 38 00                                       cmpb $0, (%rax)
+400862:  75 09                                          jne 0x40086d
+400864:  eb 03                                          jmp 0x400869
+400866:  48 89 f8                                       movq %rdi, %rax
+400869:  48 29 f8                                       subq %rdi, %rax
+40086c:  c3                                             retq
+40086d:  48 83 c0 01                                    addq $1, %rax
+400871:  a8 07                                          testb $7, %al
+400873:  75 ea                                          jne 0x40085f
+400875:  eb 03                                          jmp 0x40087a
+400877:  48 89 f8                                       movq %rdi, %rax
+40087a:  49 b8 ff fe fe fe fe fe fe fe                  movabsq $18374403900871474943, %r8
+400884:  48 be 80 80 80 80 80 80 80 80                  movabsq $9259542123273814144, %rsi
+40088e:  eb 03                                          jmp 0x400893
+400890:  48 89 d0                                       movq %rdx, %rax
+400893:  48 8d 50 08                                    leaq 8(%rax), %rdx
+400897:  4c 89 c1                                       movq %r8, %rcx
+40089a:  48 03 4a f8                                    addq -8(%rdx), %rcx
+40089e:  48 85 f1                                       testq %rsi, %rcx
+4008a1:  74 ed                                          je 0x400890
+4008a3:  80 7a f8 00                                    cmpb $0, -8(%rdx)
+4008a7:  75 04                                          jne 0x4008ad
+4008a9:  48 29 f8                                       subq %rdi, %rax
+4008ac:  c3                                             retq
+4008ad:  80 7a f9 00                                    cmpb $0, -7(%rdx)
+4008b1:  75 08                                          jne 0x4008bb
+4008b3:  48 29 f8                                       subq %rdi, %rax
+4008b6:  48 83 c0 01                                    addq $1, %rax
+4008ba:  c3                                             retq
+4008bb:  80 7a fa 00                                    cmpb $0, -6(%rdx)
+4008bf:  75 08                                          jne 0x4008c9
+4008c1:  48 29 f8                                       subq %rdi, %rax
+4008c4:  48 83 c0 02                                    addq $2, %rax
+4008c8:  c3                                             retq
+4008c9:  80 7a fb 00                                    cmpb $0, -5(%rdx)
+4008cd:  75 08                                          jne 0x4008d7
+4008cf:  48 29 f8                                       subq %rdi, %rax
+4008d2:  48 83 c0 03                                    addq $3, %rax
+4008d6:  c3                                             retq
+4008d7:  80 7a fc 00                                    cmpb $0, -4(%rdx)
+4008db:  75 08                                          jne 0x4008e5
+4008dd:  48 29 f8                                       subq %rdi, %rax
+4008e0:  48 83 c0 04                                    addq $4, %rax
+4008e4:  c3                                             retq
+4008e5:  80 7a fd 00                                    cmpb $0, -3(%rdx)
+4008e9:  75 08                                          jne 0x4008f3
+4008eb:  48 29 f8                                       subq %rdi, %rax
+4008ee:  48 83 c0 05                                    addq $5, %rax
+4008f2:  c3                                             retq
+4008f3:  80 7a fe 00                                    cmpb $0, -2(%rdx)
+4008f7:  75 08                                          jne 0x400901
+4008f9:  48 29 f8                                       subq %rdi, %rax
+4008fc:  48 83 c0 06                                    addq $6, %rax
+400900:  c3                                             retq
+400901:  80 7a ff 00                                    cmpb $0, -1(%rdx)
+400905:  75 89                                          jne 0x400890
+400907:  48 29 f8                                       subq %rdi, %rax
+40090a:  48 83 c0 07                                    addq $7, %rax
+40090e:  c3                                             retq
+
+40090f <benchmark>, 330 bytes
+40090f:  41 57                                          pushq %r15
+400911:  41 56                                          pushq %r14
+400913:  41 55                                          pushq %r13
+400915:  41 54                                          pushq %r12
+400917:  55                                             pushq %rbp
+400918:  53                                             pushq %rbx
+400919:  48 81 ec 58 03 00 00                           subq $0x358, %rsp
+400920:  48 89 fd                                       movq %rdi, %rbp
+400923:  48 89 34 24                                    movq %rsi, (%rsp)
+400927:  48 89 54 24 08                                 movq %rdx, 8(%rsp)
+40092c:  41 bc 13 00 00 00                              movl $0x13, %r12d
+400932:  41 be 01 00 00 00                              movl $1, %r14d
+400938:  4d 8d 7c 24 01                                 leaq 1(%r12), %r15
+40093d:  4c 89 ff                                       movq %r15, %rdi
+400940:  e8 4b fc ff ff                                 callq 0x400590
+400945:  49 89 c5                                       movq %rax, %r13
+400948:  4a 89 44 e4 98                                 movq %rax, -0x68(%rsp, %r12, 8)
+40094d:  4d 85 e4                                       testq %r12, %r12
+400950:  74 1e                                          je 0x400970
+400952:  bb 00 00 00 00                                 movl $0, %ebx
+400957:  e8 44 fc ff ff                                 callq 0x4005a0
+40095c:  84 c0                                          testb %al, %al
+40095e:  41 0f 44 c6                                    cmovel %r14d, %eax
+400962:  41 88 44 1d 00                                 movb %al, (%r13, %rbx)
+400967:  48 83 c3 01                                    addq $1, %rbx
+40096b:  49 39 dc                                       cmpq %rbx, %r12
+40096e:  75 e7                                          jne 0x400957
+400970:  43 c6 44 25 00 00                              movb $0, (%r13, %r12)
+400976:  4d 89 fc                                       movq %r15, %r12
+400979:  49 83 ff 77                                    cmpq $0x77, %r15
+40097d:  75 b9                                          jne 0x400938
+40097f:  41 bd 00 00 00 00                              movl $0, %r13d
+400985:  4c 8d a4 24 50 03 00 00                        leaq 0x350(%rsp), %r12
+40098d:  48 83 3c 24 00                                 cmpq $0, (%rsp)
+400992:  75 1a                                          jne 0x4009ae
+400994:  eb 1f                                          jmp 0x4009b5
+400996:  48 8b 3b                                       movq (%rbx), %rdi
+400999:  ff d5                                          callq *%rbp
+40099b:  48 83 c3 08                                    addq $8, %rbx
+40099f:  4c 39 e3                                       cmpq %r12, %rbx
+4009a2:  75 f2                                          jne 0x400996
+4009a4:  49 83 c5 01                                    addq $1, %r13
+4009a8:  4c 3b 2c 24                                    cmpq (%rsp), %r13
+4009ac:  74 07                                          je 0x4009b5
+4009ae:  48 8d 5c 24 30                                 leaq 0x30(%rsp), %rbx
+4009b3:  eb e1                                          jmp 0x400996
+4009b5:  be 00 00 00 00                                 movl $0, %esi
+4009ba:  48 8d 7c 24 20                                 leaq 0x20(%rsp), %rdi
+4009bf:  e8 9c fb ff ff                                 callq 0x400560
+4009c4:  41 bd 00 00 00 00                              movl $0, %r13d
+4009ca:  4c 8d a4 24 50 03 00 00                        leaq 0x350(%rsp), %r12
+4009d2:  48 83 7c 24 08 00                              cmpq $0, 8(%rsp)
+4009d8:  75 1b                                          jne 0x4009f5
+4009da:  eb 20                                          jmp 0x4009fc
+4009dc:  48 8b 3b                                       movq (%rbx), %rdi
+4009df:  ff d5                                          callq *%rbp
+4009e1:  48 83 c3 08                                    addq $8, %rbx
+4009e5:  4c 39 e3                                       cmpq %r12, %rbx
+4009e8:  75 f2                                          jne 0x4009dc
+4009ea:  49 83 c5 01                                    addq $1, %r13
+4009ee:  4c 3b 6c 24 08                                 cmpq 8(%rsp), %r13
+4009f3:  74 07                                          je 0x4009fc
+4009f5:  48 8d 5c 24 30                                 leaq 0x30(%rsp), %rbx
+4009fa:  eb e0                                          jmp 0x4009dc
+4009fc:  be 00 00 00 00                                 movl $0, %esi
+400a01:  48 8d 7c 24 10                                 leaq 0x10(%rsp), %rdi
+400a06:  e8 55 fb ff ff                                 callq 0x400560
+400a0b:  4c 8b 64 24 10                                 movq 0x10(%rsp), %r12
+400a10:  4c 2b 64 24 20                                 subq 0x20(%rsp), %r12
+400a15:  4d 69 e4 40 42 0f 00                           imulq $0xf4240, %r12, %r12
+400a1c:  4c 03 64 24 18                                 addq 0x18(%rsp), %r12
+400a21:  4c 2b 64 24 28                                 subq 0x28(%rsp), %r12
+400a26:  48 8d 5c 24 30                                 leaq 0x30(%rsp), %rbx
+400a2b:  48 8d ac 24 50 03 00 00                        leaq 0x350(%rsp), %rbp
+400a33:  48 8b 3b                                       movq (%rbx), %rdi
+400a36:  e8 f5 fa ff ff                                 callq 0x400530
+400a3b:  48 83 c3 08                                    addq $8, %rbx
+400a3f:  48 39 eb                                       cmpq %rbp, %rbx
+400a42:  75 ef                                          jne 0x400a33
+400a44:  4c 89 e0                                       movq %r12, %rax
+400a47:  48 81 c4 58 03 00 00                           addq $0x358, %rsp
+400a4e:  5b                                             popq %rbx
+400a4f:  5d                                             popq %rbp
+400a50:  41 5c                                          popq %r12
+400a52:  41 5d                                          popq %r13
+400a54:  41 5e                                          popq %r14
+400a56:  41 5f                                          popq %r15
+400a58:  c3                                             retq
+
+400a59 <main>, 83 bytes
+400a59:  b8 19 00 00 00                                 movl $0x19, %eax
+400a5e:  48 83 e8 01                                    subq $1, %rax
+400a62:  75 fa                                          jne 0x400a5e
+400a64:  55                                             pushq %rbp
+400a65:  53                                             pushq %rbx
+400a66:  48 81 ec d8 00 00 00                           subq $0xd8, %rsp
+400a6d:  bf 34 0b 40 00                                 movl $0x400b34, %edi
+400a72:  e8 c9 fa ff ff                                 callq 0x400540
+400a77:  48 89 e3                                       movq %rsp, %rbx
+400a7a:  48 8d ac 24 c8 00 00 00                        leaq 0xc8(%rsp), %rbp
+400a82:  48 8b 33                                       movq (%rbx), %rsi
+400a85:  bf 3a 0b 40 00                                 movl $0x400b3a, %edi
+400a8a:  b8 00 00 00 00                                 movl $0, %eax
+400a8f:  e8 bc fa ff ff                                 callq 0x400550
+400a94:  48 83 c3 08                                    addq $8, %rbx
+400a98:  48 39 eb                                       cmpq %rbp, %rbx
+400a9b:  75 e5                                          jne 0x400a82
+400a9d:  b8 00 00 00 00                                 movl $0, %eax
+400aa2:  48 81 c4 d8 00 00 00                           addq $0xd8, %rsp
+400aa9:  5b                                             popq %rbx
+400aaa:  5d                                             popq %rbp
+400aab:  c3                                             retq
+
+400ab0 <__libc_csu_init>, 101 bytes
+400ab0:  41 57                                          pushq %r15
+400ab2:  41 89 ff                                       movl %edi, %r15d
+400ab5:  41 56                                          pushq %r14
+400ab7:  49 89 f6                                       movq %rsi, %r14
+400aba:  41 55                                          pushq %r13
+400abc:  49 89 d5                                       movq %rdx, %r13
+400abf:  41 54                                          pushq %r12
+400ac1:  4c 8d 25 48 03 20 00                           leaq 0x200348(%rip), %r12
+400ac8:  55                                             pushq %rbp
+400ac9:  48 8d 2d 48 03 20 00                           leaq 0x200348(%rip), %rbp
+400ad0:  53                                             pushq %rbx
+400ad1:  4c 29 e5                                       subq %r12, %rbp
+400ad4:  31 db                                          xorl %ebx, %ebx
+400ad6:  48 c1 fd 03                                    sarq $3, %rbp
+400ada:  48 83 ec 08                                    subq $8, %rsp
+400ade:  e8 1d fa ff ff                                 callq 0x400500
+400ae3:  48 85 ed                                       testq %rbp, %rbp
+400ae6:  74 1e                                          je 0x400b06
+400ae8:  0f 1f 84 00 00 00 00 00                        nopl (%rax, %rax)
+400af0:  4c 89 ea                                       movq %r13, %rdx
+400af3:  4c 89 f6                                       movq %r14, %rsi
+400af6:  44 89 ff                                       movl %r15d, %edi
+400af9:  41 ff 14 dc                                    callq *(%r12, %rbx, 8)
+400afd:  48 83 c3 01                                    addq $1, %rbx
+400b01:  48 39 eb                                       cmpq %rbp, %rbx
+400b04:  75 ea                                          jne 0x400af0
+400b06:  48 83 c4 08                                    addq $8, %rsp
+400b0a:  5b                                             popq %rbx
+400b0b:  5d                                             popq %rbp
+400b0c:  41 5c                                          popq %r12
+400b0e:  41 5d                                          popq %r13
+400b10:  41 5e                                          popq %r14
+400b12:  41 5f                                          popq %r15
+400b14:  c3                                             retq
+
+400b20 <__libc_csu_fini>, 2 bytes
+400b20:  f3 c3                                          repz retq
