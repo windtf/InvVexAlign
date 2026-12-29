@@ -4,11 +4,13 @@ import hashlib
 import json
 import lzma
 import pathlib
+import re
 import shlex
 
 import checker
 import contracts
 import pytest
+import success
 
 PACK = next(checker.PACKS.glob("*-paper_example-main.tar.xz"))
 REAL = checker.unpack(PACK.read_bytes())
@@ -99,7 +101,7 @@ def test_the_run_must_be_of_the_right_files():
     other = {**inputs, "opt1/bitflip.s": "0" * 64}
     listed = "".join(f"{digest}  {path}\n" for path, digest in other.items())
     refused(changed(request_json=json.dumps({**json.loads(REAL["request.json"]), "inputs": other}), inputs_sha256=listed), "loaded other files")
-    refused(request(inputs=other), "the inputs that were checked are not the ones that were asked for")
+    refused(changed(inputs_sha256=listed), "the inputs that were checked are not the ones that were asked for")
     for when in ("inputs_before", "inputs_after"):
         spoiled = REAL[when.replace("_", ".")].decode().replace("bitflip.s: OK", "bitflip.s: FAILED")
         refused(changed(**{when: spoiled}), "does not confirm every input")
@@ -111,7 +113,8 @@ def test_the_run_must_be_what_the_request_says():
     refused(changed(command=shlex.join(command[:-2])), "the command that ran is not the one")
     refused(request(core=2), "not restricted to the one core")
     refused(changed(cpus="Cpus_allowed_list:\t0-3\n"), "not restricted to the one core")
-    refused(request(budget={"seconds": 3600, "kilobytes": 24_000_000}), "the address space was not limited")
+    larger = {"budget": {"seconds": 3600, "kilobytes": 24_000_000}, "series": "larger", "attempt": "20261228T124103Z-paper_example-larger"}
+    refused(request(**larger), "the address space was not limited")
     refused(changed(limits=REAL["limits"].decode().replace("12288000000", "unlimited  ")), "the address space was not limited")
     refused(changed(identity=REAL["identity"].decode().replace("2e7707b", "709ce81")), "another build of the checker")
     refused(changed(finished="2026-12-28T13:41:13Z\n"), "the times of the run contradict each other")
@@ -121,7 +124,7 @@ CUT = LOG[: LOG.index("COLLECTING DATA") + 16]
 
 
 def crashed(status, stderr="", peak=35_000):
-    memory = f"second pid name VmPeak VmSize VmHWM VmRSS VmSwap\n5 1 stoke {peak} 1 1 1 0\n"
+    memory = f"second pid name VmPeak VmSize VmHWM VmRSS VmSwap\n5 {REAL['pid'].decode().strip()} stoke_debug_ver {peak} 1 1 1 0\n"
     time = REAL["time"].decode().replace("Exit status: 0", f"Exit status: {status}")
     if status > 128:
         time = f"Command terminated by signal {status - 128}\n{time}"
@@ -133,10 +136,27 @@ def crashed(status, stderr="", peak=35_000):
 def test_a_run_that_ends_early_is_a_result_without_an_answer():
     assert crashed(139)["state"] == "crashed"
     assert "signal 11" in crashed(139)["reason"]
-    assert crashed(139, peak=11_990_000)["state"] == "out_of_memory"
+    assert "suspected" not in crashed(139)
     assert crashed(134, stderr="terminate called after throwing an instance of 'std::bad_alloc'")["state"] == "out_of_memory"
     assert crashed(1, stderr="Out of memory!")["state"] == "out_of_memory"
     assert not any("answer" in crashed(status) for status in (1, 134, 139))
+
+
+def test_a_crash_next_to_the_memory_limit_is_a_crash_with_its_signal():
+    """What the process had in use is a hint, and not a reason. Only the tool itself can say that its memory ran out."""
+    near = crashed(139, peak=11_990_000)
+    assert near["state"] == "crashed"
+    assert near["reason"].startswith("signal 11, at most 11,990,000 of 12,000,000 kB in use.")
+    assert near["suspected"].startswith("no memory left")
+    # The samples can miss the last growth. The peak of the resident memory does not.
+    grown = REAL["time"].decode().replace("Exit status: 0", "Exit status: 139")
+    grown = re.sub(r"(Maximum resident set size \(kbytes\): )\d+", r"\g<1>11850000", f"Command terminated by signal 11\n{grown}")
+    late = checker.judge(changed(status="139\n", time=grown, stdout_xz=lzma.compress(CUT.encode())))
+    assert (late["state"], late["reason"][:51]) == ("crashed", "signal 11, at most 11,850,000 of 12,000,000 kB in u")
+    assert "suspected" in late
+    said = crashed(134, peak=11_990_000, stderr="terminate called after throwing an instance of 'std::bad_alloc'")
+    assert said["state"] == "out_of_memory"
+    assert "suspected" not in said
 
 
 def test_only_the_time_limit_makes_a_timeout():
@@ -156,6 +176,95 @@ def test_a_run_that_never_started_is_not_an_attempt():
     assert not checker.eligible(row)
     assert checker.summary([row])["attempted"] == 0
     refused(sealed({**files, "started": b"2026-12-28T12:41:04Z\n"}), "an input is not the one")
+
+
+# --------------------------------- records that fit together, about something else
+
+COMMAND = json.loads(REAL["request.json"])["command"]
+NARROW = [word.replace("268435455", "1") for word in COMMAND]
+SHOWN = "(t_%rsi<268435455&t_%rdi<1152921504606846975)"
+
+
+def timed(command=None, seconds=3600, core=3):
+    """The record of GNU time, with another command."""
+    was, now = "--kill-after=60 3600 taskset -c 3 ", f"--kill-after=60 {seconds} taskset -c {core} "
+    text = REAL["time"].decode().replace(was, now)
+    return text.replace(" ".join(COMMAND), " ".join(command or COMMAND))
+
+
+def test_the_copies_change_what_they_say_they_change():
+    assert NARROW != COMMAND
+    assert LOG.count(SHOWN) >= 2
+    assert timed() == REAL["time"].decode()
+    assert len({timed(), timed(NARROW), timed(seconds=3), timed(core=2)}) == 4
+
+
+def test_a_log_without_its_trace_shows_no_proof():
+    """The listings and the last line are not enough. This is the copy of 1,075 bytes from the review."""
+    listing = LOG[: LOG.index("COLLECTING DATA")]
+    short = f"{listing}\n{LAST}\n"
+    assert len(LOG) > 400 * len(short)
+    refused(with_log(short), "says that the programs are equivalent, but it shows no finished proof")
+    # With the alignment, but without the answers of the solver:
+    whole = listing + LOG[LOG.rindex(success.DONE) :]
+    refused(with_log(whole), "but nothing shows that (0, 0) leads to")
+
+
+def test_a_narrower_theorem_is_not_the_one_that_was_asked_for():
+    asked = {**json.loads(REAL["request.json"]), "command": NARROW}
+    both = {"request_json": json.dumps(asked), "command": shlex.join(NARROW)}
+    refused(changed(**both), "the command is not the one that the contract calls for")
+    refused(changed(**both, time=timed(NARROW), stdout_xz=lzma.compress(LOG.replace("268435455", "1").encode())), "not the one that the contract calls for")
+    # One copy alone contradicts the others, wherever it is.
+    refused(request(command=NARROW), "the command that ran is not the one that was asked for")
+    refused(changed(command=shlex.join(NARROW)), "the command that ran is not the one that was asked for")
+    refused(changed(time=timed(NARROW)), "the command that was measured is not the one that was asked for")
+    refused(with_log(LOG.replace("268435455", "1")), "its proof does not start from the assumption")
+
+
+@pytest.mark.parametrize(
+    "facts, reason",
+    [
+        ({"contract": {"version": 1, "sha256": contracts.contract("strlen").digest}}, "about another contract"),
+        ({"contract": {"version": 7, "sha256": contracts.contract("paper_example").digest}}, "about another contract"),
+        ({"case": "s000-gcc"}, "about another contract"),
+        ({"case": "s999-gcc"}, "there is no comparison 's999-gcc'"),
+        ({"search": {**contracts.search("paper_example").effective(), "seed": 7}}, "the settings of the search"),
+        ({"image": "0" * 64}, "in another image"),
+        ({"series": "larger"}, "has a budget that does not belong to it"),
+        ({"budget": {"seconds": 7200, "kilobytes": 12_000_000}}, "has a budget that does not belong to it"),
+        ({"attempt": "20261228T124103Z-strlen-main"}, "has the name of another one"),
+        ({"attempt": "20261228T124103Z-paper_example-early"}, "has the name of another one"),
+    ],
+    ids=["contract", "version", "case", "unknown case", "seed", "image", "series", "budget", "name", "name of the series"],
+)
+def test_the_request_is_held_against_what_is_known_outside_the_run(facts, reason):
+    refused(request(**facts), reason)
+
+
+def test_what_was_measured_has_to_be_what_was_asked_for():
+    refused(changed(time=timed(seconds=3)), "the command that was measured is not the one that was asked for")
+    refused(changed(time=timed(core=2)), "the command that was measured is not the one that was asked for")
+    refused(changed(time=REAL["time"].decode().replace("; exec ", "; sleep 1; exec ")), "the command that was measured is not the one that was asked for")
+    # The samples name the program of the process that wrote its number down.
+    refused(changed(memory=REAL["memory"].decode().replace("stoke_debug_ver", "true")), "the process that was measured ran true")
+    refused(changed(pid="1\n"), "the process that was measured ran nothing")
+    late = REAL["time"].decode().replace("0:08.56", "2:00:00")
+    refused(changed(time=late, finished="2026-12-28T14:41:04.600Z\n"), "the run took longer than its limit allows")
+
+
+def test_the_seed_that_was_drawn_is_kept_beside_the_one_that_was_asked_for():
+    found = checker.judge(REAL)
+    assert found["seed"] == {"asked": 0, "used": 18446744073705752361}
+    row = next(line for line in LOG.splitlines() if line.startswith("Seeding with "))
+    refused(with_log(LOG.replace(row + "\n", "")), "does not say with which seed it began")
+
+
+def test_what_a_proof_shows_is_kept_with_its_answer():
+    proof = checker.judge(REAL)["proof"]
+    assert (proof["nodes"], proof["edges"], proof["nodes on a loop"]) == (4, 11, 1)
+    assert proof["steps"] == proof["shown"] == 128
+    assert "proof" not in crashed(139)
 
 
 # ------------------------------------------------------------------ the ledger
@@ -193,7 +302,7 @@ def test_runs_from_before_the_limits_were_enforced_never_count():
     # Under their cases, not under the names of their folders at the time.
     assert {(row["case"], row["series"], row["state"]) for row in early} >= {
         ("strlen", "early-7GB", "out_of_memory"),
-        ("vpv-gcc", "early-7GB", "out_of_memory"),
+        ("vpv-gcc", "early-7GB", "crashed"),
         ("vpv-gcc", "early-24GB", "finished"),
     }
     assert not any(row["series"] == "main" for row in early)
@@ -216,6 +325,32 @@ def test_a_sealed_run_cannot_be_exchanged(tmp_path: pathlib.Path, monkeypatch):
     pack.write_bytes(checker.pack(sealed({**REAL, "status": b"1\n"})))
     with pytest.raises(SystemExit, match="were changed or removed"):
         checker.collect()
+
+
+def test_a_launch_that_was_cut_off_stays_visible_and_has_no_answer(tmp_path: pathlib.Path, monkeypatch, capsys):
+    packs, attempts = tmp_path / "packs", tmp_path / "work" / "attempts"
+    attempts.mkdir(parents=True)
+    for name, place in (("PACKS", packs), ("LEDGER", packs / "ledger.json"), ("WORK", tmp_path / "work")):
+        monkeypatch.setattr(checker, name, place)
+    launch = json.loads(REAL["request.json"])["attempt"]
+    folder = attempts / launch
+    folder.mkdir()
+    for name in ("request.json", "command", "started", "memory"):
+        (folder / name).write_bytes(REAL[name])
+    assert checker.collect() == 0
+    assert f"{launch:44} has not ended" in capsys.readouterr().out
+    assert not list(packs.glob("*.tar.xz"))
+    assert checker.lost(launch, "the machine restarted") == 0
+    assert checker.collect() == 0
+    [row] = checker.ledger()["attempts"]
+    assert (row["state"], row["reason"]) == ("interrupted", "the machine restarted")
+    assert not checker.eligible(row)
+    assert checker.ledger()["summary"]["pending"] == contracts.names()
+    # Nobody can take back a run that has ended.
+    (folder / "complete").write_bytes(REAL["complete"])
+    with pytest.raises(SystemExit, match="has ended, and its records say how"):
+        checker.lost(launch, "its answer was not the right one")
+    refused({**REAL, "lost": b"its answer was not the right one\n"}, "the launch has a seal, so nothing cut it off")
 
 
 def test_a_run_under_the_main_name_needs_the_main_budget():

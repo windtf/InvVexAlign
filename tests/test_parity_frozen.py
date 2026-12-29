@@ -1,6 +1,9 @@
 """What was reviewed, and what the tool did before this work, stays as it was."""
 
 import json
+import re
+import subprocess
+import sys
 
 import baseline
 import contracts
@@ -53,6 +56,14 @@ def test_a_verdict_about_another_contract_is_never_the_outcome():
             assert row["outcome"] == baseline.UNREPRESENTABLE
             assert row["the old tool says"], "how the old tool turned the exact contract down"
             assert row["diagnosis on another contract"]["contract"]
+
+
+def test_the_old_tool_still_says_what_is_recorded():
+    """The running example and the closest that the old tool comes to one of the others, from the source of that time."""
+    found = subprocess.run([sys.executable, baseline.__file__, "--check", "paper_example", "s000-gcc"], capture_output=True, text=True, check=False)
+    assert found.returncode == 0, found.stdout + found.stderr
+    assert re.search(r"paper_example +EQUIVALENT +all 88 obligations hold", found.stdout)
+    assert re.search(r"s000-gcc +contract_unrepresentable", found.stdout)
 
 
 # --------------------------------------------------------- the project's own 40 cases

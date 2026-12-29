@@ -76,12 +76,12 @@
       },
       "s000-gcc": {
         "attempt": "20261228T125359Z-s000-gcc-main",
-        "state": "out_of_memory",
+        "state": "crashed",
         "answer": null
       },
       "s000-llvm": {
         "attempt": "20261228T130321Z-s000-llvm-main",
-        "state": "out_of_memory",
+        "state": "crashed",
         "answer": null
       }
     }
@@ -214,8 +214,9 @@
         "version": 1,
         "sha256": "c78d9cac594646102d4ca91ef886b2fa03c8cce1aa937a63c56dd8d31670ab85"
       },
-      "state": "out_of_memory",
+      "state": "crashed",
       "reason": "signal 6, at most 6,807,372 of 7,000,000 kB in use. terminate called after throwing an instance of 'z3::exception'",
+      "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
       "exit status": 134,
       "started": "2026-12-28T10:57:34Z",
       "finished": "2026-12-28T11:01:06Z",
@@ -252,8 +253,9 @@
         "version": 1,
         "sha256": "850a7db796e7de06b444746b1a70ccdb402f624434874b50237e10b27d584afe"
       },
-      "state": "out_of_memory",
+      "state": "crashed",
       "reason": "signal 11, at most 11,804,516 of 12,000,000 kB in use.",
+      "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
       "exit status": 139,
       "started": "2026-12-28T11:02:18Z",
       "finished": "2026-12-28T11:08:15Z",
@@ -455,6 +457,10 @@
       },
       "state": "timed_out",
       "reason": "stopped after 3 seconds",
+      "seed": {
+        "asked": 0,
+        "used": 18446744073709551600
+      },
       "exit status": 124,
       "started": "2026-12-28T12:40:31.390Z",
       "finished": "2026-12-28T12:40:34.397Z",
@@ -489,6 +495,10 @@
       },
       "state": "timed_out",
       "reason": "stopped after 3 seconds",
+      "seed": {
+        "asked": 0,
+        "used": 18446744073709551613
+      },
       "exit status": 124,
       "started": "2026-12-28T12:40:46.527Z",
       "finished": "2026-12-28T12:40:49.535Z",
@@ -526,6 +536,19 @@
       "automaton": {
         "nodes": 3,
         "edges": 6
+      },
+      "proof": {
+        "nodes": 4,
+        "edges": 11,
+        "nodes on a loop": 1,
+        "steps": 128,
+        "shown": 128,
+        "solver error, ignored": 0,
+        "taken over from a failed fact": 0
+      },
+      "seed": {
+        "asked": 0,
+        "used": 18446744073705752361
       },
       "exit status": 0,
       "started": "2026-12-28T12:41:04.507Z",
@@ -565,6 +588,19 @@
         "nodes": 43,
         "edges": 343
       },
+      "proof": {
+        "nodes": 44,
+        "edges": 452,
+        "nodes on a loop": 2,
+        "steps": 1056,
+        "shown": 1056,
+        "solver error, ignored": 0,
+        "taken over from a failed fact": 0
+      },
+      "seed": {
+        "asked": 0,
+        "used": 18446744073709551524
+      },
       "exit status": 0,
       "started": "2026-12-28T12:41:16.203Z",
       "finished": "2026-12-28T12:46:07.260Z",
@@ -603,6 +639,19 @@
         "nodes": 3,
         "edges": 14
       },
+      "proof": {
+        "nodes": 4,
+        "edges": 15,
+        "nodes on a loop": 1,
+        "steps": 412,
+        "shown": 412,
+        "solver error, ignored": 0,
+        "taken over from a failed fact": 0
+      },
+      "seed": {
+        "asked": 0,
+        "used": 18446744073709551494
+      },
       "exit status": 0,
       "started": "2026-12-28T12:46:13.341Z",
       "finished": "2026-12-28T12:53:56.768Z",
@@ -635,8 +684,13 @@
         "version": 1,
         "sha256": "850a7db796e7de06b444746b1a70ccdb402f624434874b50237e10b27d584afe"
       },
-      "state": "out_of_memory",
-      "reason": "signal 11, at most 11,680,736 of 12,000,000 kB in use.",
+      "state": "crashed",
+      "reason": "signal 11, at most 11,813,992 of 12,000,000 kB in use.",
+      "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+      "seed": {
+        "asked": 0,
+        "used": 18446744073709551561
+      },
       "exit status": 139,
       "started": "2026-12-28T12:54:00.808Z",
       "finished": "2026-12-28T13:03:20.873Z",
@@ -671,8 +725,13 @@
         "version": 1,
         "sha256": "f0c2a4dfbdba3a16d21865b546c679491df6f1d3b41da33abe7b51d07f25122c"
       },
-      "state": "out_of_memory",
-      "reason": "signal 11, at most 11,779,552 of 12,000,000 kB in use.",
+      "state": "crashed",
+      "reason": "signal 11, at most 11,814,512 of 12,000,000 kB in use.",
+      "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+      "seed": {
+        "asked": 0,
+        "used": 18446744073545986826
+      },
       "exit status": 139,
       "started": "2026-12-28T13:03:23.632Z",
       "finished": "2026-12-28T13:17:05.244Z",

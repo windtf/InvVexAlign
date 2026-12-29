@@ -3,7 +3,9 @@
 This page is written by `parity/report.py` from recorded runs. Do not edit it. The same records are in [report.json](../parity/report.json).
 
 - **InvVexAlign now:** 0 of 59 attempted, 59 pending.
-- **InvVexAlign before this work:** proved 1, `paper_example`. Its contracts could not state the other 58.
+- **InvVexAlign before this work:** proved 0 of these theorems. It proved `paper_example` under its old contract,
+  which keeps the buffer away from the image of the program. The theorem has no such condition: B = 0x601038 and N = 1 is one of its inputs,
+  and the old proof leaves it out. Its contracts could not state the other 58 at all.
 - **The authors' checker, run here:** 5 of 59 attempted, 3 proved, 54 pending.
 
 ## The six decisions
@@ -24,16 +26,17 @@ The conditions are in [acceptance.toml](../parity/acceptance.toml), each with th
 ## Every comparison
 
 *Paper* is Figure 10. *Authors' checker* is the public version of their tool, run here on one core for up to an hour with at most
-12,000,000 KiB of address space. *Before* is InvVexAlign at the start of this work, on the same theorem. *Fixed arrays* means that its
-contracts had no way to speak of several arrays at fixed addresses, and *reads anywhere* that they only allowed reads from a buffer.
+12,000,000 KiB of address space. *Close to its memory limit* means that it crashed there without a reason, so the limit is only a guess.
+*Before* is InvVexAlign at the start of this work. *Fixed arrays* means that its contracts had no way to speak of several arrays
+at fixed addresses, and *reads anywhere* that they only allowed reads from a buffer.
 
 | Comparison | Paper | Authors' checker | Before | Now |
 | --- | --- | --- | --- | --- |
-| paper_example \* | proved | proved, 9 s | proved | not run yet |
+| paper_example \* | proved | proved, 9 s | proved under the old contract | not run yet |
 | strlen \* | proved | proved, 5 min | cannot state it: reads anywhere | not run yet |
 | aplas17 \* | proved | proved, 8 min | cannot state it: fixed arrays | not run yet |
-| s000-gcc \* | proved | out of memory, 9 min | cannot state it: fixed arrays | not run yet |
-| s000-llvm \* | proved | out of memory, 14 min | cannot state it: fixed arrays | not run yet |
+| s000-gcc \* | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | not run yet |
+| s000-llvm \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | not run yet |
 | s1112-gcc \* | proved | not run yet | cannot state it: fixed arrays | not run yet |
 | s1112-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
 | s112-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
@@ -101,6 +104,19 @@ The versions that made 56 of these logs were never published, and the oldest pub
 So nobody can tell whether these runs compared memory. The runs in the table above use the fixed version.
 [erratum.py](../parity/erratum.py) shows the difference on a small pair of programs.
 
+## What the proofs of the authors' checker show
+
+"Equivalent: yes" is only the last line of a log. `parity/success.py` follows the whole log: the alignment that it ends with, whether every
+edge leads through the two programs, whether the entry and the exit say what the theorem says, and whether the solver said yes to
+every step. The tool goes on without a yes in two cases, after an error of its solver, and when a fact takes the place of a failed one.
+*Open* counts these steps. *Seed* is the one that the tool chose, as it was asked to.
+
+| Launch | Nodes | Edges | Steps | Open | Seed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `20261228T124103Z-paper_example-main` | 4 | 11 | 128 | 0 | 18446744073705752361 |
+| `20261228T124114Z-strlen-main` | 44 | 452 | 1056 | 0 | 18446744073709551524 |
+| `20261228T124612Z-aplas17-main` | 4 | 15 | 412 | 0 | 18446744073709551494 |
+
 ## Every launch of the authors' checker
 
 Only the series `main` counts. The *early* launches came before the limits were enforced and recorded,
@@ -111,11 +127,11 @@ and the *trial* ones tested the recording itself.
 | `20261228T104841Z-paper_example-early` | proved, 9 s | 81 MiB |
 | `20261228T104850Z-strlen-early-7GB` | out of memory, 28 s | 6,642 MiB |
 | `20261228T104918Z-aplas17-early` | proved, 8 min | 4,823 MiB |
-| `20261228T105734Z-vpv-gcc-early-7GB` | out of memory, 4 min | 6,648 MiB |
-| `20261228T110218Z-s000-gcc-early-12GB` | out of memory, 6 min | 11,528 MiB |
+| `20261228T105734Z-vpv-gcc-early-7GB` | crashed close to its memory limit, 4 min | 6,648 MiB |
+| `20261228T110218Z-s000-gcc-early-12GB` | crashed close to its memory limit, 6 min | 11,528 MiB |
 | `20261228T110815Z-strlen-early-12GB` | proved, 5 min | 9,501 MiB |
 | `20261228T111425Z-vpv-gcc-early-24GB` | proved, 13 min | 14,619 MiB |
-| `20261228T112729Z-s000-gcc-early-24GB` | stopped by hand |  |
+| `20261228T112729Z-s000-gcc-early-24GB` | cut off |  |
 | `20261228T123917Z-paper_example-trial` | records do not fit |  |
 | `20261228T123944Z-paper_example-trial` | records do not fit |  |
 | `20261228T124018Z-paper_example-trial` | records do not fit |  |
@@ -124,5 +140,5 @@ and the *trial* ones tested the recording itself.
 | `20261228T124103Z-paper_example-main` | proved, 9 s | 200 MiB |
 | `20261228T124114Z-strlen-main` | proved, 5 min | 9,509 MiB |
 | `20261228T124612Z-aplas17-main` | proved, 8 min | 4,902 MiB |
-| `20261228T125359Z-s000-gcc-main` | out of memory, 9 min | 11,537 MiB |
-| `20261228T130321Z-s000-llvm-main` | out of memory, 14 min | 11,538 MiB |
+| `20261228T125359Z-s000-gcc-main` | crashed close to its memory limit, 9 min | 11,537 MiB |
+| `20261228T130321Z-s000-llvm-main` | crashed close to its memory limit, 14 min | 11,538 MiB |

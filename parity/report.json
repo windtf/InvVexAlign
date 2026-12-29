@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "contracts": 1,
  "now": {
   "attempted": 0,
@@ -7,7 +7,8 @@
   "pending": 59
  },
  "before": {
-  "proved": [
+  "proved": [],
+  "proved under the old contract": [
    "paper_example"
   ]
  },
@@ -341,9 +342,23 @@
     "attempt": "20261228T124103Z-paper_example-main",
     "state": "finished",
     "answer": "equivalent",
+    "proof": {
+     "nodes": 4,
+     "edges": 11,
+     "nodes on a loop": 1,
+     "steps": 128,
+     "shown": 128,
+     "solver error, ignored": 0,
+     "taken over from a failed fact": 0
+    },
+    "seed": {
+     "asked": 0,
+     "used": 18446744073705752361
+    },
     "wall seconds": 8.56,
     "user seconds": 5.36,
     "peak resident kB": 90332,
+    "peak resident kB, sampled": 204916,
     "peak address space kB, sampled": 4322224,
     "limits": {
      "address space kB": 12000000,
@@ -362,7 +377,18 @@
    ],
    "before": {
     "outcome": "EQUIVALENT",
-    "reason": "all 88 obligations hold"
+    "reason": "all 88 obligations hold",
+    "scope": {
+     "contract": "the old one",
+     "leaves out": {
+      "B": 6295608,
+      "N": 1
+     },
+     "because": [
+      "L: buffer is disjoint from the code image",
+      "R: buffer is disjoint from the code image"
+     ]
+    }
    },
    "now": {
     "state": "not_run"
@@ -409,9 +435,23 @@
     "attempt": "20261228T124114Z-strlen-main",
     "state": "finished",
     "answer": "equivalent",
+    "proof": {
+     "nodes": 44,
+     "edges": 452,
+     "nodes on a loop": 2,
+     "steps": 1056,
+     "shown": 1056,
+     "solver error, ignored": 0,
+     "taken over from a failed fact": 0
+    },
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551524
+    },
     "wall seconds": 291.05,
     "user seconds": 282.02,
     "peak resident kB": 9737092,
+    "peak resident kB, sampled": 9737180,
     "peak address space kB, sampled": 9950052,
     "limits": {
      "address space kB": 12000000,
@@ -471,9 +511,23 @@
     "attempt": "20261228T124612Z-aplas17-main",
     "state": "finished",
     "answer": "equivalent",
+    "proof": {
+     "nodes": 4,
+     "edges": 15,
+     "nodes on a loop": 1,
+     "steps": 412,
+     "shown": 412,
+     "solver error, ignored": 0,
+     "taken over from a failed fact": 0
+    },
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551494
+    },
     "wall seconds": 463.42,
     "user seconds": 434.8,
     "peak resident kB": 5019248,
+    "peak resident kB, sampled": 4941308,
     "peak address space kB, sampled": 5126388,
     "limits": {
      "address space kB": 12000000,
@@ -538,11 +592,17 @@
    },
    "reference": {
     "attempt": "20261228T125359Z-s000-gcc-main",
-    "state": "out_of_memory",
-    "reason": "signal 11, at most 11,680,736 of 12,000,000 kB in use.",
+    "state": "crashed",
+    "reason": "signal 11, at most 11,813,992 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551561
+    },
     "wall seconds": 560.06,
     "user seconds": 190.31,
     "peak resident kB": 11813992,
+    "peak resident kB, sampled": 11493884,
     "peak address space kB, sampled": 11680736,
     "limits": {
      "address space kB": 12000000,
@@ -608,11 +668,17 @@
    },
    "reference": {
     "attempt": "20261228T130321Z-s000-llvm-main",
-    "state": "out_of_memory",
-    "reason": "signal 11, at most 11,779,552 of 12,000,000 kB in use.",
+    "state": "crashed",
+    "reason": "signal 11, at most 11,814,512 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073545986826
+    },
     "wall seconds": 821.59,
     "user seconds": 440.88,
     "peak resident kB": 11814512,
+    "peak resident kB, sampled": 11594140,
     "peak address space kB, sampled": 11779552,
     "limits": {
      "address space kB": 12000000,
@@ -3567,6 +3633,276 @@
     "state": "not_run"
    },
    "now attempts": []
+  }
+ ],
+ "launches": [
+  {
+   "attempt": "20261228T104841Z-paper_example-early",
+   "state": "finished",
+   "answer": "equivalent",
+   "wall seconds": 8.79,
+   "user seconds": 5.32,
+   "peak resident kB": 82984,
+   "limits": {
+    "address space kB, as asked": 7000000,
+    "seconds, as asked": 3600
+   }
+  },
+  {
+   "attempt": "20261228T104850Z-strlen-early-7GB",
+   "state": "out_of_memory",
+   "reason": "exit status 1, at most 6,800,964 of 7,000,000 kB in use. Out of memory!",
+   "wall seconds": 28.5,
+   "user seconds": 24.98,
+   "peak resident kB": 6800964,
+   "limits": {
+    "address space kB, as asked": 7000000,
+    "seconds, as asked": 3600
+   }
+  },
+  {
+   "attempt": "20261228T104918Z-aplas17-early",
+   "state": "finished",
+   "answer": "equivalent",
+   "wall seconds": 496.03,
+   "user seconds": 471.18,
+   "peak resident kB": 4939016,
+   "limits": {
+    "address space kB, as asked": 7000000,
+    "seconds, as asked": 3600
+   }
+  },
+  {
+   "attempt": "20261228T105734Z-vpv-gcc-early-7GB",
+   "state": "crashed",
+   "reason": "signal 6, at most 6,807,372 of 7,000,000 kB in use. terminate called after throwing an instance of 'z3::exception'",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "wall seconds": 211.43,
+   "user seconds": 111.69,
+   "peak resident kB": 6807372,
+   "limits": {
+    "address space kB, as asked": 7000000,
+    "seconds, as asked": 3600
+   }
+  },
+  {
+   "attempt": "20261228T110218Z-s000-gcc-early-12GB",
+   "state": "crashed",
+   "reason": "signal 11, at most 11,804,516 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "wall seconds": 356.39,
+   "user seconds": 200.33,
+   "peak resident kB": 11804516,
+   "limits": {
+    "address space kB, as asked": 12000000,
+    "seconds, as asked": 3600
+   }
+  },
+  {
+   "attempt": "20261228T110815Z-strlen-early-12GB",
+   "state": "finished",
+   "answer": "equivalent",
+   "wall seconds": 302.91,
+   "user seconds": 293.44,
+   "peak resident kB": 9728924,
+   "limits": {
+    "address space kB, as asked": 12000000,
+    "seconds, as asked": 3600
+   }
+  },
+  {
+   "attempt": "20261228T111425Z-vpv-gcc-early-24GB",
+   "state": "finished",
+   "answer": "equivalent",
+   "wall seconds": 783.83,
+   "user seconds": 445.06,
+   "peak resident kB": 14969844,
+   "limits": {
+    "address space kB, as asked": 24000000,
+    "seconds, as asked": 3600
+   }
+  },
+  {
+   "attempt": "20261228T112729Z-s000-gcc-early-24GB",
+   "state": "interrupted",
+   "reason": "its operator stopped it at 12:24Z, 57 minutes after the start and before its limit"
+  },
+  {
+   "attempt": "20261228T123917Z-paper_example-trial",
+   "state": "invalid_evidence",
+   "reason": "another build of the checker ran"
+  },
+  {
+   "attempt": "20261228T123944Z-paper_example-trial",
+   "state": "invalid_evidence",
+   "reason": "another build of the checker ran"
+  },
+  {
+   "attempt": "20261228T124018Z-paper_example-trial",
+   "state": "invalid_evidence",
+   "reason": "another build of the checker ran"
+  },
+  {
+   "attempt": "20261228T124030Z-paper_example-trial",
+   "state": "timed_out",
+   "reason": "stopped after 3 seconds",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551600
+   },
+   "wall seconds": 3.0,
+   "user seconds": 0.33,
+   "peak resident kB": 67336,
+   "peak resident kB, sampled": 36260,
+   "peak address space kB, sampled": 226200,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T124045Z-paper_example-trial",
+   "state": "timed_out",
+   "reason": "stopped after 3 seconds",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551613
+   },
+   "wall seconds": 3.0,
+   "user seconds": 0.37,
+   "peak resident kB": 66944,
+   "peak resident kB, sampled": 35868,
+   "peak address space kB, sampled": 226200,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T124103Z-paper_example-main",
+   "state": "finished",
+   "answer": "equivalent",
+   "proof": {
+    "nodes": 4,
+    "edges": 11,
+    "nodes on a loop": 1,
+    "steps": 128,
+    "shown": 128,
+    "solver error, ignored": 0,
+    "taken over from a failed fact": 0
+   },
+   "seed": {
+    "asked": 0,
+    "used": 18446744073705752361
+   },
+   "wall seconds": 8.56,
+   "user seconds": 5.36,
+   "peak resident kB": 90332,
+   "peak resident kB, sampled": 204916,
+   "peak address space kB, sampled": 4322224,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T124114Z-strlen-main",
+   "state": "finished",
+   "answer": "equivalent",
+   "proof": {
+    "nodes": 44,
+    "edges": 452,
+    "nodes on a loop": 2,
+    "steps": 1056,
+    "shown": 1056,
+    "solver error, ignored": 0,
+    "taken over from a failed fact": 0
+   },
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551524
+   },
+   "wall seconds": 291.05,
+   "user seconds": 282.02,
+   "peak resident kB": 9737092,
+   "peak resident kB, sampled": 9737180,
+   "peak address space kB, sampled": 9950052,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T124612Z-aplas17-main",
+   "state": "finished",
+   "answer": "equivalent",
+   "proof": {
+    "nodes": 4,
+    "edges": 15,
+    "nodes on a loop": 1,
+    "steps": 412,
+    "shown": 412,
+    "solver error, ignored": 0,
+    "taken over from a failed fact": 0
+   },
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551494
+   },
+   "wall seconds": 463.42,
+   "user seconds": 434.8,
+   "peak resident kB": 5019248,
+   "peak resident kB, sampled": 4941308,
+   "peak address space kB, sampled": 5126388,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T125359Z-s000-gcc-main",
+   "state": "crashed",
+   "reason": "signal 11, at most 11,813,992 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551561
+   },
+   "wall seconds": 560.06,
+   "user seconds": 190.31,
+   "peak resident kB": 11813992,
+   "peak resident kB, sampled": 11493884,
+   "peak address space kB, sampled": 11680736,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T130321Z-s000-llvm-main",
+   "state": "crashed",
+   "reason": "signal 11, at most 11,814,512 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073545986826
+   },
+   "wall seconds": 821.59,
+   "user seconds": 440.88,
+   "peak resident kB": 11814512,
+   "peak resident kB, sampled": 11594140,
+   "peak address space kB, sampled": 11779552,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
   }
  ]
 }

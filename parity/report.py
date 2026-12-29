@@ -40,9 +40,9 @@ def _load(name: str) -> dict:
     return json.loads((HERE / name).read_text())
 
 
-def rows() -> list[dict]:
+def rows(ledger: dict) -> list[dict]:
     """One record for each comparison. Every table comes from these."""
-    manifest, before, ledger = _load("manifest.json"), _load("baseline/before.json"), checker.ledger()
+    manifest, before = _load("manifest.json"), _load("baseline/before.json")
     main = ledger["summary"]["main"]
     found = []
     for name, case in manifest["cases"].items():
@@ -74,7 +74,7 @@ def rows() -> list[dict]:
                 "archived run": _archived(case.get("archived run")),
                 "reference": _measured(counted) if counted else NOT_RUN,
                 "reference attempts": [row["attempt"] for row in attempts],
-                "before": {key: old[key] for key in ("outcome", "reason")},
+                "before": {key: old[key] for key in ("outcome", "reason", "scope") if key in old},
                 # No run of the present tool on these contracts is recorded yet.
                 "now": NOT_RUN,
                 "now attempts": [],
@@ -91,13 +91,15 @@ def _archived(run: dict | None) -> dict:
 
 
 def _measured(row: dict) -> dict:
-    keys = ("attempt", "state", "answer", "reason", "wall seconds", "user seconds", "peak resident kB", "peak address space kB, sampled", "limits")
+    keys = ("attempt", "state", "answer", "reason", "suspected", "proof", "seed", "wall seconds", "user seconds")
+    keys += ("peak resident kB", "peak resident kB, sampled", "peak address space kB, sampled", "limits")
     return {key: row[key] for key in keys if key in row}
 
 
 def proved(row: dict, column: str) -> bool:
-    """Whether a column of a row holds a proof of the theorem of that row."""
-    return {"reference": row["reference"].get("answer") == "equivalent", "before": row["before"]["outcome"] == "EQUIVALENT", "now": False}[column]
+    """Whether a column of a row holds a proof of the theorem of that row. A proof about fewer inputs is not one."""
+    before = row["before"]["outcome"] == "EQUIVALENT" and "scope" not in row["before"]
+    return {"reference": row["reference"].get("answer") == "equivalent", "before": before, "now": False}[column]
 
 
 def gates(found: list[dict]) -> dict[str, dict]:
@@ -113,16 +115,20 @@ def gates(found: list[dict]) -> dict[str, dict]:
 
 
 def data() -> dict:
-    found = rows()
-    counts = checker.ledger()["summary"]
+    ledger = checker.ledger()
+    found, counts = rows(ledger), ledger["summary"]
     return {
-        "schema": 2,
+        "schema": 3,
         "contracts": contracts.contract("s000-gcc").version,
         "now": {"attempted": 0, "proved": 0, "pending": len(found)},
-        "before": {"proved": [row["id"] for row in found if proved(row, "before")]},
+        "before": {
+            "proved": [row["id"] for row in found if proved(row, "before")],
+            "proved under the old contract": [row["id"] for row in found if "scope" in row["before"]],
+        },
         "reference": {"attempted": counts["attempted"], "proved": [row["id"] for row in found if proved(row, "reference")], "pending": counts["pending"]},
         "gates": gates(found),
         "rows": found,
+        "launches": [_measured(row) for row in ledger["attempts"]],
     }
 
 
@@ -140,11 +146,13 @@ def _ended(run: dict) -> str:
         "timed_out": "no answer in time",
         "out_of_memory": "out of memory",
         "crashed": "crashed",
-        "interrupted": "stopped by hand",
+        "interrupted": "cut off",
         "invalid_evidence": "records do not fit",
         "blocked_before_start": "did not start",
     }
     ending = {"equivalent": "proved", "not_proved": "not proved"}.get(run.get("answer", "")) or words[run["state"]]
+    if "suspected" in run:
+        ending += " close to its memory limit"
     return ending + (f", {_time(run['wall seconds'])}" if "wall seconds" in run else "")
 
 
@@ -158,7 +166,9 @@ def _gate(state: dict) -> str:
 
 
 def page(found: dict) -> str:
-    total, reference, now, before = len(found["rows"]), found["reference"], found["now"], found["before"]["proved"]
+    total, reference, now, before = len(found["rows"]), found["reference"], found["now"], found["before"]
+    [old] = [row for row in found["rows"] if row["id"] in before["proved under the old contract"]]
+    outside = " and ".join(f"{name} = {value if value < 10 else hex(value)}" for name, value in old["before"]["scope"]["leaves out"].items())
     logs = [row["archived run"] for row in found["rows"] if "checker revision" in row["archived run"]]
     positive = [run for run in logs if run["outcome"] == "Equivalent: yes"]
     unknown = sum(run["comparison of memory"] == "uncertain" for run in positive)
@@ -168,7 +178,9 @@ def page(found: dict) -> str:
         "This page is written by `parity/report.py` from recorded runs. Do not edit it. The same records are in [report.json](../parity/report.json).",
         "",
         f"- **InvVexAlign now:** {now['attempted']} of {total} attempted, {now['pending']} pending.",
-        f"- **InvVexAlign before this work:** proved {len(before)}, `{before[0]}`. Its contracts could not state the other {total - len(before)}.",
+        f"- **InvVexAlign before this work:** proved {len(before['proved'])} of these theorems. It proved `{old['id']}` under its old contract,",
+        f"  which keeps the buffer away from the image of the program. The theorem has no such condition: {outside} is one of its inputs,",
+        f"  and the old proof leaves it out. Its contracts could not state the other {total - 1} at all.",
         f"- **The authors' checker, run here:** {reference['attempted']} of {total} attempted, "
         f"{len(reference['proved'])} proved, {len(reference['pending'])} pending.",
         "",
@@ -185,8 +197,9 @@ def page(found: dict) -> str:
         "## Every comparison",
         "",
         "*Paper* is Figure 10. *Authors' checker* is the public version of their tool, run here on one core for up to an hour with at most",
-        "12,000,000 KiB of address space. *Before* is InvVexAlign at the start of this work, on the same theorem. *Fixed arrays* means that its",
-        "contracts had no way to speak of several arrays at fixed addresses, and *reads anywhere* that they only allowed reads from a buffer.",
+        "12,000,000 KiB of address space. *Close to its memory limit* means that it crashed there without a reason, so the limit is only a guess.",
+        "*Before* is InvVexAlign at the start of this work. *Fixed arrays* means that its contracts had no way to speak of several arrays",
+        "at fixed addresses, and *reads anywhere* that they only allowed reads from a buffer.",
         "",
         "| Comparison | Paper | Authors' checker | Before | Now |",
         "| --- | --- | --- | --- | --- |",
@@ -208,6 +221,17 @@ def page(found: dict) -> str:
         "So nobody can tell whether these runs compared memory. The runs in the table above use the fixed version.",
         "[erratum.py](../parity/erratum.py) shows the difference on a small pair of programs.",
         "",
+        "## What the proofs of the authors' checker show",
+        "",
+        "\"Equivalent: yes\" is only the last line of a log. `parity/success.py` follows the whole log: the alignment that it ends with, whether every",
+        "edge leads through the two programs, whether the entry and the exit say what the theorem says, and whether the solver said yes to",
+        "every step. The tool goes on without a yes in two cases, after an error of its solver, and when a fact takes the place of a failed one.",
+        "*Open* counts these steps. *Seed* is the one that the tool chose, as it was asked to.",
+        "",
+        "| Launch | Nodes | Edges | Steps | Open | Seed |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+        *(_proof(row) for row in found["launches"] if "proof" in row),
+        "",
         "## Every launch of the authors' checker",
         "",
         "Only the series `main` counts. The *early* launches came before the limits were enforced and recorded,",
@@ -216,15 +240,21 @@ def page(found: dict) -> str:
         "| Launch | How it ended | Peak resident memory |",
         "| --- | --- | ---: |",
     ]
-    for row in checker.ledger()["attempts"]:
+    for row in found["launches"]:
         memory = max(row.get("peak resident kB", 0), row.get("peak resident kB, sampled", 0))
         lines.append(f"| `{row['attempt']}` | {_ended(row)} | {f'{memory / 1024:,.0f} MiB' if memory else ''} |")
     return "\n".join([*lines, ""])
 
 
+def _proof(row: dict) -> str:
+    proof = row["proof"]
+    numbers = (proof["nodes"], proof["edges"], proof["steps"], proof["steps"] - proof["shown"], row["seed"]["used"])
+    return f"| `{row['attempt']}` | {' | '.join(map(str, numbers))} |"
+
+
 def _before(row: dict) -> str:
     if row["before"]["outcome"] == "EQUIVALENT":
-        return "proved"
+        return "proved" if proved(row, "before") else "proved under the old contract"
     return "cannot state it: " + ("reads anywhere" if "reads" in row["before"]["reason"] else "fixed arrays")
 
 
