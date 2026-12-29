@@ -18,9 +18,9 @@ Three things about the files are worth knowing:
 * The tests for the TSVC kernels give two values for every byte of the second array: once
   as part of that array and once as the end of the first one, which is listed at twice its
   size. We take the array's own.
-* All tests of paper_example start above 0x8000000000000000, which the authors' own
-  assumption for that comparison rules out. No run under the contract can use them, so
-  there is no file for them here.
+* 47 of the 52 tests of paper_example start at an address that the authors' own assumption
+  for that comparison rules out. The other five have at most seven words, and all of them are
+  zero. So there is no file for them here.
 * Tests are only a source of ideas. No proof depends on them.
 """
 

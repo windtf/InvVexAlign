@@ -18,6 +18,7 @@ from evidence import edit, reseal, rows
 from invexalign import bundle
 from invexalign.aliasing import Layout, addresses
 from invexalign.case import from_mapping
+from invexalign.cli import main
 from invexalign.graph import Edge, make_graph
 from invexalign.lift import IMAGE_BASES, lift_symbol, open_binary
 from invexalign.machine import ENTRY, EXIT, STACK, Check, Load, Store
@@ -517,7 +518,12 @@ REASONS = {
 }
 
 
-@pytest.mark.parametrize("name", sorted(p.parent.name for p in ONCE.glob("*/manifest.json")))
+#: A proof about a wrong reading of the machine code (R6).
+MISREAD = {"fault-x86"}
+STORED = {p.parent.name for p in ONCE.glob("*/manifest.json")}
+
+
+@pytest.mark.parametrize("name", sorted(STORED - MISREAD))
 def test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason(bitwuzla, name):
     """The checker of the first four pull requests accepted all of these. ``accepted_once/make.py`` made them with it."""
     report = recheck(ONCE / name, bitwuzla)
@@ -526,4 +532,15 @@ def test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason(bitwuzla,
 
 
 def test_every_reason_has_a_toy_and_machine_code():
-    assert {p.parent.name for p in ONCE.glob("*/manifest.json")} == {f"{reason}-{kind}" for reason in REASONS for kind in ("toy", "x86")}
+    assert {f"{reason}-{kind}" for reason in REASONS for kind in ("toy", "x86")} == STORED - MISREAD
+
+
+@pytest.mark.parametrize("name", sorted(MISREAD))
+def test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again(name, capsys):
+    """This proof is right about the semantics that it came with. The machine does something else, and only --regenerate can tell."""
+    assert name in STORED
+    assert main(["recheck", str(ONCE / name)]) == 0
+    assert capsys.readouterr().out.startswith("ACCEPTED: EQUIVALENT")
+    assert main(["recheck", str(ONCE / name), "--regenerate"]) == 1
+    said = capsys.readouterr().out
+    assert "lifting the left binary again gives different block semantics: " in said and "REJECTED" in said

@@ -61,6 +61,7 @@ LIBRARIES = {
     "arrays": ["arrays.c"],
     "edges": ["edges.c"],
     "order": ["order.c"],
+    "constants": ["constants.c"],
     "frames": ["frames.c", "-fno-omit-frame-pointer", "-mno-omit-leaf-frame-pointer"],
 }
 #: Programs that lie where a linker script puts them.

@@ -145,6 +145,33 @@
         }
       }
     },
+    "aarch64/constants.so": {
+      "sha256": "f3bd045f1bc26d7dd122d902ce868c91d599a25f66d415ca5d8a14fa50b2a727",
+      "source": "constants.c",
+      "source_sha256": "c04fde01602b26d49fa1118f5c55a4356f90d8a562b569ee68bdfb19be4c37fe",
+      "symbols": {
+        "any_bytes_0": {
+          "address": 66416,
+          "size": 24
+        },
+        "any_bytes_1": {
+          "address": 66440,
+          "size": 24
+        },
+        "any_zeros_0": {
+          "address": 66368,
+          "size": 24
+        },
+        "any_zeros_1": {
+          "address": 66392,
+          "size": 24
+        },
+        "zero": {
+          "address": 66464,
+          "size": 8
+        }
+      }
+    },
     "aarch64/edges.so": {
       "sha256": "7154ab030e397f8f38b3a6a66fa33b35a70953d6ed57b2bbd9187d505896c2d3",
       "source": "edges.c",
@@ -485,6 +512,121 @@
         "flip_words": {
           "address": 4684,
           "size": 18
+        }
+      }
+    },
+    "x86_64/constants.so": {
+      "sha256": "d1ff326b117edbbfd78831b1d9ff8ea01a3cfad7c3073b6f483a5d9153927de9",
+      "source": "constants.c",
+      "source_sha256": "c04fde01602b26d49fa1118f5c55a4356f90d8a562b569ee68bdfb19be4c37fe",
+      "symbols": {
+        "add_zeros_1": {
+          "address": 6424,
+          "size": 17
+        },
+        "aligned_bytes_0": {
+          "address": 6246,
+          "size": 13
+        },
+        "aligned_bytes_1": {
+          "address": 6259,
+          "size": 13
+        },
+        "aligned_bytes_16": {
+          "address": 6272,
+          "size": 13
+        },
+        "aligned_bytes_by_input": {
+          "address": 6318,
+          "size": 17
+        },
+        "aligned_bytes_by_register_0": {
+          "address": 6285,
+          "size": 16
+        },
+        "aligned_bytes_by_register_1": {
+          "address": 6301,
+          "size": 17
+        },
+        "aligned_zeros_0": {
+          "address": 6080,
+          "size": 12
+        },
+        "aligned_zeros_1": {
+          "address": 6092,
+          "size": 12
+        },
+        "aligned_zeros_16": {
+          "address": 6104,
+          "size": 12
+        },
+        "aligned_zeros_1_if": {
+          "address": 6441,
+          "size": 14
+        },
+        "aligned_zeros_by_input": {
+          "address": 6147,
+          "size": 16
+        },
+        "aligned_zeros_by_register_0": {
+          "address": 6116,
+          "size": 15
+        },
+        "aligned_zeros_by_register_1": {
+          "address": 6131,
+          "size": 16
+        },
+        "any_bytes_0": {
+          "address": 6335,
+          "size": 13
+        },
+        "any_bytes_1": {
+          "address": 6348,
+          "size": 13
+        },
+        "any_bytes_16": {
+          "address": 6361,
+          "size": 13
+        },
+        "any_bytes_by_input": {
+          "address": 6407,
+          "size": 17
+        },
+        "any_bytes_by_register_0": {
+          "address": 6374,
+          "size": 16
+        },
+        "any_bytes_by_register_1": {
+          "address": 6390,
+          "size": 17
+        },
+        "any_zeros_0": {
+          "address": 6163,
+          "size": 12
+        },
+        "any_zeros_1": {
+          "address": 6175,
+          "size": 12
+        },
+        "any_zeros_16": {
+          "address": 6187,
+          "size": 12
+        },
+        "any_zeros_by_input": {
+          "address": 6230,
+          "size": 16
+        },
+        "any_zeros_by_register_0": {
+          "address": 6199,
+          "size": 15
+        },
+        "any_zeros_by_register_1": {
+          "address": 6214,
+          "size": 16
+        },
+        "zero": {
+          "address": 6455,
+          "size": 3
         }
       }
     },

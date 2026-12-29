@@ -2,14 +2,16 @@
 
     git worktree add --detach /tmp/before fe53001
     cp -r tests/evidence.py tests/accepted_once /tmp/before/tests/
-    cp fixtures/build/x86_64/order.so /tmp/before/fixtures/build/x86_64/
-    cd /tmp/before && PYTHONPATH=src:tests python tests/accepted_once/make.py
+    cp fixtures/build/x86_64/{order,constants}.so /tmp/before/fixtures/build/x86_64/
+    cd /tmp/before && PYTHONPATH=src:tests python tests/accepted_once/make.py [NAME...]
 
-Today's code refuses to write the layout, and to read the contract without an output.
+Today's code refuses to write the layout, and to read the contract without an output. It reads the functions of the last
+bundle in another way.
 """
 
 import pathlib
 import shutil
+import sys
 
 import building
 import evidence
@@ -61,7 +63,7 @@ def lifted(case):
 
 def ways(problem):
     """The two ways from the entry to the exit, for an input without words. No other function here has a branch."""
-    pair = observe(problem, Sample("nothing", "training", {"A": 0, "B": 0x500000, "Q": 0x500001, "N": 0}), 100)
+    pair = observe(problem, Sample("nothing", "training", {"A": 0, "B": 0x500000, "Q": 0x500001, "N": 0, "X": 0}), 100)
     return [tuple(snapshot.location for snapshot in trace.snapshots) for trace in (pair.left, pair.right)]
 
 
@@ -77,7 +79,7 @@ def relabel(folder):
     evidence.reseal(folder)
 
 
-def main():
+def main(chosen):
     solver = find_bitwuzla()
     # The buffer and Q are in groups of their own, and the distance between them is said to be anything but 0 to 2^64.
     gaps = {
@@ -89,6 +91,7 @@ def main():
         "gap": building.case(*((X86, "order.so", f) for f in ("store_then_load", "load_then_store")), {"B": 64, "Q": 64}, BUFFER, returns=64, assume=SECOND),
         "empty": building.case(*((X86, "step.so", f) for f in ("step_2x32", "step_1x64_low_half")), {"B": 64}, HIDDEN),
         "zero": building.case((X86, "bitflip.so", "flip_words"), (X86, "bitflip_mutants.so", "flip_pairs_skip_odd"), {"B": 64, "N": 32}, WORDS, assume=NONE),
+        "fault": building.case(*((X86, "constants.so", f) for f in ("aligned_zeros_1", "any_zeros_1")), {"X": 64}, [], returns=32),
     }
     bundles = {
         "relabelled-toy": (toy_case("relabelled", {}, returns=64), (constant(0), constant(1))),
@@ -97,7 +100,8 @@ def main():
         "zero-toy": (toy_case("zero", {"B": 64, "N": 32}, regions=WORDS, assume=NONE), (toy.words(), toy.pairs(skip_odd=True))),
         **{f"{name}-x86": (case, lifted(case)) for name, case in machine.items()},
     }
-    for name, (case, functions) in bundles.items():
+    for name in chosen or bundles:
+        case, functions = bundles[name]
         folder = HERE / name
         shutil.rmtree(folder, ignore_errors=True)
         edges = [Edge(*ways(case.problem(*functions)))]
@@ -113,4 +117,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
