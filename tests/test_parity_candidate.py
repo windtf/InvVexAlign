@@ -562,6 +562,28 @@ def test_a_ledger_that_somebody_wrote_does_not_survive_a_fresh_judgement(publish
     assert candidate.again("trial", ledgers, (packs,)) == [f"not as in the ledger: attempts / {name} / obligations"]
 
 
+def test_a_series_without_a_ledger_has_nothing_to_check(published, monkeypatch, capsys):
+    _, packs = published
+    with pytest.raises(series.SeriesError, match="the series trial has no ledger"):
+        candidate.again("trial", packs, (packs,))
+    monkeypatch.setattr("sys.argv", ["candidate.py", "check", "--series", "never"])
+    assert candidate.main() == 3 and capsys.readouterr().err == "candidate: the series never has no ledger. `candidate.py collect` writes one\n"
+
+
+#: The series with a ledger in this repository, unless its evidence is too large to be here as well.
+LEDGERS = {path.stem: json.loads(path.read_text())["attempts"] for path in sorted(candidate.LEDGERS.glob("*.json"))}
+HERE = [name for name, rows in LEDGERS.items() if all((candidate.LEDGERS / f"{row['attempt']}.tar.xz").is_file() for row in rows)]
+
+
+@pytest.mark.parametrize("name", HERE)
+def test_the_runs_in_this_repository_are_judged_afresh(name):
+    """What the page says about the present tool rests on these files alone. `make parity-recheck` does the same."""
+    if series.of_this_tool(series.frozen(name)):
+        assert series.problems(name) == [] and candidate.again(name) == []
+    else:
+        assert not any(row["counts"] for row in candidate.standing(name)["decisions"].values())
+
+
 def test_the_check_in_a_packed_file_is_never_used(published, tmp_path):
     ledgers, packs = published
     assert candidate.unpack(json.loads((ledgers / "trial.json").read_text()), tmp_path / "work", (packs,)) == []
