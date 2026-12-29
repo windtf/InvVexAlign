@@ -1,0 +1,15 @@
+# The findings of the review of PRs 1 to 4, and the tests that show their repair. See docs/review.md.
+#
+# before    the commit that had the fault
+# repaired  the commits with the repair
+# tests     what tools/review.py runs on both sides
+# take      today's files that the old commit needs to run them
+# control   tests that have to pass on both sides
+
+[R5]
+title = "A record of the authors' checker can agree with itself and answer another question"
+before = "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7"
+repaired = ["8d7f667"]
+tests = ["tests/test_parity_checker.py"]
+take = ["tests/test_parity_checker.py", "parity/success.py"]
+control = ["tests/test_parity_checker.py::test_the_real_run_counts"]

@@ -8,6 +8,7 @@
 #   make report      run every case and rewrite docs/benchmark.md
 #   make mutants     break one function bit by bit and rewrite docs/mutants.md
 #   make proofs      prove both bit-flip pairs again and replace proofs/
+#   make review      run the tests for the findings of the review on the code before their repair and on today's
 #
 # Parity with the PLDI 2019 checker, see parity/README.md:
 #
@@ -23,7 +24,7 @@ VENV := .venv
 BIN := $(VENV)/bin
 READY := $(VENV)/ready
 
-.PHONY: setup solver fixtures check-fixtures appendix lint test demo report mutants proofs parity-prepare parity-baseline parity-report lock
+.PHONY: setup solver fixtures check-fixtures appendix lint test demo report mutants proofs review parity-prepare parity-baseline parity-report lock
 
 setup: $(READY) solver
 
@@ -71,6 +72,10 @@ mutants: setup
 proofs: setup
 	$(BIN)/aligncheck verify cases/bitflip-x86.toml --out proofs/bitflip-x86
 	$(BIN)/aligncheck verify cases/bitflip-cross.toml --out proofs/bitflip-cross
+
+# FINDING=R5 repeats one finding. Without it all of them run.
+review: setup
+	$(BIN)/python tools/review.py $(FINDING)
 
 # Nothing here replaces a pinned file. Each step compares a fresh result with the committed one.
 parity-prepare: setup
