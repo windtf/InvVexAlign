@@ -96,6 +96,7 @@ def test_the_old_proof_counts_under_its_old_contract_only():
 def test_a_crash_next_to_the_limit_is_not_reported_as_the_limit():
     page = report.page(report.data())
     assert "| s000-gcc \\* | proved | crashed close to its memory limit, 9 min |" in page
+    assert "| s121-gcc \\* | proved | out of memory, 6 min |" in page
 
 
 def test_an_answer_to_another_question_is_never_shown_as_the_answer():
