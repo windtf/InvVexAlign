@@ -314,18 +314,28 @@ def standing(name: str = PLAN["series"], places: Places = USUAL, only: Iterable[
             rows.append({"attempt": entry.attempt, "comparison": entry.comparison, "budget": budget, **_record(entry), **answer})
             answers.setdefault(entry.comparison, []).append((entry.attempt, budget, answer))
     decisions = {one: decision(one, past.frozen, answers.get(one, [])) for one in names}
-    if past.apart:
-        decisions = {one: {**row, "counts": None, "why": _apart(name, past)} for one, row in decisions.items()}
+    if stale := _stale(name, past):
+        decisions = {one: {**row, "counts": None, "why": stale} for one, row in decisions.items()}
     return {
         "series": name,
-        "of this tool": not past.closed,
         "requested": past.requested,
         "published in": past.inventory["ledger"]["commit"] if past.inventory else None,
         "checked by": _checker(name, past.frozen, places),
-        "problems": [*past.problems, *([_apart(name, past)] if past.apart else [])],
+        "problems": [*past.problems, *([stale] if stale else [])],
         "attempts": rows,
         "decisions": decisions,
     }
+
+
+def _stale(name: str, past: History) -> str:
+    """Why no attempt of a series speaks for what is here, or nothing.
+
+    A later version of the tool can check the attempts of the current series, and accept them. It has still not run anything
+    itself. The series of the past are something else: they speak for the version that they name, and no table counts them.
+    """
+    if past.closed and series.current(name):
+        return f"the series {name} was frozen for another version of the tool"
+    return _apart(name, past) if past.apart else ""
 
 
 def _apart(name: str, past: History) -> str:

@@ -14,8 +14,9 @@ Three records can, and ``collect`` rewrites none of them:
 in the ledger as it was, or the answer says what is wrong with it. Nothing here says what an attempt
 shows. That is for judge.py, and which attempt counts is for candidate.py.
 
-A series is closed once the tool has changed, because no attempt of today's tool can belong to it. Its
-ledger then stays byte for byte as it was published.
+A series is closed once the tool has changed, or once the plan has gone on to a series with other limits,
+contracts or programs. No attempt of today can belong to it. Its ledger then stays byte for byte as it was
+published.
 """
 
 from __future__ import annotations
@@ -98,14 +99,14 @@ class History:
     frozen: Mapping
     #: The comparisons that somebody asked for before the first attempt.
     requested: list[str]
-    #: No attempt of today's tool can belong to it.
+    #: No attempt of today can belong to it.
     closed: bool
     entries: dict[str, Entry]
     #: What is wrong with the records themselves.
     problems: list[str]
     inventory: Mapping | None = None
     ledger: Mapping | None = None
-    #: Where this checkout has something else than the series was frozen for, although the tool is the same.
+    #: Where this checkout has something else than an open series was frozen for.
     apart: list[str] = dataclasses.field(default_factory=list)
 
     def of(self, comparison: str) -> list[Entry]:
@@ -251,7 +252,7 @@ def gather(name: str, places: Places = USUAL) -> History:
         entries = {p.name: Entry(p.name, judge.name_of(p), "", folder=p) for p in folders(TRIAL, places)}
         return History(name, frozen, [], False, entries, [])
     frozen, problems = series.frozen(name), []
-    closed = not series.of_this_tool(frozen)
+    closed = series.closed(frozen)
     try:
         listed = inventory(name, places)
     except ValueError as problem:

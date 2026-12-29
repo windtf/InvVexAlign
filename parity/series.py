@@ -12,10 +12,11 @@ contracts.toml, the case files, the images, plan.toml and the source of the tool
 an attempt. It also says which comparisons are asked for. So nobody can call a series complete that
 lacks one of them, and nobody can choose them after seeing the answers.
 
-A series belongs to one version of the tool. After a change of the source a new series begins, and
-the old attempts stay where they are, as answers of the old version. The series ``trial`` is never
-frozen. Its record is whatever holds today, and nothing reports it. An attempt only goes there if
-somebody asks for it by name.
+plan.toml names the current series. That one has to agree with this checkout in everything: the
+source of the tool, the plan, the contracts and the programs. After a change of any of them a new
+series begins. The old one stays as it is, as the answers of an earlier version, and counts for
+nothing else. The series ``trial`` is never frozen. Its record is whatever holds today, and nothing
+reports it. An attempt only goes there if somebody asks for it by name.
 """
 
 from __future__ import annotations
@@ -174,10 +175,21 @@ def of_this_tool(record: Mapping) -> bool:
     return record["tool"]["source sha256"] == source_digest()
 
 
+def current(name: str) -> bool:
+    """Whether the plan names this series. Only its attempts can speak for the version that is here."""
+    return name == PLAN["series"]
+
+
+def closed(record: Mapping) -> bool:
+    """Whether a series is a record of the past. It is if the tool has changed, and also if the plan has gone on to another one that is not the same."""
+    name = record["series"]
+    return not of_this_tool(record) or (not current(name) and bool(differences(record, now(name))))
+
+
 def problems(name: str) -> list[str]:
-    """Where a frozen series is at odds with this checkout. One for another version of the tool is a record of the past."""
+    """Where a frozen series is at odds with this checkout. A record of the past may be."""
     record = frozen(name)
-    return [f"{name}: {path}" for path in differences(record, now(name))] if of_this_tool(record) else []
+    return [] if closed(record) else [f"{name}: {path}" for path in differences(record, now(name))]
 
 
 def main() -> int:
@@ -189,7 +201,8 @@ def main() -> int:
         found = [problem for name in names() for problem in problems(name)]
         for name in names():
             record = frozen(name)
-            print(f"series: {name} has {len(record['comparisons'])} comparisons, for {'this' if of_this_tool(record) else 'another'} version of the tool")
+            version = "another version of the tool" if not of_this_tool(record) else "an earlier plan" if closed(record) else "this version of the tool"
+            print(f"series: {name} has {len(record['comparisons'])} comparisons, for {version}")
         for problem in found:
             print(f"series: differs from the records: {problem}")
         return 1 if found else 0

@@ -612,6 +612,21 @@ def test_r12_7_a_new_check_under_new_rules_counts_again(tell, fresh):
     assert started == [] and "is settled by" in done.said
 
 
+def test_r12_7_a_new_check_does_not_make_old_runs_current(tell, fresh):
+    """A later version of the tool accepts the evidence of an earlier one. It has not proved anything itself by that."""
+    made = fresh()
+    CHANGES["the source of the tool"](made)
+    made.commit("Another version of the tool")
+    checked = made.candidate("check", "--series", "control", *(["--record"] if made.understands("--record") else []))
+    counted, _, wrote = report(made)
+    started, done = starts(made, PROOF)
+    tell(row="R12.7", changed="the source of the tool. Then every published run was checked by it", fixed=FIXED, **commands(checked, wrote, done))
+    tell(expected="the check passes, and nothing counts or is settled for the present version", counted=sorted(counted), launched=started)
+    assert checked.status == 0, checked.said
+    assert counted == set(), f"the report counts {sorted(counted)}"
+    assert "is settled by" not in done.said and (started or done.status == 3), f"exit status {done.status}: {done.said}"
+
+
 def test_r12_7_a_cold_run_is_always_possible(tell, fresh):
     made = fresh()
     done = made.spied("run", *named(DIFFERENCE))

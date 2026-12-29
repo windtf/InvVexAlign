@@ -571,6 +571,13 @@ def published(recorded, tmp_path, monkeypatch):
     return places_in(tmp_path)
 
 
+@pytest.fixture
+def current(published, monkeypatch):
+    """The same, and the plan names this series. So it has to speak for the version that is here."""
+    monkeypatch.setitem(series.PLAN, "series", "one")
+    return published
+
+
 def of(attempts, name):
     return attempts[name].name.replace("-trial", "-one")
 
@@ -596,23 +603,58 @@ def test_a_packed_file_that_changed_no_longer_counts(attempts, published):
     assert checked(published)["problems"][0] == words
 
 
-@pytest.mark.parametrize(
-    ("change", "words"),
-    [
-        (lambda patch: patch.setattr(judge, "policy", lambda: "other rules"), "unchecked: nobody has checked it by today's rules"),
-        (lambda patch: patch.setattr(series, "source_digest", lambda *_: "0" * 64), "unchecked: nobody has checked it by today's rules"),
-        (
-            lambda patch: (series.SERIES / "one.json").write_text(json.dumps({**NAMED, "note": ""})),
-            "the series one was frozen for something else than what is here: note",
-        ),
-    ],
-    ids=["other rules", "another tool", "another record"],
-)
-def test_an_entry_holds_only_for_the_tool_the_record_and_the_rules_that_it_was_judged_by(published, monkeypatch, change, words):
+UNCHECKED = "unchecked: nobody has checked it by today's rules"
+CHANGED = {
+    "other rules": (lambda patch: patch.setattr(judge, "policy", lambda: "other rules"), UNCHECKED, UNCHECKED),
+    "another tool": (
+        lambda patch: patch.setattr(series, "source_digest", lambda *_: "0" * 64),
+        "the series one was frozen for another version of the tool",
+        UNCHECKED,
+    ),
+    "another record": (
+        lambda _: (series.SERIES / "one.json").write_text(json.dumps({**NAMED, "note": ""})),
+        "the series one was frozen for something else than what is here: note",
+        "invalid_evidence: line 1 of one.launches",  # The first line of this log has the digest of the frozen record.
+    ),
+}
+
+
+@pytest.mark.parametrize("what", CHANGED)
+@pytest.mark.parametrize("plan", ["the plan names it", "the plan names another one"])
+def test_an_entry_holds_only_for_the_tool_the_record_and_the_rules_that_it_was_judged_by(published, monkeypatch, what, plan):
+    change, now, later = CHANGED[what]
+    if plan == "the plan names it":
+        monkeypatch.setitem(series.PLAN, "series", "one")
     change(monkeypatch)
     found = candidate.standing("one", published)
     assert not any(row["counts"] for row in found["decisions"].values())
-    assert found["decisions"][PROVED]["why"].startswith(words)
+    assert found["decisions"][PROVED]["why"].startswith(now if plan == "the plan names it" else later)
+
+
+def test_a_check_by_a_later_tool_does_not_make_old_runs_current(attempts, current, monkeypatch):
+    """The later tool accepts the evidence. The runs are still those of the tool that made them."""
+    monkeypatch.setattr(series, "source_digest", lambda *_: "0" * 64)
+    assert candidate.check("one", [PROVED, REFUTED], current, record=True, say=quiet)["problems"] == []
+    found = candidate.standing("one", current)
+    assert found["problems"] == ["the series one was frozen for another version of the tool"]
+    assert {row["why"] for row in found["decisions"].values()} == set(found["problems"])
+    assert not any(row["counts"] for row in found["decisions"].values())
+    # Once the plan names another series, this one is a record of the past, and says what it showed.
+    monkeypatch.setitem(series.PLAN, "series", "two")
+    found = candidate.standing("one", current)
+    assert found["problems"] == [] and found["decisions"][PROVED]["counts"] == of(attempts, PROVED)
+
+
+def test_a_new_plan_makes_the_old_series_a_record_of_the_past(attempts, current, monkeypatch):
+    monkeypatch.setitem(series.PLAN, "version", 1000)
+    words = "the series one was frozen for something else than what is here: plan / version"
+    assert series.problems("one") == ["one: plan / version"]
+    assert candidate.standing("one", current)["decisions"][PROVED] == {"counts": None, "why": words, "excluded": {}}
+    monkeypatch.setitem(series.PLAN, "series", "two")
+    assert series.problems("one") == []
+    assert candidate.standing("one", current)["decisions"][PROVED]["counts"] == of(attempts, PROVED)
+    with pytest.raises(series.SeriesError, match=words):
+        candidate.chosen("one")
 
 
 def test_a_ledger_without_its_frozen_record_says_nothing(published):
@@ -703,6 +745,7 @@ def test_a_series_is_frozen_once(tmp_path, monkeypatch, capsys):
 
 def test_a_frozen_series_has_to_agree_with_the_records(tmp_path, monkeypatch):
     monkeypatch.setattr(series, "SERIES", tmp_path)
+    monkeypatch.setitem(series.PLAN, "series", "one")
     changed = json.loads(json.dumps({**FROZEN, "series": "one"}))
     changed["comparisons"][PROVED]["expected"] = DIFFERENT
     (tmp_path / "one.json").write_text(json.dumps(changed))

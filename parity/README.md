@@ -91,7 +91,7 @@ The ledger of a series, `attempts/candidate/SERIES.json`, has one row per run. B
 
 `python parity/candidate.py publish --series NAME --ledger-at COMMIT --packs-at COMMIT` writes the inventory and pins it. A later inventory of the same series can only add runs.
 
-A series belongs to one version of the tool. After a change of the source it is closed. Its ledger never changes again, and `candidate.py run` refuses to add a run to it. Experiments go to the series `trial`, which nothing reports, but only if somebody asks for `--series trial`.
+`plan.toml` names the current series. It has to agree with the checkout in everything: the source of the tool, the limits, the contracts and the programs. After a change of any of them none of its runs counts any more, not even if the new version checks them and accepts them. A new series begins, and the old one is closed. Its ledger never changes again, and `candidate.py run` refuses to add a run to it. Experiments go to the series `trial`, which nothing reports, but only if somebody asks for `--series trial`.
 
 ### Checking the runs again
 

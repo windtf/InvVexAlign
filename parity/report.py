@@ -168,7 +168,7 @@ def series_now() -> dict:
 
 
 def archive() -> list[dict]:
-    """The series of earlier versions of the tool. They are worth what a check by today's rules finds, and no table counts them."""
+    """The series of the past. They are worth what a check by today's rules finds, and no table counts them."""
     found = []
     for name in candidate.history.names():
         if name == candidate.PLAN["series"]:
@@ -385,7 +385,7 @@ def _archive(found: dict) -> list[str]:
     lines = [
         "## Runs of earlier versions",
         "",
-        "These runs were published, and then the tool changed. They stay as they were, and none of them counts in the tables above. *It said* is only what",
+        "These runs were published, and then the tool or its plan changed. They stay as they were, and none counts in the tables above. *It said* is only what",
         "the run itself put on record on that day. *Today's check* comes from two new processes with today's rules, which start from the packed file.",
         "",
     ]
