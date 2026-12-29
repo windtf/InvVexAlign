@@ -128,7 +128,7 @@ Two more things changed on the way:
 | a fault stops one function, and the other has not ended in time | `UNKNOWN` | `UNKNOWN`, without a finding |
 | both return, with two different results | `DIFFERENT` | `DIFFERENT` |
 
-**Evidence.** Commit `2b9438b`. Today all pass. On `6879945b`, 18 of 33 tests fail. Nine of them show the old verdict: `test_a_fault_on_one_side_decides_nothing` has eight pairs, for misaligned operands, divisions, a loop, and an AArch64 function that no address can stop, and one more is about a strict contract. Eight ask for the finding. In the last one the old checker accepts a bundle that calls such a pair different. It is stored as `tests/accepted_once/signal-x86`. The controls are `test_they_end_alike`, nine pairs that both end with the same signal or not at all, `test_a_run_without_an_end_is_no_difference_to_a_fault`, and `test_a_fault_hides_no_difference_on_another_input[the bytes after those]` and `test_a_fault_hides_no_difference_on_another_input[the remainder]`, where two results differ.
+**Evidence.** Commit `2b9438b`. On `58b73f43` all pass. On `6879945b`, 18 of 33 tests fail. Nine of them show the old verdict: `test_a_fault_on_one_side_decides_nothing` has eight pairs, for misaligned operands, divisions, a loop, and an AArch64 function that no address can stop, and one more is about a strict contract. Eight ask for the finding. In the last one the old checker accepts a bundle that calls such a pair different. It is stored as `tests/accepted_once/signal-x86`. The controls are `test_they_end_alike`, nine pairs that both end with the same signal or not at all, `test_a_run_without_an_end_is_no_difference_to_a_fault`, and `test_a_fault_hides_no_difference_on_another_input[the bytes after those]` and `test_a_fault_hides_no_difference_on_another_input[the remainder]`, where two results differ.
 
     make review FINDING=R7
 
@@ -149,6 +149,18 @@ One thing stays unseen: a store that also loads what it is about to replace.
     make review FINDING=R8
 
 **Checked again.** `tests/test_tracing.py` has lists that were worked out by hand for 32 instructions, five of them with AVX. It also runs all 1,684 examples for x86-64, and each list is the one of the lifted code. When somebody gets the width, the place or the direction of an access wrong, the processor contradicts. It did so once without being asked: Capstone calls `stmxcsr` a load.
+
+## R8-AVX: Nobody checks what code with AVX loads and stores
+
+**What was wrong.** R8 began in PR 2, which does not read AVX. PR 4 does, and there the gap is wider. Unicorn does not know AVX. It takes these instructions for older ones without a word, so the tool has to keep it away from such code. Then the processor is the only witness, and its runs had no list of loads and stores. There was a smaller fault next to it. The tool asked the lifted code whether a function uses AVX, and not the machine code. A lifter that calls `vmovd` by another name would have sent Unicorn into code that it misreads.
+
+**What holds now.** The step-by-step run from R8 also follows AVX, and the debug registers watch a load of 32 bytes like any other. It follows a function that the contract compares before it returns, and it follows a run up to the fault that ends it. A division has loaded its divisor when it finds out that there is no result. The processor says nothing about an instruction that it did not complete, so the record names this load as not confirmed. Unicorn's engine decodes the code that it has just run, and steps aside if an instruction of AVX is among it.
+
+**Evidence.** Commits `5530e02` and `3551463`. Today all pass. On `93356de1`, 6 of 8 tests fail. `fixtures/src/unseen.c` has a function that loads 32 bytes with AVX where a word would do, and the tests make the lifter overlook that. In one test the old tool calls such a pair `DIFFERENT` on the word of the processor alone, although its account of one program is wrong. In two the replay does not notice the load, under either profile. In one Unicorn runs code with AVX as if it knew it. The other two ask for the list in the evidence, for a pair with AVX and for a division by zero. The control is `test_functions_that_are_read_right_are_confirmed`.
+
+    make review FINDING=R8-AVX
+
+**Checked again.** `tests/test_tracing.py` now runs all 3,761 x86-64 examples that PR 4 accepts, 1,434 of them with AVX, and each list is the one of the lifted code. It does the same for divisions without a result.
 
 ## R9: A result in one byte gives up the whole register
 

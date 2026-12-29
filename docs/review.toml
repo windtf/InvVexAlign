@@ -124,6 +124,7 @@ control = [
 title = "A fault on one side counts as a difference"
 before = "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25"
 repaired = ["2b9438b"]
+at = "58b73f43c04eb061383610bb3a2730cb0db75b6f749d271cbda9a548db76b619"
 tests = [
     "tests/test_faults.py::test_they_end_alike",
     "tests/test_faults.py::test_a_fault_on_one_side_decides_nothing",
@@ -158,6 +159,24 @@ control = [
     "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[writes_and_restores-unicorn]",
     "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[loads_twice_as_much-unicorn]",
 ]
+
+[R8-AVX]
+title = "Nobody checks what code with AVX loads and stores"
+before = "93356de190891d55b7e6f3c9eae679e24c8791e2d1488e8204bc8e4139c4f1ac"
+repaired = ["5530e02", "3551463"]
+tests = [
+    "tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed",
+    "tests/test_unseen.py::test_only_the_processor_confirms_a_difference_between_functions_with_avx",
+    "tests/test_unseen.py::test_a_load_by_avx_that_the_lifter_overlooked_is_noticed",
+    "tests/test_unseen.py::test_then_the_verdict_stays_open",
+    "tests/test_unseen.py::test_unicorn_reads_the_code_itself_to_see_that_it_is_not_for_it",
+    "tests/test_faults.py::test_the_evidence_lists_every_load_up_to_the_fault",
+]
+take = [
+    "tests/test_unseen.py", "tests/test_faults.py", "fixtures/build.py", "fixtures/manifest.json",
+    "fixtures/build/*/unseen.*", "fixtures/build/*/faults.*",
+]
+control = ["tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed"]
 
 [R9]
 title = "A result in one byte gives up the whole register"

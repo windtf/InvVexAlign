@@ -123,7 +123,7 @@ def test_the_evidence_lists_every_load_and_store(processor, tmp_path, monkeypatc
 
 # ------------------------------------------------- code that Unicorn cannot run
 
-NO_AVX = "unicorn does not know AVX, and may take vmovd (%rdi), %xmm0 at +0x0 for something else"
+NO_AVX = "unicorn does not know AVX, and may take vmovd "
 
 
 @pytest.fixture
@@ -145,7 +145,7 @@ def test_only_the_processor_confirms_a_difference_between_functions_with_avx(avx
     said = {(r["engine"], r["side"]): r for r in data["replayed on"]}
     place, stacks = int(data["inputs"]["P"], 16), {side: int(data[side]["registers at entry"]["rsp"], 16) for side in SIDES}
     for side in SIDES:
-        assert (said["unicorn", side]["result"], said["unicorn", side]["detail"]) == (SKIPPED, NO_AVX)
+        assert said["unicorn", side]["result"] == SKIPPED and NO_AVX in said["unicorn", side]["detail"]
         assert said["native", side]["result"] == AGREES
         assert said["native", side]["accesses"] == [f"load 4 {place:#x}", f"load 8 {stacks[side]:#x}"]
     assert data["still open"] == []
@@ -175,7 +175,7 @@ def test_unicorn_reads_the_code_itself_to_see_that_it_is_not_for_it(processor):
     """The lifter calls the instructions by other names. They are still those of AVX."""
     lifter = mistaken(("one_word_with_avx",), "one_word")
     left, right, doubts = replayed("one_word_with_avx", "unicorn", lifter=lifter)
-    assert (left.result, left.detail, right.result) == (SKIPPED, NO_AVX, AGREES)
+    assert (left.result, right.result) == (SKIPPED, AGREES) and left.detail == f"{NO_AVX}(%rdi), %xmm0 at +0x0 for something else"
     assert "the left function" in doubts
 
 

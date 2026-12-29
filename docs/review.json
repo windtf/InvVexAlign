@@ -460,7 +460,7 @@
    "tests/test_faults.py::test_they_end_alike[one fault after the other]": "passed",
    "tests/test_faults.py::test_they_end_alike[the same in a loop]": "passed",
    "tests/test_faults.py::test_they_end_alike[two misaligned operands]": "passed",
-   "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[signal-x86]": "failure: AssertionError: assert not True + where True = Report(verdict='DIFFERENT', problems=[], queries=1, confirmed=1, seconds=0.006621578000022055, regenerated=False, doubt='no independent engine h"
+   "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[signal-x86]": "failure: AssertionError: assert not True + where True = Report(verdict='DIFFERENT', problems=[], queries=1, confirmed=1, seconds=0.007507088000238582, regenerated=False, doubt='no independent engine h"
   }
  },
  "R8": {
@@ -484,6 +484,19 @@
    "tests/test_unseen.py::test_without_such_a_list_the_evidence_says_what_is_missing": "failure: AssertionError: assert [] == ['no independ...s and stores'] Right contains 2 more items, first extra item: 'no independent engine has recorded what the left function loads and stores' Use -v "
   }
  },
+ "R8-AVX": {
+  "before": "93356de190891d55b7e6f3c9eae679e24c8791e2d1488e8204bc8e4139c4f1ac",
+  "on the old code": {
+   "tests/test_faults.py::test_the_evidence_lists_every_load_up_to_the_fault": "failure: KeyError: 'accesses'",
+   "tests/test_unseen.py::test_a_load_by_avx_that_the_lifter_overlooked_is_noticed[historical]": "failure: AssertionError: assert ('agrees', 'agrees') == ('disagrees', 'agrees') At index 0 diff: 'agrees' != 'disagrees' Use -v to get more diff",
+   "tests/test_unseen.py::test_a_load_by_avx_that_the_lifter_overlooked_is_noticed[strict]": "failure: AssertionError: assert ('agrees', 'agrees') == ('disagrees', 'agrees') At index 0 diff: 'agrees' != 'disagrees' Use -v to get more diff",
+   "tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed[native]": "passed",
+   "tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed[unicorn]": "passed",
+   "tests/test_unseen.py::test_only_the_processor_confirms_a_difference_between_functions_with_avx": "failure: KeyError: 'accesses'",
+   "tests/test_unseen.py::test_then_the_verdict_stays_open": "failure: AssertionError: with P = 0x50d503df48a0, return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right assert ('DIFFERENT',...unterexample') == ('UNKNOWN', 'replay') At index 0 diff: 'DI",
+   "tests/test_unseen.py::test_unicorn_reads_the_code_itself_to_see_that_it_is_not_for_it": "failure: AssertionError: assert (('agrees', 'agrees') == ('skipped', 'agrees') At index 0 diff: 'agrees' != 'skipped' Use -v to get more diff)"
+  }
+ },
  "R9": {
   "before": "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25",
   "on the old code": {
@@ -501,11 +514,11 @@
    "tests/test_places.py::test_equal_functions_are_proved[a byte in rbx, which is given up]": "passed",
    "tests/test_places.py::test_equal_functions_are_proved[a word in v8, and the rest as it was]": "passed",
    "tests/test_places.py::test_equal_functions_are_proved[a word in x19, and the rest as it was]": "passed",
-   "tests/test_places.py::test_the_claim_says_what_a_function_may_change": "failure: AssertionError: assert {'a result in...was': [], ...} == {'a result in...serve.'], ...} Differing items: {'a byte in rbx, which is given up': []} != {'a byte in rbx, which is given up': ['R m",
+   "tests/test_places.py::test_the_claim_says_what_a_function_may_change": "failure: AssertionError: assert {'a result in...was': [], ...} == {'a result in...serve.'], ...} Differing items: {'rbx given up': []} != {'rbx given up': ['L may change rbx, which its calling convent",
    "tests/test_places.py::test_what_the_contract_leaves_open_is_not_proved[the right byte in rbx, and the rest is lost]": "failure: AssertionError: all 11 obligations hold assert (('EQUIVALENT', 'proof') == ('UNKNOWN', 'output') At index 0 diff: 'EQUIVALENT' != 'UNKNOWN' Use -v to get more diff)",
    "tests/test_places.py::test_what_the_contract_leaves_open_is_not_proved[the right word in v8, and the rest is lost]": "failure: AssertionError: all 8 obligations hold assert (('EQUIVALENT', 'proof') == ('UNKNOWN', 'output') At index 0 diff: 'EQUIVALENT' != 'UNKNOWN' Use -v to get more diff)",
    "tests/test_places.py::test_what_the_contract_leaves_open_is_not_proved[the right word in x19, and the rest is lost]": "failure: AssertionError: all 8 obligations hold assert (('EQUIVALENT', 'proof') == ('UNKNOWN', 'output') At index 0 diff: 'EQUIVALENT' != 'UNKNOWN' Use -v to get more diff)",
-   "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[waived-x86]": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=11, confirmed=11, seconds=0.11268210499883935, regenerated=False, doubt='').accepted"
+   "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[waived-x86]": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=11, confirmed=11, seconds=0.11007853799947043, regenerated=False, doubt='').accepted"
   }
  },
  "MOVSS": {
