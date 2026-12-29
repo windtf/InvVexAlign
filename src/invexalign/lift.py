@@ -25,7 +25,7 @@ from . import instructions as listing
 from . import undecoded
 from .case import CaseError
 from .contract import HISTORICAL, Contract
-from .isa import Abi, place
+from .isa import FLAGS_AS_THEY_ARE, Abi, place
 from .machine import ENTRY, Block, Exit, Function, Refusal, entry_block
 from .semantics import Effect, Refused, execute, location
 from .terms import TRUE, Term
@@ -98,6 +98,8 @@ class _Lifter:
     def __init__(self, project: angr.Project, symbol: str, abi: Abi, contract: Contract):
         self.project = project
         self.memory = contract.fixed
+        self.shared_stack = contract.shared_stack
+        self.indices = contract.indices
         self.abi = abi
         self.image = project.loader.main_object
         self.symbol = symbol
@@ -236,8 +238,9 @@ class _Lifter:
     # ................................................................. flags
 
     def _check_flags(self, blocks: dict[int, _Code]) -> None:
-        """Refuse code that tests a flag which may be undefined or the caller's."""
-        undefined = {self.code.start: listing.FLAGS[self.abi.isa]}
+        """Refuse code that tests a flag, or returns one, which may be undefined or the caller's."""
+        undefined = {self.code.start: listing.FLAGS[self.abi.isa] - listing.flag_names(self.abi.isa, self.abi.flags_in)}
+        returned = listing.flag_names(self.abi.isa, self.abi.flags_out)
         waiting = [self.code.start]
         while waiting:
             address = waiting.pop()
@@ -246,7 +249,8 @@ class _Lifter:
                 continue
             for line in blocks[address].instructions:
                 use = listing.flag_use(self.abi.isa, line)
-                if bad := use.tests & now:
+                leaves = blocks[address].irsb.jumpkind == "Ijk_Ret" and line is blocks[address].instructions[-1]
+                if bad := (use.tests | returned if leaves else use.tests) & now:
                     raise Refused(f"undefined-flag-{min(bad)}", line.address)
                 now = (now - use.sets) | use.spoils
             for target in blocks[address].targets:
@@ -259,8 +263,9 @@ class _Lifter:
     def _effects(self, blocks: dict[int, _Code]) -> dict[int, Effect]:
         """Execute every block, tracking which operation may have set the flags and what may point into the frame."""
         addresses = {self._name(address): address for address in blocks}
-        operations: dict[int, frozenset[int | None]] = {self.code.start: frozenset((None,))}
-        frames: dict[int, frozenset[str]] = {self.code.start: frozenset((self.abi.stack_pointer,))}
+        flags = FLAGS_AS_THEY_ARE if self.abi.flags_in else None
+        operations: dict[int, frozenset[int | None]] = {self.code.start: frozenset((flags,))}
+        frames: dict[int, frozenset[str]] = {self.code.start: frozenset(() if self.shared_stack else (self.abi.stack_pointer,))}
         near: dict[int, frozenset[tuple[str, range]]] = {self.code.start: frozenset()}
         effects: dict[int, Effect] = {}
         waiting = [self.code.start]
@@ -277,9 +282,10 @@ class _Lifter:
                 self._constant,
                 operations[address],
                 ordinary=self._ordinary,
-                frame=frames[address],
+                frame=None if self.shared_stack else frames[address],
                 corrections={i.address: listing.correction(self.abi.isa, i) for i in block.instructions},
                 tables=lambda value, known=near[address]: self._look_up(value, known),
+                indices=self._indices(block),
             )
             effects[address] = effect
             for leave in effect.exits:
@@ -297,6 +303,12 @@ class _Lifter:
                     near[target] = near.get(target, frozenset()) | places
                     waiting.append(target)
         return effects
+
+    def _indices(self, block: _Code) -> dict[int, tuple[str, range]]:
+        """The index registers that the contract makes a promise about, by the address of the instruction."""
+        if self.indices is None:
+            return {}
+        return {i.address: (name, self.indices) for i in block.instructions if (name := listing.index_register(self.abi.isa, i))}
 
     def _ordinary(self, address: int, size: int) -> bool:
         """Whether a range at a fixed address belongs to the memory that the contract names."""

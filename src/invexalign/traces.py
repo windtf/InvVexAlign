@@ -17,12 +17,13 @@ import json
 import pathlib
 import random
 from collections import Counter
-from collections.abc import Collection, Iterator, Mapping
+from collections.abc import Collection, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from functools import cached_property
 
-from .contract import HISTORICAL, Party, Problem, Region, merged
-from .machine import CONSTANTS, ENTRY, PUBLIC, RETURNED, STACK, UNFINISHED, Layout, Path, Trace, run
+from .contract import ASSUMED, HISTORICAL, Party, Problem, Region, merged
+from .isa import FLAGS_AS_THEY_ARE
+from .machine import CONSTANTS, ENTRY, LEFT_OUT, PUBLIC, RETURNED, STACK, UNFINISHED, Layout, Path, Trace, run
 from .terms import HeapValue, evaluate, mask
 
 TRAINING, HELD_OUT, BLIND, FOUND = "training", "held-out", "blind", "found by the solver"
@@ -216,7 +217,7 @@ def _samples(problem: Problem, plan: TestPlan, split: str, counts: tuple[int, ..
     if not bases:
         for number in range(plan.samples):
             corner = number % 3 != 2
-            values = {i.name: (draw.choice(CORNERS) if corner else draw.getrandbits(64)) & mask(i.bits) for i in contract.inputs}
+            values = {i.name: (draw.choice(CORNERS) if corner else draw.getrandbits(max(64, i.bits))) & mask(i.bits) for i in contract.inputs}
             # Every other test has nothing special about its memory.
             pattern = "random" if number % 2 == 0 else plan.patterns[number // 2 % len(plan.patterns)]
             if contract.regions:
@@ -239,7 +240,7 @@ def _samples(problem: Problem, plan: TestPlan, split: str, counts: tuple[int, ..
                         values[base] = (draw.randrange(0x10000000, 0x700000000000) & -align) + residue
                     for place, length in enumerate(lengths):
                         values[length] = size if place == 0 else draw.choice(counts)
-                    if all(evaluate(term, values) for _, term in contract.assume):
+                    if all(evaluate(term, values) for _, term in contract.on_inputs):
                         break
                 seed = f"{plan.seed}/{name}"
                 yield Sample(name, split, values, _contents(contract.regions, values, pattern, draw), seed, background=_background(problem, seed))
@@ -323,14 +324,16 @@ def prepare(problem: Problem, party: Party, sample: Sample) -> Setup:
     registers |= {name: more.getrandbits(bits) for name, bits in abi.registers.items() if name not in registers}
     both = random.Random(f"{sample.seed}/shared")
     registers |= {name: both.randrange(count) for name, count in abi.shared.items()}
-    depth = problem.contract.stack
-    stack0 = (draw.randrange(0x7FF000000000, 0x7FFFFF000000) & ~0xF) + abi.stack_residue
-    return_address = draw.randrange(0x10000, 0x7F0000000000)
+    depth, shared = problem.contract.stack, problem.contract.shared_stack
+    where = both if shared else draw
+    stack0 = (where.randrange(0x7FF000000000, 0x7FFFFF000000) & ~0xF) + abi.stack_residue
+    return_address = where.randrange(0x10000, 0x7F0000000000)
+    if abi.flags_in:
+        registers |= {"cc_op": FLAGS_AS_THEY_ARE, "cc_dep1": registers["cc_dep1"] & flag_mask(party)}
     for item in problem.contract.inputs:
-        register, width = abi.view(party.arguments[item.name])
-        carried = min(width, item.bits)
-        junk = registers[register] & ~mask(carried)
-        registers[register] = junk | (sample.inputs[item.name] & mask(carried))
+        place = party.carries(item)
+        name = party.entry_name(place)
+        registers[name] = place.put(registers[name], sample.inputs[item.name])
     registers[abi.stack_pointer] = stack0
     registers |= abi.fixed
     registers |= {name: sample.registers[v] for name in registers if (v := f"{party.label}.{name}") in sample.registers}
@@ -343,20 +346,37 @@ def prepare(problem: Problem, party: Party, sample: Sample) -> Setup:
     else:
         stack = {stack0 + i: b for i, b in enumerate(return_address.to_bytes(abi.return_slot, "little"))}
     noise = sample.stacks.get(party.label) or Noise(draw.getrandbits(32))
+    public, private = public_memory(problem, sample), HeapValue({**sample.cells.get(party.label, {}), **stack}, noise)
     layout = {
         PUBLIC: open_memory(problem, sample.inputs),
         STACK: ((stack0 - depth, stack0, True), (stack0 - depth, stack0 + abi.return_slot, False)),
     }
-    memory = {PUBLIC: public_memory(problem, sample), STACK: HeapValue({**sample.cells.get(party.label, {}), **stack}, noise)}
+    if shared:
+        layout[STACK] = ()
+        public = public.stored(stack0, *return_address.to_bytes(abi.return_slot, "little"))
+    memory = {PUBLIC: public, STACK: private}
     if tables := party.function.tables:
         layout[CONSTANTS] = tuple((first, first + len(data), False) for first, data in tables)
         memory[CONSTANTS] = HeapValue({first + i: b for first, data in tables for i, b in enumerate(data)})
     return Setup(registers, memory, layout, stack0, return_address)
 
 
+def flag_mask(party: Party) -> int:
+    """The bits of the processor's flag word that have a name."""
+    return sum(1 << bit for bit in party.abi.flags.values())
+
+
 def return_slot(party: Party, setup: Setup) -> range:
     """The bytes of the stack that hold the return address, if there are any."""
     return range(setup.stack0, setup.stack0 + party.abi.return_slot)
+
+
+def return_slots(problem: Problem, sample: Sample) -> dict[str, list[range]]:
+    """The same for a test, by the name that ``cells`` has for the memory where they are."""
+    found: dict[str, list[range]] = {PUBLIC: []}
+    for party in problem.parties:
+        found.setdefault(PUBLIC if problem.contract.shared_stack else party.label, []).append(return_slot(party, prepare(problem, party, sample)))
+    return found
 
 
 def public_memory(problem: Problem, sample: Sample) -> HeapValue:
@@ -391,12 +411,23 @@ def observe(problem: Problem, sample: Sample, limit: int) -> Pair | None:
             ghosts[party.initially(register).param] = setup.registers[register]  # type: ignore[index]
         ghosts[party.return_address.param] = setup.return_address  # type: ignore[index]
         traces.append(run(party.function, setup.registers, setup.memory, setup.layout, limit, setup.return_address))
+    if any(trace.status == LEFT_OUT or too_often(problem, (s.location for s in trace.snapshots)) for trace in traces):
+        return None
+    # Every public address may be used under a historical contract, so only an access over the end of the address
+    # space strays. It faults on every processor, and the contract takes for granted that nothing does.
+    if problem.contract.profile == HISTORICAL and any(trace.strayed == PUBLIC for trace in traces):
+        return None
     pair = Pair(sample, ghosts, *traces)
     start = pair.environment((problem.parties[0].label, problem.parties[1].label), 0, 0)
-    for fact in (*problem.everywhere, *problem.at_entry):
-        if not evaluate(fact.term, start):
-            raise AssertionError(f"sample {sample.id} was set up wrongly: {fact.text} does not hold")
-    return pair if all(evaluate(a.term, start) for a in problem.domain()) else None
+    broken = [fact for fact in (*problem.everywhere, *problem.at_entry) if not evaluate(fact.term, start)]
+    if wrong := next((fact for fact in broken if fact.kind != ASSUMED), None):
+        raise AssertionError(f"sample {sample.id} was set up wrongly: {wrong.text} does not hold")
+    return pair if not broken and all(evaluate(a.term, start) for a in problem.domain()) else None
+
+
+def too_often(problem: Problem, run: Iterable[str]) -> bool:
+    """Whether a run enters some block more often than the contract is about."""
+    return (rounds := problem.contract.rounds) is not None and max(Counter(run).values()) > rounds
 
 
 @dataclass(frozen=True)
@@ -411,15 +442,21 @@ class Mismatch:
 
 @dataclass(frozen=True)
 class Output:
-    """What a function leaves behind: the public bytes that are not as they were, and its return value."""
+    """What a function leaves behind: the public bytes that are not as they were, and its results by name."""
 
     changed: Mapping[int, int]
-    value: int
+    values: Mapping[str, int]
 
 
 def output_of(problem: Problem, party: Party, trace: Trace) -> Output:
     before, after = trace.snapshots[0].memory[PUBLIC], trace.last.memory[PUBLIC]
-    return Output({address: after[address] for address in after.differences(before)}, trace.last.registers[party.abi.result])
+    return Output({address: after[address] for address in after.differences(before)}, results_in(problem, party, trace.last.registers))
+
+
+def results_in(problem: Problem, party: Party, registers: Mapping[str, int]) -> dict[str, int]:
+    """What the caller finds in the registers of a function that has returned."""
+    places = {result.name: party.leaves(result) for result in problem.contract.outputs}
+    return {name: place.of(registers[place.register]) for name, place in places.items()}
 
 
 def compare(problem: Problem, pair: Pair) -> Mismatch | None:
@@ -431,10 +468,10 @@ def compare(problem: Problem, pair: Pair) -> Mismatch | None:
 
 
 def first_difference(problem: Problem, inputs: Mapping[str, int], before: HeapValue, left: Output, right: Output) -> Mismatch | None:
-    """The first thing that a caller sees differ: the lowest address in memory, and then the return value."""
+    """The first thing that a caller sees differ: the lowest address in memory, and then the results."""
     contract = problem.contract
     places = [(r, extent(r, inputs)) for r in contract.regions]
-    for address in sorted(left.changed.keys() | right.changed.keys()):
+    for address in sorted(left.changed.keys() | right.changed.keys()) if contract.compares_memory else ():
         ours, theirs = (side.changed.get(address, before[address]) for side in (left, right))
         if ours == theirs:
             continue
@@ -442,10 +479,9 @@ def first_difference(problem: Problem, inputs: Mapping[str, int], before: HeapVa
         if contract.profile == HISTORICAL or (region is not None and region.observable):
             what = f"byte {address - place.start} of {region.name}" if region else f"the byte at {address:#x}"
             return Mismatch(what, ours, theirs, address)
-    if contract.returns is not None:
-        ours, theirs = (side.value & mask(contract.returns) for side in (left, right))
-        if ours != theirs:
-            return Mismatch("return value", ours, theirs)
+    for name in left.values:
+        if left.values[name] != right.values[name]:
+            return Mismatch(name, left.values[name], right.values[name])
     return None
 
 

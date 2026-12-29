@@ -13,7 +13,6 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from .contract import HISTORICAL, Problem
-from .terms import mask
 from .traces import Mismatch, Output, Sample, extent, first_difference, public_memory, stretches
 
 AGREES, DISAGREES, SKIPPED = "agrees", "disagrees", "skipped"
@@ -63,7 +62,7 @@ def doubt(problem: Problem, sample: Sample, mismatch: Mismatch, replays: Sequenc
 
 
 def shown(problem: Problem, sample: Sample, output: Output) -> dict:
-    """What a caller sees after a function has returned: its observable memory and its return value."""
+    """What a caller sees after a function has returned: its observable memory and its results."""
     contract = problem.contract
     everything = contract.profile == HISTORICAL
     before = public_memory(problem, sample)
@@ -72,9 +71,7 @@ def shown(problem: Problem, sample: Sample, output: Output) -> dict:
     others = {a: b for a, b in output.changed.items() if not any(a in place for place in places.values())}
     if everything and others:
         found["other bytes"] = {hex(first): data.hex() for first, data in stretches(others)}
-    if contract.returns is not None:
-        found["return value"] = hex(output.value & mask(contract.returns))
-    return found
+    return found | {name: hex(value) for name, value in output.values.items()}
 
 
 def replay_to_json(problem: Problem, sample: Sample, replay: Replay) -> dict:

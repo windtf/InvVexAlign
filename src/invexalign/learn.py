@@ -26,7 +26,7 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 
-from .contract import Fact, Party, Problem, Region
+from .contract import Fact, Input, Party, Problem, Region, Result
 from .graph import END, START, Exploration, Graph, Node
 from .isa import FLAGS
 from .loops import loop_locations
@@ -76,12 +76,13 @@ PARITIES = (1, 2, 3, 4)
 # ------------------------------------------------------------------ liveness
 
 
-def live_bits(party: Party, returns: bool) -> dict[str, dict[str, int]]:
-    """The bits of each register that still matter, for each location of a function."""
+def live_bits(party: Party, results: Sequence[Result]) -> dict[str, dict[str, int]]:
+    """The bits of each register that still matter, for each location of a function that leaves some results."""
     abi = party.abi
     kept = {register: mask(bits) for register, bits in map(abi.view, (*abi.callee_saved, abi.stack_pointer, *abi.fixed))}
-    if returns:
-        kept[abi.result] = mask(abi.registers[abi.result])
+    for place in map(party.leaves, results):
+        whole = abi.registers.get(place.register) == 64
+        kept[place.register] = mask(64) if whole else kept.get(place.register, 0) | place.put(0, mask(place.width))
     live: dict[str, dict[str, int]] = {EXIT: kept}
     blocks = party.function.blocks
     changed = True
@@ -94,7 +95,7 @@ def live_bits(party: Party, returns: bool) -> dict[str, dict[str, int]]:
                 if "pc" in leave.registers:
                     wanted.append((leave.registers["pc"], mask(64)))
                 for name, bits in live.get(leave.target, {}).items():
-                    wanted.append((leave.registers.get(name, var(name, abi.registers[name])), bits))
+                    wanted.append((leave.registers[name] if name in leave.registers else var(name, abi.registers[name]), bits))
             needed = {name: bits for name, bits in demanded(wanted).items() if name in abi.registers}
             if needed != live.get(location):
                 live[location] = needed
@@ -144,9 +145,9 @@ def _every_bit(term: Term) -> int:
     return mask(term.sort) if isinstance(term.sort, int) else 1
 
 
-def live_registers(party: Party, returns: bool) -> dict[str, frozenset[str]]:
+def live_registers(party: Party, results: Sequence[Result]) -> dict[str, frozenset[str]]:
     """Registers whose value still matters, for each location of a function."""
-    return {location: frozenset(bits) for location, bits in live_bits(party, returns).items()}
+    return {location: frozenset(bits) for location, bits in live_bits(party, results).items()}
 
 
 # -------------------------------------------------------------------- values
@@ -158,6 +159,14 @@ class Value:
 
     text: str
     term: Term
+
+
+def _whole(item: Input) -> list[Value]:
+    """An input as numbers of 64 bits. A vector has more than one."""
+    term = var(item.name, item.bits)
+    if item.bits <= 64:
+        return [Value(item.name, zext(term, 64))]
+    return [Value(f"{item.name}[{at + 63}:{at}]", extract(at + 63, at, term)) for at in range(0, item.bits, 64)]
 
 
 def lane_widths(party: Party) -> tuple[int, ...]:
@@ -234,15 +243,14 @@ class Vocabulary:
 
     def __init__(self, problem: Problem, pairs: Sequence[Pair]):
         self.problem = problem
-        returns = problem.contract.returns is not None
-        self._live = [live_bits(p, returns) for p in problem.parties]
+        self._live = [live_bits(p, problem.contract.outputs) for p in problem.parties]
         self._widths = [lane_widths(p) for p in problem.parties]
         self._slots = [stack_slots(problem, index, pairs) for index in (0, 1)]
         self._addresses = [loop_addresses(problem, index) for index in (0, 1)]
         # An input that neither function reads explains nothing.
         sides = list(zip(problem.parties, self._live, strict=True))
-        needed = {i.name for i in problem.contract.inputs if any(p.abi.view(p.arguments[i.name])[0] in live[ENTRY] for p, live in sides)}
-        self.inputs = [Value(i.name, zext(var(i.name, i.bits), 64)) for i in problem.contract.inputs if i.name in needed]
+        needed = [i for i in problem.contract.inputs if any(p.entry_name(p.carries(i)) in live[ENTRY] for p, live in sides)]
+        self.inputs = [value for item in needed for value in _whole(item)]
         #: Entry values of whatever the functions overwrite and must put back.
         self.saved = [v for index in (0, 1) for v in self._saved(index)]
         #: Every address that some loop reads or writes, also those that are just a register.
@@ -297,7 +305,7 @@ def loose_bits(problem: Problem, index: int, pairs: Sequence[Pair], most: int = 
     while the lane keeps its value, follows a counter, or can be found in memory.
     """
     party = problem.parties[index]
-    live = live_bits(party, problem.contract.returns is not None)
+    live = live_bits(party, problem.contract.outputs)
     states: dict[str, list[dict[str, object]]] = {at: [] for at in loop_locations(party) if _lanes(party, live[at], 8)}
     values: dict[tuple[str, str], list[set[int]]] = defaultdict(list)
     for pair in pairs:

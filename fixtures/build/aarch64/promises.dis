@@ -1,0 +1,21 @@
+promises.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000010280 <load_element>:
+   10280:      	ldr	w0, [x0, x1, lsl #2]
+   10284:      	ret
+
+0000000000010288 <load_element_by_half>:
+   10288:      	ldr	w0, [x0, w1, uxtw #2]
+   1028c:      	ret
+
+0000000000010290 <count_ones>:
+   10290:      	mov	w2, wzr
+   10294:      	cbz	x0, 0x102a8 <count_ones+0x18>
+   10298:      	sub	x1, x0, #0x1
+   1029c:      	add	w2, w2, #0x1
+   102a0:      	ands	x0, x0, x1
+   102a4:      	b.ne	0x10298 <count_ones+0x8>
+   102a8:      	mov	w0, w2
+   102ac:      	ret

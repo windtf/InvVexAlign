@@ -44,6 +44,7 @@ def run(
         jobs=jobs,
         plan=case.tests,
         limits=case.search.limits,
+        given=case.search.given,
         learn_from_failures=case.search.learn_from_failures,
         rounds=case.search.rounds,
     )

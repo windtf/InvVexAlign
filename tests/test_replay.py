@@ -25,6 +25,7 @@ from invexalign import bundle, engines, image, lift, native
 from invexalign.case import from_mapping, load
 from invexalign.cli import main
 from invexalign.confirm import AGREES, DISAGREES, SKIPPED, Replay, doubt
+from invexalign.contract import RETURN_VALUE
 from invexalign.machine import PUBLIC
 from invexalign.outcome import Outcome, Settings
 from invexalign.run import run
@@ -129,7 +130,7 @@ def test_a_relocatable_image_moves_as_a_whole(name, base):
                 assert "taken by the emulator" in replay.detail or "is not installed" in replay.detail
                 continue
             assert replay.result == AGREES, replay.detail
-            assert replay.output.value & 0xFFFFFFFF == oracle.expected_value(side.symbol, *values.values())
+            assert replay.output.values[RETURN_VALUE] & 0xFFFFFFFF == oracle.expected_value(side.symbol, *values.values())
 
 
 def test_an_address_that_is_taken_in_one_process_may_be_free_in_the_next(monkeypatch):
@@ -469,7 +470,8 @@ def elsewhere(job):
 
 def another_result(job):
     seen = engines.unicorn(job)
-    return dataclasses.replace(seen, output=Output(seen.output.changed, seen.output.value ^ 1))
+    changed = {name: value ^ 1 for name, value in seen.output.values.items()}
+    return dataclasses.replace(seen, output=Output(seen.output.changed, changed))
 
 
 def silent(job):
@@ -548,13 +550,13 @@ def test_the_outputs_of_the_engines_are_compared_with_each_other(far):
     outputs = {"left": mismatch.left, "right": mismatch.right}
 
     def says(**changes):
-        replays = [Replay("unicorn", side, AGREES, "", True, Output({}, value)) for side, value in (outputs | changes).items()]
+        replays = [Replay("unicorn", side, AGREES, "", True, Output({}, {RETURN_VALUE: value})) for side, value in (outputs | changes).items()]
         return doubt(found.problem, sample, mismatch, replays)
 
     assert says() == ""
     assert "do not differ in the same place" in says(left=mismatch.right)
     assert "do not differ in the same place" in says(right=mismatch.right ^ 2)
-    against = [Replay("unicorn", side, AGREES, "", True, Output({}, value)) for side, value in outputs.items()]
+    against = [Replay("unicorn", side, AGREES, "", True, Output({}, {RETURN_VALUE: value})) for side, value in outputs.items()]
     against.append(Replay("native", "right", DISAGREES, "the return value is another", True))
     assert "native disagree about the right function" in doubt(found.problem, sample, mismatch, against)
 

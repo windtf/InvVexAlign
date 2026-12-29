@@ -20,6 +20,9 @@ own, whatever the addresses. Public memory is compared at every address. That
 the functions stay inside their memory is then a separate claim, with the
 assumptions that it needs.
 
+Under this profile a contract can also say that a stack frame is memory like any other,
+which the two functions have in common, or that nobody looks at memory afterwards.
+
 ``diagnostic`` has the rules of ``strict``. It marks a contract that stands in for
 another one, to find out what stops a proof, so its results never count as an
 answer to the original question.
@@ -30,10 +33,11 @@ from __future__ import annotations
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 
-from .isa import Abi
+from .isa import FLAG_WORD, FLAGS_AS_THEY_ARE, Abi, Place
 from .machine import CONSTANTS, PUBLIC, STACK, Access, Function, Runner
 from .smtlib import Assertion
 from .terms import (
+    HEAP,
     FALSE,
     TRUE,
     Term,
@@ -42,6 +46,7 @@ from .terms import (
     bv,
     bvand,
     eq,
+    extract,
     low,
     ne,
     not_,
@@ -50,6 +55,7 @@ from .terms import (
     scaled,
     select,
     sub,
+    substitute,
     ule,
     ult,
     var,
@@ -60,6 +66,12 @@ from .terms import (
 #: The one address at which a goal about whole heaps is tested. It is free, so
 #: an unsatisfiable query rules out a difference at every address.
 WITNESS = var("k", 64)
+#: What a condition calls the memory that both functions start from.
+MEMORY = "memory"
+#: The kind of the facts that say what such a condition does.
+ASSUMED = "contract"
+#: The name of the result that is in the register where the calling convention has it.
+RETURN_VALUE = "return value"
 
 STRICT, HISTORICAL, DIAGNOSTIC = PROFILES = "strict", "historical", "diagnostic"
 
@@ -81,7 +93,7 @@ class Fact:
 
 def _failure(term: Term) -> Term:
     """How a statement fails. Two heaps that are not equal have different bytes at some address, which gets a name."""
-    if term.op == "=" and term.args[0].sort == "Heap":
+    if term.op == "=" and term.args[0].sort == HEAP:
         left, right = term.args
         return ne(select(left, WITNESS), select(right, WITNESS))
     return not_(term)
@@ -92,6 +104,14 @@ def _failure(term: Term) -> Term:
 
 @dataclass(frozen=True)
 class Input:
+    name: str
+    bits: int
+
+
+@dataclass(frozen=True)
+class Result:
+    """What a function leaves in a register for its caller."""
+
     name: str
     bits: int
 
@@ -150,7 +170,7 @@ class Contract:
     regions: tuple[Region, ...] = ()
     #: Width of the return value, or None for a function that returns nothing.
     returns: int | None = None
-    #: Extra conditions on the inputs, as (text, term).
+    #: Extra conditions on the inputs, and on the memory at entry, as (text, term).
     assume: tuple[tuple[str, Term], ...] = ()
     #: Inputs that the contract must allow, as (text, term).
     must_admit: tuple[tuple[str, Term], ...] = ()
@@ -159,6 +179,48 @@ class Contract:
     #: Pairs of regions that do not overlap, by name. Any others may.
     apart: tuple[tuple[str, str], ...] = ()
     profile: str = STRICT
+    #: Results besides the return value.
+    results: tuple[Result, ...] = ()
+    #: Whether the caller looks at memory afterwards, and whether a stack frame is memory like any other,
+    #: at the same place for both functions. Only a historical contract can differ from the usual here.
+    compares_memory: bool = True
+    shared_stack: bool = False
+    #: A historical contract can also say nothing about some runs: about those in which the index register of an
+    #: access to memory has a value outside of a range, and those that enter some block more often than a number.
+    indices: range | None = None
+    rounds: int | None = None
+
+    @property
+    def outputs(self) -> tuple[Result, ...]:
+        """Every result that the caller looks at, the return value first."""
+        return (*((Result(RETURN_VALUE, self.returns),) if self.returns is not None else ()), *self.results)
+
+    def grants(self, condition: Term) -> bool:
+        """Whether a condition that saved evidence takes for granted is one that this contract promises."""
+        if self.indices is None:
+            return False
+        parts = {part for term in (condition, *condition.args) for part in (term, *term.args) if part.sort == 64}
+        return condition.is_const or any(within(part, self.indices) is condition for part in parts)
+
+    @property
+    def left_out(self) -> tuple[str, ...]:
+        """What is promised about whole runs, in words."""
+        found = []
+        if self.indices is not None:
+            found.append(f"every index register is from {self.indices.start:#x} to {self.indices.stop - 1:#x} at each access to memory")
+        if self.rounds is not None:
+            found.append(f"no block of either function runs more than {self.rounds} times")
+        return tuple(found)
+
+    @property
+    def on_inputs(self) -> tuple[tuple[str, Term], ...]:
+        """The extra conditions that are about the inputs alone, and hold throughout."""
+        return tuple((text, term) for text, term in self.assume if MEMORY not in variables(term))
+
+    @property
+    def on_memory(self) -> tuple[tuple[str, Term], ...]:
+        """The extra conditions about the memory at entry. A function may change what they are about."""
+        return tuple((text, term) for text, term in self.assume if MEMORY in variables(term))
 
     def region(self, name: str) -> Region:
         return next(r for r in self.regions if r.name == name)
@@ -187,8 +249,10 @@ class Party:
     label: str
     function: Function
     abi: Abi
-    #: Which register, or half of one, carries each logical input.
+    #: Which register, part of one, or flag carries each logical input.
     arguments: Mapping[str, str]
+    #: The same for each result. One that is not listed is where the calling convention has the return value.
+    results: Mapping[str, str] = field(default_factory=dict)
 
     @property
     def moving(self) -> frozenset[str]:
@@ -197,6 +261,24 @@ class Party:
 
     def now(self, name: str) -> Term:
         return var(f"{self.label}.{name}", self.abi.registers.get(name, 64))
+
+    def carries(self, item: Input) -> Place:
+        """Where a logical input is, down to the bits that it has."""
+        place = self.abi.find(self.arguments[item.name])
+        return Place(place.register, place.low, min(place.width, item.bits))
+
+    def leaves(self, result: Result) -> Place:
+        """Where a result is, down to the bits that count."""
+        place = self.abi.find(self.results.get(result.name, self.abi.result))
+        return Place(place.register, place.low, min(place.width, result.bits))
+
+    def entry_name(self, place: Place) -> str:
+        """The register that holds these bits when the function is entered."""
+        return "cc_dep1" if place.register == FLAG_WORD else place.register
+
+    def part(self, register: str, place: Place) -> Term:
+        """Some bits of what a register holds now."""
+        return extract(place.low + place.width - 1, place.low, self.now(register))
 
     def initially(self, register: str) -> Term:
         """A register's value at entry. If nothing writes it, that is its value everywhere."""
@@ -227,7 +309,7 @@ class Problem:
         self.contract = contract
         self.parties = (left, right)
         self.runners = tuple(Runner(p.function, p.label, p.abi.registers) for p in self.parties)
-        self.heaps = tuple(r.symbol(PUBLIC, "Heap") for r in self.runners)
+        self.heaps = tuple(r.symbol(PUBLIC, HEAP) for r in self.runners)
         self.moving = left.moving | right.moving
         start = [fact for fact in self._entry_facts() if fact.term is not TRUE]
         #: Facts about things that nothing writes, so they hold at every location.
@@ -257,7 +339,7 @@ class Problem:
 
     def premises(self) -> list[Assertion]:
         """What the contract says about the inputs alone."""
-        return [Assertion(term, f"contract: {text}") for text, term in self.contract.assume]
+        return [Assertion(term, f"contract: {text}") for text, term in self.contract.on_inputs]
 
     def domain(self) -> list[Assertion]:
         """What the equivalence claim takes for granted."""
@@ -288,26 +370,33 @@ class Problem:
 
     def _entry_facts(self) -> Iterator[Fact]:
         yield self.heaps_equal("both functions start from the same public memory")
+        for text, term in self.contract.on_memory:
+            yield Fact(ASSUMED, substitute(term, {MEMORY: self.heaps[0]}), f"contract: {text}")
         for party in self.parties:
             for item in self.contract.inputs:
-                name = party.arguments[item.name]
-                register, width = party.abi.view(name)
-                held = low(party.now(register), min(width, item.bits))
-                yield Fact("argument", eq(held, var(item.name, item.bits)), f"{party.label}.{name} = {item.name}")
+                place = party.carries(item)
+                held = party.part(party.entry_name(place), place)
+                yield Fact("argument", eq(held, var(item.name, item.bits)), f"{party.label}.{party.arguments[item.name]} = {item.name}")
+            if party.abi.flags_in:
+                yield Fact("abi", eq(party.now("cc_op"), bv(FLAGS_AS_THEY_ARE, 64)), f"{party.label}: the flags are as the caller left them")
             for name, (register, width) in party.kept.items():
                 same = eq(low(party.now(register), width), low(party.initially(register), width))
                 yield Fact("abi", same, f"{party.label}.{name} has its entry value")
             if party.function.tables:
                 yield Fact("constants", _held(party), f"{party.label}'s tables of constants hold what its image does")
             if party.abi.return_slot:
-                stack = var(f"{party.label}.{STACK}", "Heap")
+                stack = var(f"{party.label}.{PUBLIC if self.contract.shared_stack else STACK}", HEAP)
                 yield Fact("abi", eq(read(stack, party.stack0, 8), party.return_address), f"{party.label}: the return address is on the stack")
             for register, value in party.abi.fixed.items():
                 yield Fact("abi", eq(party.now(register), bv(value, 64)), f"{party.label}.{register} = {value}")
         yield from self._shared_facts()
 
     def _shared_facts(self) -> Iterator[Fact]:
-        """Modes that the caller has set, which are the same for both functions if they have the same ISA."""
+        """A common stack, and modes that the caller has set, which are the same for both functions if they have the same ISA."""
+        if self.contract.shared_stack:
+            left, right = self.parties
+            text = f"{right.label}.{right.abi.stack_pointer} = {left.label}.{left.abi.stack_pointer}"
+            yield Fact("abi", eq(right.now(right.abi.stack_pointer), left.now(left.abi.stack_pointer)), text)
         users: dict[tuple[str, str], list[Party]] = {}
         for party in self.parties:
             for register, count in party.abi.shared.items():
@@ -321,10 +410,10 @@ class Problem:
 
     def _exit_facts(self) -> Iterator[Fact]:
         yield self._output_memory()
-        if self.contract.returns is not None:
-            width = self.contract.returns
-            left, right = (low(p.now(p.abi.result), width) for p in self.parties)
-            yield Fact("return value", eq(left, right), f"the {width}-bit return values are equal")
+        for result in self.contract.outputs:
+            left, right = (p.part(place.register, place) for p in self.parties for place in (p.leaves(result),))
+            text = f"the {result.bits}-bit return values are equal" if result.name == RETURN_VALUE else f"{result.name} is equal, {result.bits} bits"
+            yield Fact("return value", eq(left, right), text)
         for party in self.parties:
             abi, side = party.abi, party.label
             yield Fact("return", eq(party.now("pc"), party.return_address), f"{side} returns to its caller")
@@ -345,6 +434,8 @@ class Problem:
         """Equality of every observable byte."""
         left, right = self.heaps
         regions = self.contract.regions
+        if not self.contract.compares_memory:
+            return Fact("output memory", TRUE, "nobody looks at memory")
         if not regions or self.contract.profile == HISTORICAL:
             return self.heaps_equal("public memory is equal")
         seen = [r for r in regions if r.observable]
@@ -359,7 +450,8 @@ class Problem:
     def permits(self, party: Party, access: Access) -> Term:
         """The condition for an access to be allowed by the contract."""
         if access.region == PUBLIC:
-            return or_(*(area.contains(access.address, access.size) for area in self.contract.areas(access.kind)))
+            named = [area.contains(access.address, access.size) for area in self.contract.areas(access.kind)]
+            return or_(*named, *([self.in_frame(party, access)] if self.contract.shared_stack else []))
         if access.region == CONSTANTS:
             offsets = ((sub(access.address, bv(first, 64)), len(data) - access.size) for first, data in party.function.tables)
             return or_(*(ule(offset, bv(last, 64)) for offset, last in offsets if last >= 0))
@@ -390,7 +482,7 @@ class Problem:
 
 def _held(party: Party) -> Term:
     """The contents of the tables that a function looks things up in, byte by byte."""
-    memory = var(f"{party.label}.{CONSTANTS}", "Heap")
+    memory = var(f"{party.label}.{CONSTANTS}", HEAP)
     contents = ((first + i, byte) for first, data in party.function.tables for i, byte in enumerate(data))
     return and_(*(eq(select(memory, bv(address, 64)), bv(byte, 8)) for address, byte in contents))
 
@@ -423,10 +515,18 @@ def merged(places: Iterable[range]) -> list[range]:
     return found
 
 
+def within(index: Term, allowed: range) -> Term:
+    """That an index register has one of the values that the contract allows."""
+    return and_(ule(bv(allowed.start, 64), index), ule(index, bv(allowed.stop - 1, 64)))
+
+
 def listed(regions: Iterable[Region]) -> str:
     """The names of some regions, for a sentence."""
     *rest, last = (r.name for r in regions)
     return f"{', '.join(rest)} and {last}" if rest else last
 
 
-__all__ = ["DIAGNOSTIC", "HISTORICAL", "PROFILES", "STRICT", "WITNESS", "Contract", "Fact", "Input", "Party", "Problem", "Region", "merged"]
+__all__ = [
+    "ASSUMED", "DIAGNOSTIC", "HISTORICAL", "MEMORY", "PROFILES", "RETURN_VALUE", "STRICT", "WITNESS",
+    "Contract", "Fact", "Input", "Party", "Problem", "Region", "Result", "merged",
+]  # fmt: skip

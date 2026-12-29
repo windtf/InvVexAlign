@@ -61,6 +61,8 @@ LIBRARIES = {
     "arrays": ["arrays.c"],
     "edges": ["edges.c"],
     "frames": ["frames.c", "-fno-omit-frame-pointer", "-mno-omit-leaf-frame-pointer"],
+    "places": ["places.c"],
+    "promises": ["promises.c"],
 }
 #: Programs that lie where a linker script puts them.
 FIXED = {"fixed": ("fixed.c", "fixed.ld")}

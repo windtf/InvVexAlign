@@ -68,6 +68,11 @@ _ARM_FLAGS = frozenset(("NZCV",))
 FLAGS = {"x86_64": _X86_FLAGS, "aarch64": _ARM_FLAGS}
 
 
+def flag_names(isa: str, flags: Iterable[str]) -> frozenset[str]:
+    """The names used here for flags that a calling convention calls ``cf`` or ``zf``."""
+    return frozenset(map(str.upper, flags)) if isa == "x86_64" else _ARM_FLAGS if flags else frozenset()
+
+
 @dataclass(frozen=True)
 class FlagUse:
     """What an instruction does with the condition flags."""
@@ -439,6 +444,14 @@ class Correction:
 
 
 NOTHING = Correction()
+
+
+def index_register(isa: str, instruction: Instruction) -> str:
+    """The whole register that an access to memory multiplies or adds to its base, if there is one."""
+    found = (o.mem.index for o in instruction.operands if o.type == _MEMORY and o.mem.index)
+    if instruction.mnemonic in _X86_ADDRESS_ONLY or (index := next(found, None)) is None:
+        return ""
+    return registers.whole(isa, instruction.reg_name(index))
 
 
 def correction(isa: str, instruction: Instruction) -> Correction:

@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import importlib.metadata
 import pathlib
+import signal
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from itertools import zip_longest
@@ -20,10 +21,11 @@ from itertools import zip_longest
 from . import native as process
 from .confirm import AGREES, DISAGREES, SIDES, SKIPPED, Replay, Replayer
 from .contract import HISTORICAL, Party, Problem
+from .isa import FLAG_WORD
 from .machine import PUBLIC, RETURNED, STACK, Trace, run
 from .native import EXECUTE, PAGE, READ, WRITE, Area
 from .terms import mask
-from .traces import Output, Sample, Setup, output_of, prepare
+from .traces import Output, Sample, Setup, flag_mask, output_of, prepare, results_in
 
 #: Longest run of the lifted code, in blocks, and of the others, in seconds.
 BLOCKS, SECONDS = 1 << 20, 20
@@ -49,9 +51,16 @@ class Job:
 
     @property
     def private(self) -> range:
-        """The stack frame, up to and including the return address."""
-        (first, end, _) = self.setup.layout[STACK][1]
+        """The stack frame, up to and including the return address. It is empty where a frame is memory like any other."""
+        if not (places := self.setup.layout[STACK]):
+            return range(0)
+        (first, end, _) = places[1]
         return range(first, end)
+
+    @property
+    def flags(self) -> int:
+        """The condition flags that the caller has set, in the processor's own word."""
+        return self.setup.registers["cc_dep1"] & flag_mask(self.party) if self.party.abi.flags_in else 0
 
     @property
     def open(self) -> bool:
@@ -145,7 +154,8 @@ def _memory(job: Job, loaded: Program, pages: Mapping[int, bool]) -> list[Area]:
         found += [taken(public, area.address, len(area.data)) for area in loaded.variables]
     else:
         found = [*loaded.variables, *(taken(public, first, end - first) for first, end, _ in job.setup.layout[PUBLIC])]
-    return [*found, *loaded.fixed, taken(stack, job.private.start, len(job.private))]
+    frame = [taken(stack, job.private.start, len(job.private))] if job.private else []
+    return [*found, *loaded.fixed, *frame]
 
 
 # ------------------------------------------------------------------- unicorn
@@ -159,6 +169,8 @@ def unicorn(job: Job) -> Observed:
     except ImportError as problem:
         raise Skip("unicorn is not installed") from problem
     abi, setup = job.party.abi, job.setup
+    if abi.isa == "x86_64" and (vector := next((line for line in _listing(job.party) if line.startswith("v")), None)):
+        raise Skip(f"unicorn does not know AVX, and may take {vector} for something else")
     if abi.isa == "x86_64":
         machine, names, prefix = uc.Uc(uc.UC_ARCH_X86, uc.UC_MODE_64), x86_const, "UC_X86_REG_"
     elif abi.isa == "aarch64":
@@ -193,6 +205,8 @@ def unicorn(job: Job) -> Observed:
                 machine.reg_write(names.UC_X86_REG_MXCSR, _mxcsr(value))
             elif (number := getattr(names, prefix + name.upper(), None)) is not None:
                 machine.reg_write(number, value)
+        flags = names.UC_X86_REG_EFLAGS if abi.isa == "x86_64" else names.UC_ARM64_REG_NZCV
+        machine.reg_write(flags, job.flags | 2 if abi.isa == "x86_64" else job.flags)  # the second bit of EFLAGS is always set
     except uc.UcError as problem:
         raise Skip(f"unicorn cannot start from this state: {problem}") from problem
 
@@ -216,6 +230,8 @@ def unicorn(job: Job) -> Observed:
     try:
         machine.emu_start(job.party.function.address, setup.return_address, timeout=SECONDS * 1_000_000)
     except uc.UcError as problem:
+        if problem.errno == uc.UC_ERR_INSN_INVALID:
+            raise Skip("unicorn does not know one of the instructions") from problem
         ending = str(problem)
     if watched.unknown:
         raise Skip(watched.unknown)
@@ -225,8 +241,10 @@ def unicorn(job: Job) -> Observed:
         return Observed(False, detail=watched.stray or ending or "it did not return in time", record=record, accesses=watched.accesses)
     after = {address: machine.mem_read(address, 1)[0] for address in watched.written if address not in job.private}
     changed = {address: byte for address, byte in after.items() if byte != public[address]}
-    registers = {name: machine.reg_read(getattr(names, prefix + name.upper())) for name in _compared(job.party)}
-    return Observed(True, Output(changed, registers[abi.result]), registers, record=record, accesses=watched.accesses)
+    registers = {name: machine.reg_read(getattr(names, prefix + name.upper())) for name in _compared(job)}
+    if abi.flags_out:
+        registers[FLAG_WORD] = machine.reg_read(flags)
+    return Observed(True, Output(changed, results_in(job.problem, job.party, registers)), registers, record=record, accesses=watched.accesses)
 
 
 class _Watch:
@@ -294,19 +312,40 @@ def native(job: Job) -> Observed:
     control = _mxcsr(setup.registers["sseround"]) if "sseround" in setup.registers else None
     try:
         by = process.describe(abi.isa)
+        if not process.runner(abi.isa) and (line := _taken_for_another(job.party)):
+            raise Skip(f"this processor is too old for {line}, and would take it for something else")
         areas = _memory(job, loaded, job.trace.pages)
-        end = process.call(abi.isa, areas, setup.registers, job.party.function.address, setup.return_address, control=control, seconds=SECONDS)
+        start = setup.registers, job.party.function.address, setup.return_address
+        end = process.call(abi.isa, areas, *start, flags=job.flags, control=control, seconds=SECONDS)
     except process.Unavailable as problem:
         raise Skip(str(problem)) from problem
     if any(page in job.trace.pages for place in loaded.unknown for page in (place.start // PAGE, (place.stop - 1) // PAGE)):
         raise Skip("it uses memory that only a full loader fills in")
     record = {"version": by, **loaded.record}
+    if end.signal == signal.SIGILL:
+        raise Skip("this processor does not know one of the instructions")
     if end.signal:
         return Observed(False, detail="it did not return in time" if end.signal < 0 else f"it was ended by signal {end.signal}", record=record)
     changed = {address: byte for address, byte in end.changed.items() if address not in job.private}
     if stray := next((a for a in changed if not any(first <= a < last and w for first, last, w in setup.layout[PUBLIC])), None):
         return Observed(False, detail=f"it changed the byte at {stray:#x}, which is outside the allowed memory", record=record)
-    return Observed(True, Output(changed, end.registers[abi.result]), end.registers, record=record)
+    registers = {**end.registers, FLAG_WORD: end.flags}
+    return Observed(True, Output(changed, results_in(job.problem, job.party, registers)), registers, record=record)
+
+
+#: Instructions that an older processor takes for others without a word, and the feature that they need.
+_SILENT = {"lzcnt": "abm", "tzcnt": "bmi1"}
+
+
+def _taken_for_another(party: Party) -> str:
+    """The first such instruction of a function, if this processor lacks its feature."""
+    names = {name for name, feature in _SILENT.items() if feature not in process.features()}
+    return next((line for line in _listing(party) if line.split()[0] in names), "")
+
+
+def _listing(party: Party) -> Iterable[str]:
+    """The instructions of a function, as people read them."""
+    return (f"{text} at {at}" for block in party.function.blocks.values() for at, text in block.instructions)
 
 
 def _mxcsr(rounding: int) -> int:
@@ -352,9 +391,10 @@ def _replay(name: str, side: str, job: Job) -> Replay:
     return Replay(name, side, DISAGREES if difference else AGREES, difference or seen.detail, engine.independent, seen.output, seen.record)
 
 
-def _compared(party: Party) -> set[str]:
+def _compared(job: Job) -> set[str]:
     """The registers that matter to a caller."""
-    return {party.abi.result, *(register for register, _ in party.kept.values())}
+    results = {job.party.leaves(result).register for result in job.problem.contract.outputs} - {FLAG_WORD}
+    return results | {register for register, _ in job.party.kept.values()}
 
 
 def _compare(job: Job, expected: Observed, seen: Observed) -> str:
@@ -370,9 +410,9 @@ def _compare(job: Job, expected: Observed, seen: Observed) -> str:
         a, b = (run.changed.get(address, before[address]) for run in (expected.output, seen.output))
         if a != b:
             return f"the byte at {address:#x} is {a:#04x} when lifted and {b:#04x} here"
-    returns = job.problem.contract.returns
-    if returns is not None and (expected.output.value ^ seen.output.value) & mask(returns):
-        return f"the return value is {expected.output.value & mask(returns):#x} when lifted and {seen.output.value & mask(returns):#x} here"
+    for name, value in expected.output.values.items():
+        if value != seen.output.values[name]:
+            return f"the {name} is {value:#x} when lifted and {seen.output.values[name]:#x} here"
     for name, (register, width) in job.party.kept.items():
         a, b = (run.registers[register] & mask(width) for run in (expected, seen))
         if a != b:

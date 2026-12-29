@@ -15,6 +15,7 @@ from .contract import STRICT, Problem
 from .graph import Graph
 from .rules import EQUIVALENCE, SAFETY, TERMINATION, Obligation, Rank, claim_of, loops_without_rank
 from .solver import SAT, UNSAT, Answer, Budget, Solver
+from .terms import Term
 from .traces import Mismatch, Pair, TestPlan
 
 if TYPE_CHECKING:
@@ -36,6 +37,16 @@ class Limits:
 
 
 @dataclass(frozen=True)
+class Given:
+    """A condition on a state of each function, from somebody who knows which moments of the two belong together."""
+
+    text: str
+    term: Term
+    #: Whether public memory has to be equal, too.
+    heap: bool = False
+
+
+@dataclass(frozen=True)
 class Settings:
     solver: Solver
     #: Runs every final query again. It can only ever block a verdict.
@@ -46,6 +57,8 @@ class Settings:
     jobs: int = 4
     plan: TestPlan = field(default_factory=TestPlan)
     limits: Limits = field(default_factory=Limits)
+    #: The only alignment predicate to try, if there is one. A proof that needs it has had help.
+    given: Given | None = None
     #: Use inputs found by the solver as new training runs.
     learn_from_failures: bool = True
     rounds: int = 4

@@ -5,8 +5,10 @@ A case is TOML. ``[left]``, ``[right]`` and ``[contract]`` say what is claimed.
 can only ever turn an answer into UNKNOWN. Unknown keys are errors, so a
 misspelt assumption is never silently dropped.
 
-Schema 1 knows one buffer, whose base is an argument. Schema 2 adds any number of
-``[[contract.regions]]``, also at fixed addresses, and the contract's profile.
+Schema 1 knows one buffer, whose base is an argument, and one return value. Schema 2 adds
+any number of ``[[contract.regions]]``, also at fixed addresses, and the contract's
+profile. Its functions may have a calling convention of their own, with inputs and named
+results in any register, part of a register or condition flag.
 """
 
 from __future__ import annotations
@@ -21,15 +23,17 @@ from itertools import combinations, pairwise
 from typing import Any
 
 from . import isa
-from .contract import PROFILES, STRICT, Contract, Input, Party, Problem, Region
-from .machine import Function
-from .outcome import Limits
+from .contract import HISTORICAL, MEMORY, PROFILES, STRICT, Contract, Input, Party, Problem, Region, Result
+from .machine import PUBLIC, STACK, Function
+from .outcome import Given, Limits
 from .smtlib import Reader, SyntaxProblem
 from .solver import Budget
-from .terms import BOOL, Term, bv, var
+from .terms import BOOL, HEAP, Term, bv, var
 from .traces import PATTERNS, StateFile, TestPlan
 
 SCHEMAS = (1, 2)
+#: How many bits an input or a result can have. Those that fit no general register came with schema 2.
+WIDTHS = {1: (8, 16, 32, 64), 2: (1, 8, 16, 32, 64, 128, 256)}
 
 
 class CaseError(ValueError):
@@ -43,8 +47,10 @@ class Side:
     binary: pathlib.Path
     sha256: str
     symbol: str
+    #: The calling convention, as this function keeps to it.
     abi: isa.Abi
     arguments: Mapping[str, str]
+    results: Mapping[str, str] = field(default_factory=dict)
 
     def check_binary(self) -> None:
         """The proof is about these exact bytes, so refuse any others."""
@@ -87,6 +93,7 @@ class MemoryPlan:
 @dataclass(frozen=True)
 class SearchPlan:
     limits: Limits = field(default_factory=Limits)
+    given: Given | None = None
     rounds: int = 4
     learn_from_failures: bool = True
 
@@ -105,6 +112,11 @@ class Case:
     #: The file's own contents, for the evidence bundle.
     source: Mapping[str, Any]
 
+    @property
+    def assistance(self) -> str:
+        """What the case gives away about the proof."""
+        return "none" if self.search.given is None else f"the alignment predicate {self.search.given.text}"
+
     def check_files(self) -> None:
         """Whether all the files that the case names are there, with the contents that it expects."""
         for side in (self.left, self.right):
@@ -118,7 +130,8 @@ class Case:
                 raise CaseError(f"tests.states: {state.name} gives no value for {', '.join(sorted(missing))}")
 
     def problem(self, left: Function, right: Function) -> Problem:
-        parties = [Party(label, f, side.abi, side.arguments) for label, f, side in (("L", left, self.left), ("R", right, self.right))]
+        sides = ("L", left, self.left), ("R", right, self.right)
+        parties = [Party(label, f, side.abi, side.arguments, side.results) for label, f, side in sides]
         return Problem(self.contract, *parties)
 
 
@@ -192,7 +205,7 @@ def from_mapping(data: Mapping[str, Any], folder: pathlib.Path) -> Case:
         raise CaseError(f"name must be lower-case words joined by dashes or underscores, not {name!r}")
     title = top.take("title", str, name)
     contract = _contract(top.table("contract"), schema)
-    left, right = (_side(top.table(side), folder, contract) for side in ("left", "right"))
+    left, right = (_side(top.table(side), folder, contract, schema) for side in ("left", "right"))
     case = Case(
         name=name,
         title=title,
@@ -200,7 +213,7 @@ def from_mapping(data: Mapping[str, Any], folder: pathlib.Path) -> Case:
         right=right,
         contract=contract,
         tests=_tests(top.table("tests"), contract, folder),
-        search=_search(top.table("search")),
+        search=_search(top.table("search"), _names(contract, left, right)),
         solver=_solver(top.table("solver")),
         memory=_memory(top.table("memory")),
         source=data,
@@ -209,7 +222,7 @@ def from_mapping(data: Mapping[str, Any], folder: pathlib.Path) -> Case:
     return case
 
 
-def _side(table: _Table, folder: pathlib.Path, contract: Contract) -> Side:
+def _side(table: _Table, folder: pathlib.Path, contract: Contract, schema: int) -> Side:
     try:
         abi = isa.find(table.take("isa", str, required=True), table.take("abi", str, required=True))
     except ValueError as problem:
@@ -218,42 +231,64 @@ def _side(table: _Table, folder: pathlib.Path, contract: Contract) -> Side:
     if not re.fullmatch(r"[0-9a-f]{64}", digest):
         raise CaseError(f"{table.name('sha256')} must be 64 lower-case hex digits")
     arguments = table.take("arguments", dict, required=True)
-    wanted = {i.name: i.bits for i in contract.inputs}
-    if arguments.keys() != wanted.keys():
-        raise CaseError(f"{table.name('arguments')} must name a register for each of {', '.join(wanted)}")
-    used = set()
-    for name, register in arguments.items():
-        try:
-            full, width = abi.view(register)
-        except (ValueError, TypeError) as problem:
-            raise CaseError(f"{table.name('arguments')}.{name}: {problem}") from problem
-        if width < wanted[name]:
-            raise CaseError(f"{table.name('arguments')}.{name}: {register} holds {width} bits, but {name} has {wanted[name]}")
-        if full not in abi.arguments or full in used:
-            raise CaseError(f"{table.name('arguments')}.{name}: {register} is not a free argument register of {abi.name}")
-        used.add(full)
+    given = _places(table.name("arguments"), arguments, {i.name: i.bits for i in contract.inputs}, abi)
+    used: set[tuple[str, int]] = set()
+    for name, place in given.items():
+        bits = {(place.register, place.low + n) for n in range(place.width)}
+        if used & bits or (schema == 1 and place.register not in abi.arguments):
+            raise CaseError(f"{table.name('arguments')}.{name}: {arguments[name]} is not a free argument register of {abi.name}")
+        used |= bits
+    results: dict[str, str] = {}
+    left: dict[str, isa.Place] = {}
+    clobbers: tuple[str, ...] = ()
+    if schema >= 2:
+        results = table.take("results", dict, {})
+        left = _places(table.name("results"), results, {r.name: r.bits for r in contract.results}, abi)
+        clobbers = table.list_of("clobbers", str, ())
+        if unknown := [name for name in clobbers if name not in abi.callee_saved]:
+            raise CaseError(f"{table.name('clobbers')}: {abi.name} does not ask a function to preserve {unknown[0]}")
+    # What carries a result cannot also be preserved.
+    taken = {place.register for place in left.values()}
+    lost = {*clobbers, *(name for name in abi.callee_saved if abi.find(name).register in taken)}
+    flags_in = {arguments[name] for name, place in given.items() if place.register == isa.FLAG_WORD}
+    flags_out = {results[name] for name, place in left.items() if place.register == isa.FLAG_WORD}
     side = Side(
         binary=folder / table.take("binary", str, required=True),
         sha256=digest,
         symbol=table.take("symbol", str, required=True),
-        abi=abi,
+        abi=abi.changed(lost, flags_in, flags_out),
         arguments=arguments,
+        results=results,
     )
     table.done()
     return side
 
 
+def _places(where: str, named: Mapping[str, Any], wanted: Mapping[str, int], abi: isa.Abi) -> dict[str, isa.Place]:
+    """Where each input or result is, for registers that a caller can put something into and look at."""
+    if named.keys() != wanted.keys():
+        raise CaseError(f"{where} must name a register for each of {', '.join(wanted) or 'nothing'}")
+    reserved = {abi.stack_pointer, abi.link_register, *abi.fixed, *abi.shared, *isa.FLAGS}
+    found = {}
+    for name, register in named.items():
+        try:
+            place = found[name] = abi.find(register)
+        except (ValueError, TypeError) as problem:
+            raise CaseError(f"{where}.{name}: {problem}") from problem
+        if place.width < wanted[name]:
+            raise CaseError(f"{where}.{name}: {register} holds {place.width} bits, but {name} has {wanted[name]}")
+        if place.register in reserved:
+            raise CaseError(f"{where}.{name}: {register} has a use of its own in {abi.name}")
+    return found
+
+
 def _contract(table: _Table, schema: int) -> Contract:
-    widths = table.take("inputs", dict, required=True)
-    inputs = []
-    for name, bits in widths.items():
-        if not re.fullmatch(r"[A-Z][A-Za-z0-9_]*", name):
-            raise CaseError(f"{table.name('inputs')}: {name!r} must start with a capital letter and hold only letters, digits and _")
-        if name in ("L", "R") or bits not in (8, 16, 32, 64):
-            raise CaseError(f"{table.name('inputs')}.{name}: an input is 8, 16, 32 or 64 bits wide and not called L or R")
-        inputs.append(Input(name, bits))
+    inputs = [Input(*item) for item in _named(table, "inputs", "an input", schema).items()]
     symbols = {i.name: var(i.name, i.bits) for i in inputs}
     regions, apart, profile = [], (), STRICT
+    results: tuple[Result, ...] = ()
+    compares_memory, shared_stack = True, False
+    indices, rounds = None, None
     if "buffer" in table.data:
         regions.append(_region(table.table("buffer"), symbols, "buffer"))
     if schema >= 2:
@@ -262,6 +297,17 @@ def _contract(table: _Table, schema: int) -> Contract:
         profile = table.take("profile", str, STRICT)
         if profile not in PROFILES:
             raise CaseError(f"{table.name('profile')} must be {' or '.join(PROFILES)}")
+        results = tuple(Result(*item) for item in _named(table, "results", "a result", schema).items())
+        compares_memory = _choice(table, "memory", "compared", "ignored")
+        shared_stack = not _choice(table, "frames", "private", "shared")
+        if (bounds := table.list_of("indices", int, ())) and (len(bounds) != 2 or not 0 <= bounds[0] <= bounds[1] < 1 << 64):
+            raise CaseError(f"{table.name('indices')} must be the lowest and the highest value that an index register may have")
+        indices = range(bounds[0], bounds[1] + 1) if bounds else None
+        rounds = table.take("rounds", int, None)
+        if rounds is not None and rounds < 1:
+            raise CaseError(f"{table.name('rounds')} must be at least 1")
+        if profile != HISTORICAL and (shared_stack or not compares_memory or indices is not None or rounds is not None):
+            raise CaseError(f"{table.where}: only a {HISTORICAL} contract can have a shared stack, ignore memory, or leave out some runs")
     returns = table.take("returns", int)
     if returns is not None and returns not in (8, 16, 32, 64):
         raise CaseError(f"{table.name('returns')} must be 8, 16, 32 or 64 bits")
@@ -272,30 +318,58 @@ def _contract(table: _Table, schema: int) -> Contract:
         inputs=tuple(inputs),
         regions=tuple(regions),
         returns=returns,
-        assume=_conditions(table, "assume", symbols),
+        assume=_conditions(table, "assume", symbols if schema == 1 else {**symbols, MEMORY: var(MEMORY, HEAP)}),
         must_admit=_conditions(table, "must_admit", symbols),
         stack=stack,
         apart=apart,
         profile=profile,
+        results=results,
+        compares_memory=compares_memory,
+        shared_stack=shared_stack,
+        indices=indices,
+        rounds=rounds,
     )
-    if not regions and returns is None:
+    if not contract.outputs and not (compares_memory and (regions or profile == HISTORICAL)):
         raise CaseError("the contract has no output: give it a buffer or a return value")
     table.done()
     return contract
+
+
+def _named(table: _Table, key: str, one: str, schema: int) -> dict[str, int]:
+    """Inputs or results, each with its number of bits."""
+    found = table.take(key, dict, {}, required=key == "inputs")
+    *some, last = WIDTHS[schema]
+    for name, bits in found.items():
+        if not re.fullmatch(r"[A-Z][A-Za-z0-9_]*", name):
+            raise CaseError(f"{table.name(key)}: {name!r} must start with a capital letter and hold only letters, digits and _")
+        if name in ("L", "R") or type(bits) is not int or bits not in WIDTHS[schema]:
+            raise CaseError(f"{table.name(key)}.{name}: {one} is {', '.join(map(str, some))} or {last} bits wide and not called L or R")
+    return found
+
+
+def _choice(table: _Table, key: str, usual: str, other: str) -> bool:
+    """Whether a setting with two values has the usual one."""
+    if (value := table.take(key, str, usual)) not in (usual, other):
+        raise CaseError(f"{table.name(key)} must be {usual} or {other}, not {value!r}")
+    return value == usual
 
 
 def _conditions(table: _Table, key: str, symbols: Mapping[str, Term]) -> tuple[tuple[str, Term], ...]:
     """Conditions on the inputs, written as SMT-LIB terms with a plain-word name."""
     found = []
     for text, source in table.take(key, dict, {}).items():
-        try:
-            term = Reader(symbols).read(source)
-        except (SyntaxProblem, TypeError) as problem:
-            raise CaseError(f"{table.name(key)}: {text!r}: {problem}") from problem
-        if term.sort != BOOL:
-            raise CaseError(f"{table.name(key)}: {text!r} is not a condition")
-        found.append((text, term))
+        found.append((text, _condition(table.name(key), text, source, symbols)))
     return tuple(found)
+
+
+def _condition(where: str, text: str, source: str, symbols: Mapping[str, Term]) -> Term:
+    try:
+        term = Reader(symbols).read(source)
+    except (SyntaxProblem, TypeError) as problem:
+        raise CaseError(f"{where}: {text!r}: {problem}") from problem
+    if term.sort != BOOL:
+        raise CaseError(f"{where}: {text!r} is not a condition")
+    return term
 
 
 def _regions(table: _Table, symbols: Mapping[str, Term]) -> list[Region]:
@@ -414,11 +488,25 @@ def _pools(table: _Table, contract: Contract) -> dict[str, tuple[int, ...]]:
     return {name: tuple(values) for name, values in pools.data.items()}
 
 
-def _search(table: _Table) -> SearchPlan:
+def _names(contract: Contract, left: Side, right: Side) -> dict[str, Term]:
+    """What a condition on both states can be about: the inputs, and the registers and memory of each side."""
+    found = {i.name: var(i.name, i.bits) for i in contract.inputs}
+    for label, side in (("L", left), ("R", right)):
+        found |= {f"{label}.{name}": var(f"{label}.{name}", bits) for name, bits in side.abi.registers.items()}
+        found |= {f"{label}.{name}": var(f"{label}.{name}", HEAP) for name in (PUBLIC, STACK)}
+    return found
+
+
+def _search(table: _Table, names: Mapping[str, Term]) -> SearchPlan:
     default = SearchPlan()
     limits = {f.name: table.take(f.name, int, f.default) for f in fields(Limits)}
+    text, heap = table.take("predicate", str, ""), table.take("predicate_with_memory", bool, False)
+    given = Given(text, _condition(table.name("predicate"), text, text, names), heap) if text else None
+    if heap and not text:
+        raise CaseError(f"{table.name('predicate_with_memory')} needs a predicate")
     plan = SearchPlan(
         limits=Limits(**limits),
+        given=given,
         rounds=table.take("rounds", int, default.rounds),
         learn_from_failures=table.take("learn_from_failures", bool, default.learn_from_failures),
     )

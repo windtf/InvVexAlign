@@ -29,7 +29,7 @@ from typing import Any
 from . import __version__
 from .case import Case, from_mapping
 from .confirm import SIDES, replay_to_json, shown
-from .contract import HISTORICAL, STRICT, Fact, Problem
+from .contract import ASSUMED, HISTORICAL, STRICT, Fact, Problem
 from .graph import END, START, Edge, Graph, Node, explore, make_graph
 from .machine import STACK, Check, Function, Open
 from .outcome import DIFFERENT, EQUIVALENT, Attempt, Checked, Outcome
@@ -63,7 +63,12 @@ def model(problem: Problem) -> Iterator[str]:
             yield f"{party.label} reads up to {len(places)} bytes of constants in its own image. They hold what the file says, and nothing writes to them."
     if problem.contract.profile == HISTORICAL:
         yield "The memory accesses of both functions do not fault. Whether they stay in the named memory is a separate claim."
-        yield "The stack frame of each function is an array of its own, apart from public memory, whatever the stack pointer is."
+        if problem.contract.shared_stack:
+            yield "Both functions start with the same stack pointer, and their stack is public memory like any other."
+        else:
+            yield "The stack frame of each function is an array of its own, apart from public memory, whatever the stack pointer is."
+        if not problem.contract.compares_memory:
+            yield "Nobody looks at memory afterwards. Only the results in registers are compared."
     elif any(isinstance(e, Check) for e in events):
         yield "The named memory and the stacks are ordinary memory: a valid access does not fault, unless its instruction needs an aligned address."
     else:
@@ -321,6 +326,8 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
         if name != SAFETY or not strict
     ]
     assumed = [a.note for a in (problem.assumptions() if strict else problem.premises())]
+    assumed += [fact.text for fact in problem.at_entry if fact.kind == ASSUMED]
+    assumed += [f"contract: {text}" for text in problem.contract.left_out]
     further = [a.note for a in problem.assumptions() if a.note not in assumed]
     counters: dict[str, Any] = {
         "tests": dict(Counter(p.sample.split for p in outcome.pairs)),
@@ -344,6 +351,7 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
         "reason": outcome.reason,
         "claims": claims,
         "contract profile": problem.contract.profile,
+        "assistance": case.assistance,
         "assumptions": [*assumed, *model(problem)],
         **({"further assumptions of the claims about memory": further} if further else {}),
         "functions": {
@@ -427,6 +435,12 @@ def _read(folder: pathlib.Path) -> Bundle:
         raise ValueError(f"there is no machine code for {' and '.join(bare)}")
     if (result.get("contract profile", STRICT) if result["schema"] == 1 else result["contract profile"]) != problem.contract.profile:
         raise ValueError(f"result.json is about another contract profile than the {problem.contract.profile} one in case.json")
+    for party in problem.parties:
+        granted = (e for b in party.function.blocks.values() for e in b.events if isinstance(e, Check) and e.granted)
+        if broken := next((e for e in granted if not problem.contract.grants(e.condition)), None):
+            raise ValueError(f"{party.function.symbol} takes for granted what the contract does not promise: {broken.fault} at {broken.at}")
+    if result.get("assistance", case.assistance) != case.assistance:
+        raise ValueError(f"result.json says that the search had this help: {result['assistance']}. According to case.json it had: {case.assistance}")
     alignment = data("alignment.json")
     graph = make_graph(Edge(tuple(e["left"]), tuple(e["right"])) for e in alignment["edges"])
     if [e["name"] for e in alignment["edges"]] != [graph.edge_name(e) for e in graph.edges]:

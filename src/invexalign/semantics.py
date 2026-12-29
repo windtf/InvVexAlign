@@ -38,8 +38,9 @@ from angr.state_plugins.plugin import SimStatePlugin
 from . import instructions as listing
 from . import operations
 from . import terms as t
+from .contract import within
 from .instructions import NOTHING, Correction
-from .isa import FLAGS, Abi, place
+from .isa import FLAG_WORD, FLAGS, Abi, place
 from .machine import CONSTANTS, EXIT, MISALIGNED_STACK, PUBLIC, STACK, UNEXPECTED_FLAGS, Check, Event, Exit, Load, Open, Store, merge_exits
 from .terms import Term
 
@@ -60,6 +61,8 @@ _HELPERS: dict[str, int | None] = {
     "arm64g_calculate_flag_c": 0,
     "arm64g_calculate_flag_v": 0,
 }
+#: The helper that puts all flags into the word that the processor keeps them in.
+_ALL_FLAGS = {"x86_64": "amd64g_calculate_rflags_all", "aarch64": "arm64g_calculate_flags_nzcv"}
 
 
 _LANES = r"(?:8|16|32|64)"
@@ -212,7 +215,7 @@ class SymbolicMemory(SimStatePlugin):
         start: int,
         events: tuple[Event, ...] = (),
         ordinary: Callable[[int, int], bool] = lambda address, size: False,
-        frame: Collection[str] = (),
+        frame: Collection[str] | None = (),
         corrections: Mapping[int, Correction] | None = None,
         tables: Callable[[Term], Collection[range]] = lambda address: (),
     ):
@@ -225,8 +228,8 @@ class SymbolicMemory(SimStatePlugin):
         self.events = events
         #: Whether a range at a fixed address is memory like any other, because the contract says so.
         self.ordinary = ordinary
-        #: Registers that may point into the function's own stack frame.
-        self.frame = frozenset((str(stack.param), *frame))
+        #: Registers that may point into the function's own stack frame. None if that is memory like any other.
+        self.frame = frozenset() if frame is None else frozenset((str(stack.param), *frame))
         #: Where the processor does something else than the lifted code says, by the address of the instruction.
         self.corrections = corrections or {}
         #: The tables of constants that an address may point into.
@@ -236,7 +239,7 @@ class SymbolicMemory(SimStatePlugin):
 
     @SimStatePlugin.memo
     def copy(self, _memo: object) -> SymbolicMemory:
-        settings = self.ordinary, self.frame, self.corrections, self.tables
+        settings = self.ordinary, self.frame or None, self.corrections, self.tables
         found = SymbolicMemory(self.translate, self.constants, self.stack, self.start, self.events, *settings)
         found.operand = self.operand
         return found
@@ -311,9 +314,9 @@ class SymbolicMemory(SimStatePlugin):
         self._expect_aligned(addr, value.sort // 8)  # type: ignore[operator]
         self._record(Store(self._here(), self.translate(addr), value, self._region(addr), guard, self._reached()))
 
-    def expect(self, condition: Term, fault: str) -> None:
-        """Note that the processor faults here unless a condition holds."""
-        check = Check(self._here(), condition, fault, self._reached())
+    def expect(self, condition: Term, fault: str, *, granted: bool = False) -> None:
+        """Note that the processor faults here unless a condition holds, or that the contract grants the condition."""
+        check = Check(self._here(), condition, fault, self._reached(), granted)
         if condition is not t.TRUE and check not in self.events:
             self._record(check)
 
@@ -377,9 +380,11 @@ class _Leaving:
 class RecordingEngine(HeavyVEXMixin):
     """angr's VEX engine, with every exit written down and nothing approximated."""
 
-    def __init__(self, project: Any, abi: Abi, flag_operations: Collection[int | None]):
+    def __init__(self, project: Any, abi: Abi, flag_operations: Collection[int | None], indices: Mapping[int, tuple[str, range]]):
         super().__init__(project)
         self.abi = abi
+        #: For some instructions by address, the index register and the values that the contract allows it to have there.
+        self.indices = indices
         #: What the flag operation can be when the block starts. None stands for
         #: whatever the function's caller left there.
         self.flag_operations = flag_operations
@@ -405,6 +410,10 @@ class RecordingEngine(HeavyVEXMixin):
 
     def _handle_vex_stmt_IMark(self, stmt: Any) -> None:
         super()._handle_vex_stmt_IMark(stmt)
+        if self.state.scratch.ins_addr in self.indices:
+            name, allowed = self.indices[self.state.scratch.ins_addr]
+            index = self.state.memory.translate(self._register(name))
+            self.state.memory.expect(within(index, allowed), f"{name} is not an index that the contract allows", granted=True)
         if self.correction.stack_is_base:
             stack = self._register(self.abi.stack_pointer)
             self._side_exit(stack[3:0] != 0, MISALIGNED_STACK, "Ijk_Boring")
@@ -432,6 +441,8 @@ class RecordingEngine(HeavyVEXMixin):
         if jumpkind not in ("Ijk_Boring", "Ijk_Ret"):
             self._refuse(jumpkind.removeprefix("Ijk_").replace("_", "-").lower())
         registers = {name: self._register(name) for name in self.abi.registers}
+        if jumpkind == "Ijk_Ret" and self.abi.flags_out:
+            registers[FLAG_WORD] = self._perform_vex_expr_CCall(_ALL_FLAGS[self.abi.isa], "Ity_I64", [registers[name] for name in FLAGS])
         reached = claripy.And(self.state.scratch.guard, guard)
         self.exits.append(_Leaving(self.state.scratch.ins_addr, reached, target, jumpkind, registers, len(self.state.memory.events)))
 
@@ -625,14 +636,15 @@ def execute(
     flag_operations: Collection[int | None],
     *,
     ordinary: Callable[[int, int], bool] = lambda address, size: False,
-    frame: Collection[str] = (),
+    frame: Collection[str] | None = (),
     corrections: Mapping[int, Correction] | None = None,
     tables: Callable[[Term], Collection[range]] = lambda address: (),
+    indices: Mapping[int, tuple[str, range]] | None = None,
 ) -> Effect:
     """Run one block of the function that occupies ``code``, from an arbitrary state."""
     translate = Translator({**abi.registers, **{name: 8 * place(abi.isa, name)[1] for name in abi.ignored}})
     memory = SymbolicMemory(translate, constants, translate.variables[abi.stack_pointer], code.start, (), ordinary, frame, corrections, tables)
-    engine = RecordingEngine(project, abi, flag_operations)
+    engine = RecordingEngine(project, abi, flag_operations, indices or {})
     try:
         outcome = engine.process(fresh_state(project, abi, memory), irsb=irsb, force_addr=irsb.addr)
     except Refused as problem:
@@ -648,7 +660,7 @@ def execute(
         target = _target(leaving, code)
         returned = {"pc": translate(leaving.target)} if target == EXIT else {}
         now = {name: translate(value) for name, value in leaving.registers.items()}
-        changed = {name: value for name, value in now.items() if value is not translate.variables[name]}
+        changed = {name: value for name, value in now.items() if value is not translate.variables.get(name)}
         exits.append(Exit(translate(leaving.guard), target, changed | returned, leaving.after))
         found = _constants(now[FLAG_OPERATION], before, flag_operations)
         operations[target] = operations.get(target, frozenset()) | found

@@ -18,7 +18,7 @@ from .confirm import SIDES, Replay, doubt, shown
 from .contract import Problem
 from .engines import BLOCKS, replay_on
 from .machine import PUBLIC
-from .traces import FOUND, Mismatch, Sample, compare, extent, memory_from_json, observe, output_of, prepare, public_memory, return_slot, rule_from_json
+from .traces import FOUND, Mismatch, Sample, compare, extent, memory_from_json, observe, output_of, public_memory, return_slots, rule_from_json
 
 
 @dataclass
@@ -78,7 +78,7 @@ def _sample(bundle: Bundle, saved: Mapping) -> Sample:
 def _all_there(problem: Problem, sample: Sample, unseen: Mapping[str, Mapping]) -> None:
     """Every region has its bytes in the file, or a digest of what the rest of the file says about them. No byte is there twice."""
     memory = public_memory(problem, sample)
-    named = {PUBLIC: [], **{party.label: [return_slot(party, prepare(problem, party, sample))] for party in problem.parties}}
+    named = return_slots(problem, sample)
     for region in problem.contract.regions:
         place = extent(region, sample.inputs)
         if region.name in sample.contents:

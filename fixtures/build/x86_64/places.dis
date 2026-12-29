@@ -1,0 +1,154 @@
+places.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+00000000000017f8 <add_with_carry>:
+    17f8:      	adcq	%rsi, %rdi
+    17fb:      	movq	%rdi, %rax
+    17fe:      	retq
+
+00000000000017ff <add_and_a_bit>:
+    17ff:      	andl	$0x1, %edx
+    1802:      	leaq	(%rdi,%rsi), %rax
+    1806:      	addq	%rdx, %rax
+    1809:      	retq
+
+000000000000180a <add_and_a_byte>:
+    180a:      	movzbl	%dl, %eax
+    180d:      	addq	%rsi, %rax
+    1810:      	addq	%rdi, %rax
+    1813:      	retq
+
+0000000000001814 <add_without_carry>:
+    1814:      	leaq	(%rdi,%rsi), %rax
+    1818:      	retq
+
+0000000000001819 <compare>:
+    1819:      	cmpq	%rsi, %rdi
+    181c:      	retq
+
+000000000000181d <compare_again>:
+    181d:      	movq	%rdi, %rax
+    1820:      	subq	%rsi, %rax
+    1823:      	retq
+
+0000000000001824 <compare_other_way>:
+    1824:      	cmpq	%rdi, %rsi
+    1827:      	retq
+
+0000000000001828 <compare_in_registers>:
+    1828:      	xorl	%eax, %eax
+    182a:      	xorl	%ecx, %ecx
+    182c:      	cmpq	%rsi, %rdi
+    182f:      	setb	%al
+    1832:      	sete	%ah
+    1835:      	retq
+
+0000000000001836 <shift_and_carry>:
+    1836:      	movl	%esi, %ecx
+    1838:      	shll	%cl, %edi
+    183a:      	retq
+
+000000000000183b <swap_halves>:
+    183b:      	xchgb	%ah, %al
+    183d:      	retq
+
+000000000000183e <rotate_halves>:
+    183e:      	rolw	$0x8, %ax
+    1842:      	retq
+
+0000000000001843 <copy_a_half>:
+    1843:      	movb	%ah, %al
+    1845:      	retq
+
+0000000000001846 <nothing>:
+    1846:      	retq
+
+0000000000001847 <twice_in_rbx>:
+    1847:      	leaq	(%rdi,%rdi), %rbx
+    184b:      	retq
+
+000000000000184c <twice_in_rax>:
+    184c:      	movq	%rdi, %rax
+    184f:      	shlq	%rax
+    1852:      	retq
+
+0000000000001853 <twice_and_a_lost_register>:
+    1853:      	leaq	(%rdi,%rdi), %rax
+    1857:      	xorl	%ebx, %ebx
+    1859:      	retq
+
+000000000000185a <add_lanes>:
+    185a:      	paddd	%xmm1, %xmm0
+    185e:      	retq
+
+000000000000185f <add_lanes_again>:
+    185f:      	movdqa	%xmm1, %xmm2
+    1863:      	paddd	%xmm0, %xmm2
+    1867:      	movdqa	%xmm2, %xmm0
+    186b:      	retq
+
+000000000000186c <add_long_lanes>:
+    186c:      	paddq	%xmm1, %xmm0
+    1870:      	retq
+
+0000000000001871 <add_wide_lanes>:
+    1871:      	vpaddd	%ymm1, %ymm0, %ymm0
+    1875:      	retq
+
+0000000000001876 <add_wide_lanes_again>:
+    1876:      	vpaddd	%ymm0, %ymm1, %ymm0
+    187a:      	retq
+
+000000000000187b <add_half_the_lanes>:
+    187b:      	vpaddd	%xmm1, %xmm0, %xmm0
+    187f:      	retq
+
+0000000000001880 <load_from_the_caller>:
+    1880:      	movq	0x8(%rsp), %rax
+    1885:      	retq
+
+0000000000001886 <load_by_another_register>:
+    1886:      	movq	%rsp, %rcx
+    1889:      	movq	0x8(%rcx), %rax
+    188d:      	retq
+
+000000000000188e <load_further_up>:
+    188e:      	movq	0x10(%rsp), %rax
+    1893:      	retq
+
+0000000000001894 <leave_a_word_below>:
+    1894:      	movq	%rdi, -0x10(%rsp)
+    1899:      	movq	%rdi, %rax
+    189c:      	retq
+
+000000000000189d <leave_nothing_below>:
+    189d:      	movq	%rdi, %rax
+    18a0:      	retq
+
+00000000000018a1 <store_and_load>:
+    18a1:      	leaq	-0x10(%rsp), %rcx
+    18a6:      	movq	%rdi, (%rcx)
+    18a9:      	movq	-0x10(%rsp), %rax
+    18ae:      	retq
+
+00000000000018af <load_a_word>:
+    18af:      	movl	(%rdi), %eax
+    18b1:      	retq
+
+00000000000018b2 <just_five>:
+    18b2:      	movl	$0x5, %eax
+    18b7:      	retq
+
+00000000000018b8 <just_six>:
+    18b8:      	movl	$0x6, %eax
+    18bd:      	retq
+
+00000000000018be <double_with_a_note>:
+    18be:      	leaq	(%rsi,%rsi), %rax
+    18c2:      	movq	%rax, (%rdi)
+    18c5:      	retq
+
+00000000000018c6 <double_without_a_note>:
+    18c6:      	leaq	(,%rsi,2), %rax
+    18ce:      	retq

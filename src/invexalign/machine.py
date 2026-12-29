@@ -95,13 +95,17 @@ class Store:
 
 @dataclass(frozen=True)
 class Check:
-    """A condition without which the processor faults instead of going on."""
+    """A condition without which the processor faults instead of going on.
+
+    If the condition is ``granted``, the contract promises it. It then says nothing about a run in which it fails.
+    """
 
     at: str
     condition: Term
     #: What is wrong otherwise, such as "a misaligned address".
     fault: str
     reached: Term = TRUE
+    granted: bool = False
 
     @property
     def terms(self) -> tuple[Term, ...]:
@@ -317,6 +321,8 @@ def _block_to_json(block: Block) -> dict:
         line: dict[str, object]
         if isinstance(event, Check):
             line = {"kind": "check", "at": event.at, "fault": event.fault, "condition": printer.text(event.condition)}
+            if event.granted:
+                line["granted"] = True
         elif isinstance(event, Open):
             line = {"kind": "open", "at": event.at, "size": event.size, "result": event.result.param, "usual": printer.text(event.usual)}
         else:
@@ -359,7 +365,7 @@ def _block_from_json(location: str, data: Mapping, registers: Mapping[str, int])
     for e in data["events"]:
         reached = reader.read(e.get("reached", "true"))
         if e["kind"] == "check":
-            events.append(Check(e["at"], reader.read(e["condition"]), e["fault"], reached))
+            events.append(Check(e["at"], reader.read(e["condition"]), e["fault"], reached, e.get("granted", False)))
             continue
         if e["kind"] == "open":
             events.append(Open(e["at"], symbols[e["result"]], reader.read(e["usual"]), reached))
@@ -447,10 +453,15 @@ def visit(block: Block, state: State, fresh: Callable[[int, Open], Term]) -> Vis
     versions = [dict(memory)]
     accesses = []
     hazards = []
+    granted = []
     for number, event in enumerate(block.events):
         reached = substitute(event.reached, environment)
         if isinstance(event, Check):
-            hazards.append(Hazard(number, event.at, event.fault, and_(reached, not_(substitute(event.condition, environment)))))
+            fails = and_(reached, not_(substitute(event.condition, environment)))
+            if event.granted:
+                granted.append(not_(fails))
+            else:
+                hazards.append(Hazard(number, event.at, event.fault, fails))
             versions.append(versions[-1])
             continue
         if isinstance(event, Open):
@@ -473,7 +484,7 @@ def visit(block: Block, state: State, fresh: Callable[[int, Open], Term]) -> Vis
     for leave in block.exits:
         changed = {name: substitute(value, environment) for name, value in leave.registers.items()}
         after = State({**state.registers, **changed}, versions[leave.after])
-        exits[leave.target] = substitute(leave.guard, environment), after
+        exits[leave.target] = and_(substitute(leave.guard, environment), *granted), after
     return Visit(tuple(accesses), tuple(hazards), exits)
 
 
@@ -542,6 +553,8 @@ class Runner:
 
 #: How a run can end. An astray one does return, but not to its caller.
 RETURNED, ASTRAY, UNSUPPORTED, UNSAFE, UNFINISHED = "returned", "astray", "unsupported", "unsafe", "unfinished"
+#: The run is one that the contract says nothing about.
+LEFT_OUT = "left out"
 
 
 @dataclass(frozen=True)
@@ -570,6 +583,8 @@ class Trace:
     detail: str = ""
     #: Every access that it made, in order. One instruction can make several.
     touches: list[Touch] = field(default_factory=list)
+    #: The region that it tried to leave, if that ended it.
+    strayed: str = ""
 
     @property
     def last(self) -> Snapshot:
@@ -616,6 +631,8 @@ def run(
             if isinstance(event, Check):
                 if not evaluate(event.condition, environment, known):
                     trace.status, trace.detail = UNSAFE, f"the processor faults at {event.at}: {event.fault}"
+                    if event.granted:
+                        trace.status, trace.detail = LEFT_OUT, f"{event.fault} at {event.at}"
                     return trace
                 versions.append(versions[-1])
                 continue
@@ -628,7 +645,7 @@ def run(
             assert isinstance(address, int)
             if active and not _permitted(layout, event, address):
                 kind = "load" if isinstance(event, Load) else "store"
-                trace.status = UNSAFE
+                trace.status, trace.strayed = UNSAFE, event.region
                 trace.detail = f"{kind} of {event.size} bytes at {event.at} touches {address:#x}, outside the {event.region} region"
                 return trace
             if active:

@@ -152,7 +152,7 @@ def test_a_test_that_takes_too_long_gives_way_to_a_smaller_one():
     problem = outcome("global at the end").problem
     settings = Settings(find_bitwuzla())
     long = next(s for s in plan_samples(problem, settings.plan) if s.inputs["N"] >= 1 << 31)
-    [pair] = _planned_runs(problem, [long], settings)
+    [pair] = _planned_runs(problem, [long], long.split, settings)
     assert pair.finished and pair.sample.id == f"{long.id}-small"
     assert pair.sample.inputs == {"N": long.inputs["N"] % SMALL} and pair.sample.contents == long.contents
 

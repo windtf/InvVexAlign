@@ -27,10 +27,10 @@ from .machine import ASTRAY, RETURNED, UNFINISHED, UNSAFE, UNSUPPORTED, in_words
 from .outcome import DIFFERENT, EQUIVALENT, UNDECIDED, Attempt, Checked, Counterexample, Outcome, Settings
 from .refine import find_ranks, minimise, refine
 from .rules import EQUIVALENCE, Obligation, Rules, claim_of
-from .search import Candidate, candidates, rejection
+from .search import Candidate, candidates, rejection, short_runs
 from .solver import SAT, UNSAT, in_parallel
 from .traces import BLIND, FOUND, HELD_OUT, TRAINING, Pair, Sample, compare, observe, plan_samples, smaller
-from .witness import entry_samples
+from .witness import allowed_samples, entry_samples
 
 #: Longest pair of runs, in rows, that is worth adding to the training set.
 LONGEST_LESSON = 500
@@ -60,7 +60,7 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
 
     planned = plan_samples(problem, settings.plan)
     with clock("concrete runs"):
-        outcome.pairs = _planned_runs(problem, (s for s in planned if s.split != BLIND), settings)
+        outcome.pairs = [pair for split in (TRAINING, HELD_OUT) for pair in _planned_runs(problem, planned, split, settings)]
     note(f"ran {len(outcome.pairs)} tests on both functions")
     if not outcome.pairs:
         outcome.kind, outcome.reason = "tests", "the contract allows none of the planned test inputs"
@@ -76,7 +76,7 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
         attempts, asked = [], set()
         outcome.candidates = []
         news: list[Pair] = []
-        proposals = candidates(problem, training, held_out, settings.limits)
+        proposals = candidates(problem, training, held_out, settings.limits, settings.given)
         while not (news and settings.learn_from_failures):
             with clock("alignment"):
                 candidate = next(proposals, None)
@@ -101,9 +101,9 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
                 candidate.outcome = "proved"
                 outcome.attempt = attempt
                 outcome.verdict, outcome.kind = EQUIVALENT, "proof"
-                outcome.reason = _what_holds(attempt)
+                outcome.reason = _what_holds(attempt) + (", with the help of the predicate in the case file" if settings.given and not candidate.uncut else "")
                 with clock("blind runs"):
-                    blind = _planned_runs(problem, (s for s in planned if s.split == BLIND), settings)
+                    blind = _planned_runs(problem, planned, BLIND, settings)
                     outcome.pairs += blind
                     if against := _contradiction(problem, attempt.graph, blind):
                         outcome.verdict, outcome.kind = UNDECIDED, "contradiction"
@@ -128,7 +128,7 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
     best = _best(attempts)
     outcome.attempt = best
     with clock("blind runs"):  # they can still show a difference, which needs no graph
-        blind = _planned_runs(problem, (s for s in planned if s.split == BLIND), settings)
+        blind = _planned_runs(problem, planned, BLIND, settings)
     outcome.pairs += blind
     if any(compare(problem, p) for p in blind) and judge(outcome, blind, replay):
         return outcome
@@ -137,7 +137,7 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
     else:
         outcome.kind, outcome.reason = explain(best.failures, best)
         if example := next((p for p in outcome.pairs if p.sample.split == FOUND), None):
-            outcome.reason += f" (for example with {_inputs(example.sample.inputs)})"
+            outcome.reason += f" (for example {_inputs(example.sample.inputs)})"
     return outcome
 
 
@@ -146,10 +146,18 @@ def _runs(problem: Problem, samples: Iterable[Sample], settings: Settings) -> li
     return [p for s in samples if (p := observe(problem, s, settings.plan.limit)) is not None]
 
 
-def _planned_runs(problem: Problem, samples: Iterable[Sample], settings: Settings) -> list[Pair]:
-    """Run the planned samples. One that takes too long gives way to the first smaller one that does not."""
+def _planned_runs(problem: Problem, planned: Sequence[Sample], split: str, settings: Settings) -> list[Pair]:
+    """Run the planned samples of one kind. One that takes too long gives way to the first smaller one that does not.
+
+    If the contract allows none of them, the solver finds some that it does allow.
+    """
+    samples = [s for s in planned if s.split == split]
+    runs = _runs(problem, samples, settings)
+    if samples and not runs and (problem.contract.assume or problem.contract.left_out):
+        asked = allowed_samples(problem, short_runs(problem), split, settings.plan.samples, settings.solver, settings.budget, settings.jobs)
+        runs = _runs(problem, asked, settings)
     found = []
-    for pair in _runs(problem, samples, settings):
+    for pair in runs:
         if not pair.finished:
             shorter = (p for s in smaller(problem, settings.plan, pair.sample) for p in _runs(problem, [s], settings))
             pair = next((p for p in shorter if p.finished), pair)
@@ -225,7 +233,7 @@ def judge(outcome: Outcome, pairs: Sequence[Pair], replay: Replayer | None, but_
         pair, mismatch = example.pair, example.mismatch
         outcome.counterexample = example
         outcome.verdict, outcome.kind = DIFFERENT, "counterexample"
-        outcome.reason = f"with {_inputs(pair.sample.inputs)}, {mismatch.what} is {mismatch.left:#x} on the left and {mismatch.right:#x} on the right"
+        outcome.reason = f"{_inputs(pair.sample.inputs)}, {mismatch.what} is {mismatch.left:#x} on the left and {mismatch.right:#x} on the right"
         if example.doubt:
             outcome.verdict, outcome.kind = UNDECIDED, "replay" if conflict(example.replays) else "unconfirmed"
             outcome.reason = f"{outcome.reason} when lifted, but {example.doubt}"
@@ -241,7 +249,7 @@ def judge(outcome: Outcome, pairs: Sequence[Pair], replay: Replayer | None, but_
             for party, trace in zip(problem.parties, (pair.left, pair.right), strict=True):
                 if trace.status == status != but_not:
                     outcome.verdict, outcome.kind = UNDECIDED, kind
-                    outcome.reason = f"{words} in {party.function.symbol} with {_inputs(pair.sample.inputs)}: {trace.detail}"
+                    outcome.reason = f"{words} in {party.function.symbol} {_inputs(pair.sample.inputs)}: {trace.detail}"
                     return True
     return False
 
@@ -259,7 +267,8 @@ def _examples(problem: Problem, pairs: Sequence[Pair], replay: Replayer | None) 
 
 
 def _inputs(values: Mapping[str, int]) -> str:
-    return ", ".join(f"{name} = {value if value < 1 << 16 else hex(value)}" for name, value in values.items())
+    said = ", ".join(f"{name} = {value if value < 1 << 16 else hex(value)}" for name, value in values.items())
+    return f"with {said}" if said else "in one run"
 
 
 def _inputs_from(attempt: Attempt, problem: Problem, settings: Settings, asked: set[tuple], name: str) -> list[Sample]:

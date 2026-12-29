@@ -23,13 +23,15 @@ from .machine import CONSTANTS, PUBLIC, STACK
 from .rules import Obligation, Rules
 from .smtlib import Assertion, script
 from .solver import SAT, Budget, Solver, in_parallel
-from .terms import HEAP, Term, add, and_, bv, mask, or_, postorder, select, substitute, ule, ult, var, variables
-from .traces import FOUND, Noise, Sample, extent, prepare, public_memory, return_slot
+from .terms import HEAP, Term, add, and_, bv, eq, low, mask, or_, postorder, select, substitute, ule, ult, var, variables
+from .traces import FOUND, Noise, Sample, extent, public_memory, return_slots
 
 #: How far to look. A longer walk or a longer region may exist and be missed.
 EDGES, WALKS, ITEMS, LARGEST = 5, 40, 24, 1 << 20
 #: Regions up to this many bytes are written out in full, for people to read.
 SHOWN = 1 << 12
+#: How many low bits of an input to choose at random when the solver finds the rest.
+VARIED = 3
 
 
 def walks(graph: Graph, node: Node) -> Iterator[Edge | None]:
@@ -90,6 +92,34 @@ def entry_samples(problem: Problem, graph: Graph, obligation: Obligation, solver
     return ask(short=False, ordinary=True) or strange
 
 
+def allowed_samples(problem: Problem, runs: Graph, split: str, count: int, solver: Solver, budget: Budget, jobs: int) -> list[Sample]:
+    """Tests for a contract whose conditions no random input meets. Each differs from the others in some low bits, if it can.
+
+    If the contract promises something about whole runs, ``runs`` has the pairs of runs to look at.
+    """
+    rules = Rules(problem, runs, {})
+    regions = problem.contract.regions
+    entry = [*rules.known(START), *(a for r in regions for a in _at_most(r, ITEMS))]
+    questions = [_question(problem, [*entry, *rules.along(edge)]) for edge in runs.edges] or [_question(problem, entry)]
+    if runs.edges:  # leave out what cannot happen
+        answers = in_parallel(jobs, lambda q: solver.run_text(script(q.assertions), budget), questions)
+        questions = [q for q, answer in zip(questions, answers, strict=True) if answer.status == SAT]
+
+    def ask(number: int) -> Sample | None:
+        name, question = f"{split}-asked-{number}", questions[number % len(questions)]
+        draw = random.Random(name)
+        parts = [low(var(i.name, i.bits), min(VARIED, i.bits)) for i in problem.contract.inputs]
+        chosen = [Assertion(eq(part, bv(draw.getrandbits(part.sort), part.sort))) for part in parts]  # type: ignore[arg-type]
+        ordinary = _ordinary(problem, question)
+        for more in ([*chosen, *ordinary], ordinary, []):
+            answer = solver.run_text(script([*question.assertions, *more], want=question.want), budget)
+            if answer.status == SAT:
+                return replace(_sample(problem, question, answer.values, name), split=split)
+        return None
+
+    return [sample for sample in in_parallel(jobs, ask, range(count if questions else 0)) if sample]
+
+
 def _question(problem: Problem, assertions: Sequence[Assertion]) -> _Question:
     labels = tuple(f"{p.label}." for p in problem.parties)
     inputs = [var(i.name, i.bits) for i in problem.contract.inputs]
@@ -127,7 +157,8 @@ def _ordinary(problem: Problem, question: _Question) -> list[Assertion]:
 
     regions = problem.contract.regions
     data = [r.base for r in regions if not r.base.is_const]
-    data += [address for heap, address, _ in question.cells if heap.endswith(f".{PUBLIC}") and not address.is_const]
+    if not problem.contract.shared_stack:  # else some public addresses are those of a stack
+        data += [address for heap, address, _ in question.cells if heap.endswith(f".{PUBLIC}") and not address.is_const]
     found = [between(0x10000, address, 1 << 45) for address in data]
     for party in problem.parties:
         caller = party.return_address
@@ -156,6 +187,7 @@ def _sample(problem: Problem, question: _Question, values: Sequence[int | bool],
     places = {r.name: place for r in problem.contract.regions if len(place := extent(r, inputs)) <= SHOWN}
     contents = {region: bytes(memory[address % 2**64] for address in place) for region, place in places.items()}
     # Every byte is written down once. A return address has a field of its own.
-    elsewhere = {PUBLIC: [*places.values()], **{party.label: [return_slot(party, prepare(problem, party, found))] for party in problem.parties}}
+    elsewhere = return_slots(problem, found)
+    elsewhere[PUBLIC] += places.values()
     cells = {name: {a: b for a, b in here.items() if not any(a in place for place in elsewhere[name])} for name, here in cells.items()}
     return replace(found, contents=contents, cells=cells)

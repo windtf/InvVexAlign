@@ -1,0 +1,51 @@
+places.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000010424 <add_with_carry>:
+   10424:      	adc	x0, x0, x1
+   10428:      	ret
+
+000000000001042c <add_and_a_bit>:
+   1042c:      	and	x2, x2, #0x1
+   10430:      	add	x0, x0, x1
+   10434:      	add	x0, x0, x2
+   10438:      	ret
+
+000000000001043c <add_without_carry>:
+   1043c:      	add	x0, x0, x1
+   10440:      	ret
+
+0000000000010444 <compare>:
+   10444:      	cmp	x0, x1
+   10448:      	ret
+
+000000000001044c <compare_again>:
+   1044c:      	subs	x2, x0, x1
+   10450:      	ret
+
+0000000000010454 <compare_other_way>:
+   10454:      	cmp	x1, x0
+   10458:      	ret
+
+000000000001045c <add_lanes>:
+   1045c:      	add	v0.4s, v0.4s, v1.4s
+   10460:      	ret
+
+0000000000010464 <add_long_lanes>:
+   10464:      	add	v0.2d, v0.2d, v1.2d
+   10468:      	ret
+
+000000000001046c <load_from_the_caller>:
+   1046c:      	ldr	x0, [sp, #0x8]
+   10470:      	ret
+
+0000000000010474 <leave_a_word_below>:
+   10474:      	stur	x0, [sp, #-0x10]
+   10478:      	ret
+
+000000000001047c <leave_nothing_below>:
+   1047c:      	ret
+
+0000000000010480 <nothing>:
+   10480:      	ret

@@ -39,6 +39,7 @@ from .machine import PUBLIC, STACK, Path, Runner
 from .smtlib import Assertion, script
 from .solver import SAT, UNSAT
 from .terms import TRUE, Term, and_, bv, not_, or_, substitute, ule, ult
+from .traces import too_often
 
 Invariants = Mapping[Node, tuple[Fact, ...]]
 
@@ -351,14 +352,16 @@ def uncovered(problem: Problem, graph: Graph, node: Node) -> list[tuple[Path, Pa
     """Pairs of runs from a node that follow no edge, cut as short as possible.
 
     Any two runs from ``node`` either follow some edge or begin with one of the
-    returned pairs. Both runs are extended only as far as an edge asks for, by
-    every successor in the control-flow graph.
+    returned pairs, unless the contract says nothing about them. Both runs are extended
+    only as far as an edge asks for, by every successor in the control-flow graph.
     """
     edges = graph.out(node)
     left, right = (party.function for party in problem.parties)
     found = []
     queue: list[tuple[Path, Path]] = [((node[0],), (node[1],))]
     for u, v in queue:
+        if too_often(problem, u) or too_often(problem, v):  # the contract leaves out such a run
+            continue
         if any(is_prefix(e.left, u) and is_prefix(e.right, v) for e in edges):
             continue
         ahead = next((e for e in edges if compatible(e.left, u) and compatible(e.right, v)), None)
