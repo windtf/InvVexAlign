@@ -16,7 +16,7 @@ from .graph import Graph
 from .rules import EQUIVALENCE, SAFETY, TERMINATION, Obligation, Rank, claim_of, loops_without_rank
 from .solver import SAT, UNSAT, Answer, Budget, Solver
 from .terms import Term
-from .traces import Mismatch, Pair, TestPlan
+from .traces import Contrast, Mismatch, Pair, TestPlan
 
 if TYPE_CHECKING:
     from .refine import Refined
@@ -152,10 +152,10 @@ class Attempt(Proof):
 
 @dataclass
 class Counterexample:
-    """An input on which the lifted functions differ, and what other engines make of it."""
+    """An input on which the lifted functions end differently, and what other engines make of it."""
 
     pair: Pair
-    mismatch: Mismatch
+    mismatch: Mismatch | Contrast
     replays: list[Replay]
     #: Why it is not confirmed, if it is not.
     doubt: str = ""
@@ -173,7 +173,10 @@ class Outcome:
     endless: list[str] = field(default_factory=list)
     candidates: list[Candidate] = field(default_factory=list)
     attempt: Attempt | None = None
+    #: Two different results on one input. Only this can refute anything.
     counterexample: Counterexample | None = None
+    #: A fault that stops only one of the functions, or two with different signals. A finding of its own, whatever the verdict.
+    contrast: Counterexample | None = None
     #: Obligations that do not depend on a graph, when nothing later was reached.
     preliminary: list[Checked] = field(default_factory=list)
     #: What the bounded memory mode listed, if that is what ran.

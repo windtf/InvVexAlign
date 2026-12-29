@@ -8,7 +8,8 @@ alignment.json       the graph, its predicate, examples, rejected candidates
 alignment.svg        a picture of the graph
 invariants.json      facts kept and dropped at each node, and the ranks
 obligations/         one .smt2 file per query, and index.json
-counterexample.json  an input on which the functions differ, and who confirms it
+counterexample.json  an input on which the functions leave different results, and who confirms it
+fault.json           an input on which a fault stops only one of them, or both with different signals
 manifest.json        a SHA-256 for every file above
 """
 
@@ -32,18 +33,21 @@ from .confirm import SIDES, replay_to_json, shown
 from .contract import ASSUMED, HISTORICAL, STRICT, Contract, Fact, Problem
 from .graph import END, START, Edge, Graph, Node, explore, make_graph
 from .machine import STACK, Check, Function, Open
-from .outcome import DIFFERENT, EQUIVALENT, Attempt, Checked, Outcome, Proof
+from .outcome import DIFFERENT, EQUIVALENT, Attempt, Checked, Counterexample, Outcome, Proof
 from .picture import draw
 from .rules import EQUIVALENCE, SAFETY, TERMINATION, Invariants, Obligation, Rank, Rules
 from .smtlib import Printer, Reader, logic_of, operations
 from .solver import peak_memory
 from .terms import HeapValue, Term, show, var
-from .traces import BLIND, HELD_OUT, Mismatch, ending_of, extent, memory_to_json, pair_to_json, public_memory, rule_to_json
+from .traces import BLIND, HELD_OUT, Contrast, Mismatch, ending_of, extent, memory_to_json, pair_to_json, public_memory, rule_to_json
 
-SCHEMA = 2
-#: Bundles of version 1 can be read, too. Theirs may lack the machine code of the functions, the contract's
-#: profile, and some of what a counterexample starts from.
-SCHEMAS = (1, 2)
+SCHEMA = 3
+#: Older bundles can be read, too. Those of version 1 may lack the machine code of the functions, the contract's
+#: profile, and some of what a counterexample starts from. Those of version 2 do not say whether the search had help.
+SCHEMAS = (1, 2, 3)
+
+#: Where an input is kept that shows two different results, and one that a fault ends on one side only.
+COUNTEREXAMPLE, FAULT = "counterexample.json", "fault.json"
 
 #: What each claim says. Under a strict contract, the safety of all accesses is part of the first.
 CLAIMS = {
@@ -133,8 +137,9 @@ def write(outcome: Outcome, case: Case, folder: pathlib.Path, versions: Mapping[
         (scratch / "alignment.svg").write_text(draw(attempt.graph, problem, attempt.refined.invariants))
         _save(scratch / "invariants.json", _invariants(problem, attempt))
     _obligations(scratch / "obligations", attempt.checked if attempt else outcome.preliminary, outcome)
-    if outcome.counterexample is not None:
-        _save(scratch / "counterexample.json", _counterexample(outcome, case))
+    for name, example in ((COUNTEREXAMPLE, outcome.counterexample), (FAULT, outcome.contrast)):
+        if example is not None:
+            _save(scratch / name, _example(name, example, problem, case))
     _save(scratch / "result.json", _result(outcome, case, versions or {}))
     _save(scratch / "manifest.json", manifest(scratch, case))
     if folder.exists():
@@ -290,10 +295,9 @@ def _obligations(folder: pathlib.Path, checked: list[Checked], outcome: Outcome)
     _save(folder / "index.json", index)
 
 
-def _counterexample(outcome: Outcome, case: Case) -> dict:
-    example = outcome.counterexample
-    assert example is not None
-    sample, problem = example.pair.sample, outcome.problem
+def _example(name: str, example: Counterexample, problem: Problem, case: Case) -> dict:
+    """Everything that it takes to run an input again, and what came out."""
+    sample, what = example.pair.sample, example.mismatch
     sides = {}
     for side, party, trace in zip(SIDES, problem.parties, (example.pair.left, example.pair.right), strict=True):
         first = trace.snapshots[0]
@@ -315,11 +319,11 @@ def _counterexample(outcome: Outcome, case: Case) -> dict:
         **memory_to_json(sample),
         **({"regions not shown": {name: sum_up(memory, place) for name, place in unseen.items()}} if unseen else {}),
         **sides,
-        "first difference": difference_to_json(example.mismatch),
+        **({"contrast": str(what)} if isinstance(what, Contrast) else {"first difference": difference_to_json(what)}),
         "confirmed": not example.doubt,
         **({"not confirmed because": example.doubt} if example.doubt else {}),
         "replayed on": [replay_to_json(problem, sample, r) for r in example.replays],
-        "replay": "aligncheck replay counterexample.json",
+        "replay": f"aligncheck replay {name}",
     }
 
 
@@ -331,6 +335,11 @@ def sum_up(memory: HeapValue, place: range) -> dict:
 def difference_to_json(mismatch: Mismatch) -> dict:
     address = hex(mismatch.address) if mismatch.address is not None else None
     return {"what": mismatch.what, "address": address, "left": hex(mismatch.left), "right": hex(mismatch.right)}
+
+
+def findings(contrast: str, confirmed: bool) -> list[dict]:
+    """What a run has shown besides its verdict: how two runs on one input ended differently because of a fault."""
+    return [{"kind": "signal contrast", "file": FAULT, "what": contrast, "confirmed": confirmed}]
 
 
 def claimed(verdict: str, proof: Proof, contract: Contract) -> list[dict]:
@@ -408,6 +417,7 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
         "kind": outcome.kind,
         "reason": outcome.reason,
         "claims": claimed(outcome.verdict, proof, problem.contract),
+        **({"findings": findings(str(found.mismatch), not found.doubt)} if (found := outcome.contrast) else {}),
         **subject(case, problem),
         **({"bounded listing": outcome.diagnosis} if outcome.diagnosis else {}),
         "seed": settings.plan.seed,
@@ -488,7 +498,7 @@ def _read(folder: pathlib.Path) -> Bundle:
     problem = case.problem(*functions)
     result = data("result.json")
     if result["schema"] not in SCHEMAS:
-        raise ValueError(f"it has schema {result['schema']}, and this version reads {' and '.join(map(str, SCHEMAS))}")
+        raise ValueError(f"it has schema {result['schema']}, and this version reads {', '.join(map(str, SCHEMAS[:-1]))} and {SCHEMAS[-1]}")
     if result["schema"] > 1 and (bare := [p.function.symbol for p in problem.parties if not p.function.code]):
         raise ValueError(f"there is no machine code for {' and '.join(bare)}")
     if (result.get("contract profile", STRICT) if result["schema"] == 1 else result["contract profile"]) != problem.contract.profile:
@@ -499,6 +509,9 @@ def _read(folder: pathlib.Path) -> Bundle:
             raise ValueError(f"{party.function.symbol} takes for granted what the contract does not promise: {broken.fault} at {broken.at}")
     if result.get("assistance", case.assistance) != case.assistance:
         raise ValueError(f"result.json says that the search had this help: {result['assistance']}. According to case.json it had: {case.assistance}")
+    told = data(FAULT) if (folder / FAULT).is_file() else None
+    if result.get("findings", []) != (findings(told["contrast"], told["confirmed"]) if told else []):
+        raise ValueError(f"the findings in result.json are not what {FAULT} says")
     alignment = data("alignment.json")
     graph = make_graph(Edge(tuple(e["left"]), tuple(e["right"])) for e in alignment["edges"])
     if [e["name"] for e in alignment["edges"]] != [graph.edge_name(e) for e in graph.edges]:

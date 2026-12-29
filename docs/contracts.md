@@ -55,7 +55,9 @@ Only a historical contract can also say these things. Each changes the claim, so
 
 ## Faults
 
-A division by zero stops a function, and so does a quotient that does not fit, or a misaligned address in an instruction that needs an aligned one. The strict claim is that nothing of this happens. Under the historical profile, a fault is one more way to end. Both functions have to end with the same one.
+A division by zero stops a function, and so does a quotient that does not fit, or a misaligned address in an instruction that needs an aligned one. The strict claim is that nothing of this happens. Under the historical profile, a fault is one more way to end, and a proof shows that both functions end with the same one.
+
+An input on which a fault stops only one of them, or each with a signal of its own, rules out that proof. But it is not a difference. For a difference, both functions have to return, and the caller has to find two different results. Here one of the results does not exist. So the verdict is `UNKNOWN`, and the reason names the input. `fault.json` keeps it, with both signals and the places in the code, and `aligncheck replay FOLDER/fault.json` runs it again. The search goes on after such an input. If there is another one on which both functions return and leave different results, the verdict is `DIFFERENT`, and the finding stands next to it.
 
 ## Help for the search
 

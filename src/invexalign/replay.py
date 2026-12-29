@@ -1,23 +1,38 @@
-"""Running a saved counterexample again.
+"""Running a saved counterexample again, or an input that a fault ends on one side only.
 
 The file is not taken at its word. The input is rebuilt from it, held against the
-contract, and run on the lifted code and on every engine at hand. Outputs and the first
-difference have to come out as they were saved, and an engine that reads the machine code
-by itself has to confirm both sides.
+contract, and run on the lifted code and on every engine at hand. Both endings and what
+differs between them have to come out as they were saved, and an engine that reads the
+machine code by itself has to confirm both sides.
 """
 
 from __future__ import annotations
 
 import pathlib
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
-from .bundle import Bundle, BundleError, damaged, difference_to_json, load_json, read, sum_up
+from .bundle import COUNTEREXAMPLE, FAULT, Bundle, BundleError, damaged, difference_to_json, load_json, read, sum_up
 from .confirm import SIDES, Replay, doubt, shown
 from .contract import Problem
 from .engines import BLOCKS, replay_on
 from .machine import PUBLIC
-from .traces import FOUND, Mismatch, Sample, compare, ending_of, extent, memory_from_json, observe, public_memory, return_slots, rule_from_json
+from .traces import (
+    FOUND,
+    Contrast,
+    Mismatch,
+    Pair,
+    Sample,
+    compare,
+    contrast,
+    ending_of,
+    extent,
+    memory_from_json,
+    observe,
+    public_memory,
+    return_slots,
+    rule_from_json,
+)
 
 #: Registers that the first files of version 2 do not know. No function in them uses one.
 LATER = {"fs", "gs"}
@@ -25,34 +40,37 @@ LATER = {"fs", "gs"}
 
 @dataclass
 class Rerun:
-    """What became of a saved counterexample."""
+    """What became of a saved input."""
 
     saved: Mapping
     sample: Sample
     replays: list[Replay] = field(default_factory=list)
     #: Whatever did not come out as it was saved.
     problems: list[str] = field(default_factory=list)
-    #: Why the difference is not confirmed here, if it is not.
+    #: Why what it shows is not confirmed here, if it is not.
     doubt: str = ""
 
 
 def replay(path: pathlib.Path, engines: Sequence[str]) -> tuple[Bundle, Rerun]:
-    """Run the input in a ``counterexample.json`` on every engine that can take it."""
+    """Run the input in a ``counterexample.json`` or a ``fault.json`` on every engine that can take it."""
     folder = path.parent
+    if path.name not in (COUNTEREXAMPLE, FAULT):
+        raise BundleError(f"only a {COUNTEREXAMPLE} or a {FAULT} can be run again, not {path.name}")
     if problems := damaged(folder):
         raise BundleError(f"the evidence was altered: {problems[0]}")
     bundle = read(folder)
-    return bundle, rerun(bundle, engines)
+    return bundle, rerun(bundle, engines, path.name)
 
 
-def rerun(bundle: Bundle, engines: Sequence[str]) -> Rerun:
+def rerun(bundle: Bundle, engines: Sequence[str], name: str = COUNTEREXAMPLE) -> Rerun:
     try:
-        saved = load_json(bundle.folder / "counterexample.json")
+        saved = load_json(bundle.folder / name)
         found = Rerun(saved, _sample(bundle, saved))
-        said = {side: saved[side]["output"] for side in SIDES}, saved["first difference"]
+        outputs = {side: saved[side]["output"] for side in SIDES}
+        shows = saved["contrast" if name == FAULT else "first difference"]
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as problem:
-        raise BundleError(f"cannot read the counterexample in {bundle.folder}: {type(problem).__name__}: {problem}") from problem
-    _run(bundle, engines, found, *said)
+        raise BundleError(f"cannot read the input in {bundle.folder / name}: {type(problem).__name__}: {problem}") from problem
+    _run(bundle, engines, found, outputs, shows, contrast if name == FAULT else compare)
     return found
 
 
@@ -96,7 +114,11 @@ def _all_there(problem: Problem, sample: Sample, unseen: Mapping[str, Mapping]) 
             raise ValueError(f"it has two entries for the byte at {twice:#x}")
 
 
-def _run(bundle: Bundle, engines: Sequence[str], found: Rerun, outputs: Mapping[str, dict], first: dict) -> None:
+#: Looks at a pair of runs for a difference between two results, or for a fault that ends them differently.
+Look = Callable[[Problem, Pair], Mismatch | Contrast | None]
+
+
+def _run(bundle: Bundle, engines: Sequence[str], found: Rerun, outputs: Mapping[str, dict], saved: object, look: Look) -> None:
     problem, sample = bundle.problem, found.sample
     try:
         pair = observe(problem, sample, BLOCKS)
@@ -106,18 +128,21 @@ def _run(bundle: Bundle, engines: Sequence[str], found: Rerun, outputs: Mapping[
     if pair is None:
         found.problems.append("the contract does not allow this input")
         return
-    mismatch: Mismatch | None = compare(problem, pair)
-    if mismatch is None:
-        found.problems.append("the lifted functions do not differ on this input")
+    if (shows := look(problem, pair)) is None:
+        without = look is compare and contrast(problem, pair)
+        found.problems.append(f"there are no two results on this input, because {without}" if without else "the lifted functions do not differ on this input")
         return
-    if difference_to_json(mismatch) != first:
-        found.problems.append(f"the first difference is {mismatch.what}, and not as recorded")
+    if isinstance(shows, Contrast):
+        if str(shows) != saved:
+            found.problems.append(f"{shows}, and that is not as recorded")
+    elif difference_to_json(shows) != saved:
+        found.problems.append(f"the first difference is {shows.what}, and not as recorded")
     for side, party, trace in zip(SIDES, problem.parties, (pair.left, pair.right), strict=True):
         ending = ending_of(problem, party, trace)
         if ending is None or shown(problem, sample, ending) != outputs[side]:
             found.problems.append(f"the {side} function leaves something else behind than was recorded")
     found.replays = replay_on(engines, [bundle.folder / "functions" / f"{side}.bin" for side in SIDES])(problem, sample)
-    found.doubt = doubt(problem, sample, mismatch, found.replays)
+    found.doubt = doubt(problem, sample, shows, found.replays)
 
 
 __all__ = ["Rerun", "replay", "rerun"]

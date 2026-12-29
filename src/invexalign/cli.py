@@ -18,7 +18,7 @@ import traceback
 from collections.abc import Sequence
 
 from . import __version__
-from .bundle import CLAIMS, BundleError, damaged, digest, read, write
+from .bundle import CLAIMS, FAULT, BundleError, damaged, digest, read, write
 from .case import CaseError, load
 from .confirm import AGREES, DISAGREES, shown
 from .engines import ENGINES
@@ -81,8 +81,8 @@ def _parser() -> argparse.ArgumentParser:
     two.add_argument("--report", type=pathlib.Path, metavar="FILE", help="also write what the check found as JSON")
     two.set_defaults(run=_recheck)
 
-    three = commands.add_parser("replay", help="run a saved counterexample again")
-    three.add_argument("file", type=pathlib.Path, help="a counterexample.json")
+    three = commands.add_parser("replay", help="run a saved input again")
+    three.add_argument("file", type=pathlib.Path, help="a counterexample.json, or a fault.json")
     three.add_argument("--native", action="store_true", help="also run it on this processor (only for binaries you trust)")
     three.set_defaults(run=_replay)
 
@@ -128,6 +128,8 @@ def _verify(options: argparse.Namespace) -> int:
     if not options.quiet:
         if outcome.attempt and outcome.verdict == EQUIVALENT:
             print(f"termination: {'proved' if outcome.attempt.terminates else 'not proved'}")
+        if outcome.contrast:
+            print(f"finding: {outcome.contrast.mismatch}, see {FAULT}")
         print(f"evidence: {folder} ({sum(outcome.seconds.values()):.1f} s)")
     return STATUS.get(outcome.verdict, UNDECIDED_STATUS)
 
@@ -174,6 +176,8 @@ def _recheck(options: argparse.Namespace) -> int:
         print(f"  {name} was not asked when this bundle was written, and holds")
     print(f"  the question is {f'the one of {options.case}' if report.pinned else 'the one that the bundle names (use --case to name it yourself)'}")
     print(f"  the binaries were {'lifted again and gave the same semantics' if report.regenerated else 'not lifted again (use --regenerate for that)'}")
+    if report.contrast:
+        print(f"  on the input in {FAULT} {report.contrast}. {f'UNCONFIRMED: {report.contrast_doubt}' if report.contrast_doubt else 'Confirmed on both sides'}")
     if report.doubt:
         print(f"  UNCONFIRMED: the lifted functions differ as recorded, but {report.doubt}")
         return UNDECIDED_STATUS
@@ -202,10 +206,12 @@ def _replay(options: argparse.Namespace) -> int:
         print(f"  {line.side:5} on {line.engine:8} {result}{mark}")
     for problem in again.problems:
         print(f"  {problem}")
-    difference = saved["first difference"]
-    what = f"{difference['what']} is {difference['left']} on the left and {difference['right']} on the right"
+    if difference := saved.get("first difference"):
+        what = f"{difference['what']} is {difference['left']} on the left and {difference['right']} on the right"
+    else:
+        what = saved["contrast"]
     if again.problems:
-        print("the recorded difference was not reproduced")
+        print(f"the recorded {'difference' if difference else 'finding'} was not reproduced")
         return 1
     if again.doubt:
         print(f"not confirmed: {what} when lifted, but {again.doubt}")

@@ -9,8 +9,12 @@
    that case start again from 3 with one more trace.
 
 Only two things lead to a definite verdict. One is a complete set of answered
-obligations, which the blind runs then do not contradict. The other is a run of both
-functions that ends differently, and that engines which do not share the lifter confirm.
+obligations, which the blind runs then do not contradict. The other is an input on which
+both functions return and leave different results, if engines that do not share the lifter
+confirm that.
+
+A fault that stops only one function is neither. It is kept as a finding of its own, and
+the search goes on, because another input may still show two different results.
 """
 
 from __future__ import annotations
@@ -20,7 +24,7 @@ from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 
 from .aliasing import settle
 from .confirm import Replayer, conflict, doubt
-from .contract import Fact, Problem
+from .contract import HISTORICAL, Fact, Problem
 from .graph import START, Graph, Node, explore, graph_checks, structural_problems
 from .learn import Vocabulary, candidate_facts, states_at_nodes
 from .machine import ASTRAY, FAULTED, RETURNED, UNFINISHED, UNSAFE, UNSUPPORTED, in_words
@@ -29,7 +33,24 @@ from .refine import find_ranks, minimise, refine
 from .rules import EQUIVALENCE, Obligation, Rules, claim_of
 from .search import Candidate, candidates, rejection, short_runs
 from .solver import SAT, UNSAT, in_parallel
-from .traces import BLIND, FOUND, HELD_OUT, TRAINING, Pair, Sample, TestPlan, compare, observe, plan_samples, rounder, smaller, stopped_alike
+from .traces import (
+    BLIND,
+    FOUND,
+    HELD_OUT,
+    TRAINING,
+    Contrast,
+    Mismatch,
+    Pair,
+    Sample,
+    TestPlan,
+    compare,
+    contrast,
+    observe,
+    plan_samples,
+    rounder,
+    smaller,
+    stopped,
+)
 from .witness import allowed_samples, entry_samples
 
 #: Longest pair of runs, in rows, that is worth adding to the training set.
@@ -74,10 +95,10 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
     if judge(outcome, outcome.pairs, replay):
         return outcome
 
-    # From here on, every run has returned, except for those that a fault stops on both sides. They teach nothing.
-    returned = [p for p in outcome.pairs if not stopped_alike(problem, p)]
+    # From here on, every run has returned, except for those that a fault has stopped. They teach nothing about the results.
+    returned = [p for p in outcome.pairs if not stopped(problem, p)]
     if not returned:
-        outcome.kind, outcome.reason = "tests", "a fault stops both functions in every test"
+        outcome.kind, outcome.reason = _on_the_fault(outcome.contrast) if outcome.contrast else ("tests", "a fault stops both functions in every test")
         return outcome
     training = [p for p in returned if p.sample.split == TRAINING]
     held_out = [p for p in returned if p.sample.split == HELD_OUT]
@@ -116,7 +137,7 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
                 with clock("blind runs"):
                     blind = _planned_runs(outcome, planned, BLIND)
                     outcome.pairs += blind
-                    if against := _contradiction(problem, attempt.graph, blind):
+                    if against := _contradiction(outcome, attempt.graph, blind):
                         outcome.verdict, outcome.kind = UNDECIDED, "contradiction"
                         outcome.reason = f"the proof went through, but {against}, so something here is wrong"
                 return outcome
@@ -124,11 +145,16 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
             with clock("counterexample search"):
                 fresh = _runs(problem, _inputs_from(attempt, problem, settings, asked, f"found-{number}-{len(attempts)}"), settings)
             outcome.pairs += fresh
-            fresh = [p for p in fresh if not stopped_alike(problem, p)]
             # An input from the solver can be too long to run. Then the next alignment may still do.
             if judge(outcome, fresh, replay, but_not=UNFINISHED):
                 outcome.attempt = attempt
                 return outcome
+            if outcome.contrast and _only_faults_differ(attempt):
+                outcome.attempt = attempt
+                others = _needed(attempt) - len(attempt.failures)
+                outcome.kind, outcome.reason = _on_the_fault(outcome.contrast, f"All {others} other questions of the proof hold")
+                return outcome
+            fresh = [p for p in fresh if not stopped(problem, p)]
             # A run that the graph does not describe is one the traces had missed.
             short = [p for p in fresh if len(p.left.snapshots) + len(p.right.snapshots) < LONGEST_LESSON]
             news = _undescribed(attempt.graph, short)
@@ -142,9 +168,11 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
     with clock("blind runs"):  # they can still show a difference, which needs no graph
         blind = _planned_runs(outcome, planned, BLIND)
     outcome.pairs += blind
-    if any(compare(problem, p) for p in blind) and judge(outcome, blind, replay):
+    if _differ(outcome, blind, replay):
         return outcome
-    if best is None:
+    if outcome.contrast:
+        outcome.kind, outcome.reason = _on_the_fault(outcome.contrast)
+    elif best is None:
         outcome.kind, outcome.reason = _no_alignment(problem, outcome.candidates)
     else:
         outcome.kind, outcome.reason = explain(best.failures, best)
@@ -176,9 +204,9 @@ def _in_time(problem: Problem, sample: Sample, plan: TestPlan, helped: Collectio
 def _planned_runs(outcome: Outcome, planned: Sequence[Sample], split: str) -> list[Pair]:
     """Run the planned samples of one kind.
 
-    One in which a fault stops both functions stays, but gets company from a similar one without a fault. If the
-    contract allows only a few of the samples, or if both functions are stopped or go on for ever in most, the solver
-    finds some better ones. Then a run without an end is left out, unless one of the functions has come to its end.
+    One that a fault stops stays, but gets company from a similar one without a fault. If the contract allows only a
+    few of the samples, or if most are stopped or go on for ever, the solver finds some better ones. Then a run without
+    an end is left out, unless one of the functions has come to its end.
     """
     problem, settings = outcome.problem, outcome.settings
     runs: list[Pair] = []
@@ -200,10 +228,10 @@ def _planned_runs(outcome: Outcome, planned: Sequence[Sample], split: str) -> li
         if (pair := ran(sample)) is None:
             continue
         runs.append(pair)
-        if stopped_alike(problem, pair):
+        if stopped(problem, pair):
             others = (p for s in rounder(problem, settings.plan, pair.sample) if (p := ran(s)) is not None)
-            runs += [other] if (other := next((p for p in others if not stopped_alike(problem, p)), None)) else []
-    useful = sum(p.finished and not stopped_alike(problem, p) for p in runs)
+            runs += [other] if (other := next((p for p in others if not stopped(problem, p)), None)) else []
+    useful = sum(p.finished and not stopped(problem, p) for p in runs)
     if useful < min(ENOUGH, len(samples)) and (useful < len(runs) or problem.contract.assume or problem.contract.left_out):
         short = short_runs(problem, needed=not all(p.finished for p in runs))
         asked = allowed_samples(problem, short, split, settings.plan.samples, settings.solver, settings.budget, settings.jobs)
@@ -214,12 +242,17 @@ def _planned_runs(outcome: Outcome, planned: Sequence[Sample], split: str) -> li
     return ended
 
 
-def _contradiction(problem: Problem, graph: Graph, blind: Sequence[Pair]) -> str:
+def _contradiction(outcome: Outcome, graph: Graph, blind: Sequence[Pair]) -> str:
     """Something that a complete proof rules out and that a run shows all the same."""
+    problem = outcome.problem
+    if outcome.contrast:
+        return f"in the run {outcome.contrast.pair.sample.id} {outcome.contrast.mismatch}"
     for pair in blind:
         if mismatch := compare(problem, pair):
             return f"{mismatch.what} differs in the blind run {pair.sample.id}"
-        if stopped_alike(problem, pair):
+        if uneven := contrast(problem, pair):
+            return f"in the blind run {pair.sample.id} {uneven}"
+        if stopped(problem, pair):
             continue
         if pair.finished and ({pair.left.status, pair.right.status} != {RETURNED} or _undescribed(graph, [pair])):
             return f"the graph does not describe the blind run {pair.sample.id}"
@@ -250,10 +283,15 @@ def _what_holds(attempt: Attempt) -> str:
     """The reason for a verdict of EQUIVALENT."""
     if all(c.holds for c in attempt.checked):
         return f"all {len(attempt.checked)} obligations hold"
-    needed = sum(claim_of(c.obligation.kind, attempt.profile) == EQUIVALENCE for c in attempt.checked)
+    needed = _needed(attempt)
     others = len(attempt.checked) - needed
     failed = sum(not c.holds for c in attempt.checked)
     return f"all {needed} obligations of the equivalence claim hold, but not {failed} of the {others} for other claims"
+
+
+def _needed(attempt: Attempt) -> int:
+    """How many of the obligations belong to the equivalence claim."""
+    return sum(claim_of(c.obligation.kind, attempt.profile) == EQUIVALENCE for c in attempt.checked)
 
 
 def _no_alignment(problem: Problem, proposed: Sequence[Candidate]) -> tuple[str, str]:
@@ -279,15 +317,7 @@ def _best(attempts: Sequence[Attempt]) -> Attempt | None:
 def judge(outcome: Outcome, pairs: Sequence[Pair], replay: Replayer | None, but_not: str = "") -> bool:
     """Draw a conclusion from concrete runs, if they allow one. ``but_not`` is an ending that does not count."""
     problem = outcome.problem
-    examples = _examples(problem, pairs, replay)
-    if example := next((e for e in examples if not e.doubt), examples[0] if examples else None):
-        pair, mismatch = example.pair, example.mismatch
-        outcome.counterexample = example
-        outcome.verdict, outcome.kind = DIFFERENT, "counterexample"
-        outcome.reason = f"{_inputs(pair.sample.inputs)}, {mismatch}"
-        if example.doubt:
-            outcome.verdict, outcome.kind = UNDECIDED, "replay" if conflict(example.replays) else "unconfirmed"
-            outcome.reason = f"{outcome.reason} when lifted, but {example.doubt}"
+    if _differ(outcome, pairs, replay):
         return True
     endings = {
         UNSAFE: ("safety", "safety failure"),
@@ -296,26 +326,63 @@ def judge(outcome: Outcome, pairs: Sequence[Pair], replay: Replayer | None, but_
         UNSUPPORTED: ("unsupported", "unsupported behaviour"),
         UNFINISHED: ("budget", "a run did not finish"),
     }
+    # Under a historical contract, a fault is one of the ways in which a function can end.
+    passing = {but_not, FAULTED} if problem.contract.profile == HISTORICAL else {but_not}
     for status, (kind, words) in endings.items():
-        for pair in (p for p in pairs if not stopped_alike(problem, p)):
+        for pair in pairs if status not in passing else ():
             for party, trace in zip(problem.parties, (pair.left, pair.right), strict=True):
-                if trace.status == status != but_not:
+                if trace.status == status:
                     outcome.verdict, outcome.kind = UNDECIDED, kind
                     outcome.reason = f"{words} in {party.function.symbol} {_inputs(pair.sample.inputs)}: {trace.detail}"
                     return True
     return False
 
 
-def _examples(problem: Problem, pairs: Sequence[Pair], replay: Replayer | None) -> list[Counterexample]:
-    """Runs that end differently, up to the first one that other engines confirm."""
+def _differ(outcome: Outcome, pairs: Sequence[Pair], replay: Replayer | None) -> bool:
+    """Whether some run shows two different results. That decides the matter if engines of their own confirm it.
+
+    On the way, the first run that a fault ends on one side only is kept as well, if there is one. It decides nothing.
+    """
+    if outcome.contrast is None or outcome.contrast.doubt:
+        outcome.contrast = _example(outcome.problem, pairs, replay, contrast) or outcome.contrast
+    if (example := _example(outcome.problem, pairs, replay, compare)) is None:
+        return False
+    outcome.counterexample = example
+    outcome.verdict, outcome.kind = DIFFERENT, "counterexample"
+    outcome.reason = f"{_inputs(example.pair.sample.inputs)}, {example.mismatch}"
+    if example.doubt:
+        outcome.verdict, outcome.kind = UNDECIDED, "replay" if conflict(example.replays) else "unconfirmed"
+        outcome.reason = f"{outcome.reason} when lifted, but {example.doubt}"
+    return True
+
+
+def _example(
+    problem: Problem, pairs: Sequence[Pair], replay: Replayer | None, look: Callable[[Problem, Pair], Mismatch | Contrast | None]
+) -> Counterexample | None:
+    """The first run that shows something and that other engines confirm. Without one, the first that shows it at all."""
     found: list[Counterexample] = []
     for pair in pairs:
-        if len(found) == REPLAYS or (found and not found[-1].doubt):
+        if len(found) == REPLAYS:
             break
-        if mismatch := compare(problem, pair):
+        if shows := look(problem, pair):
             replays = replay(problem, pair.sample) if replay else []
-            found.append(Counterexample(pair, mismatch, replays, doubt(problem, pair.sample, mismatch, replays)))
-    return found
+            found.append(Counterexample(pair, shows, replays, doubt(problem, pair.sample, shows, replays)))
+            if not found[-1].doubt:
+                return found[-1]
+    return found[0] if found else None
+
+
+def _on_the_fault(example: Counterexample, besides: str = "") -> tuple[str, str]:
+    """Why a run that a fault ends on one side only leaves the verdict open."""
+    said = f"{_inputs(example.pair.sample.inputs)}, {example.mismatch}"
+    if example.doubt:
+        return "replay" if conflict(example.replays) else "fault", f"{said} when lifted, but {example.doubt}"
+    return "fault", f"{said}. That rules out a proof, but there are no two results that could differ{f'. {besides}' if besides else ''}"
+
+
+def _only_faults_differ(attempt: Attempt) -> bool:
+    """Whether a proof lacks nothing but the questions about faults. Then the results agree wherever both functions return."""
+    return not attempt.structure and all(c.obligation.kind == "fault" for c in attempt.failures)
 
 
 def _inputs(values: Mapping[str, int]) -> str:

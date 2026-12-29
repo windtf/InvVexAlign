@@ -377,7 +377,7 @@ def another_index(data):
 
 
 #: What a forger may try, and the words that turn it down. Exit status 1 means that the evidence does not hold, 3 that it is no evidence.
-UNREADABLE = "cannot read the counterexample"
+UNREADABLE = "cannot read the input"
 ALTERED = {
     "the far byte": (without_far_word, 1, "the lifted functions do not differ on this input"),
     "all contents after 24 elements": (lambda d: d.update(contents=d["contents"][:48]), 3, UNREADABLE),

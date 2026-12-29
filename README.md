@@ -69,7 +69,7 @@ The package on its own needs nothing but Python, and with Bitwuzla it can check 
 | Verdict | It means | Exit status |
 | --- | --- | ---: |
 | `EQUIVALENT` | For every input that the contract allows, if either function returns, so does the other, and the caller sees the same result. | 0 |
-| `DIFFERENT` | Here is an input on which the results differ. Both functions ran on it from their entry, and an emulator that does not share the lifter saw the same. | 1 |
+| `DIFFERENT` | Here is an input on which both functions return, and their results differ. Both ran on it from their entry, and an emulator that does not share the lifter saw the same. | 1 |
 | `UNKNOWN` | Neither. The reason names the gap, such as a query that ran out of time or an unsupported instruction together with an input that reaches it. | 2 |
 
 Exit status 3 means that there is no verdict at all, because the case file is wrong or the solver is missing.
@@ -117,6 +117,7 @@ Each run leaves a folder that others can check.
 | `invariants.json` | the facts at each node, and what was dropped and why |
 | `obligations/` | one `.smt2` file per question, and an index with purpose, expected answer, actual answer and time, and the checks on the graph |
 | `counterexample.json` | for `DIFFERENT`, the input, both outputs and the first byte that differs |
+| `fault.json` | an input on which a fault stops one function and not the other, or each with another signal. This is no difference, because there are no two results, but [it rules out a proof](docs/contracts.md#faults) |
 | `manifest.json` | a SHA-256 of every file above |
 
 There are two ways to check a folder again, and they show different things.

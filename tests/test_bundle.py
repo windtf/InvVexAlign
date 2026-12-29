@@ -259,7 +259,7 @@ def test_a_forged_bundle_is_rejected_even_with_a_matching_manifest(proved, bitwu
 
 
 OTHER_FORMATS = {
-    "a later version": (edit_json("result.json", lambda d: d.update(schema=3)), "it has schema 3, and this version reads 1 and 2"),
+    "a later version": (edit_json("result.json", lambda d: d.update(schema=4)), "it has schema 4, and this version reads 1, 2 and 3"),
     "no version": (edit_json("result.json", lambda d: d.pop("schema")), "KeyError"),
     "no machine code": (edit_json("functions/left.json", lambda d: d.pop("code")), "there is no machine code for words"),
     "no profile": (edit_json("result.json", lambda d: d.pop("contract profile")), "KeyError"),

@@ -21,7 +21,6 @@ from collections.abc import Collection, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from functools import cached_property
 from itertools import combinations, islice
-from signal import Signals
 
 from .contract import ASSUMED, HISTORICAL, Party, Problem, Region, merged
 from .isa import FLAGS_AS_THEY_ARE
@@ -496,24 +495,31 @@ def left_out(problem: Problem, function: Function, beginning: Path) -> bool:
     return True
 
 
-#: What differs if one function returns and a fault stops the other, or if they get different signals.
-SIGNAL = "signal"
-
-
 @dataclass(frozen=True)
 class Mismatch:
-    """The first thing that a caller sees differ."""
+    """The first thing that a caller sees differ after both functions have returned."""
 
     what: str
-    #: Two values, or the numbers of two signals. Zero stands for none.
     left: int
     right: int
     address: int | None = None
 
     def __str__(self) -> str:
-        if self.what != SIGNAL:
-            return f"{self.what} is {self.left:#x} on the left and {self.right:#x} on the right"
-        left, right = (f"is stopped by {Signals(number).name}" if number else "returns" for number in (self.left, self.right))
+        return f"{self.what} is {self.left:#x} on the left and {self.right:#x} on the right"
+
+
+@dataclass(frozen=True)
+class Contrast:
+    """A fault that stops only one function, or two faults with different signals.
+
+    No caller gets two results then, so this is a finding of its own and no difference between results.
+    """
+
+    left: Fault | None
+    right: Fault | None
+
+    def __str__(self) -> str:
+        left, right = (f"is stopped by {fault}" if fault else "returns" for fault in (self.left, self.right))
         return f"the left function {left} and the right one {right}"
 
 
@@ -533,10 +539,9 @@ def ending_of(problem: Problem, party: Party, trace: Trace) -> Ending | None:
     return output_of(problem, party, trace) if trace.status == RETURNED else trace.fault
 
 
-def stopped_alike(problem: Problem, pair: Pair) -> bool:
-    """Whether a fault stops both runs, with the same signal. A strict contract does not allow any fault."""
-    faults = pair.left.fault, pair.right.fault
-    return problem.contract.profile == HISTORICAL and None not in faults and faults[0].signal == faults[1].signal  # type: ignore[union-attr]
+def stopped(problem: Problem, pair: Pair) -> bool:
+    """Whether a fault stops one of the runs, or both. Then there are no two results. A strict contract does not allow any fault."""
+    return problem.contract.profile == HISTORICAL and not (pair.left.fault is None and pair.right.fault is None)
 
 
 def output_of(problem: Problem, party: Party, trace: Trace) -> Output:
@@ -551,18 +556,28 @@ def results_in(problem: Problem, party: Party, registers: Mapping[str, int]) -> 
 
 
 def compare(problem: Problem, pair: Pair) -> Mismatch | None:
-    """Compare what a caller can see after each function has returned or been stopped."""
+    """Compare what a caller finds after both functions have returned. If one of them has not, there is nothing to compare."""
     left, right = (ending_of(problem, party, trace) for party, trace in zip(problem.parties, (pair.left, pair.right), strict=True))
-    if left is None or right is None:
+    if not (isinstance(left, Output) and isinstance(right, Output)):
         return None
     return first_difference(problem, pair.sample.inputs, pair.left.snapshots[0].memory[PUBLIC], left, right)
 
 
-def first_difference(problem: Problem, inputs: Mapping[str, int], before: HeapValue, left: Ending, right: Ending) -> Mismatch | None:
-    """The first thing that a caller sees differ: how the functions end, then the lowest address in memory, then the results."""
-    if isinstance(left, Fault) or isinstance(right, Fault):
-        ours, theirs = (int(side.signal) if isinstance(side, Fault) else 0 for side in (left, right))
-        return Mismatch(SIGNAL, ours, theirs) if ours != theirs else None
+def contrast(problem: Problem, pair: Pair) -> Contrast | None:
+    """Whether the runs end differently because of a fault."""
+    return contrasted(*(ending_of(problem, party, trace) for party, trace in zip(problem.parties, (pair.left, pair.right), strict=True)))
+
+
+def contrasted(left: Ending | None, right: Ending | None) -> Contrast | None:
+    """The same for two endings. If one function did not come to its end, nobody knows what that would have been."""
+    if left is None or right is None:
+        return None
+    ours, theirs = (ending if isinstance(ending, Fault) else None for ending in (left, right))
+    return Contrast(ours, theirs) if (ours and ours.signal) != (theirs and theirs.signal) else None
+
+
+def first_difference(problem: Problem, inputs: Mapping[str, int], before: HeapValue, left: Output, right: Output) -> Mismatch | None:
+    """The first thing that a caller sees differ: the lowest address in memory, and after memory the results."""
     contract = problem.contract
     places = [(r, extent(r, inputs)) for r in contract.regions]
     for address in sorted(left.changed.keys() | right.changed.keys()) if contract.compares_memory else ():
@@ -676,8 +691,8 @@ def stretches(cells: Mapping[int, int]) -> list[tuple[int, bytes]]:
 
 
 __all__ = [
-    "BLIND", "ENTRY", "FOUND", "HELD_OUT", "PATTERNS", "SIGNAL", "TRAINING", "Ending", "Given", "Mismatch", "Noise", "Output", "Pair", "Sample", "Setup",
-    "StateFile", "TestPlan", "compare", "contents_to_json", "ending_of", "extent", "first_difference", "memory_from_json", "memory_to_json", "observe",
-    "open_memory", "output_of", "pair_to_json", "plan_samples", "prepare", "public_memory", "return_slot", "rounder", "rule_from_json", "rule_to_json",
-    "smaller", "start", "stopped_alike", "stretches",
+    "BLIND", "ENTRY", "FOUND", "HELD_OUT", "PATTERNS", "TRAINING", "Contrast", "Ending", "Given", "Mismatch", "Noise", "Output", "Pair", "Sample",
+    "Setup", "StateFile", "TestPlan", "compare", "contents_to_json", "contrast", "contrasted", "ending_of", "extent", "first_difference",
+    "memory_from_json", "memory_to_json", "observe", "open_memory", "output_of", "pair_to_json", "plan_samples", "prepare", "public_memory",
+    "return_slot", "rounder", "rule_from_json", "rule_to_json", "smaller", "start", "stopped", "stretches",
 ]  # fmt: skip

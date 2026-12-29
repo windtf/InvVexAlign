@@ -2,10 +2,11 @@
 
 Under a historical contract, a fault is one of the ways in which a function can end. If it stops one
 of the two, it has to stop the other, with the same signal. A strict contract allows no fault at all.
-In both cases, an input that stops only one of them shows that they differ.
+In both cases, an input that stops only one of them rules out a proof. It is a finding of its own, with
+the input, the signals and the places in the code. But a caller never gets two results to compare, so
+the verdict stays UNKNOWN unless another input shows two different results.
 """
 
-import copy
 import functools
 import json
 import re
@@ -17,8 +18,9 @@ from building import ARM, ROOT, X86, described, words
 
 from invexalign import bundle
 from invexalign.case import from_mapping
+from invexalign.cli import main
 from invexalign.confirm import AGREES, SKIPPED
-from invexalign.machine import FAULTED, RETURNED
+from invexalign.machine import FAULTED, RETURNED, UNFINISHED
 from invexalign.recheck import recheck
 from invexalign.replay import rerun
 from invexalign.run import run
@@ -70,7 +72,7 @@ ALIKE = {
 }
 
 #: With the signal on each side.
-DIFFER = {
+ONE_SIDED = {
     "only the left one needs an aligned source": (copied("copy_from_anywhere"), SIGSEGV, 0),
     "only the right one needs an aligned target": (copied("copy", "copy_to_anywhere"), 0, SIGSEGV),
     "only one of them looks first": (copied("copy_if_aligned"), SIGSEGV, 0),
@@ -81,17 +83,25 @@ DIFFER = {
     "the other fault comes first": (both("divide_then_load"), SIGSEGV, SIGFPE),
 }
 
-#: They stop alike, and otherwise differ in the result.
+#: They return on some input and leave different results. With whether a fault ends them differently on another one.
 OTHERWISE = {
-    "the bytes after those": copied("copy_the_next"),
-    "the remainder": divided("remainder"),
+    "the bytes after those": (copied("copy_the_next"), False),
+    "the remainder": (divided("remainder"), False),
+    "the remainder and a test for zero": (divided("remainder", "divide_or_zero"), True),
 }
+
+
+def described_as(name):
+    return next(table[name][0] for table in (ALIKE, ONE_SIDED, OTHERWISE) if name in table)
+
+
+def compared(data):
+    return run(from_mapping(data, ROOT), find_bitwuzla(), jobs=3, engines=("lifted", "unicorn", "native"))
 
 
 @functools.cache
 def outcome(name):
-    data = OTHERWISE.get(name) or (ALIKE.get(name) or DIFFER.get(name))[0]
-    return run(from_mapping(data, ROOT), find_bitwuzla(), jobs=3, engines=("lifted", "unicorn", "native"))
+    return compared(described_as(name))
 
 
 @pytest.mark.parametrize("name", ALIKE)
@@ -107,14 +117,24 @@ def test_they_end_alike(name):
     assert all({p.left.status, p.right.status} in ({RETURNED}, {FAULTED}) for p in found.pairs)
 
 
-@pytest.mark.parametrize("name", DIFFER)
-def test_a_fault_on_one_side_is_a_difference(name):
-    found, (_, left, right) = outcome(name), DIFFER[name]
-    assert found.verdict == DIFFERENT, found.reason
-    example = found.counterexample
-    assert (example.mismatch.what, example.mismatch.left, example.mismatch.right) == ("signal", left, right) and not example.doubt
-    said = {0: "returns", SIGFPE: "is stopped by SIGFPE", SIGSEGV: "is stopped by SIGSEGV"}
-    assert found.reason.endswith(f"the left function {said[left]} and the right one {said[right]}")
+@pytest.mark.parametrize("name", ONE_SIDED)
+def test_a_fault_on_one_side_decides_nothing(name):
+    found, (_, left, right) = outcome(name), ONE_SIDED[name]
+    assert found.verdict == UNDECIDED, found.reason
+    said = {0: "returns", SIGFPE: "is stopped by SIGFPE at .*", SIGSEGV: "is stopped by SIGSEGV at .*"}
+    assert re.search(f"^with .* the left function {said[left]} and the right one {said[right]}", found.reason)
+    # It took more than one run to get there: many inputs stop neither of the two, and on these they agree.
+    assert sum(p.left.status == p.right.status == RETURNED for p in found.pairs) > 8
+
+
+@pytest.mark.parametrize("name", ONE_SIDED)
+def test_but_it_is_kept_as_a_finding(name):
+    found, (_, left, right) = outcome(name), ONE_SIDED[name]
+    assert found.counterexample is None and found.kind == "fault" and not found.contrast.doubt
+    example, faults = found.contrast, (found.contrast.mismatch.left, found.contrast.mismatch.right)
+    assert [fault.signal if fault else 0 for fault in faults] == [left, right]
+    for fault, trace in zip(faults, (example.pair.left, example.pair.right), strict=True):
+        assert fault == trace.fault and (fault is None or trace.last.location in fault.at or fault.at.startswith("+0x"))
     seen = {(r.engine, r.side): r.result for r in example.replays}
     for side, signal in (("left", left), ("right", right)):
         # The emulator finds a division without a result, but takes any address. No process can use the first page.
@@ -123,9 +143,32 @@ def test_a_fault_on_one_side_is_a_difference(name):
 
 
 @pytest.mark.parametrize("name", OTHERWISE)
-def test_an_equal_fault_hides_no_other_difference(name):
+def test_a_fault_hides_no_difference_on_another_input(name):
     found = outcome(name)
-    assert found.verdict == DIFFERENT and found.counterexample.mismatch.what != "signal"
+    assert found.verdict == DIFFERENT, found.reason
+    pair = found.counterexample.pair
+    assert pair.left.status == pair.right.status == RETURNED and not found.counterexample.doubt
+
+
+@functools.cache
+def endless():
+    """The left function is stopped at once, and the right one goes on for as long as anybody watches."""
+    data = copied_all("copy_all_from_anywhere")
+    data["tests"] = {"values": {"P": [0x10001], "Q": [0x20000], "N": [1 << 60]}, "limit": 200}
+    return compared(data)
+
+
+def test_a_run_without_an_end_is_no_difference_to_a_fault():
+    """Nobody knows whether the run that goes on would end in the same way."""
+    found = endless()
+    assert {(p.left.status, p.right.status) for p in found.pairs} == {(FAULTED, UNFINISHED), (RETURNED, RETURNED)}
+    assert (found.verdict, found.kind, found.counterexample) == (UNDECIDED, "budget", None)
+
+
+@pytest.mark.parametrize("name", [*ALIKE, *OTHERWISE, "a run without an end"])
+def test_there_is_a_finding_only_where_a_fault_tells_them_apart(name):
+    found = endless() if name == "a run without an end" else outcome(name)
+    assert (found.contrast is not None) == (name in OTHERWISE and OTHERWISE[name][1])
 
 
 def test_a_fault_in_every_test_is_no_proof():
@@ -134,13 +177,14 @@ def test_a_fault_in_every_test_is_no_proof():
 
 
 @pytest.mark.parametrize(
-    "name, right, said", [("both", "copy_again", "a 16-byte access has to be aligned"), ("one", "copy_anything", "the left function is stopped by SIGSEGV")]
+    "name, right, said", [("both", "copy_again", "a 16-byte access has to be aligned"), ("one", "copy_anything", "safety failure in copy with")]
 )
 def test_a_strict_contract_allows_no_fault(name, right, said):
     places = [words("source", "P", 4), words("target", "Q", 4)]
     data = described((X86, "faults.so", "copy"), (X86, "faults.so", right), {"P": 64, "Q": 64}, places, {"residues": [4, 0]})
-    found = run(from_mapping(data, ROOT), find_bitwuzla(), jobs=3, engines=("lifted", "unicorn", "native"))
-    assert found.verdict == (UNDECIDED if name == "both" else DIFFERENT) and said in found.reason, found.reason
+    found = compared(data)
+    assert found.verdict == UNDECIDED and found.kind == "safety" and said in found.reason, found.reason
+    assert (found.contrast is None) == (name == "both") and (name == "both" or not found.contrast.doubt)
 
 
 # ------------------------------------------------------------------ evidence
@@ -149,9 +193,8 @@ def test_a_strict_contract_allows_no_fault(name, right, said):
 @pytest.fixture(scope="module")
 def saved(tmp_path_factory):
     folder = tmp_path_factory.mktemp("faults")
-    for name in ("a division by zero", "the other fault comes first"):
-        found, data = outcome(name), (ALIKE.get(name) or DIFFER.get(name))[0]
-        bundle.write(found, from_mapping(data, ROOT), folder / name.replace(" ", "-"))
+    for name in ("a division by zero", "the other fault comes first", "the remainder and a test for zero"):
+        bundle.write(outcome(name), from_mapping(described_as(name), ROOT), folder / name.replace(" ", "-"))
     return folder
 
 
@@ -167,23 +210,113 @@ def test_the_evidence_passes_a_full_recheck(saved, bitwuzla):
     assert recheck(saved / "a-division-by-zero", bitwuzla, jobs=3).accepted
 
 
-def test_a_saved_fault_is_found_again(saved):
+def test_a_saved_fault_is_found_again(saved, capsys):
     folder = saved / "the-other-fault-comes-first"
-    data = json.loads((folder / "counterexample.json").read_text())
+    data = json.loads((folder / "fault.json").read_text())
     assert data["left"]["output"] == {"stopped by": "SIGSEGV", "at": "+0x0"}
-    assert data["right"]["output"]["stopped by"] == "SIGFPE" and data["first difference"] == {"what": "signal", "address": None, "left": "0xb", "right": "0x8"}
-    again = rerun(bundle.read(folder), ("lifted", "unicorn", "native"))
+    assert data["right"]["output"]["stopped by"] == "SIGFPE" and data["confirmed"]
+    assert data["contrast"] == "the left function is stopped by SIGSEGV at +0x0 and the right one is stopped by SIGFPE at +0x7"
+    again = rerun(bundle.read(folder), ("lifted", "unicorn", "native"), "fault.json")
     assert not again.problems and not again.doubt
+    assert main(["replay", str(folder / "fault.json"), "--native"]) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == f"reproduced: {data['contrast']}"
 
 
-def test_an_altered_ending_is_noticed(saved, tmp_path):
-    folder = tmp_path / "altered"
-    shutil.copytree(saved / "the-other-fault-comes-first", folder)
-    path = folder / "counterexample.json"
-    data = json.loads(path.read_text())
-    for side, change in (("left", {"at": "+0x4"}), ("right", {"stopped by": "SIGSEGV"})):
-        other = copy.deepcopy(data)
-        other[side]["output"] |= change
-        path.write_text(json.dumps(other))
-        found = rerun(bundle.read(folder), ("lifted",))
-        assert any(re.search(f"the {side} function leaves something else", p) for p in found.problems)
+@pytest.mark.parametrize(
+    "name, verdict, files",
+    [("the-other-fault-comes-first", UNDECIDED, {"fault.json"}), ("the-remainder-and-a-test-for-zero", DIFFERENT, {"counterexample.json", "fault.json"})],
+)
+def test_the_finding_stands_next_to_the_verdict(saved, bitwuzla, name, verdict, files):
+    folder = saved / name
+    result, data = (json.loads((folder / file).read_text()) for file in ("result.json", "fault.json"))
+    assert result["verdict"] == verdict and files == {"counterexample.json", "fault.json"} & {p.name for p in folder.iterdir()}
+    assert result["findings"] == [{"kind": "signal contrast", "file": "fault.json", "what": data["contrast"], "confirmed": True}]
+    assert [c["status"] for c in result["claims"]] == ["refuted" if verdict == DIFFERENT else "not proved", "not proved", "not proved"]
+    report = recheck(folder, bitwuzla, jobs=3, engines=("lifted", "unicorn", "native"))
+    assert report.accepted and report.verdict == verdict and report.contrast == data["contrast"] and not report.contrast_doubt
+
+
+# ----------------------------------------------------------------- damaged
+
+
+def resealed(folder, **files):
+    """Change some files of a bundle, and make the digests fit."""
+    for name, change in files.items():
+        path = folder / f"{name}.json"
+        data = json.loads(path.read_text())
+        change(data)
+        path.write_text(json.dumps(data))
+    sealed = json.loads((folder / "manifest.json").read_text())
+    here = (p for p in folder.rglob("*") if p.is_file() and p.name != "manifest.json")
+    sealed["files"] = {p.relative_to(folder).as_posix(): bundle.digest(p) for p in here}
+    (folder / "manifest.json").write_text(json.dumps(sealed))
+    return folder
+
+
+@pytest.fixture
+def duplicate(saved, tmp_path):
+    return lambda name="the-other-fault-comes-first": shutil.copytree(saved / name, tmp_path / name)
+
+
+def test_a_fault_on_one_side_cannot_be_passed_off_as_a_difference(duplicate, bitwuzla):
+    """This is what the tool itself used to write."""
+    folder = duplicate()
+    (folder / "fault.json").rename(folder / "counterexample.json")
+
+    def as_a_difference(data):
+        said = data.pop("contrast")
+        assert "SIGSEGV" in said and "SIGFPE" in said
+        data["first difference"] = {"what": "signal", "address": None, "left": "0xb", "right": "0x8"}
+
+    def verdict(data):
+        del data["findings"]
+        data["verdict"], data["claims"][0]["status"] = DIFFERENT, "refuted"
+
+    report = recheck(resealed(folder, counterexample=as_a_difference, result=verdict), bitwuzla, jobs=3)
+    [problem] = report.problems
+    assert problem.startswith("there are no two results on this input, because the left function is stopped by SIGSEGV")
+
+
+def moved(data):
+    """The same places for both functions, and P lies at a multiple of sixteen."""
+    data["inputs"]["P"] = "0x100"
+    for side in ("left", "right"):
+        data[side]["registers at entry"]["rdi"] = "0x100"
+
+
+@pytest.mark.parametrize(
+    "change, said",
+    [
+        (lambda data: data["left"]["output"].update({"at": "+0x4"}), "the left function leaves something else"),
+        (lambda data: data["right"]["output"].update({"stopped by": "SIGSEGV"}), "the right function leaves something else"),
+        (moved, "the lifted functions do not differ on this input"),
+        (lambda data: data["left"]["registers at entry"].update({"rdi": "0x100"}), "sample .* was set up wrongly: L.rdi = P does not hold"),
+    ],
+    ids=["another place", "another signal", "an input that stops nobody", "a register that is not the input"],
+)
+def test_an_altered_fault_is_noticed(duplicate, bitwuzla, change, said):
+    report = recheck(resealed(duplicate(), fault=change), bitwuzla, jobs=3)
+    assert not report.accepted and re.search(said, " ".join(report.problems)), report.problems
+
+
+@pytest.mark.parametrize(
+    "files",
+    [
+        {"result": lambda data: data.pop("findings")},
+        {"result": lambda data: data["findings"][0].update({"confirmed": False})},
+        {"fault": lambda data: data.update({"contrast": "the left function returns and the right one is stopped by SIGFPE at +0x7"})},
+    ],
+    ids=["not mentioned", "called unconfirmed", "told otherwise"],
+)
+def test_the_result_has_to_say_what_the_file_says(duplicate, bitwuzla, files):
+    report = recheck(resealed(duplicate(), **files), bitwuzla, jobs=3)
+    assert [p.partition("ValueError: ")[2] for p in report.problems] == ["the findings in result.json are not what fault.json says"]
+
+
+def test_a_proof_cannot_have_such_a_finding(duplicate, bitwuzla):
+    folder = duplicate("a-division-by-zero")
+    fault = duplicate() / "fault.json"
+    shutil.copyfile(fault, folder / "fault.json")
+    found = bundle.findings(json.loads(fault.read_text())["contrast"], True)
+    report = recheck(resealed(folder, result=lambda data: data.update({"findings": found})), bitwuzla, jobs=3)
+    assert "the verdict is EQUIVALENT, but there is a fault.json" in report.problems

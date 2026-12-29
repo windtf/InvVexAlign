@@ -3,9 +3,12 @@
 Two lifted functions that end differently may only show a mistake in the lifter. So a
 difference is a verdict only if engines that read the machine code by themselves have run
 both functions, each came back to its caller and left behind exactly what the lifted code
-did, or was stopped by the same fault at the same instruction, and these endings differ in
-the place where the lifted ones do. An engine that is missing, gives up or sees something
-else leaves the question open.
+did, and the two results differ in the place where the lifted ones do. An engine that is
+missing, gives up or sees something else leaves the question open.
+
+A fault that stops only one function is worth knowing, but there are no two results then.
+So it is a finding of its own. It is confirmed in the same way, by the same signal at the
+same instruction, and it never makes a verdict.
 """
 
 from __future__ import annotations
@@ -15,7 +18,7 @@ from dataclasses import dataclass, field
 
 from .contract import HISTORICAL, Problem
 from .machine import Fault
-from .traces import Ending, Mismatch, Sample, extent, first_difference, public_memory, stretches
+from .traces import Contrast, Ending, Mismatch, Sample, contrasted, extent, first_difference, public_memory, stretches
 
 AGREES, DISAGREES, SKIPPED = "agrees", "disagrees", "skipped"
 SIDES = ("left", "right")
@@ -46,19 +49,24 @@ def conflict(replays: Sequence[Replay]) -> Replay | None:
     return next((r for r in replays if r.result == DISAGREES), None)
 
 
-def doubt(problem: Problem, sample: Sample, mismatch: Mismatch, replays: Sequence[Replay]) -> str:
-    """Why a difference is not confirmed, or nothing if it is."""
+def doubt(problem: Problem, sample: Sample, found: Mismatch | Contrast, replays: Sequence[Replay]) -> str:
+    """Why a difference between two results, or between a fault and another ending, is not confirmed. Nothing if it is."""
     if against := conflict(replays):
         return f"the lifted code and {against.engine} disagree about the {against.side} function: {against.detail}"
-    outputs = []
+    endings: list[Ending] = []
     for side in SIDES:
         others = [r for r in replays if r.side == side and r.independent]
         good = next((r.output for r in others if r.result == AGREES and r.output is not None), None)
         if good is None:
             why = "; ".join(f"{r.engine} was skipped, {r.detail}" for r in others) or "there is no engine for it"
             return f"no independent engine has run the {side} function ({why})"
-        outputs.append(good)
-    if first_difference(problem, sample.inputs, public_memory(problem, sample), *outputs) != mismatch:
+        endings.append(good)
+    left, right = endings
+    if isinstance(found, Contrast):
+        return "" if contrasted(left, right) == found else "the independent runs of both functions do not end in the same two ways"
+    if isinstance(left, Fault) or isinstance(right, Fault):
+        return "a fault stops one of the independent runs, so there are no two results"
+    if first_difference(problem, sample.inputs, public_memory(problem, sample), left, right) != found:
         return "the independent runs of both functions do not differ in the same place"
     return ""
 
