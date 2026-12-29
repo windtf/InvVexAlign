@@ -3,13 +3,14 @@
  "contracts": 1,
  "now": {
   "series": "m3b",
-  "attempted": 0,
-  "proved": [],
+  "attempted": 1,
+  "proved": [
+   "s000-gcc"
+  ],
   "pending": [
    "paper_example",
    "strlen",
    "aplas17",
-   "s000-gcc",
    "s000-llvm",
    "s1112-gcc",
    "s1112-llvm",
@@ -69,7 +70,42 @@
  },
  "variants": {
   "s000-gcc-wrong-lane": {
-   "state": "not_run"
+   "attempt": "20261229T123341Z-s000-gcc-wrong-lane-m3b",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "reason": "with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, byte 12 of a is 0x7c on the left and 0x7b on the right",
+   "claims": [],
+   "assistance": "automatic",
+   "obligations": 7,
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64
+    },
+    "training states": 0,
+    "predicates tried": 0,
+    "facts dropped": 0,
+    "nodes": 0,
+    "edges": 0,
+    "facts kept": 0,
+    "obligations": {
+     "entry": 3,
+     "exits": 4
+    },
+    "obligations that hold": 7,
+    "solver calls": 7,
+    "solver seconds": 0.036
+   },
+   "budget": "standard",
+   "commit": "e786493ff5f255232ca8b5c1b918ba13b652a2ee0d2b754f8faa142a81c13ba1",
+   "used": {
+    "started": "2026-12-29T12:33:41.660+00:00",
+    "wall seconds": 10.65,
+    "processor seconds": 7.14,
+    "peak memory of the largest process kB": 335508
+   },
+   "counts": true,
+   "why not": ""
   },
   "vdotr-gcc-sum": {
    "state": "not_run"
@@ -84,7 +120,50 @@
    "state": "not_run"
   }
  },
- "runs": [],
+ "runs": [
+  {
+   "attempt": "20261229T123341Z-s000-gcc-wrong-lane-m3b",
+   "comparison": "s000-gcc-wrong-lane",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "obligations": 7,
+   "commit": "e786493ff5f255232ca8b5c1b918ba13b652a2ee0d2b754f8faa142a81c13ba1",
+   "used": {
+    "started": "2026-12-29T12:33:41.660+00:00",
+    "wall seconds": 10.65,
+    "processor seconds": 7.14,
+    "peak memory of the largest process kB": 335508
+   },
+   "pack": {
+    "sha256": "c9b048f453e56c7ffd42be19ea28aaf0a8615674be4af918abf7e934d2efbf8f",
+    "bytes": 605316
+   },
+   "counts": true,
+   "why not": ""
+  },
+  {
+   "attempt": "20261229T123357Z-s000-gcc-m3b",
+   "comparison": "s000-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "obligations": 86,
+   "commit": "e786493ff5f255232ca8b5c1b918ba13b652a2ee0d2b754f8faa142a81c13ba1",
+   "used": {
+    "started": "2026-12-29T12:33:58.074+00:00",
+    "wall seconds": 7.66,
+    "processor seconds": 8.14,
+    "peak memory of the largest process kB": 387452
+   },
+   "pack": {
+    "sha256": "0b89b60908d027f96a60275023ce7bfdf4a7e694159e4cae6788cc7d3ad99331",
+    "bytes": 892724
+   },
+   "counts": true,
+   "why not": ""
+  }
+ ],
  "before": {
   "proved": [],
   "proved under the old contract": [
@@ -136,7 +215,6 @@
     "paper_example",
     "strlen",
     "aplas17",
-    "s000-gcc",
     "s000-llvm",
     "s1112-gcc",
     "s121-gcc",
@@ -170,7 +248,6 @@
     "paper_example",
     "strlen",
     "aplas17",
-    "s000-gcc",
     "s000-llvm",
     "s1112-gcc",
     "s1112-llvm",
@@ -613,9 +690,59 @@
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
    },
    "now": {
-    "state": "not_run"
+    "attempt": "20261229T123357Z-s000-gcc-m3b",
+    "state": "finished",
+    "verdict": "EQUIVALENT",
+    "reason": "all 86 obligations hold",
+    "claims": [
+     "equivalence",
+     "safety",
+     "termination"
+    ],
+    "assistance": "automatic",
+    "obligations": 86,
+    "counters": {
+     "tests": {
+      "training": 64,
+      "held-out": 64,
+      "blind": 64
+     },
+     "training states": 1084,
+     "predicates tried": 1,
+     "facts dropped": 2,
+     "nodes": 3,
+     "edges": 4,
+     "facts kept": 13,
+     "obligations": {
+      "entry": 3,
+      "exits": 4,
+      "stack": 4,
+      "safety": 14,
+      "coverage": 7,
+      "fault": 2,
+      "preservation": 27,
+      "output": 15,
+      "frame": 8,
+      "rank": 2
+     },
+     "obligations that hold": 86,
+     "solver calls": 166,
+     "solver seconds": 1.193
+    },
+    "budget": "standard",
+    "commit": "e786493ff5f255232ca8b5c1b918ba13b652a2ee0d2b754f8faa142a81c13ba1",
+    "used": {
+     "started": "2026-12-29T12:33:58.074+00:00",
+     "wall seconds": 7.66,
+     "processor seconds": 8.14,
+     "peak memory of the largest process kB": 387452
+    },
+    "counts": true,
+    "why not": ""
    },
-   "now attempts": []
+   "now attempts": [
+    "20261229T123357Z-s000-gcc-m3b"
+   ]
   },
   {
    "id": "s000-llvm",
