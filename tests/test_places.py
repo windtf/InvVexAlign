@@ -201,8 +201,9 @@ def test_different_functions_are_told_apart(name):
     agree = {(r.engine, r.side) for r in example.replays if r.result == AGREES}
     skipped = {(r.engine, r.side): r.detail for r in example.replays if r.result == SKIPPED}
     assert len(agree) + len(skipped) == 6 and {side for engine, side in agree if engine != "lifted"} == {"left", "right"}
-    # The other processor may be missing, and a process of its own cannot have every address.
-    reasons = {"unicorn": ("AVX",), "native": ("not installed", "address")}
+    # Unicorn does not know AVX. It stops at some of it, and we stop it at the rest. The other processor may be missing, and a process of
+    # its own cannot have every address.
+    reasons = {"unicorn": ("AVX", "does not know one of the instructions"), "native": ("not installed", "address")}
     assert all(any(words in detail for words in reasons[engine]) for (engine, _), detail in skipped.items()), skipped
 
 
