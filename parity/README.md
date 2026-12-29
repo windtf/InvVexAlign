@@ -101,7 +101,7 @@ A run stays what it was, but the rules can get stricter. So the version that che
 
     python parity/candidate.py check --series m3b --record
 
-This judges the runs of the older series `m3b` by today's rules, and writes what it finds to `validated/`. That record names both sides: the commit and the source of the tool that made the runs, and of the one that checked them. The old records stay as they were. The [results](../docs/parity.md) show for each older run what it said then and what holds today.
+This judges the runs of the older series `m3b` by today's rules, and writes what it finds to `validated/`. That record names both sides: the commit and the source of the tool that made the runs, and of the one that checked them. The old records stay as they were. The report believes such a record, so a later check wants everything in it to come out again: the verdict, the claims and the numbers. The [results](../docs/parity.md) show for each older run what it said then and what holds today.
 
 ## Four oddities
 

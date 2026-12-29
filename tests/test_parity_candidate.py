@@ -639,6 +639,35 @@ def test_a_check_that_somebody_wrote_does_not_survive_a_fresh_one(attempts, publ
     assert second == f"validated/{path.name} speaks of nobody, and nobody knows such an attempt"
 
 
+@pytest.mark.parametrize(
+    ("change", "words"),
+    [
+        (lambda one: one["answer"].update(claims=["equivalence", "speed"]), 'answer / claims was ["equivalence", "speed"], and now it is '),
+        (lambda one: one["answer"].update(obligations=1000), "answer / obligations was 1000, and now it is "),
+        (lambda one: one["answer"].update(assistance="assisted"), 'answer / assistance was "assisted", and now it is "automatic"'),
+        (lambda one: one["answer"].update(proved="by hand"), 'answer / proved was "by hand", and now it is not there'),
+        (lambda one: one["answer"].pop("reason"), "answer / reason was not there, and now it is "),
+        (lambda one: one["checks"]["without packages"].update(discharged=0), "checks / without packages / discharged was 0, and now it is "),
+        (lambda one: one["producer"].update(commit="f" * 64), f'producer / commit was "{"f" * 64}", and now it is '),
+        (lambda one: one.update({"pack sha256": "0" * 64}), f'pack sha256 was "{"0" * 64}", and now it is '),
+    ],
+    ids=["a claim", "a number", "who found it", "something new", "something gone", "one of the checks", "who ran it", "another file"],
+)
+def test_a_check_that_somebody_embellished_does_not_survive_a_fresh_one(attempts, published, change, words):
+    """The verdict is the same. The report would still have printed the rest."""
+    [path] = published.validated.iterdir()
+    edited(path, lambda found: change(found["attempts"][of(attempts, PROVED)]))
+    [problem] = checked(published)["problems"]
+    assert problem.startswith(f"validated/{path.name} has something else about {of(attempts, PROVED)} than this check. {words}")
+
+
+def test_a_record_does_not_count_a_check_without_its_result(attempts, published):
+    [path] = published.validated.iterdir()
+    assert candidate.check("one", [PROVED, REFUTED], published, record=True, say=quiet)["problems"] == []
+    edited(path, lambda found: found["attempts"].pop(of(attempts, PROVED)))
+    assert checked(published)["problems"] == [f"validated/{path.name} says that {of(attempts, PROVED)} was checked, and not what came out"]
+
+
 def test_a_series_without_a_ledger_has_nothing_to_check(published, monkeypatch, capsys):
     published.ledger("one").unlink()
     assert "the series one has no ledger. `candidate.py collect` writes one" in checked(published)["problems"]

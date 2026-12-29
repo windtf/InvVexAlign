@@ -51,7 +51,7 @@ import sys
 import tempfile
 import threading
 import time
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 
 import contracts
 import history
@@ -516,6 +516,10 @@ REPORTED = ("exit status", "accepted", "verdict", "claims", "queries", "reproduc
 REPORTED += ("held against a case", "lifted again", "problems", "doubt", "open", "replays")
 
 
+#: Where today's answer is not the one that an old ledger has.
+OTHER = "not as in the ledger"
+
+
 def _found(folder: pathlib.Path, row: Mapping, answer: Mapping, check: pathlib.Path | None) -> dict:
     """What a check found about an attempt, next to who made the attempt."""
     try:
@@ -610,7 +614,7 @@ def check(
             if objection := _against(entry, answer):
                 problems.append(objection)
                 rejected.append(entry.attempt)
-    problems += _asserted(name, past, answers, places)
+    problems += _asserted(name, past, answers, results, places)
     decisions = {one: decision(one, past.frozen, [(e.attempt, e.budget, answers[e.attempt]) for e in mine if e.comparison == one]) for one in asked}
     problems += [f"{one} is open, because {row['why']}" for one, row in decisions.items() if row["why"].startswith(CONTRARY)]
     done = {
@@ -649,22 +653,46 @@ def _afresh(entry: Entry, folder: pathlib.Path, frozen: Mapping, keep: pathlib.P
     check = work / "checks" / entry.attempt / answer["check"] if "check" in answer else None
     found = _found(folder, entry.row or {}, answer, check)
     if other := changes(entry.row or {}, answer):
-        found["not as in the ledger"] = other
+        found[OTHER] = other
     if keep and check:
         shutil.copytree(check, keep / entry.attempt, dirs_exist_ok=True)
     shutil.rmtree(work)
     return answer, found
 
 
-def _asserted(name: str, past: History, answers: Mapping[str, Mapping], places: Places) -> list[str]:
-    """Where the record of an earlier check by the same rules says something else than this one."""
+def _asserted(name: str, past: History, answers: Mapping[str, Mapping], results: Mapping[str, Mapping], places: Places) -> list[str]:
+    """Where the record of an earlier check by the same rules says something else than this one.
+
+    The report believes that record. So it may not go beyond a fresh check in anything, be it the verdict, a claim or a number.
+    """
+    if (record := _validated(name, past.frozen, places)) is None:
+        return []
     path, found = f"validated/{_validation_file(name, places).name}", []
-    for one, said in validated(name, past.frozen, places).items():
+    for one, said in record["attempts"].items():
         if one not in past.entries:
             found.append(f"{path} speaks of {one}, and nobody knows such an attempt")
-        elif one in answers and answers[one]["state"] != MISSING and (then := _gist(said["answer"])) != (now := _gist(answers[one])):
+        elif one not in answers or answers[one]["state"] == MISSING:
+            continue
+        elif (then := _gist(said["answer"])) != (now := _gist(answers[one])):
             found.append(f"{path} says that {one} is {then}, and now it is {now}")
-    return found
+        elif one in results:
+            # When it was, and what the ledger said, are no findings about the attempt.
+            old, new = ({key: row[key] for key in row if key not in ("checked", OTHER)} for row in (said, json.loads(_text(results[one]))))
+            for where, then, now in list(_apart_in(old, new))[:1]:
+                found.append(f"{path} has something else about {one} than this check. {where} was {then}, and now it is {now}")
+    # Only ``check`` writes this list. ``collect`` records the checks of the runs that it takes in.
+    gone = [one for one in record.get("checked", ()) if one not in record["attempts"]]
+    return found + [f"{path} says that {one} was checked, and not what came out" for one in gone]
+
+
+def _apart_in(then: Mapping, now: Mapping) -> Iterator[tuple[str, str, str]]:
+    """The places in which two records of a check are not the same, with what each of them has there."""
+    for key in dict.fromkeys([*now, *then]):
+        a, b = then.get(key), now.get(key)
+        if isinstance(a, Mapping) and isinstance(b, Mapping):
+            yield from ((f"{key} / {where}", was, is_) for where, was, is_ in _apart_in(a, b))
+        elif a != b:
+            yield key, *(json.dumps(value)[:200] if value is not None else "not there" for value in (a, b))
 
 
 def _gist(said: Mapping) -> str:

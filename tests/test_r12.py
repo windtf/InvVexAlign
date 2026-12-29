@@ -656,6 +656,30 @@ def test_r12_8_a_run_without_an_answer_is_no_proof(tell, fresh):
         assert one in checked.said and "0 proofs" in checked.said, checked.said
 
 
+#: What somebody writes into the saved answer about the control's proof.
+MORE = {"a claim": ("claims", ["equivalence", "safety", "termination", "no data race"]), "a number": ("obligations", 1000)}
+
+
+@pytest.mark.parametrize("what", MORE)
+def test_r12_8_a_saved_answer_that_says_more_than_the_evidence(tell, fresh, what):
+    """The verdict is right, so nobody gets another score. But the report prints the rest as well, and a full check must not pass over it.
+
+    The present tool keeps the answers next to its rules, and the reviewed one kept them in the ledger.
+    """
+    made, (key, more) = fresh(), MORE[what]
+    one = answers(made, "control", PROOF)[1]
+    saved = [*(made.root / "parity" / "validated").glob("control-*.json"), made.ledger("control")][0]
+    data = json.loads(saved.read_text())
+    answer = data["attempts"][one]["answer"] if saved != made.ledger("control") else next(row for row in data["attempts"] if row["attempt"] == one)
+    was, answer[key] = answer[key], more
+    saved.write_text(json.dumps(data, indent=1) + "\n")
+    made.commit("One word more than was shown")
+    checked = made.candidate("check", "--series", "control")
+    tell(row="R12.8", changed={"file": saved.name, "about": one, "field": key, "was": was, "is": more}, fixed=FIXED, **commands(checked))
+    tell(expected=f"another exit status than 0, with the name {one}")
+    assert was != more and checked.status == 1 and any(one in line for line in checked.lines if line.startswith("candidate: ")), checked.said
+
+
 # --------------------------------------------------------------------- R12.9
 
 
