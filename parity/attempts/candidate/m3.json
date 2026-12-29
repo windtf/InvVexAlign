@@ -1,0 +1,427 @@
+{
+ "schema": 1,
+ "series": "m3",
+ "frozen sha256": "198d001e62dfd08323f90e810658e14940b0192e52a709e59bf549d09fe76dde",
+ "policy sha256": "efac63c20a25390a2254d8c0392140178f7be751e22a81214f966add309e5155",
+ "attempts": [
+  {
+   "attempt": "20261229T105418Z-s000-gcc-wrong-lane-m3",
+   "comparison": "s000-gcc-wrong-lane",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "reason": "with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, byte 12 of a is 0x7c on the left and 0x7b on the right",
+   "claims": [],
+   "obligations": 7,
+   "assistance": "automatic",
+   "check": "20261229T105426427825Z",
+   "commit": "d9bf3bb2a9774b131bbaf7a3ab9b32cfae92e5dd0ec7e5c95740746f7d726a43",
+   "used": {
+    "started": "2026-12-29T10:54:18.710+00:00",
+    "wall seconds": 7.68,
+    "processor seconds": 7.44,
+    "peak memory of the largest process kB": 335264
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64
+    },
+    "training states": 0,
+    "predicates tried": 0,
+    "facts dropped": 0,
+    "nodes": 0,
+    "edges": 0,
+    "facts kept": 0,
+    "obligations": {
+     "entry": 3,
+     "exits": 4
+    },
+    "obligations that hold": 7,
+    "solver calls": 7,
+    "solver seconds": 0.05
+   },
+   "pack": {
+    "sha256": "8f17b5b0cd3669bda42082fdb13a6d24bfbf65bf5371e347498a77d6ce971fd5",
+    "bytes": 605076
+   }
+  },
+  {
+   "attempt": "20261229T105428Z-s000-gcc-m3",
+   "comparison": "s000-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 86 obligations hold",
+   "claims": [
+    "equivalence",
+    "safety",
+    "termination"
+   ],
+   "obligations": 86,
+   "assistance": "automatic",
+   "check": "20261229T105437886229Z",
+   "commit": "d9bf3bb2a9774b131bbaf7a3ab9b32cfae92e5dd0ec7e5c95740746f7d726a43",
+   "used": {
+    "started": "2026-12-29T10:54:28.835+00:00",
+    "wall seconds": 9.0,
+    "processor seconds": 9.6,
+    "peak memory of the largest process kB": 387272
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 13,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 14,
+     "coverage": 7,
+     "fault": 2,
+     "preservation": 27,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 86,
+    "solver calls": 166,
+    "solver seconds": 1.497
+   },
+   "pack": {
+    "sha256": "7b5742446e5a0e1d8092cefab9f9e1bc4ec7799fe108a3c2f0cdc41654855c05",
+    "bytes": 892916
+   }
+  }
+ ],
+ "decisions": {
+  "paper_example": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "strlen": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "aplas17": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s000-gcc": {
+   "counts": "20261229T105428Z-s000-gcc-m3",
+   "why": "",
+   "excluded": {}
+  },
+  "s000-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s1112-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s1112-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s112-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s112-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s121-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s121-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s1221-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s1221-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s122-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s122-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s1251-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s1251-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s127-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s127-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s1281-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s1281-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s1351-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s1351-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s162-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s162-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s173-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s173-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s176-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s176-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s2244-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s2244-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s243-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s243-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s251-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s251-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s3251-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s3251-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s351-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s351-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s452-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s452-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s453-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s453-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "sum1d-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "sum1d-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "vdotr-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "vdotr-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "vpvpv-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "vpvpv-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "vpv-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "vpv-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "vpvts-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "vpvts-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "vpvtv-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "vpvtv-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "vtv-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "vtv-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "vtvtv-gcc": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "vtvtv-llvm": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "s000-gcc-wrong-lane": {
+   "counts": "20261229T105418Z-s000-gcc-wrong-lane-m3",
+   "why": "",
+   "excluded": {}
+  },
+  "vdotr-gcc-sum": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "vdotr-llvm-sum": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "vdotr-gcc-wrong-sum": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  },
+  "vdotr-llvm-wrong-sum": {
+   "counts": null,
+   "why": "no attempt",
+   "excluded": {}
+  }
+ }
+}
