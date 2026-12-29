@@ -1,24 +1,16 @@
 {
- "schema": 2,
+ "schema": 4,
  "contracts": 2,
  "now": {
+  "series": "m4",
   "attempted": 0,
-  "proved": 0,
-  "pending": 59
- },
- "before": {
-  "proved": [
-   "paper_example"
-  ]
- },
- "reference": {
-  "attempted": 5,
-  "proved": [
+  "proved": [],
+  "pending": [
    "paper_example",
    "strlen",
-   "aplas17"
-  ],
-  "pending": [
+   "aplas17",
+   "s000-gcc",
+   "s000-llvm",
    "s1112-gcc",
    "s1112-llvm",
    "s112-gcc",
@@ -75,6 +67,55 @@
    "vtvtv-llvm"
   ]
  },
+ "variants": {
+  "s000-gcc-wrong-lane": {
+   "state": "not_run"
+  },
+  "vdotr-gcc-sum": {
+   "state": "not_run"
+  },
+  "vdotr-llvm-sum": {
+   "state": "not_run"
+  },
+  "vdotr-gcc-wrong-sum": {
+   "state": "not_run"
+  },
+  "vdotr-llvm-wrong-sum": {
+   "state": "not_run"
+  }
+ },
+ "runs": [],
+ "before": {
+  "proved": [],
+  "proved under the old contract": [
+   "paper_example"
+  ]
+ },
+ "reference": {
+  "attempted": 44,
+  "proved": [
+   "paper_example",
+   "strlen",
+   "aplas17"
+  ],
+  "pending": [
+   "s452-gcc",
+   "s452-llvm",
+   "s453-gcc",
+   "s453-llvm",
+   "sum1d-gcc",
+   "sum1d-llvm",
+   "vdotr-gcc",
+   "vdotr-llvm",
+   "vpvpv-llvm",
+   "vpv-llvm",
+   "vpvts-gcc",
+   "vpvts-llvm",
+   "vpvtv-llvm",
+   "vtv-llvm",
+   "vtvtv-llvm"
+  ]
+ },
  "gates": {
   "A": {
    "name": "existing behaviour",
@@ -112,7 +153,8 @@
     "vpvtv-gcc",
     "vtv-gcc",
     "vtvtv-gcc"
-   ]
+   ],
+   "attempted, not proved": []
   },
   "C": {
    "name": "the 59 comparisons of the paper",
@@ -184,7 +226,8 @@
     "vtv-llvm",
     "vtvtv-gcc",
     "vtvtv-llvm"
-   ]
+   ],
+   "attempted, not proved": []
   },
   "D": {
    "name": "everything that the original supports",
@@ -237,9 +280,7 @@
     "8.3-limits",
     "8.3-restart",
     "8.3-aliasing",
-    "8.3-cache",
     "9.3-bundle",
-    "9.3-pins",
     "10.3-blind",
     "10.3-new-case",
     "N04",
@@ -249,9 +290,6 @@
     "N12",
     "N15",
     "12.1-commands",
-    "12.2-frozen",
-    "12.2-attempts",
-    "12.2-evaluator",
     "12.2-policy",
     "12.3-demonstration"
    ]
@@ -291,11 +329,36 @@
    },
    "reference": {
     "attempt": "20261228T124103Z-paper_example-main",
+    "contract": {
+     "version": 1,
+     "sha256": "6838fcf6d5403f6553f3492a77e92230b3a899a2c6b23ba49551c429d40cb442"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "894cabe7662c0ac4f3ba5f62557f350d3655114cbfb39ad60294cb94cc3234c6"
+    },
+    "reworded since": [
+     "addresses"
+    ],
     "state": "finished",
     "answer": "equivalent",
+    "proof": {
+     "nodes": 4,
+     "edges": 11,
+     "nodes on a loop": 1,
+     "steps": 128,
+     "shown": 128,
+     "solver error, ignored": 0,
+     "taken over from a failed fact": 0
+    },
+    "seed": {
+     "asked": 0,
+     "used": 18446744073705752361
+    },
     "wall seconds": 8.56,
     "user seconds": 5.36,
     "peak resident kB": 90332,
+    "peak resident kB, sampled": 204916,
     "peak address space kB, sampled": 4322224,
     "limits": {
      "address space kB": 12000000,
@@ -314,7 +377,18 @@
    ],
    "before": {
     "outcome": "EQUIVALENT",
-    "reason": "all 88 obligations hold"
+    "reason": "all 88 obligations hold",
+    "scope": {
+     "contract": "the old one",
+     "leaves out": {
+      "B": 6295608,
+      "N": 1
+     },
+     "because": [
+      "L: buffer is disjoint from the code image",
+      "R: buffer is disjoint from the code image"
+     ]
+    }
    },
    "now": {
     "state": "not_run"
@@ -359,11 +433,36 @@
    },
    "reference": {
     "attempt": "20261228T124114Z-strlen-main",
+    "contract": {
+     "version": 1,
+     "sha256": "818f8a5e43694f8d0cc9ff8c8024c290174f98781f23b3bea93d7df254157348"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "315bd302b83d7af437d171eea3e16ea6389520148d9f026a4879d18011484f09"
+    },
+    "reworded since": [
+     "addresses"
+    ],
     "state": "finished",
     "answer": "equivalent",
+    "proof": {
+     "nodes": 44,
+     "edges": 452,
+     "nodes on a loop": 2,
+     "steps": 1056,
+     "shown": 1056,
+     "solver error, ignored": 0,
+     "taken over from a failed fact": 0
+    },
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551524
+    },
     "wall seconds": 291.05,
     "user seconds": 282.02,
     "peak resident kB": 9737092,
+    "peak resident kB, sampled": 9737180,
     "peak address space kB, sampled": 9950052,
     "limits": {
      "address space kB": 12000000,
@@ -421,11 +520,36 @@
    },
    "reference": {
     "attempt": "20261228T124612Z-aplas17-main",
+    "contract": {
+     "version": 1,
+     "sha256": "6eaa175dcbafa09dfb11a9374bb6b1e92e1ca5ed8b3d3984f94d501107bae448"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "2a803f70d2bc981b9b9ab7567f002b490ae1576592f764e3b76a9bddfcccb5a4"
+    },
+    "reworded since": [
+     "addresses"
+    ],
     "state": "finished",
     "answer": "equivalent",
+    "proof": {
+     "nodes": 4,
+     "edges": 15,
+     "nodes on a loop": 1,
+     "steps": 412,
+     "shown": 412,
+     "solver error, ignored": 0,
+     "taken over from a failed fact": 0
+    },
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551494
+    },
     "wall seconds": 463.42,
     "user seconds": 434.8,
     "peak resident kB": 5019248,
+    "peak resident kB, sampled": 4941308,
     "peak address space kB, sampled": 5126388,
     "limits": {
      "address space kB": 12000000,
@@ -490,11 +614,28 @@
    },
    "reference": {
     "attempt": "20261228T125359Z-s000-gcc-main",
-    "state": "out_of_memory",
-    "reason": "signal 11, at most 11,680,736 of 12,000,000 kB in use.",
+    "contract": {
+     "version": 1,
+     "sha256": "850a7db796e7de06b444746b1a70ccdb402f624434874b50237e10b27d584afe"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "1f79c82ec081e6f02179216a9f892857308f5243512245ac7a9fa5229f7eb4e3"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 11, at most 11,813,992 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551561
+    },
     "wall seconds": 560.06,
     "user seconds": 190.31,
     "peak resident kB": 11813992,
+    "peak resident kB, sampled": 11493884,
     "peak address space kB, sampled": 11680736,
     "limits": {
      "address space kB": 12000000,
@@ -560,11 +701,28 @@
    },
    "reference": {
     "attempt": "20261228T130321Z-s000-llvm-main",
-    "state": "out_of_memory",
-    "reason": "signal 11, at most 11,779,552 of 12,000,000 kB in use.",
+    "contract": {
+     "version": 1,
+     "sha256": "f0c2a4dfbdba3a16d21865b546c679491df6f1d3b41da33abe7b51d07f25122c"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "636ede7e942a79fc02015c6efb6fdd558b6f42aa54696791add1bc0d89fb3efc"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 11, at most 11,814,512 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073545986826
+    },
     "wall seconds": 821.59,
     "user seconds": 440.88,
     "peak resident kB": 11814512,
+    "peak resident kB, sampled": 11594140,
     "peak address space kB, sampled": 11779552,
     "limits": {
      "address space kB": 12000000,
@@ -627,9 +785,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T131706Z-s1112-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "faeedbe681863d59ceb44d2934c9471ecd326ddc3745105234ff1c41ed193d1c"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "9cd3df0ec5a87d7de64525739c6f9e50123b3966418e0ea0c5fccb8aa64e8d75"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 11, at most 11,814,548 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709541395
+    },
+    "wall seconds": 859.47,
+    "user seconds": 538.27,
+    "peak resident kB": 11814548,
+    "peak resident kB, sampled": 11374940,
+    "peak address space kB, sampled": 11561076,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T131706Z-s1112-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -681,9 +869,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T180455Z-s1112-llvm-main",
+    "contract": {
+     "version": 1,
+     "sha256": "6a9fef4bedc1dee8e8bf580482e20b116c866f389d2216f39fc8202daa2da3ac"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "4d38161eca037062761316dcb618aeacd0c8b71ee61060820fd87015f0be4238"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 6, at most 11,889,376 of 12,000,000 kB in use. terminate called after throwing an instance of 'z3::exception'",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551536
+    },
+    "wall seconds": 544.83,
+    "user seconds": 317.73,
+    "peak resident kB": 11807284,
+    "peak resident kB, sampled": 11699296,
+    "peak address space kB, sampled": 11889376,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T180455Z-s1112-llvm-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -735,9 +953,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T181405Z-s112-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "a16ef2ad67a84879a1a75709db4af268525370c4f3083ac1a3b66cd72f5bbab5"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "6af4ffd4fc8f2470c80ede12774a6a0bd1adb0424661c378cdfb2e9c2f3ea85d"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 11, at most 11,936,668 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551532
+    },
+    "wall seconds": 1211.64,
+    "user seconds": 569.09,
+    "peak resident kB": 11810612,
+    "peak resident kB, sampled": 11747252,
+    "peak address space kB, sampled": 11936668,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T181405Z-s112-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -789,9 +1037,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T183422Z-s112-llvm-main",
+    "contract": {
+     "version": 1,
+     "sha256": "52b86e63a622393bfb87d9bbfd6808c78f4a92a2ec4cba1c78070a05eaa87361"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "21ac6213f022a1cd7fe63dd8b865ba3febf50760834e6507d031be092186389b"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 11, at most 11,807,644 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551509
+    },
+    "wall seconds": 266.73,
+    "user seconds": 183.57,
+    "peak resident kB": 11807644,
+    "peak resident kB, sampled": 11591976,
+    "peak address space kB, sampled": 11784256,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T183422Z-s112-llvm-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -844,9 +1122,38 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T133130Z-s121-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "eda63066d466ef6b35c17fdd347413f545e38564f88424b62572477951788f37"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "16592912f92b6212593036d0ea646ba55f584252c956ed6a6085e3ed9935a4fb"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "out_of_memory",
+    "reason": "exit status 1, at most 11,878,936 of 12,000,000 kB in use. Out of memory!",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551547
+    },
+    "wall seconds": 370.0,
+    "user seconds": 280.93,
+    "peak resident kB": 11816108,
+    "peak resident kB, sampled": 11691012,
+    "peak address space kB, sampled": 11878936,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T133130Z-s121-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -899,9 +1206,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T133742Z-s121-llvm-main",
+    "contract": {
+     "version": 1,
+     "sha256": "5bbe6625cba9e2cff66fe1d02b2b30cf313588283ac2b6b3bf8229b7effaa6a0"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "6bad1cff2fe17f24fc5c2bed0ce30a966c6b1cb5d3df086197cbddf605506717"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 11, at most 11,814,260 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551546
+    },
+    "wall seconds": 2441.06,
+    "user seconds": 2154.66,
+    "peak resident kB": 11814260,
+    "peak resident kB, sampled": 11383592,
+    "peak address space kB, sampled": 11569172,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T133742Z-s121-llvm-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -954,9 +1291,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T141827Z-s1221-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "f71aa1505b1eae808dc4f8f890a2e59aef50ec0dd928cdb8347753d131144906"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "b68ebdb4aea2cc3e4242ef7357653b52fedf63b897f925aec0b12fada5522a72"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 11, at most 11,919,220 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709550161
+    },
+    "wall seconds": 478.9,
+    "user seconds": 267.96,
+    "peak resident kB": 11813556,
+    "peak resident kB, sampled": 11732892,
+    "peak address space kB, sampled": 11919220,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T141827Z-s1221-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -1009,9 +1376,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T142630Z-s1221-llvm-main",
+    "contract": {
+     "version": 1,
+     "sha256": "e9656982de7d1c15c0b7e2434ed09b7ceb005e74b9084f44300c5282c0d12d5f"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "af2f1e247c05d9ab6f56640b350427cb19adf9c3dc531876d380a1151a3efdfe"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 11, at most 11,858,288 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551614
+    },
+    "wall seconds": 570.53,
+    "user seconds": 387.03,
+    "peak resident kB": 11814504,
+    "peak resident kB, sampled": 11670060,
+    "peak address space kB, sampled": 11858288,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T142630Z-s1221-llvm-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -1063,9 +1460,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T183855Z-s122-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "e0e5f99e556829c6427915d13c94da88f4957acf383c2d68ba3558a50b611418"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "e5f49302c46fd67556679648d373c3bc9bff49ce8d952bb726359af713da8c7f"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 11, at most 11,973,532 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551517
+    },
+    "wall seconds": 830.21,
+    "user seconds": 219.72,
+    "peak resident kB": 11806332,
+    "peak resident kB, sampled": 11781044,
+    "peak address space kB, sampled": 11973532,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T183855Z-s122-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -1117,9 +1544,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T185252Z-s122-llvm-main",
+    "contract": {
+     "version": 1,
+     "sha256": "5b2cefe20ff0eec5883565533da9ecf0ebdae336c5aaf22ae7af1c564f14ccb2"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "0eb54cd04aa5640d791aea29c61aa21519cea35571190602a0294d366aceced3"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 11, at most 11,807,944 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551509
+    },
+    "wall seconds": 750.84,
+    "user seconds": 515.18,
+    "peak resident kB": 11807944,
+    "peak resident kB, sampled": 9889684,
+    "peak address space kB, sampled": 10086588,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T185252Z-s122-llvm-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -1172,9 +1629,38 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T143603Z-s1251-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "dac811d60901f09baf14405f963c2c5ba8822892a5efce1554e27ffe41bf2d1b"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "2589846f0db2940686cfafad145a25a9e4069b073c6a044af56fadd4c4007eab"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "timed_out",
+    "reason": "stopped after 3600 seconds",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709525851
+    },
+    "wall seconds": 3600.0,
+    "user seconds": 2833.51,
+    "peak resident kB": 10260388,
+    "peak resident kB, sampled": 10260388,
+    "peak address space kB, sampled": 11548740,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T143603Z-s1251-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -1226,9 +1712,38 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T190527Z-s1251-llvm-main",
+    "contract": {
+     "version": 1,
+     "sha256": "130a03c3bf91d07956e9d052ad0dd94d2f32fd365a150086bda8bc329de332ad"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "55ef0913e1c52e178345f9aa4c6f406740c8512b38fa693ad9327d9e388a506a"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "out_of_memory",
+    "reason": "exit status 1, at most 11,849,644 of 12,000,000 kB in use. Out of memory!",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551513
+    },
+    "wall seconds": 917.25,
+    "user seconds": 421.61,
+    "peak resident kB": 11810152,
+    "peak resident kB, sampled": 11659588,
+    "peak address space kB, sampled": 11849644,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T190527Z-s1251-llvm-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -1280,9 +1795,38 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T192047Z-s127-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "3f9e0c9d50c747144a4730ac7dff54ee15baca78e665f94a99a17c747a289819"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "d4a2e2a32cb1453482f9c11019c9f46e45df4b78ae2bce249ed9d911f4ead9f9"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "timed_out",
+    "reason": "stopped after 3600 seconds",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551545
+    },
+    "wall seconds": 3600.0,
+    "user seconds": 3096.52,
+    "peak resident kB": 4438820,
+    "peak resident kB, sampled": 4438820,
+    "peak address space kB, sampled": 4631628,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T192047Z-s127-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -1334,9 +1878,38 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T202049Z-s127-llvm-main",
+    "contract": {
+     "version": 1,
+     "sha256": "9f24f32d4229fe3155cf7560ee91aca5cf0985654e18fb1fcfeb3fa3da5f6c41"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "6827b7a44a85d2dcd3a692dc59e914401c2b338f153567e70614d319e48cb54e"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "timed_out",
+    "reason": "stopped after 3600 seconds",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709537909
+    },
+    "wall seconds": 3600.0,
+    "user seconds": 3470.73,
+    "peak resident kB": 10385596,
+    "peak resident kB, sampled": 10385596,
+    "peak address space kB, sampled": 10614076,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T202049Z-s127-llvm-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -1388,9 +1961,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T212056Z-s1281-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "4a8ca016b5660b37d2e94d5bc7e05a5d398d667bdead52716c53cae72e1a0bfa"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "04367de076f2fa4683eb0a61d9df530ea44ed069ecf98e73329224b30acd0ae3"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 11, at most 11,906,652 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709530647
+    },
+    "wall seconds": 870.35,
+    "user seconds": 268.28,
+    "peak resident kB": 11811804,
+    "peak resident kB, sampled": 11717100,
+    "peak address space kB, sampled": 11906652,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T212056Z-s1281-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -1442,9 +2045,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T213531Z-s1281-llvm-main",
+    "contract": {
+     "version": 1,
+     "sha256": "52f2284e2f15ddb00265c2683fa0ce8091abb9baf1dd512571c9ff8c86249c07"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "e151bba846cebcd7bc77b60ffb4f040191fd6bd6891865498887db0890e1bb44"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 11, at most 11,919,116 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551575
+    },
+    "wall seconds": 1077.54,
+    "user seconds": 431.34,
+    "peak resident kB": 11810376,
+    "peak resident kB, sampled": 11727864,
+    "peak address space kB, sampled": 11919116,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T213531Z-s1281-llvm-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -1497,9 +2130,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T153609Z-s1351-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "a25dcd75da3828e46ca5687328e0d3a12b80b17f28085636c397a3f6d4981d73"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "49fcf55ed1ba150238b1acb2ea357573d65e98874d01de4f30f16803fcdf275c"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 6, at most 11,948,672 of 12,000,000 kB in use. terminate called after throwing an instance of 'z3::exception'",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709544998
+    },
+    "wall seconds": 503.22,
+    "user seconds": 352.47,
+    "peak resident kB": 11811200,
+    "peak resident kB, sampled": 11756456,
+    "peak address space kB, sampled": 11948672,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T153609Z-s1351-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -1552,9 +2215,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T154438Z-s1351-llvm-main",
+    "contract": {
+     "version": 1,
+     "sha256": "150719098125cbb3593e6e0c450069d600e34b7215703e531da925e02d49d905"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "5639e6ed79032d5c692a681b2a988e980dea1e1a6a15a4b4603f4de8ed019382"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 11, at most 11,810,712 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551548
+    },
+    "wall seconds": 2043.47,
+    "user seconds": 168.03,
+    "peak resident kB": 11810712,
+    "peak resident kB, sampled": 11512256,
+    "peak address space kB, sampled": 11701448,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T154438Z-s1351-llvm-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -1606,9 +2299,38 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T215333Z-s162-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "9c738f1bd44a9685919c1cd8a94dcf8d4a5071995c46a07509212a7d5fc7d16f"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "ceeb0b86ddf83eb7393a29dcecbb1d799e069b337fb986bd6d55dbbf39d1df7e"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "timed_out",
+    "reason": "stopped after 3600 seconds",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073702670970
+    },
+    "wall seconds": 3600.0,
+    "user seconds": 2612.79,
+    "peak resident kB": 6033084,
+    "peak resident kB, sampled": 6033196,
+    "peak address space kB, sampled": 6231968,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T215333Z-s162-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -1660,9 +2382,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T233802Z-s162-llvm-main",
+    "contract": {
+     "version": 1,
+     "sha256": "60378e0dcf3de03a423cc284a180fbbd69b9bc4a83f1cd886e6a7eea56c5a79f"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "d44a16edd06484eada3a94e6c1d2517b6ee5e480fd78c26f202e81a1232563ba"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "timed_out",
+    "reason": "stopped after 3600 seconds",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709544311
+    },
+    "wall seconds": 3600.0,
+    "user seconds": 2347.31,
+    "peak resident kB": 4872032,
+    "peak resident kB, sampled": 4872032,
+    "peak address space kB, sampled": 5555228,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T225337Z-s162-llvm-main",
+    "20261228T233802Z-s162-llvm-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -1715,9 +2467,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T161844Z-s173-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "1329ce0780c8630e2c72e451cb8ee21e6d62c76014a68a165f830c1fe4ae3545"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "2468ca7e7e330bbb9be44f27003a84d7b08f8b017a971d2b319049de720a8337"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 6, at most 11,812,020 of 12,000,000 kB in use. terminate called after throwing an instance of 'z3::exception'",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446743876175661091
+    },
+    "wall seconds": 508.83,
+    "user seconds": 240.13,
+    "peak resident kB": 11812020,
+    "peak resident kB, sampled": 11517904,
+    "peak address space kB, sampled": 11706700,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T161844Z-s173-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -1769,9 +2551,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261229T003821Z-s173-llvm-main",
+    "contract": {
+     "version": 1,
+     "sha256": "91f48dcc29522d099a2de3d59bef39d5c02e8676905f595c2a5690f0a4019517"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "be8af4bc1fbf57a416f692421c99d80bf058537b80363c07597cf1ae6faca17a"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 11, at most 11,812,016 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551508
+    },
+    "wall seconds": 621.59,
+    "user seconds": 274.17,
+    "peak resident kB": 11812016,
+    "peak resident kB, sampled": 11602804,
+    "peak address space kB, sampled": 11790836,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261229T003821Z-s173-llvm-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -1823,9 +2635,38 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261229T004846Z-s176-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "e024130ff4369f1346f68d92f417bfbe4b5f4dda0f7ad1525a5dc3c8a65a1204"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "c39af7cb073960e07b158fe0c336e71890a0e06516252760e02e1ad39cf99ae2"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "timed_out",
+    "reason": "stopped after 3600 seconds",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551602
+    },
+    "wall seconds": 3600.0,
+    "user seconds": 2664.09,
+    "peak resident kB": 2662420,
+    "peak resident kB, sampled": 2662420,
+    "peak address space kB, sampled": 4798060,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261229T004846Z-s176-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -1877,9 +2718,38 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261229T014851Z-s176-llvm-main",
+    "contract": {
+     "version": 1,
+     "sha256": "064074015e399677e1c49dbf7f84299dffb130d80e98296250b35dd6e26df378"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "5e6e3700ec20e572f295823adfcd7309dbbf98e40817719766fa95fe517b5b7c"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "out_of_memory",
+    "reason": "exit status 1, at most 11,967,052 of 12,000,000 kB in use. Out of memory!",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073703872635
+    },
+    "wall seconds": 618.96,
+    "user seconds": 525.38,
+    "peak resident kB": 11800180,
+    "peak resident kB, sampled": 11767988,
+    "peak address space kB, sampled": 11967052,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261229T014851Z-s176-llvm-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -1932,9 +2802,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T162717Z-s2244-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "38c910c6c7fd3c478ebc2612a509f31f34741ba21c1b94ca61a5dad0f0d603eb"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "a3ae104c29d691ad74ecc36957c3108fe258caceb090750e3250a1ed7e829ac2"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 11, at most 11,809,072 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709543768
+    },
+    "wall seconds": 580.15,
+    "user seconds": 264.47,
+    "peak resident kB": 11808516,
+    "peak resident kB, sampled": 11620028,
+    "peak address space kB, sampled": 11809072,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T162717Z-s2244-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -1986,9 +2886,38 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261229T015916Z-s2244-llvm-main",
+    "contract": {
+     "version": 1,
+     "sha256": "ef9f6a78236bafbeff175f78d43220582433d5e0ca1e7afe3a90412e78d54b6b"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "727b6e773e6303fb1a1a279e8b4ef08a2e8a33eef2199dc5a151592b6b059b3f"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "timed_out",
+    "reason": "stopped after 3600 seconds",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551550
+    },
+    "wall seconds": 3600.0,
+    "user seconds": 793.55,
+    "peak resident kB": 11291700,
+    "peak resident kB, sampled": 11291844,
+    "peak address space kB, sampled": 11490712,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261229T015916Z-s2244-llvm-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -2040,9 +2969,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261229T025920Z-s243-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "becabd8cdd7db5eda86d16ecc79de6f660adb031d8de115ff1ff4d6b4ccfb428"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "0a10f0a9e9ff819d4141d99683a73633d86d9d2c1aa6703dc42f6b0c2e745d57"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 11, at most 11,809,768 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551607
+    },
+    "wall seconds": 295.32,
+    "user seconds": 188.22,
+    "peak resident kB": 11809768,
+    "peak resident kB, sampled": 9908092,
+    "peak address space kB, sampled": 10100764,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261229T025920Z-s243-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -2094,9 +3053,38 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261229T030419Z-s243-llvm-main",
+    "contract": {
+     "version": 1,
+     "sha256": "993538c3c896f16f7d1024623d59d71db5581d7f0975af43f5b100250608fe63"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "70fc5fb17aa3ed4e30202f5a013491cb2142c0f0f7a58ef63614ece2e1e731d8"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "timed_out",
+    "reason": "stopped after 3600 seconds",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709545515
+    },
+    "wall seconds": 3600.0,
+    "user seconds": 1866.42,
+    "peak resident kB": 5976608,
+    "peak resident kB, sampled": 5976608,
+    "peak address space kB, sampled": 6173632,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261229T030419Z-s243-llvm-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -2148,9 +3136,38 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261229T040426Z-s251-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "12dbb690f86a27f2daac5a46359113eab98aa55a4b753f391af8554504b13768"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "1245df5a24e66dc45bf54817aa658c62c459b9b13a84b492a2180f5ef76025a9"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "timed_out",
+    "reason": "stopped after 3600 seconds",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073704336220
+    },
+    "wall seconds": 3600.0,
+    "user seconds": 2610.82,
+    "peak resident kB": 10203516,
+    "peak resident kB, sampled": 10200044,
+    "peak address space kB, sampled": 10414980,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261229T040426Z-s251-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -2202,9 +3219,38 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261229T050432Z-s251-llvm-main",
+    "contract": {
+     "version": 1,
+     "sha256": "b82e550a49dda8f69036865df34068cff2986da62b4c9f1f7b89964f8774bcf2"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "fc267f44baab75dba65e94f03265dbf365eb5220702656895bf61cc21e072653"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "timed_out",
+    "reason": "stopped after 3600 seconds",
+    "seed": {
+     "asked": 0,
+     "used": 18446743645221383950
+    },
+    "wall seconds": 3600.0,
+    "user seconds": 3176.05,
+    "peak resident kB": 9007444,
+    "peak resident kB, sampled": 9005268,
+    "peak address space kB, sampled": 9222944,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261229T050432Z-s251-llvm-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -2256,9 +3302,38 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261229T060436Z-s3251-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "3533ebaffa3dbd0afde5e742c7f8b48bb6bac867bee10cf3457e1bd088b507a7"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "158cf761d4ad3de661a089c8cf19ca1a227b48c30b9907775755ab2ab123b33a"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "timed_out",
+    "reason": "stopped after 3600 seconds",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709540613
+    },
+    "wall seconds": 3600.0,
+    "user seconds": 2413.84,
+    "peak resident kB": 7956156,
+    "peak resident kB, sampled": 7911812,
+    "peak address space kB, sampled": 8101276,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261229T060436Z-s3251-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -2310,9 +3385,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261229T070444Z-s3251-llvm-main",
+    "contract": {
+     "version": 1,
+     "sha256": "3146541146a4b600dcf517b114355db0a059904eb1e207a26c4fe14b19dcedac"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "c98488ad2cdb7d969e6958334905c0a4242018643d9dc3f1d7f3561d6b6a6f4d"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 11, at most 11,809,572 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551595
+    },
+    "wall seconds": 890.91,
+    "user seconds": 559.33,
+    "peak resident kB": 11809572,
+    "peak resident kB, sampled": 9908224,
+    "peak address space kB, sampled": 10100992,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261229T070444Z-s3251-llvm-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -2364,9 +3469,38 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261229T071937Z-s351-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "cefb6efbb6d6ffbc0318652ea3a97595850772a970014c96ce9d74026f0e1208"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "a8fc94db693c6550a7267ad8396956b34a408db34cde1aec4b37620e52055d3a"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "exit status 1, at most 8,929,616 of 12,000,000 kB in use. You can use pari.allocatemem() to change the stack size and try again",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551573
+    },
+    "wall seconds": 1658.2,
+    "user seconds": 5.11,
+    "peak resident kB": 1702256,
+    "peak resident kB, sampled": 7769108,
+    "peak address space kB, sampled": 8929616,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261229T071937Z-s351-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -2418,9 +3552,38 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261229T074719Z-s351-llvm-main",
+    "contract": {
+     "version": 1,
+     "sha256": "7a314afe768ae0ee8ff498974d5ba8542e33bf25a6d0849db53577cd2f2750d7"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "3e897cb005a2f84cb5518ff52d283ebceb38400ee2aeb89af3d7215a5719c4a8"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "timed_out",
+    "reason": "stopped after 3600 seconds",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551537
+    },
+    "wall seconds": 3600.0,
+    "user seconds": 3571.03,
+    "peak resident kB": 4811380,
+    "peak resident kB, sampled": 4811380,
+    "peak address space kB, sampled": 5010960,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261229T074719Z-s351-llvm-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -2907,9 +4070,38 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T164302Z-vpvpv-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "7c56c24d800d7a3cbaf5a6e9ecddabf15bf7455f3f34fbac220cc59488abf7b6"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "24f5b93586d73a2b2d404e3990b3ca1f6ba64531d40cc5cd0f7cc855b875f37e"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "out_of_memory",
+    "reason": "exit status 1, at most 11,928,392 of 12,000,000 kB in use. Out of memory!",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709522992
+    },
+    "wall seconds": 513.97,
+    "user seconds": 254.44,
+    "peak resident kB": 11811224,
+    "peak resident kB, sampled": 11739852,
+    "peak address space kB, sampled": 11928392,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T164302Z-vpvpv-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -3016,11 +4208,40 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T163659Z-vpv-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "c78d9cac594646102d4ca91ef886b2fa03c8cce1aa937a63c56dd8d31670ab85"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "3716b2ada8a8b24feeefabda9e49674fe9e399a6211aec415dd31fb4fcbacf72"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 11, at most 11,808,836 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551488
+    },
+    "wall seconds": 355.99,
+    "user seconds": 228.99,
+    "peak resident kB": 11808836,
+    "peak resident kB, sampled": 11548916,
+    "peak address space kB, sampled": 11738104,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
    "reference attempts": [
     "20261228T105734Z-vpv-gcc-early-7GB",
-    "20261228T111425Z-vpv-gcc-early-24GB"
+    "20261228T111425Z-vpv-gcc-early-24GB",
+    "20261228T163659Z-vpv-gcc-main"
    ],
    "before": {
     "outcome": "contract_unrepresentable",
@@ -3236,9 +4457,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T165141Z-vpvtv-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "aa411a5db324599d464dc125804a3726422be6181ac8b25043a4fa4750c57bde"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "b199492d997daaf78f76340627635cabec48a80a3af3122e16a4be6ea372365f"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 11, at most 11,967,224 of 12,000,000 kB in use.",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551545
+    },
+    "wall seconds": 448.41,
+    "user seconds": 295.64,
+    "peak resident kB": 11811476,
+    "peak resident kB, sampled": 11778840,
+    "peak address space kB, sampled": 11967224,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T165141Z-vpvtv-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -3345,9 +4596,38 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T165914Z-vtv-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "b8d6b6de75f81731229e58f1e6feb24adb1272732ee0cfe6e35181c56f6cc12b"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "de279dffa2af456a0fc394c82fa9c4a9c2e29841f8e76e886c91b774c0371963"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "timed_out",
+    "reason": "stopped after 3600 seconds",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551519
+    },
+    "wall seconds": 3600.0,
+    "user seconds": 3531.84,
+    "peak resident kB": 11572704,
+    "peak resident kB, sampled": 11572736,
+    "peak address space kB, sampled": 11766572,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T165914Z-vtv-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -3454,9 +4734,39 @@
     "comparison of memory": "uncertain"
    },
    "reference": {
-    "state": "not_run"
+    "attempt": "20261228T175921Z-vtvtv-gcc-main",
+    "contract": {
+     "version": 1,
+     "sha256": "7b5b5f8d1320c32dfc88c1e972014f6195362b2822a32bf9d70445501407a4d9"
+    },
+    "contract today": {
+     "version": 2,
+     "sha256": "170b8a49e636c7ccc17ec1b5591cd9a06193f87604e6181b74db6e75e96b270f"
+    },
+    "reworded since": [
+     "addresses"
+    ],
+    "state": "crashed",
+    "reason": "signal 6, at most 11,885,704 of 12,000,000 kB in use. terminate called after throwing an instance of 'z3::exception'",
+    "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+    "seed": {
+     "asked": 0,
+     "used": 18446744073709551539
+    },
+    "wall seconds": 330.31,
+    "user seconds": 261.6,
+    "peak resident kB": 11809644,
+    "peak resident kB, sampled": 11697072,
+    "peak address space kB, sampled": 11885704,
+    "limits": {
+     "address space kB": 12000000,
+     "seconds": 3600,
+     "core": 3
+    }
    },
-   "reference attempts": [],
+   "reference attempts": [
+    "20261228T175921Z-vtvtv-gcc-main"
+   ],
    "before": {
     "outcome": "contract_unrepresentable",
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
@@ -3519,6 +4829,1681 @@
     "state": "not_run"
    },
    "now attempts": []
+  }
+ ],
+ "launches": [
+  {
+   "attempt": "20261228T104841Z-paper_example-early",
+   "contract": {
+    "version": 1,
+    "sha256": "6838fcf6d5403f6553f3492a77e92230b3a899a2c6b23ba49551c429d40cb442"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "894cabe7662c0ac4f3ba5f62557f350d3655114cbfb39ad60294cb94cc3234c6"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "finished",
+   "answer": "equivalent",
+   "wall seconds": 8.79,
+   "user seconds": 5.32,
+   "peak resident kB": 82984,
+   "limits": {
+    "address space kB, as asked": 7000000,
+    "seconds, as asked": 3600
+   }
+  },
+  {
+   "attempt": "20261228T104850Z-strlen-early-7GB",
+   "contract": {
+    "version": 1,
+    "sha256": "818f8a5e43694f8d0cc9ff8c8024c290174f98781f23b3bea93d7df254157348"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "315bd302b83d7af437d171eea3e16ea6389520148d9f026a4879d18011484f09"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "out_of_memory",
+   "reason": "exit status 1, at most 6,800,964 of 7,000,000 kB in use. Out of memory!",
+   "wall seconds": 28.5,
+   "user seconds": 24.98,
+   "peak resident kB": 6800964,
+   "limits": {
+    "address space kB, as asked": 7000000,
+    "seconds, as asked": 3600
+   }
+  },
+  {
+   "attempt": "20261228T104918Z-aplas17-early",
+   "contract": {
+    "version": 1,
+    "sha256": "6eaa175dcbafa09dfb11a9374bb6b1e92e1ca5ed8b3d3984f94d501107bae448"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "2a803f70d2bc981b9b9ab7567f002b490ae1576592f764e3b76a9bddfcccb5a4"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "finished",
+   "answer": "equivalent",
+   "wall seconds": 496.03,
+   "user seconds": 471.18,
+   "peak resident kB": 4939016,
+   "limits": {
+    "address space kB, as asked": 7000000,
+    "seconds, as asked": 3600
+   }
+  },
+  {
+   "attempt": "20261228T105734Z-vpv-gcc-early-7GB",
+   "contract": {
+    "version": 1,
+    "sha256": "c78d9cac594646102d4ca91ef886b2fa03c8cce1aa937a63c56dd8d31670ab85"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "3716b2ada8a8b24feeefabda9e49674fe9e399a6211aec415dd31fb4fcbacf72"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 6, at most 6,807,372 of 7,000,000 kB in use. terminate called after throwing an instance of 'z3::exception'",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "wall seconds": 211.43,
+   "user seconds": 111.69,
+   "peak resident kB": 6807372,
+   "limits": {
+    "address space kB, as asked": 7000000,
+    "seconds, as asked": 3600
+   }
+  },
+  {
+   "attempt": "20261228T110218Z-s000-gcc-early-12GB",
+   "contract": {
+    "version": 1,
+    "sha256": "850a7db796e7de06b444746b1a70ccdb402f624434874b50237e10b27d584afe"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "1f79c82ec081e6f02179216a9f892857308f5243512245ac7a9fa5229f7eb4e3"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,804,516 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "wall seconds": 356.39,
+   "user seconds": 200.33,
+   "peak resident kB": 11804516,
+   "limits": {
+    "address space kB, as asked": 12000000,
+    "seconds, as asked": 3600
+   }
+  },
+  {
+   "attempt": "20261228T110815Z-strlen-early-12GB",
+   "contract": {
+    "version": 1,
+    "sha256": "818f8a5e43694f8d0cc9ff8c8024c290174f98781f23b3bea93d7df254157348"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "315bd302b83d7af437d171eea3e16ea6389520148d9f026a4879d18011484f09"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "finished",
+   "answer": "equivalent",
+   "wall seconds": 302.91,
+   "user seconds": 293.44,
+   "peak resident kB": 9728924,
+   "limits": {
+    "address space kB, as asked": 12000000,
+    "seconds, as asked": 3600
+   }
+  },
+  {
+   "attempt": "20261228T111425Z-vpv-gcc-early-24GB",
+   "contract": {
+    "version": 1,
+    "sha256": "c78d9cac594646102d4ca91ef886b2fa03c8cce1aa937a63c56dd8d31670ab85"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "3716b2ada8a8b24feeefabda9e49674fe9e399a6211aec415dd31fb4fcbacf72"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "finished",
+   "answer": "equivalent",
+   "wall seconds": 783.83,
+   "user seconds": 445.06,
+   "peak resident kB": 14969844,
+   "limits": {
+    "address space kB, as asked": 24000000,
+    "seconds, as asked": 3600
+   }
+  },
+  {
+   "attempt": "20261228T112729Z-s000-gcc-early-24GB",
+   "contract": {
+    "version": 1,
+    "sha256": "850a7db796e7de06b444746b1a70ccdb402f624434874b50237e10b27d584afe"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "1f79c82ec081e6f02179216a9f892857308f5243512245ac7a9fa5229f7eb4e3"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "interrupted",
+   "reason": "its operator stopped it at 12:24Z, 57 minutes after the start and before its limit"
+  },
+  {
+   "attempt": "20261228T123917Z-paper_example-trial",
+   "contract": {
+    "version": 1,
+    "sha256": "6838fcf6d5403f6553f3492a77e92230b3a899a2c6b23ba49551c429d40cb442"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "894cabe7662c0ac4f3ba5f62557f350d3655114cbfb39ad60294cb94cc3234c6"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "invalid_evidence",
+   "reason": "another build of the checker ran"
+  },
+  {
+   "attempt": "20261228T123944Z-paper_example-trial",
+   "contract": {
+    "version": 1,
+    "sha256": "6838fcf6d5403f6553f3492a77e92230b3a899a2c6b23ba49551c429d40cb442"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "894cabe7662c0ac4f3ba5f62557f350d3655114cbfb39ad60294cb94cc3234c6"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "invalid_evidence",
+   "reason": "another build of the checker ran"
+  },
+  {
+   "attempt": "20261228T124018Z-paper_example-trial",
+   "contract": {
+    "version": 1,
+    "sha256": "6838fcf6d5403f6553f3492a77e92230b3a899a2c6b23ba49551c429d40cb442"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "894cabe7662c0ac4f3ba5f62557f350d3655114cbfb39ad60294cb94cc3234c6"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "invalid_evidence",
+   "reason": "another build of the checker ran"
+  },
+  {
+   "attempt": "20261228T124030Z-paper_example-trial",
+   "contract": {
+    "version": 1,
+    "sha256": "6838fcf6d5403f6553f3492a77e92230b3a899a2c6b23ba49551c429d40cb442"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "894cabe7662c0ac4f3ba5f62557f350d3655114cbfb39ad60294cb94cc3234c6"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "timed_out",
+   "reason": "stopped after 3 seconds",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551600
+   },
+   "wall seconds": 3.0,
+   "user seconds": 0.33,
+   "peak resident kB": 67336,
+   "peak resident kB, sampled": 36260,
+   "peak address space kB, sampled": 226200,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T124045Z-paper_example-trial",
+   "contract": {
+    "version": 1,
+    "sha256": "6838fcf6d5403f6553f3492a77e92230b3a899a2c6b23ba49551c429d40cb442"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "894cabe7662c0ac4f3ba5f62557f350d3655114cbfb39ad60294cb94cc3234c6"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "timed_out",
+   "reason": "stopped after 3 seconds",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551613
+   },
+   "wall seconds": 3.0,
+   "user seconds": 0.37,
+   "peak resident kB": 66944,
+   "peak resident kB, sampled": 35868,
+   "peak address space kB, sampled": 226200,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T124103Z-paper_example-main",
+   "contract": {
+    "version": 1,
+    "sha256": "6838fcf6d5403f6553f3492a77e92230b3a899a2c6b23ba49551c429d40cb442"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "894cabe7662c0ac4f3ba5f62557f350d3655114cbfb39ad60294cb94cc3234c6"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "finished",
+   "answer": "equivalent",
+   "proof": {
+    "nodes": 4,
+    "edges": 11,
+    "nodes on a loop": 1,
+    "steps": 128,
+    "shown": 128,
+    "solver error, ignored": 0,
+    "taken over from a failed fact": 0
+   },
+   "seed": {
+    "asked": 0,
+    "used": 18446744073705752361
+   },
+   "wall seconds": 8.56,
+   "user seconds": 5.36,
+   "peak resident kB": 90332,
+   "peak resident kB, sampled": 204916,
+   "peak address space kB, sampled": 4322224,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T124114Z-strlen-main",
+   "contract": {
+    "version": 1,
+    "sha256": "818f8a5e43694f8d0cc9ff8c8024c290174f98781f23b3bea93d7df254157348"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "315bd302b83d7af437d171eea3e16ea6389520148d9f026a4879d18011484f09"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "finished",
+   "answer": "equivalent",
+   "proof": {
+    "nodes": 44,
+    "edges": 452,
+    "nodes on a loop": 2,
+    "steps": 1056,
+    "shown": 1056,
+    "solver error, ignored": 0,
+    "taken over from a failed fact": 0
+   },
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551524
+   },
+   "wall seconds": 291.05,
+   "user seconds": 282.02,
+   "peak resident kB": 9737092,
+   "peak resident kB, sampled": 9737180,
+   "peak address space kB, sampled": 9950052,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T124612Z-aplas17-main",
+   "contract": {
+    "version": 1,
+    "sha256": "6eaa175dcbafa09dfb11a9374bb6b1e92e1ca5ed8b3d3984f94d501107bae448"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "2a803f70d2bc981b9b9ab7567f002b490ae1576592f764e3b76a9bddfcccb5a4"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "finished",
+   "answer": "equivalent",
+   "proof": {
+    "nodes": 4,
+    "edges": 15,
+    "nodes on a loop": 1,
+    "steps": 412,
+    "shown": 412,
+    "solver error, ignored": 0,
+    "taken over from a failed fact": 0
+   },
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551494
+   },
+   "wall seconds": 463.42,
+   "user seconds": 434.8,
+   "peak resident kB": 5019248,
+   "peak resident kB, sampled": 4941308,
+   "peak address space kB, sampled": 5126388,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T125359Z-s000-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "850a7db796e7de06b444746b1a70ccdb402f624434874b50237e10b27d584afe"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "1f79c82ec081e6f02179216a9f892857308f5243512245ac7a9fa5229f7eb4e3"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,813,992 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551561
+   },
+   "wall seconds": 560.06,
+   "user seconds": 190.31,
+   "peak resident kB": 11813992,
+   "peak resident kB, sampled": 11493884,
+   "peak address space kB, sampled": 11680736,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T130321Z-s000-llvm-main",
+   "contract": {
+    "version": 1,
+    "sha256": "f0c2a4dfbdba3a16d21865b546c679491df6f1d3b41da33abe7b51d07f25122c"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "636ede7e942a79fc02015c6efb6fdd558b6f42aa54696791add1bc0d89fb3efc"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,814,512 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073545986826
+   },
+   "wall seconds": 821.59,
+   "user seconds": 440.88,
+   "peak resident kB": 11814512,
+   "peak resident kB, sampled": 11594140,
+   "peak address space kB, sampled": 11779552,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T131706Z-s1112-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "faeedbe681863d59ceb44d2934c9471ecd326ddc3745105234ff1c41ed193d1c"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "9cd3df0ec5a87d7de64525739c6f9e50123b3966418e0ea0c5fccb8aa64e8d75"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,814,548 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709541395
+   },
+   "wall seconds": 859.47,
+   "user seconds": 538.27,
+   "peak resident kB": 11814548,
+   "peak resident kB, sampled": 11374940,
+   "peak address space kB, sampled": 11561076,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T133130Z-s121-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "eda63066d466ef6b35c17fdd347413f545e38564f88424b62572477951788f37"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "16592912f92b6212593036d0ea646ba55f584252c956ed6a6085e3ed9935a4fb"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "out_of_memory",
+   "reason": "exit status 1, at most 11,878,936 of 12,000,000 kB in use. Out of memory!",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551547
+   },
+   "wall seconds": 370.0,
+   "user seconds": 280.93,
+   "peak resident kB": 11816108,
+   "peak resident kB, sampled": 11691012,
+   "peak address space kB, sampled": 11878936,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T133742Z-s121-llvm-main",
+   "contract": {
+    "version": 1,
+    "sha256": "5bbe6625cba9e2cff66fe1d02b2b30cf313588283ac2b6b3bf8229b7effaa6a0"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "6bad1cff2fe17f24fc5c2bed0ce30a966c6b1cb5d3df086197cbddf605506717"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,814,260 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551546
+   },
+   "wall seconds": 2441.06,
+   "user seconds": 2154.66,
+   "peak resident kB": 11814260,
+   "peak resident kB, sampled": 11383592,
+   "peak address space kB, sampled": 11569172,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T141827Z-s1221-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "f71aa1505b1eae808dc4f8f890a2e59aef50ec0dd928cdb8347753d131144906"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "b68ebdb4aea2cc3e4242ef7357653b52fedf63b897f925aec0b12fada5522a72"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,919,220 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709550161
+   },
+   "wall seconds": 478.9,
+   "user seconds": 267.96,
+   "peak resident kB": 11813556,
+   "peak resident kB, sampled": 11732892,
+   "peak address space kB, sampled": 11919220,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T142630Z-s1221-llvm-main",
+   "contract": {
+    "version": 1,
+    "sha256": "e9656982de7d1c15c0b7e2434ed09b7ceb005e74b9084f44300c5282c0d12d5f"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "af2f1e247c05d9ab6f56640b350427cb19adf9c3dc531876d380a1151a3efdfe"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,858,288 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551614
+   },
+   "wall seconds": 570.53,
+   "user seconds": 387.03,
+   "peak resident kB": 11814504,
+   "peak resident kB, sampled": 11670060,
+   "peak address space kB, sampled": 11858288,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T143603Z-s1251-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "dac811d60901f09baf14405f963c2c5ba8822892a5efce1554e27ffe41bf2d1b"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "2589846f0db2940686cfafad145a25a9e4069b073c6a044af56fadd4c4007eab"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "timed_out",
+   "reason": "stopped after 3600 seconds",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709525851
+   },
+   "wall seconds": 3600.0,
+   "user seconds": 2833.51,
+   "peak resident kB": 10260388,
+   "peak resident kB, sampled": 10260388,
+   "peak address space kB, sampled": 11548740,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T153609Z-s1351-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "a25dcd75da3828e46ca5687328e0d3a12b80b17f28085636c397a3f6d4981d73"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "49fcf55ed1ba150238b1acb2ea357573d65e98874d01de4f30f16803fcdf275c"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 6, at most 11,948,672 of 12,000,000 kB in use. terminate called after throwing an instance of 'z3::exception'",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709544998
+   },
+   "wall seconds": 503.22,
+   "user seconds": 352.47,
+   "peak resident kB": 11811200,
+   "peak resident kB, sampled": 11756456,
+   "peak address space kB, sampled": 11948672,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T154438Z-s1351-llvm-main",
+   "contract": {
+    "version": 1,
+    "sha256": "150719098125cbb3593e6e0c450069d600e34b7215703e531da925e02d49d905"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "5639e6ed79032d5c692a681b2a988e980dea1e1a6a15a4b4603f4de8ed019382"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,810,712 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551548
+   },
+   "wall seconds": 2043.47,
+   "user seconds": 168.03,
+   "peak resident kB": 11810712,
+   "peak resident kB, sampled": 11512256,
+   "peak address space kB, sampled": 11701448,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T161844Z-s173-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "1329ce0780c8630e2c72e451cb8ee21e6d62c76014a68a165f830c1fe4ae3545"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "2468ca7e7e330bbb9be44f27003a84d7b08f8b017a971d2b319049de720a8337"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 6, at most 11,812,020 of 12,000,000 kB in use. terminate called after throwing an instance of 'z3::exception'",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446743876175661091
+   },
+   "wall seconds": 508.83,
+   "user seconds": 240.13,
+   "peak resident kB": 11812020,
+   "peak resident kB, sampled": 11517904,
+   "peak address space kB, sampled": 11706700,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T162717Z-s2244-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "38c910c6c7fd3c478ebc2612a509f31f34741ba21c1b94ca61a5dad0f0d603eb"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "a3ae104c29d691ad74ecc36957c3108fe258caceb090750e3250a1ed7e829ac2"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,809,072 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709543768
+   },
+   "wall seconds": 580.15,
+   "user seconds": 264.47,
+   "peak resident kB": 11808516,
+   "peak resident kB, sampled": 11620028,
+   "peak address space kB, sampled": 11809072,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T163659Z-vpv-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "c78d9cac594646102d4ca91ef886b2fa03c8cce1aa937a63c56dd8d31670ab85"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "3716b2ada8a8b24feeefabda9e49674fe9e399a6211aec415dd31fb4fcbacf72"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,808,836 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551488
+   },
+   "wall seconds": 355.99,
+   "user seconds": 228.99,
+   "peak resident kB": 11808836,
+   "peak resident kB, sampled": 11548916,
+   "peak address space kB, sampled": 11738104,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T164302Z-vpvpv-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "7c56c24d800d7a3cbaf5a6e9ecddabf15bf7455f3f34fbac220cc59488abf7b6"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "24f5b93586d73a2b2d404e3990b3ca1f6ba64531d40cc5cd0f7cc855b875f37e"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "out_of_memory",
+   "reason": "exit status 1, at most 11,928,392 of 12,000,000 kB in use. Out of memory!",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709522992
+   },
+   "wall seconds": 513.97,
+   "user seconds": 254.44,
+   "peak resident kB": 11811224,
+   "peak resident kB, sampled": 11739852,
+   "peak address space kB, sampled": 11928392,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T165141Z-vpvtv-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "aa411a5db324599d464dc125804a3726422be6181ac8b25043a4fa4750c57bde"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "b199492d997daaf78f76340627635cabec48a80a3af3122e16a4be6ea372365f"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,967,224 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551545
+   },
+   "wall seconds": 448.41,
+   "user seconds": 295.64,
+   "peak resident kB": 11811476,
+   "peak resident kB, sampled": 11778840,
+   "peak address space kB, sampled": 11967224,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T165914Z-vtv-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "b8d6b6de75f81731229e58f1e6feb24adb1272732ee0cfe6e35181c56f6cc12b"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "de279dffa2af456a0fc394c82fa9c4a9c2e29841f8e76e886c91b774c0371963"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "timed_out",
+   "reason": "stopped after 3600 seconds",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551519
+   },
+   "wall seconds": 3600.0,
+   "user seconds": 3531.84,
+   "peak resident kB": 11572704,
+   "peak resident kB, sampled": 11572736,
+   "peak address space kB, sampled": 11766572,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T175921Z-vtvtv-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "7b5b5f8d1320c32dfc88c1e972014f6195362b2822a32bf9d70445501407a4d9"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "170b8a49e636c7ccc17ec1b5591cd9a06193f87604e6181b74db6e75e96b270f"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 6, at most 11,885,704 of 12,000,000 kB in use. terminate called after throwing an instance of 'z3::exception'",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551539
+   },
+   "wall seconds": 330.31,
+   "user seconds": 261.6,
+   "peak resident kB": 11809644,
+   "peak resident kB, sampled": 11697072,
+   "peak address space kB, sampled": 11885704,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T180455Z-s1112-llvm-main",
+   "contract": {
+    "version": 1,
+    "sha256": "6a9fef4bedc1dee8e8bf580482e20b116c866f389d2216f39fc8202daa2da3ac"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "4d38161eca037062761316dcb618aeacd0c8b71ee61060820fd87015f0be4238"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 6, at most 11,889,376 of 12,000,000 kB in use. terminate called after throwing an instance of 'z3::exception'",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551536
+   },
+   "wall seconds": 544.83,
+   "user seconds": 317.73,
+   "peak resident kB": 11807284,
+   "peak resident kB, sampled": 11699296,
+   "peak address space kB, sampled": 11889376,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T181405Z-s112-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "a16ef2ad67a84879a1a75709db4af268525370c4f3083ac1a3b66cd72f5bbab5"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "6af4ffd4fc8f2470c80ede12774a6a0bd1adb0424661c378cdfb2e9c2f3ea85d"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,936,668 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551532
+   },
+   "wall seconds": 1211.64,
+   "user seconds": 569.09,
+   "peak resident kB": 11810612,
+   "peak resident kB, sampled": 11747252,
+   "peak address space kB, sampled": 11936668,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T183422Z-s112-llvm-main",
+   "contract": {
+    "version": 1,
+    "sha256": "52b86e63a622393bfb87d9bbfd6808c78f4a92a2ec4cba1c78070a05eaa87361"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "21ac6213f022a1cd7fe63dd8b865ba3febf50760834e6507d031be092186389b"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,807,644 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551509
+   },
+   "wall seconds": 266.73,
+   "user seconds": 183.57,
+   "peak resident kB": 11807644,
+   "peak resident kB, sampled": 11591976,
+   "peak address space kB, sampled": 11784256,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T183855Z-s122-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "e0e5f99e556829c6427915d13c94da88f4957acf383c2d68ba3558a50b611418"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "e5f49302c46fd67556679648d373c3bc9bff49ce8d952bb726359af713da8c7f"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,973,532 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551517
+   },
+   "wall seconds": 830.21,
+   "user seconds": 219.72,
+   "peak resident kB": 11806332,
+   "peak resident kB, sampled": 11781044,
+   "peak address space kB, sampled": 11973532,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T185252Z-s122-llvm-main",
+   "contract": {
+    "version": 1,
+    "sha256": "5b2cefe20ff0eec5883565533da9ecf0ebdae336c5aaf22ae7af1c564f14ccb2"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "0eb54cd04aa5640d791aea29c61aa21519cea35571190602a0294d366aceced3"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,807,944 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551509
+   },
+   "wall seconds": 750.84,
+   "user seconds": 515.18,
+   "peak resident kB": 11807944,
+   "peak resident kB, sampled": 9889684,
+   "peak address space kB, sampled": 10086588,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T190527Z-s1251-llvm-main",
+   "contract": {
+    "version": 1,
+    "sha256": "130a03c3bf91d07956e9d052ad0dd94d2f32fd365a150086bda8bc329de332ad"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "55ef0913e1c52e178345f9aa4c6f406740c8512b38fa693ad9327d9e388a506a"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "out_of_memory",
+   "reason": "exit status 1, at most 11,849,644 of 12,000,000 kB in use. Out of memory!",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551513
+   },
+   "wall seconds": 917.25,
+   "user seconds": 421.61,
+   "peak resident kB": 11810152,
+   "peak resident kB, sampled": 11659588,
+   "peak address space kB, sampled": 11849644,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T192047Z-s127-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "3f9e0c9d50c747144a4730ac7dff54ee15baca78e665f94a99a17c747a289819"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "d4a2e2a32cb1453482f9c11019c9f46e45df4b78ae2bce249ed9d911f4ead9f9"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "timed_out",
+   "reason": "stopped after 3600 seconds",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551545
+   },
+   "wall seconds": 3600.0,
+   "user seconds": 3096.52,
+   "peak resident kB": 4438820,
+   "peak resident kB, sampled": 4438820,
+   "peak address space kB, sampled": 4631628,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T202049Z-s127-llvm-main",
+   "contract": {
+    "version": 1,
+    "sha256": "9f24f32d4229fe3155cf7560ee91aca5cf0985654e18fb1fcfeb3fa3da5f6c41"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "6827b7a44a85d2dcd3a692dc59e914401c2b338f153567e70614d319e48cb54e"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "timed_out",
+   "reason": "stopped after 3600 seconds",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709537909
+   },
+   "wall seconds": 3600.0,
+   "user seconds": 3470.73,
+   "peak resident kB": 10385596,
+   "peak resident kB, sampled": 10385596,
+   "peak address space kB, sampled": 10614076,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T212056Z-s1281-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "4a8ca016b5660b37d2e94d5bc7e05a5d398d667bdead52716c53cae72e1a0bfa"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "04367de076f2fa4683eb0a61d9df530ea44ed069ecf98e73329224b30acd0ae3"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,906,652 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709530647
+   },
+   "wall seconds": 870.35,
+   "user seconds": 268.28,
+   "peak resident kB": 11811804,
+   "peak resident kB, sampled": 11717100,
+   "peak address space kB, sampled": 11906652,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T213531Z-s1281-llvm-main",
+   "contract": {
+    "version": 1,
+    "sha256": "52f2284e2f15ddb00265c2683fa0ce8091abb9baf1dd512571c9ff8c86249c07"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "e151bba846cebcd7bc77b60ffb4f040191fd6bd6891865498887db0890e1bb44"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,919,116 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551575
+   },
+   "wall seconds": 1077.54,
+   "user seconds": 431.34,
+   "peak resident kB": 11810376,
+   "peak resident kB, sampled": 11727864,
+   "peak address space kB, sampled": 11919116,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T215333Z-s162-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "9c738f1bd44a9685919c1cd8a94dcf8d4a5071995c46a07509212a7d5fc7d16f"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "ceeb0b86ddf83eb7393a29dcecbb1d799e069b337fb986bd6d55dbbf39d1df7e"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "timed_out",
+   "reason": "stopped after 3600 seconds",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073702670970
+   },
+   "wall seconds": 3600.0,
+   "user seconds": 2612.79,
+   "peak resident kB": 6033084,
+   "peak resident kB, sampled": 6033196,
+   "peak address space kB, sampled": 6231968,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261228T225337Z-s162-llvm-main",
+   "contract": {
+    "version": 1,
+    "sha256": "60378e0dcf3de03a423cc284a180fbbd69b9bc4a83f1cd886e6a7eea56c5a79f"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "d44a16edd06484eada3a94e6c1d2517b6ee5e480fd78c26f202e81a1232563ba"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "interrupted",
+   "reason": "the cloud machine restarted at 23:36 UTC, 43 minutes after the start and before the limit. The case was launched again at 23:38"
+  },
+  {
+   "attempt": "20261228T233802Z-s162-llvm-main",
+   "contract": {
+    "version": 1,
+    "sha256": "60378e0dcf3de03a423cc284a180fbbd69b9bc4a83f1cd886e6a7eea56c5a79f"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "d44a16edd06484eada3a94e6c1d2517b6ee5e480fd78c26f202e81a1232563ba"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "timed_out",
+   "reason": "stopped after 3600 seconds",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709544311
+   },
+   "wall seconds": 3600.0,
+   "user seconds": 2347.31,
+   "peak resident kB": 4872032,
+   "peak resident kB, sampled": 4872032,
+   "peak address space kB, sampled": 5555228,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261229T003821Z-s173-llvm-main",
+   "contract": {
+    "version": 1,
+    "sha256": "91f48dcc29522d099a2de3d59bef39d5c02e8676905f595c2a5690f0a4019517"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "be8af4bc1fbf57a416f692421c99d80bf058537b80363c07597cf1ae6faca17a"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,812,016 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551508
+   },
+   "wall seconds": 621.59,
+   "user seconds": 274.17,
+   "peak resident kB": 11812016,
+   "peak resident kB, sampled": 11602804,
+   "peak address space kB, sampled": 11790836,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261229T004846Z-s176-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "e024130ff4369f1346f68d92f417bfbe4b5f4dda0f7ad1525a5dc3c8a65a1204"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "c39af7cb073960e07b158fe0c336e71890a0e06516252760e02e1ad39cf99ae2"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "timed_out",
+   "reason": "stopped after 3600 seconds",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551602
+   },
+   "wall seconds": 3600.0,
+   "user seconds": 2664.09,
+   "peak resident kB": 2662420,
+   "peak resident kB, sampled": 2662420,
+   "peak address space kB, sampled": 4798060,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261229T014851Z-s176-llvm-main",
+   "contract": {
+    "version": 1,
+    "sha256": "064074015e399677e1c49dbf7f84299dffb130d80e98296250b35dd6e26df378"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "5e6e3700ec20e572f295823adfcd7309dbbf98e40817719766fa95fe517b5b7c"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "out_of_memory",
+   "reason": "exit status 1, at most 11,967,052 of 12,000,000 kB in use. Out of memory!",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073703872635
+   },
+   "wall seconds": 618.96,
+   "user seconds": 525.38,
+   "peak resident kB": 11800180,
+   "peak resident kB, sampled": 11767988,
+   "peak address space kB, sampled": 11967052,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261229T015916Z-s2244-llvm-main",
+   "contract": {
+    "version": 1,
+    "sha256": "ef9f6a78236bafbeff175f78d43220582433d5e0ca1e7afe3a90412e78d54b6b"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "727b6e773e6303fb1a1a279e8b4ef08a2e8a33eef2199dc5a151592b6b059b3f"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "timed_out",
+   "reason": "stopped after 3600 seconds",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551550
+   },
+   "wall seconds": 3600.0,
+   "user seconds": 793.55,
+   "peak resident kB": 11291700,
+   "peak resident kB, sampled": 11291844,
+   "peak address space kB, sampled": 11490712,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261229T025920Z-s243-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "becabd8cdd7db5eda86d16ecc79de6f660adb031d8de115ff1ff4d6b4ccfb428"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "0a10f0a9e9ff819d4141d99683a73633d86d9d2c1aa6703dc42f6b0c2e745d57"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,809,768 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551607
+   },
+   "wall seconds": 295.32,
+   "user seconds": 188.22,
+   "peak resident kB": 11809768,
+   "peak resident kB, sampled": 9908092,
+   "peak address space kB, sampled": 10100764,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261229T030419Z-s243-llvm-main",
+   "contract": {
+    "version": 1,
+    "sha256": "993538c3c896f16f7d1024623d59d71db5581d7f0975af43f5b100250608fe63"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "70fc5fb17aa3ed4e30202f5a013491cb2142c0f0f7a58ef63614ece2e1e731d8"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "timed_out",
+   "reason": "stopped after 3600 seconds",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709545515
+   },
+   "wall seconds": 3600.0,
+   "user seconds": 1866.42,
+   "peak resident kB": 5976608,
+   "peak resident kB, sampled": 5976608,
+   "peak address space kB, sampled": 6173632,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261229T040426Z-s251-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "12dbb690f86a27f2daac5a46359113eab98aa55a4b753f391af8554504b13768"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "1245df5a24e66dc45bf54817aa658c62c459b9b13a84b492a2180f5ef76025a9"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "timed_out",
+   "reason": "stopped after 3600 seconds",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073704336220
+   },
+   "wall seconds": 3600.0,
+   "user seconds": 2610.82,
+   "peak resident kB": 10203516,
+   "peak resident kB, sampled": 10200044,
+   "peak address space kB, sampled": 10414980,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261229T050432Z-s251-llvm-main",
+   "contract": {
+    "version": 1,
+    "sha256": "b82e550a49dda8f69036865df34068cff2986da62b4c9f1f7b89964f8774bcf2"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "fc267f44baab75dba65e94f03265dbf365eb5220702656895bf61cc21e072653"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "timed_out",
+   "reason": "stopped after 3600 seconds",
+   "seed": {
+    "asked": 0,
+    "used": 18446743645221383950
+   },
+   "wall seconds": 3600.0,
+   "user seconds": 3176.05,
+   "peak resident kB": 9007444,
+   "peak resident kB, sampled": 9005268,
+   "peak address space kB, sampled": 9222944,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261229T060436Z-s3251-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "3533ebaffa3dbd0afde5e742c7f8b48bb6bac867bee10cf3457e1bd088b507a7"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "158cf761d4ad3de661a089c8cf19ca1a227b48c30b9907775755ab2ab123b33a"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "timed_out",
+   "reason": "stopped after 3600 seconds",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709540613
+   },
+   "wall seconds": 3600.0,
+   "user seconds": 2413.84,
+   "peak resident kB": 7956156,
+   "peak resident kB, sampled": 7911812,
+   "peak address space kB, sampled": 8101276,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261229T070444Z-s3251-llvm-main",
+   "contract": {
+    "version": 1,
+    "sha256": "3146541146a4b600dcf517b114355db0a059904eb1e207a26c4fe14b19dcedac"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "c98488ad2cdb7d969e6958334905c0a4242018643d9dc3f1d7f3561d6b6a6f4d"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "signal 11, at most 11,809,572 of 12,000,000 kB in use.",
+   "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551595
+   },
+   "wall seconds": 890.91,
+   "user seconds": 559.33,
+   "peak resident kB": 11809572,
+   "peak resident kB, sampled": 9908224,
+   "peak address space kB, sampled": 10100992,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261229T071937Z-s351-gcc-main",
+   "contract": {
+    "version": 1,
+    "sha256": "cefb6efbb6d6ffbc0318652ea3a97595850772a970014c96ce9d74026f0e1208"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "a8fc94db693c6550a7267ad8396956b34a408db34cde1aec4b37620e52055d3a"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "crashed",
+   "reason": "exit status 1, at most 8,929,616 of 12,000,000 kB in use. You can use pari.allocatemem() to change the stack size and try again",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551573
+   },
+   "wall seconds": 1658.2,
+   "user seconds": 5.11,
+   "peak resident kB": 1702256,
+   "peak resident kB, sampled": 7769108,
+   "peak address space kB, sampled": 8929616,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
+  },
+  {
+   "attempt": "20261229T074719Z-s351-llvm-main",
+   "contract": {
+    "version": 1,
+    "sha256": "7a314afe768ae0ee8ff498974d5ba8542e33bf25a6d0849db53577cd2f2750d7"
+   },
+   "contract today": {
+    "version": 2,
+    "sha256": "3e897cb005a2f84cb5518ff52d283ebceb38400ee2aeb89af3d7215a5719c4a8"
+   },
+   "reworded since": [
+    "addresses"
+   ],
+   "state": "timed_out",
+   "reason": "stopped after 3600 seconds",
+   "seed": {
+    "asked": 0,
+    "used": 18446744073709551537
+   },
+   "wall seconds": 3600.0,
+   "user seconds": 3571.03,
+   "peak resident kB": 4811380,
+   "peak resident kB, sampled": 4811380,
+   "peak address space kB, sampled": 5010960,
+   "limits": {
+    "address space kB": 12000000,
+    "seconds": 3600,
+    "core": 3
+   }
   }
  ]
 }

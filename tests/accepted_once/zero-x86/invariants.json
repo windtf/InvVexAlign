@@ -1,0 +1,100 @@
+{
+ "everywhere": [
+  {
+   "kind": "argument",
+   "text": "L.rdi = B",
+   "term": "(= L.rdi B)"
+  },
+  {
+   "kind": "argument",
+   "text": "L.esi = N",
+   "term": "(= ((_ extract 31 0) L.rsi) N)"
+  },
+  {
+   "kind": "abi",
+   "text": "L: the return address is on the stack",
+   "term": "(= (concat (concat (concat (concat (concat (concat (concat (select L.stack (bvadd L.rsp0 #x0000000000000007)) (select L.stack (bvadd L.rsp0 #x0000000000000006))) (select L.stack (bvadd L.rsp0 #x0000000000000005))) (select L.stack (bvadd L.rsp0 #x0000000000000004))) (select L.stack (bvadd L.rsp0 #x0000000000000003))) (select L.stack (bvadd L.rsp0 #x0000000000000002))) (select L.stack (bvadd L.rsp0 #x0000000000000001))) (select L.stack L.rsp0)) L.return)"
+  },
+  {
+   "kind": "abi",
+   "text": "L.d = 1",
+   "term": "(= L.d #x0000000000000001)"
+  },
+  {
+   "kind": "argument",
+   "text": "R.rdi = B",
+   "term": "(= R.rdi B)"
+  },
+  {
+   "kind": "abi",
+   "text": "R: the return address is on the stack",
+   "term": "(= (concat (concat (concat (concat (concat (concat (concat (select R.stack (bvadd R.rsp0 #x0000000000000007)) (select R.stack (bvadd R.rsp0 #x0000000000000006))) (select R.stack (bvadd R.rsp0 #x0000000000000005))) (select R.stack (bvadd R.rsp0 #x0000000000000004))) (select R.stack (bvadd R.rsp0 #x0000000000000003))) (select R.stack (bvadd R.rsp0 #x0000000000000002))) (select R.stack (bvadd R.rsp0 #x0000000000000001))) (select R.stack R.rsp0)) R.return)"
+  },
+  {
+   "kind": "abi",
+   "text": "R.d = 1",
+   "term": "(= R.d #x0000000000000001)"
+  }
+ ],
+ "at entry": [
+  {
+   "kind": "heap",
+   "text": "both functions start from the same public memory",
+   "term": "(= L.public R.public)"
+  },
+  {
+   "kind": "abi",
+   "text": "L.rsp has its entry value",
+   "term": "(= L.rsp L.rsp0)"
+  },
+  {
+   "kind": "argument",
+   "text": "R.esi = N",
+   "term": "(= ((_ extract 31 0) R.rsi) N)"
+  },
+  {
+   "kind": "abi",
+   "text": "R.rsp has its entry value",
+   "term": "(= R.rsp R.rsp0)"
+  }
+ ],
+ "at exit": [
+  {
+   "kind": "output memory",
+   "text": "every byte of buffer is equal",
+   "term": "(= L.public R.public)"
+  },
+  {
+   "kind": "return",
+   "text": "L returns to its caller",
+   "term": "(= L.pc L.return)"
+  },
+  {
+   "kind": "stack",
+   "text": "L restores the stack pointer",
+   "term": "(= L.rsp (bvadd L.rsp0 #x0000000000000008))"
+  },
+  {
+   "kind": "callee-saved",
+   "text": "L leaves d = 1",
+   "term": "(= L.d #x0000000000000001)"
+  },
+  {
+   "kind": "return",
+   "text": "R returns to its caller",
+   "term": "(= R.pc R.return)"
+  },
+  {
+   "kind": "stack",
+   "text": "R restores the stack pointer",
+   "term": "(= R.rsp (bvadd R.rsp0 #x0000000000000008))"
+  },
+  {
+   "kind": "callee-saved",
+   "text": "R leaves d = 1",
+   "term": "(= R.d #x0000000000000001)"
+  }
+ ],
+ "nodes": {},
+ "ranks": []
+}

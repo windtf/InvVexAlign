@@ -8,12 +8,11 @@ by itself has to confirm both sides.
 
 from __future__ import annotations
 
-import json
 import pathlib
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
-from .bundle import Bundle, BundleError, damaged, difference_to_json, read, sum_up
+from .bundle import Bundle, BundleError, damaged, difference_to_json, load_json, read, sum_up
 from .confirm import SIDES, Replay, doubt, shown
 from .contract import Problem
 from .engines import BLOCKS, replay_on
@@ -48,7 +47,7 @@ def replay(path: pathlib.Path, engines: Sequence[str]) -> tuple[Bundle, Rerun]:
 
 def rerun(bundle: Bundle, engines: Sequence[str]) -> Rerun:
     try:
-        saved = json.loads((bundle.folder / "counterexample.json").read_text())
+        saved = load_json(bundle.folder / "counterexample.json")
         found = Rerun(saved, _sample(bundle, saved))
         said = {side: saved[side]["output"] for side in SIDES}, saved["first difference"]
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as problem:

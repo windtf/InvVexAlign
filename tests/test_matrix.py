@@ -109,7 +109,7 @@ def test_a_proof_is_complete_and_stands_on_its_own(results, bitwuzla, name):
     assert attempt.terminates and loops_without_rank(attempt.graph, attempt.ranks) == []
     report = recheck(folder, bitwuzla)
     assert report.problems == []
-    assert report.confirmed == report.queries == len(attempt.checked)
+    assert report.reproduced == report.discharged == report.queries == len(attempt.checked)
 
 
 @pytest.mark.parametrize("name", BITFLIPS)

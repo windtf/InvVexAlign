@@ -1,26 +1,42 @@
-# How InvVexAlign runs on the comparisons. This is fixed before the runs that count.
+# How InvVexAlign runs on the comparisons, and what an attempt has to be. series.py puts this
+# together with the comparisons, the tool and the solver into one frozen record per series, before
+# the first attempt.
 #
 # A case gets the budgets in this order. The first attempt that settles it is the one that is
 # reported, and all attempts are kept. "jobs" is the number of solver processes at a time,
-# "query_seconds" the limit for each question of a proof, and "seconds" the limit for a whole
-# step, such as the verification. Every solver process may use 4096 MB.
+# "query_seconds" the limit for each question of a proof, and "seconds" the limit for the whole
+# run. "memory_mb" is what each solver process may use. It is the default of the command line tool.
 
 schema = 1
-version = 1
-series = "main"
+version = 2
+series = "m4"
 order = ["standard", "long"]
 
 [profiles.standard]
 jobs = 3
 query_seconds = 60
+memory_mb = 4096
 seconds = 900
 
 [profiles.long]
 jobs = 3
 query_seconds = 600
+memory_mb = 4096
 seconds = 7200
 
 # Only these endings lead to another attempt. An answer never does, whatever it is.
 [retry]
 verdicts = ["UNKNOWN"]
 states = ["timed_out", "out_of_memory"]
+
+# The program in the release that tools/get_bitwuzla.py downloads.
+[solver]
+name = "bitwuzla"
+version = "0.11.1"
+sha256 = "050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33"
+
+# What an attempt runs, from the root of the checkout. {python} is the interpreter, {attempt} the
+# folder of the attempt, {case} the case file, and the others come from the budget. The command does
+# not say which answer is expected, and it has no option that could be a hint.
+[commands]
+verify = ["{python}", "-m", "invexalign.cli", "verify", "{case}", "--out", "{attempt}/bundle", "--timeout", "{query_seconds}", "--jobs", "{jobs}"]

@@ -1,0 +1,136 @@
+# The findings of the review of PRs 1 to 4, and the tests that show their repair. See docs/review.md.
+#
+# before    the commit that had the fault
+# repaired  the commits with the repair
+# at        the commit with the repair and the tests as they are used here. Without it, these are today's.
+# tests     what tools/review.py runs on both sides
+# take      files of the repaired side that the old commit needs to run them
+# control   tests that have to pass on both sides
+
+[R1]
+title = "A changed label can hide an open question of a proof"
+before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
+repaired = ["d8ce332"]
+at = "722acaf62d596bc5aea011aec7b0e2652861e7a61f58f4436e0dd102083f1142"
+tests = [
+    "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
+    "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "tests/test_recheck.py::test_the_real_proof_is_accepted",
+    "tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong",
+    "tests/test_recheck.py::test_no_label_may_be_missing",
+    "tests/test_recheck.py::test_a_label_that_is_there_twice_is_refused",
+    "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out",
+    "tests/test_recheck.py::test_a_run_without_a_verdict_claims_nothing",
+    "tests/test_recheck.py::test_an_open_question_about_something_else_does_not_spoil_a_proof",
+    "tests/test_recheck.py::test_but_it_cannot_be_claimed",
+    "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof",
+    "tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have",
+    "tests/test_recheck.py::test_two_places_with_one_name_for_their_questions",
+    "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[relabelled-toy]",
+    "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[relabelled-x86]",
+]
+take = ["tests/test_recheck.py", "tests/evidence.py", "tests/accepted_once", "fixtures/build.py", "fixtures/manifest.json", "fixtures/build/*/order.*"]
+control = [
+    "tests/test_recheck.py::test_the_real_proof_is_accepted",
+    "tests/test_recheck.py::test_an_open_question_about_something_else_does_not_spoil_a_proof",
+]
+
+[R2]
+title = "A distance outside 64 bits makes a wrong shortcut about memory look proved"
+before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
+repaired = ["c3f6a69"]
+at = "722acaf62d596bc5aea011aec7b0e2652861e7a61f58f4436e0dd102083f1142"
+tests = [
+    "tests/test_layout.py",
+    "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "tests/test_recheck.py::test_the_same_order_in_other_registers_is_a_proof",
+    "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[gap-toy]",
+    "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[gap-x86]",
+]
+take = [
+    "tests/test_layout.py", "tests/test_recheck.py", "tests/evidence.py", "tests/accepted_once",
+    "fixtures/build.py", "fixtures/manifest.json", "fixtures/build/*/order.*",
+]
+control = ["tests/test_recheck.py::test_the_same_order_in_other_registers_is_a_proof", "tests/test_layout.py::test_a_layout_is_still_used_where_it_helps"]
+
+[R3]
+title = "A contract without anything to compare is accepted"
+before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
+repaired = ["5482b81"]
+at = "722acaf62d596bc5aea011aec7b0e2652861e7a61f58f4436e0dd102083f1142"
+tests = [
+    "tests/test_contract.py::test_without_an_output_nothing_is_proved",
+    "tests/test_contract.py::test_a_buffer_that_is_always_empty_shows_nothing",
+    "tests/test_contract.py::test_a_length_that_can_be_0_is_fine_as_long_as_it_can_be_more",
+    "tests/test_contract.py::test_an_empty_buffer_stays_part_of_the_proof",
+    "tests/test_contract.py::test_a_result_is_enough_and_needs_no_question",
+    "tests/test_contract.py::test_what_a_contract_compares",
+    "tests/test_case.py::test_a_wrong_case_is_refused_with_a_useful_message[no output at all]",
+    "tests/test_case.py::test_a_wrong_case_is_refused_with_a_useful_message[a buffer that the caller does not see]",
+    "tests/test_case.py::test_a_wrong_case_is_refused_with_a_useful_message[a buffer that nobody may write]",
+    "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[empty-toy]",
+    "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[empty-x86]",
+    "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[zero-toy]",
+    "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[zero-x86]",
+]
+take = [
+    "tests/test_contract.py", "tests/test_case.py", "tests/test_recheck.py", "tests/evidence.py", "tests/accepted_once",
+    "fixtures/build.py", "fixtures/manifest.json", "fixtures/build/*/order.*",
+]
+control = [
+    "tests/test_contract.py::test_an_empty_buffer_stays_part_of_the_proof",
+    "tests/test_contract.py::test_a_result_is_enough_and_needs_no_question",
+    "tests/test_case.py::test_a_wrong_case_is_refused_with_a_useful_message[no output at all]",
+]
+
+[R4]
+title = "A run without evidence counts, and its case is skipped"
+before = "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0"
+repaired = ["6da4177"]
+at = "c267ee136e469983d65c87ee70044f4b79bcffcc63f2566afce65ceb947993e6"
+tests = ["tests/test_parity_forged.py"]
+take = ["tests/test_parity_forged.py"]
+control = [
+    "tests/test_parity_forged.py::test_the_genuine_attempt_counts",
+    "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[an older tool]",
+]
+
+[R5]
+title = "A record of the authors' checker can agree with itself and answer another question"
+before = "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7"
+repaired = ["8d7f667"]
+at = "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa"
+tests = ["tests/test_parity_checker.py"]
+take = ["tests/test_parity_checker.py", "parity/success.py"]
+control = ["tests/test_parity_checker.py::test_the_real_run_counts"]
+
+[R6]
+title = "A load from constant memory loses its alignment fault"
+before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
+repaired = ["723783e"]
+at = "722acaf62d596bc5aea011aec7b0e2652861e7a61f58f4436e0dd102083f1142"
+tests = ["tests/test_constants.py", "tests/test_recheck.py::test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again[fault-x86]"]
+take = [
+    "tests/test_constants.py", "tests/test_recheck.py", "tests/evidence.py", "tests/accepted_once",
+    "fixtures/build.py", "fixtures/manifest.json", "fixtures/build/*/order.*", "fixtures/build/*/constants.*",
+]
+control = [
+    "tests/test_constants.py::test_an_aligned_constant_changes_nothing",
+    "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[aligned_zeros_0]",
+    "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_zeros_1]",
+]
+
+[MOVSS]
+title = "A move between two registers changes more than the processor does"
+before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
+repaired = ["65a690f"]
+at = "722acaf62d596bc5aea011aec7b0e2652861e7a61f58f4436e0dd102083f1142"
+tests = ["tests/test_encodings.py", "tests/test_recheck.py::test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again[movss-x86]"]
+take = [
+    "tests/test_encodings.py", "tests/test_recheck.py", "tests/evidence.py", "tests/accepted_once",
+    "fixtures/build.py", "fixtures/manifest.json", "fixtures/build/*/order.*", "fixtures/build/*/encodings.*",
+]
+control = [
+    "tests/test_encodings.py::test_movss_between_registers_keeps_the_upper_lanes[merge_like_a_load]",
+    "tests/test_encodings.py::test_the_answer_of_the_wrong_reading_is_a_difference[merge_like_a_load]",
+]

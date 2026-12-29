@@ -29,12 +29,12 @@ from typing import Any
 from . import __version__
 from .case import Case, from_mapping
 from .confirm import SIDES, replay_to_json, shown
-from .contract import ASSUMED, HISTORICAL, STRICT, Fact, Problem
+from .contract import ASSUMED, HISTORICAL, STRICT, Contract, Fact, Problem
 from .graph import END, START, Edge, Graph, Node, explore, make_graph
 from .machine import STACK, Check, Function, Open
-from .outcome import DIFFERENT, EQUIVALENT, Attempt, Checked, Outcome
+from .outcome import DIFFERENT, EQUIVALENT, Attempt, Checked, Outcome, Proof
 from .picture import draw
-from .rules import EQUIVALENCE, SAFETY, TERMINATION, Invariants, Rank, Rules
+from .rules import EQUIVALENCE, SAFETY, TERMINATION, Invariants, Obligation, Rank, Rules
 from .smtlib import Printer, Reader, logic_of, operations
 from .solver import peak_memory
 from .terms import HeapValue, Term, show, var
@@ -51,6 +51,11 @@ CLAIMS = {
     SAFETY: "both functions access only the memory that the contract names, and nothing faults",
     TERMINATION: "both functions return",
 }
+
+
+def claims(contract: Contract) -> dict[str, str]:
+    """The claims that a bundle makes under a contract, by name, and what each of them says."""
+    return {name: text for name, text in CLAIMS.items() if name != SAFETY or contract.profile == HISTORICAL}
 
 
 def model(problem: Problem) -> Iterator[str]:
@@ -101,6 +106,8 @@ def write(outcome: Outcome, case: Case, folder: pathlib.Path, versions: Mapping[
     """Write all the evidence for one run, replacing an earlier bundle."""
     if outcome.verdict == EQUIVALENT and case.memory.mode != "symbolic":
         raise AssertionError("the bounded memory mode cannot prove equivalence")
+    if outcome.verdict == EQUIVALENT and (lacking := proof_of(outcome).lacks(EQUIVALENCE)):
+        raise AssertionError(f"this is no proof of equivalence: {lacking[0]}")
     if folder.exists() and any(folder.iterdir()) and not (folder / "manifest.json").is_file():
         raise BundleError(f"{folder} is not empty and is not an earlier result, so it is left alone")
     scratch = folder.with_name(folder.name + ".partial")
@@ -241,27 +248,32 @@ def _invariants(problem: Problem, attempt: Attempt) -> dict:
     }
 
 
+def described(obligation: Obligation, text: str) -> dict:
+    """What the index says about a question, apart from its answers. All of it follows from the rules."""
+    return {
+        "id": obligation.id,
+        "file": f"{obligation.id}.smt2",
+        "sha256": hashlib.sha256(text.encode()).hexdigest(),
+        "logic": logic_of(*(a.term for a in obligation.assertions)),
+        "kind": obligation.kind,
+        "purpose": obligation.purpose,
+        "about": dict(obligation.refs),
+        "expected": obligation.expect,
+    }
+
+
+#: What a row of the index can say besides. These are answers, and the checker asks for its own.
+ANSWERS = frozenset({"actual", "detail", "seconds", "layout", "second solver"})
+
+
 def _obligations(folder: pathlib.Path, checked: list[Checked], outcome: Outcome) -> None:
     folder.mkdir()
     settings = outcome.settings
     entries = []
     for item in checked:
-        o = item.obligation
-        name = f"{o.id}.smt2"
-        (folder / name).write_text(item.text)
-        entry = {
-            "id": o.id,
-            "file": name,
-            "sha256": hashlib.sha256(item.text.encode()).hexdigest(),
-            "logic": logic_of(*(a.term for a in o.assertions)),
-            "kind": o.kind,
-            "purpose": o.purpose,
-            "about": dict(o.refs),
-            "expected": o.expect,
-            "actual": item.answer.status,
-            "detail": item.answer.detail,
-            "seconds": round(item.answer.seconds, 4),
-        }
+        said = described(item.obligation, item.text)
+        (folder / said["file"]).write_text(item.text)
+        entry = {**said, "actual": item.answer.status, "detail": item.answer.detail, "seconds": round(item.answer.seconds, 4)}
         if item.layout is not None:
             entry["layout"] = item.layout.to_json()
         if item.second is not None:
@@ -321,44 +333,27 @@ def difference_to_json(mismatch: Mismatch) -> dict:
     return {"what": mismatch.what, "address": address, "left": hex(mismatch.left), "right": hex(mismatch.right)}
 
 
-def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
-    attempt, settings, problem = outcome.attempt, outcome.settings, outcome.problem
-    checked = attempt.checked if attempt else outcome.preliminary
-    proved = outcome.verdict == EQUIVALENT
-    refuted = outcome.verdict == DIFFERENT
+def claimed(verdict: str, proof: Proof, contract: Contract) -> list[dict]:
+    """The claims, and what became of each. If the verdict is not EQUIVALENT, nothing is claimed about a part of the proof."""
+
+    def status(name: str) -> str:
+        if verdict == EQUIVALENT:
+            return "not proved" if proof.lacks(name) else "proved"
+        return "refuted" if (verdict, name) == (DIFFERENT, EQUIVALENCE) else "not proved"
+
+    return [{"claim": text, "status": status(name)} for name, text in claims(contract).items()]
+
+
+def subject(case: Case, problem: Problem) -> dict:
+    """What was compared, and what any verdict takes for granted. All of it follows from the case and the two functions."""
     strict = problem.contract.profile != HISTORICAL
-    settled = {EQUIVALENCE: proved, SAFETY: attempt is not None and attempt.safe, TERMINATION: attempt is not None and attempt.terminates}
-    claims = [
-        {"claim": text, "status": "proved" if settled[name] else "refuted" if refuted and name == EQUIVALENCE else "not proved"}
-        for name, text in CLAIMS.items()
-        if name != SAFETY or not strict
-    ]
     assumed = [a.note for a in (problem.assumptions() if strict else problem.premises())]
     assumed += [fact.text for fact in (*problem.everywhere, *problem.at_entry) if fact.kind == ASSUMED]
     assumed += [f"contract: {text}" for text in problem.contract.left_out]
     further = [a.note for a in problem.assumptions() if a.note not in assumed]
-    counters: dict[str, Any] = {
-        "tests": dict(Counter(p.sample.split for p in outcome.pairs)),
-        **({"tests without an end": outcome.endless} if outcome.endless else {}),
-        "training states": sum(len(e.visits) for _, e in attempt.candidate.explored) if attempt else 0,
-        "predicates tried": len(outcome.candidates),
-        "nodes": len(attempt.graph.nodes) if attempt else 0,
-        "edges": len(attempt.graph.edges) if attempt else 0,
-        "facts kept": sum(map(len, attempt.refined.invariants.values())) if attempt else 0,
-        "facts dropped": len(attempt.refined.dropped) if attempt else 0,
-        "obligations": dict(Counter(c.obligation.kind for c in checked)),
-        "obligations that hold": sum(c.holds for c in checked),
-        "solver calls": settings.solver.calls,
-        "solver seconds": round(settings.solver.seconds, 3),
-    }
     return {
-        "schema": SCHEMA,
         "case": case.name,
         "title": case.title,
-        "verdict": outcome.verdict,
-        "kind": outcome.kind,
-        "reason": outcome.reason,
-        "claims": claims,
         "contract profile": problem.contract.profile,
         "assistance": case.assistance,
         "assumptions": [*assumed, *model(problem)],
@@ -376,6 +371,44 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
             for side, p in zip(SIDES, problem.parties, strict=True)
         },
         "memory mode": case.memory.mode,
+    }
+
+
+def sizes(proof: Proof, invariants: Invariants) -> dict[str, Any]:
+    """The counters that follow from the parts of the proof."""
+    return {
+        "nodes": len(proof.graph.nodes),
+        "edges": len(proof.graph.edges),
+        "facts kept": sum(map(len, invariants.values())),
+        "obligations": dict(Counter(c.obligation.kind for c in proof.checked)),
+        "obligations that hold": sum(c.holds for c in proof.checked),
+    }
+
+
+def proof_of(outcome: Outcome) -> Proof:
+    """The attempt that a run ended with. Without one, there are only the questions that need no graph."""
+    return outcome.attempt or Proof(Graph(()), [], {}, outcome.preliminary, outcome.problem.contract.profile)
+
+
+def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
+    attempt, settings, problem, proof = outcome.attempt, outcome.settings, outcome.problem, proof_of(outcome)
+    counters: dict[str, Any] = {
+        "tests": dict(Counter(p.sample.split for p in outcome.pairs)),
+        **({"tests without an end": outcome.endless} if outcome.endless else {}),
+        "training states": sum(len(e.visits) for _, e in attempt.candidate.explored) if attempt else 0,
+        "predicates tried": len(outcome.candidates),
+        "facts dropped": len(attempt.refined.dropped) if attempt else 0,
+        **sizes(proof, attempt.refined.invariants if attempt else {}),
+        "solver calls": settings.solver.calls,
+        "solver seconds": round(settings.solver.seconds, 3),
+    }
+    return {
+        "schema": SCHEMA,
+        "verdict": outcome.verdict,
+        "kind": outcome.kind,
+        "reason": outcome.reason,
+        "claims": claimed(outcome.verdict, proof, problem.contract),
+        **subject(case, problem),
         **({"bounded listing": outcome.diagnosis} if outcome.diagnosis else {}),
         "seed": settings.plan.seed,
         "versions": {
@@ -409,10 +442,26 @@ class Bundle:
     index: dict
 
 
+def load_json(path: pathlib.Path) -> Any:
+    """Read one file of a bundle. Two entries with one name are an error, because a reader may see the other one."""
+
+    def table(pairs: list[tuple[str, Any]]) -> dict:
+        found = dict(pairs)
+        if len(found) < len(pairs):
+            twice = next(name for name, times in Counter(name for name, _ in pairs).items() if times > 1)
+            raise ValueError(f"{path.name} has two entries called {twice}")
+        return found
+
+    def number(text: str) -> None:
+        raise ValueError(f"{path.name} contains {text}")
+
+    return json.loads(path.read_text(), object_pairs_hook=table, parse_constant=number)
+
+
 def damaged(folder: pathlib.Path) -> list[str]:
     """Files that are missing, changed or not accounted for."""
     try:
-        listed = json.loads((folder / "manifest.json").read_text())["files"]
+        listed = load_json(folder / "manifest.json")["files"]
     except (OSError, ValueError, KeyError) as problem:
         raise BundleError(f"{folder} has no readable manifest.json") from problem
     present = {p.relative_to(folder).as_posix(): p for p in folder.rglob("*") if p.is_file() and p.name != "manifest.json"}
@@ -426,13 +475,13 @@ def read(folder: pathlib.Path) -> Bundle:
     """Rebuild the proof objects from their saved form."""
     try:
         return _read(folder)
-    except (OSError, ValueError, KeyError, TypeError, IndexError) as problem:
+    except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as problem:
         raise BundleError(f"cannot read the evidence in {folder}: {type(problem).__name__}: {problem}") from problem
 
 
 def _read(folder: pathlib.Path) -> Bundle:
-    def data(name: str) -> dict:
-        return json.loads((folder / name).read_text())
+    def data(name: str) -> Any:
+        return load_json(folder / name)
 
     case = from_mapping(data("case.json"), folder)
     functions = [Function.from_json(data(f"functions/{s}.json"), getattr(case, s).abi.registers) for s in SIDES]
@@ -460,18 +509,38 @@ def _read(folder: pathlib.Path) -> Bundle:
         saved = data("invariants.json")
         reader = Reader(_symbols(problem))
         names = {graph.node_name(n): n for n in graph.nodes}
-        edges = {graph.edge_name(e): e for e in graph.edges}
         for name, entry in saved["nodes"].items():
             invariants[names[name]] = tuple(Fact(f["kind"], reader.read(f["term"]), f["text"]) for f in entry["kept"])
-        for rank in saved["ranks"]:
-            terms = {names[n]: (t["text"], reader.read(t["term"])) for n, t in rank["terms"].items()}
-            falls = {edges[e]: amount for e, amount in rank["falls"].items()}
-            ranks.append(Rank(terms, falls, tuple(edges[e] for e in rank["steady"])))
-            if any(n not in terms for e in (*falls, *ranks[-1].steady) for n in (e.source, e.target)):
-                raise ValueError("a rank speaks about edges that leave its loop")
         if invariants.keys() != set(graph.nodes) - {START, END}:
             raise ValueError("invariants.json does not describe exactly the nodes of the graph")
-    return Bundle(folder, result, case, problem, graph, invariants, ranks, data("obligations/index.json"))
+        ranks = [_rank(graph, names, reader, rank) for rank in saved["ranks"]]
+    elif graph.edges:
+        raise ValueError("there is a graph, but no invariants.json")
+    return Bundle(folder, result, case, problem, graph, invariants, ranks, _index(data("obligations/index.json")))
+
+
+def _rank(graph: Graph, names: Mapping[str, Node], reader: Reader, saved: Mapping) -> Rank:
+    edges = {graph.edge_name(e): e for e in graph.edges}
+    terms = {names[n]: (t["text"], reader.read(t["term"])) for n, t in saved["terms"].items()}
+    rank = Rank(terms, {edges[e]: amount for e, amount in saved["falls"].items()}, tuple(edges[e] for e in saved["steady"]))
+    if any(n not in terms for e in (*rank.falls, *rank.steady) for n in (e.source, e.target)):
+        raise ValueError("a rank speaks about edges that leave its loop")
+    widths = {term.sort for _, term in terms.values()}
+    if len(widths) != 1 or not isinstance(width := widths.pop(), int):
+        raise ValueError("a rank is not a number of one width")
+    if any(amount is not None and (type(amount) is not int or not 0 < amount < 1 << width) for amount in rank.falls.values()):
+        raise ValueError(f"a rank has to fall by a positive number of {width} bits")
+    return rank
+
+
+def _index(index: dict) -> dict:
+    """The index, if its rows are what the checker can hold against the rules."""
+    for row in index["obligations"]:
+        if any(not isinstance(row[key], str) for key in ("id", "file", "expected", "actual")):
+            raise ValueError("a row of the index has no name, no file or no answer")
+    if any(type(index["budget"][key]) is not int or index["budget"][key] < 1 for key in ("timeout_ms", "memory_mb")):
+        raise ValueError("the budget in the index has to consist of positive whole numbers")
+    return index
 
 
 def _symbols(problem: Problem) -> dict[str, Term]:

@@ -239,13 +239,15 @@ class SymbolicMemory(SimStatePlugin):
         self.tables = tables
         #: What an instruction that is about one bit works on.
         self.operand: Any = None
+        #: The instructions whose address was looked at. All copies share them.
+        self.looked_at: set[int] = set()
 
     @SimStatePlugin.memo
     def copy(self, _memo: object) -> SymbolicMemory:
         settings = self.ordinary, self.frame or None, self.corrections, self.tables
-        found = SymbolicMemory(self.translate, self.constants, self.stack, self.start, self.events, *settings)
-        found.operand = self.operand
-        return found
+        fresh = SymbolicMemory(self.translate, self.constants, self.stack, self.start, self.events, *settings)
+        fresh.operand, fresh.looked_at = self.operand, self.looked_at
+        return fresh
 
     def merge(self, *_: object, **__: object) -> NoReturn:
         raise NotImplementedError("states with symbolic memory are never merged")
@@ -283,9 +285,10 @@ class SymbolicMemory(SimStatePlugin):
 
     def _load(self, addr: Any, size: int, endness: str, condition: Any) -> Any:
         guard = self._check(endness, condition)
+        # The processor looks at the address first, and it faults on a constant as on everything else.
+        self._expect_aligned(addr, size, guard)
         if addr.op == "BVV" and not self.ordinary(addr.args[0], size):
             return claripy.BVV(int.from_bytes(self._constant(addr.args[0], size), "little"), 8 * size)
-        self._expect_aligned(addr, size)
         address, region = self.translate(addr), self._region(addr)
         tables = self.tables(address) if region == PUBLIC else ()
         if not tables:
@@ -314,13 +317,16 @@ class SymbolicMemory(SimStatePlugin):
         value = self.translate(data)
         if addr.op == "BVV" and not self.ordinary(addr.args[0], value.sort // 8):  # type: ignore[operator]
             raise Refused("store-to-fixed-address", self.state.scratch.ins_addr)
-        self._expect_aligned(addr, value.sort // 8)  # type: ignore[operator]
+        self._expect_aligned(addr, value.sort // 8, guard)  # type: ignore[operator]
         self._record(Store(self._here(), self.translate(addr), value, self._region(addr), guard, self._reached()))
 
-    def expect(self, condition: Term, fault: str, *, granted: bool = False, signal: Signals = SIGSEGV) -> None:
-        """Note that the processor faults here unless a condition holds, or that the contract grants the condition."""
-        check = Check(self._here(), condition, fault, self._reached(), granted, signal)
-        if condition is not t.TRUE and check not in self.events:
+    def expect(self, condition: Term, fault: str, guard: Term = t.TRUE, *, granted: bool = False, signal: Signals = SIGSEGV) -> None:
+        """Note that the processor faults here unless a condition holds, or that the contract grants the condition.
+
+        If the guard is false, nothing happens here.
+        """
+        check = Check(self._here(), condition, fault, t.and_(self._reached(), guard), granted, signal)
+        if condition is not t.TRUE and check.reached is not t.FALSE and check not in self.events:
             self._record(check)
 
     def open(self, usual: Term) -> Any:
@@ -330,10 +336,11 @@ class SymbolicMemory(SimStatePlugin):
         self._record(Open(self._here(), result, usual, self._reached()))
         return claripy.BVS(name, usual.sort, explicit_name=True)
 
-    def _expect_aligned(self, addr: Any, size: int) -> None:
+    def _expect_aligned(self, addr: Any, size: int, guard: Term) -> None:
         if (multiple := self.correction.alignment) > 1:
             bits = multiple.bit_length() - 1
-            self.expect(t.eq(t.low(self.translate(addr), bits), t.bv(0, bits)), f"a {size}-byte access has to be aligned")
+            self.expect(t.eq(t.low(self.translate(addr), bits), t.bv(0, bits)), f"a {size}-byte access has to be aligned", guard)
+            self.looked_at.add(self.state.scratch.ins_addr)
 
     def _check(self, endness: str, condition: Any) -> Term:
         if endness != "Iend_LE":
@@ -395,6 +402,10 @@ class RecordingEngine(HeavyVEXMixin):
         #: whatever the function's caller left there.
         self.flag_operations = flag_operations
         self.exits: list[_Leaving] = []
+        #: Instructions that change fewer bytes of a register than VEX says, and how many.
+        self.changes_at: Mapping[int, int] = {}
+        #: The last instruction for which VEX wrote down that a misaligned address faults.
+        self._can_fault: int | None = None
         #: The last instruction that turned an integer of 64 bits into a float, and that integer.
         self._converted: tuple[int, Any] = -1, None
         #: Instructions that exchange a register with memory.
@@ -415,6 +426,7 @@ class RecordingEngine(HeavyVEXMixin):
     # ................................................................. exits
 
     def _handle_vex_stmt_IMark(self, stmt: Any) -> None:
+        self._see_to_the_fault()
         super()._handle_vex_stmt_IMark(stmt)
         if self.state.scratch.ins_addr in self.indices:
             name, allowed = self.indices[self.state.scratch.ins_addr]
@@ -426,9 +438,8 @@ class RecordingEngine(HeavyVEXMixin):
 
     def _perform_vex_stmt_Exit(self, guard: Any, target: Any, jumpkind: str) -> None:
         # VEX writes some faults and a second try at an exchange as a jump back to the instruction itself.
-        if jumpkind == "Ijk_SigSEGV":  # a misaligned address, for which there is a check at each access
-            if self.correction.alignment == 1:
-                self._refuse("alignment-check")
+        if jumpkind == "Ijk_SigSEGV":  # a misaligned address, and only for some instructions
+            self._can_fault = self.state.scratch.ins_addr
             return
         if jumpkind == "Ijk_SigFPE_IntDiv" and self.correction.quotient:  # a division by zero, for which there is one at the division
             return
@@ -436,11 +447,18 @@ class RecordingEngine(HeavyVEXMixin):
             return
         self._side_exit(guard != 0, target, jumpkind)
 
+    def _see_to_the_fault(self) -> None:
+        """An instruction that can fault has ended. The memory must have looked at its address."""
+        if self._can_fault is not None and self._can_fault not in self.state.memory.looked_at:
+            raise Refused("alignment-check", self._can_fault)
+        self._can_fault = None
+
     def _side_exit(self, guard: Any, target: Any, jumpkind: str) -> None:
         self._leave(guard, target, jumpkind)
         self.state.scratch.guard = claripy.And(self.state.scratch.guard, claripy.Not(guard))
 
     def _perform_vex_defaultexit(self, expr: Any, jumpkind: str) -> None:
+        self._see_to_the_fault()
         self._leave(claripy.true(), expr, jumpkind)
 
     def _leave(self, guard: Any, target: Any, jumpkind: str) -> None:

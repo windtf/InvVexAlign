@@ -9,6 +9,7 @@
 #   make mutants     break one function bit by bit and rewrite docs/mutants.md
 #   make proofs      prove both bit-flip pairs again and replace proofs/
 #   make extras      install the package with one extra at a time, and do what that extra is for
+#   make review      run the tests for the findings of the review on the code before their repair and on today's
 #
 # Parity with the PLDI 2019 checker, see parity/README.md:
 #
@@ -17,7 +18,8 @@
 #   make parity-case CASE=s000-gcc [VARIANT=wrong-lane]
 #                         one comparison: prove it or refute it, and check the evidence
 #   make parity-public    the twenty comparisons that anybody can try
-#   make parity-paper     all 59, except those that today's code has already settled
+#   make parity-paper     all 59, except those that this series has already settled
+#   make parity-recheck   unpack every run that the results rest on, and check it afresh
 #   make parity-report    write docs/parity.md and parity/report.json from the recorded runs
 #
 # Needs Python 3.12 or later. Rebuilding the fixtures needs clang, lld and llvm
@@ -29,7 +31,7 @@ VENV := .venv
 BIN := $(VENV)/bin
 READY := $(VENV)/ready
 
-.PHONY: setup solver fixtures check-fixtures appendix lint test demo report mutants proofs extras parity-prepare parity-baseline parity-case parity-public parity-paper parity-report lock
+.PHONY: setup solver fixtures check-fixtures appendix lint test demo report mutants proofs extras review parity-prepare parity-baseline parity-case parity-public parity-paper parity-recheck parity-report lock
 
 setup: $(READY) solver
 
@@ -82,6 +84,10 @@ proofs: setup
 extras: setup
 	$(BIN)/python tools/extras.py
 
+# FINDING=R5 repeats one finding. Without it all of them run.
+review: setup
+	$(BIN)/python tools/review.py $(FINDING)
+
 # Nothing here replaces a pinned file. Each step compares a fresh result with the committed one.
 parity-prepare: setup
 	$(BIN)/python parity/frozen.py
@@ -114,6 +120,10 @@ parity-public: setup
 
 parity-paper: setup
 	$(BIN)/python parity/candidate.py run --paper --pending
+
+parity-recheck: setup
+	$(BIN)/python parity/series.py check
+	$(BIN)/python parity/candidate.py check
 
 parity-report: setup
 	$(BIN)/python parity/report.py

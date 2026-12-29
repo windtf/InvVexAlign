@@ -1,0 +1,59 @@
+{
+ "isa": "toy",
+ "symbol": "order",
+ "address": 0,
+ "image": [
+  0,
+  0
+ ],
+ "code": "6f72646572",
+ "notes": [],
+ "blocks": {
+  "entry": {
+   "instructions": [],
+   "define": [],
+   "events": [],
+   "exits": [
+    {
+     "target": "+0",
+     "guard": "true",
+     "after": 0,
+     "registers": {}
+    }
+   ]
+  },
+  "+0": {
+   "instructions": [],
+   "define": [],
+   "events": [
+    {
+     "kind": "load",
+     "at": "+0",
+     "region": "public",
+     "address": "n",
+     "size": 1,
+     "result": "load0"
+    },
+    {
+     "kind": "store",
+     "at": "+0",
+     "region": "public",
+     "address": "(bvadd a #x0000000000000001)",
+     "size": 1,
+     "value": "#x00"
+    }
+   ],
+   "exits": [
+    {
+     "target": "exit",
+     "guard": "true",
+     "after": 2,
+     "registers": {
+      "pc": "ra",
+      "r": "((_ zero_extend 56) load0)"
+     }
+    }
+   ]
+  }
+ }
+}

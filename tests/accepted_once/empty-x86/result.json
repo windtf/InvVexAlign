@@ -1,0 +1,88 @@
+{
+ "schema": 2,
+ "case": "step-2x32-x86-step-1x64-low-half-x86",
+ "title": "step-2x32-x86-step-1x64-low-half-x86",
+ "verdict": "EQUIVALENT",
+ "kind": "proof",
+ "reason": "someone says so",
+ "claims": [
+  {
+   "claim": "if either function returns, the other returns too, with the same observable result",
+   "status": "proved"
+  },
+  {
+   "claim": "both functions return",
+   "status": "proved"
+  }
+ ],
+ "contract profile": "strict",
+ "assumptions": [
+  "contract: buffer is 4-byte aligned",
+  "contract: buffer does not wrap around the address space",
+  "L: stack pointer is 8 modulo 16 at entry",
+  "L: 4096 bytes of private stack below the stack pointer do not wrap",
+  "L: private stack is disjoint from the code image",
+  "L: buffer is disjoint from the private stack",
+  "L: buffer is disjoint from the code image",
+  "R: stack pointer is 8 modulo 16 at entry",
+  "R: 4096 bytes of private stack below the stack pointer do not wrap",
+  "R: private stack is disjoint from the code image",
+  "R: buffer is disjoint from the private stack",
+  "R: buffer is disjoint from the code image",
+  "The lifted semantics in functions/ describe what the processor does for these instructions.",
+  "Code is immutable, and the image is loaded at the address recorded in functions/.",
+  "The buffer and the stacks are ordinary memory: valid accesses do not fault, at any alignment.",
+  "Nothing else runs: no other thread, signal or device touches the memory or the registers.",
+  "Timing, faults and other side channels are not compared."
+ ],
+ "functions": {
+  "left": {
+   "symbol": "step_2x32",
+   "isa": "x86_64",
+   "abi": "sysv",
+   "sha256": "1d7b8448408b6a90049d1e4c6bde84f86e5ac44fad5e5b8e5b2248850bffd257",
+   "unsupported": [],
+   "notes": []
+  },
+  "right": {
+   "symbol": "step_1x64_low_half",
+   "isa": "x86_64",
+   "abi": "sysv",
+   "sha256": "1d7b8448408b6a90049d1e4c6bde84f86e5ac44fad5e5b8e5b2248850bffd257",
+   "unsupported": [],
+   "notes": []
+  }
+ },
+ "memory mode": "symbolic",
+ "seed": 20190622,
+ "versions": {
+  "invexalign": "0.1.0",
+  "python": "3.13.18",
+  "bitwuzla": "0.11.1"
+ },
+ "started on": "Linux x86_64",
+ "finished": "2026-12-29T08:40:49+00:00",
+ "seconds": {},
+ "peak memory MB": {
+  "verifier": 160,
+  "largest solver process": 22
+ },
+ "counters": {
+  "tests": {},
+  "training states": 0,
+  "predicates tried": 0,
+  "nodes": 2,
+  "edges": 1,
+  "facts kept": 0,
+  "facts dropped": 0,
+  "obligations": {
+   "entry": 1,
+   "safety": 8,
+   "output": 6,
+   "frame": 4
+  },
+  "obligations that hold": 19,
+  "solver calls": 213,
+  "solver seconds": 3.54
+ }
+}

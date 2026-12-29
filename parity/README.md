@@ -15,7 +15,10 @@ The paper [*Semantic Program Alignment for Equivalence Checking*](https://theory
 | `provenance/` | the same programs built in two other ways, to explain where they differ from the authors' | `rebuild.py` |
 | `manifest.json` | one record per comparison: both functions, their code, where it comes from, and how it agrees with the authors' evidence | `manifest.py` |
 | `checker/` | scripts that build and run the authors' checker, and the exact files that it reads | `checker.py` |
-| `attempts/` | every launch of the authors' checker, sealed, and the ledger that follows from them | `checker.py` |
+| `attempts/` | every launch of the authors' checker, sealed, and the ledger that follows from them | `checker.py`, `success.py` |
+| `cases/` | the same 59 comparisons as case files of this project's tool, and five variants | `cases.py` |
+| `plan.toml`, `series/` | how this project's tool runs on them, and what each run of a series has to be | hand, frozen by `series.py` |
+| `attempts/candidate/` | the runs of this project's tool that the results rest on, and a ledger for each series | `candidate.py`, `judge.py` |
 | `baseline/before.json` | what this project's tool said about the 59 before this work | `baseline.py` |
 | `baseline/suite.json`, `baseline/suite.md` | the outcomes of the project's own 40 cases at that time, and the report on them | `suite.py` |
 | `frozen.json`, `reviewed/` | hashes of the state that was reviewed, and a copy of it | `frozen.py` |
@@ -54,7 +57,27 @@ The authors' checker does not read binaries. It reads assembly that `stoke extra
 
 `checker.py` launches the public version of their tool in their own Docker image, built again from a clean checkout. Each launch records its inputs before and after the run, the limits in force, the one core it may use, the hashes of every program involved, and both output streams. A run counts only if all of this fits together. A log that is cut, stale or contradictory gives no answer, whatever it says.
 
+Records can fit together and still answer another question. So a run is also held against what is known outside it. The comparison in `contracts.toml` decides the command, the settings of the search and the files, and the series decides the limits. What GNU time was given, and which program the process table shows under the number of the process, have to say the same.
+
+*Equivalent: yes* is one line at the end of a log, and one line is easily copied. `success.py` reads the rest: the alignment that the log ends with, and the solver's answer to each question about it. Every edge must lead through the two programs. Every step must have its answer, given after the last change to what was known at its start. And the entry and the exit must say what the theorem says. Their tool goes on without an answer in two cases, after an error of its solver, and when one fact takes the place of another that failed. Such steps are counted and shown in the report.
+
+A crash is reported with its signal. If the process was close to its memory limit, the report says so, but the limit is then only a guess.
+
 The series `main` has one core, one hour and 12,000,000 KiB of address space. Other limits go into other series, which never count for the main one.
+
+## Runs of this project's tool
+
+`make parity-case CASE=s000-gcc` runs one comparison, and `make parity-paper` runs all that are still open. A run is what a user would do: `aligncheck verify` with the case file, in a new process. Nothing tells it which answer is expected.
+
+Anybody can write a folder that looks like a run. So a run shows nothing by itself:
+
+1. **It is held against a record that was there before.** `python parity/series.py freeze NAME` writes down, for a series of runs, all 59 comparisons and their variants with the digests of contract, case file and both programs. It also fixes the source of the tool, the versions of the packages that read machine code, the solver, the limits, and the command word by word. A run has to agree with this record in every part, and nothing may be missing or added. Whether the search was automatic follows from the case file. It is not a remark that somebody makes.
+2. **Its evidence is checked again.** `judge.py` starts two new processes. One has no installed package and works out the whole proof from the saved semantics. The other lifts both programs again and runs the input of a difference on both of them. Both hold the evidence against the case file of this checkout, which has the hashes of the programs. The solver answers every question again.
+3. **Only then does it count,** and only if its answer is the expected one. Two runs with contradictory answers settle nothing. A run that fails any of this stays where it is as `invalid_evidence`, with the reason, and the comparison stays open. If a check cannot run, or something cuts it off, the run is `unchecked`.
+
+`make parity-paper` leaves out a comparison only if this judge says that it is settled. The page with the results asks the same judge. Its ledger, `attempts/candidate/SERIES.json`, keeps one entry per run, and an entry holds only for the frozen record, the rules and the packed file that it was judged by. If one of them changes, the run no longer counts until somebody judges it again. `make parity-recheck` does that: it unpacks every run of the series into an empty folder and checks everything afresh.
+
+A series belongs to one version of the tool. After a change of the source, runs go to the series `trial`, which nothing reports, until somebody freezes a new one.
 
 ## Four oddities
 

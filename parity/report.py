@@ -6,8 +6,11 @@
 
 Nothing runs here, and nothing here decides whether a gate passes. The page and the data come
 from the same rows, and the rows from the manifest, the ledger of the authors' checker, the
-record of the old tool, and the acceptance matrix. What has not run is called pending. It is
-not a failure, and never counts as one.
+record of the old tool, the ledger of today's tool, and the acceptance matrix. What has not run
+is called pending. It is not a failure, and never counts as one.
+
+Which attempts of today's tool count is not for this program to say. ``candidate.standing``
+says it, and gives the reason for each one that does not.
 """
 
 from __future__ import annotations
@@ -18,6 +21,7 @@ import pathlib
 import sys
 
 import acceptance
+import candidate
 import checker
 import contracts
 import erratum
@@ -40,9 +44,9 @@ def _load(name: str) -> dict:
     return json.loads((HERE / name).read_text())
 
 
-def rows() -> list[dict]:
+def rows(ledger: dict, standing: dict) -> list[dict]:
     """One record for each comparison. Every table comes from these."""
-    manifest, before, ledger = _load("manifest.json"), _load("baseline/before.json"), checker.ledger()
+    manifest, before = _load("manifest.json"), _load("baseline/before.json")
     main = ledger["summary"]["main"]
     found = []
     for name, case in manifest["cases"].items():
@@ -74,13 +78,23 @@ def rows() -> list[dict]:
                 "archived run": _archived(case.get("archived run")),
                 "reference": _measured(counted) if counted else NOT_RUN,
                 "reference attempts": [row["attempt"] for row in attempts],
-                "before": {key: old[key] for key in ("outcome", "reason")},
-                # No run of the present tool on these contracts is recorded yet.
-                "now": NOT_RUN,
-                "now attempts": [],
+                "before": {key: old[key] for key in ("outcome", "reason", "scope") if key in old},
+                "now": _today(name, standing),
+                "now attempts": [row["attempt"] for row in standing["attempts"] if row["comparison"] == name],
             }
         )
     return found
+
+
+def _today(name: str, standing: dict) -> dict:
+    """What today's tool has to show for a comparison: the attempt that counts, or the last one with the reason why it does not."""
+    mine = [row for row in standing["attempts"] if row["comparison"] == name]
+    if not mine:
+        return NOT_RUN
+    decision = standing["decisions"][name]
+    shown = next((row for row in mine if row["attempt"] == decision["counts"]), mine[-1])
+    keys = ("attempt", "state", "verdict", "reason", "claims", "assistance", "obligations", "counters", "budget", "commit", "used")
+    return {**{key: shown[key] for key in keys if key in shown}, "counts": decision["counts"] is not None, "why not": decision["why"]}
 
 
 def _archived(run: dict | None) -> dict:
@@ -91,13 +105,19 @@ def _archived(run: dict | None) -> dict:
 
 
 def _measured(row: dict) -> dict:
-    keys = ("attempt", "state", "answer", "reason", "wall seconds", "user seconds", "peak resident kB", "peak address space kB, sampled", "limits")
+    keys = ("attempt", "contract", "contract today", "reworded since", "state", "answer", "reason", "suspected", "proof", "seed")
+    keys += ("wall seconds", "user seconds", "peak resident kB", "peak resident kB, sampled", "peak address space kB, sampled", "limits")
     return {key: row[key] for key in keys if key in row}
 
 
 def proved(row: dict, column: str) -> bool:
-    """Whether a column of a row holds a proof of the theorem of that row."""
-    return {"reference": row["reference"].get("answer") == "equivalent", "before": row["before"]["outcome"] == "EQUIVALENT", "now": False}[column]
+    """Whether a column of a row holds a proof of the theorem of that row. A proof about fewer inputs is not one."""
+    run = row[column]
+    if column == "reference":
+        return run.get("answer") == "equivalent"
+    if column == "before":
+        return run["outcome"] == "EQUIVALENT" and "scope" not in run
+    return run.get("counts", False) and run["verdict"] == candidate.EQUIVALENT
 
 
 def gates(found: list[dict]) -> dict[str, dict]:
@@ -108,22 +128,47 @@ def gates(found: list[dict]) -> dict[str, dict]:
         mine = [entry for entry in matrix if entry.gate == gate]
         state[gate] = {"name": name, "conditions": len(mine), "without a test": [entry.id for entry in mine if not entry.checks]}
         if members := [row for row in found if gate in row["gates"]]:
-            state[gate] |= {"comparisons": len(members), "pending": [row["id"] for row in members if row["now"]["state"] == "not_run"]}
+            state[gate] |= {
+                "comparisons": len(members),
+                "pending": [row["id"] for row in members if row["now"] == NOT_RUN],
+                "attempted, not proved": [row["id"] for row in members if row["now"] != NOT_RUN and not proved(row, "now")],
+            }
     return state
 
 
 def data() -> dict:
-    found = rows()
-    counts = checker.ledger()["summary"]
+    ledger, standing = checker.ledger(), candidate.standing()
+    found, counts = rows(ledger, standing), ledger["summary"]
     return {
-        "schema": 2,
+        "schema": 4,
         "contracts": contracts.contract("s000-gcc").version,
-        "now": {"attempted": 0, "proved": 0, "pending": len(found)},
-        "before": {"proved": [row["id"] for row in found if proved(row, "before")]},
+        "now": {
+            "series": standing["series"],
+            "attempted": sum(row["now"] != NOT_RUN for row in found),
+            "proved": [row["id"] for row in found if proved(row, "now")],
+            "pending": [row["id"] for row in found if row["now"] == NOT_RUN],
+        },
+        "variants": {name: _today(name, standing) for name in contracts.variants()},
+        "runs": [_run(row, standing["decisions"].get(row["comparison"])) for row in standing["attempts"]],
+        "before": {
+            "proved": [row["id"] for row in found if proved(row, "before")],
+            "proved under the old contract": [row["id"] for row in found if "scope" in row["before"]],
+        },
         "reference": {"attempted": counts["attempted"], "proved": [row["id"] for row in found if proved(row, "reference")], "pending": counts["pending"]},
         "gates": gates(found),
         "rows": found,
+        "launches": [_measured(row) for row in ledger["attempts"]],
     }
+
+
+def _run(row: dict, decision: dict | None) -> dict:
+    """One attempt of today's tool, and whether it counts."""
+    keys = ("attempt", "comparison", "budget", "state", "verdict", "obligations", "commit", "used", "pack")
+    if decision is None:
+        return {**{key: row[key] for key in keys if key in row}, "counts": False, "why not": "nobody has defined such a comparison"}
+    first = row["attempt"] == decision["counts"]
+    why = "" if first else decision["excluded"].get(row["attempt"]) or decision["why"] or "another run of this comparison counts already"
+    return {**{key: row[key] for key in keys if key in row}, "counts": first, "why not": why}
 
 
 # ------------------------------------------------------------------- the page
@@ -140,25 +185,41 @@ def _ended(run: dict) -> str:
         "timed_out": "no answer in time",
         "out_of_memory": "out of memory",
         "crashed": "crashed",
-        "interrupted": "stopped by hand",
+        "interrupted": "cut off",
         "invalid_evidence": "records do not fit",
         "blocked_before_start": "did not start",
     }
     ending = {"equivalent": "proved", "not_proved": "not proved"}.get(run.get("answer", "")) or words[run["state"]]
+    if "suspected" in run:
+        ending += " close to its memory limit"
     return ending + (f", {_time(run['wall seconds'])}" if "wall seconds" in run else "")
+
+
+def _shown(run: dict) -> str:
+    """What today's tool has to show for a comparison, in a few words."""
+    if run == NOT_RUN:
+        return "not run yet"
+    if not run["counts"]:
+        return f"does not count: {run['why not']}"
+    answer = {candidate.EQUIVALENT: "proved", candidate.DIFFERENT: "different"}[run["verdict"]]
+    return f"{answer}, {_time(run['used']['wall seconds'])}"
 
 
 def _gate(state: dict) -> str:
     parts = []
-    if "pending" in state:
+    if state.get("pending"):
         parts.append(f"{len(state['pending'])} of {state['comparisons']} comparisons have not been run")
+    if state.get("attempted, not proved"):
+        parts.append(f"{len(state['attempted, not proved'])} of {state['comparisons']} have been run without a proof that counts")
     if state["without a test"]:
         parts.append(f"{len(state['without a test'])} of {state['conditions']} conditions have no test yet")
     return ", ".join(parts) or "its tests have to pass on the release"
 
 
 def page(found: dict) -> str:
-    total, reference, now, before = len(found["rows"]), found["reference"], found["now"], found["before"]["proved"]
+    total, reference, now, before = len(found["rows"]), found["reference"], found["now"], found["before"]
+    [old] = [row for row in found["rows"] if row["id"] in before["proved under the old contract"]]
+    outside = " and ".join(f"{name} = {value if value < 10 else hex(value)}" for name, value in old["before"]["scope"]["leaves out"].items())
     logs = [row["archived run"] for row in found["rows"] if "checker revision" in row["archived run"]]
     positive = [run for run in logs if run["outcome"] == "Equivalent: yes"]
     unknown = sum(run["comparison of memory"] == "uncertain" for run in positive)
@@ -167,8 +228,10 @@ def page(found: dict) -> str:
         "",
         "This page is written by `parity/report.py` from recorded runs. Do not edit it. The same records are in [report.json](../parity/report.json).",
         "",
-        f"- **InvVexAlign now:** {now['attempted']} of {total} attempted, {now['pending']} pending.",
-        f"- **InvVexAlign before this work:** proved {len(before)}, `{before[0]}`. Its contracts could not state the other {total - len(before)}.",
+        f"- **InvVexAlign now:** {now['attempted']} of {total} attempted, {len(now['proved'])} proved, {len(now['pending'])} pending.",
+        f"- **InvVexAlign before this work:** proved {len(before['proved'])} of these theorems. It proved `{old['id']}` under its old contract,",
+        f"  which keeps the buffer away from the image of the program. The theorem has no such condition: {outside} is one of its inputs,",
+        f"  and the old proof leaves it out. Its contracts could not state the other {total - 1} at all.",
         f"- **The authors' checker, run here:** {reference['attempted']} of {total} attempted, "
         f"{len(reference['proved'])} proved, {len(reference['pending'])} pending.",
         "",
@@ -185,19 +248,22 @@ def page(found: dict) -> str:
         "## Every comparison",
         "",
         "*Paper* is Figure 10. *Authors' checker* is the public version of their tool, run here on one core for up to an hour with at most",
-        "12,000,000 KiB of address space. *Before* is InvVexAlign at the start of this work, on the same theorem. *Fixed arrays* means that its",
-        "contracts had no way to speak of several arrays at fixed addresses, and *reads anywhere* that they only allowed reads from a buffer.",
+        "12,000,000 KiB of address space. *Close to its memory limit* means that it crashed there without a reason, so the limit is only a guess.",
+        "*Before* is InvVexAlign at the start of this work. *Fixed arrays* means that its contracts had no way to speak of several arrays",
+        "at fixed addresses, and *reads anywhere* that they only allowed reads from a buffer.",
+        "*Now* is the present version. A proof counts if it is automatic, and if two fresh checks accept it.",
         "",
         "| Comparison | Paper | Authors' checker | Before | Now |",
         "| --- | --- | --- | --- | --- |",
     ]
     for row in found["rows"]:
         name = row["id"] + (" \\*" if "B" in row["gates"] else "")
-        lines.append(f"| {name} | {row['paper']} | {_ended(row['reference'])} | {_before(row)} | {_ended(row['now'])} |")
+        lines.append(f"| {name} | {row['paper']} | {_ended(row['reference'])} | {_before(row)} | {_shown(row['now'])} |")
     lines += [
         "",
         "\\* one of the authors' 20 public comparisons.",
         "",
+        *_runs(found),
         "## What the archived logs show",
         "",
         f"The authors published the logs of {len(logs)} runs, and {len(positive)} end with *Equivalent: yes*.",
@@ -208,23 +274,86 @@ def page(found: dict) -> str:
         "So nobody can tell whether these runs compared memory. The runs in the table above use the fixed version.",
         "[erratum.py](../parity/erratum.py) shows the difference on a small pair of programs.",
         "",
+        "## What the proofs of the authors' checker show",
+        "",
+        '"Equivalent: yes" is only the last line of a log. `parity/success.py` follows the whole log: the alignment that it ends with, whether every',
+        "edge leads through the two programs, whether the entry and the exit say what the theorem says, and whether the solver said yes to",
+        "every step. The tool goes on without a yes in two cases, after an error of its solver, and when a fact takes the place of a failed one.",
+        "*Open* counts these steps. *Seed* is the one that the tool chose, as it was asked to.",
+        "",
+        "| Launch | Nodes | Edges | Steps | Open | Seed |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+        *(_proof(row) for row in found["launches"] if "proof" in row),
+        "",
         "## Every launch of the authors' checker",
         "",
         "Only the series `main` counts. The *early* launches came before the limits were enforced and recorded,",
         "and the *trial* ones tested the recording itself.",
         "",
+        *_older_contracts(found["launches"]),
         "| Launch | How it ended | Peak resident memory |",
         "| --- | --- | ---: |",
     ]
-    for row in checker.ledger()["attempts"]:
+    for row in found["launches"]:
         memory = max(row.get("peak resident kB", 0), row.get("peak resident kB, sampled", 0))
         lines.append(f"| `{row['attempt']}` | {_ended(row)} | {f'{memory / 1024:,.0f} MiB' if memory else ''} |")
     return "\n".join([*lines, ""])
 
 
+def _older_contracts(launches: list[dict]) -> list[str]:
+    """What it means that a launch was made for an earlier version of its contract."""
+    lines = []
+    for version in sorted({row["contract"]["version"] for row in launches if "reworded since" in row}):
+        rows = [row for row in launches if "reworded since" in row and row["contract"]["version"] == version]
+        rules = sorted({rule for row in rows for rule in row["reworded since"]})
+        [today] = {row["contract today"]["version"] for row in rows}
+        lines += [
+            f"Of these launches, {len(rows)} name version {version} of the contracts. Today's is version {today}. The two differ in what they say",
+            f"about {' and '.join(rules)}. {contracts.why(version)} These are words about that tool, and they do not steer it.",
+            "The programs, the lists of registers, the conditions, the settings and so the command are the same in both versions.",
+            "`parity/checker.py` compares each of them with what the run was asked, so these runs answer today's question.",
+            "",
+        ]
+    return lines
+
+
+def _runs(found: dict) -> list[str]:
+    """Every attempt of today's tool, with the exact names of those that count, and a reason for each of the others."""
+    lines = [
+        "## Every run of InvVexAlign",
+        "",
+        f"The series is `{found['now']['series']}`. Before its first run, a file in `parity/series` said what each run has to be: the comparison and its",
+        "contract, the two programs, the source of the tool, the solver, the limits and the whole command. `parity/judge.py` holds every run against that",
+        "file, and lets two new processes check the evidence, one without any installed package and one from the programs themselves.",
+        "It believes nothing that a run says about itself. `make parity-recheck` repeats all of this from the packed files.",
+        "",
+    ]
+    if not found["runs"]:
+        return [*lines, "There is no run yet.", ""]
+    lines += ["| Run | Answer | Obligations | Time | Counts |", "| --- | --- | ---: | ---: | --- |"]
+    for run in found["runs"]:
+        seconds = f"{run['used']['wall seconds']:.0f} s" if "used" in run else ""
+        lines.append(f"| `{run['attempt']}` | {run.get('verdict', run['state'])} | {run.get('obligations', '')} | {seconds} | {run['why not'] or 'yes'} |")
+    wrong = [f"`{name}`" for name, row in found["variants"].items() if row != NOT_RUN and row["counts"] and row["verdict"] == candidate.DIFFERENT]
+    proofs = [f"`{name}`" for name in (*found["now"]["proved"], *(n for n, row in found["variants"].items() if row != NOT_RUN and proved({"now": row}, "now")))]
+    return [
+        *lines,
+        "",
+        f"Proofs that count: {', '.join(proofs) or 'none'}.",
+        f"Mistakes that were found and confirmed on both programs: {', '.join(wrong) or 'none'}.",
+        "",
+    ]
+
+
+def _proof(row: dict) -> str:
+    proof = row["proof"]
+    numbers = (proof["nodes"], proof["edges"], proof["steps"], proof["steps"] - proof["shown"], row["seed"]["used"])
+    return f"| `{row['attempt']}` | {' | '.join(map(str, numbers))} |"
+
+
 def _before(row: dict) -> str:
     if row["before"]["outcome"] == "EQUIVALENT":
-        return "proved"
+        return "proved" if proved(row, "before") else "proved under the old contract"
     return "cannot state it: " + ("reads anywhere" if "reads" in row["before"]["reason"] else "fixed arrays")
 
 
@@ -248,7 +377,12 @@ def main() -> int:
     for path, text in texts().items():
         path.write_text(text)
     found = json.loads(DATA.read_text())
-    print(f"report: now {found['now']['attempted']} of {len(found['rows'])} attempted, reference {found['reference']['attempted']}, all six gates open")
+    total, now, reference = len(found["rows"]), found["now"], found["reference"]
+    print(f"report: authors' checker {reference['attempted']} of {total} attempted, {len(reference['proved'])} proved")
+    print(f"report: InvVexAlign {now['attempted']} of {total} attempted, {len(now['proved'])} proved")
+    for run in found["runs"]:
+        print(f"report: {run['attempt']} {'counts: ' + run['verdict'] if run['counts'] else 'does not count. ' + run['why not']}")
+    print("report: all six gates are open")
     return 0
 
 

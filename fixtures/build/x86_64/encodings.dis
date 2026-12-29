@@ -1,0 +1,29 @@
+encodings.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+00000000000012a0 <merge_like_a_load>:
+    12a0:      	movd	%edi, %xmm0
+    12a4:      	pshufd	$0x0, %xmm0, %xmm0      # xmm0 = xmm0[0,0,0,0]
+    12a9:      	movd	%esi, %xmm1
+    12ad:      	pshufd	$0x0, %xmm1, %xmm1      # xmm1 = xmm1[0,0,0,0]
+    12b2:      	movss	%xmm0, %xmm1            # xmm1 = xmm0[0],xmm1[1,2,3]
+    12b6:      	pextrd	$0x1, %xmm1, %eax
+    12bc:      	retq
+
+00000000000012bd <merge_like_a_store>:
+    12bd:      	movd	%edi, %xmm0
+    12c1:      	pshufd	$0x0, %xmm0, %xmm0      # xmm0 = xmm0[0,0,0,0]
+    12c6:      	movd	%esi, %xmm1
+    12ca:      	pshufd	$0x0, %xmm1, %xmm1      # xmm1 = xmm1[0,0,0,0]
+    12cf:      	movss	%xmm0, %xmm1
+    12d3:      	pextrd	$0x1, %xmm1, %eax
+    12d9:      	retq
+
+00000000000012da <first>:
+    12da:      	movl	%edi, %eax
+    12dc:      	retq
+
+00000000000012dd <second>:
+    12dd:      	movl	%esi, %eax
+    12df:      	retq

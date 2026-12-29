@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from .aliasing import Layout
 from .confirm import Replay
-from .contract import STRICT, Problem
+from .contract import Problem
 from .graph import Graph
 from .rules import EQUIVALENCE, SAFETY, TERMINATION, Obligation, Rank, claim_of, loops_without_rank
 from .solver import SAT, UNSAT, Answer, Budget, Solver
@@ -84,19 +84,24 @@ class Checked:
     def holds(self) -> bool:
         return self.answer.status == self.obligation.expect and not self.conflict
 
+    def __str__(self) -> str:
+        name, answer = self.obligation.id, self.answer
+        if self.conflict:
+            assert self.second is not None
+            return f"{name} has two answers, {answer.status} and {self.second.status}"
+        return f"{name} needs {self.obligation.expect} and got {answer.status}{f' ({answer.detail})' if answer.detail else ''}"
+
 
 @dataclass
-class Attempt:
-    """One graph, what was learned about it, and how its proof went."""
+class Proof:
+    """A graph and how its obligations were answered. What it shows follows from this and from nothing else."""
 
-    candidate: Candidate
     graph: Graph
-    refined: Refined
     ranks: list[Rank]
     #: Each check of the graph itself, and the problems it found.
     checks: dict[str, list[str]]
     checked: list[Checked]
-    profile: str = STRICT
+    profile: str
 
     @property
     def structure(self) -> list[str]:
@@ -106,6 +111,18 @@ class Attempt:
         """The obligations of a claim that are refuted or have no answer."""
         return [c for c in self.checked if not c.holds and claim_of(c.obligation.kind, self.profile) == claim]
 
+    def lacks(self, claim: str) -> list[str]:
+        """What is missing for a claim, or nothing if it is shown. The other two rest on the one about equivalence."""
+        found = [*self.structure, *map(str, self.open(EQUIVALENCE))]
+        if claim != EQUIVALENCE:
+            found += map(str, self.open(claim))
+        if claim == TERMINATION:
+            # A fault that both functions may have keeps them from returning.
+            found += [str(c) for c in self.open(SAFETY) if c.obligation.kind == "trap"]
+            loops = loops_without_rank(self.graph, self.ranks)
+            found += [f"no number falls along {', '.join(self.graph.edge_name(edge) for edge in loop)}" for loop in loops]
+        return found
+
     @property
     def failures(self) -> list[Checked]:
         """What the equivalence claim still lacks."""
@@ -113,17 +130,24 @@ class Attempt:
 
     @property
     def proved(self) -> bool:
-        return not self.structure and not self.failures
+        return not self.lacks(EQUIVALENCE)
 
     @property
     def safe(self) -> bool:
         """Both functions stay inside the memory they are given, and nothing faults."""
-        return self.proved and not self.open(SAFETY)
+        return not self.lacks(SAFETY)
 
     @property
     def terminates(self) -> bool:
-        faults = any(not c.holds and c.obligation.kind == "trap" for c in self.checked)
-        return self.proved and not self.open(TERMINATION) and not faults and not loops_without_rank(self.graph, self.ranks)
+        return not self.lacks(TERMINATION)
+
+
+@dataclass
+class Attempt(Proof):
+    """One graph, what was learned about it, and how its proof went."""
+
+    candidate: Candidate
+    refined: Refined
 
 
 @dataclass
@@ -157,4 +181,4 @@ class Outcome:
     seconds: dict[str, float] = field(default_factory=dict)
 
 
-__all__ = ["DIFFERENT", "EQUIVALENT", "UNDECIDED", "Attempt", "Checked", "Counterexample", "Limits", "Outcome", "Settings"]
+__all__ = ["DIFFERENT", "EQUIVALENT", "UNDECIDED", "Attempt", "Checked", "Counterexample", "Limits", "Outcome", "Proof", "Settings"]

@@ -1,0 +1,272 @@
+{
+ "solver": {
+  "name": "bitwuzla",
+  "version": "0.11.1",
+  "options": []
+ },
+ "second solver": null,
+ "budget": {
+  "timeout_ms": 20000,
+  "memory_mb": 4096
+ },
+ "graph checks": {
+  "the graph has an edge from the start": [],
+  "every edge advances a function": [],
+  "every path is in the control flow": [],
+  "every cycle advances the left function": [],
+  "every cycle advances the right function": []
+ },
+ "obligations": [
+  {
+   "id": "entry-contract",
+   "file": "entry-contract.smt2",
+   "sha256": "a22ba7a8f8d8f370620c0178b834c0d892c4f755097dd4780dfef111d662b729",
+   "logic": "QF_ABV",
+   "kind": "entry",
+   "purpose": "some input satisfies the contract",
+   "about": {},
+   "expected": "sat",
+   "actual": "sat",
+   "detail": "",
+   "seconds": 0.0114
+  },
+  {
+   "id": "safety-start-L1-0",
+   "file": "safety-start-L1-0.smt2",
+   "sha256": "0a5dfc2886e2277093dd49d15826a2e11194ed9192bc7d36fde6eb9114393217",
+   "logic": "QF_ABV",
+   "kind": "safety",
+   "purpose": "L's 1-byte store at +0 stays in the public region on the way from start",
+   "about": {
+    "node": "start",
+    "side": "L",
+    "path": [
+     "entry",
+     "+0"
+    ],
+    "block": "+0",
+    "instruction": "+0",
+    "event": 0
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0252
+  },
+  {
+   "id": "safety-start-L1-1",
+   "file": "safety-start-L1-1.smt2",
+   "sha256": "0c88b2a7d6a56ca621fe46a3dd0a723816672da32164c4ad3ec5384120f88afb",
+   "logic": "QF_ABV",
+   "kind": "safety",
+   "purpose": "L's 1-byte load at +0 stays in the public region on the way from start",
+   "about": {
+    "node": "start",
+    "side": "L",
+    "path": [
+     "entry",
+     "+0"
+    ],
+    "block": "+0",
+    "instruction": "+0",
+    "event": 1
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0295
+  },
+  {
+   "id": "safety-start-R1-0",
+   "file": "safety-start-R1-0.smt2",
+   "sha256": "ae7791fc3e640fd57c8884c0d667df30866e2fb392d6494ff0bfdc458c7016f9",
+   "logic": "QF_ABV",
+   "kind": "safety",
+   "purpose": "R's 1-byte load at +0 stays in the public region on the way from start",
+   "about": {
+    "node": "start",
+    "side": "R",
+    "path": [
+     "entry",
+     "+0"
+    ],
+    "block": "+0",
+    "instruction": "+0",
+    "event": 0
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0265
+  },
+  {
+   "id": "safety-start-R1-1",
+   "file": "safety-start-R1-1.smt2",
+   "sha256": "67e4e64e517fb513f2e017842d723aa9a5f78b058c7fb4a1b0dc22f7e6f7f82f",
+   "logic": "QF_ABV",
+   "kind": "safety",
+   "purpose": "R's 1-byte store at +0 stays in the public region on the way from start",
+   "about": {
+    "node": "start",
+    "side": "R",
+    "path": [
+     "entry",
+     "+0"
+    ],
+    "block": "+0",
+    "instruction": "+0",
+    "event": 1
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0273
+  },
+  {
+   "id": "output-e0-0",
+   "file": "output-e0-0.smt2",
+   "sha256": "aac3b30ba6cd965c7cdddf7f2f0b0049ac9df7aa145795e9fb165ad6558fc089",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e0, at end: every byte of buffer is equal",
+   "about": {
+    "edge": "e0",
+    "node": "end",
+    "fact": "every byte of buffer is equal",
+    "about": "output memory"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0087
+  },
+  {
+   "id": "output-e0-1-layout",
+   "file": "output-e0-1-layout.smt2",
+   "sha256": "3e1bdc51434504f3cfcb68494e8067264a37e770ac7ce344d073c0103dc1591c",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "the addresses in output-e0-1 lie where its layout says",
+   "about": {
+    "edge": "e0",
+    "node": "end",
+    "fact": "the 64-bit return values are equal",
+    "about": "return value"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0073
+  },
+  {
+   "id": "output-e0-1",
+   "file": "output-e0-1.smt2",
+   "sha256": "1c83d980032de0880dcd97d4efa2c1e0bf6faae49bb9f1ee75ce0d7176d4ef41",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e0, at end: the 64-bit return values are equal",
+   "about": {
+    "edge": "e0",
+    "node": "end",
+    "fact": "the 64-bit return values are equal",
+    "about": "return value"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0044,
+   "layout": {
+    "places": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "gaps": [
+     [
+      0,
+      1,
+      0,
+      18446744073709551616
+     ]
+    ]
+   }
+  },
+  {
+   "id": "output-e0-2",
+   "file": "output-e0-2.smt2",
+   "sha256": "a8b3bd2385d44c1c4991b286220993faa36cdfb8ab4fa1edbf0188c82a5669d8",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e0, at end: L returns to its caller",
+   "about": {
+    "edge": "e0",
+    "node": "end",
+    "fact": "L returns to its caller",
+    "about": "return"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0077
+  },
+  {
+   "id": "output-e0-3",
+   "file": "output-e0-3.smt2",
+   "sha256": "31b4d1e94c1cdebf1256048e972472e4f552c2609ea981ba0e6e07fcc92aa26e",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e0, at end: R returns to its caller",
+   "about": {
+    "edge": "e0",
+    "node": "end",
+    "fact": "R returns to its caller",
+    "about": "return"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0054
+  },
+  {
+   "id": "frame-e0-L",
+   "file": "frame-e0-L.smt2",
+   "sha256": "5b70abe3e48f125b79d873f18baf75a2a23411849e699083b0cb1825b4157383",
+   "logic": "QF_ABV",
+   "kind": "frame",
+   "purpose": "along e0, L changes no public byte outside the buffer",
+   "about": {
+    "edge": "e0",
+    "side": "L"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0283
+  },
+  {
+   "id": "frame-e0-R",
+   "file": "frame-e0-R.smt2",
+   "sha256": "cd389af4cc3cde47999c6f5d4a22668c2b01080c6da90be83cf78746837c336f",
+   "logic": "QF_ABV",
+   "kind": "frame",
+   "purpose": "along e0, R changes no public byte outside the buffer",
+   "about": {
+    "edge": "e0",
+    "side": "R"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0218
+  }
+ ]
+}

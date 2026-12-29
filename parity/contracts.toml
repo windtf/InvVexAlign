@@ -9,7 +9,6 @@
 # that archive/index.json names.
 
 schema = 1
-# 2: the rule about addresses said that no load is restricted. In fact every access is.
 version = 2
 
 # ------------------------------------------------------------------ the theorem
@@ -32,6 +31,14 @@ version = 2
 "termination" = "Not claimed. Every cycle of the alignment makes progress on both sides, so if one run ends, so does the other (src/validator/ddec.cc:339)."
 "abstractions" = "A product of two integers is an unknown function of the operands that commutes (src/validator/handler.cc:69). Floating-point operations are unknown functions too. Addition, subtraction and multiplication of these commute or associate by decree, although no such law holds for subtraction, nor associativity for addition (src/symstate/axiom_visitor.cc:19)."
 "processor" = "Little-endian x86-64 with SSE4.2."
+
+# What earlier versions of this file said instead. These are words about the authors' tool, and they do not steer it. All that
+# makes up a command is as it was, so a run under an earlier version asked the same question.
+[earlier.1]
+why = "The rule about addresses was wrong. It said that no load is restricted. In their tool every access is."
+
+[earlier.1.semantics]
+"addresses" = "Every store to memory, though no load, is assumed to lie between 0x40 and 2^64 - 0x40, so that it does not wrap around (src/symstate/memory/flat.cc:24). No page is missing or protected."
 
 # Facts about a kind of program. A comparison may refine them below.
 

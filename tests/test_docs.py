@@ -16,7 +16,7 @@ from invexalign.forms import FORMS
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROOFS = ["bitflip-x86", "bitflip-cross"]
-PAGES = ["README.md", "docs/benchmark.md", "docs/contracts.md", "docs/mutants.md", "docs/reuse.md", *(f"proofs/{name}.md" for name in PROOFS)]
+PAGES = ["README.md", "docs/benchmark.md", "docs/contracts.md", "docs/mutants.md", "docs/reuse.md", "docs/review.md", *(f"proofs/{name}.md" for name in PROOFS)]
 FENCE = re.compile(r"^```(\w+)(?: from=(\S+))?\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 WORDS = {"seven": 7, "eight": 8, "nine": 9, "twelve": 12}
 
@@ -55,9 +55,16 @@ def test_a_quote_has_whole_lines_in_order():
 
 @pytest.mark.parametrize("name", PROOFS)
 def test_the_committed_proof_still_holds(name, bitwuzla, capsys):
-    assert main(["recheck", str(ROOT / "proofs" / name), "--regenerate"]) == 0
+    assert main(["recheck", str(ROOT / "proofs" / name), "--regenerate", "--case", str(ROOT / "cases" / f"{name}.toml")]) == 0
     said = capsys.readouterr().out
     assert said.startswith("ACCEPTED: EQUIVALENT") and "lifted again and gave the same semantics" in said
+    assert "  equivalence: proved\n  termination: proved\n" in said and f"the one of {ROOT / 'cases' / name}.toml" in said
+
+
+def test_a_flawless_proof_does_not_answer_another_question(capsys):
+    assert main(["recheck", str(ROOT / "proofs" / "bitflip-x86"), "--case", str(ROOT / "cases" / "bitflip-cross.toml")]) == 1
+    said = capsys.readouterr().out
+    assert "another question than the case bitflip-cross. What differs: the binary on the right, " in said and "REJECTED" in said
 
 
 @pytest.mark.parametrize("name", PROOFS)

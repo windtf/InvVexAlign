@@ -28,7 +28,7 @@ from .machine import PUBLIC, STACK, Function
 from .outcome import Given, Limits
 from .smtlib import Reader, SyntaxProblem
 from .solver import Budget
-from .terms import BOOL, HEAP, Term, bv, var
+from .terms import BOOL, FALSE, HEAP, Term, bv, var
 from .traces import PATTERNS, StateFile, TestPlan
 
 SCHEMAS = (1, 2)
@@ -128,6 +128,17 @@ class Case:
         for state in states:
             if missing := {i.name for i in self.contract.inputs} - state.inputs.keys():
                 raise CaseError(f"tests.states: {state.name} gives no value for {', '.join(sorted(missing))}")
+
+    def differs(self, other: Case) -> list[str]:
+        """Where two cases do not ask the same question. How hard to try for an answer is not part of it."""
+        found = []
+        for side in ("left", "right"):
+            one, two = getattr(self, side), getattr(other, side)
+            registers = {"registers of the arguments": "arguments", "registers of the results": "results"}
+            parts = {"binary": "sha256", "function": "symbol", "calling convention": "abi", **registers}
+            found += [f"the {what} on the {side}" for what, name in parts.items() if getattr(one, name) != getattr(two, name)]
+        ours, theirs = self.contract, other.contract
+        return found + [f"{f.name} in the contract" for f in fields(Contract) if getattr(ours, f.name) != getattr(theirs, f.name)]
 
     def problem(self, left: Function, right: Function) -> Problem:
         sides = ("L", left, self.left), ("R", right, self.right)
@@ -350,8 +361,8 @@ def _contract(table: _Table, schema: int, abis: Sequence[isa.Abi | None]) -> Con
         before_return=before_return,
         stack_above=above,
     )
-    if not contract.outputs and not (compares_memory and (regions or profile == HISTORICAL)):
-        raise CaseError("the contract has no output: give it a buffer or a return value")
+    if contract.compared is FALSE:
+        raise CaseError("the contract has no output: give it a return value, or memory that the functions may write and the caller sees")
     table.done()
     return contract
 

@@ -216,6 +216,35 @@ def contract(name: str) -> Contract:
     )
 
 
+def earlier(name: str) -> dict[int, Contract]:
+    """The same record as earlier versions of contracts.toml had it. Only words about the authors' tool were different."""
+    today = contract(name)
+    return {
+        int(version): dataclasses.replace(today, version=int(version), semantics={**today.semantics, **then["semantics"]})
+        for version, then in _data().get("earlier", {}).items()
+    }
+
+
+def recorded(name: str, identity: Mapping) -> Contract | None:
+    """The record that a run names by its version and its digest, if there is or was one like that."""
+    known = {**earlier(name), contract(name).version: contract(name)}
+    found = known.get(identity["version"])
+    return found if found is not None and found.digest == identity["sha256"] else None
+
+
+def why(version: int) -> str:
+    """What was wrong with an earlier version."""
+    return _data()["earlier"][str(version)]["why"]
+
+
+def reworded(one: Contract, other: Contract) -> list[str]:
+    """The rules about the authors' tool that two versions of a record put into other words. Anything else has to be the same."""
+    first, second = (dataclasses.asdict(dataclasses.replace(c, version=0, semantics={})) for c in (one, other))
+    if first != second:
+        raise ContractError(f"{one.id}: versions {one.version} and {other.version} are about two theorems")
+    return sorted(rule for rule in {*one.semantics, *other.semantics} if one.semantics.get(rule) != other.semantics.get(rule))
+
+
 def inputs(contract: Contract) -> tuple[str, ...]:
     """The argument registers among those that are equal at the entry."""
     return tuple(r for r in contract.entry if r in ("rdi", "rsi", "rdx", "rcx", "r8", "r9"))

@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "revision": "3c0375c129e2c1b26c59370b9be8ffba927670d3afd52e1197de93f0f39c2ae8",
  "versions": {
   "python": "3.13.18",
@@ -19,7 +19,18 @@
    },
    "outcome": "EQUIVALENT",
    "reason": "all 88 obligations hold",
-   "seconds": 10.0,
+   "seconds": 9.2,
+   "scope": {
+    "contract": "the old one",
+    "leaves out": {
+     "B": 6295608,
+     "N": 1
+    },
+    "because": [
+     "L: buffer is disjoint from the code image",
+     "R: buffer is disjoint from the code image"
+    ]
+   },
    "first unsupported instruction": {}
   },
   "strlen": {
@@ -117,7 +128,7 @@
     },
     "verdict": "UNKNOWN",
     "reason": "safety failure in s000 with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
-    "seconds": 0.2
+    "seconds": 0.1
    },
    "first unsupported instruction": {
     "right": {
@@ -197,7 +208,7 @@
     },
     "verdict": "UNKNOWN",
     "reason": "safety failure in s1112 with N = 3: load of 4 bytes at +0xe touches 0x6012dc, outside the public region",
-    "seconds": 0.2
+    "seconds": 0.1
    },
    "first unsupported instruction": {
     "right": {
@@ -414,7 +425,7 @@
     },
     "verdict": "UNKNOWN",
     "reason": "safety failure in s1221 with N = 3: load of 4 bytes at +0x1c touches 0x601290, outside the public region",
-    "seconds": 0.2
+    "seconds": 0.1
    },
    "first unsupported instruction": {
     "right": {
@@ -495,7 +506,7 @@
     },
     "verdict": "UNKNOWN",
     "reason": "safety failure in s122 with N = 3: load of 4 bytes at +0x24 touches 0x6012dc, outside the public region",
-    "seconds": 0.2
+    "seconds": 0.3
    },
    "first unsupported instruction": {
     "right": {
@@ -536,7 +547,7 @@
     },
     "verdict": "UNKNOWN",
     "reason": "safety failure in s122 with N = 3: load of 4 bytes at +0x24 touches 0x6012dc, outside the public region",
-    "seconds": 0.2
+    "seconds": 0.3
    },
    "first unsupported instruction": {}
   },
@@ -560,7 +571,7 @@
     },
     "verdict": "UNKNOWN",
     "reason": "safety failure in s1251 with N = 3: load of 4 bytes at +0x1b touches 0x601480, outside the public region",
-    "seconds": 0.2
+    "seconds": 0.3
    },
    "first unsupported instruction": {
     "right": {
@@ -600,7 +611,7 @@
     },
     "verdict": "UNKNOWN",
     "reason": "safety failure in s1251 with N = 3: load of 4 bytes at +0x1b touches 0x601480, outside the public region",
-    "seconds": 0.4
+    "seconds": 0.2
    },
    "first unsupported instruction": {
     "right": {
@@ -681,7 +692,7 @@
     },
     "verdict": "UNKNOWN",
     "reason": "safety failure in s127 with N = 3: load of 4 bytes at +0x20 touches 0x601280, outside the public region",
-    "seconds": 0.2
+    "seconds": 0.3
    },
    "first unsupported instruction": {}
   },
@@ -742,7 +753,7 @@
     },
     "verdict": "UNKNOWN",
     "reason": "safety failure in s1281 with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
-    "seconds": 0.2
+    "seconds": 0.3
    },
    "first unsupported instruction": {
     "right": {
@@ -860,7 +871,7 @@
     },
     "verdict": "UNKNOWN",
     "reason": "safety failure in s162 with N = 3: load of 4 bytes at +0x20 touches 0x601280, outside the public region",
-    "seconds": 0.2
+    "seconds": 0.3
    },
    "first unsupported instruction": {
     "right": {
@@ -1305,7 +1316,7 @@
     },
     "verdict": "UNKNOWN",
     "reason": "safety failure in s3251 with N = 3: load of 4 bytes at +0x20 touches 0x601480, outside the public region",
-    "seconds": 0.4
+    "seconds": 0.5
    },
    "first unsupported instruction": {
     "right": {
@@ -1383,7 +1394,7 @@
     },
     "verdict": "UNKNOWN",
     "reason": "unsupported behaviour in s351 with N = 3: load-from-fixed-address at +0x0",
-    "seconds": 0.2
+    "seconds": 0.1
    },
    "first unsupported instruction": {
     "left": {
@@ -1537,7 +1548,7 @@
     },
     "verdict": "UNKNOWN",
     "reason": "unsupported behaviour in s452 with N = 3: pxor at +0x17",
-    "seconds": 0.1
+    "seconds": 0.2
    },
    "first unsupported instruction": {
     "left": {
@@ -1655,7 +1666,7 @@
     },
     "verdict": "UNKNOWN",
     "reason": "safety failure in sum1d with N = 3: load of 4 bytes at +0x20 touches 0x601080, outside the public region",
-    "seconds": 0.1
+    "seconds": 0.2
    },
    "first unsupported instruction": {
     "right": {
@@ -1729,7 +1740,7 @@
     },
     "verdict": "UNKNOWN",
     "reason": "safety failure in vdotr with N = 3: load of 4 bytes at +0x20 touches 0x601080, outside the public region",
-    "seconds": 0.1
+    "seconds": 0.2
    },
    "first unsupported instruction": {
     "right": {
@@ -2041,7 +2052,7 @@
     },
     "verdict": "UNKNOWN",
     "reason": "safety failure in vpvtv with N = 3: load of 4 bytes at +0x1b touches 0x601280, outside the public region",
-    "seconds": 0.1
+    "seconds": 0.2
    },
    "first unsupported instruction": {
     "right": {

@@ -102,13 +102,13 @@ def read_log(log: Iterable[str]) -> dict:
                 listing.append(row)
             elif listing:
                 found["left"], found["right"] = _columns(listing, split)
-        if match := re.match(r"\[benchmark\] STARTTIME=(.*)", row):
-            found.setdefault("started", match[1].strip())
+        if row.startswith("[benchmark] STARTTIME="):
+            found.setdefault("started", row.partition("=")[2].strip())
         elif "PROOF COMPLETE" in row:
             edges = []
         elif row.startswith("STATE "):
             node = row.removeprefix("STATE ")
-        elif match := re.match(r"\s+to (\(\d+, \d+\)) via target:", row):
+        elif " via target:" in row and (match := re.match(r"\s+to (\(\d+, \d+\)) via target:", row)):
             edges.append((node, match[1]))
         elif row.startswith("Equivalent: "):
             found["outcome"] = row

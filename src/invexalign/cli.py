@@ -18,7 +18,7 @@ import traceback
 from collections.abc import Sequence
 
 from . import __version__
-from .bundle import CLAIMS, BundleError, damaged, read, write
+from .bundle import CLAIMS, BundleError, damaged, digest, read, write
 from .case import CaseError, load
 from .confirm import AGREES, DISAGREES, shown
 from .engines import ENGINES
@@ -75,8 +75,10 @@ def _parser() -> argparse.ArgumentParser:
 
     two = commands.add_parser("recheck", parents=[solving], help="check a saved result again, without angr")
     two.add_argument("folder", type=pathlib.Path)
+    two.add_argument("--case", type=pathlib.Path, metavar="FILE", help="the case that the bundle has to be about, because a bundle can only name its own")
     two.add_argument("--regenerate", action="store_true", help="also lift the binaries again and run a difference again (needs angr and unicorn)")
     two.add_argument("--native", action="store_true", help="also run a difference on this processor (only for binaries you trust)")
+    two.add_argument("--report", type=pathlib.Path, metavar="FILE", help="also write what the check found as JSON")
     two.set_defaults(run=_recheck)
 
     three = commands.add_parser("replay", help="run a saved counterexample again")
@@ -138,25 +140,39 @@ def _recheck(options: argparse.Namespace) -> int:
     lifter = None
     if options.regenerate:
         try:
-            from .lift import lift
+            from .lift import IMAGE_BASES, lift
         except ImportError as problem:
             raise LiftMissing(f"--regenerate needs angr ({problem})") from problem
 
         def lifter(bundle, side):  # type: ignore[no-untyped-def]
-            entry = getattr(bundle.case, side)
-            base = bundle.problem.parties[side == "right"].function.image[0]
+            entry, base = getattr(bundle.case, side), IMAGE_BASES[side == "right"]
             return lift(bundle.folder / "functions" / f"{side}.bin", entry.symbol, entry.abi, base, bundle.case.contract)
 
     engines = _engines(options) if options.regenerate or options.native else ["lifted"]
-    report = recheck(options.folder, solver, second=second, jobs=options.jobs, lifter=lifter, engines=engines)
+    asked = load(options.case) if options.case else None
+    report = recheck(options.folder, solver, case=asked, second=second, jobs=options.jobs, lifter=lifter, engines=engines)
+    if options.report:
+        manifest = options.folder / "manifest.json"
+        about = {
+            "bundle sha256": digest(manifest) if manifest.is_file() else None,
+            "case sha256": digest(options.case) if options.case else None,
+            "solver": {"name": solver.name, "version": solver.version, "sha256": digest(pathlib.Path(solver.path))},
+        }
+        options.report.write_text(json.dumps({**about, **report.to_json()}, indent=1) + "\n")
     for problem in report.problems:
         print(f"  {problem}")
     if not report.accepted:
         print(f"REJECTED: {options.folder} does not support its verdict")
         return 1
-    print(f"ACCEPTED: {report.verdict}, {report.confirmed} of {report.queries} saved queries gave the recorded answer under {solver.name} {solver.version}")
+    print(f"ACCEPTED: {report.verdict}")
+    print(f"  {report.reproduced} of {report.queries} questions got the recorded answer from {solver.name} {solver.version}")
     if report.verdict == EQUIVALENT:
-        print("  every query was regenerated from the saved semantics, graph and invariants, and the graph checks were redone")
+        print(f"  {report.discharged} of {report.queries} obligations hold. All were worked out again from the block semantics, the graph and the invariants")
+        for claim, lacks in report.lacking.items():
+            print(f"  {claim}: {'proved' if not lacks else f'not proved, because {lacks[0]}'}")
+    for name in report.added:
+        print(f"  {name} was not asked when this bundle was written, and holds")
+    print(f"  the question is {f'the one of {options.case}' if report.pinned else 'the one that the bundle names (use --case to name it yourself)'}")
     print(f"  the binaries were {'lifted again and gave the same semantics' if report.regenerated else 'not lifted again (use --regenerate for that)'}")
     if report.doubt:
         print(f"  UNCONFIRMED: the lifted functions differ as recorded, but {report.doubt}")

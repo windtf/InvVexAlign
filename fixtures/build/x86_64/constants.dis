@@ -1,0 +1,152 @@
+constants.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+00000000000017c0 <aligned_zeros_0>:
+    17c0:      	movaps	-0x1087(%rip), %xmm0    # 0x740 <zeros>
+    17c7:      	movd	%xmm0, %eax
+    17cb:      	retq
+
+00000000000017cc <aligned_zeros_1>:
+    17cc:      	movaps	-0x1092(%rip), %xmm0    # 0x741 <zeros+0x1>
+    17d3:      	movd	%xmm0, %eax
+    17d7:      	retq
+
+00000000000017d8 <aligned_zeros_16>:
+    17d8:      	movaps	-0x108f(%rip), %xmm0    # 0x750 <zeros+0x10>
+    17df:      	movd	%xmm0, %eax
+    17e3:      	retq
+
+00000000000017e4 <aligned_zeros_by_register_0>:
+    17e4:      	leaq	-0x10ab(%rip), %rdx     # 0x740 <zeros>
+    17eb:      	movaps	(%rdx), %xmm0
+    17ee:      	movd	%xmm0, %eax
+    17f2:      	retq
+
+00000000000017f3 <aligned_zeros_by_register_1>:
+    17f3:      	leaq	-0x10ba(%rip), %rdx     # 0x740 <zeros>
+    17fa:      	movaps	0x1(%rdx), %xmm0
+    17fe:      	movd	%xmm0, %eax
+    1802:      	retq
+
+0000000000001803 <aligned_zeros_by_input>:
+    1803:      	leaq	-0x10ca(%rip), %rdx     # 0x740 <zeros>
+    180a:      	movaps	(%rdx,%rdi), %xmm0
+    180e:      	movd	%xmm0, %eax
+    1812:      	retq
+
+0000000000001813 <any_zeros_0>:
+    1813:      	movups	-0x10da(%rip), %xmm0    # 0x740 <zeros>
+    181a:      	movd	%xmm0, %eax
+    181e:      	retq
+
+000000000000181f <any_zeros_1>:
+    181f:      	movups	-0x10e5(%rip), %xmm0    # 0x741 <zeros+0x1>
+    1826:      	movd	%xmm0, %eax
+    182a:      	retq
+
+000000000000182b <any_zeros_16>:
+    182b:      	movups	-0x10e2(%rip), %xmm0    # 0x750 <zeros+0x10>
+    1832:      	movd	%xmm0, %eax
+    1836:      	retq
+
+0000000000001837 <any_zeros_by_register_0>:
+    1837:      	leaq	-0x10fe(%rip), %rdx     # 0x740 <zeros>
+    183e:      	movups	(%rdx), %xmm0
+    1841:      	movd	%xmm0, %eax
+    1845:      	retq
+
+0000000000001846 <any_zeros_by_register_1>:
+    1846:      	leaq	-0x110d(%rip), %rdx     # 0x740 <zeros>
+    184d:      	movups	0x1(%rdx), %xmm0
+    1851:      	movd	%xmm0, %eax
+    1855:      	retq
+
+0000000000001856 <any_zeros_by_input>:
+    1856:      	leaq	-0x111d(%rip), %rdx     # 0x740 <zeros>
+    185d:      	movups	(%rdx,%rdi), %xmm0
+    1861:      	movd	%xmm0, %eax
+    1865:      	retq
+
+0000000000001866 <aligned_bytes_0>:
+    1866:      	movdqa	-0x10ee(%rip), %xmm0    # 0x780 <bytes>
+    186e:      	movd	%xmm0, %eax
+    1872:      	retq
+
+0000000000001873 <aligned_bytes_1>:
+    1873:      	movdqa	-0x10fa(%rip), %xmm0    # 0x781 <bytes+0x1>
+    187b:      	movd	%xmm0, %eax
+    187f:      	retq
+
+0000000000001880 <aligned_bytes_16>:
+    1880:      	movdqa	-0x10f8(%rip), %xmm0    # 0x790 <bytes+0x10>
+    1888:      	movd	%xmm0, %eax
+    188c:      	retq
+
+000000000000188d <aligned_bytes_by_register_0>:
+    188d:      	leaq	-0x1114(%rip), %rdx     # 0x780 <bytes>
+    1894:      	movdqa	(%rdx), %xmm0
+    1898:      	movd	%xmm0, %eax
+    189c:      	retq
+
+000000000000189d <aligned_bytes_by_register_1>:
+    189d:      	leaq	-0x1124(%rip), %rdx     # 0x780 <bytes>
+    18a4:      	movdqa	0x1(%rdx), %xmm0
+    18a9:      	movd	%xmm0, %eax
+    18ad:      	retq
+
+00000000000018ae <aligned_bytes_by_input>:
+    18ae:      	leaq	-0x1135(%rip), %rdx     # 0x780 <bytes>
+    18b5:      	movdqa	(%rdx,%rdi), %xmm0
+    18ba:      	movd	%xmm0, %eax
+    18be:      	retq
+
+00000000000018bf <any_bytes_0>:
+    18bf:      	movdqu	-0x1147(%rip), %xmm0    # 0x780 <bytes>
+    18c7:      	movd	%xmm0, %eax
+    18cb:      	retq
+
+00000000000018cc <any_bytes_1>:
+    18cc:      	movdqu	-0x1153(%rip), %xmm0    # 0x781 <bytes+0x1>
+    18d4:      	movd	%xmm0, %eax
+    18d8:      	retq
+
+00000000000018d9 <any_bytes_16>:
+    18d9:      	movdqu	-0x1151(%rip), %xmm0    # 0x790 <bytes+0x10>
+    18e1:      	movd	%xmm0, %eax
+    18e5:      	retq
+
+00000000000018e6 <any_bytes_by_register_0>:
+    18e6:      	leaq	-0x116d(%rip), %rdx     # 0x780 <bytes>
+    18ed:      	movdqu	(%rdx), %xmm0
+    18f1:      	movd	%xmm0, %eax
+    18f5:      	retq
+
+00000000000018f6 <any_bytes_by_register_1>:
+    18f6:      	leaq	-0x117d(%rip), %rdx     # 0x780 <bytes>
+    18fd:      	movdqu	0x1(%rdx), %xmm0
+    1902:      	movd	%xmm0, %eax
+    1906:      	retq
+
+0000000000001907 <any_bytes_by_input>:
+    1907:      	leaq	-0x118e(%rip), %rdx     # 0x780 <bytes>
+    190e:      	movdqu	(%rdx,%rdi), %xmm0
+    1913:      	movd	%xmm0, %eax
+    1917:      	retq
+
+0000000000001918 <add_zeros_1>:
+    1918:      	pxor	%xmm0, %xmm0
+    191c:      	paddd	-0x11e3(%rip), %xmm0    # 0x741 <zeros+0x1>
+    1924:      	movd	%xmm0, %eax
+    1928:      	retq
+
+0000000000001929 <aligned_zeros_1_if>:
+    1929:      	testl	%edi, %edi
+    192b:      	je	0x1934 <aligned_zeros_1_if+0xb>
+    192d:      	movaps	-0x11f3(%rip), %xmm0    # 0x741 <zeros+0x1>
+    1934:      	xorl	%eax, %eax
+    1936:      	retq
+
+0000000000001937 <zero>:
+    1937:      	xorl	%eax, %eax
+    1939:      	retq

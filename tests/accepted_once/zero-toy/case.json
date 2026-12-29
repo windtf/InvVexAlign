@@ -1,0 +1,44 @@
+{
+ "schema": 2,
+ "name": "zero",
+ "left": {
+  "binary": "none",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "symbol": "f",
+  "isa": "toy",
+  "abi": "toy",
+  "arguments": {
+   "B": "a",
+   "N": "nw"
+  }
+ },
+ "right": {
+  "binary": "none",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "symbol": "f",
+  "isa": "toy",
+  "abi": "toy",
+  "arguments": {
+   "B": "a",
+   "N": "nw"
+  }
+ },
+ "contract": {
+  "inputs": {
+   "B": 64,
+   "N": 32
+  },
+  "regions": [
+   {
+    "name": "buffer",
+    "base": "B",
+    "count": "N",
+    "stride": 4,
+    "align": 4
+   }
+  ],
+  "assume": {
+   "there are no words": "(= N #x00000000)"
+  }
+ }
+}

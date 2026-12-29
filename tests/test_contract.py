@@ -1,6 +1,7 @@
 """T12: the boundary of the contract, and what it says at each end."""
 
 import itertools
+from dataclasses import replace
 
 import pytest
 import toy
@@ -8,11 +9,12 @@ import toy
 from invexalign.contract import WITNESS, Region
 from invexalign.contract import _apart as separate
 from invexalign.isa import AAPCS64, SYSV, find
-from invexalign.machine import RETURNED, STACK, Access
+from invexalign.machine import EXIT, RETURNED, STACK, Access
 from invexalign.smtlib import Assertion
 from invexalign.solver import SAT, UNSAT, Budget
-from invexalign.terms import TRUE, add, bv, eq, evaluate, not_, or_, ule, var, zext
+from invexalign.terms import FALSE, TRUE, add, bv, eq, evaluate, not_, or_, sub, ule, var, zext
 from invexalign.traces import FOUND, Sample, observe
+from invexalign.verify import EQUIVALENT, UNDECIDED, Settings, verify
 
 TOP = 2**64
 
@@ -150,3 +152,78 @@ def test_a_frame_ends_where_the_contract_says(stack):
             inside = -stack <= offset and offset + size <= top
             for rule in (problem.in_frame, problem.permits):
                 assert evaluate(rule(party, access), {party.stack0.param: 0x7FFF_0000_1000}) == inside, (rule.__name__, kind, size, offset)
+
+
+# ------------------------------------------------- something to compare (R3)
+
+
+def conclusion(bitwuzla, left, right, **changes):
+    return verify(toy.problem(left, right, **changes), Settings(bitwuzla), toy.confirm)
+
+
+def buffer(**changes):
+    return replace(toy.contract().regions[0], **changes)
+
+
+EMPTY = {
+    "hidden": {"regions": (buffer(observable=False),)},
+    "read-only": {"regions": (buffer(writable=False),)},
+    "hidden, and another one read-only": {"regions": (buffer(observable=False), buffer(name="table", base=bv(0x5000, 64), count=bv(1, 32), writable=False))},
+    "no memory and no result": {"regions": ()},
+}
+
+
+@pytest.mark.parametrize("name", EMPTY)
+def test_without_an_output_nothing_is_proved(bitwuzla, name):
+    """The parser refuses such a contract. A problem that was put together in another way does not get past the first question."""
+    outcome = conclusion(bitwuzla, toy.words(), toy.pairs(), must_admit=(), **EMPTY[name])
+    assert (outcome.verdict, outcome.kind) == (UNDECIDED, "contract")
+    assert "no input shows that some input leaves something to compare" in outcome.reason
+    [question] = [c for c in outcome.preliminary if not c.holds]
+    assert (question.obligation.id, question.answer.status) == ("entry-output", UNSAT)
+
+
+def test_a_buffer_that_is_always_empty_shows_nothing(bitwuzla):
+    """Its length is an input, and an assumption leaves only 0."""
+    empty = toy.contract(assume=(("no words", eq(toy.N_, bv(0, 32))),), must_admit=())
+    outcome = conclusion(bitwuzla, toy.words(), toy.pairs(), assume=empty.assume, must_admit=())
+    assert (outcome.verdict, outcome.kind) == (UNDECIDED, "contract") and "something to compare" in outcome.reason
+
+
+def test_a_length_that_can_be_0_is_fine_as_long_as_it_can_be_more(bitwuzla):
+    """No other question has to allow an empty buffer or a full one."""
+    outcome = conclusion(bitwuzla, toy.words(), toy.pairs(), must_admit=())
+    assert outcome.verdict == EQUIVALENT, outcome.reason
+    assert [c.answer.status for c in outcome.attempt.checked if c.obligation.id == "entry-output"] == [SAT]
+
+
+def test_an_empty_buffer_stays_part_of_the_proof(bitwuzla):
+    """The second function returns to the wrong place if there are no words. All other calls are fine."""
+    outcome = conclusion(bitwuzla, toy.words(), toy.goes_astray(0), must_admit=())
+    assert outcome.verdict != EQUIVALENT and "N = 0" in outcome.reason
+
+
+def test_a_result_is_enough_and_needs_no_question(bitwuzla):
+    same = [toy.function("same", toy.Block("+0", exits=toy.go(EXIT, pc=toy.RA, r=term))) for term in (add(toy.A, toy.A), sub(add(toy.A, toy.A), bv(0, 64)))]
+    outcome = conclusion(bitwuzla, *same, regions=(), returns=64, must_admit=())
+    assert outcome.verdict == EQUIVALENT, outcome.reason
+    assert "entry-output" not in {c.obligation.id for c in outcome.attempt.checked}
+
+
+@pytest.mark.parametrize(
+    ("changes", "compared"),
+    [
+        ({}, "variable"),
+        ({"returns": 32}, True),
+        ({"regions": (buffer(count=bv(1, 32)),)}, True),
+        ({"regions": (buffer(count=bv(1, 32), observable=False),)}, False),
+        ({"regions": (buffer(count=bv(1, 32), observable=False), buffer(name="seen"))}, "variable"),
+        ({"regions": (buffer(count=bv(1, 32), writable=False),)}, False),
+        ({"regions": (), "profile": "historical"}, True),  # all of memory
+    ],
+)
+def test_what_a_contract_compares(changes, compared):
+    term = toy.contract(**changes).compared
+    assert (term is TRUE, term is FALSE) == (compared is True, compared is False)
+    if compared == "variable":
+        assert [evaluate(term, {"N": n}) for n in (0, 1, 2**32 - 1)] == [False, True, True]
