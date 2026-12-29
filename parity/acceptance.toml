@@ -651,7 +651,13 @@ checks = [
 gate = "R"
 due = "M5"
 needs = "Floating-point operations are exact or abstract by a stated rule, and the claim says which."
-checks = []
+checks = [
+    "tests/test_promises.py::test_the_promise_is_enough",
+    "tests/test_promises.py::test_the_promise_is_not_enough",
+    "tests/test_promises.py::test_every_test_keeps_the_promises",
+    "tests/test_promises.py::test_the_result_says_what_was_promised_and_who_helped",
+    "tests/test_operations.py::test_where_angr_is_wrong_about_floating_point",
+]
 
 [conditions."6.2-bias"]
 gate = "R"
@@ -733,7 +739,13 @@ checks = [
 gate = "R"
 due = "M4"
 needs = "Spills, reloads and frames are followed through blocks. The authors' separate stack is an assumption that a profile names."
-checks = []
+checks = [
+    "tests/test_frames.py::test_pointers_wait_in_a_frame_from_one_block_to_the_next",
+    "tests/test_frames.py::test_a_register_that_was_saved_is_intact",
+    "tests/test_contract.py::test_a_frame_ends_where_the_contract_says",
+    "tests/test_endings.py::test_a_function_without_a_frame_has_none",
+    "tests/test_parity_cases.py::test_every_claim_carries_over",
+]
 
 [conditions."6.3-strlen"]
 gate = "B"
@@ -1238,7 +1250,12 @@ checks = ["tests/test_docs.py::test_a_shown_command_prints_what_is_shown", "test
 gate = "R"
 due = "M5"
 needs = "Vector operations agree with an independent engine at edge values, in every lane, with masks, shuffles, reductions and misaligned operands."
-checks = []
+checks = [
+    "tests/test_instructions.py::test_lifted_code_does_what_a_machine_does",
+    "tests/test_instructions.py::test_a_misaligned_address_is_a_fault",
+    "tests/test_operations.py::test_angr_and_our_definitions_agree_on_every_vector_operation",
+    "tests/test_faults.py::test_a_fault_on_one_side_is_a_difference",
+]
 
 [conditions."N02"]
 gate = "R"
@@ -1376,7 +1393,13 @@ checks = []
 gate = "R"
 due = "M5"
 needs = "Each claimed form runs on every boundary class and on at least 100 distinct random states against an independent engine."
-checks = []
+checks = [
+    "tests/test_instructions.py::test_the_accepted_forms_are_those_that_samples_contain",
+    "tests/test_instructions.py::test_lifted_code_does_what_a_machine_does",
+    "tests/test_instructions.py::test_a_misaligned_address_is_a_fault",
+    "tests/test_instructions.py::test_a_division_faults_if_the_quotient_does_not_fit",
+    "tests/test_instructions.py::test_an_operand_in_memory_is_as_wide_as_the_lifter_says",
+]
 
 # ------------------------------------------------------------------- 12, release
 
