@@ -20,7 +20,7 @@ from collections.abc import Sequence
 from . import __version__
 from .bundle import CLAIMS, FAULT, BundleError, damaged, digest, read, write
 from .case import CaseError, load
-from .confirm import AGREES, DISAGREES, shown
+from .confirm import AGREES, DISAGREES, shown, unwatched
 from .engines import ENGINES
 from .graph import START
 from .outcome import DIFFERENT, EQUIVALENT
@@ -125,11 +125,16 @@ def _verify(options: argparse.Namespace) -> int:
     folder = options.out or pathlib.Path("runs") / case.name
     write(outcome, case, folder, versions())
     print(f"{outcome.verdict}: {outcome.reason}")
+    if outcome.verdict == DIFFERENT:
+        for line in unwatched(outcome.counterexample.replays):
+            print(f"still open: {line}")
     if not options.quiet:
         if outcome.attempt and outcome.verdict == EQUIVALENT:
             print(f"termination: {'proved' if outcome.attempt.terminates else 'not proved'}")
         if outcome.contrast:
             print(f"finding: {outcome.contrast.mismatch}, see {FAULT}")
+            for line in [] if outcome.contrast.doubt else unwatched(outcome.contrast.replays):
+                print(f"  still open: {line}")
         print(f"evidence: {folder} ({sum(outcome.seconds.values()):.1f} s)")
     return STATUS.get(outcome.verdict, UNDECIDED_STATUS)
 
@@ -178,11 +183,15 @@ def _recheck(options: argparse.Namespace) -> int:
     print(f"  the binaries were {'lifted again and gave the same semantics' if report.regenerated else 'not lifted again (use --regenerate for that)'}")
     if report.contrast:
         print(f"  on the input in {FAULT} {report.contrast}. {f'UNCONFIRMED: {report.contrast_doubt}' if report.contrast_doubt else 'Confirmed on both sides'}")
+        for line in report.contrast_open:
+            print(f"  STILL OPEN about it: {line}")
     if report.doubt:
         print(f"  UNCONFIRMED: the lifted functions differ as recorded, but {report.doubt}")
         return UNDECIDED_STATUS
     if report.verdict == DIFFERENT:
         print("  the difference was run again and confirmed on both sides")
+        for line in report.open:
+            print(f"  STILL OPEN: {line}")
     return 0
 
 
@@ -217,6 +226,8 @@ def _replay(options: argparse.Namespace) -> int:
         print(f"not confirmed: {what} when lifted, but {again.doubt}")
         return UNDECIDED_STATUS
     print(f"reproduced: {what}")
+    for line in again.open:
+        print(f"still open: {line}")
     return 0
 
 

@@ -63,11 +63,14 @@ class Report:
     pinned: bool = False
     #: Why a difference is not confirmed here, if it is not.
     doubt: str = ""
+    #: What evidence is still missing for a difference that is confirmed.
+    open: list[str] = field(default_factory=list)
     #: What each engine did with the input of a difference.
     replays: list[Replay] = field(default_factory=list)
-    #: How a fault ended the two runs differently, if the bundle has such a finding, and the same two things about it.
+    #: How a fault ended the two runs differently, if the bundle has such a finding, and the same three things about it.
     contrast: str = ""
     contrast_doubt: str = ""
+    contrast_open: list[str] = field(default_factory=list)
     contrast_replays: list[Replay] = field(default_factory=list)
 
     @property
@@ -94,9 +97,13 @@ class Report:
             "held against a case": self.pinned,
             "lifted again": self.regenerated,
             "doubt": self.doubt,
+            "open": self.open,
             "replays": _told(self.replays),
-            **({"signal contrast": {"what": self.contrast, "doubt": self.contrast_doubt, "replays": _told(self.contrast_replays)}} if self.contrast else {}),
+            **({"signal contrast": self._contrast()} if self.contrast else {}),
         }
+
+    def _contrast(self) -> dict:
+        return {"what": self.contrast, "doubt": self.contrast_doubt, "open": self.contrast_open, "replays": _told(self.contrast_replays)}
 
 
 def _told(replays: Sequence[Replay]) -> list[dict]:
@@ -160,7 +167,7 @@ def recheck(
             report.problems.append(f"the verdict is DIFFERENT, but {problem}")
         else:
             report.problems += again.problems
-            report.doubt, report.replays = again.doubt, again.replays
+            report.doubt, report.open, report.replays = again.doubt, again.open, again.replays
     if (bundle.folder / FAULT).is_file():
         try:
             again = rerun(bundle, engines, FAULT)
@@ -168,7 +175,8 @@ def recheck(
             report.problems.append(str(problem))
         else:
             report.problems += (f"{FAULT}: {problem}" for problem in again.problems)
-            report.contrast, report.contrast_doubt, report.contrast_replays = again.saved["contrast"], again.doubt, again.replays
+            report.contrast, report.contrast_doubt = again.saved["contrast"], again.doubt
+            report.contrast_open, report.contrast_replays = again.open, again.replays
     return report
 
 

@@ -37,7 +37,7 @@ lifted. If the two readers of the file disagree, there is no replay and so no `D
 | --- | --- |
 | Before | `parity/listing.py` compared the text that `objdump` printed (135 lines), and accepted constants with the same low byte. |
 | Now | Capstone 5.0.9 with operand details, in `decoding.py`. The code of a function comes from the file each time. |
-| Called from | `parity/manifest.py`. The lifter reaches Capstone through angr. |
+| Called from | `parity/manifest.py`, and `tracing.py` for the loads and stores of a native run. The lifter reaches Capstone through angr. |
 | Deleted | The textual comparison. |
 | Still ours | The grammar of the authors' notation, and the rules for what counts as the same instruction. |
 | Clean recheck | Not loaded. |
@@ -45,7 +45,8 @@ lifted. If the two readers of the file disagree, there is no replay and so no `D
 
 Capstone names a few operands wrongly, or leaves them out. The corrections are in tables of
 `instructions.py`, and VEX has to agree with the result: an instruction whose VEX code touches a
-register that Capstone does not mention is refused.
+register that Capstone does not mention is refused. One correction came from the processor: Capstone
+calls `stmxcsr` a load, and the debug registers saw it store.
 
 ### Registers
 
@@ -123,14 +124,14 @@ cases. [binding.json](binding.json) has the results.
 
 | | both bit-flip proofs | `s000`, with vectors |
 | --- | ---: | ---: |
-| Obligations | 176 | 80 |
+| Obligations | 178 | 80 |
 | Same names, kinds and expected answers | all | all |
-| Assertions that are the same term after simplification | 4,481 | 1,855 |
+| Assertions that are the same term after simplification | 4,526 | 1,855 |
 | Assertions that the library proves equivalent | 41 | 0 |
 | Assertions that differ | 0 | 0 |
 | Same answers from the pinned program | all | all |
 
-So the library can do it, as fast as our modules and its files are a seventh shorter. It would not
+So the library can do it, as fast as our modules and its files are a sixth shorter. It would not
 spare us anything, though, for three reasons.
 
 1. **The clean recheck needs these parts anyway.** It builds every obligation again and compares it with the saved one. For that it constructs terms, substitutes, reads and prints, with the standard library alone. If the search used the library for the same things, there would be two complete implementations, and one more way for them to differ.
@@ -153,8 +154,9 @@ offers a strict reader and a printer whose output depends on the formula alone.
 | --- | --- | --- |
 | `modular.py`, 90 lines. All linear relations among samples modulo 2^64. | Elimination over the rationals or a field finds other relations: 2 has no inverse here, and "x is even" is a relation. Section 5.3 leaves this to us. `test_modular.py` has pivots without an inverse, narrow congruences and held-out samples. | A library offers Howell forms over `Z/2^k` without compiling a computer algebra system. |
 | `floats.py`, 445 lines. Two thirds are arithmetic on the bits of a number, in four rounding modes. | A counterexample is evaluated during the clean recheck. Python's own floats only round to nearest, and lose the bits of a NaN, which x86 and Arm choose differently. | Python can do both. |
-| `native.py`, 508 lines. Runs a function on the real processor, or in QEMU, from given registers and memory. | Unicorn 2.1.4 has no AVX. It spoils the upper half of a register in `pshufb`, and computes `phaddw` wrongly if both operands are the same register. An independent judge has to start from any state at any address, and we know of no package that does. | Unicorn is built from a newer QEMU, with AVX. |
+| `native.py`, 553 lines. Runs a function on the real processor, or in QEMU, from given registers and memory. | Unicorn 2.1.4 has no AVX. It spoils the upper half of a register in `pshufb`, and computes `phaddw` wrongly if both operands are the same register. An independent judge has to start from any state at any address, and we know of no package that does. | Unicorn is built from a newer QEMU, with AVX. |
+| `tracing.py`, 305 lines. Runs a function one instruction at a time and lists its loads and stores. | Unicorn lists them too, but it is not the processor. Valgrind reads code with VEX, as our lifter does, so both would make the same mistake. DynamoRIO and Pin are programs that would have to be installed first. python-ptrace wraps the system call, which is 20 of these lines. | Such a program comes as a Python package. |
 | `picture.py`, 235 lines. Draws an alignment graph as SVG. | Every bundle has the picture, and Graphviz is a program that would have to be installed first. NetworkX can place nodes, but not route the edges of nested loops around boxes of text. | Somebody wants pictures of graphs with dozens of nodes. |
-| `instructions.py`, 603 lines. What Capstone says about an instruction, made exact. | Capstone recognizes an instruction, but does not say which flags are undefined after a shift by zero, or which memory operand has to be aligned. The Intel and Arm manuals do. | Capstone's metadata has these facts. `tools/forms.py --check` and `test_instructions.py` show whether a new version does. |
+| `instructions.py`, 618 lines. What Capstone says about an instruction, made exact. | Capstone recognizes an instruction, but does not say which flags are undefined after a shift by zero, or which memory operand has to be aligned. The Intel and Arm manuals do. | Capstone's metadata has these facts. `tools/forms.py --check` and `test_instructions.py` show whether a new version does. |
 | `parity/checker`. Runs the authors' tool under enforced limits. | Docker, `prlimit` and `taskset` do the enforcing. What is ours is the record of it. | |
 | `parity/listing.py`. The notation of a tool from 2019. | Nobody else reads it. | |

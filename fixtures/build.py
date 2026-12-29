@@ -63,6 +63,7 @@ LIBRARIES = {
     "order": ["order.c"],
     "constants": ["constants.c"],
     "encodings": ["encodings.c"],
+    "unseen": ["unseen.c"],
     "frames": ["frames.c", "-fno-omit-frame-pointer", "-mno-omit-leaf-frame-pointer"],
     "places": ["places.c"],
     "promises": ["promises.c"],

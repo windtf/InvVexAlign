@@ -451,7 +451,9 @@ def _show(frozen: Mapping, names: Iterable[str], fresh: bool = False) -> dict[st
 
 def again(name: str, ledgers: pathlib.Path = LEDGERS, packs: Iterable[pathlib.Path] = PACKS) -> list[str]:
     """Judge every attempt of a ledger afresh, from its packed file and in an empty folder. The answer says what is not as it was."""
-    found = load_json(ledgers / f"{name}.json")
+    if not (path := ledgers / f"{name}.json").is_file():
+        raise series.SeriesError(f"the series {name} has no ledger. `candidate.py collect` writes one")
+    found = load_json(path)
     with tempfile.TemporaryDirectory() as scratch:
         work = pathlib.Path(scratch)
         return unpack(found, work, packs) or [f"not as in the ledger: {path}" for path in compared(found, ledger(series.frozen(name), work))]

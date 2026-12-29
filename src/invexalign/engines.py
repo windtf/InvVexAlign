@@ -15,7 +15,7 @@ import importlib.metadata
 import pathlib
 import signal
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import zip_longest
 
 from . import native as process
@@ -30,6 +30,8 @@ from .traces import Ending, Output, Sample, Setup, flag_mask, output_of, prepare
 BLOCKS, SECONDS = 1 << 20, 20
 #: How many addresses of an x86-64 program Unicorn tells apart.
 UNICORN_REACHES = 1 << 52
+#: How many accesses the record of a run lists. It has a digest of all of them.
+LISTED = 1000
 
 
 class Skip(Exception):
@@ -86,7 +88,8 @@ class Observed:
     registers: Mapping[str, int] = field(default_factory=dict)
     detail: str = ""
     record: Mapping[str, object] = field(default_factory=dict)
-    #: Every access, in order: whether it is a store, the first address and the size. None if the engine does not say.
+    #: Every access that the lifted code makes, too, in order: whether it is a store, the first address and the size.
+    #: None if the engine does not say.
     accesses: Sequence[tuple[bool, int, int]] | None = None
 
 
@@ -297,7 +300,8 @@ class _Watch:
         if not function.constants and not function.tables:
             self.known = self.fixed
         self.accesses: list[tuple[bool, int, int]] = []
-        self.loads = self.stores = 0
+        #: All of them, with the loads of these values.
+        self.every: list[tuple[bool, int, int]] = []
         self.read: set[int] = set()
         self.written: set[int] = set()
         #: Every byte of code that ran.
@@ -307,7 +311,7 @@ class _Watch:
 
     def saw(self, address: int, size: int, writes: bool) -> None:
         end, what = address + size, f"{'store' if writes else 'load'} of {size} bytes at {address:#x}"
-        self.loads, self.stores = self.loads + (not writes), self.stores + writes
+        self.every.append((writes, address, size))
         (self.written if writes else self.read).update(range(address, end))
         if writes or not any(address in place and end - 1 in place for place in self.known):
             self.accesses.append((writes, address, size))
@@ -322,7 +326,23 @@ class _Watch:
             self.unknown = self.unknown or f"a {what} asks for something that only a full loader fills in"
 
     def record(self) -> dict[str, object]:
-        return {"executed": ranges(self.ran), "loads": self.loads, "stores": self.stores, "read": ranges(self.read), "written": ranges(self.written)}
+        lines = [_line(access) for access in self.every]
+        stores = sum(writes for writes, _, _ in self.every)
+        return {
+            "executed": ranges(self.ran),
+            "loads": len(lines) - stores,
+            "stores": stores,
+            "read": ranges(self.read),
+            "written": ranges(self.written),
+            "accesses": lines[:LISTED],
+            **({"accesses left out": len(lines) - LISTED} if len(lines) > LISTED else {}),
+            "sha256 of all accesses": hashlib.sha256("\n".join(lines).encode()).hexdigest(),
+        }
+
+
+def _line(access: tuple[bool, int, int]) -> str:
+    writes, address, size = access
+    return f"{'store' if writes else 'load'} {size} {address:#x}"
 
 
 def ranges(addresses: Iterable[int]) -> list[str]:
@@ -342,18 +362,22 @@ def ranges(addresses: Iterable[int]) -> list[str]:
 def native(job: Job) -> Observed:
     """Run the machine code on this processor, or under QEMU if it is for another one.
 
-    This really executes the code, in a process of its own. Only use it on binaries you trust.
+    This really executes the code, in a process of its own. Only use it on binaries you trust. It runs once at full
+    speed, and then again step by step for a list of its loads and stores. Under QEMU there is no such list.
     """
+    from . import tracing  # a recheck that needs no processor does not load it
+
     abi, setup = job.party.abi, job.setup
     loaded = program(job.party, job.binary)
     control = _mxcsr(setup.registers["sseround"]) if "sseround" in setup.registers else None
+    way = setup.registers, job.party.function.address, setup.return_address
+    how = {"before": job.ends, "flags": job.flags, "control": control, "seconds": SECONDS}
     try:
         by = process.describe(abi.isa)
         if not process.runner(abi.isa) and (line := _taken_for_another(job.party)):
             raise Skip(f"this processor is too old for {line}, and would take it for something else")
         areas = _memory(job, loaded, job.trace.pages)
-        way = setup.registers, job.party.function.address, setup.return_address
-        end = process.call(abi.isa, areas, *way, before=job.ends, flags=job.flags, control=control, seconds=SECONDS)
+        end = process.call(abi.isa, areas, *way, **how)
     except process.Unavailable as problem:
         raise Skip(str(problem)) from problem
     if any(page in job.trace.pages for place in loaded.unknown for page in (place.start // PAGE, (place.stop - 1) // PAGE)):
@@ -364,15 +388,36 @@ def native(job: Job) -> Observed:
     if end.signal < 0:
         return Observed(False, detail="it did not return in time", record=record)
     if end.signal:
+        found = Observed(False, detail=f"it was ended by signal {end.signal}{end.where}", record=record)
         # A missing page is no fault that the lifted code speaks about. So the reason has to be the right one, too.
-        known = (end.signal, end.trap) in ((signal.SIGFPE, _DIVISION_ERROR), (signal.SIGSEGV, _PROTECTION))
-        fault = Fault(signal.Signals(end.signal), _within(job.party, end.at)) if known else None
-        return Observed(False, fault, detail=f"it was ended by signal {end.signal}{end.where}", record=record)
-    changed = {address: byte for address, byte in end.changed.items() if address not in job.private}
-    if stray := next((a for a in changed if not any(first <= a < last and w for first, last, w in setup.layout[PUBLIC])), None):
-        return Observed(False, detail=f"it changed the byte at {stray:#x}, which is outside the allowed memory", record=record)
-    registers = {**end.registers, FLAG_WORD: end.flags}
-    return Observed(True, Output(changed, results_in(job.problem, job.party, registers)), registers, record=record)
+        if (end.signal, end.trap) not in ((signal.SIGFPE, _DIVISION_ERROR), (signal.SIGSEGV, _PROTECTION)):
+            return found
+        found = replace(found, output=Fault(signal.Signals(end.signal), _within(job.party, end.at)))
+    else:
+        changed = {address: byte for address, byte in end.changed.items() if address not in job.private}
+        if stray := next((a for a in changed if not any(first <= a < last and w for first, last, w in setup.layout[PUBLIC])), None):
+            return Observed(False, detail=f"it changed the byte at {stray:#x}, which is outside the allowed memory", record=record)
+        registers = {**end.registers, FLAG_WORD: end.flags}
+        found = Observed(True, Output(changed, results_in(job.problem, job.party, registers)), registers, record=record)
+    try:
+        again, steps = tracing.follow(abi.isa, areas, *way, **how)
+        if again != end:
+            raise tracing.Untraceable("the function took another way while it was watched")
+    except tracing.Untraceable as problem:
+        return replace(found, record={**record, "accesses": None, "no accesses because": str(problem)})
+    watched = _Watch(job, loaded)
+    for step in steps:
+        watched.ran.update(range(step.address, step.address + step.size))
+        for writes, address, size in step.accesses:
+            watched.saw(address, size, writes)
+    record |= watched.record()
+    if unsure := [_line(access) for step in steps if not step.confirmed for access in step.accesses]:
+        record["not confirmed by the processor"] = unsure
+    if watched.unknown:
+        raise Skip(watched.unknown)
+    if watched.stray:
+        return Observed(False, detail=watched.stray, record=record, accesses=watched.accesses)
+    return replace(found, record=record, accesses=watched.accesses)
 
 
 #: Instructions that an older processor takes for others without a word, and the feature that they need.

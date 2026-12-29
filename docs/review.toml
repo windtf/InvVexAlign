@@ -145,6 +145,20 @@ control = [
     "tests/test_faults.py::test_a_run_without_an_end_is_no_difference_to_a_fault",
 ]
 
+[R8]
+title = "A run on the processor has no list of its loads and stores"
+before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
+repaired = ["6e378a2"]
+at = "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f"
+tests = ["tests/test_unseen.py"]
+take = ["tests/test_unseen.py", "fixtures/build.py", "fixtures/manifest.json", "fixtures/src/unseen.c", "fixtures/build/*/unseen.*"]
+control = [
+    "tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed",
+    "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[reads_beyond-unicorn]",
+    "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[writes_and_restores-unicorn]",
+    "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[loads_twice_as_much-unicorn]",
+]
+
 [R9]
 title = "A result in one byte gives up the whole register"
 before = "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25"

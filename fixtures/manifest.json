@@ -580,6 +580,33 @@
         }
       }
     },
+    "aarch64/unseen.so": {
+      "sha256": "30337b6ed1efb68d7cf5571eef4886dd8c7e3f9dc33f455ea3563f8cb11cbc38",
+      "source": "unseen.c",
+      "source_sha256": "777c53c66d197abb7662745459fa665a1b5f145fec51bb0983ad8f6e5695ba2c",
+      "symbols": {
+        "loads_twice_as_much": {
+          "address": 66304,
+          "size": 8
+        },
+        "one_word": {
+          "address": 66264,
+          "size": 8
+        },
+        "reads_beyond": {
+          "address": 66272,
+          "size": 12
+        },
+        "the_next_number": {
+          "address": 66312,
+          "size": 12
+        },
+        "writes_and_restores": {
+          "address": 66284,
+          "size": 20
+        }
+      }
+    },
     "x86_64/alias.so": {
       "sha256": "29ed64c94e1ee68a94e6aef499f3233fc41998b74727a75b05d79702a340d4a1",
       "source": "alias.c",
@@ -1538,6 +1565,33 @@
         "step_2x32": {
           "address": 4736,
           "size": 6
+        }
+      }
+    },
+    "x86_64/unseen.so": {
+      "sha256": "9fd6b11b263bdb0950fd8711d198f36dd762a73163c5c7c0895bd8b594933042",
+      "source": "unseen.c",
+      "source_sha256": "777c53c66d197abb7662745459fa665a1b5f145fec51bb0983ad8f6e5695ba2c",
+      "symbols": {
+        "loads_twice_as_much": {
+          "address": 4849,
+          "size": 4
+        },
+        "one_word": {
+          "address": 4824,
+          "size": 3
+        },
+        "reads_beyond": {
+          "address": 4827,
+          "size": 6
+        },
+        "the_next_number": {
+          "address": 4853,
+          "size": 6
+        },
+        "writes_and_restores": {
+          "address": 4833,
+          "size": 16
         }
       }
     }

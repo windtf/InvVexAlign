@@ -134,6 +134,22 @@ Two more things changed on the way:
 
 **Checked again.** PR 4's checker accepts the two runs that PR 3 has on record. The wrong-lane version of `s000` has two results that differ, and no fault.
 
+## R8: A run on the processor has no list of its loads and stores
+
+**What was wrong.** A `DIFFERENT` verdict needs a run of each function that has nothing to do with the lifter. Unicorn reports every load and store, and the tool compared them with the lifted code. The processor only showed the registers and the memory at the end. So with `--native` as the only witness, nobody noticed a load whose value is not used, a store that is undone later, or a load that is wider than it should be.
+
+**What holds now.** The function runs on the processor a second time, one instruction at a time. Before each instruction the kernel hands over the registers, and Capstone says which places in memory the instruction uses. Together they give the address, the size, the direction and the order of each access. Nothing of this comes from the lifter. Then the debug registers of the processor have their say. They watch the first and the last byte of each access, which have to be touched, and the bytes on both sides of it, which must not. In another run they only look for stores, so nobody can call a store a load. The list is held against the contract, the image and the lifted code, and goes into the evidence.
+
+If the processor contradicts the list, or cannot be asked, there is no list. The result of the run still counts, as before. But the evidence says for each side that this is open, and so do `verify`, `recheck` and `replay`. This is how it goes for AArch64 code in QEMU. A list that was altered later is refused as soon as the function runs again.
+
+One thing stays unseen: a store that also loads what it is about to replace.
+
+**Evidence.** Commit `6e378a2`. On `b49470e3` all pass. On `fe53001a`, 10 of 16 tests fail. `fixtures/src/unseen.c` has a function that reads beyond its word, one that writes there and puts the old value back, and one that loads twice as much as it should. The tests make the lifter overlook this: it takes each of them for a function that only loads the word. In three tests the old tool calls such a pair `DIFFERENT` on the word of the processor alone, although its account of one program is wrong. Now the verdict is `UNKNOWN`. The controls are `test_functions_that_are_read_right_are_confirmed`, and `test_what_the_lifter_overlooked_is_noticed[reads_beyond-unicorn]`, `test_what_the_lifter_overlooked_is_noticed[writes_and_restores-unicorn]` and `test_what_the_lifter_overlooked_is_noticed[loads_twice_as_much-unicorn]`, because Unicorn always noticed.
+
+    make review FINDING=R8
+
+**Checked again.** `tests/test_tracing.py` has lists that were worked out by hand for 32 instructions, five of them with AVX. It also runs all 1,684 examples for x86-64, and each list is the one of the lifted code. When somebody gets the width, the place or the direction of an access wrong, the processor contradicts. It did so once without being asked: Capstone calls `stmxcsr` a load.
+
 ## R9: A result in one byte gives up the whole register
 
 **What was wrong.** A caller expects `rbx` back as it was. If a case put a result of 8 bits into `bl`, nobody checked `rbx` any more. The 56 bits above the result had lost their protection, and nothing said so. A function that returns the right byte there and puts zeros into the rest was proved right, under the strict contract.

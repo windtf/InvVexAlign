@@ -39,6 +39,11 @@ class Replay:
     #: How the program was laid out, and what the engine saw.
     record: Mapping[str, object] = field(default_factory=dict)
 
+    @property
+    def watched(self) -> bool:
+        """Whether the engine saw every load and store."""
+        return self.record.get("accesses") is not None
+
 
 #: Runs a sample again on every engine, one function after the other.
 Replayer = Callable[[Problem, Sample], list[Replay]]
@@ -71,6 +76,21 @@ def doubt(problem: Problem, sample: Sample, found: Mismatch | Contrast, replays:
     return ""
 
 
+def unwatched(replays: Sequence[Replay]) -> list[str]:
+    """What is still open about a confirmed difference: the functions whose loads and stores no independent engine has recorded.
+
+    Their results do differ. But nobody would notice a load from the wrong place whose value is not used, or a
+    store there that is undone later.
+    """
+    found = []
+    for side in SIDES:
+        good = [r for r in replays if r.side == side and r.independent and r.result == AGREES]
+        if not any(r.watched for r in good):
+            why = "".join(f", because {r.record['no accesses because']}" for r in good if "no accesses because" in r.record)
+            found.append(f"no independent engine has recorded what the {side} function loads and stores{why}")
+    return found
+
+
 def shown(problem: Problem, sample: Sample, output: Ending) -> dict:
     """What a caller sees after a function has returned: its observable memory and its results. Or the fault that stopped it."""
     if isinstance(output, Fault):
@@ -86,6 +106,23 @@ def shown(problem: Problem, sample: Sample, output: Ending) -> dict:
     return found | {name: hex(value) for name, value in output.values.items()}
 
 
+#: What can be different on another machine, or with another version of an engine.
+_OF_THE_MACHINE = ("version", "detail", "no accesses because")
+#: An emulator may split a load or store into others, and the next version may do it in another way.
+_OF_THE_VERSION = ("loads", "stores", "accesses", "accesses left out", "sha256 of all accesses")
+
+
+def retold(saved: Mapping, now: Mapping) -> list[str]:
+    """What a saved replay says in another way than one that has just run. It is the same function on the same input, so nothing should be."""
+    if (saved["engine"], saved["side"], saved["result"]) != (now["engine"], now["side"], now["result"]):
+        return []
+    skipped = set(_OF_THE_MACHINE)
+    if now["engine"] != "native" and saved.get("version") != now.get("version"):
+        skipped.update(_OF_THE_VERSION)
+    # A list that was missing then, or is missing now, is no contradiction.
+    return [part for part in saved if part not in skipped and None not in (saved[part], now.get(part)) and saved[part] != now[part]]
+
+
 def replay_to_json(problem: Problem, sample: Sample, replay: Replay) -> dict:
     found = {"engine": replay.engine, "side": replay.side, "result": replay.result, "detail": replay.detail, "independent": replay.independent}
     if replay.output is not None:
@@ -93,4 +130,4 @@ def replay_to_json(problem: Problem, sample: Sample, replay: Replay) -> dict:
     return {**found, **replay.record}
 
 
-__all__ = ["AGREES", "DISAGREES", "SIDES", "SKIPPED", "Replay", "Replayer", "conflict", "doubt", "replay_to_json", "shown"]
+__all__ = ["AGREES", "DISAGREES", "SIDES", "SKIPPED", "Replay", "Replayer", "conflict", "doubt", "replay_to_json", "retold", "shown", "unwatched"]

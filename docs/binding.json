@@ -3,10 +3,10 @@
  "proofs": [
   {
    "proof": "bitflip-cross",
-   "obligations": 76,
+   "obligations": 77,
    "same names, kinds and expected answers": true,
    "assertions": {
-    "identical": 1728,
+    "identical": 1749,
     "equivalent": 17,
     "different": 0
    },
@@ -19,20 +19,20 @@
    ],
    "generation, processor seconds": {
     "ours": 0.08,
-    "theirs": 0.06
+    "theirs": 0.07
    },
    "bytes": {
-    "ours": 319660,
-    "theirs": 268716
+    "ours": 323496,
+    "theirs": 271967
    },
    "digest": {
-    "ours": "1c1c8a544495e64ca8e01a166b42b2a26805e2dee65dc7e93465b0d748c9e2dd",
-    "theirs": "1a8bc76a0a57dcb8472a94fcefbdeb3c7e037bd5af45b16e4682c7f3beb5ecb7"
+    "ours": "62cce1e063b8e79a8211e5376fec8c4d3b66fb9e4c5d8c0d962d8d1bb7b439ee",
+    "theirs": "5d8d51ab247a40eed2a2e6392ee9d2e15aaeab6dcfa4b9f170b849125075231e"
    },
    "same answers, all as expected": true,
    "solver seconds": {
-    "ours": 7.29,
-    "theirs": 9.14
+    "ours": 6.89,
+    "theirs": 8.46
    },
    "the same text in a new process": {
     "ours": true,
@@ -45,10 +45,10 @@
   },
   {
    "proof": "bitflip-x86",
-   "obligations": 100,
+   "obligations": 101,
    "same names, kinds and expected answers": true,
    "assertions": {
-    "identical": 2753,
+    "identical": 2777,
     "equivalent": 24,
     "different": 0
    },
@@ -61,20 +61,20 @@
    ],
    "generation, processor seconds": {
     "ours": 0.13,
-    "theirs": 0.12
+    "theirs": 0.1
    },
    "bytes": {
-    "ours": 520979,
-    "theirs": 447989
+    "ours": 525694,
+    "theirs": 452082
    },
    "digest": {
-    "ours": "71f79e3662729f82617d53e0a0406d9ec93dd4c75a6fe37f52d74580be34cdc5",
-    "theirs": "136514458bc61239ed399157813ea10e3e02b49f3a80555a76bb00571cb38827"
+    "ours": "8e463d432fae1f4a73c0f5a8ca838fbb944ae8de1a7302147858ddc24b1d4d0b",
+    "theirs": "979068ebcd610b52405a375b5e113e6f82675dd30d356d4f853449bdb9fabc52"
    },
    "same answers, all as expected": true,
    "solver seconds": {
-    "ours": 13.06,
-    "theirs": 14.18
+    "ours": 11.64,
+    "theirs": 13.81
    },
    "the same text in a new process": {
     "ours": true,
@@ -102,21 +102,21 @@
     "exits-R-0x33"
    ],
    "generation, processor seconds": {
-    "ours": 0.15,
-    "theirs": 0.07
+    "ours": 0.11,
+    "theirs": 0.08
    },
    "bytes": {
-    "ours": 343062,
-    "theirs": 274834
+    "ours": 333782,
+    "theirs": 263970
    },
    "digest": {
-    "ours": "a164f16590c1d459689f5e9580d9a9c4d2d389a68353a845aec12e83e5a9281d",
-    "theirs": "060cd3269fc43c9954505be927bb558fa0ca63ef6955f309686404d11cf4d34a"
+    "ours": "15561361c05a556ef2d45bddf7dc1b5e25fe688bbe0456293fd3fed37c867dc0",
+    "theirs": "c821fa2712dec6ac3beac03a905fc19e197ef7aff6aed5af3a180af1bd23102e"
    },
    "same answers, all as expected": true,
    "solver seconds": {
-    "ours": 0.56,
-    "theirs": 0.54
+    "ours": 0.52,
+    "theirs": 0.52
    },
    "the same text in a new process": {
     "ours": true,
@@ -148,7 +148,7 @@
   "deep store chain": {
    "length": 3000,
    "ours": {
-    "processor seconds": 0.22,
+    "processor seconds": 0.21,
     "bytes": 96147
    },
    "theirs": {

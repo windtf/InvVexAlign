@@ -25,7 +25,7 @@ from invexalign import image, isa, native
 from invexalign import instructions as listing
 from invexalign.forms import FORMS
 from invexalign.lift import IMAGE_BASES, lift_symbol, open_binary
-from invexalign.machine import EXIT, FAULTED, PUBLIC, RETURNED, STACK, Check, Open, run
+from invexalign.machine import EXIT, FAULTED, PUBLIC, RETURNED, STACK, Check, Open, Trace, run
 from invexalign.terms import HeapValue, bvnot
 
 BUILD = pathlib.Path(__file__).resolve().parents[1] / "fixtures" / "build"
@@ -139,6 +139,20 @@ class Bench:
         extra = {name: 0x5EED + i for i, name in enumerate(isa.FLAGS)} | self.abi.fixed | dict.fromkeys(self.abi.shared, state.mode)
         return run(function, {**extra, **state.registers}, heaps, layout, 200)
 
+    def returning(self, function, sample, draw: random.Random, enough: int) -> tuple[list[State], list[Trace]]:
+        """So many states from which the function comes back, and what the lifted code does. In the others a division has no result."""
+        states, traces = [], []
+        for tried in itertools.count():
+            state = self.state(draw, len(states), sample.short)
+            trace = self.lifted(function, state)
+            if "division" not in trace.detail:
+                states.append(state)
+                traces.append(trace)
+            if len(states) == enough:
+                return states, traces
+            assert tried < 50 * enough, (sample, trace.detail)
+        raise AssertionError
+
     def emulated(self, function, state: State) -> After:
         return self.emulator.run(function.address, state.back, state.registers, state.memory, state.flags)
 
@@ -248,16 +262,7 @@ def test_lifted_code_does_what_a_machine_does(bench, some):
         draw, other = random.Random(sample.name), with_open_values_turned(function)
         seen, enough = set(), states_for(bench.abi.isa)[sample.name]
         for turn in itertools.count():
-            states, traces = [], []
-            for tried in itertools.count():
-                state = bench.state(draw, len(states), sample.short)
-                trace = bench.lifted(function, state)
-                if "division" not in trace.detail:
-                    states.append(state)
-                    traces.append(trace)
-                if len(states) == enough:
-                    break
-                assert tried < 50 * enough, (sample, trace.detail)
+            states, traces = bench.returning(function, sample, draw, enough)
             judges = {} if sample.native else {"Unicorn": [bench.emulated(function, state) for state in states]}
             if bench.native:
                 judges["the processor"] = bench.executed(function, states)

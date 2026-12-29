@@ -106,7 +106,7 @@ _X86_STACK = {"push": (0, 1), "pop": (1, 0), "call": (0, 1), "ret": (1, 0), "rep
 _X86_ACCESS = {
     **{"test": _READ, "bt": _READ, "vcvtpd2ps": _READ},
     **dict.fromkeys(("rol", "ror", "rcl", "rcr", "cmpxchg"), _READ | _WRITE),
-    **dict.fromkeys(("pextrb", "pextrw", "pextrd", "pextrq", "extractps"), _WRITE),
+    **dict.fromkeys(("pextrb", "pextrw", "pextrd", "pextrq", "extractps", "stmxcsr"), _WRITE),
 }
 _X86_SIZE = {"comisd": 8}
 #: These use only half of the 16 bytes that they read, and the lifter reads only that half.
@@ -216,23 +216,32 @@ def _has_vex_prefix(instruction: Instruction) -> bool:
     return instruction.mnemonic.startswith("v")
 
 
-def _x86_memory(instruction: Instruction) -> tuple[int, int]:
-    """How many bytes the instruction loads and stores."""
+def x86_places(instruction: Instruction) -> list[tuple[Any, int, bool, bool]]:
+    """Every place in memory that the instruction uses, in order: where it is, how many bytes, and whether it loads and stores them.
+
+    An operand says where, or ``None`` for the top of the stack.
+    """
     name = instruction.mnemonic
-    pops, pushes = _X86_STACK.get(name, (0, 0))
-    width = 2 if instruction.prefix[2] == _X86_SHORT and name in ("push", "pop") else 8
-    loads, stores = pops * width, pushes * width
     if name in _X86_ADDRESS_ONLY:
-        return 0, 0
+        return []
+    found: list[tuple[Any, int, bool, bool]] = []
     for position, operand in enumerate(instruction.operands):
         if operand.type != _MEMORY:
             continue
         access, size = _X86_ACCESS.get(name, operand.access), _X86_SIZE.get(name, operand.size)
         if name.startswith("set") or (position == 0 and _moves_a_vector(instruction)):
             access = _WRITE
-        loads += size * bool(access & _READ)
-        stores += size * bool(access & _WRITE)
-    return loads, stores
+        found.append((operand.mem, size, bool(access & _READ), bool(access & _WRITE)))
+    pops, pushes = _X86_STACK.get(name, (0, 0))
+    # A pop loads first, and a push stores last.
+    top = (None, 2 if instruction.prefix[2] == _X86_SHORT and name in ("push", "pop") else 8, bool(pops), bool(pushes))
+    return [top, *found] if pops else [*found, top] if pushes else found
+
+
+def _x86_memory(instruction: Instruction) -> tuple[int, int]:
+    """How many bytes the instruction loads and stores."""
+    places = x86_places(instruction)
+    return sum(size for _, size, loads, _ in places if loads), sum(size for _, size, _, stores in places if stores)
 
 
 def _moves_a_vector(instruction: Instruction) -> bool:
@@ -462,15 +471,21 @@ def index_register(isa: str, instruction: Instruction) -> str:
     return registers.whole(isa, instruction.reg_name(index))
 
 
+def x86_bit_number(instruction: Instruction) -> str:
+    """The register that says which bit an instruction gets at, if there is one. In memory, that bit can be far away from the operand."""
+    second = instruction.operands[1] if instruction.mnemonic in _X86_BITS else None
+    return instruction.reg_name(second.reg) if second and second.type == _REGISTER else ""
+
+
 def correction(isa: str, instruction: Instruction) -> Correction:
     """How to read the lifted code of an instruction."""
     if isa == "aarch64":
         base = any(o.type == _MEMORY and instruction.reg_name(o.mem.base) == "sp" for o in instruction.operands)
         return Correction(stack_is_base=True) if base else NOTHING
     name = instruction.mnemonic
-    if name in _X86_BITS and instruction.operands[1].type == _REGISTER:
-        first, second = instruction.operands
-        return Correction(bit_number=registers.place(isa, instruction.reg_name(second.reg)), word=first.size if first.type == _MEMORY else 0)
+    if number := x86_bit_number(instruction):
+        first = instruction.operands[0]
+        return Correction(bit_number=registers.place(isa, number), word=first.size if first.type == _MEMORY else 0)
     if name in ("div", "idiv"):
         return Correction(quotient=8 * instruction.operands[0].size)
     if name in ("bsf", "bsr"):

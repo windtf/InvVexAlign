@@ -1023,12 +1023,25 @@ gate = "R"
 due = "M2"
 needs = """Independent engines run both images from their entries. Both runs have to return normally and to agree with what was reported about their side. \
 Then their two outputs are compared with each other, in a fixed order. \
-The record names engine, version, side, mapping, accesses, status, outputs and the first difference."""
+The record names engine, version, side, mapping, accesses, status, outputs and the first difference. \
+The accesses have an address, a width, a direction and an order, and nothing about them comes from the lifted code. \
+Where they are missing, the result of the run counts, and the evidence says that they are still open."""
 checks = [
     "tests/test_replay.py::test_the_outputs_of_the_engines_are_compared_with_each_other",
     "tests/test_replay.py::test_the_record_of_each_run_names_engine_program_layout_and_accesses",
     "tests/test_replay.py::test_every_access_of_the_engine_is_held_against_image_and_contract",
     "tests/test_replay.py::test_the_control_is_confirmed",
+    "tests/test_replay.py::test_what_is_still_open_after_a_difference_is_confirmed",
+    "tests/test_replay.py::test_a_function_that_goes_another_way_while_it_is_watched_has_no_list",
+    "tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed",
+    "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed",
+    "tests/test_unseen.py::test_it_is_noticed_even_where_every_address_is_allowed",
+    "tests/test_unseen.py::test_a_native_run_alone_does_not_confirm_such_a_difference",
+    "tests/test_unseen.py::test_the_evidence_lists_every_load_and_store",
+    "tests/test_unseen.py::test_without_such_a_list_the_evidence_says_what_is_missing",
+    "tests/test_tracing.py::test_what_an_instruction_loads_and_stores",
+    "tests/test_tracing.py::test_the_lifted_code_makes_the_same_accesses",
+    "tests/test_tracing.py::test_the_processor_contradicts_a_wrong_account",
 ]
 
 [conditions."9.2.4"]
@@ -1059,6 +1072,7 @@ needs = "A full recheck executes the saved witness again. It rejects a changed w
 checks = [
     "tests/test_replay.py::test_the_untouched_witness_is_confirmed_again",
     "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes",
+    "tests/test_replay.py::test_an_altered_list_of_the_processor_is_rejected_when_it_runs_again",
     "tests/test_replay.py::test_a_clean_python_leaves_the_difference_open",
 ]
 

@@ -463,6 +463,27 @@
    "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[signal-x86]": "failure: AssertionError: assert not True + where True = Report(verdict='DIFFERENT', problems=[], queries=1, confirmed=1, seconds=0.006621578000022055, regenerated=False, doubt='no independent engine h"
   }
  },
+ "R8": {
+  "before": "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac",
+  "on the old code": {
+   "tests/test_unseen.py::test_a_native_run_alone_does_not_confirm_such_a_difference[loads_twice_as_much]": "failure: AssertionError: with P = 0x50d503df48a0, return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right assert ('DIFFERENT',...unterexample') == ('UNKNOWN', 'replay') At index 0 diff: 'DI",
+   "tests/test_unseen.py::test_a_native_run_alone_does_not_confirm_such_a_difference[reads_beyond]": "failure: AssertionError: with P = 0x50d503df48a0, return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right assert ('DIFFERENT',...unterexample') == ('UNKNOWN', 'replay') At index 0 diff: 'DI",
+   "tests/test_unseen.py::test_a_native_run_alone_does_not_confirm_such_a_difference[writes_and_restores]": "failure: AssertionError: with P = 0x50d503df48a0, return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right assert ('DIFFERENT',...unterexample') == ('UNKNOWN', 'replay') At index 0 diff: 'DI",
+   "tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed[native]": "passed",
+   "tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed[unicorn]": "passed",
+   "tests/test_unseen.py::test_it_is_noticed_even_where_every_address_is_allowed[loads_twice_as_much]": "failure: AssertionError: assert ('agrees', 'agrees') == ('disagrees', 'agrees') At index 0 diff: 'agrees' != 'disagrees' Use -v to get more diff",
+   "tests/test_unseen.py::test_it_is_noticed_even_where_every_address_is_allowed[reads_beyond]": "failure: AssertionError: assert ('agrees', 'agrees') == ('disagrees', 'agrees') At index 0 diff: 'agrees' != 'disagrees' Use -v to get more diff",
+   "tests/test_unseen.py::test_it_is_noticed_even_where_every_address_is_allowed[writes_and_restores]": "passed",
+   "tests/test_unseen.py::test_the_evidence_lists_every_load_and_store": "failure: AssertionError: assert None == ['load 4 0x50d503df48a0', 'load 8 0x7ff02c638138'] + where None = <built-in method get of dict object at 0x7faaacdaaac0>('accesses') + where <built-in method ge",
+   "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[loads_twice_as_much-native]": "failure: AssertionError: assert ('agrees', 'agrees') == ('disagrees', 'agrees') At index 0 diff: 'agrees' != 'disagrees' Use -v to get more diff",
+   "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[loads_twice_as_much-unicorn]": "passed",
+   "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[reads_beyond-native]": "failure: AssertionError: assert ('agrees', 'agrees') == ('disagrees', 'agrees') At index 0 diff: 'agrees' != 'disagrees' Use -v to get more diff",
+   "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[reads_beyond-unicorn]": "passed",
+   "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[writes_and_restores-native]": "failure: AssertionError: assert ('agrees', 'agrees') == ('disagrees', 'agrees') At index 0 diff: 'agrees' != 'disagrees' Use -v to get more diff",
+   "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[writes_and_restores-unicorn]": "passed",
+   "tests/test_unseen.py::test_without_such_a_list_the_evidence_says_what_is_missing": "failure: AssertionError: assert [] == ['no independ...s and stores'] Right contains 2 more items, first extra item: 'no independent engine has recorded what the left function loads and stores' Use -v "
+  }
+ },
  "R9": {
   "before": "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25",
   "on the old code": {
