@@ -379,19 +379,21 @@ def _runs(found: dict) -> list[str]:
 
 
 def _archive(found: dict) -> list[str]:
-    """The published runs of earlier versions, with what they said then and what they are worth today."""
+    """The runs of earlier series, with what they said then and what they are worth today."""
     if not found["archive"]:
         return []
     lines = [
         "## Runs of earlier versions",
         "",
-        "These runs were published, and then the tool or its plan changed. They stay as they were, and none counts in the tables above. *It said* is only what",
-        "the run itself put on record on that day. *Today's check* comes from two new processes with today's rules, which start from the packed file.",
+        "These runs belong to earlier series. Since then the tool or its plan has changed. They stay as they were, and none counts in the tables above. *It",
+        "said* is only what the run itself put on record on that day. *Today's check* comes from two new processes with today's rules, which start from the",
+        "packed file.",
         "",
     ]
     for one in found["archive"]:
         made = sorted({run["commit"][:12] for run in one["runs"] if "commit" in run})
-        lines += [f"**`{one['series']}`**, run by commit {' and '.join(made)}, published in {one['published in'][:12]}. {_checked_by(one)}", ""]
+        place = f"published in {one['published in'][:12]}" if one["published in"] else "never published"
+        lines += [f"**`{one['series']}`**, run by commit {' and '.join(made)}, {place}. {_checked_by(one)}", ""]
         lines += [f"**Something is wrong with its records:** {problem}.\n" for problem in one["problems"]]
         lines += ["| Run | It said | Today's check |", "| --- | --- | --- |"]
         for run in one["runs"]:
@@ -404,11 +406,12 @@ def _archive(found: dict) -> list[str]:
 
 def _checked_by(one: dict) -> str:
     """Who checked an old series by today's rules, and when."""
-    if (by := one["checked by"]) is None:
+    if not (by := one["checked by"]) or not by["versions"]:
         return "Nobody has checked it by today's rules yet."
     days = sorted({run["checked"][:10] for run in one["runs"] if "checked" in run})
-    dirty = ", with changes that are in no commit" if by["changed since"] else ""
-    return f"Checked again on {' and '.join(days)} by commit {by['commit'][:12]}{dirty}, with the rules {by['rules sha256'][:12]}."
+    commits = sorted({version["commit"][:12] for version in by["versions"]})
+    dirty = ", with changes that are in no commit" if any(version["changed since"] for version in by["versions"]) else ""
+    return f"Checked again on {' and '.join(days)} by commit {' and '.join(commits)}{dirty}, with the rules {by['rules sha256'][:12]}."
 
 
 def _proof(row: dict) -> str:

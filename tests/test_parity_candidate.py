@@ -418,6 +418,11 @@ def test_the_budgets_grow():
         # That also holds for an answer on record that nobody can check now.
         ([("1", "standard", {**answer("unchecked"), "reported": DIFFERENT}), ("2", "standard", PROOF)], None, "two attempts contradict each other: 1 and 2"),
         ([("1", "standard", PROOF), ("2", "standard", {**answer("unavailable"), "reported": DIFFERENT})], None, "two attempts contradict each other: 1 and 2"),
+        (
+            [("1", "standard", PROOF), ("2", "standard", {**answer("invalid_evidence"), "reported": DIFFERENT})],
+            None,
+            "two attempts contradict each other: 1 and 2",
+        ),
         ([("1", "standard", {**answer("unchecked"), "reported": EQUIVALENT}), ("2", "standard", PROOF)], "2", ""),
         # As long as nobody knows what became of a run, it could be the one that says no.
         ([("1", "standard", PROOF), ("2", "standard", answer("missing"))], None, "missing: "),
@@ -657,6 +662,27 @@ def test_a_new_plan_makes_the_old_series_a_record_of_the_past(attempts, current,
         candidate.chosen("one")
 
 
+@pytest.mark.parametrize("file", ["is damaged", "is gone"])
+def test_a_contradiction_does_not_go_away_with_its_packed_file(attempts, published, file):
+    """SYNTHETIC: a second run of the same comparison is on record with the opposite answer. No sound tool gives one."""
+    genuine = of(attempts, PROVED)
+    other = "20991231T000000Z-" + genuine.partition("-")[2]
+    history.launch("one", NAMED, {"attempt": other, "comparison": PROVED, "budget": "standard", "commit": "a" * 64}, published)
+    row = next(row for row in history.ledger("one", published)["attempts"] if row["attempt"] == genuine)
+    edited(published.ledger("one"), lambda found: found["attempts"].append({**row, "attempt": other, "verdict": DIFFERENT}))
+    if file == "is damaged":
+        (published.ledgers / f"{other}.tar.xz").write_bytes((published.ledgers / f"{genuine}.tar.xz").read_bytes()[:-1])
+    why = f"two attempts contradict each other: {genuine} and {other}"
+    assert candidate.standing("one", published)["decisions"][PROVED] | {"excluded": {}} == {"counts": None, "why": why, "excluded": {}}
+    assert f"{PROVED} is open, because {why}" in checked(published)["problems"]
+
+
+def test_what_was_published_says_what_an_attempt_reported():
+    """Somebody has changed the row in the ledger. That is noticed, and until it is settled the answer that was published stands against others."""
+    entry = history.Entry("one", PROVED, "standard", row={"verdict": UNDECIDED}, published={"verdict": DIFFERENT})
+    assert candidate._reported(entry) == {"reported": DIFFERENT}
+
+
 def test_a_ledger_without_its_frozen_record_says_nothing(published):
     (series.SERIES / "one.json").unlink()
     for ask in (candidate.standing, candidate.collect, history.gather):
@@ -701,6 +727,19 @@ def test_a_check_that_somebody_embellished_does_not_survive_a_fresh_one(attempts
     edited(path, lambda found: change(found["attempts"][of(attempts, PROVED)]))
     [problem] = checked(published)["problems"]
     assert problem.startswith(f"validated/{path.name} has something else about {of(attempts, PROVED)} than this check. {words}")
+
+
+def test_a_record_names_the_version_behind_each_check(attempts, published, monkeypatch):
+    """A later commit with the same rules checks one run again, and adds that to the record. The other check stays, and still belongs to the earlier commit."""
+    [path] = published.validated.iterdir()
+    before, say = json.loads(path.read_text()), candidate._said
+    monkeypatch.setattr(candidate, "_said", lambda *command: "c" * 64 if command[:2] == ("git", "rev-parse") else say(*command))
+    assert candidate.check("one", [PROVED], published, record=True, say=quiet)["problems"] == []
+    after = json.loads(path.read_text())["attempts"]
+    assert after[of(attempts, REFUTED)] == before["attempts"][of(attempts, REFUTED)]
+    assert after[of(attempts, PROVED)]["checker"]["commit"] == "c" * 64 != before["checker"]["commit"]
+    both = [version["commit"] for version in candidate.standing("one", published)["checked by"]["versions"]]
+    assert sorted(both) == sorted([before["checker"]["commit"], "c" * 64])
 
 
 def test_a_record_does_not_count_a_check_without_its_result(attempts, published):

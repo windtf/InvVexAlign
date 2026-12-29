@@ -95,13 +95,13 @@ The ledger of a series, `attempts/candidate/SERIES.json`, has one row per run. B
 
 ### Checking the runs again
 
-`make parity-recheck` takes every run of every published series, unpacks it into an empty folder, and checks everything afresh, as described above. First it prints the digests of the frozen record, the inventory and the ledger that it goes by. It wants every run in the inventory and an answer to every comparison that was asked for. If one is missing or differs, it names it and fails. If a packed file is not in this checkout, it comes from the commit in the inventory, and it has to have its digest there as well.
+`make parity-recheck` takes every run of every series, unpacks it into an empty folder, and checks everything afresh, as described above. First it prints the digests of the frozen record, the inventory and the ledger that it goes by. It wants every run in the inventory and an answer to every comparison that was asked for. If one is missing or differs, it names it and fails. If a packed file is not in this checkout, it comes from the commit in the inventory, and it has to have its digest there as well.
 
 A run stays what it was, but the rules can get stricter. So the version that checks does not have to be the one that ran:
 
     python parity/candidate.py check --series m3b --record
 
-This judges the runs of the older series `m3b` by today's rules, and writes what it finds to `validated/`. That record names both sides: the commit and the source of the tool that made the runs, and of the one that checked them. The old records stay as they were. The report believes such a record, so a later check wants everything in it to come out again: the verdict, the claims and the numbers. The [results](../docs/parity.md) show for each older run what it said then and what holds today.
+This judges the runs of the older series `m3b` by today's rules, and writes what it finds to `validated/`. For each run, that record names both sides: the commit and the source of the tool that made it, and the commit that checked it, with its versions of Python and of the packages. The old records stay as they were. The report believes such a record, so a later check wants everything in it to come out again: the verdict, the claims and the numbers. The [results](../docs/parity.md) show for each older run what it said then and what holds today.
 
 ## Four oddities
 

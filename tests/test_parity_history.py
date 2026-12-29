@@ -155,9 +155,29 @@ def test_a_ledger_that_is_gone_or_for_another_series_is_noticed(book):
     assert book.problems()[0] == "there is no one.json, and 3 attempts were published"
 
 
+def test_a_packed_file_that_no_record_knows_is_noticed(book):
+    """Somebody has taken a run off the ledger and off the log, and left its packed file."""
+    extra = f"20270101T000004Z-strlen-{NAME}"
+    (book.places.ledgers / f"{extra}.tar.xz").write_bytes(b"")
+    assert book.problems() == [f"{extra} is not among the launches of the series, so nobody knows how it came about"]
+    (book.places.ledgers / f"{extra}.tar.xz").unlink()
+    book.publish()
+    (book.places.ledgers / f"{extra[:-3]}two.tar.xz").write_bytes(b"")
+    assert book.problems() == []
+
+
+def test_a_series_is_on_the_list_as_long_as_any_record_has_a_run_of_it(book):
+    """Nobody has to publish a series that went badly. But nobody can leave it out in silence, either."""
+    assert history.names(book.places) == [NAME]
+    book.places.ledger(NAME).unlink()
+    assert history.names(book.places) == [NAME]
+    book.places.launches(NAME).unlink()
+    assert history.names(book.places) == []
+
+
 @pytest.mark.parametrize("what", ["the file", "the pin", "both"])
 def test_an_inventory_and_its_pin_go_together(book, what):
-    """Whoever takes both away takes the series out of every list. frozen.py checks the pins against the review and the commits that it names."""
+    """Whoever takes both away makes the series look as if nobody had published it. frozen.py checks the pins against the review and the commits."""
     book.publish()
     if what != "the pin":
         book.places.inventory(NAME).unlink()
@@ -165,7 +185,7 @@ def test_an_inventory_and_its_pin_go_together(book, what):
         book.places.pins.write_text(json.dumps({"published": {}}))
     words = {"the file": "published/one.json is gone, and frozen.json says", "the pin": "published/one.json is not the one that frozen.json names"}
     if what == "both":
-        assert history.names(book.places) == [] and book.problems() == []
+        assert history.names(book.places) == [NAME] and book.problems() == []
         return
     assert history.names(book.places) == [NAME] and book.problems()[0].startswith(words[what])
 

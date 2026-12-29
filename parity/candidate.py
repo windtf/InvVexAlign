@@ -268,13 +268,14 @@ def decision(name: str, frozen: Mapping, answers: Iterable[tuple[str, str, Mappi
 
     The first one that counts is reported, in the order of the budgets and then of time. But two answers that contradict
     each other settle nothing, whatever came first. That also holds for an answer that is on record and cannot be
-    checked now, and nothing is settled as long as nobody can say what became of an attempt.
+    checked now, because its packed file is gone or damaged. And nothing is settled as long as nobody can say what became
+    of an attempt.
     """
     entry, order = frozen["comparisons"][name], frozen["plan"]["order"]
     rows = sorted(answers, key=lambda row: (order.index(row[1]) if row[1] in order else len(order), row[0]))
     definite: dict[str, str] = {}
     for one, _, answer in rows:
-        said = answer.get("verdict") if answer["state"] == FINISHED else answer.get("reported") if answer["state"] in (UNCHECKED, UNAVAILABLE) else None
+        said = answer.get("verdict") if answer["state"] == FINISHED else answer.get("reported")
         if said in (EQUIVALENT, DIFFERENT):
             definite.setdefault(said, one)
     excluded = {one: why for one, _, answer in rows if (why := _why_not(answer, entry))}
@@ -354,24 +355,29 @@ def _record(entry: Entry) -> dict:
     return {"on record": True, "its run said": said, **{key: entry.row[key] for key in (*SAID, "pack") if entry.row.get(key) is not None}}
 
 
+def _reported(entry: Entry) -> dict:
+    """The verdict on record of an attempt that nobody can check now. It proves nothing, but it can contradict another one."""
+    said = (entry.published or entry.row or {}).get("verdict")
+    return {"reported": said} if said else {}
+
+
 def _today(entry: Entry, past: History, checks: Mapping[str, Mapping], places: Places, fresh: bool) -> dict:
     """What an attempt shows today, or why nobody can say it."""
-    row = entry.row
+    row, reported = entry.row, _reported(entry)
     if row is None and entry.folder is None:
         return {"state": MISSING, "reason": (entry.problems or ["it was started, and there is no evidence of it here"])[0]}
     if entry.problems or past.problems:
-        return {"state": INVALID, "reason": (entry.problems or past.problems)[0]}
+        return {"state": INVALID, "reason": (entry.problems or past.problems)[0], **reported}
     if row is None:
         return judged(entry.folder, past.frozen, places, fresh)  # type: ignore[arg-type]
     if row["state"] == LOST:
         return {"state": LOST, "reason": row["reason"]}
-    reported = {"reported": row["verdict"]} if row.get("verdict") else {}
     try:
         history.packed(entry, past.inventory, places)
     except Missing as problem:
         return {"state": UNAVAILABLE, "reason": str(problem), **reported}
     except HistoryError as problem:
-        return {"state": INVALID, "reason": str(problem)}
+        return {"state": INVALID, "reason": str(problem), **reported}
     check = checks.get(entry.attempt)
     if check is None or check["pack sha256"] != row["pack"]["sha256"]:
         return {"state": UNCHECKED, "reason": "nobody has checked it by today's rules. `candidate.py check --record` does", **reported}
@@ -453,7 +459,7 @@ def collect(name: str = PLAN["series"], places: Places = USUAL, packs: pathlib.P
             start = {"commit": entry.launch["commit"]} if entry.launch else {}
             row = {"attempt": entry.attempt, "comparison": entry.comparison, "budget": entry.budget, **outcome(entry.folder)}
             rows[entry.attempt] = {**row, **start, **_said_by(entry.folder), "pack": {"sha256": sha256(data), "bytes": len(data)}}
-            checks["attempts"][entry.attempt] = _found(entry.folder, rows[entry.attempt], answer, check)
+            checks["attempts"][entry.attempt] = _signed(_found(entry.folder, rows[entry.attempt], answer, check), checks)
             history.put(folder / f"{entry.attempt}.tar.xz", data)
             new.append(entry.attempt)
     left = [e.attempt for e in past.entries.values() if e.row is None and e.folder is None and e.attempt not in lost]
@@ -490,6 +496,8 @@ def _head(name: str, frozen: Mapping) -> dict:
             "changed since": changed(),
             "source sha256": series.source_digest(),
             "solver": {"name": "bitwuzla", "version": _said(str(solver), "--version"), "sha256": sha256(solver.read_bytes())},
+            "python": platform.python_version(),
+            "packages": {package: importlib.metadata.version(package) for package in series.LIFTING},
         },
     }
 
@@ -514,11 +522,21 @@ def validated(name: str, frozen: Mapping, places: Places = USUAL) -> dict[str, d
     return (_validated(name, frozen, places) or {"attempts": {}})["attempts"]
 
 
+#: What can differ between two checks with the same rules, the same source of the tool and the same solver.
+VERSION = ("commit", "changed since", "python", "packages")
+
+
+def _signed(found: Mapping, head: Mapping) -> dict:
+    """What a check found, with the version that made this check. The next one adds to the same record, and may come from a later commit."""
+    return {**found, "checker": {key: head["checker"][key] for key in VERSION}}
+
+
 def _checker(name: str, frozen: Mapping, places: Places) -> dict | None:
-    """The version of the tool that made these checks."""
+    """The rules of these checks, and each version of the tool that made some of them."""
     if (record := _validated(name, frozen, places)) is None:
         return None
-    return {**{key: record["checker"][key] for key in ("commit", "changed since", "source sha256")}, "rules sha256": record["policy sha256"]}
+    versions = {json.dumps(row["checker"], sort_keys=True): row["checker"] for row in record["attempts"].values()}
+    return {"rules sha256": judge.policy(), "source sha256": series.source_digest(), "versions": [versions[one] for one in sorted(versions)]}
 
 
 #: What the record keeps of each report. The whole report and its log are in the packed file, or where ``--keep`` put them.
@@ -614,7 +632,8 @@ def check(
                 except HistoryError as problem:
                     problems.append(str(problem))
                     (unavailable if isinstance(problem, Missing) else rejected).append(entry.attempt)
-                    answers[entry.attempt] = {"state": UNAVAILABLE if isinstance(problem, Missing) else INVALID, "reason": str(problem)}
+                    state = UNAVAILABLE if isinstance(problem, Missing) else INVALID
+                    answers[entry.attempt] = {"state": state, "reason": str(problem), **_reported(entry)}
                     continue
                 work[crew.submit(_afresh, entry, folder, past.frozen, keep)] = entry
         for future in concurrent.futures.as_completed(work):
@@ -640,8 +659,9 @@ def check(
         "problems": list(dict.fromkeys(problems)),
     }
     if record:
-        head = _head(name, past.frozen)
-        same = validated(name, past.frozen, places) if set(asked) < set(past.requested) else {}
+        head, looked_at = _head(name, past.frozen), {entry.attempt for entry in mine}
+        # What this check did not look at stays as an earlier one by the same rules has found it.
+        rest = {one: row for one, row in validated(name, past.frozen, places).items() if one in past.entries and one not in looked_at}
         history.put(
             _validation_file(name, places),
             _text(
@@ -649,7 +669,7 @@ def check(
                     **head,
                     "requested": asked,
                     **{key: done[key] for key in ("expected", "checked", "rejected", "unavailable", "never published", "problems")},
-                    "attempts": dict(sorted({**same, **results}.items())),
+                    "attempts": dict(sorted({**rest, **{one: _signed(found, head) for one, found in results.items()}}.items())),
                 }
             ),
         )
@@ -686,8 +706,8 @@ def _asserted(name: str, past: History, answers: Mapping[str, Mapping], results:
         elif (then := _gist(said["answer"])) != (now := _gist(answers[one])):
             found.append(f"{path} says that {one} is {then}, and now it is {now}")
         elif one in results:
-            # When it was, and what the ledger said, are no findings about the attempt.
-            old, new = ({key: row[key] for key in row if key not in ("checked", OTHER)} for row in (said, json.loads(_text(results[one]))))
+            # Who checked it and when, and what the ledger said, are no findings about the attempt.
+            old, new = ({key: row[key] for key in row if key not in ("checked", "checker", OTHER)} for row in (said, json.loads(_text(results[one]))))
             for where, then, now in list(_apart_in(old, new))[:1]:
                 found.append(f"{path} has something else about {one} than this check. {where} was {then}, and now it is {now}")
     # Only ``check`` writes this list. ``collect`` records the checks of the runs that it takes in.
@@ -849,7 +869,7 @@ def main() -> int:
     parser.add_argument("--keep", type=pathlib.Path, help="check: keep the reports and logs of all checks in this folder")
     parser.add_argument("--at-once", type=int, default=1, metavar="N", help="check: this many attempts at a time")
     parser.add_argument("--no-fetch", action="store_true", help="check, run --pending: use only the packed files that are here")
-    parser.add_argument("--every", action="store_true", help="check: every series that was published, and the current one")
+    parser.add_argument("--every", action="store_true", help="check: every series that has any run on record, and the current one")
     parser.add_argument("--ledger-at", metavar="COMMIT", help="publish: the commit that has the ledger")
     parser.add_argument("--packs-at", metavar="COMMIT", help="publish: the commit that has the packed files")
     parser.add_argument("--packs-in", default="parity/attempts/candidate", metavar="FOLDER", help="publish: where they are in that commit")

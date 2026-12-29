@@ -135,7 +135,7 @@ parity-collect: setup
 parity-fetch: setup
 	$(BIN)/python parity/candidate.py fetch
 
-# Without SERIES, every series that was published and the current one.
+# Without SERIES, every series that has a run on record, and the current one.
 parity-recheck: setup
 	$(BIN)/python parity/frozen.py --inventories
 	$(BIN)/python parity/series.py check

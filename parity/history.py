@@ -191,9 +191,10 @@ KEPT = ("comparison", "budget", "state", "verdict", "commit", "pack")
 
 
 def names(places: Places = USUAL) -> list[str]:
-    """The series that were published."""
+    """Every series that any record has a run of, published or not. So nobody can dislike its answers and go on to the next one without a word."""
     pinned = table(places.pins).get("published", {}) if places.pins.is_file() else {}
-    return sorted({*pinned, *(p.stem for p in places.published.glob("*.json"))})
+    files = [*places.published.glob("*.json"), *places.ledgers.glob("*.json"), *places.ledgers.glob("*.launches")]
+    return sorted({*pinned, *(p.stem for p in files)})
 
 
 def pin(name: str, places: Places = USUAL) -> str | None:
@@ -277,6 +278,8 @@ def gather(name: str, places: Places = USUAL) -> History:
     problems += wrong
     for folder in folders(name, places):
         _entry(entries, folder.name, {}).folder = folder
+    for path in sorted(places.ledgers.glob(f"*-{name}.tar.xz")):
+        _entry(entries, path.name.removesuffix(".tar.xz"), {})  # Every other record of it can be gone.
     # A record of the first kind does not say who started what, or which comparisons were asked for. Then the inventory has to.
     logged = frozen["schema"] >= 2
     for entry in entries.values():

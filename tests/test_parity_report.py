@@ -192,6 +192,14 @@ def test_the_page_shows_the_runs_of_earlier_versions_apart():
             assert run["its run said"]["verdict"] in line and run["attempt"] not in {mine["attempt"] for mine in found["runs"]}
 
 
+def test_the_page_names_every_version_that_checked_an_old_series():
+    versions = [{"commit": letter * 64, "changed since": False, "python": "3.12.3", "packages": {}} for letter in "ab"]
+    one = {"checked by": {"rules sha256": "d" * 64, "versions": versions}, "runs": [{"checked": "2026-12-30T01:02:03+00:00"}, {}]}
+    assert report._checked_by(one) == "Checked again on 2026-12-30 by commit aaaaaaaaaaaa and bbbbbbbbbbbb, with the rules dddddddddddd."
+    for nobody in (None, {**one["checked by"], "versions": []}):
+        assert report._checked_by({**one, "checked by": nobody}) == "Nobody has checked it by today's rules yet."
+
+
 def test_the_old_proof_counts_under_its_old_contract_only():
     """The theorem is about every buffer below 2^60. The old contract keeps the buffer away from the image of the program."""
     found = report.data()
