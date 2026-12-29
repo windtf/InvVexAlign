@@ -55,7 +55,7 @@ source .venv/bin/activate
 aligncheck verify cases/bitflip-x86.toml --out runs/x86
 aligncheck verify cases/bitflip-cross.toml --solver bitwuzla --out runs/cross
 aligncheck verify cases/wrong-mask.toml --out runs/mutant
-aligncheck recheck runs/cross --solver bitwuzla
+aligncheck recheck runs/cross --solver bitwuzla --case cases/bitflip-cross.toml
 aligncheck replay runs/mutant/counterexample.json
 aligncheck explain runs/cross
 ```
@@ -121,9 +121,11 @@ Each run leaves a folder that others can check.
 
 There are two ways to check a folder again, and they show different things.
 
-`aligncheck recheck FOLDER` needs Python's standard library and Bitwuzla, but neither angr nor Z3. It refuses missing, altered or extra files. It builds every question again from the saved block semantics, graph and facts, compares it with the saved one, and asks Bitwuzla. It redoes the graph checks, and works out the verdict afresh. So it shows that *the saved formulas prove the claim about the saved semantics*. It cannot show that those semantics are what the binary does.
+`aligncheck recheck FOLDER` needs Python's standard library and Bitwuzla, but neither angr nor Z3. It refuses missing, altered or extra files, and it takes nothing that the folder says about its own proof on trust. From the saved block semantics, contract, graph and facts it works out which questions there have to be, what each one is for, and which answer it needs. The folder must say exactly the same. Then Bitwuzla gets every question again, and the claims have to follow from the answers that it gives now. The report keeps two counts apart: how many questions got the answer on record, and how many obligations hold. So it shows that *the saved graph and facts prove the claim about the saved semantics*. It cannot show that those semantics are what the binary does.
 
-`aligncheck recheck FOLDER --regenerate` also lifts the binaries again and compares. So it shows that *today's lifter still produces the saved semantics*.
+`aligncheck recheck FOLDER --regenerate` also lifts the binaries again, compares, and works out the questions from the fresh result. So it shows that *today's lifter still produces the saved semantics*.
+
+A folder names its own question. A flawless proof of an easier one, say for short buffers only, passes both checks. `--case FILE` holds the folder against a case file of yours: the same binaries, functions, arguments and contract.
 
 Neither shows that the lifter is right. No check that uses the lifter can. For that there is outside evidence: the tests run 4,540 small functions, with every form of every accepted instruction among them, both as lifted and in the Unicorn emulator, and compare all registers, all memory and the order of all accesses. Where Unicorn is no judge, as with floating point on x86-64, the processor itself is. That is testing, not proof.
 

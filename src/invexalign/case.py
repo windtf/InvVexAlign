@@ -117,6 +117,16 @@ class Case:
             if missing := {i.name for i in self.contract.inputs} - state.inputs.keys():
                 raise CaseError(f"tests.states: {state.name} gives no value for {', '.join(sorted(missing))}")
 
+    def differs(self, other: Case) -> list[str]:
+        """Where two cases do not ask the same question. How hard to try for an answer is not part of it."""
+        found = []
+        for side in ("left", "right"):
+            one, two = getattr(self, side), getattr(other, side)
+            parts = {"binary": "sha256", "function": "symbol", "calling convention": "abi", "registers of the arguments": "arguments"}
+            found += [f"the {what} on the {side}" for what, name in parts.items() if getattr(one, name) != getattr(two, name)]
+        ours, theirs = self.contract, other.contract
+        return found + [f"{f.name} in the contract" for f in fields(Contract) if getattr(ours, f.name) != getattr(theirs, f.name)]
+
     def problem(self, left: Function, right: Function) -> Problem:
         parties = [Party(label, f, side.abi, side.arguments) for label, f, side in (("L", left, self.left), ("R", right, self.right))]
         return Problem(self.contract, *parties)

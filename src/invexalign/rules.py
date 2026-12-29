@@ -151,6 +151,10 @@ class Rules:
     def all(self, ranks: Sequence[Rank] = ()) -> Iterator[Obligation]:
         yield from map(with_laws, self._all(ranks))
 
+    def first(self) -> Iterator[Obligation]:
+        """What can be asked before there is a graph."""
+        yield from map(with_laws, (*self.entry(), *self.exits()))
+
     def _all(self, ranks: Sequence[Rank]) -> Iterator[Obligation]:
         yield from self.entry()
         yield from self.exits()

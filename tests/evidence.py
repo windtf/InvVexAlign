@@ -1,0 +1,122 @@
+"""Evidence that claims a proof where there is none, to see whether the checker notices.
+
+The tool itself would not write any of it. Every file is there, the manifest fits, and each answer is the
+one that the solver gave. So only a check of the proof itself can turn such a bundle down.
+"""
+
+import dataclasses
+import json
+import pathlib
+
+from invexalign import bundle
+from invexalign.aliasing import split
+from invexalign.graph import graph_checks, make_graph
+from invexalign.outcome import EQUIVALENT, UNDECIDED, Attempt, Checked, Outcome, Settings
+from invexalign.refine import Refined
+from invexalign.rules import EQUIVALENCE, Rules
+from invexalign.search import Candidate
+from invexalign.solver import Answer, Budget
+from invexalign.verify import check
+
+
+def claim(folder, case, functions, edges, solver, *, invariants=None, ranks=(), answers=None):
+    """Write a bundle that calls a graph a proof of equivalence, whatever its obligations say.
+
+    ``answers`` turns the list of obligations into checked ones. Without it, the solver is asked.
+    """
+    problem, graph = case.problem(*functions), make_graph(edges)
+    invariants = dict(invariants or {})
+    settings = Settings(solver, budget=Budget(20_000), plan=case.tests, jobs=2)
+    checked = (answers or check)(list(Rules(problem, graph, invariants).all(ranks)), settings)
+    attempt = Attempt(
+        candidate=Candidate(None, 0.0, graph),
+        graph=graph,
+        refined=Refined(invariants),
+        ranks=list(ranks),
+        checks=graph_checks(graph, *functions),
+        checked=checked,
+        profile=problem.contract.profile,
+    )
+    bundle.write(Outcome(UNDECIDED, "an honest run", "output", problem, settings, attempt=attempt), case, folder)
+    edit("result.json", lambda data: data.update(verdict=EQUIVALENT, kind="proof", reason="someone says so"))(folder)
+    edit("result.json", status(EQUIVALENCE, "proved"))(folder)
+    reseal(folder)
+    return checked
+
+
+def retold(folder, case, functions, attempt, solver, checked):
+    """The same for a graph that the verifier went through, with other answers."""
+    claim(folder, case, functions, attempt.graph.edges, solver, invariants=attempt.refined.invariants, ranks=attempt.ranks, answers=lambda *_: checked)
+
+
+def divided(name, layout):
+    """Ask the solver everything, but one question in the two parts that a layout makes of it."""
+
+    def parts(obligation):
+        return zip(split(obligation, layout), (None, layout), strict=True) if obligation.id == name else [(obligation, None)]
+
+    def answers(obligations, settings):
+        asked = [part for obligation in obligations for part in parts(obligation)]
+        return [Checked(o, o.text(), settings.solver.run_text(o.text(), settings.budget), layout=held) for o, held in asked]
+
+    return answers
+
+
+@dataclasses.dataclass
+class Memory:
+    """A solver that gives the answers it once got from a real one, and leaves some questions open. It asks about anything new."""
+
+    real: object
+    answers: dict
+    #: The obligations that it has no answer for, by ID.
+    open: frozenset = frozenset()
+    status: str = "unknown"
+
+    def __getattr__(self, name):
+        return getattr(self.real, name)
+
+    def run_text(self, text, budget):
+        if text.partition("\n")[0].removeprefix("; ") in self.open:
+            return Answer(self.status, 0.0, "reached its time limit")
+        if text not in self.answers:
+            self.answers[text] = self.real.run_text(text, budget)
+        return self.answers[text]
+
+
+# ------------------------------------------------------------------ changing it
+
+
+def edit(name, change):
+    """Change one JSON file of a bundle in place."""
+
+    def apply(folder):
+        path = pathlib.Path(folder) / name
+        data = json.loads(path.read_text())
+        change(data)
+        path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+
+    return apply
+
+
+def rows(change, wanted):
+    """Change the rows of the index that a test picks."""
+    return edit("obligations/index.json", lambda data: [change(row) for row in data["obligations"] if wanted(row)])
+
+
+def status(claim, word):
+    """Say something else about one of the claims."""
+
+    def change(data):
+        [line] = [line for line in data["claims"] if line["claim"] == bundle.CLAIMS[claim]]
+        line["status"] = word
+
+    return change
+
+
+def reseal(folder):
+    """What a careful forger would do: make the manifest fit again."""
+    path = folder / "manifest.json"
+    manifest = json.loads(path.read_text())
+    files = (p for p in folder.rglob("*") if p.is_file() and p != path)
+    manifest["files"] = {p.relative_to(folder).as_posix(): bundle.digest(p) for p in files}
+    path.write_text(json.dumps(manifest))

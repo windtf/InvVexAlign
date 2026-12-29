@@ -53,7 +53,7 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
     clock = _Clock(outcome.seconds)
     with clock("contract"):
         rules = Rules(problem, Graph(()), {})
-        outcome.preliminary = check([*rules.entry(), *rules.exits()], settings)
+        outcome.preliminary = check(list(rules.first()), settings)
     if failed := [c for c in outcome.preliminary if not c.holds]:
         outcome.kind, outcome.reason = explain(failed, None)
         return outcome
@@ -183,7 +183,7 @@ def attempt_proof(problem: Problem, candidate: Candidate, training: Sequence[Pai
         ranks, _ = find_ranks(problem, graph, refined.invariants, vocabulary, candidate.explored, settings.solver, settings.quick)
     with clock("proof"):
         checked = check(list(Rules(problem, graph, refined.invariants).all(ranks)), settings)
-    return Attempt(candidate, graph, refined, ranks, checks, checked, problem.contract.profile)
+    return Attempt(graph, ranks, checks, checked, problem.contract.profile, candidate, refined)
 
 
 def _what_holds(attempt: Attempt) -> str:
