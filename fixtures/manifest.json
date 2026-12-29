@@ -145,6 +145,33 @@
         }
       }
     },
+    "aarch64/branches.so": {
+      "sha256": "1a9f7c85510eea93b59bf8c653b022c69611f81e6e4b6b1081d606e9305e7ee2",
+      "source": "branches.c",
+      "source_sha256": "57b2e54f36f5fcde1bed97ad287e7b7757e2be8910ed88f12ad810e721d27ec7",
+      "symbols": {
+        "clamp": {
+          "address": 66268,
+          "size": 60
+        },
+        "clamp_counts_equal_ones": {
+          "address": 66560,
+          "size": 64
+        },
+        "clamp_inverted": {
+          "address": 66328,
+          "size": 64
+        },
+        "clamp_pairs": {
+          "address": 66448,
+          "size": 112
+        },
+        "clamp_without_branches": {
+          "address": 66392,
+          "size": 56
+        }
+      }
+    },
     "aarch64/constants.so": {
       "sha256": "f3bd045f1bc26d7dd122d902ce868c91d599a25f66d415ca5d8a14fa50b2a727",
       "source": "constants.c",
@@ -761,6 +788,33 @@
         "flip_words": {
           "address": 4684,
           "size": 18
+        }
+      }
+    },
+    "x86_64/branches.so": {
+      "sha256": "9504240eeff26ec062bf23536c4cfabde153a745990d91018c7e9d024b68732e",
+      "source": "branches.c",
+      "source_sha256": "57b2e54f36f5fcde1bed97ad287e7b7757e2be8910ed88f12ad810e721d27ec7",
+      "symbols": {
+        "clamp": {
+          "address": 4832,
+          "size": 38
+        },
+        "clamp_counts_equal_ones": {
+          "address": 5104,
+          "size": 41
+        },
+        "clamp_inverted": {
+          "address": 4880,
+          "size": 41
+        },
+        "clamp_pairs": {
+          "address": 4992,
+          "size": 108
+        },
+        "clamp_without_branches": {
+          "address": 4928,
+          "size": 53
         }
       }
     },

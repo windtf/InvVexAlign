@@ -1,0 +1,102 @@
+branches.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+00000000000102dc <clamp>:
+   102dc:      	cbz	w1, 0x10310 <clamp+0x34>
+   102e0:      	mov	x8, x0
+   102e4:      	mov	w0, wzr
+   102e8:      	mov	w9, w1
+   102ec:      	ldr	w10, [x8]
+   102f0:      	cmp	w10, w2
+   102f4:      	b.ls	0x10300 <clamp+0x24>
+   102f8:      	add	w0, w0, #0x1
+   102fc:      	str	w2, [x8]
+   10300:      	subs	x9, x9, #0x1
+   10304:      	add	x8, x8, #0x4
+   10308:      	b.ne	0x102ec <clamp+0x10>
+   1030c:      	ret
+   10310:      	mov	w0, wzr
+   10314:      	ret
+
+0000000000010318 <clamp_inverted>:
+   10318:      	cbz	w1, 0x10350 <clamp_inverted+0x38>
+   1031c:      	mov	x8, x0
+   10320:      	mov	w0, wzr
+   10324:      	mov	w9, w1
+   10328:      	ldr	w10, [x8]
+   1032c:      	cmp	w10, w2
+   10330:      	b.hi	0x10344 <clamp_inverted+0x2c>
+   10334:      	subs	x9, x9, #0x1
+   10338:      	add	x8, x8, #0x4
+   1033c:      	b.ne	0x10328 <clamp_inverted+0x10>
+   10340:      	b	0x10354 <clamp_inverted+0x3c>
+   10344:      	add	w0, w0, #0x1
+   10348:      	str	w2, [x8]
+   1034c:      	b	0x10334 <clamp_inverted+0x1c>
+   10350:      	mov	w0, wzr
+   10354:      	ret
+
+0000000000010358 <clamp_without_branches>:
+   10358:      	cbz	w1, 0x10388 <clamp_without_branches+0x30>
+   1035c:      	mov	x8, x0
+   10360:      	mov	w0, wzr
+   10364:      	mov	w9, w1
+   10368:      	ldr	w10, [x8]
+   1036c:      	cmp	w10, w2
+   10370:      	csel	w10, w10, w2, lo
+   10374:      	cinc	w0, w0, hi
+   10378:      	subs	x9, x9, #0x1
+   1037c:      	str	w10, [x8], #0x4
+   10380:      	b.ne	0x10368 <clamp_without_branches+0x10>
+   10384:      	ret
+   10388:      	mov	w0, wzr
+   1038c:      	ret
+
+0000000000010390 <clamp_pairs>:
+   10390:      	tbnz	w1, #0x0, 0x103a4 <clamp_pairs+0x14>
+   10394:      	mov	w8, wzr
+   10398:      	cmp	w1, #0x2
+   1039c:      	b.hs	0x103c0 <clamp_pairs+0x30>
+   103a0:      	b	0x103f8 <clamp_pairs+0x68>
+   103a4:      	ldr	w8, [x0]
+   103a8:      	cmp	w8, w2
+   103ac:      	csel	w9, w8, w2, lo
+   103b0:      	cset	w8, hi
+   103b4:      	str	w9, [x0]
+   103b8:      	cmp	w1, #0x2
+   103bc:      	b.lo	0x103f8 <clamp_pairs+0x68>
+   103c0:      	and	w9, w1, #0x1
+   103c4:      	mov	w10, w1
+   103c8:      	add	x11, x0, x9, lsl #2
+   103cc:      	add	x9, x9, #0x2
+   103d0:      	ldp	w12, w13, [x11]
+   103d4:      	cmp	w12, w2
+   103d8:      	csel	w12, w12, w2, lo
+   103dc:      	cinc	w8, w8, hi
+   103e0:      	cmp	w13, w2
+   103e4:      	csel	w13, w13, w2, lo
+   103e8:      	cinc	w8, w8, hi
+   103ec:      	cmp	x9, x10
+   103f0:      	stp	w12, w13, [x11]
+   103f4:      	b.lo	0x103c8 <clamp_pairs+0x38>
+   103f8:      	mov	w0, w8
+   103fc:      	ret
+
+0000000000010400 <clamp_counts_equal_ones>:
+   10400:      	cbz	w1, 0x10438 <clamp_counts_equal_ones+0x38>
+   10404:      	mov	x8, x0
+   10408:      	mov	w0, wzr
+   1040c:      	mov	w9, w1
+   10410:      	ldr	w10, [x8]
+   10414:      	cmp	w10, w2
+   10418:      	b.hs	0x1042c <clamp_counts_equal_ones+0x2c>
+   1041c:      	subs	x9, x9, #0x1
+   10420:      	add	x8, x8, #0x4
+   10424:      	b.ne	0x10410 <clamp_counts_equal_ones+0x10>
+   10428:      	b	0x1043c <clamp_counts_equal_ones+0x3c>
+   1042c:      	add	w0, w0, #0x1
+   10430:      	str	w2, [x8]
+   10434:      	b	0x1041c <clamp_counts_equal_ones+0x1c>
+   10438:      	mov	w0, wzr
+   1043c:      	ret

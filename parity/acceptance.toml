@@ -1422,7 +1422,14 @@ checks = [
 gate = "R"
 due = "M4"
 needs = "Inverted branches, conditional moves and the trace of length five. A dropped branch and a wrong comparison are caught."
-checks = []
+checks = [
+    "tests/test_branches.py::test_each_version_decides_in_its_own_way",
+    "tests/test_branches.py::test_the_versions_are_equal",
+    "tests/test_branches.py::test_the_proof_keeps_every_way_through_the_loop",
+    "tests/test_branches.py::test_a_run_over_five_numbers_takes_the_loop_twice",
+    "tests/test_branches.py::test_a_proof_that_forgets_a_way_is_refused",
+    "tests/test_branches.py::test_a_comparison_that_is_wrong_for_equal_numbers_is_found",
+]
 
 [conditions."N08"]
 gate = "R"

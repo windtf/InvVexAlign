@@ -70,6 +70,7 @@ LIBRARIES = {
     "ends": ["ends.c"],
     "faults": ["faults.c"],
     "exceptions": ["exceptions.c"],
+    "branches": ["branches.c"],
 }
 #: Programs that lie where a linker script puts them.
 FIXED = {"fixed": ("fixed.c", "fixed.ld")}

@@ -1,0 +1,118 @@
+branches.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+00000000000012e0 <clamp>:
+    12e0:      	testl	%esi, %esi
+    12e2:      	je	0x1303 <clamp+0x23>
+    12e4:      	movl	%esi, %ecx
+    12e6:      	xorl	%esi, %esi
+    12e8:      	xorl	%eax, %eax
+    12ea:      	nopw	(%rax,%rax)
+    12f0:      	cmpl	%edx, (%rdi,%rsi,4)
+    12f3:      	jbe	0x12fa <clamp+0x1a>
+    12f5:      	movl	%edx, (%rdi,%rsi,4)
+    12f8:      	incl	%eax
+    12fa:      	incq	%rsi
+    12fd:      	cmpq	%rsi, %rcx
+    1300:      	jne	0x12f0 <clamp+0x10>
+    1302:      	retq
+    1303:      	xorl	%eax, %eax
+    1305:      	retq
+    1306:      	nopw	%cs:(%rax,%rax)
+
+0000000000001310 <clamp_inverted>:
+    1310:      	testl	%esi, %esi
+    1312:      	je	0x1336 <clamp_inverted+0x26>
+    1314:      	movl	%esi, %ecx
+    1316:      	xorl	%esi, %esi
+    1318:      	xorl	%eax, %eax
+    131a:      	nopw	(%rax,%rax)
+    1320:      	cmpl	%edx, (%rdi,%rsi,4)
+    1323:      	ja	0x132f <clamp_inverted+0x1f>
+    1325:      	incq	%rsi
+    1328:      	cmpq	%rsi, %rcx
+    132b:      	jne	0x1320 <clamp_inverted+0x10>
+    132d:      	jmp	0x1338 <clamp_inverted+0x28>
+    132f:      	movl	%edx, (%rdi,%rsi,4)
+    1332:      	incl	%eax
+    1334:      	jmp	0x1325 <clamp_inverted+0x15>
+    1336:      	xorl	%eax, %eax
+    1338:      	retq
+    1339:      	nopl	(%rax)
+
+0000000000001340 <clamp_without_branches>:
+    1340:      	testl	%esi, %esi
+    1342:      	je	0x1372 <clamp_without_branches+0x32>
+    1344:      	movl	%esi, %ecx
+    1346:      	xorl	%esi, %esi
+    1348:      	xorl	%eax, %eax
+    134a:      	nopw	(%rax,%rax)
+    1350:      	movl	(%rdi,%rsi,4), %r8d
+    1354:      	xorl	%r9d, %r9d
+    1357:      	cmpl	%edx, %r8d
+    135a:      	seta	%r9b
+    135e:      	cmovael	%edx, %r8d
+    1362:      	movl	%r8d, (%rdi,%rsi,4)
+    1366:      	addl	%r9d, %eax
+    1369:      	incq	%rsi
+    136c:      	cmpq	%rsi, %rcx
+    136f:      	jne	0x1350 <clamp_without_branches+0x10>
+    1371:      	retq
+    1372:      	xorl	%eax, %eax
+    1374:      	retq
+    1375:      	nopw	%cs:(%rax,%rax)
+
+0000000000001380 <clamp_pairs>:
+    1380:      	xorl	%eax, %eax
+    1382:      	movl	%esi, %ecx
+    1384:      	andl	$0x1, %ecx
+    1387:      	je	0x139b <clamp_pairs+0x1b>
+    1389:      	movl	(%rdi), %r8d
+    138c:      	xorl	%eax, %eax
+    138e:      	cmpl	%edx, %r8d
+    1391:      	seta	%al
+    1394:      	cmovael	%edx, %r8d
+    1398:      	movl	%r8d, (%rdi)
+    139b:      	cmpl	$0x2, %esi
+    139e:      	jb	0x13eb <clamp_pairs+0x6b>
+    13a0:      	movl	%esi, %esi
+    13a2:      	nopw	%cs:(%rax,%rax)
+    13b0:      	movl	(%rdi,%rcx,4), %r8d
+    13b4:      	movl	0x4(%rdi,%rcx,4), %r9d
+    13b9:      	xorl	%r10d, %r10d
+    13bc:      	cmpl	%edx, %r8d
+    13bf:      	seta	%r10b
+    13c3:      	cmovael	%edx, %r8d
+    13c7:      	movl	%r8d, (%rdi,%rcx,4)
+    13cb:      	addl	%eax, %r10d
+    13ce:      	xorl	%eax, %eax
+    13d0:      	cmpl	%edx, %r9d
+    13d3:      	seta	%al
+    13d6:      	cmovael	%edx, %r9d
+    13da:      	movl	%r9d, 0x4(%rdi,%rcx,4)
+    13df:      	addl	%r10d, %eax
+    13e2:      	addq	$0x2, %rcx
+    13e6:      	cmpq	%rsi, %rcx
+    13e9:      	jb	0x13b0 <clamp_pairs+0x30>
+    13eb:      	retq
+    13ec:      	nopl	(%rax)
+
+00000000000013f0 <clamp_counts_equal_ones>:
+    13f0:      	testl	%esi, %esi
+    13f2:      	je	0x1416 <clamp_counts_equal_ones+0x26>
+    13f4:      	movl	%esi, %ecx
+    13f6:      	xorl	%esi, %esi
+    13f8:      	xorl	%eax, %eax
+    13fa:      	nopw	(%rax,%rax)
+    1400:      	cmpl	%edx, (%rdi,%rsi,4)
+    1403:      	jae	0x140f <clamp_counts_equal_ones+0x1f>
+    1405:      	incq	%rsi
+    1408:      	cmpq	%rsi, %rcx
+    140b:      	jne	0x1400 <clamp_counts_equal_ones+0x10>
+    140d:      	jmp	0x1418 <clamp_counts_equal_ones+0x28>
+    140f:      	movl	%edx, (%rdi,%rsi,4)
+    1412:      	incl	%eax
+    1414:      	jmp	0x1405 <clamp_counts_equal_ones+0x15>
+    1416:      	xorl	%eax, %eax
+    1418:      	retq
