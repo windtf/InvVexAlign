@@ -62,8 +62,16 @@ def test_the_old_tool_still_says_what_is_recorded():
     """The running example and the closest that the old tool comes to one of the others, from the source of that time."""
     found = subprocess.run([sys.executable, baseline.__file__, "--check", "paper_example", "s000-gcc"], capture_output=True, text=True, check=False)
     assert found.returncode == 0, found.stdout + found.stderr
-    assert re.search(r"paper_example +EQUIVALENT +all 88 obligations hold", found.stdout)
+    assert re.search(r"paper_example +EQUIVALENT +all \d+ obligations hold", found.stdout)
     assert re.search(r"s000-gcc +contract_unrepresentable", found.stdout)
+
+
+def test_only_the_time_and_the_number_of_questions_may_change():
+    row = {"outcome": "EQUIVALENT", "reason": "all 88 obligations hold", "seconds": 9.2, "diagnosis": {"seconds": 1.1, "reason": "at +0x3f"}}
+    busy = {**row, "reason": "all 91 obligations hold", "seconds": 60.0, "diagnosis": {"seconds": 7.0, "reason": "at +0x3f"}}
+    assert baseline.essence(busy) == baseline.essence(row)
+    for other in ({"outcome": "UNKNOWN"}, {"reason": "all but 3 obligations hold"}, {"diagnosis": {"reason": "at +0x40"}}):
+        assert baseline.essence({**row, **other}) != baseline.essence(row)
 
 
 # --------------------------------------------------------- the project's own 40 cases

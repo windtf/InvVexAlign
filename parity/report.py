@@ -223,7 +223,7 @@ def page(found: dict) -> str:
         "",
         "## What the proofs of the authors' checker show",
         "",
-        "\"Equivalent: yes\" is only the last line of a log. `parity/success.py` follows the whole log: the alignment that it ends with, whether every",
+        '"Equivalent: yes" is only the last line of a log. `parity/success.py` follows the whole log: the alignment that it ends with, whether every',
         "edge leads through the two programs, whether the entry and the exit say what the theorem says, and whether the solver said yes to",
         "every step. The tool goes on without a yes in two cases, after an error of its solver, and when a fact takes the place of a failed one.",
         "*Open* counts these steps. *Seed* is the one that the tool chose, as it was asked to.",

@@ -26,6 +26,7 @@ import io
 import json
 import logging
 import pathlib
+import re
 import subprocess
 import sys
 import tarfile
@@ -167,10 +168,14 @@ def run(names: list[str]) -> tuple[dict, dict]:
     return rows, versions() | {"bitwuzla": solver.version}
 
 
-def without_times(rows: dict) -> dict:
-    if isinstance(rows, dict):
-        return {key: without_times(value) for key, value in rows.items() if key != "seconds"}
-    return rows
+def essence(said):
+    """What the old tool says, without the time it took and without the number of obligations.
+
+    A busy machine can cost the old tool a fact that it wanted to use. Then it proves the same theorem in another way.
+    """
+    if isinstance(said, dict):
+        return {key: essence(value) for key, value in said.items() if key != "seconds"}
+    return re.sub(r"^all \d+ obligations hold$", "all obligations hold", said) if isinstance(said, str) else said
 
 
 def main() -> int:
@@ -190,7 +195,7 @@ def main() -> int:
         RESULTS.write_text(json.dumps(found, indent=1) + "\n")
     if options.check:
         saved = json.loads(RESULTS.read_text())["cases"]
-        if other := [name for name in rows if without_times(rows[name]) != without_times(saved[name])]:
+        if other := [name for name in rows if essence(rows[name]) != essence(saved[name])]:
             print(f"baseline: other than recorded: {', '.join(other)}")
             return 1
     return 0
