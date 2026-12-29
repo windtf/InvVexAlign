@@ -345,6 +345,7 @@ def objections(checks: Mapping, evidence: Mapping, entry: Mapping, solver: Mappi
         agree = {line["side"] for line in again["replays"] if line["independent"] and line["result"] == "agrees"}
         if again["exit status"] or again["doubt"] or agree != {"left", "right"}:
             yield "no independent engine confirms the difference on both programs"
+        yield from again["open"]
 
 
 # --------------------------------------------------------------- the judgement

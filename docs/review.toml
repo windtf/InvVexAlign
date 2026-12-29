@@ -113,6 +113,19 @@ control = [
     "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_zeros_1]",
 ]
 
+[R8]
+title = "A run on the processor has no list of its loads and stores"
+before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
+repaired = ["6e378a2"]
+tests = ["tests/test_unseen.py"]
+take = ["tests/test_unseen.py", "fixtures/build.py", "fixtures/manifest.json", "fixtures/src/unseen.c", "fixtures/build/*/unseen.*"]
+control = [
+    "tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed",
+    "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[reads_beyond-unicorn]",
+    "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[writes_and_restores-unicorn]",
+    "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[loads_twice_as_much-unicorn]",
+]
+
 [MOVSS]
 title = "A move between two registers changes more than the processor does"
 before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"

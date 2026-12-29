@@ -58,6 +58,8 @@ class Report:
     pinned: bool = False
     #: Why a difference is not confirmed here, if it is not.
     doubt: str = ""
+    #: What evidence is still missing for a difference that is confirmed.
+    open: list[str] = field(default_factory=list)
     #: What each engine did with the input of a difference.
     replays: list[Replay] = field(default_factory=list)
 
@@ -85,6 +87,7 @@ class Report:
             "held against a case": self.pinned,
             "lifted again": self.regenerated,
             "doubt": self.doubt,
+            "open": self.open,
             "replays": [{"engine": r.engine, "side": r.side, "result": r.result, "independent": r.independent, "detail": r.detail} for r in self.replays],
         }
 
@@ -141,8 +144,7 @@ def recheck(
             report.problems.append(f"the verdict is DIFFERENT, but {problem}")
         else:
             report.problems += again.problems
-            report.doubt = again.doubt
-            report.replays = again.replays
+            report.doubt, report.open, report.replays = again.doubt, again.open, again.replays
     return report
 
 

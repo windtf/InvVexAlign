@@ -1,0 +1,28 @@
+unseen.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+00000000000012d8 <one_word>:
+    12d8:      	movl	(%rdi), %eax
+    12da:      	retq
+
+00000000000012db <reads_beyond>:
+    12db:      	movl	(%rdi), %eax
+    12dd:      	movl	0x4(%rdi), %ecx
+    12e0:      	retq
+
+00000000000012e1 <writes_and_restores>:
+    12e1:      	movl	(%rdi), %eax
+    12e3:      	movl	0x4(%rdi), %ecx
+    12e6:      	movl	$0x0, 0x4(%rdi)
+    12ed:      	movl	%ecx, 0x4(%rdi)
+    12f0:      	retq
+
+00000000000012f1 <loads_twice_as_much>:
+    12f1:      	movq	(%rdi), %rax
+    12f4:      	retq
+
+00000000000012f5 <the_next_number>:
+    12f5:      	movl	(%rdi), %eax
+    12f7:      	addl	$0x1, %eax
+    12fa:      	retq

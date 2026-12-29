@@ -28,7 +28,7 @@ from typing import Any
 
 from . import __version__
 from .case import Case, from_mapping
-from .confirm import SIDES, replay_to_json, shown
+from .confirm import SIDES, replay_to_json, shown, unwatched
 from .contract import HISTORICAL, STRICT, Contract, Fact, Problem
 from .graph import END, START, Edge, Graph, Node, explore, make_graph
 from .machine import STACK, Check, Function
@@ -302,7 +302,7 @@ def _counterexample(outcome: Outcome, case: Case) -> dict:
         **sides,
         "first difference": difference_to_json(example.mismatch),
         "confirmed": not example.doubt,
-        **({"not confirmed because": example.doubt} if example.doubt else {}),
+        **({"not confirmed because": example.doubt} if example.doubt else {"still open": unwatched(example.replays)}),
         "replayed on": [replay_to_json(problem, sample, r) for r in example.replays],
         "replay": "aligncheck replay counterexample.json",
     }
