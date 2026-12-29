@@ -7,18 +7,34 @@
    "s000-gcc",
    "s000-gcc-wrong-lane"
   ],
-  "published in": null,
-  "checked by": null,
-  "problems": [
-   "the series m3c is not frozen yet"
+  "published in": "28a84674bb5d14f8faf54d65e4f6256b4591c166a4271c0312f7e195cb789068",
+  "checked by": {
+   "rules sha256": "9631b40aecc795c3b7afe0475108c1ddd3e0d96474a5b50e7d95cf86acdd74eb",
+   "source sha256": "8ad781552a02e8086ef335cc746baaa3e2b62bb70b448fce0f45af7f9afe676d",
+   "versions": [
+    {
+     "commit": "21b1531d4a3d8798a49d3d8333662f42a890b4a904471276ab0a4c8aa67d83cb",
+     "changed since": false,
+     "python": "3.12.3",
+     "packages": {
+      "angr": "10.0.10",
+      "pyvex": "10.0.10",
+      "archinfo": "10.0.10",
+      "cle": "10.0.10",
+      "capstone": "5.0.9"
+     }
+    }
+   ]
+  },
+  "problems": [],
+  "attempted": 1,
+  "proved": [
+   "s000-gcc"
   ],
-  "attempted": 0,
-  "proved": [],
   "pending": [
    "paper_example",
    "strlen",
    "aplas17",
-   "s000-gcc",
    "s000-llvm",
    "s1112-gcc",
    "s1112-llvm",
@@ -79,7 +95,6 @@
    "paper_example",
    "strlen",
    "aplas17",
-   "s000-gcc",
    "s000-llvm",
    "s1112-gcc",
    "s1112-llvm",
@@ -135,7 +150,6 @@
    "vtv-llvm",
    "vtvtv-gcc",
    "vtvtv-llvm",
-   "s000-gcc-wrong-lane",
    "vdotr-gcc-sum",
    "vdotr-llvm-sum",
    "vdotr-gcc-wrong-sum",
@@ -150,16 +164,37 @@
     "s000-gcc-wrong-lane"
    ],
    "published in": "61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56",
-   "checked by": null,
+   "checked by": {
+    "rules sha256": "9631b40aecc795c3b7afe0475108c1ddd3e0d96474a5b50e7d95cf86acdd74eb",
+    "source sha256": "8ad781552a02e8086ef335cc746baaa3e2b62bb70b448fce0f45af7f9afe676d",
+    "versions": [
+     {
+      "commit": "21b1531d4a3d8798a49d3d8333662f42a890b4a904471276ab0a4c8aa67d83cb",
+      "changed since": false,
+      "python": "3.12.3",
+      "packages": {
+       "angr": "10.0.10",
+       "pyvex": "10.0.10",
+       "archinfo": "10.0.10",
+       "cle": "10.0.10",
+       "capstone": "5.0.9"
+      }
+     }
+    ]
+   },
    "problems": [],
-   "settled": [],
+   "settled": [
+    "s000-gcc",
+    "s000-gcc-wrong-lane"
+   ],
    "runs": [
     {
      "attempt": "20261229T105418Z-s000-gcc-wrong-lane-m3",
      "comparison": "s000-gcc-wrong-lane",
      "budget": "standard",
-     "state": "unchecked",
-     "reported": "DIFFERENT",
+     "state": "finished",
+     "verdict": "DIFFERENT",
+     "obligations": 7,
      "commit": "d9bf3bb2a9774b131bbaf7a3ab9b32cfae92e5dd0ec7e5c95740746f7d726a43",
      "used": {
       "started": "2026-12-29T10:54:18.710+00:00",
@@ -171,8 +206,9 @@
       "sha256": "8f17b5b0cd3669bda42082fdb13a6d24bfbf65bf5371e347498a77d6ce971fd5",
       "bytes": 605076
      },
-     "counts": false,
-     "why not": "unchecked: nobody has checked it by today's rules. `candidate.py check --record` does",
+     "checked": "2026-12-29T23:44:55+00:00",
+     "counts": true,
+     "why not": "",
      "its run said": {
       "state": "finished",
       "verdict": "DIFFERENT",
@@ -183,8 +219,9 @@
      "attempt": "20261229T105428Z-s000-gcc-m3",
      "comparison": "s000-gcc",
      "budget": "standard",
-     "state": "unchecked",
-     "reported": "EQUIVALENT",
+     "state": "finished",
+     "verdict": "EQUIVALENT",
+     "obligations": 86,
      "commit": "d9bf3bb2a9774b131bbaf7a3ab9b32cfae92e5dd0ec7e5c95740746f7d726a43",
      "used": {
       "started": "2026-12-29T10:54:28.835+00:00",
@@ -196,8 +233,9 @@
       "sha256": "7b5742446e5a0e1d8092cefab9f9e1bc4ec7799fe108a3c2f0cdc41654855c05",
       "bytes": 892916
      },
-     "counts": false,
-     "why not": "unchecked: nobody has checked it by today's rules. `candidate.py check --record` does",
+     "checked": "2026-12-29T23:44:59+00:00",
+     "counts": true,
+     "why not": "",
      "its run said": {
       "state": "finished",
       "verdict": "EQUIVALENT",
@@ -213,16 +251,37 @@
     "s000-gcc-wrong-lane"
    ],
    "published in": "61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56",
-   "checked by": null,
+   "checked by": {
+    "rules sha256": "9631b40aecc795c3b7afe0475108c1ddd3e0d96474a5b50e7d95cf86acdd74eb",
+    "source sha256": "8ad781552a02e8086ef335cc746baaa3e2b62bb70b448fce0f45af7f9afe676d",
+    "versions": [
+     {
+      "commit": "21b1531d4a3d8798a49d3d8333662f42a890b4a904471276ab0a4c8aa67d83cb",
+      "changed since": false,
+      "python": "3.12.3",
+      "packages": {
+       "angr": "10.0.10",
+       "pyvex": "10.0.10",
+       "archinfo": "10.0.10",
+       "cle": "10.0.10",
+       "capstone": "5.0.9"
+      }
+     }
+    ]
+   },
    "problems": [],
-   "settled": [],
+   "settled": [
+    "s000-gcc",
+    "s000-gcc-wrong-lane"
+   ],
    "runs": [
     {
      "attempt": "20261229T123341Z-s000-gcc-wrong-lane-m3b",
      "comparison": "s000-gcc-wrong-lane",
      "budget": "standard",
-     "state": "unchecked",
-     "reported": "DIFFERENT",
+     "state": "finished",
+     "verdict": "DIFFERENT",
+     "obligations": 7,
      "commit": "e786493ff5f255232ca8b5c1b918ba13b652a2ee0d2b754f8faa142a81c13ba1",
      "used": {
       "started": "2026-12-29T12:33:41.660+00:00",
@@ -234,8 +293,9 @@
       "sha256": "c9b048f453e56c7ffd42be19ea28aaf0a8615674be4af918abf7e934d2efbf8f",
       "bytes": 605316
      },
-     "counts": false,
-     "why not": "unchecked: nobody has checked it by today's rules. `candidate.py check --record` does",
+     "checked": "2026-12-29T23:45:01+00:00",
+     "counts": true,
+     "why not": "",
      "its run said": {
       "state": "finished",
       "verdict": "DIFFERENT",
@@ -246,8 +306,9 @@
      "attempt": "20261229T123357Z-s000-gcc-m3b",
      "comparison": "s000-gcc",
      "budget": "standard",
-     "state": "unchecked",
-     "reported": "EQUIVALENT",
+     "state": "finished",
+     "verdict": "EQUIVALENT",
+     "obligations": 86,
      "commit": "e786493ff5f255232ca8b5c1b918ba13b652a2ee0d2b754f8faa142a81c13ba1",
      "used": {
       "started": "2026-12-29T12:33:58.074+00:00",
@@ -259,8 +320,9 @@
       "sha256": "0b89b60908d027f96a60275023ce7bfdf4a7e694159e4cae6788cc7d3ad99331",
       "bytes": 892724
      },
-     "counts": false,
-     "why not": "unchecked: nobody has checked it by today's rules. `candidate.py check --record` does",
+     "checked": "2026-12-29T23:45:04+00:00",
+     "counts": true,
+     "why not": "",
      "its run said": {
       "state": "finished",
       "verdict": "EQUIVALENT",
@@ -272,7 +334,42 @@
  ],
  "variants": {
   "s000-gcc-wrong-lane": {
-   "state": "not_run"
+   "attempt": "20261229T211723Z-s000-gcc-wrong-lane-m3c",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "reason": "with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, byte 12 of a is 0x7c on the left and 0x7b on the right",
+   "claims": [],
+   "assistance": "automatic",
+   "obligations": 7,
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64
+    },
+    "training states": 0,
+    "predicates tried": 0,
+    "facts dropped": 0,
+    "nodes": 0,
+    "edges": 0,
+    "facts kept": 0,
+    "obligations": {
+     "entry": 3,
+     "exits": 4
+    },
+    "obligations that hold": 7,
+    "solver calls": 7,
+    "solver seconds": 0.046
+   },
+   "budget": "standard",
+   "commit": "f67422f6f1df76116e04e36c31c3da32b2d98096b0cf7764cf47207f5d96b2a9",
+   "used": {
+    "started": "2026-12-29T21:17:23.088+00:00",
+    "wall seconds": 5.12,
+    "processor seconds": 5.14,
+    "peak memory of the largest process kB": 321852
+   },
+   "counts": true,
+   "why not": ""
   },
   "vdotr-gcc-sum": {
    "state": "not_run"
@@ -287,7 +384,52 @@
    "state": "not_run"
   }
  },
- "runs": [],
+ "runs": [
+  {
+   "attempt": "20261229T211708Z-s000-gcc-m3c",
+   "comparison": "s000-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "obligations": 86,
+   "commit": "f67422f6f1df76116e04e36c31c3da32b2d98096b0cf7764cf47207f5d96b2a9",
+   "used": {
+    "started": "2026-12-29T21:17:08.903+00:00",
+    "wall seconds": 10.66,
+    "processor seconds": 11.26,
+    "peak memory of the largest process kB": 388212
+   },
+   "pack": {
+    "sha256": "e6122958271e7043e5945bb226fd57caeff40010d4ba3d3452c74bc2b456ed58",
+    "bytes": 893464
+   },
+   "checked": "2026-12-29T23:45:08+00:00",
+   "counts": true,
+   "why not": ""
+  },
+  {
+   "attempt": "20261229T211723Z-s000-gcc-wrong-lane-m3c",
+   "comparison": "s000-gcc-wrong-lane",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "obligations": 7,
+   "commit": "f67422f6f1df76116e04e36c31c3da32b2d98096b0cf7764cf47207f5d96b2a9",
+   "used": {
+    "started": "2026-12-29T21:17:23.088+00:00",
+    "wall seconds": 5.12,
+    "processor seconds": 5.14,
+    "peak memory of the largest process kB": 321852
+   },
+   "pack": {
+    "sha256": "53adbde3af4cca04a9170e5fdbde40818764dc69aa55c25591c8f4aa1040db8d",
+    "bytes": 605600
+   },
+   "checked": "2026-12-29T23:45:10+00:00",
+   "counts": true,
+   "why not": ""
+  }
+ ],
  "before": {
   "proved": [],
   "proved under the old contract": [
@@ -339,7 +481,6 @@
     "paper_example",
     "strlen",
     "aplas17",
-    "s000-gcc",
     "s000-llvm",
     "s1112-gcc",
     "s121-gcc",
@@ -373,7 +514,6 @@
     "paper_example",
     "strlen",
     "aplas17",
-    "s000-gcc",
     "s000-llvm",
     "s1112-gcc",
     "s1112-llvm",
@@ -816,9 +956,59 @@
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
    },
    "now": {
-    "state": "not_run"
+    "attempt": "20261229T211708Z-s000-gcc-m3c",
+    "state": "finished",
+    "verdict": "EQUIVALENT",
+    "reason": "all 86 obligations hold",
+    "claims": [
+     "equivalence",
+     "safety",
+     "termination"
+    ],
+    "assistance": "automatic",
+    "obligations": 86,
+    "counters": {
+     "tests": {
+      "training": 64,
+      "held-out": 64,
+      "blind": 64
+     },
+     "training states": 1084,
+     "predicates tried": 1,
+     "facts dropped": 2,
+     "nodes": 3,
+     "edges": 4,
+     "facts kept": 13,
+     "obligations": {
+      "entry": 3,
+      "exits": 4,
+      "stack": 4,
+      "safety": 14,
+      "coverage": 7,
+      "fault": 2,
+      "preservation": 27,
+      "output": 15,
+      "frame": 8,
+      "rank": 2
+     },
+     "obligations that hold": 86,
+     "solver calls": 166,
+     "solver seconds": 1.563
+    },
+    "budget": "standard",
+    "commit": "f67422f6f1df76116e04e36c31c3da32b2d98096b0cf7764cf47207f5d96b2a9",
+    "used": {
+     "started": "2026-12-29T21:17:08.903+00:00",
+     "wall seconds": 10.66,
+     "processor seconds": 11.26,
+     "peak memory of the largest process kB": 388212
+    },
+    "counts": true,
+    "why not": ""
    },
-   "now attempts": []
+   "now attempts": [
+    "20261229T211708Z-s000-gcc-m3c"
+   ]
   },
   {
    "id": "s000-llvm",

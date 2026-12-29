@@ -2,7 +2,7 @@
 
 This page is written by `parity/report.py` from recorded runs. Do not edit it. The same records are in [report.json](../parity/report.json).
 
-- **InvVexAlign now:** 0 of 59 attempted, 0 proved, 59 pending.
+- **InvVexAlign now:** 1 of 59 attempted, 1 proved, 58 pending.
 - **InvVexAlign before this work:** proved 0 of these theorems. It proved `paper_example` under its old contract,
   which keeps the buffer away from the image of the program. The theorem has no such condition: B = 0x601038 and N = 1 is one of its inputs,
   and the old proof leaves it out. Its contracts could not state the other 58 at all.
@@ -15,8 +15,8 @@ Every gate is open. The program that decides them does not exist yet, and this p
 | Gate | What is missing |
 | --- | --- |
 | A, existing behaviour | its tests have to pass on the release |
-| B, the 20 public comparisons | 20 of 20 comparisons have not been run, 4 of 4 conditions have no test yet |
-| C, the 59 comparisons of the paper | 59 of 59 comparisons have not been run, 4 of 6 conditions have no test yet |
+| B, the 20 public comparisons | 19 of 20 comparisons have not been run, 4 of 4 conditions have no test yet |
+| C, the 59 comparisons of the paper | 58 of 59 comparisons have not been run, 4 of 6 conditions have no test yet |
 | D, everything that the original supports | 5 of 5 conditions have no test yet |
 | E, wider coverage | 4 of 4 conditions have no test yet |
 | R, reliability and maintenance | 42 of 133 conditions have no test yet |
@@ -36,7 +36,7 @@ at fixed addresses, and *reads anywhere* that they only allowed reads from a buf
 | paper_example \* | proved | proved, 9 s | proved under the old contract | not run yet |
 | strlen \* | proved | proved, 5 min | cannot state it: reads anywhere | not run yet |
 | aplas17 \* | proved | proved, 8 min | cannot state it: fixed arrays | not run yet |
-| s000-gcc \* | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | not run yet |
+| s000-gcc \* | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | proved, 11 s |
 | s000-llvm \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | not run yet |
 | s1112-gcc \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | not run yet |
 | s1112-llvm | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | not run yet |
@@ -103,28 +103,33 @@ file, and lets two new processes check the evidence, one without any installed p
 It believes nothing that a run says about itself. `make parity-recheck` repeats all of this from the packed files.
 `parity/history.py` knows every run that was started or published, so none of them can disappear from this list.
 
-**Something is wrong with the records:** the series m3c is not frozen yet.
+| Run | Answer | Obligations | Time | Counts |
+| --- | --- | ---: | ---: | --- |
+| `20261229T211708Z-s000-gcc-m3c` | EQUIVALENT | 86 | 11 s | yes |
+| `20261229T211723Z-s000-gcc-wrong-lane-m3c` | DIFFERENT | 7 | 5 s | yes |
 
-There is no run yet.
+Proofs that count: `s000-gcc`.
+Mistakes that were found and confirmed on both programs: `s000-gcc-wrong-lane`.
 
 ## Runs of earlier versions
 
-These runs were published, and then the tool changed. They stay as they were, and none of them counts in the tables above. *It said* is only what
-the run itself put on record on that day. *Today's check* comes from two new processes with today's rules, which start from the packed file.
+These runs belong to earlier series. Since then the tool or its plan has changed. They stay as they were, and none counts in the tables above. *It
+said* is only what the run itself put on record on that day. *Today's check* comes from two new processes with today's rules, which start from the
+packed file.
 
-**`m3`**, run by commit d9bf3bb2a977, published in 61b8c05b7389. Nobody has checked it by today's rules yet.
-
-| Run | It said | Today's check |
-| --- | --- | --- |
-| `20261229T105418Z-s000-gcc-wrong-lane-m3` | DIFFERENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T105428Z-s000-gcc-m3` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-
-**`m3b`**, run by commit e786493ff5f2, published in 61b8c05b7389. Nobody has checked it by today's rules yet.
+**`m3`**, run by commit d9bf3bb2a977, published in 61b8c05b7389. Checked again on 2026-12-29 by commit 21b1531d4a3d, with the rules 9631b40aecc7.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
-| `20261229T123341Z-s000-gcc-wrong-lane-m3b` | DIFFERENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T123357Z-s000-gcc-m3b` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
+| `20261229T105418Z-s000-gcc-wrong-lane-m3` | DIFFERENT | holds, DIFFERENT |
+| `20261229T105428Z-s000-gcc-m3` | EQUIVALENT | holds, EQUIVALENT |
+
+**`m3b`**, run by commit e786493ff5f2, published in 61b8c05b7389. Checked again on 2026-12-29 by commit 21b1531d4a3d, with the rules 9631b40aecc7.
+
+| Run | It said | Today's check |
+| --- | --- | --- |
+| `20261229T123341Z-s000-gcc-wrong-lane-m3b` | DIFFERENT | holds, DIFFERENT |
+| `20261229T123357Z-s000-gcc-m3b` | EQUIVALENT | holds, EQUIVALENT |
 
 ## What the archived logs show
 
