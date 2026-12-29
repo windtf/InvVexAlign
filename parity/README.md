@@ -79,6 +79,19 @@ Anybody can write a folder that looks like a run. So a run shows nothing by itse
 
 A series belongs to one version of the tool. After a change of the source, runs go to the series `trial`, which nothing reports, until somebody freezes a new one.
 
+## The 16 runs of `s351-gcc`
+
+The paper's checker ran out of time on this pair, so nothing obliges us to prove it. A proof exists all the same, and it is not an induction like the others. The contract allows the counts 0 to 15. Each of them sends both functions along one path from entry to return, whatever the arrays hold. The graph of the proof has one edge for each count, and an edge holds the two complete paths.
+
+So 16 is the number of runs, and not of rounds. The scalar loop goes round once for each `i` in 0, 5, 10 and so on below `8 * count - 5`, and the loop with vectors does four rounds at once:
+
+| Count | 0 | 1 | 2 | 3 | 7 | 14 | 15 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rounds of the scalar loop | 0 | 1 | 3 | 4 | 11 | 22 | 23 |
+| Rounds with vectors, and single rounds after them | 0 | 0 + 1 | 0 + 3 | 1 + 0 | 2 + 3 | 5 + 2 | 5 + 3 |
+
+With a count of 15 the last `i` is 110. The checker asks the solver, once for every place where a path could turn off, whether an allowed count goes there, and the answer has to be no each time. `tests/test_parity_s351.py` takes out the run of each count in turn. Every time one of the questions gets the answer yes, with exactly that count. The same happens if the run for 15 loses the last round of its loop or its last block.
+
 ## Four oddities
 
 - The archived logs come from versions of the checker that were never published, and the oldest public version did not really compare memory at the end. `erratum.py` shows this on a small pair of programs. The pinned version is free of the flaw.

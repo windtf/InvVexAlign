@@ -51,7 +51,14 @@ checks = ["tests/test_parity.py::test_the_gates_ask_for_the_right_comparisons"]
 gate = "C"
 due = "M5"
 needs = "s351-gcc is run like the others, with a budget fixed in advance. UNKNOWN is a permitted answer for it alone."
-checks = []
+checks = [
+    "tests/test_parity_s351.py::test_each_count_has_a_run_of_its_own",
+    "tests/test_parity_s351.py::test_no_other_run_is_possible",
+    "tests/test_parity_s351.py::test_a_missing_run_is_noticed",
+    "tests/test_parity_s351.py::test_the_longest_run_cannot_lose_its_last_step",
+    "tests/test_parity_s351.py::test_the_longest_run_cannot_lose_the_last_round_of_its_loop",
+]
+missing = "a run for the record"
 
 [conditions."1.2-separate"]
 gate = "C"

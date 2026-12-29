@@ -160,7 +160,6 @@
    "name": "the 59 comparisons of the paper",
    "conditions": 6,
    "without a test": [
-    "1.2-s351",
     "1.2-separate",
     "4.3-tsvc",
     "4.3-labels"

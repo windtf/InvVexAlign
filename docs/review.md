@@ -4,6 +4,11 @@ The review found nine faults, R1 to R9. This page says for each one what was wro
 
 `make review` repeats the evidence. For each finding it unpacks two commits, the one that had the fault and one with the repair. It puts the tests of the second into the first, and runs them in both. [review.toml](review.toml) names the commits, the tests and the files that the old commit needs to run them. [review.json](review.json) keeps how each test ended on the old code, with its complaint. A *control* is a genuine case that has to pass on both sides. It shows that the others fail because of the finding, and not because they cannot run there.
 
+Two things in the review are no faults, but questions. Their answers are elsewhere:
+
+- *Which library fails, how, and when can the workaround go?* [exceptions.md](exceptions.md) has 56 rows, one for each place where we do not follow a library. Each has the smallest example, what a judge says, and the condition for deleting our own way. The counts of 128 and 132 missing operations, which did not agree, are gone: 112 of the 233 operations with a meaning of our own turned out to be needless. angr lacks 50 of the other 121, and `tests/test_operations.py` counts them.
+- *What do the 16 rounds of `s351-gcc` measure?* They are [16 complete runs](../parity/README.md#the-16-runs-of-s351-gcc), one for each count from 0 to 15, and not rounds of a loop.
+
 ## R1: A changed label can hide an open question of a proof
 
 **What was wrong.** Every question of a proof has a row in `obligations/index.json`. The row says what kind of question it is, and the checker decided by that word whether the claim of equivalence needs it. The word came from the bundle. So an open question about the results could be called a `rank`, which only matters for termination, and the bundle was accepted. The tool never wrote such a bundle. But the checker is there for bundles that somebody else wrote.
