@@ -123,14 +123,14 @@ cases. [binding.json](binding.json) has the results.
 
 | | both bit-flip proofs | `s000`, with vectors |
 | --- | ---: | ---: |
-| Obligations | 176 | 80 |
+| Obligations | 178 | 80 |
 | Same names, kinds and expected answers | all | all |
-| Assertions that are the same term after simplification | 4,481 | 1,855 |
+| Assertions that are the same term after simplification | 4,526 | 1,855 |
 | Assertions that the library proves equivalent | 41 | 0 |
 | Assertions that differ | 0 | 0 |
 | Same answers from the pinned program | all | all |
 
-So the library can do it, as fast as our modules and its files are a seventh shorter. It would not
+So the library can do it, as fast as our modules and its files are a sixth shorter. It would not
 spare us anything, though, for three reasons.
 
 1. **The clean recheck needs these parts anyway.** It builds every obligation again and compares it with the saved one. For that it constructs terms, substitutes, reads and prints, with the standard library alone. If the search used the library for the same things, there would be two complete implementations, and one more way for them to differ.
