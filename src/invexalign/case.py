@@ -17,7 +17,7 @@ import hashlib
 import pathlib
 import re
 import tomllib
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field, fields
 from itertools import combinations, pairwise
 from typing import Any
@@ -240,7 +240,9 @@ def _side(table: _Table, folder: pathlib.Path, contract: Contract, schema: int) 
     if not re.fullmatch(r"[0-9a-f]{64}", digest):
         raise CaseError(f"{table.name('sha256')} must be 64 lower-case hex digits")
     arguments = table.take("arguments", dict, required=True)
-    given = _places(table.name("arguments"), arguments, {i.name: i.bits for i in contract.inputs}, abi)
+    #: Nobody needs the stack pointer any more if the function does not return.
+    preserved = (*abi.callee_saved, *((abi.stack_pointer,) if contract.before_return else ()))
+    given = _places(table.name("arguments"), arguments, {i.name: i.bits for i in contract.inputs}, abi, preserved)
     used: set[tuple[str, int]] = set()
     for name, place in given.items():
         bits = {(place.register, place.low + n) for n in range(place.width)}
@@ -252,13 +254,13 @@ def _side(table: _Table, folder: pathlib.Path, contract: Contract, schema: int) 
     clobbers: tuple[str, ...] = ()
     if schema >= 2:
         results = table.take("results", dict, {})
-        left = _places(table.name("results"), results, {r.name: r.bits for r in contract.results}, abi)
+        left = _places(table.name("results"), results, {r.name: r.bits for r in contract.results}, abi, preserved)
         clobbers = table.list_of("clobbers", str, ())
-        if unknown := [name for name in clobbers if name not in abi.callee_saved]:
+        if unknown := [name for name in clobbers if name not in preserved]:
             raise CaseError(f"{table.name('clobbers')}: {abi.name} does not ask a function to preserve {unknown[0]}")
     # What carries a result cannot also be preserved.
     taken = {place.register for place in left.values()}
-    lost = {*clobbers, *(name for name in abi.callee_saved if abi.find(name).register in taken)}
+    lost = {*clobbers, *(name for name in preserved if abi.find(name).register in taken)}
     flags_in = {arguments[name] for name, place in given.items() if place.register == isa.FLAG_WORD}
     flags_out = {results[name] for name, place in left.items() if place.register == isa.FLAG_WORD}
     side = Side(
@@ -273,11 +275,11 @@ def _side(table: _Table, folder: pathlib.Path, contract: Contract, schema: int) 
     return side
 
 
-def _places(where: str, named: Mapping[str, Any], wanted: Mapping[str, int], abi: isa.Abi) -> dict[str, isa.Place]:
+def _places(where: str, named: Mapping[str, Any], wanted: Mapping[str, int], abi: isa.Abi, preserved: Collection[str]) -> dict[str, isa.Place]:
     """Where each input or result is, for registers that a caller can put something into and look at."""
     if named.keys() != wanted.keys():
         raise CaseError(f"{where} must name a register for each of {', '.join(wanted) or 'nothing'}")
-    reserved = {abi.stack_pointer, abi.link_register, *abi.fixed, *abi.shared, *isa.FLAGS}
+    reserved = {abi.stack_pointer, abi.link_register, *abi.fixed, *abi.shared, *isa.FLAGS} - {*preserved}
     found = {}
     for name, register in named.items():
         try:
@@ -296,7 +298,7 @@ def _contract(table: _Table, schema: int, abis: Sequence[isa.Abi | None]) -> Con
     symbols = {i.name: var(i.name, i.bits) for i in inputs}
     regions, apart, profile = [], (), STRICT
     results: tuple[Result, ...] = ()
-    compares_memory, shared_stack = True, False
+    compares_memory, shared_stack, before_return = True, False, False
     indices, rounds, two_nans = None, None, True
     if "buffer" in table.data:
         regions.append(_region(table.table("buffer"), symbols, "buffer"))
@@ -309,6 +311,7 @@ def _contract(table: _Table, schema: int, abis: Sequence[isa.Abi | None]) -> Con
         results = tuple(Result(*item) for item in _named(table, "results", "a result", schema).items())
         compares_memory = _choice(table, "memory", "compared", "ignored")
         shared_stack = not _choice(table, "frames", "private", "shared")
+        before_return = not _choice(table, "ends", "after the return", "before the return")
         if (bounds := table.list_of("indices", int, ())) and (len(bounds) != 2 or not 0 <= bounds[0] <= bounds[1] < 1 << 64):
             raise CaseError(f"{table.name('indices')} must be the lowest and the highest value that an index register may have")
         indices = range(bounds[0], bounds[1] + 1) if bounds else None
@@ -316,14 +319,17 @@ def _contract(table: _Table, schema: int, abis: Sequence[isa.Abi | None]) -> Con
         if rounds is not None and rounds < 1:
             raise CaseError(f"{table.name('rounds')} must be at least 1")
         two_nans = _choice(table, "nans", "any", "at most one")
-        if profile != HISTORICAL and (shared_stack or not compares_memory or indices is not None or rounds is not None or not two_nans):
-            raise CaseError(f"{table.where}: only a {HISTORICAL} contract can have a shared stack, ignore memory, or leave out some runs")
+        changed = shared_stack, before_return, not compares_memory, indices is not None, rounds is not None, not two_nans
+        if profile != HISTORICAL and any(changed):
+            what = "have a shared stack, ignore memory, end before the return, or leave out some runs"
+            raise CaseError(f"{table.where}: only a {HISTORICAL} contract can {what}")
     returns = table.take("returns", int)
     if returns is not None and returns not in (8, 16, 32, 64):
         raise CaseError(f"{table.name('returns')} must be 8, 16, 32 or 64 bits")
-    stack = table.take("stack", int, 4096)
-    if stack < 0 or stack % 16 or stack > 1 << 30:
-        raise CaseError(f"{table.name('stack')} must be a multiple of 16 bytes, up to 1 GiB")
+    stack, above = table.take("stack", int, 4096), table.take("stack_above", int, 0) if before_return else 0
+    for key, size in (("stack", stack), ("stack_above", above)):
+        if size < 0 or size % 16 or size > 1 << 30:
+            raise CaseError(f"{table.name(key)} must be a multiple of 16 bytes, up to 1 GiB")
     # A historical contract can also speak about what only one of the functions starts with.
     entry = _state(*abis) if profile == HISTORICAL else {}
     contract = Contract(
@@ -341,6 +347,8 @@ def _contract(table: _Table, schema: int, abis: Sequence[isa.Abi | None]) -> Con
         indices=indices,
         rounds=rounds,
         two_nans=two_nans,
+        before_return=before_return,
+        stack_above=above,
     )
     if not contract.outputs and not (compares_memory and (regions or profile == HISTORICAL)):
         raise CaseError("the contract has no output: give it a buffer or a return value")

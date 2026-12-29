@@ -274,7 +274,18 @@ def x86_64() -> Iterator[Sample]:
     yield s("jne", "mov ecx, esi", "xor eax, eax", "1:", "add eax, dword ptr [rdi + 4*rcx]", "sub rcx, 1", "jae 1b")
 
     padding = "nop word ptr cs:[rax + rax]"
-    for code in ("nop", "nop dword ptr [rax + rax]", "nop word ptr [rax + rax]", padding, f"data16 {padding}", "data16 nop", "xchg ax, ax", "endbr64"):
+    registers = ("nop eax", "nop cx", "nop r9")
+    for code in (
+        "nop",
+        "nop dword ptr [rax + rax]",
+        "nop word ptr [rax + rax]",
+        *registers,
+        padding,
+        f"data16 {padding}",
+        "data16 nop",
+        "xchg ax, ax",
+        "endbr64",
+    ):
         yield s("endbr64" if code == "endbr64" else "nop", code, "mov eax, edx")
     yield s("ret", "mov eax, edx", ".byte 0xf3, 0xc3")  # "repz ret", as older compilers wrote it
 

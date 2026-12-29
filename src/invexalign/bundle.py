@@ -71,6 +71,8 @@ def model(problem: Problem) -> Iterator[str]:
             yield "The stack frame of each function is an array of its own, apart from public memory, whatever the stack pointer is."
         if not problem.contract.compares_memory:
             yield "Nobody looks at memory afterwards. Only the results in registers are compared."
+        if problem.contract.before_return:
+            yield "Each function ends just before its return instruction. Where that would go is not part of the claim, and may well be nowhere."
     elif any(isinstance(e, Check) for e in events):
         yield "The named memory and the stacks are ordinary memory: a valid access does not fault, unless its instruction needs an aligned address."
     else:
@@ -335,6 +337,7 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
     further = [a.note for a in problem.assumptions() if a.note not in assumed]
     counters: dict[str, Any] = {
         "tests": dict(Counter(p.sample.split for p in outcome.pairs)),
+        **({"tests without an end": outcome.endless} if outcome.endless else {}),
         "training states": sum(len(e.visits) for _, e in attempt.candidate.explored) if attempt else 0,
         "predicates tried": len(outcome.candidates),
         "nodes": len(attempt.graph.nodes) if attempt else 0,

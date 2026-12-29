@@ -145,6 +145,8 @@ class Outcome:
     problem: Problem
     settings: Settings
     pairs: list[Pair] = field(default_factory=list)
+    #: Tests in which neither function came to an end in time, by name. They say nothing, one way or the other.
+    endless: list[str] = field(default_factory=list)
     candidates: list[Candidate] = field(default_factory=list)
     attempt: Attempt | None = None
     counterexample: Counterexample | None = None

@@ -24,7 +24,7 @@ from .machine import CONSTANTS, PUBLIC, STACK
 from .rules import Obligation, Rules, laws_for
 from .smtlib import Assertion, script
 from .solver import SAT, Budget, Solver, in_parallel
-from .terms import HEAP, Term, add, and_, bv, eq, low, mask, or_, postorder, select, substitute, ule, ult, var, variables
+from .terms import HEAP, Term, add, and_, bv, eq, extract, low, mask, or_, postorder, select, substitute, ule, ult, var, variables
 from .traces import FOUND, Noise, Sample, extent, public_memory, return_slots
 
 #: How far to look. A longer walk or a longer region may exist and be missed.
@@ -111,8 +111,15 @@ def allowed_samples(problem: Problem, runs: Graph, split: str, count: int, solve
         draw = random.Random(name)
         parts = [low(var(i.name, i.bits), min(VARIED, i.bits)) for i in problem.contract.inputs]
         chosen = [Assertion(eq(part, bv(draw.getrandbits(part.sort), part.sort))) for part in parts]  # type: ignore[arg-type]
+        # The solver likes zeros. A function that only reads the lower half of an input should also meet others above it.
+        halved = problem.halved() if number % 4 else []
+        above = [Assertion(eq(extract(63, 32, var(i.name, i.bits)), bv(draw.getrandbits(32), 32))) for i in halved]
+        # With both stacks in the same place every time, everything about one would look like something about the other.
+        stacks = {party.stack0: bv(draw.getrandbits(16), 16) for party in problem.parties if not party.stack0.is_const}
+        placed = [Assertion(eq(extract(19, 4, stack), bits)) for stack, bits in stacks.items()]
         ordinary = _ordinary(problem, question)
-        for more in ([*chosen, *ordinary], ordinary, []):
+        wishes = [[*chosen, *above, *placed], [*above, *placed]] if above else []
+        for more in (*([*wish, *ordinary] for wish in (*wishes, [*chosen, *placed], placed, [])), []):
             answer = solver.run_text(script([*question.assertions, *more], want=question.want), budget)
             if answer.status == SAT:
                 return replace(_sample(problem, question, answer.values, name), split=split)
@@ -160,14 +167,16 @@ def _ordinary(problem: Problem, question: _Question) -> list[Assertion]:
 
     regions = problem.contract.regions
     data = [r.base for r in regions if not r.base.is_const]
-    if not problem.contract.shared_stack:  # else some public addresses are those of a stack
-        data += [address for heap, address, _ in question.cells if heap.endswith(f".{PUBLIC}") and not address.is_const]
+    public = [address for heap, address, _ in question.cells if heap.endswith(f".{PUBLIC}") and not address.is_const]
+    if not problem.contract.shared_stack:
+        data += public
     found = [between(0x10000, address, 1 << 45) for address in data]
+    found += [between(0x10000, address, (1 << 47) - 4096) for address in public]  # a shared stack is at the top
     for party in problem.parties:
         caller = party.return_address
         # The frame lies below the stack pointer. A push must not write over the code of the caller.
-        lowest = (1 << 46) + problem.contract.stack + 4096
-        found += [between(lowest, party.stack0, (1 << 47) - 4096), between(1 << 45, caller, 1 << 46)]
+        lowest, highest = (1 << 46) + problem.contract.stack + 4096, (1 << 47) - 4096 - problem.contract.stack_above
+        found += [between(lowest, party.stack0, highest), between(1 << 45, caller, 1 << 46)]
         found += [region.avoids(caller, add(caller, bv(1, 64))) for region in regions]
         taken = party.function.fixed or (party.function.image,)
         found += [or_(ult(address, bv(first, 64)), ule(bv(end, 64), address)) for first, end in taken for address in data if end > first]

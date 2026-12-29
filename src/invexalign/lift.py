@@ -19,6 +19,7 @@ from itertools import zip_longest
 from typing import Any
 
 import angr
+import pyvex
 from cle.backends.symbol import SymbolType
 
 from . import instructions as listing
@@ -104,6 +105,7 @@ class _Lifter:
         self.shared_stack = contract.shared_stack
         self.indices = contract.indices
         self.two_nans = contract.two_nans
+        self.before_return = contract.before_return
         self.abi = abi
         self.image = project.loader.main_object
         self.symbol = symbol
@@ -228,7 +230,18 @@ class _Lifter:
                 raise Refused(line.mnemonic.replace(" ", "-"), at, difference)
         if irsb.jumpkind == "Ijk_NoDecode" or not starts:
             raise Refused("undecodable", irsb.next.con.value if starts else self._undecodable(address, code))
+        if irsb.jumpkind == "Ijk_Ret" and self.before_return:
+            if (end := lines[-1]).address == address:
+                return _Code(lines, self._nothing(end))
+            leaders.add(end.address)
+            return self._decode(address, leaders)
         return _Code(lines, irsb, tuple(dict.fromkeys(target for target in _ways_out(irsb) if target in self.code)))
+
+    def _nothing(self, line: listing.Instruction) -> pyvex.IRSB:
+        """What a return instruction does if the contract is only about what comes before it."""
+        mark, here = pyvex.stmt.IMark(line.address, line.size, 0), pyvex.expr.Const(pyvex.const.U64(line.address))
+        arch = self.project.arch
+        return pyvex.IRSB.empty_block(arch, line.address, [mark], here, pyvex.IRTypeEnv(arch), "Ijk_Ret", size=line.size)
 
     def _undecodable(self, address: int, code: bytes) -> int:
         """The first instruction that VEX cannot take, when it does not say so itself."""

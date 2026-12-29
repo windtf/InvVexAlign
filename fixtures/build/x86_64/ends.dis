@@ -1,0 +1,120 @@
+ends.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+00000000000014f4 <leave_on_top>:
+    14f4:      	movq	%rdi, %rax
+    14f7:      	pushq	%rdi
+    14f8:      	retq
+
+00000000000014f9 <leave_by_moving>:
+    14f9:      	movq	%rdi, -0x8(%rsp)
+    14fe:      	leaq	-0x8(%rsp), %rsp
+    1503:      	movq	(%rsp), %rax
+    1507:      	retq
+
+0000000000001508 <leave_lower>:
+    1508:      	movq	%rdi, %rax
+    150b:      	pushq	%rdi
+    150c:      	pushq	%rdi
+    150d:      	retq
+
+000000000000150e <twice_by_cases>:
+    150e:      	testq	%rdi, %rdi
+    1511:      	jne	0x1516 <twice_by_cases+0x8>
+    1513:      	xorl	%eax, %eax
+    1515:      	retq
+    1516:      	leaq	(%rdi,%rdi), %rax
+    151a:      	retq
+
+000000000000151b <twice_and_lost>:
+    151b:      	leaq	(%rdi,%rdi), %rax
+    151f:      	addq	$0x8, %rsp
+    1523:      	retq
+
+0000000000001524 <twice_but_at_five>:
+    1524:      	leaq	(%rdi,%rdi), %rax
+    1528:      	cmpq	$0x5, %rdi
+    152c:      	jne	0x1532 <twice_but_at_five+0xe>
+    152e:      	decq	%rax
+    1531:      	retq
+    1532:      	retq
+
+0000000000001533 <keep_above>:
+    1533:      	movq	%rdi, 0x8(%rsp)
+    1538:      	movq	0x8(%rsp), %rax
+    153d:      	retq
+
+000000000000153e <keep_over_the_return>:
+    153e:      	movq	%rdi, (%rsp)
+    1542:      	movq	(%rsp), %rax
+    1546:      	retq
+
+0000000000001547 <keep>:
+    1547:      	movq	%rdi, %rax
+    154a:      	retq
+
+000000000000154b <read_above>:
+    154b:      	movq	0x8(%rsp), %rax
+    1550:      	retq
+
+0000000000001551 <read_above_again>:
+    1551:      	leaq	0x10(%rsp), %rcx
+    1556:      	movq	-0x8(%rcx), %rax
+    155a:      	retq
+
+000000000000155b <find_zero>:
+    155b:      	movq	%rdi, %rax
+    155e:      	cmpl	$0x0, (%rax)
+    1561:      	je	0x1569 <find_zero+0xe>
+    1563:      	addq	$0x4, %rax
+    1567:      	jmp	0x155e <find_zero+0x3>
+    1569:      	retq
+
+000000000000156a <find_zero_by_index>:
+    156a:      	xorl	%ecx, %ecx
+    156c:      	movl	(%rdi,%rcx,4), %edx
+    156f:      	addq	$0x1, %rcx
+    1573:      	testl	%edx, %edx
+    1575:      	jne	0x156c <find_zero_by_index+0x2>
+    1577:      	leaq	-0x4(%rdi,%rcx,4), %rax
+    157c:      	retq
+
+000000000000157d <find_zero_late>:
+    157d:      	movq	%rdi, %rax
+    1580:      	addq	$0x4, %rax
+    1584:      	cmpl	$0x0, (%rax)
+    1587:      	jne	0x1580 <find_zero_late+0x3>
+    1589:      	retq
+
+000000000000158a <fill_by_index>:
+    158a:      	xorl	%ecx, %ecx
+    158c:      	testl	%esi, %esi
+    158e:      	je	0x159b <fill_by_index+0x11>
+    1590:      	movb	$0x1, (%rdi,%rcx)
+    1594:      	addl	$0x1, %ecx
+    1597:      	cmpl	%ecx, %esi
+    1599:      	jne	0x1590 <fill_by_index+0x6>
+    159b:      	retq
+
+000000000000159c <fill_by_pointer>:
+    159c:      	movl	%esi, %eax
+    159e:      	testl	%esi, %esi
+    15a0:      	je	0x15b1 <fill_by_pointer+0x15>
+    15a2:      	addq	%rdi, %rax
+    15a5:      	movb	$0x1, (%rdi)
+    15a8:      	addq	$0x1, %rdi
+    15ac:      	cmpq	%rax, %rdi
+    15af:      	jne	0x15a5 <fill_by_pointer+0x9>
+    15b1:      	retq
+
+00000000000015b2 <fill_unless_large>:
+    15b2:      	cmpq	$0x7fffffff, %rsi       # imm = 0x7FFFFFFF
+    15b9:      	ja	0x15cb <fill_unless_large+0x19>
+    15bb:      	testl	%esi, %esi
+    15bd:      	je	0x15cb <fill_unless_large+0x19>
+    15bf:      	movb	$0x1, (%rdi)
+    15c2:      	addq	$0x1, %rdi
+    15c6:      	subl	$0x1, %esi
+    15c9:      	jne	0x15bf <fill_unless_large+0xd>
+    15cb:      	retq

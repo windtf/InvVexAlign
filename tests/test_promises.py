@@ -12,17 +12,15 @@ import copy
 import functools
 import json
 import re
-import shutil
 
 import pytest
-from building import ARM, ROOT, X86, described
+from building import ARM, ROOT, X86, altered, described, relift
 
 from invexalign import bundle
 from invexalign.case import CaseError, MemoryPlan, from_mapping
 from invexalign.confirm import AGREES
 from invexalign.floats import F64
 from invexalign.graph import END, START
-from invexalign.lift import lift
 from invexalign.recheck import recheck
 from invexalign.replay import rerun
 from invexalign.run import run
@@ -84,6 +82,7 @@ PROVED = {
     "a sum in either order": numbers("add_doubles"),
     "a product in either order": numbers("multiply_doubles"),
     "sums at once and in the other order": sums(),
+    "a run that never returns": pair("two_at_five", "stuck_at_five", {"X": "rdi"}, 32, rounds=2),
     "a predicate from somebody else": helped("(= L.rdi R.rcx)"),
     "a predicate with memory": helped(SAME_ELEMENT, *FILL, predicate_with_memory=True),
 }
@@ -105,6 +104,7 @@ DIFFER = {
 
 OPEN = {
     "a loop that never stops so early": (pair("two_or_three", "two_or_three", {"X": "rdi"}, 32, rounds=1), "tests", "allows none of the planned test inputs"),
+    "a run that never returns, without a promise": (pair("two_at_five", "stuck_at_five", {"X": "rdi"}, 32), "coverage", "incomplete coverage"),
     "a predicate that never holds": (helped("(= L.rdi (bvadd R.rcx #x0000000000000001))"), "alignment", "no alignment describes the test runs"),
     "a predicate that says too little": (helped("(= L.rdi L.rdi)"), "", ""),
 }
@@ -177,11 +177,6 @@ KEPT = [
 ]
 
 
-def relift(some, side):
-    party = getattr(some.case, side)
-    return lift(party.binary, party.symbol, party.abi, some.problem.parties[side == "right"].function.image[0], some.case.contract)
-
-
 @pytest.fixture(scope="module")
 def saved(tmp_path_factory):
     folder = tmp_path_factory.mktemp("promises")
@@ -222,19 +217,6 @@ def test_the_result_says_what_was_promised_and_who_helped(saved):
     assert [name for name, result in said.items() if numbers in result["assumptions"]] == ["sums at once and in the other order"]
     assert said["both promises"]["assistance"] == "none"
     assert said["a predicate with memory"]["assistance"] == f"the alignment predicate {SAME_ELEMENT}"
-
-
-def altered(folder, target, change):
-    """A copy of some evidence in which somebody has changed one file and sealed the folder again."""
-    shutil.copytree(folder, target)
-    file, alter = change
-    data = json.loads((target / file).read_text())
-    alter(data)
-    (target / file).write_text(json.dumps(data, indent=2))
-    manifest = json.loads((target / "manifest.json").read_text())
-    manifest["files"][file] = bundle.digest(target / file)
-    (target / "manifest.json").write_text(json.dumps(manifest))
-    return target
 
 
 CHANGED = {

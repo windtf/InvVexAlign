@@ -107,6 +107,8 @@ class Abi:
     #: is entered, and nobody looks at one after it has returned.
     flags_in: frozenset[str] = frozenset()
     flags_out: frozenset[str] = frozenset()
+    #: Whether the function has to put the stack pointer back.
+    restores_stack: bool = True
 
     @property
     def return_slot(self) -> int:
@@ -135,7 +137,8 @@ class Abi:
         if not (clobbers or flags_in or flags_out):
             return self
         kept = tuple(name for name in self.callee_saved if name not in clobbers)
-        return replace(self, callee_saved=kept, flags_in=frozenset(flags_in), flags_out=frozenset(flags_out))
+        restores = self.restores_stack and self.stack_pointer not in clobbers
+        return replace(self, callee_saved=kept, flags_in=frozenset(flags_in), flags_out=frozenset(flags_out), restores_stack=restores)
 
 
 _X86 = (

@@ -41,6 +41,10 @@ FUNCTION(two_or_three,
          "movl $1, %eax\n testl %edi, %edi\n jne 1f\n movl $2, %eax\n"
          "1: addl $1, %eax\n cmpl $3, %eax\n jbe 1b\n ret");
 
+/* 1, but 2 if X is five. The second function never returns then. */
+FUNCTION(two_at_five, "movl $1, %eax\n movl $2, %ecx\n cmpq $5, %rdi\n cmoveq %rcx, %rax\n ret");
+FUNCTION(stuck_at_five, "movl $1, %eax\n cmpq $5, %rdi\n jne 2f\n 1: jmp 1b\n 2: ret");
+
 /* The sum of the numbers below N, up and down. */
 FUNCTION(sum_down,
          "xorl %eax, %eax\n testq %rdi, %rdi\n je 2f\n"

@@ -63,6 +63,7 @@ LIBRARIES = {
     "frames": ["frames.c", "-fno-omit-frame-pointer", "-mno-omit-leaf-frame-pointer"],
     "places": ["places.c"],
     "promises": ["promises.c"],
+    "ends": ["ends.c"],
     "faults": ["faults.c"],
 }
 #: Programs that lie where a linker script puts them.

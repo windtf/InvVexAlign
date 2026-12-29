@@ -10,12 +10,13 @@ import pytest
 from mutants import CASES, entry
 from samples import SAMPLES
 
+from invexalign import case
 from invexalign.cli import main
 from invexalign.forms import FORMS
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROOFS = ["bitflip-x86", "bitflip-cross"]
-PAGES = ["README.md", "docs/benchmark.md", "docs/mutants.md", "docs/reuse.md", *(f"proofs/{name}.md" for name in PROOFS)]
+PAGES = ["README.md", "docs/benchmark.md", "docs/contracts.md", "docs/mutants.md", "docs/reuse.md", *(f"proofs/{name}.md" for name in PROOFS)]
 FENCE = re.compile(r"^```(\w+)(?: from=(\S+))?\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 WORDS = {"seven": 7, "eight": 8, "nine": 9, "twelve": 12}
 
@@ -115,6 +116,21 @@ def test_the_page_gives_trace_rows_for_every_edge(name):
 
 def test_the_readme_shows_the_minimal_case():
     assert text("cases/minimal.toml") in fences("README.md", "toml")
+
+
+def test_the_page_about_contracts_shows_valid_settings():
+    """Each block of the page fits into a case, and each setting that it explains exists."""
+    page, known = text("docs/contracts.md"), text("src/invexalign/case.py")
+    ends, conditions, search = map(tomllib.loads, fences("docs/contracts.md", "toml"))
+    whole = tomllib.loads(text("cases/minimal.toml")) | {"schema": 2}
+    unusual = whole | {"left": whole["left"] | ends["left"], "right": whole["right"] | ends["left"], "contract": ends["contract"]}
+    assert case.from_mapping(unusual, ROOT / "cases").contract.outputs
+    pointer = {"P": "rdi", "N": "rsi"}
+    sides = {side: whole[side] | {"arguments": pointer} for side in ("left", "right")}
+    stated = {"inputs": {"P": 64, "N": 64}, "profile": "historical", **conditions["contract"]}
+    assert len(case.from_mapping(whole | sides | {"contract": stated} | search, ROOT / "cases").contract.assume) == 2
+    settings = {name for names in re.findall(r"^\| (`\w+\.\w+[^|]*)\|", page, re.MULTILINE) for name in re.findall(r"`\w+\.(\w+)", names)}
+    assert len(settings) >= 9 and all(f'"{name}"' in known for name in settings), settings
 
 
 def test_the_readme_counts_right():

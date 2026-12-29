@@ -22,10 +22,10 @@ from . import native as process
 from .confirm import AGREES, DISAGREES, SIDES, SKIPPED, Replay, Replayer
 from .contract import HISTORICAL, Party, Problem
 from .isa import FLAG_WORD
-from .machine import PUBLIC, RETURNED, STACK, Fault, Trace, run
+from .machine import EXIT, PUBLIC, RETURNED, STACK, Fault, Trace
 from .native import EXECUTE, PAGE, READ, WRITE, Area
 from .terms import mask
-from .traces import Ending, Output, Sample, Setup, flag_mask, output_of, prepare, results_in
+from .traces import Ending, Output, Sample, Setup, flag_mask, output_of, prepare, results_in, start
 
 #: Longest run of the lifted code, in blocks, and of the others, in seconds.
 BLOCKS, SECONDS = 1 << 20, 20
@@ -61,6 +61,14 @@ class Job:
     def flags(self) -> int:
         """The condition flags that the caller has set, in the processor's own word."""
         return self.setup.registers["cc_dep1"] & flag_mask(self.party) if self.party.abi.flags_in else 0
+
+    @property
+    def ends(self) -> tuple[int, ...]:
+        """The return instructions, if the contract is only about what comes before them."""
+        if not self.problem.contract.before_return:
+            return ()
+        function = self.party.function
+        return tuple(function.address + int(at, 16) for at in function.blocks if EXIT in function.successors(at))
 
     @property
     def open(self) -> bool:
@@ -197,11 +205,13 @@ def unicorn(job: Job) -> Observed:
 
     # On x86-64 it drops the upper bits of an address without a word, and then uses another place.
     ends = [end for places in setup.layout.values() for _, end, _ in places if end < 1 << 64]
-    used = [setup.return_address, *ends, *(page * PAGE for page in job.trace.pages)]
+    stops = job.ends or (setup.return_address,)
+    used = [*stops, *ends, *(page * PAGE for page in job.trace.pages)]
     if abi.isa == "x86_64" and max(used) >= UNICORN_REACHES:
         raise Skip(f"unicorn cannot use the address {max(used):#x}")
     try:
-        open_pages(setup.return_address, 1)
+        if not job.ends:
+            open_pages(setup.return_address, 1)
         for area in _memory(job, loaded, {}):
             open_pages(area.address, len(area.data))
             machine.mem_write(area.address, area.data)
@@ -241,9 +251,11 @@ def unicorn(job: Job) -> Observed:
     machine.hook_add(uc.UC_HOOK_BLOCK, block)
     machine.hook_add(uc.UC_HOOK_MEM_READ | uc.UC_HOOK_MEM_WRITE, access)
     machine.hook_add(uc.UC_HOOK_MEM_READ_UNMAPPED | uc.UC_HOOK_MEM_WRITE_UNMAPPED, missing)
+    for stop in stops[1:]:
+        machine.hook_add(uc.UC_HOOK_CODE, lambda *_: machine.emu_stop(), begin=stop, end=stop)
     ending = ""
     try:
-        machine.emu_start(job.party.function.address, setup.return_address, timeout=SECONDS * 1_000_000)
+        machine.emu_start(job.party.function.address, stops[0], timeout=SECONDS * 1_000_000)
     except uc.UcError as problem:
         if problem.errno == uc.UC_ERR_INSN_INVALID:
             raise Skip("unicorn does not know one of the instructions") from problem
@@ -254,7 +266,7 @@ def unicorn(job: Job) -> Observed:
     if stopped and not watched.stray:
         return Observed(False, stopped[0], detail=f"it was stopped by {stopped[0]}", record=record, accesses=watched.accesses)
     counter = machine.reg_read(names.UC_X86_REG_RIP if abi.isa == "x86_64" else names.UC_ARM64_REG_PC)
-    if ending or watched.stray or counter != setup.return_address:
+    if ending or watched.stray or counter not in stops:
         return Observed(False, detail=watched.stray or ending or "it did not return in time", record=record, accesses=watched.accesses)
     after = {address: machine.mem_read(address, 1)[0] for address in watched.written if address not in job.private}
     changed = {address: byte for address, byte in after.items() if byte != public[address]}
@@ -341,8 +353,8 @@ def native(job: Job) -> Observed:
         if not process.runner(abi.isa) and (line := _taken_for_another(job.party)):
             raise Skip(f"this processor is too old for {line}, and would take it for something else")
         areas = _memory(job, loaded, job.trace.pages)
-        start = setup.registers, job.party.function.address, setup.return_address
-        end = process.call(abi.isa, areas, *start, flags=job.flags, control=control, seconds=SECONDS)
+        way = setup.registers, job.party.function.address, setup.return_address
+        end = process.call(abi.isa, areas, *way, before=job.ends, flags=job.flags, control=control, seconds=SECONDS)
     except process.Unavailable as problem:
         raise Skip(str(problem)) from problem
     if any(page in job.trace.pages for place in loaded.unknown for page in (place.start // PAGE, (place.stop - 1) // PAGE)):
@@ -404,8 +416,7 @@ def replay_on(engines: Sequence[str], binaries: Sequence[pathlib.Path]) -> Repla
         found = []
         for side, party, binary in zip(SIDES, problem.parties, binaries, strict=True):
             setup = prepare(problem, party, sample)
-            trace = run(party.function, setup.registers, setup.memory, setup.layout, BLOCKS, setup.return_address)
-            job = Job(problem, party, sample, setup, binary, trace)
+            job = Job(problem, party, sample, setup, binary, start(problem, party, setup, BLOCKS))
             found += [_replay(name, side, job) for name in engines]
         return found
 

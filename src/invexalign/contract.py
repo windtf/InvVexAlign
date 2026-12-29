@@ -21,7 +21,9 @@ the functions stay inside their memory is then a separate claim, with the
 assumptions that it needs.
 
 Under this profile a contract can also say that a stack frame is memory like any other,
-which the two functions have in common, or that nobody looks at memory afterwards.
+which the two functions have in common, or that nobody looks at memory afterwards. And it
+can be about the moment before the functions return, which is all that the checker of 2019
+speaks about. Then a program may overwrite its return address or lose its stack pointer.
 
 ``diagnostic`` has the rules of ``strict``. It marks a contract that stands in for
 another one, to find out what stops a proof, so its results never count as an
@@ -52,6 +54,7 @@ from .terms import (
     ne,
     not_,
     or_,
+    postorder,
     read,
     scaled,
     select,
@@ -192,6 +195,10 @@ class Contract:
     indices: range | None = None
     rounds: int | None = None
     two_nans: bool = True
+    #: Whether both functions are compared just before their return instructions, whatever these would do.
+    before_return: bool = False
+    #: How many bytes from the entry stack pointer on belong to a function as well. Usually its return address is there.
+    stack_above: int = 0
 
     @property
     def outputs(self) -> tuple[Result, ...]:
@@ -355,7 +362,7 @@ class Problem:
 
     def _environment(self, party: Party) -> Iterator[Assertion]:
         abi, stack0, side = party.abi, party.stack0, party.label
-        depth, slot = self.contract.stack, abi.return_slot
+        depth, slot = self.contract.stack, self.frame(party, writes=False)[1]
         yield Assertion(eq(bvand(stack0, bv(15, 64)), bv(abi.stack_residue, 64)), f"{side}: stack pointer is {abi.stack_residue} modulo 16 at entry")
         yield Assertion(
             and_(ule(bv(depth, 64), stack0), ule(stack0, bv(-1 - slot, 64))),
@@ -373,6 +380,20 @@ class Problem:
             yield Assertion(region.avoids(lowest, highest), f"{side}: {region.name} is disjoint from the private stack")
             if last > first:
                 yield Assertion(region.avoids(bv(first, 64), bv(last, 64)), f"{side}: {region.name} is disjoint from the code image")
+
+    def halved(self) -> list[Input]:
+        """The inputs of 64 bits of which a function takes the lower half alone, as it does with a C ``int``."""
+        taken = set()
+        for party in self.parties:
+            halves = {t.args[0].param for t in postorder(*party.function.terms) if t.op == "extract" and t.param == (31, 0) and t.args[0].op == "var"}
+            carried = {item.name: party.carries(item) for item in self.contract.inputs if item.bits == 64}
+            taken |= {name for name, place in carried.items() if place.low == 0 and party.entry_name(place) in halves}
+        return [item for item in self.contract.inputs if item.name in taken]
+
+    def frame(self, party: Party, writes: bool = True) -> tuple[int, int]:
+        """Where the frame of a function starts and ends, seen from its stack pointer at entry. It may also read its return address."""
+        contract = self.contract
+        return -contract.stack, contract.stack_above if contract.before_return or writes else party.abi.return_slot
 
     # ............................................................ entry, exit
 
@@ -392,7 +413,7 @@ class Problem:
                 yield Fact("abi", same, f"{party.label}.{name} has its entry value")
             if party.function.tables:
                 yield Fact("constants", _held(party), f"{party.label}'s tables of constants hold what its image does")
-            if party.abi.return_slot:
+            if party.abi.return_slot and not self.contract.before_return:
                 stack = var(f"{party.label}.{PUBLIC if self.contract.shared_stack else STACK}", HEAP)
                 yield Fact("abi", eq(read(stack, party.stack0, 8), party.return_address), f"{party.label}: the return address is on the stack")
             for register, value in party.abi.fixed.items():
@@ -423,10 +444,14 @@ class Problem:
             text = f"the {result.bits}-bit return values are equal" if result.name == RETURN_VALUE else f"{result.name} is equal, {result.bits} bits"
             yield Fact("return value", eq(left, right), text)
         for party in self.parties:
-            abi, side = party.abi, party.label
-            yield Fact("return", eq(party.now("pc"), party.return_address), f"{side} returns to its caller")
-            popped = add(party.stack0, bv(abi.return_slot, 64))
-            yield Fact("stack", eq(party.now(abi.stack_pointer), popped), f"{side} restores the stack pointer")
+            abi, side, slot = party.abi, party.label, party.abi.return_slot
+            if self.contract.before_return:
+                slot = 0
+            else:
+                yield Fact("return", eq(party.now("pc"), party.return_address), f"{side} returns to its caller")
+            if abi.restores_stack:
+                popped = add(party.stack0, bv(slot, 64))
+                yield Fact("stack", eq(party.now(abi.stack_pointer), popped), f"{side} restores the stack pointer")
             for name in abi.callee_saved:
                 register, width = abi.view(name)
                 same = eq(low(party.now(register), width), low(party.initially(register), width))
@@ -463,9 +488,9 @@ class Problem:
         if access.region == CONSTANTS:
             offsets = ((sub(access.address, bv(first, 64)), len(data) - access.size) for first, data in party.function.tables)
             return or_(*(ule(offset, bv(last, 64)) for offset, last in offsets if last >= 0))
-        first = zext(add(party.stack0, bv(-self.contract.stack, 64)), 65)
-        slot = party.abi.return_slot if access.kind == "load" else 0
-        end = add(zext(party.stack0, 65), bv(slot, 65))
+        below, above = self.frame(party, writes=access.kind != "load")
+        first = zext(add(party.stack0, bv(below, 64)), 65)
+        end = add(zext(party.stack0, 65), bv(above, 65))
         address = zext(access.address, 65)
         return and_(ule(first, address), ule(add(address, bv(access.size, 65)), end))
 
@@ -474,12 +499,9 @@ class Problem:
 
         Unlike :meth:`permits`, this says nothing about where the frame is.
         """
-        depth = self.contract.stack
-        slot = party.abi.return_slot if access.kind == "load" else 0
-        if access.size > depth + slot:  # the difference below would wrap
-            return FALSE
-        offset = sub(access.address, add(party.stack0, bv(-depth, 64)))
-        return ule(offset, bv(depth + slot - access.size, 64))
+        below, above = self.frame(party, writes=access.kind != "load")
+        offset = sub(access.address, add(party.stack0, bv(below, 64)))
+        return ule(offset, bv(above - below - access.size, 64)) if access.size <= above - below else FALSE
 
     def outside_changed(self, before: Term, after: Term) -> Term:
         """Some byte outside the writable public regions is different."""

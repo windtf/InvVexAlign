@@ -34,8 +34,10 @@ COEFFICIENTS = ((1, 1), (1, 2), (2, 1), (1, 4), (4, 1), (1, 8), (8, 1), (1, 16),
 WORD = 1 << 64
 #: How many graphs to build before choosing the one to try first.
 BATCH = 12
-#: How many pairs of runs to list one by one, and how many short runs of each side to try for a test.
-LISTED, SHORT = 1000, 30
+#: How many pairs of runs to list one by one, and how many short runs of each side and pairs of them to try for a test.
+LISTED, SHORT, PAIRS = 1000, 30, 150
+#: How often these short runs go round a loop, unless the contract says something else.
+LAPS = 4
 
 
 @dataclass(frozen=True)
@@ -449,12 +451,17 @@ def every_run(problem: Problem) -> Candidate:
     return candidate
 
 
-def short_runs(problem: Problem) -> Graph:
-    """Pairs of runs in which to look for a test, if the contract promises something about whole runs."""
-    if not problem.contract.left_out:
+def short_runs(problem: Problem, needed: bool = False) -> Graph:
+    """Pairs of runs in which to look for a test.
+
+    They are ``needed`` if most other runs have no end. They also are if the contract promises something about whole runs.
+    """
+    if not (needed or problem.contract.left_out):
         return Graph(())
-    runs = (sorted(_runs(party.function, problem.contract.rounds or 2), key=len)[:SHORT] for party in problem.parties)
-    return make_graph(Edge(u, v) for u, v in product(*runs))
+    rounds = problem.contract.rounds or (LAPS if needed else 2)
+    runs = (sorted(_runs(party.function, rounds), key=len)[:SHORT] for party in problem.parties)
+    pairs = sorted(product(*runs), key=lambda pair: len(pair[0]) + len(pair[1]))
+    return make_graph(Edge(u, v) for u, v in pairs[:PAIRS])
 
 
 def _runs(function: Function, rounds: int) -> list[Path]:

@@ -41,7 +41,7 @@ from .machine import PUBLIC, STACK, Path, Runner
 from .smtlib import Assertion, script
 from .solver import SAT, UNSAT
 from .terms import FALSE, TRUE, Term, and_, bv, eq, not_, or_, postorder, substitute, ule, ult
-from .traces import too_often
+from .traces import left_out
 
 Invariants = Mapping[Node, tuple[Fact, ...]]
 
@@ -432,7 +432,7 @@ def uncovered(problem: Problem, graph: Graph, node: Node) -> list[tuple[Path, Pa
     found = []
     queue: list[tuple[Path, Path]] = [((node[0],), (node[1],))]
     for u, v in queue:
-        if too_often(problem, u) or too_often(problem, v):  # the contract leaves out such a run
+        if left_out(problem, left, u) or left_out(problem, right, v):
             continue
         if any(is_prefix(e.left, u) and is_prefix(e.right, v) for e in edges):
             continue

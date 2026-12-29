@@ -25,7 +25,7 @@ from signal import Signals
 
 from .contract import ASSUMED, HISTORICAL, Party, Problem, Region, merged
 from .isa import FLAGS_AS_THEY_ARE
-from .machine import CONSTANTS, ENTRY, LEFT_OUT, PUBLIC, RETURNED, STACK, UNFINISHED, Fault, Layout, Path, Trace, run
+from .machine import CONSTANTS, ENTRY, LEFT_OUT, PUBLIC, RETURNED, STACK, UNFINISHED, Fault, Function, Layout, Path, Trace, run
 from .terms import HeapValue, evaluate, mask
 
 TRAINING, HELD_OUT, BLIND, FOUND = "training", "held-out", "blind", "found by the solver"
@@ -216,6 +216,14 @@ def _samples(problem: Problem, plan: TestPlan, split: str, counts: tuple[int, ..
             name = str(region.base.param)
             bases[name] = max(16, region.align, bases.get(name, 0))
     lengths = list(dict.fromkeys(str(r.count.param) for r in contract.regions if not r.count.is_const))
+    tops = _stack_pointers(problem)
+    halved = [item for item in problem.halved() if item.name not in (*bases, *lengths, *tops)]
+
+    def littered(values: dict[str, int]) -> dict[str, int]:
+        """The same inputs with something above those of which a function reads the lower half, where a caller may leave it."""
+        found = values | {i.name: values[i.name] & mask(32) | draw.getrandbits(32) << 32 for i in halved}
+        return found if all(evaluate(term, found) for _, term in contract.on_inputs) else values
+
     if not bases:
         for number in range(plan.samples):
             corner = number % 3 != 2
@@ -228,6 +236,9 @@ def _samples(problem: Problem, plan: TestPlan, split: str, counts: tuple[int, ..
                 pattern = "random" if again % 2 == 0 else plan.patterns[number % len(plan.patterns)]
             else:
                 values |= _chosen(plan, draw)
+            values |= {name: _top(draw) + residue for name, residue in tops.items()}
+            if number % 2:
+                values = littered(values)
             seed = f"{plan.seed}/{split}/{number}"
             yield Sample(f"{split}-{number}", split, values, _contents(contract.regions, values, pattern, draw), seed, background=_background(problem, seed))
         return
@@ -238,14 +249,27 @@ def _samples(problem: Problem, plan: TestPlan, split: str, counts: tuple[int, ..
                 name = f"{split}-{size}-{residue}-{pattern}"
                 for _ in range(TRIES):
                     values = {i.name: draw.getrandbits(i.bits) for i in contract.inputs} | _chosen(plan, draw)
+                    values |= {name: _top(draw) + residue for name, residue in tops.items()}
                     for base, align in bases.items():
                         values[base] = (draw.randrange(0x10000000, 0x700000000000) & -align) + residue
                     for place, length in enumerate(lengths):
                         values[length] = size if place == 0 else draw.choice(counts)
                     if all(evaluate(term, values) for _, term in contract.on_inputs):
                         break
+                values = littered(values)
                 seed = f"{plan.seed}/{name}"
                 yield Sample(name, split, values, _contents(contract.regions, values, pattern, draw), seed, background=_background(problem, seed))
+
+
+def _stack_pointers(problem: Problem) -> dict[str, int]:
+    """The inputs that are in a stack pointer, each with what it usually is modulo 16."""
+    inputs = problem.contract.inputs
+    return {i.name: p.abi.stack_residue for p in problem.parties for i in inputs if p.carries(i).register == p.abi.stack_pointer}
+
+
+def _top(draw: random.Random) -> int:
+    """Where a stack may be in a process: a multiple of 16."""
+    return draw.randrange(0x7FF000000000, 0x7FFFFF000000) & ~0xF
 
 
 def smaller(problem: Problem, plan: TestPlan, sample: Sample, first: Collection[str] = ()) -> Iterator[Sample]:
@@ -272,8 +296,9 @@ def rounder(problem: Problem, plan: TestPlan, sample: Sample) -> Iterator[Sample
 
 
 def _free(problem: Problem, plan: TestPlan, sample: Sample) -> list[tuple[str, int]]:
-    """The inputs that nobody has chosen: not where a region lies, not how long it is, and not what the plan has values for."""
-    chosen = {str(term.param) for r in problem.contract.regions for term in (r.base, r.count) if not term.is_const} | set(plan.values)
+    """The inputs that nobody has chosen: not where a region or a stack lies, not how long it is, and not what the plan has values for."""
+    chosen = {str(term.param) for r in problem.contract.regions for term in (r.base, r.count) if not term.is_const}
+    chosen |= {*plan.values, *_stack_pointers(problem)}
     return [(name, value) for name, value in sample.inputs.items() if name not in chosen]
 
 
@@ -342,36 +367,36 @@ def prepare(problem: Problem, party: Party, sample: Sample) -> Setup:
     registers |= {name: more.getrandbits(bits) for name, bits in abi.registers.items() if name not in registers}
     both = random.Random(f"{sample.seed}/shared")
     registers |= {name: both.randrange(count) for name, count in abi.shared.items()}
-    depth, shared = problem.contract.stack, problem.contract.shared_stack
-    where = both if shared else draw
-    stack0 = (where.randrange(0x7FF000000000, 0x7FFFFF000000) & ~0xF) + abi.stack_residue
+    contract = problem.contract
+    where = both if contract.shared_stack else draw
+    stack0 = _top(where) + abi.stack_residue
     return_address = where.randrange(0x10000, 0x7F0000000000)
+    registers[abi.stack_pointer] = stack0
     if abi.flags_in:
         registers |= {"cc_op": FLAGS_AS_THEY_ARE, "cc_dep1": registers["cc_dep1"] & flag_mask(party)}
-    for item in problem.contract.inputs:
+    for item in contract.inputs:
         place = party.carries(item)
         name = party.entry_name(place)
         registers[name] = place.put(registers[name], sample.inputs[item.name])
-    registers[abi.stack_pointer] = stack0
     registers |= abi.fixed
     registers |= {name: sample.registers[v] for name in registers if (v := f"{party.label}.{name}") in sample.registers}
     stack0 = registers[abi.stack_pointer]
     # No caller has code between two instructions, so nothing can depend on a return address there.
     return_address = sample.registers.get(str(party.return_address.param), return_address) & -abi.code_align
-    stack: dict[int, int] = {}
     if abi.link_register:
         registers[abi.link_register] = return_address
-    else:
-        stack = {stack0 + i: b for i, b in enumerate(return_address.to_bytes(abi.return_slot, "little"))}
+    # Before the return, there is nothing special about the place of the address.
+    slot = b"" if contract.before_return else return_address.to_bytes(8, "little")[: abi.return_slot]
+    stack = {stack0 + i: b for i, b in enumerate(slot)}
     noise = sample.stacks.get(party.label) or Noise(draw.getrandbits(32))
     public, private = public_memory(problem, sample), HeapValue({**sample.cells.get(party.label, {}), **stack}, noise)
     layout = {
         PUBLIC: open_memory(problem, sample.inputs),
-        STACK: ((stack0 - depth, stack0, True), (stack0 - depth, stack0 + abi.return_slot, False)),
+        STACK: tuple((stack0 + first, stack0 + end, writes) for writes in (True, False) for first, end in (problem.frame(party, writes),)),
     }
-    if shared:
+    if contract.shared_stack:
         layout[STACK] = ()
-        public = public.stored(stack0, *return_address.to_bytes(abi.return_slot, "little"))
+        public = public.stored(stack0, *slot)
     memory = {PUBLIC: public, STACK: private}
     if tables := party.function.tables:
         layout[CONSTANTS] = tuple((first, first + len(data), False) for first, data in tables)
@@ -393,7 +418,9 @@ def return_slots(problem: Problem, sample: Sample) -> dict[str, list[range]]:
     """The same for a test, by the name that ``cells`` has for the memory where they are."""
     found: dict[str, list[range]] = {PUBLIC: []}
     for party in problem.parties:
-        found.setdefault(PUBLIC if problem.contract.shared_stack else party.label, []).append(return_slot(party, prepare(problem, party, sample)))
+        here = found.setdefault(PUBLIC if problem.contract.shared_stack else party.label, [])
+        if not problem.contract.before_return:
+            here.append(return_slot(party, prepare(problem, party, sample)))
     return found
 
 
@@ -416,6 +443,12 @@ def open_memory(problem: Problem, inputs: Mapping[str, int]) -> tuple[tuple[int,
     return tuple((place.start, place.stop, places is writable) for places in (writable, readable) for place in places)
 
 
+def start(problem: Problem, party: Party, setup: Setup, limit: int) -> Trace:
+    """Run one function from the state that was made for it."""
+    caller = None if problem.contract.before_return else setup.return_address
+    return run(party.function, setup.registers, setup.memory, setup.layout, limit, caller)
+
+
 def observe(problem: Problem, sample: Sample, limit: int) -> Pair | None:
     """Run both functions on one sample, each on its own copy of the input.
 
@@ -428,7 +461,7 @@ def observe(problem: Problem, sample: Sample, limit: int) -> Pair | None:
         for register in party.abi.registers:
             ghosts[party.initially(register).param] = setup.registers[register]  # type: ignore[index]
         ghosts[party.return_address.param] = setup.return_address  # type: ignore[index]
-        traces.append(run(party.function, setup.registers, setup.memory, setup.layout, limit, setup.return_address))
+        traces.append(start(problem, party, setup, limit))
     if any(trace.status == LEFT_OUT or too_often(problem, (s.location for s in trace.snapshots)) for trace in traces):
         return None
     # Every public address may be used under a historical contract, so only an access over the end of the address
@@ -436,16 +469,31 @@ def observe(problem: Problem, sample: Sample, limit: int) -> Pair | None:
     if problem.contract.profile == HISTORICAL and any(trace.strayed == PUBLIC for trace in traces):
         return None
     pair = Pair(sample, ghosts, *traces)
-    start = pair.environment((problem.parties[0].label, problem.parties[1].label), 0, 0)
-    broken = [fact for fact in (*problem.everywhere, *problem.at_entry) if not evaluate(fact.term, start)]
+    first = pair.environment((problem.parties[0].label, problem.parties[1].label), 0, 0)
+    broken = [fact for fact in (*problem.everywhere, *problem.at_entry) if not evaluate(fact.term, first)]
     if wrong := next((fact for fact in broken if fact.kind != ASSUMED), None):
         raise AssertionError(f"sample {sample.id} was set up wrongly: {wrong.text} does not hold")
-    return pair if not broken and all(evaluate(a.term, start) for a in problem.domain()) else None
+    return pair if not broken and all(evaluate(a.term, first) for a in problem.domain()) else None
 
 
 def too_often(problem: Problem, run: Iterable[str]) -> bool:
     """Whether a run enters some block more often than the contract is about."""
     return (rounds := problem.contract.rounds) is not None and max(Counter(run).values()) > rounds
+
+
+def left_out(problem: Problem, function: Function, beginning: Path) -> bool:
+    """Whether the contract is about no run with this beginning, because each enters some block too often before it returns."""
+    if (rounds := problem.contract.rounds) is None:
+        return False
+    if too_often(problem, beginning):
+        return True
+    entered = Counter(beginning)
+    reached = [beginning[-1]]
+    for here in reached:
+        if here not in function.blocks:  # it returns, or nobody knows what it does
+            return False
+        reached += [there for there in dict.fromkeys(function.successors(here)) if there not in reached and entered[there] < rounds]
+    return True
 
 
 #: What differs if one function returns and a fault stops the other, or if they get different signals.
@@ -631,5 +679,5 @@ __all__ = [
     "BLIND", "ENTRY", "FOUND", "HELD_OUT", "PATTERNS", "SIGNAL", "TRAINING", "Ending", "Given", "Mismatch", "Noise", "Output", "Pair", "Sample", "Setup",
     "StateFile", "TestPlan", "compare", "contents_to_json", "ending_of", "extent", "first_difference", "memory_from_json", "memory_to_json", "observe",
     "open_memory", "output_of", "pair_to_json", "plan_samples", "prepare", "public_memory", "return_slot", "rounder", "rule_from_json", "rule_to_json",
-    "smaller", "stopped_alike", "stretches",
+    "smaller", "start", "stopped_alike", "stretches",
 ]  # fmt: skip

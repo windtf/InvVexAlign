@@ -34,8 +34,12 @@ from .witness import allowed_samples, entry_samples
 
 #: Longest pair of runs, in rows, that is worth adding to the training set.
 LONGEST_LESSON = 500
+#: With fewer runs of one kind than this, the solver looks for more inputs that the contract allows.
+ENOUGH = 8
 #: Blocks that a planned run gets at first.
 SOON = 500
+#: After so many planned runs that did not come to an end with more blocks either, the others do not get more.
+HOPELESS = 4
 #: How many different endings to run again before giving up on confirming one.
 REPLAYS = 8
 
@@ -62,7 +66,7 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
 
     planned = plan_samples(problem, settings.plan)
     with clock("concrete runs"):
-        outcome.pairs = [pair for split in (TRAINING, HELD_OUT) for pair in _planned_runs(problem, planned, split, settings)]
+        outcome.pairs = [pair for split in (TRAINING, HELD_OUT) for pair in _planned_runs(outcome, planned, split)]
     note(f"ran {len(outcome.pairs)} tests on both functions")
     if not outcome.pairs:
         outcome.kind, outcome.reason = "tests", "the contract allows none of the planned test inputs"
@@ -110,7 +114,7 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
                 outcome.verdict, outcome.kind = EQUIVALENT, "proof"
                 outcome.reason = _what_holds(attempt) + (", with the help of the predicate in the case file" if settings.given and not candidate.uncut else "")
                 with clock("blind runs"):
-                    blind = _planned_runs(problem, planned, BLIND, settings)
+                    blind = _planned_runs(outcome, planned, BLIND)
                     outcome.pairs += blind
                     if against := _contradiction(problem, attempt.graph, blind):
                         outcome.verdict, outcome.kind = UNDECIDED, "contradiction"
@@ -136,7 +140,7 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
     best = _best(attempts)
     outcome.attempt = best
     with clock("blind runs"):  # they can still show a difference, which needs no graph
-        blind = _planned_runs(problem, planned, BLIND, settings)
+        blind = _planned_runs(outcome, planned, BLIND)
     outcome.pairs += blind
     if any(compare(problem, p) for p in blind) and judge(outcome, blind, replay):
         return outcome
@@ -154,13 +158,13 @@ def _runs(problem: Problem, samples: Iterable[Sample], settings: Settings) -> li
     return [p for s in samples if (p := observe(problem, s, settings.plan.limit)) is not None]
 
 
-def _in_time(problem: Problem, sample: Sample, plan: TestPlan, helped: Collection[str]) -> Pair | None:
+def _in_time(problem: Problem, sample: Sample, plan: TestPlan, helped: Collection[str], patient: bool) -> Pair | None:
     """Run both functions on a sample. If that takes too long, it gives way to the first one with smaller numbers that does not.
 
     Most runs of more than a few hundred blocks never end, so everything gets a short time at first.
     """
-    first = None
-    for limit in dict.fromkeys((min(SOON, plan.limit), plan.limit)):
+    first, soon = None, min(SOON, plan.limit)
+    for limit in dict.fromkeys((soon, plan.limit if patient else soon)):
         if (first := observe(problem, sample, limit)) is None or first.finished:
             return first
         for other in smaller(problem, plan, sample, helped):
@@ -169,17 +173,23 @@ def _in_time(problem: Problem, sample: Sample, plan: TestPlan, helped: Collectio
     return first
 
 
-def _planned_runs(problem: Problem, planned: Sequence[Sample], split: str, settings: Settings) -> list[Pair]:
+def _planned_runs(outcome: Outcome, planned: Sequence[Sample], split: str) -> list[Pair]:
     """Run the planned samples of one kind.
 
     One in which a fault stops both functions stays, but gets company from a similar one without a fault. If the
-    contract allows none of the samples, or if a fault stops both functions in each, the solver finds some better ones.
+    contract allows only a few of the samples, or if both functions are stopped or go on for ever in most, the solver
+    finds some better ones. Then a run without an end is left out, unless one of the functions has come to its end.
     """
+    problem, settings = outcome.problem, outcome.settings
     runs: list[Pair] = []
     helped: set[str] = set()
+    endless: list[Pair] = []
 
     def ran(sample: Sample) -> Pair | None:
-        if (pair := _in_time(problem, sample, settings.plan, helped)) is not None and pair.sample is not sample:
+        pair = _in_time(problem, sample, settings.plan, helped, patient=len(endless) < HOPELESS)
+        if pair is not None and {pair.left.status, pair.right.status} == {UNFINISHED}:
+            endless.append(pair)
+        elif pair is not None and pair.sample is not sample:
             # What made this run shorter will probably do the same for the next one.
             helped.clear()
             helped.update(name for name, value in pair.sample.inputs.items() if value != sample.inputs[name])
@@ -193,10 +203,15 @@ def _planned_runs(problem: Problem, planned: Sequence[Sample], split: str, setti
         if stopped_alike(problem, pair):
             others = (p for s in rounder(problem, settings.plan, pair.sample) if (p := ran(s)) is not None)
             runs += [other] if (other := next((p for p in others if not stopped_alike(problem, p)), None)) else []
-    if samples and all(stopped_alike(problem, p) for p in runs) and (runs or problem.contract.assume or problem.contract.left_out):
-        asked = allowed_samples(problem, short_runs(problem), split, settings.plan.samples, settings.solver, settings.budget, settings.jobs)
+    useful = sum(p.finished and not stopped_alike(problem, p) for p in runs)
+    if useful < min(ENOUGH, len(samples)) and (useful < len(runs) or problem.contract.assume or problem.contract.left_out):
+        short = short_runs(problem, needed=not all(p.finished for p in runs))
+        asked = allowed_samples(problem, short, split, settings.plan.samples, settings.solver, settings.budget, settings.jobs)
         runs += [pair for sample in asked if (pair := ran(sample)) is not None]
-    return runs
+    if not (ended := [p for p in runs if {p.left.status, p.right.status} != {UNFINISHED}]):
+        return runs
+    outcome.endless += [p.sample.id for p in runs if {p.left.status, p.right.status} == {UNFINISHED}]
+    return ended
 
 
 def _contradiction(problem: Problem, graph: Graph, blind: Sequence[Pair]) -> str:
