@@ -512,6 +512,8 @@ ONCE = building.ROOT / "tests" / "accepted_once"
 REASONS = {
     "relabelled": "output-e0-1 has 'output' for its kind, but the index says 'rank'",
     "gap": "18446744073709551616 is not a signed 64-bit distance",
+    "empty": "the contract has no output",
+    "zero": "entry-output needs sat and got unsat",
 }
 
 

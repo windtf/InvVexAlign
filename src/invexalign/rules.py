@@ -4,7 +4,8 @@ Every rule yields :class:`Obligation` objects, each of which becomes one solver
 query. Together with :func:`invexalign.graph.graph_checks` they make up the
 whole argument:
 
-* **entry**: the contract can be met, and allows the inputs it says it allows.
+* **entry**: the contract can be met, allows the inputs it says it allows, and leaves
+  something to compare.
 * **exits**: the exits of each block cover every case, so no successor is lost.
 * **safety**: every access on every path stays inside its region. Each access is
   checked knowing only what was decided before it, and never using the fact that
@@ -170,6 +171,9 @@ class Rules:
     def entry(self) -> Iterator[Obligation]:
         known = tuple(self.known(START, safety=True))
         yield Obligation("entry-contract", "entry", "some input satisfies the contract", known, (), expect=SAT, node=START)
+        if (compared := self.problem.contract.compared) is not TRUE:
+            wanted = Assertion(compared, "the contract must allow this: a byte that a function may write and the caller sees")
+            yield Obligation("entry-output", "entry", "some input leaves something to compare", known, (), wanted, SAT, node=START)
         for index, (text, term) in enumerate(self.problem.contract.must_admit):
             wanted = Assertion(term, f"the contract must allow this: {text}")
             yield Obligation(f"entry-admits-{index}", "entry", f"the contract allows inputs with {text}", known, (), wanted, SAT, node=START)

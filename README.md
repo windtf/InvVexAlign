@@ -28,7 +28,7 @@ Compile the first for x86-64 and the second for AArch64. Do they agree?
 $ aligncheck verify cases/bitflip-cross.toml --out runs/cross
   ran 112 tests on both functions
   trying L.rdi + 4*L.rcx = R.x0 and public memory is equal
-EQUIVALENT: all 88 obligations hold
+EQUIVALENT: all 89 obligations hold
 termination: proved
 evidence: runs/cross (4.0 s)
 ```
@@ -180,6 +180,8 @@ returns = 32
 | `search` | `candidates`, `predicates`, `edges`, `path`, `rounds`, `learn_from_failures` | see [`search.py`](src/invexalign/search.py) |
 | `solver` | `timeout_ms` and `memory_mb` per question, `search_timeout_ms` | 60000, 4096, 20000 |
 | `memory` | `mode = "bounded"` lists addresses instead of proving, to debug the lifter | `"symbolic"` |
+
+A contract must leave something to compare: a return value, or memory that the functions may write and the caller sees. Without it, any two functions would do. If the only such memory has a length that is an input, the proof has to show that some input leaves a byte in it. An input that leaves none is still part of the proof.
 
 The contract says what is proved. The last four tables only say how hard to try. They can turn an answer into `UNKNOWN`, and nothing else.
 

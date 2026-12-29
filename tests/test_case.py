@@ -108,6 +108,8 @@ BAD = {
     "a condition of mixed widths": (put("contract.assume", {"x": "(bvult N B)"}), "assume"),
     "a term that is not a condition": (put("contract.assume", {"x": "(bvadd N N)"}), "not a condition"),
     "no output at all": (put("contract.buffer", None), "no output"),
+    "a buffer that the caller does not see": (put("contract.buffer.observable", False), "no output"),
+    "a buffer that nobody may write": (put("contract.buffer.access", "read-only"), "no output"),
     "a negative budget": (put("solver.timeout_ms", -1), "at least 1"),
     "a budget of the wrong type": (put("solver.timeout_ms", "1000"), "must be an integer"),
     "true where a number belongs": (put("search.candidates", True), "must be an integer"),

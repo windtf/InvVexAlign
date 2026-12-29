@@ -73,7 +73,7 @@ class Report:
 Lifter = Callable[[Bundle, str], Function]
 
 #: Questions that the rules did not ask when the first version of the evidence was written.
-SINCE: tuple[str, ...] = ()
+SINCE = ("entry-output",)
 
 
 def recheck(

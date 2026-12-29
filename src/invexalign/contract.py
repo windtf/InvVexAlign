@@ -156,6 +156,16 @@ class Contract:
         return next(r for r in self.regions if r.name == name)
 
     @property
+    def compared(self) -> Term:
+        """That there is something to compare after both functions: a result, or a byte that they may write and the caller sees.
+
+        The historical profile compares all of memory.
+        """
+        if self.returns is not None or self.profile == HISTORICAL:
+            return TRUE
+        return or_(*(ne(r.count, bv(0, r.count.sort)) for r in self.regions if r.writable and r.observable))  # type: ignore[arg-type]
+
+    @property
     def fixed(self) -> dict[str, range]:
         """The regions at fixed addresses."""
         return {r.name: place for r in self.regions if (place := r.place) is not None}

@@ -26,7 +26,7 @@ from .machine import Function
 from .outcome import Limits
 from .smtlib import Reader, SyntaxProblem
 from .solver import Budget
-from .terms import BOOL, Term, bv, var
+from .terms import BOOL, FALSE, Term, bv, var
 from .traces import PATTERNS, StateFile, TestPlan
 
 SCHEMAS = (1, 2)
@@ -288,8 +288,8 @@ def _contract(table: _Table, schema: int) -> Contract:
         apart=apart,
         profile=profile,
     )
-    if not regions and returns is None:
-        raise CaseError("the contract has no output: give it a buffer or a return value")
+    if contract.compared is FALSE:
+        raise CaseError("the contract has no output: give it a return value, or memory that the functions may write and the caller sees")
     table.done()
     return contract
 
