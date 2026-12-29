@@ -249,11 +249,14 @@ def _proof(bundle: Bundle, ask: _Questions, report: Report) -> None:
     """Work the obligations out afresh, hold the bundle against them, and see what the answers show."""
     problem, graph = bundle.problem, bundle.graph
     rows = {row["id"]: row for row in bundle.index["obligations"]}
-    checks = graph_checks(graph, *(p.function for p in problem.parties)) if graph.edges else {}
-    if bundle.index.get("graph checks") != checks:
+    checks = graph_checks(graph, *(p.function for p in problem.parties))
+    # A run can end without a graph: it found a difference first, or nothing that fits. Then nobody had anything to check.
+    if bundle.index.get("graph checks") != (checks if graph.edges else {}):
         report.problems.append("the graph checks in the index are not the ones that this graph passes")
-    if report.verdict == EQUIVALENT and (faults := [fault for faults in checks.values() for fault in faults]):
+    # But a proof needs a graph that leads from the start through both functions, whatever the index says about it.
+    if report.verdict == EQUIVALENT and (faults := Proof(graph, bundle.ranks, checks, [], problem.contract.profile).structure):
         report.problems += faults
+        report.lacking = {name: faults for name in claims(problem.contract)}
         return
     try:
         needed = list(_needed(bundle, rows))

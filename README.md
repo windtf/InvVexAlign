@@ -100,7 +100,7 @@ The proof is an induction over the graph. These are its parts:
 | output | when both functions return, the caller sees the same |
 | rank | a count falls on every round, so the loops end |
 
-The graph itself has to pass a few checks that need no solver. The most important one is that no loop of the graph leaves one function standing still, or the induction would prove nothing about it. Also, every path must exist in the control flow.
+The graph itself has to pass a few checks that need no solver. The most important ones are that an edge leaves the start of both functions, or the proof would be about no run at all, and that no loop of the graph leaves one function standing still, or the induction would prove nothing about it. Also, every path must exist in the control flow.
 
 Two annotated proofs walk through all of this with the real files: [x86-64 against x86-64](proofs/bitflip-x86.md), and [x86-64 against AArch64](proofs/bitflip-cross.md).
 

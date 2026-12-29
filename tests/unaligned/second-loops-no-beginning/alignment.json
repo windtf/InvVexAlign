@@ -1,0 +1,70 @@
+{
+ "predicate": "match only the two entries and the two exits",
+ "nodes": {
+  "n0": [
+   "+0x10",
+   "+0x20"
+  ],
+  "end": [
+   "exit",
+   "exit"
+  ]
+ },
+ "edges": [
+  {
+   "name": "e0",
+   "from": "n0",
+   "to": "n0",
+   "left": [
+    "+0x10",
+    "+0x10",
+    "+0x10"
+   ],
+   "right": [
+    "+0x20",
+    "+0x20"
+   ],
+   "conditions": {
+    "left": [
+     "L.rax != L.rcx + 1",
+     "L.rax != L.rcx + 2"
+    ],
+    "right": [
+     "R.rax[31:0] != R.rcx[31:0] + 2"
+    ]
+   },
+   "times seen": 0,
+   "examples": []
+  },
+  {
+   "name": "e1",
+   "from": "n0",
+   "to": "end",
+   "left": [
+    "+0x10",
+    "+0x10",
+    "+0x1b",
+    "exit"
+   ],
+   "right": [
+    "+0x20",
+    "+0x2c",
+    "exit"
+   ],
+   "conditions": {
+    "left": [
+     "L.rax != L.rcx + 1",
+     "L.rax = L.rcx + 2"
+    ],
+    "right": [
+     "R.rax[31:0] = R.rcx[31:0] + 2"
+    ]
+   },
+   "times seen": 0,
+   "examples": []
+  }
+ ],
+ "walks": {},
+ "simplification": [],
+ "tried": []
+}

@@ -225,6 +225,7 @@ def _explain(options: argparse.Namespace) -> int:
         traces |= {t["test"]: t for t in map(json.loads, path.read_text().splitlines())}
     left, right = (p.function.symbol for p in bundle.problem.parties)
     print(f"{bundle.result['verdict']}: {bundle.result['reason']}")
+    print("(this shows what the bundle says, and `aligncheck recheck` finds out whether it is right)")
     print(f"L is {left}, R is {right}")
     print(f"aligned where {alignment['predicate']}")
     names = [e["name"] for e in alignment["edges"]]

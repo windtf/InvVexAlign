@@ -368,8 +368,17 @@ def sizes(proof: Proof, invariants: Invariants) -> dict[str, Any]:
 
 
 def proof_of(outcome: Outcome) -> Proof:
-    """The attempt that a run ended with. Without one, there are only the questions that need no graph."""
-    return outcome.attempt or Proof(Graph(()), [], {}, outcome.preliminary, outcome.problem.contract.profile)
+    """The attempt that a run ended with. Without one, there are only the questions that need no graph.
+
+    What an attempt has to answer follows from its graph, and not from the list of its answers.
+    """
+    attempt, profile = outcome.attempt, outcome.problem.contract.profile
+    if attempt is None:
+        return Proof(Graph(()), [], {}, outcome.preliminary, profile)
+    asked = {c.obligation.id for c in attempt.checked}
+    needed = {o.id for o in Rules(outcome.problem, attempt.graph, attempt.refined.invariants).all(attempt.ranks)}
+    needed |= {f"{c.obligation.id}-layout" for c in attempt.checked if c.layout is not None}
+    return Proof(attempt.graph, attempt.ranks, attempt.checks, attempt.checked, profile, unasked=sorted(needed - asked))
 
 
 def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
@@ -478,6 +487,10 @@ def _read(folder: pathlib.Path) -> Bundle:
     graph = make_graph(Edge(tuple(e["left"]), tuple(e["right"])) for e in alignment["edges"])
     if [e["name"] for e in alignment["edges"]] != [graph.edge_name(e) for e in graph.edges]:
         raise ValueError("the edges in alignment.json are not named in order")
+    # The graph is made of the paths of its edges. Whatever else the file says about nodes has to follow from them.
+    ends = [(graph.node_name(e.source), graph.node_name(e.target)) for e in graph.edges]
+    if alignment["nodes"] != {graph.node_name(n): list(n) for n in graph.nodes} or [(e["from"], e["to"]) for e in alignment["edges"]] != ends:
+        raise ValueError("the nodes in alignment.json are not the ones where the paths of its edges begin and end")
     invariants: dict[Node, tuple[Fact, ...]] = {}
     ranks: list[Rank] = []
     if (folder / "invariants.json").is_file():
