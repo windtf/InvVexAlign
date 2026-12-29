@@ -9,6 +9,7 @@ import os
 import pathlib
 import shutil
 import signal
+import subprocess
 
 import candidate
 import contracts
@@ -562,6 +563,39 @@ def test_a_ledger_that_somebody_wrote_does_not_survive_a_fresh_judgement(publish
     edited(ledgers / "trial.json", lambda found: found["attempts"][0].update(obligations=63))
     (name,) = {row["attempt"] for row in json.loads((ledgers / "trial.json").read_text())["attempts"] if row["obligations"] == 63}
     assert candidate.again("trial", ledgers, (packs,)) == [f"not as in the ledger: attempts / {name} / obligations"]
+
+
+def _git(folder, *command):
+    names = [word for key in ("user.name=Nobody", "user.email=nobody@example.org") for word in ("-c", key)]
+    subprocess.run(["git", *names, *command], cwd=folder, check=True, capture_output=True)
+
+
+def test_packed_files_can_come_from_a_branch_of_their_own(published, tmp_path):
+    """They are taken only if they are the ones in the ledger."""
+    ledgers, packs = published
+    remote, clone, got = (tmp_path / name for name in ("remote", "clone", "got"))
+    for folder in (remote, clone):
+        folder.mkdir()
+        _git(folder, "init", "--quiet", "--initial-branch", "evidence/trial")
+    names = sorted(path.name for path in packs.iterdir())
+
+    def fetched():
+        return candidate.fetch("trial", ledgers, (tmp_path / "nothing", got), str(remote), clone)
+
+    [problem] = fetched()
+    assert problem.startswith("2 packed files are missing here, and there is no branch evidence/trial to get them from: ")
+    for path in packs.iterdir():
+        shutil.copy(path, remote)
+    (remote / names[0]).write_bytes(b"something else")
+    _git(remote, "add", ".")
+    _git(remote, "commit", "--quiet", "--message", "evidence")
+    assert fetched() == [f"the branch evidence/trial does not have the {names[0]} that was judged"]
+    assert [path.name for path in got.iterdir()] == names[1:]
+    shutil.copy(packs / names[0], remote)
+    _git(remote, "commit", "--quiet", "--all", "--message", "the right file")
+    assert fetched() == []
+    assert all((got / name).read_bytes() == (packs / name).read_bytes() for name in names)
+    assert candidate.again("trial", ledgers, (got,)) == []
 
 
 def test_a_series_without_a_ledger_has_nothing_to_check(published, monkeypatch, capsys):

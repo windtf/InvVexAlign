@@ -77,6 +77,8 @@ Anybody can write a folder that looks like a run. So a run shows nothing by itse
 
 `make parity-paper` leaves out a comparison only if this judge says that it is settled. The page with the results asks the same judge. Its ledger, `attempts/candidate/SERIES.json`, keeps one entry per run, and an entry holds only for the frozen record, the rules and the packed file that it was judged by. If one of them changes, the run no longer counts until somebody judges it again. `make parity-recheck` does that: it unpacks every run of the series into an empty folder and checks everything afresh.
 
+The packed files of a large series would make every clone slow, so they are on a branch of their own, `evidence/SERIES`. `make parity-recheck` fetches those that are missing, and takes a file only if it has the digest that is in the ledger.
+
 A series belongs to one version of the tool. After a change of the source, runs go to the series `trial`, which nothing reports, until somebody freezes a new one.
 
 ## The 16 runs of `s351-gcc`

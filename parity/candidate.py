@@ -24,6 +24,10 @@ Otherwise a run goes to the series ``trial``. It works in the same way, and noth
 ``collect`` writes one ledger per series, attempts/candidate/SERIES.json. An entry holds only for the
 files, the frozen record and the rules that it was judged by. ``standing`` looks at all three again
 whenever somebody asks what counts, and the report gets its answer from there.
+
+The packed attempts of a large series are not next to the ledger, but on a branch of their own,
+evidence/SERIES. ``check`` fetches those that are missing here, and takes a file only if it has the
+digest that is in the ledger.
 """
 
 from __future__ import annotations
@@ -358,6 +362,25 @@ def _packed(row: Mapping, packs: Iterable[pathlib.Path]) -> bytes | None:
     return next((f.read_bytes() for f in files if f.is_file()), None)
 
 
+def fetch(name: str, ledgers: pathlib.Path = LEDGERS, packs: Sequence[pathlib.Path] = PACKS, remote: str = "origin", clone: pathlib.Path = ROOT) -> list[str]:
+    """Get the packed attempts of a series that are missing here from their branch. The answer says which cannot be had."""
+    if not (missing := [row for row in load_json(ledgers / f"{name}.json")["attempts"] if _packed(row, packs) is None]):
+        return []
+    branch, problems = f"evidence/{name}", []
+    done = subprocess.run(["git", "fetch", "--quiet", remote, branch], capture_output=True, text=True, cwd=clone)
+    if done.returncode:
+        return [f"{len(missing)} packed files are missing here, and there is no branch {branch} to get them from: {done.stderr.strip()}"]
+    packs[-1].mkdir(parents=True, exist_ok=True)
+    for row in missing:
+        file = f"{row['attempt']}.tar.xz"
+        data = subprocess.run(["git", "cat-file", "blob", f"FETCH_HEAD:{file}"], capture_output=True, cwd=clone).stdout
+        if sha256(data) == row["pack"]["sha256"]:
+            (packs[-1] / file).write_bytes(data)
+        else:
+            problems.append(f"the branch {branch} does not have the {file} that was judged")
+    return problems
+
+
 def unpack(found: Mapping, work: pathlib.Path, packs: Iterable[pathlib.Path] = PACKS) -> list[str]:
     """Put the attempts of a ledger into a work folder. The answer says what keeps the others out.
 
@@ -449,10 +472,12 @@ def _show(frozen: Mapping, names: Iterable[str], fresh: bool = False) -> dict[st
     return found
 
 
-def again(name: str, ledgers: pathlib.Path = LEDGERS, packs: Iterable[pathlib.Path] = PACKS) -> list[str]:
+def again(name: str, ledgers: pathlib.Path = LEDGERS, packs: Sequence[pathlib.Path] = PACKS) -> list[str]:
     """Judge every attempt of a ledger afresh, from its packed file and in an empty folder. The answer says what is not as it was."""
     if not (path := ledgers / f"{name}.json").is_file():
         raise series.SeriesError(f"the series {name} has no ledger. `candidate.py collect` writes one")
+    if problems := fetch(name, ledgers, packs):
+        return problems
     found = load_json(path)
     with tempfile.TemporaryDirectory() as scratch:
         work = pathlib.Path(scratch)
