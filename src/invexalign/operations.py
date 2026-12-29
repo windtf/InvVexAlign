@@ -15,6 +15,7 @@ every instruction that uses one next to a processor or an emulator.
 
 from __future__ import annotations
 
+import functools
 import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -179,6 +180,8 @@ class Machine:
     #: The rounding mode in the processor's control register. Only x86 needs it:
     #: there, VEX does not say that arithmetic uses it.
     mode: Term | None = None
+    #: Whether a multiplication with an addition changes the sign of the product, and of the other summand.
+    negated: tuple[bool, bool] | None = None
 
     def rounding(self, stated: Term | None) -> Term:
         chosen = self.mode if self.mode is not None else stated
@@ -310,8 +313,28 @@ def _vector_arithmetic(machine: Machine, name: str, width: str, mode: Term, a: T
 
 
 @_operation(r"Sqrt(32|64)Fx\d")
-def _vector_root(machine: Machine, width: str, mode: Term, a: Term) -> Term:
-    return _each(int(width), lambda x: floats.arithmetic(machine.isa, "sqrt", machine.rounding(mode), x), a)
+def _vector_root(machine: Machine, width: str, *operands: Term) -> Term:
+    """VEX leaves out the rounding mode for registers of 256 bits."""
+    mode = machine.rounding(operands[0] if len(operands) == 2 else None)
+    return _each(int(width), lambda x: floats.arithmetic(machine.isa, "sqrt", mode, x), operands[-1])
+
+
+@_operation(r"(Recip|RSqrt)Est32F(0?)x\d")
+def _estimate(machine: Machine, name: str, lowest: str, a: Term) -> Term:
+    """An approximation of 1/x or of 1/sqrt(x), which each kind of processor makes in its own way."""
+    if machine.isa != "x86_64":
+        raise ValueError("only x86's estimates are known")
+    lanes = split(a, 32)
+    found = [floats.arithmetic(machine.isa, name.lower(), machine.rounding(None), x) for x in lanes[: 1 if lowest else None]]
+    return join([*found, *lanes[len(found) :]])
+
+
+@_operation("MAddF(32|64)")
+def _fused(machine: Machine, width: str, mode: Term, a: Term, b: Term, c: Term) -> Term:
+    product, summand = machine.negated or (False, False)
+    # A NaN comes out as it went in.
+    a, c = (t.ite(floats.is_nan(x), x, floats.negated(x)) if changes else x for x, changes in ((a, product), (c, summand)))
+    return floats.arithmetic(machine.isa, "fma", machine.rounding(mode), a, b, c)
 
 
 @_operation("(Add|Sub|Mul|Div)F(32|64)")
@@ -395,6 +418,23 @@ def _reinterpreted(_: Machine, a: Term) -> Term:
     return a
 
 
+def quotient_fits(signed: bool, width: int, dividend: Term, divisor: Term) -> Term:
+    """Whether a processor divides a number of twice ``width`` bits by one of ``width`` bits without a fault.
+
+    It needs a divisor that is not zero, and a quotient that fits.
+    """
+    long = 2 * width
+    n, d = t.low(dividend, long), t.low(divisor, width)
+    if not signed:
+        return t.ult(t.extract(long - 1, width, n), d)
+    # The quotient is rounded towards zero, and has to lie from -2**(width - 1) to one less than the opposite. Multiplied by the divisor:
+    d = t.sext(d, long)
+    s, zero = t.shl(d, t.bv(width - 1, long)), t.bv(0, long)
+    upwards = t.and_(t.slt(zero, d), t.slt(t.sub(t.neg(s), d), n), t.slt(n, s))
+    downwards = t.and_(t.slt(d, zero), t.slt(s, n), t.slt(n, t.sub(t.neg(s), d)))
+    return t.or_(upwards, downwards)
+
+
 # ........................................................... helper functions
 
 
@@ -405,7 +445,30 @@ def _sum_of_distances(a: Term, b: Term) -> Term:
     return total
 
 
+#: Where the carry flag and the overflow flag are in the register of flags.
+_CARRY, _OVERFLOW = 0, 11
+
+
+def _rotated_through_carry(left: bool, value: Term, count: Term, flags: Term, size: Term) -> Term:
+    """Rotate a number together with the carry flag. VEX asks for the result, or for the flags if the size is negative."""
+    if not size.is_const:
+        raise ValueError("the size of an operand is not fixed")
+    wanted = t.signed(size.value, 64)  # type: ignore[arg-type]
+    width = 8 * abs(wanted)
+    count, carry = t.extract(5 if width == 64 else 4, 0, count), t.extract(_CARRY, _CARRY, flags)
+    value = t.low(value, width)
+    turned = (t.rotate_left if left else t.rotate_right)(t.concat(carry, value), t.zext(count, width + 1))
+    result, carried = t.low(turned, width), t.extract(width, width, turned)
+    if wanted > 0:
+        return t.zext(result, 64)
+    top = t.extract(width - 1, width - 1, result if left else value)
+    overflow = t.bvxor(top, carried if left else carry)
+    return t.concat(t.extract(63, _OVERFLOW + 1, flags), overflow, t.extract(_OVERFLOW - 1, 1, flags), carried)
+
+
 #: VEX calls a C function for these. They only compute.
 HELPERS: dict[str, Callable[..., Term]] = {
     "amd64g_calculate_mmx_psadbw": _sum_of_distances,
+    "amd64g_calculate_RCL": functools.partial(_rotated_through_carry, True),
+    "amd64g_calculate_RCR": functools.partial(_rotated_through_carry, False),
 }

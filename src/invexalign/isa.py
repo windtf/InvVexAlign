@@ -72,8 +72,9 @@ class Abi:
     #: State that the caller sets alike for both functions, such as the rounding mode,
     #: with the number of values it can have.
     shared: Mapping[str, int] = field(default_factory=dict)
-    #: State that only instructions outside of this model read, such as a flag that says whether
-    #: some earlier result was clipped. Writing to it has no effect here.
+    #: State that only instructions outside of this model read, such as a flag that says whether some
+    #: earlier result was clipped, or the part of a vector register that only AVX-512 can see.
+    #: Writing to it has no effect here.
     ignored: tuple[str, ...] = ()
     #: Names for the low bits of a register, as in ``esi`` for ``rsi``.
     parts: Mapping[str, tuple[str, int]] = field(default_factory=dict)
@@ -113,6 +114,7 @@ SYSV = Abi(
     stack_residue=8,  # aligned before the call pushed the return address
     fixed={"d": 1},  # the direction flag is clear: string operations go upwards
     shared={"sseround": 4},
+    ignored=tuple(f"zmm{n}hy" for n in range(16)),
     parts=_views("x86_64", _X86),
 )
 

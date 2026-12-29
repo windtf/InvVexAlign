@@ -9,8 +9,10 @@ import collections
 import functools
 import itertools
 import math
+import operator
 import pathlib
 import random
+import re
 import struct
 from dataclasses import dataclass, replace
 
@@ -23,8 +25,8 @@ from invexalign import image, isa, native
 from invexalign import instructions as listing
 from invexalign.forms import FORMS
 from invexalign.lift import IMAGE_BASES, lift_symbol, open_binary
-from invexalign.machine import EXIT, PUBLIC, RETURNED, STACK, Check, run
-from invexalign.terms import HeapValue
+from invexalign.machine import EXIT, PUBLIC, RETURNED, STACK, UNSAFE, Check, Open, run
+from invexalign.terms import HeapValue, bvnot
 
 BUILD = pathlib.Path(__file__).resolve().parents[1] / "fixtures" / "build"
 ABIS = {"x86_64": isa.SYSV, "aarch64": isa.AAPCS64}
@@ -33,6 +35,8 @@ ARGUMENTS = {"x86_64": ("rdi", "rsi", "rdx"), "aarch64": ("x0", "x1", "x2")}
 #: The fewest states per form, and per sample. More follow until every block has run, if that can be.
 PER_FORM, PER_SAMPLE = 100, 16
 BUFFER, STACK_AREA, RETURN, RECORDS = 0x500000000000, 0x7FFF00000000, 0x600000000000, 0x400000000000
+#: Where the buffer is if an address has only 32 bits.
+SHORT_BUFFER = 0x50000000
 SIZE, DEPTH = 256, 256
 
 #: Numbers at which some width overflows, wraps or changes sign, and one that a float of 32 bits gets wrong by way of 64 bits.
@@ -72,7 +76,7 @@ class Bench:
         self.project = open_binary(library, self.abi, IMAGE_BASES[0])
         self.names = tuple(r for r in self.abi.registers if r not in (*isa.FLAGS, *self.abi.fixed, *self.abi.shared))
         self.emulator = Emulator(name, library.read_bytes(), IMAGE_BASES[0], self.names)
-        for area in (BUFFER, STACK_AREA, RETURN):
+        for area in (BUFFER, SHORT_BUFFER, STACK_AREA, RETURN):
             self.emulator.map(area, 0x100000)
         try:
             self.native = "avx2" in native.features() if name == "x86_64" and not native.runner(name) else False
@@ -85,8 +89,8 @@ class Bench:
     def address(self, symbol: str) -> int:
         return IMAGE_BASES[0] + self.file.symbol(symbol).address
 
-    def state(self, draw: random.Random, number: int) -> State:
-        """A state to start from. Those with different numbers are at different places."""
+    def state(self, draw: random.Random, number: int, short: bool = False) -> State:
+        """A state to start from. Those with different numbers are at different places. ``short`` is for samples with addresses of 32 bits."""
 
         def word() -> int:
             return draw.choice(CORNERS) if draw.random() < 0.5 else draw.getrandbits(64)
@@ -109,9 +113,9 @@ class Bench:
             low, wide = word(), lanes(256)
             registers = {name: low if self.abi.registers[name] == 64 else wide & (1 << self.abi.registers[name]) - 1 for name in registers}
         pointer, index, signed = ARGUMENTS[self.abi.isa]
-        start = BUFFER + 0x1000 * number + draw.randrange(64)
-        registers[pointer] = start + 64
-        registers[index] = draw.randrange(8)
+        start = (SHORT_BUFFER if short else BUFFER) + 0x1000 * number + draw.randrange(64)
+        registers[pointer] = start + 64 + (draw.getrandbits(32) << 32 if short else 0)
+        registers[index] = draw.randrange(8) + (draw.getrandbits(32) << 32 if short else 0)
         registers[signed] = (registers[signed] & ~0xFFFFFFFF) | (draw.randrange(-4, 4) & 0xFFFFFFFF)
         stack = STACK_AREA + 0x1000 * number + 0x800 + 16 * draw.randrange(64) + self.abi.stack_residue
         registers[self.abi.stack_pointer] = stack
@@ -202,7 +206,7 @@ def homes(name: str) -> dict[str, str]:
         for kinds, where in some.items():
             uses = collections.Counter(about[sample] for sample in where)
             # Every sample ends with a plain return, and the samples about other returns do not get that far.
-            by_name = mnemonic in uses and (mnemonic, kinds) != ("ret", "")
+            by_name = mnemonic in uses and f"{mnemonic} {kinds}" not in ("ret [c3]", "ret [d6]")
             found[f"{mnemonic} {kinds}".strip()] = mnemonic if by_name else max(uses, key=lambda one: (uses[one], one))
     return found
 
@@ -233,6 +237,7 @@ def groups():
 
 @pytest.mark.parametrize(("bench", "some"), list(groups()), indirect=["bench"])
 def test_lifted_code_does_what_a_machine_does(bench, some):
+    """Where the manual leaves a result open, only the rest has to agree. States in which a division faults have a test of their own."""
     exhaustive, ran = 0, collections.Counter()
     for sample in some:
         function = bench.lift(sample.name)
@@ -240,22 +245,30 @@ def test_lifted_code_does_what_a_machine_does(bench, some):
         inside = forms_by_block(bench, function, sample)
         if sample.native and not bench.native:
             pytest.skip("this needs an x86-64 processor with AVX2")
-        draw = random.Random(sample.name)
+        draw, other = random.Random(sample.name), with_open_values_turned(function)
         seen, enough = set(), states_for(bench.abi.isa)[sample.name]
         for turn in itertools.count():
-            states = [bench.state(draw, number) for number in range(enough)]
+            states, traces = [], []
+            for tried in itertools.count():
+                state = bench.state(draw, len(states), sample.short)
+                trace = bench.lifted(function, state)
+                if "division" not in trace.detail:
+                    states.append(state)
+                    traces.append(trace)
+                if len(states) == enough:
+                    break
+                assert tried < 50 * enough, (sample, trace.detail)
             judges = {} if sample.native else {"Unicorn": [bench.emulated(function, state) for state in states]}
             if bench.native:
                 judges["the processor"] = bench.executed(function, states)
-            for number, state in enumerate(states):
-                trace = bench.lifted(function, state)
+            for number, (state, trace) in enumerate(zip(states, traces, strict=True)):
                 assert trace.status == RETURNED, (sample, trace.detail)
                 here = trace.last
                 seen |= {s.location for s in trace.snapshots}
                 for snapshot in trace.snapshots[1:-1]:
                     ran.update(inside[snapshot.location])
                 for judge, results in judges.items():
-                    compare(bench, sample, state, here, results[number], judge)
+                    compare(bench, sample, state, here, results[number], judge, bench.lifted(other, state).last if other else here)
                 if "Unicorn" in judges:
                     built_in = {address + i for address, data in function.constants for i in range(len(data))}
                     touched = [step for step in judges["Unicorn"][number].touched if step[0] or step[1] not in built_in]
@@ -272,18 +285,95 @@ def forms_by_block(bench, function, sample) -> dict[str, list[str]]:
     """The form of every instruction in each block."""
     place = bench.file.symbol(sample.name)
     code = bench.file.read(place.address, place.size)
-    forms = {f"+{line.address:#x}": f"{line.mnemonic} {listing.operands(bench.abi.isa, line)}".strip() for line in bench.project.arch.capstone.disasm(code, 0)}
+    forms = {f"+{line.address:#x}": f"{line.mnemonic} {listing.form(bench.abi.isa, line)}".strip() for line in bench.project.arch.capstone.disasm(code, 0)}
     return {name: [forms[at] for at, _ in block.instructions] for name, block in function.blocks.items()}
 
 
-def compare(bench, sample, state, here, real, judge):
+def with_open_values_turned(function):
+    """The same function, except that each value that the manual leaves open is the opposite in every bit. Nothing if there is no such value."""
+    blocks = {
+        name: replace(block, events=tuple(replace(e, usual=bvnot(e.usual)) if isinstance(e, Open) else e for e in block.events))
+        for name, block in function.blocks.items()
+    }
+    return replace(function, blocks=blocks) if blocks != function.blocks else None
+
+
+def compare(bench, sample, state, here, real, judge, other):
+    """``other`` is how the function ends with other values for what the manual leaves open. Only the bits that are the same count."""
     assert not real.problem, (sample, judge, real.problem)
     assert here.location == EXIT and here.registers["pc"] == real.pc == state.back, (sample, judge)
-    wrong = {n: (hex(here.registers[n]), hex(real.registers[n])) for n in bench.names if here.registers[n] != real.registers[n]}
+    agree = near if sample.close else operator.eq
+    wrong = {}
+    for name in bench.names:
+        mine, settled = here.registers[name], ~(here.registers[name] ^ other.registers[name])
+        if not agree(mine & settled, real.registers[name] & settled):
+            wrong[name] = hex(mine), hex(real.registers[name]), hex(~settled)
     assert not wrong, (sample, judge, {n: hex(v) for n, v in state.registers.items()}, state.mode)
     for region, (start, after) in zip((PUBLIC, STACK), real.memory.items(), strict=True):
-        heap = here.memory[region]
-        assert bytes(heap[start + i] for i in range(len(after))) == after, (sample, judge, region)
+        heap, loose = here.memory[region], other.memory[region]
+        found = [i for i, byte in enumerate(after) if (heap[start + i] ^ byte) & ~(heap[start + i] ^ loose[start + i])]
+        assert not found, (sample, judge, region, found)
+
+
+def near(mine: int, real: int) -> bool:
+    """Whether two rows of 32-bit floats agree, up to what the manual allows for an estimate."""
+    for shift in range(0, 256, 32):
+        one, two = (number >> shift & 0xFFFFFFFF for number in (mine, real))
+        x, y = struct.unpack("<ff", struct.pack("<II", one, two))
+        # Around the smallest normal number, a processor may also give zero.
+        if one != two and not abs(x - y) <= 1.501 * 2**-12 * abs(x) and not (y == 0 and abs(x) < 1.001 * 2**-126 and (one ^ two) >> 31 == 0):
+            return False
+    return True
+
+
+@pytest.mark.parametrize("bench", ["x86_64"], indirect=True)
+def test_a_division_faults_if_the_quotient_does_not_fit(bench):
+    """At random states and on the border, the lifted code and the processor agree about when."""
+    if not bench.native:
+        pytest.skip("this needs an x86-64 processor with AVX2")
+    found = collections.Counter()
+    for sample in samples.SAMPLES["x86_64"]:
+        if sample.about not in ("div", "idiv") or sample.refused or len(sample.code) > 1:
+            continue
+        form = next(form for form in forms_of("x86_64")[sample.name] if form.startswith(sample.about))
+        function, draw = bench.lift(sample.name), random.Random(sample.name)
+        width = int(re.search(r"\d+", form)[0])
+        for number in range(60):
+            state = bench.state(draw, 0)
+            if number % 3:  # a quotient that is the largest or the smallest one that fits, or one step beyond
+                on_the_border(state, sample.about == "idiv", width, sample.code[0].split(maxsplit=1)[1], draw)
+            fault = bench.lifted(function, state).status == UNSAFE
+            assert bench.once(function.address, state).signal == (8 if fault else 0), (sample, number)
+            found[form, fault] += 1
+    assert len(found) == 2 * 18 and min(found.values()) >= 5, found
+
+
+def on_the_border(state, signed: bool, width: int, place: str, draw: random.Random) -> None:
+    """Put a dividend and a divisor into a state, so that the quotient just fits, or just does not."""
+    lowest, highest = (-(1 << width - 1), (1 << width - 1) - 1) if signed else (0, (1 << width) - 1)
+    divisor = 0
+    while divisor == 0:
+        divisor = draw.choice((draw.randint(lowest, highest), draw.choice((lowest, highest, 1, -1 if signed else 2))))
+    quotient = draw.choice((highest, highest + 1, *((lowest, lowest - 1) if signed else ())))
+    size = abs(divisor)
+    rest = draw.choice((0, size - 1, draw.randrange(size)))
+    dividend = quotient * divisor + (rest if (quotient < 0) == (divisor < 0) else -rest)
+    dividend = min(max(dividend, -(1 << 2 * width - 1)), (1 << 2 * width - 1) - 1) if signed else dividend % (1 << 2 * width)
+    parts = {"rax": (dividend, 2 * width)} if width == 8 else {"rax": (dividend, width), "rdx": (dividend >> width, width)}
+    for name, (value, bits) in parts.items():
+        state.registers[name] = state.registers[name] >> bits << bits | value % (1 << bits)
+    if place.startswith("c"):  # ch is the second byte of the register
+        shift = 8 if place == "ch" else 0
+        mask = (1 << width) - 1 << shift
+        state.registers["rcx"] = state.registers["rcx"] & ~mask | (divisor % (1 << width)) << shift
+    elif place.startswith("r"):
+        state.registers["rcx"] = divisor % (1 << width)
+    elif place.startswith("e"):
+        state.registers["rcx"] = state.registers["rcx"] >> 32 << 32 | divisor % (1 << width)
+    else:
+        (start, contents), *_ = state.memory.items()
+        at = state.registers["rdi"] + 6 - start
+        state.memory[start] = contents[:at] + (divisor % (1 << width)).to_bytes(width // 8, "little") + contents[at + width // 8 :]
 
 
 @pytest.mark.parametrize(
@@ -323,18 +413,18 @@ def test_a_misaligned_address_is_a_fault(bench):
         pytest.skip("this needs an x86-64 processor with AVX2")
     tried = {}
     for sample in samples.SAMPLES["x86_64"]:
-        if sample.refused or sample.about == "mixture":
+        if sample.refused or sample.short or sample.about == "mixture":
             continue
         place = bench.file.symbol(sample.name)
         for line in bench.project.arch.capstone.disasm(bench.file.read(place.address, place.size), IMAGE_BASES[0] + place.address):
-            operands = listing.operands("x86_64", line)
+            operands = listing.form("x86_64", line)
             if ("m128" in operands or "m256" in operands) and (line.mnemonic, operands) not in tried:
                 draw = random.Random(sample.name)
                 state = bench.state(draw, 0)
                 # Start at this very instruction, with an address that is one too high.
                 state.registers["rdi"] = (state.registers["rdi"] & -32) + 1
                 real = bench.once(line.address, state)
-                multiple = listing.alignment("x86_64", line)
+                multiple = listing.correction("x86_64", line).alignment
                 assert real.signal == (11 if multiple > 1 else 0), f"{line.mnemonic} {operands}"
                 checks = [e for block in bench.lift(sample.name).blocks.values() for e in block.events if isinstance(e, Check) and "aligned" in e.fault]
                 assert bool(checks) == (multiple > 1), f"{line.mnemonic} {operands}"
@@ -351,7 +441,7 @@ def test_an_operand_in_memory_is_as_wide_as_the_lifter_says(bench):
     wanted = {f"{mnemonic} {kinds}" for mnemonic, some in FORMS["x86_64"].items() for kinds in some if in_memory(mnemonic, kinds)}
     tried = set()
     for sample in samples.SAMPLES["x86_64"]:
-        if sample.refused or not forms_of("x86_64")[sample.name] & (wanted - tried):
+        if sample.refused or sample.short or not forms_of("x86_64")[sample.name] & (wanted - tried):
             continue
         place = bench.file.symbol(sample.name)
         state = bench.state(random.Random(sample.name), 0)
@@ -360,11 +450,11 @@ def test_an_operand_in_memory_is_as_wide_as_the_lifter_says(bench):
         for touch in bench.lifted(bench.lift(sample.name), state).touches:
             touches[touch.at].append(touch)
         for line in bench.project.arch.capstone.disasm(bench.file.read(place.address, place.size), 0):
-            form, found = f"{line.mnemonic} {listing.operands('x86_64', line)}", touches[f"+{line.address:#x}"]
+            form, found = f"{line.mnemonic} {listing.form('x86_64', line)}", touches[f"+{line.address:#x}"]
             if form not in wanted - tried or not found or any(touch.region == STACK for touch in found):
                 continue
             last = max(touch.address + touch.size for touch in found)
-            step, signals = listing.alignment("x86_64", line), []
+            step, signals = listing.correction("x86_64", line).alignment, []
             for beyond in (0, step):
                 registers = {**state.registers, "rdi": state.registers["rdi"] + end - last + beyond}
                 areas = [

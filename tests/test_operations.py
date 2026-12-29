@@ -1,5 +1,6 @@
 """The meaning of VEX's vector and floating-point operations: which come from angr, and which cannot."""
 
+import itertools
 import logging
 import re
 import struct
@@ -16,7 +17,7 @@ from invexalign import operations
 from invexalign.semantics import FROM_ANGR, Translator
 from invexalign.smtlib import Assertion, script
 from invexalign.solver import UNSAT, Budget, in_parallel
-from invexalign.terms import bv, evaluate, ne, var
+from invexalign.terms import bv, evaluate, ne, signed, var
 
 logging.getLogger("angr").setLevel(logging.ERROR)
 
@@ -54,6 +55,15 @@ def test_angr_and_our_definitions_agree_on_every_vector_operation(bitwuzla):
     assert {name: a.status for name, a in zip(apart, answers, strict=True) if a.status != UNSAT} == {}
 
 
+@pytest.mark.parametrize(("with_sign", "least", "most"), [(False, 0, 7), (True, -4, 3)])
+def test_a_quotient_fits_or_not(with_sign, least, most):
+    """All numbers of six bits divided by all numbers of three."""
+    for n, d in itertools.product(range(64), range(8)):
+        dividend, divisor = (signed(n, 6), signed(d, 3)) if with_sign else (n, d)
+        fits = divisor != 0 and least <= int(dividend / divisor) <= most
+        assert evaluate(operations.quotient_fits(with_sign, 3, bv(n, 6), bv(d, 3)), {}) == fits, (dividend, divisor)
+
+
 def test_angr_knows_the_helper_that_multiplies_and_adds():
     a, b = (claripy.BVS(name, 64, explicit_name=True) for name in "ab")
     found = Translator({"a": 64, "b": 64})(ccall.amd64g_calculate_mmx_pmaddwd(None, a, b))
@@ -89,7 +99,7 @@ def test_each_of_our_operations_is_missing_in_angr_or_wrong_there():
     known = [name for name in left if name in irop.operations]
     exceptions = {"Iop_Reverse32sIn64_x2"}  # one of a family of fourteen
     assert {name for name in known if not re.search(r"F32|F64|\dF|Fx", name)} == exceptions
-    assert len(left) - len(known) == 128
+    assert len(left) - len(known) == 132
 
 
 @pytest.mark.parametrize(

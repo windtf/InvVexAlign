@@ -30,7 +30,9 @@ ARCHITECTURES = {"x86_64": archinfo.ArchAMD64, "aarch64": archinfo.ArchAArch64}
 HEADER = '''"""The forms of instructions that have been tested. Written by tools/forms.py, so do not edit it.
 
 For each name, the kinds of its operands: ``r32`` for a register, ``m32`` for memory, with the
-number of bits, and ``i`` for a constant. On AArch64, an address is spelled out.
+number of bits, and ``i`` for a constant. On AArch64, an address is spelled out. The opcode is
+in brackets. ``/3`` is the field that completes it, and ``W`` and ``L`` are two bits of a VEX prefix.
+On AArch64, it is the highest byte of the instruction.
 """
 
 # fmt: off
@@ -39,7 +41,7 @@ FORMS: dict[str, dict[str, tuple[str, ...]]] = {
 
 
 def found(isa: str) -> dict[str, dict[str, set[str]]]:
-    """Each form in the samples of an ISA, by name and by operands, with the samples that contain it."""
+    """Each form in the samples of an ISA, by its name and by the rest, with the samples that contain it."""
     library = image.load((ROOT / "fixtures" / "build" / isa / "samples.so").read_bytes())
     # The very decoder that the lifter uses.
     decoder = ARCHITECTURES[isa]().capstone
@@ -48,7 +50,7 @@ def found(isa: str) -> dict[str, dict[str, set[str]]]:
         if not sample.refused:
             place = library.symbol(sample.name)
             for line in decoder.disasm(library.read(place.address, place.size), place.address):
-                forms[line.mnemonic][instructions.operands(isa, line)].add(sample.name)
+                forms[line.mnemonic][instructions.form(isa, line)].add(sample.name)
     return forms
 
 

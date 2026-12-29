@@ -424,6 +424,8 @@ def srem(a: Term, b: Term) -> Term:
 
 
 def bvand(a: Term, b: Term) -> Term:
+    if a.op in _DIVISIONS and b.is_const and b.value and b.value & (b.value + 1) == 0:  # type: ignore[operator]
+        return zext(low(a, b.value.bit_length()), _width(a, b))  # type: ignore[union-attr]
     return _arithmetic("bvand", a, b)
 
 
@@ -544,7 +546,41 @@ def extract(high: int, low_: int, a: Term) -> Term:
         if high < split:
             return extract(high, low_, lower)
         return concat(extract(high - split, 0, upper), extract(split - 1, low_, lower))
+    if a.op in _DIVISIONS:
+        # The lowest bits are the same if the numbers are divided as the shorter numbers that they are, even by zero.
+        enough = max(high + 1, *(_needed(part, with_sign=a.op in ("bvsdiv", "bvsrem")) for part in a.args))
+        if enough < width:
+            return extract(high, low_, _arithmetic(a.op, *(_shortened(part, enough) for part in a.args)))
     return _node("extract", high - low_ + 1, (a,), (high, low_))
+
+
+_DIVISIONS = ("bvudiv", "bvurem", "bvsdiv", "bvsrem")
+
+
+def _shortened(a: Term, width: int) -> Term:
+    if a.op in ("zero_extend", "sign_extend") and a.args[0].sort <= width:  # type: ignore[operator]
+        return (zext if a.op == "zero_extend" else sext)(a.args[0], width)
+    return low(a, width)
+
+
+def _needed(a: Term, *, with_sign: bool) -> int:
+    """How many of the lowest bits say it all, because the others are zero, or copies of the sign."""
+    width = _width(a)
+    if a.is_const:
+        value = a.value if not with_sign else signed(a.value, width)  # type: ignore[arg-type]
+        return max(1, (value if value >= 0 else ~value).bit_length() + with_sign)  # type: ignore[operator]
+    if a.op == "zero_extend":
+        return _needed(a.args[0], with_sign=False) + with_sign
+    if a.op == "sign_extend" and with_sign:
+        return _needed(a.args[0], with_sign=True)
+    if a.op == "concat":
+        upper, lower = a.args
+        if _is_zero(upper):
+            return _needed(lower, with_sign=False) + with_sign
+        # The sign of a number in front of the number itself, as `cqo` puts it there.
+        if with_sign and upper.op == "bvashr" and upper.args[0] is lower and upper.args[1].is_const and upper.args[1].value == upper.sort - 1:  # type: ignore[operator]
+            return _needed(lower, with_sign=True)
+    return width
 
 
 def low(a: Term, width: int) -> Term:

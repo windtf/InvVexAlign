@@ -22,6 +22,7 @@ import angr
 from cle.backends.symbol import SymbolType
 
 from . import instructions as listing
+from . import undecoded
 from .case import CaseError
 from .contract import HISTORICAL, Contract
 from .isa import Abi, place
@@ -69,6 +70,7 @@ def open_binary(binary: pathlib.Path, abi: Abi, base: int) -> angr.Project:
         raise CaseError(f"{binary} is not a little-endian 64-bit ELF file")
     movable = header[16:18] == b"\x03\x00"
     logging.getLogger("cle").setLevel(logging.ERROR)
+    undecoded.install()
     project = angr.Project(str(binary), auto_load_libs=False, main_opts={"base_addr": base} if movable else {})
     if project.arch.name != _ARCHITECTURES[abi.isa]:
         raise CaseError(f"{binary} holds {project.arch.name} code, not {abi.isa}")
@@ -204,9 +206,10 @@ class _Lifter:
             return _Code(tuple(self._disassemble(address, code, 1)))
         # Level 0 leaves VEX's own optimiser out of the proof.
         irsb = self.project.factory.block(address, size=len(code), opt_level=0, extra_stop_points=sorted(leaders - {address})).vex
-        starts = irsb.instruction_addresses
         lines = tuple(self._disassemble(address, code[: irsb.size], 0))
-        marks = [n for n, statement in enumerate(irsb.statements) if statement.tag == "Ist_IMark"]
+        # Where VEX gives up on an instruction, it leaves a mark without a length.
+        marks = [n for n, statement in enumerate(irsb.statements) if statement.tag == "Ist_IMark" and statement.len]
+        starts = [irsb.statements[n].addr for n in marks]
         for number, (line, at) in enumerate(zip_longest(lines, starts)):
             # Two decoders have to agree on where every instruction begins.
             if line is None or at is None or line.address != at:
@@ -218,7 +221,7 @@ class _Lifter:
                 raise Refused(line.mnemonic.replace(" ", "-"), at, difference)
         if irsb.jumpkind == "Ijk_NoDecode" or not starts:
             raise Refused("undecodable", irsb.next.con.value if starts else self._undecodable(address, code))
-        return _Code(lines, irsb, tuple(target for target in irsb.constant_jump_targets if target in self.code))
+        return _Code(lines, irsb, tuple(dict.fromkeys(target for target in _ways_out(irsb) if target in self.code)))
 
     def _undecodable(self, address: int, code: bytes) -> int:
         """The first instruction that VEX cannot take, when it does not say so itself."""
@@ -273,11 +276,9 @@ class _Lifter:
                 self.code,
                 self._constant,
                 operations[address],
-                [i.address for i in block.instructions if listing.stack_pointer_is_base(self.abi.isa, i)],
                 ordinary=self._ordinary,
                 frame=frames[address],
-                aligned_at={i.address: n for i in block.instructions if (n := listing.alignment(self.abi.isa, i)) > 1},
-                wider_at={i.address: n for i in block.instructions if (n := listing.whole_operand(self.abi.isa, i)) > 1},
+                corrections={i.address: listing.correction(self.abi.isa, i) for i in block.instructions},
                 tables=lambda value, known=near[address]: self._look_up(value, known),
             )
             effects[address] = effect
@@ -342,6 +343,20 @@ class _Lifter:
         if value.op in ("bvadd", "ite"):
             return set().union(*(self._near(part, known) for part in value.args if part.sort == 64))
         return self._near(value.args[0], known) if value.op == "bvsub" else set()
+
+
+def _ways_out(irsb: Any) -> Iterator[int]:
+    """The addresses that control can go to from a block.
+
+    VEX also writes a fault as a jump, back to the instruction that causes it, and so it does with a
+    second try at an exchange, in case another thread was faster. These are not ways out.
+    """
+    retries = {s.tmp for s in irsb.statements if s.tag == "Ist_WrTmp" and s.data.tag == "Iex_Binop" and s.data.op.startswith("Iop_CasCmpNE")}
+    for statement in irsb.statements:
+        if statement.tag == "Ist_Exit" and statement.jumpkind == "Ijk_Boring" and getattr(statement.guard, "tmp", None) not in retries:
+            yield statement.dst.value
+    if irsb.jumpkind == "Ijk_Boring" and irsb.next.tag == "Iex_Const":
+        yield irsb.next.con.value
 
 
 def _points_into(value: Term, frame: frozenset[str]) -> bool:

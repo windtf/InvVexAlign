@@ -216,6 +216,44 @@ def _root(rules: _Rules, f: Format, mode: int, a: int) -> int:
     return f.round(mode, False, root, p // 2, inexact=root * root != x)
 
 
+def _fused(rules: _Rules, f: Format, mode: int, a: int, b: int, c: int) -> int:
+    """``a * b + c``, rounded once."""
+    if (nan := rules.nan(f, a, b, c)) is not None:
+        return nan
+    sign = (a ^ b) & f.sign
+    if f.is_infinite(a) or f.is_infinite(b):
+        if not a & ~f.sign or not b & ~f.sign or c == sign ^ f.sign | f.infinity:
+            return rules.invalid(f)
+        return sign | f.infinity
+    if f.is_infinite(c):
+        return c
+    (x, p), (y, q), (z, r) = f.unpack(a), f.unpack(b), f.unpack(c)
+    low = min(p + q, r)
+    total = (x * y << p + q - low) + (z << r - low)
+    if total == 0:
+        negative = bool(sign & c) or (bool((sign | c) & f.sign) and mode == DOWN)
+        return f.sign if negative else 0
+    return f.round(mode, total < 0, abs(total), low)
+
+
+def _reciprocal(rules: _Rules, f: Format, mode: int, a: int) -> int:
+    """An estimate of ``1/a``. The manual lets it be off by 1.5 * 2**-12 of the result. This is the result itself, rounded.
+
+    Numbers that are too small to be normal count as zero, before and after.
+    """
+    return _normal(f, _quotient(rules, f, mode, f.bias << f.fraction, _normal(f, a)))
+
+
+def _reciprocal_root(rules: _Rules, f: Format, mode: int, a: int) -> int:
+    """The same for ``1/sqrt(a)``."""
+    return _quotient(rules, f, mode, f.bias << f.fraction, _root(rules, f, mode, _normal(f, a)))
+
+
+def _normal(f: Format, a: int) -> int:
+    """The number, or zero with its sign if it is too small to be normal."""
+    return a if a & f.infinity else a & f.sign
+
+
 def _resized(rules: _Rules, old: Format, new: Format, mode: int, a: int) -> int:
     sign = new.sign if a & old.sign else 0
     if old.is_nan(a):
@@ -244,8 +282,11 @@ def _define() -> None:
             for name, meaning in _BINARY.items():
                 operation(f"{rules.name}.{name}{width}", (MODE_BITS, width, width), width, _with(meaning, rules, f))
             operation(f"{rules.name}.sqrt{width}", (MODE_BITS, width), width, _with(_root, rules, f))
+            operation(f"{rules.name}.fma{width}", (MODE_BITS, width, width, width), width, _with(_fused, rules, f))
             for bits in (32, 64):
                 operation(f"{rules.name}.float{width}-to-int{bits}", (MODE_BITS, width), bits, _with(rules.to_integer, f, bits))
+    operation("x86.recip32", (MODE_BITS, 32), 32, _with(_reciprocal, _X86, F32))
+    operation("x86.rsqrt32", (MODE_BITS, 32), 32, _with(_reciprocal_root, _X86, F32))
     for width, f in _FORMATS.items():
         for bits in (32, 64):
             operation(f"int{bits}-to-float{width}", (MODE_BITS, bits), width, _with(_from_integer, f, bits))
@@ -267,7 +308,7 @@ _EXACT = bv(NEAREST, MODE_BITS)
 
 
 def arithmetic(isa: str, name: str, mode: Term, *operands: Term) -> Term:
-    """``add``, ``sub``, ``mul``, ``div`` or ``sqrt``."""
+    """``add``, ``sub``, ``mul``, ``div``, ``sqrt`` or ``fma``, and on x86 the estimates ``recip`` and ``rsqrt``."""
     return apply(f"{FAMILY[isa]}.{name}{operands[0].sort}", mode, *operands)
 
 

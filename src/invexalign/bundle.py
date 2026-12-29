@@ -31,7 +31,7 @@ from .case import Case, from_mapping
 from .confirm import SIDES, replay_to_json, shown
 from .contract import HISTORICAL, STRICT, Fact, Problem
 from .graph import END, START, Edge, Graph, Node, explore, make_graph
-from .machine import STACK, Check, Function
+from .machine import STACK, Check, Function, Open
 from .outcome import DIFFERENT, EQUIVALENT, Attempt, Checked, Outcome
 from .picture import draw
 from .rules import EQUIVALENCE, SAFETY, TERMINATION, Invariants, Rank, Rules
@@ -68,6 +68,8 @@ def model(problem: Problem) -> Iterator[str]:
         yield "The named memory and the stacks are ordinary memory: a valid access does not fault, unless its instruction needs an aligned address."
     else:
         yield "The buffer and the stacks are ordinary memory: valid accesses do not fault, at any alignment."
+    if any(isinstance(e, Open) for e in events):
+        yield "Where the processor's manual leaves a result open, nothing is known about it, and each time it may be another one."
     if abstract := [o.name for o in operations(*(term for p in problem.parties for term in p.function.terms))]:
         names = ", ".join(abstract)
         yield f"All that a proof knows about {names} is that equal operands and rounding modes give equal results, and the laws that a query states."

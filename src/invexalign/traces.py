@@ -30,6 +30,8 @@ PATTERNS = ("random", "zeros", "ones", "alternating")
 CORNERS = (0, 1, 2, 3, 0x7F, 0x80, 0xFF, 0x7FFFFFFF, 0x80000000, 0xFFFFFFFF, 0x7FFFFFFFFFFFFFFF, 0x8000000000000000, mask(64))
 #: Numbers below this one replace larger ones in a test that takes too long.
 SMALL = 61
+#: How often the inputs of a test are drawn again because the contract rules them out.
+TRIES = 100
 
 
 @dataclass(frozen=True)
@@ -204,7 +206,12 @@ def _given(problem: Problem, plan: TestPlan, split: str, state: Given) -> Sample
 def _samples(problem: Problem, plan: TestPlan, split: str, counts: tuple[int, ...]) -> Iterator[Sample]:
     contract = problem.contract
     draw = random.Random(f"{plan.seed}/{split}")
-    bases = [str(r.base.param) for r in contract.regions if not r.base.is_const]
+    #: Each with the largest number that the base of its regions has to be a multiple of.
+    bases: dict[str, int] = {}
+    for region in contract.regions:
+        if not region.base.is_const:
+            name = str(region.base.param)
+            bases[name] = max(16, region.align, bases.get(name, 0))
     lengths = list(dict.fromkeys(str(r.count.param) for r in contract.regions if not r.count.is_const))
     if not bases:
         for number in range(plan.samples):
@@ -226,11 +233,14 @@ def _samples(problem: Problem, plan: TestPlan, split: str, counts: tuple[int, ..
         for residue in plan.residues:
             for pattern in plan.patterns:
                 name = f"{split}-{size}-{residue}-{pattern}"
-                values = {i.name: draw.getrandbits(i.bits) for i in contract.inputs} | _chosen(plan, draw)
-                for base in dict.fromkeys(bases):
-                    values[base] = (draw.randrange(0x10000000, 0x700000000000) & ~0xF) + residue
-                for place, length in enumerate(lengths):
-                    values[length] = size if place == 0 else draw.choice(counts)
+                for _ in range(TRIES):
+                    values = {i.name: draw.getrandbits(i.bits) for i in contract.inputs} | _chosen(plan, draw)
+                    for base, align in bases.items():
+                        values[base] = (draw.randrange(0x10000000, 0x700000000000) & -align) + residue
+                    for place, length in enumerate(lengths):
+                        values[length] = size if place == 0 else draw.choice(counts)
+                    if all(evaluate(term, values) for _, term in contract.assume):
+                        break
                 seed = f"{plan.seed}/{name}"
                 yield Sample(name, split, values, _contents(contract.regions, values, pattern, draw), seed, background=_background(problem, seed))
 

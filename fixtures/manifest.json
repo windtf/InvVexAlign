@@ -320,9 +320,9 @@
       }
     },
     "aarch64/samples.so": {
-      "sha256": "414f746160ffcde65e219c6c02d486485fc06cc5ea394a733e7aa286bf335226",
+      "sha256": "9dac2b0ff20ab24c19ade0ed0851849d8a6f9c31990718de2c44f041382dd164",
       "source": "../samples.py",
-      "source_sha256": "d254af7b5c033098b8d14f2ddeea66469de37285a6fef5924dd40e61db651155"
+      "source_sha256": "1a4cbaf54d4b638fe9bec49a88780d6cb394defb6b6be083a69f1c4a915a9c60"
     },
     "aarch64/step.so": {
       "sha256": "7156a3ea36ea09344ca12ee46008509cccd513e7183a89f009efc7a397861ae8",
@@ -644,9 +644,9 @@
       }
     },
     "x86_64/samples.so": {
-      "sha256": "dde335117967307ed4d8c219a9f070dcf4dda7d55c55e0ca802249b85742e267",
+      "sha256": "3983f5e474124427ee74a5cdb3f3ce7cc9ea2f30442c425761b6cf3cb4e25258",
       "source": "../samples.py",
-      "source_sha256": "d254af7b5c033098b8d14f2ddeea66469de37285a6fef5924dd40e61db651155"
+      "source_sha256": "1a4cbaf54d4b638fe9bec49a88780d6cb394defb6b6be083a69f1c4a915a9c60"
     },
     "x86_64/step.so": {
       "sha256": "1d7b8448408b6a90049d1e4c6bde84f86e5ac44fad5e5b8e5b2248850bffd257",

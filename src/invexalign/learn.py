@@ -30,7 +30,7 @@ from .contract import Fact, Party, Problem, Region
 from .graph import END, START, Exploration, Graph, Node
 from .isa import FLAGS
 from .loops import loop_locations
-from .machine import ENTRY, EXIT, PUBLIC, STACK, Check, Store
+from .machine import ENTRY, EXIT, PUBLIC, STACK, Load, Store, was_open
 from .modular import Relation, relations
 from .terms import (
     TRUE,
@@ -192,7 +192,7 @@ def loop_addresses(problem: Problem, index: int, *, plain: bool = False) -> list
     found: dict[Term, Value] = {}
     for location in sorted(loop_locations(party)):
         for event in party.function.blocks[location].events:
-            if isinstance(event, Check) or event.region != PUBLIC:
+            if not isinstance(event, Load | Store) or event.region != PUBLIC:
                 continue
             if (plain or event.address.op != "var") and registers.issuperset(variables(event.address)):
                 term = runner.rename(event.address)
@@ -208,7 +208,9 @@ def stack_slots(problem: Problem, index: int, pairs: Sequence[Pair]) -> list[Val
         return []
     registers = set(party.abi.registers)
     accesses = {
-        location: [(e.address, e.size) for e in block.events if not isinstance(e, Check) and e.region == STACK and registers.issuperset(variables(e.address))]
+        location: [
+            (e.address, e.size) for e in block.events if isinstance(e, Load | Store) and e.region == STACK and registers.issuperset(variables(e.address))
+        ]
         for location, block in party.function.blocks.items()
     }
     places = {(0, party.abi.return_slot)} if party.abi.return_slot else set()
@@ -416,7 +418,8 @@ def _decided(problem: Problem, graph: Graph, node: Node) -> list[Fact]:
 def _seen_after(condition: Term, after: Mapping[str, Term]) -> Term | None:
     """A condition on a state, in terms of the state that some steps have led to, or None if that no longer shows it.
 
-    ``after`` says what each variable of the first state has become.
+    ``after`` says what each variable of the first state has become. A value that the processor's manual leaves open was
+    a new one on the way, and nothing holds it now.
     """
     # Where each old value is now. A register that was only moved on by a constant still gives its old value away.
     places: dict[Term, Term] = {}
@@ -432,7 +435,7 @@ def _seen_after(condition: Term, after: Mapping[str, Term]) -> Term | None:
         if term not in done:
             if term in places:
                 done[term] = places[term]
-            elif term.op == "var" and term.param in after:
+            elif term.op == "var" and (term.param in after or was_open(term)):
                 done[term] = None
             else:
                 parts = [now(part) for part in term.args]

@@ -13,12 +13,13 @@ a system call. Nothing leads out of it, so a proof has to show that nothing
 leads into it.
 
 Within a block, a register's name is its value at the start of the block, and
-``load0``, ``load1``, ... are the loaded values.
+``load0``, ``load1``, ... are the loaded values. ``open0``, ``open1``, ... are values that
+the processor's manual leaves open.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from functools import cached_property
 from typing import NamedTuple
@@ -108,7 +109,29 @@ class Check:
         return self.condition, self.reached
 
 
-Event = Load | Store | Check
+@dataclass(frozen=True)
+class Open:
+    """A value that the processor's manual leaves open. A proof takes it for anything at all, each time anew."""
+
+    at: str
+    #: The variable that stands for it in the rest of the block.
+    result: Term
+    #: What the lifter has instead. Runs on numbers go on with it.
+    usual: Term
+    reached: Term = TRUE
+
+    @property
+    def size(self) -> int:
+        assert isinstance(self.result.sort, int)
+        return self.result.sort // 8
+
+    @property
+    def terms(self) -> tuple[Term, ...]:
+        """Everything that the event is computed from."""
+        return self.usual, self.reached
+
+
+Event = Load | Store | Check | Open
 
 
 @dataclass(frozen=True)
@@ -294,6 +317,8 @@ def _block_to_json(block: Block) -> dict:
         line: dict[str, object]
         if isinstance(event, Check):
             line = {"kind": "check", "at": event.at, "fault": event.fault, "condition": printer.text(event.condition)}
+        elif isinstance(event, Open):
+            line = {"kind": "open", "at": event.at, "size": event.size, "result": event.result.param, "usual": printer.text(event.usual)}
         else:
             line = {"at": event.at, "region": event.region, "address": printer.text(event.address), "size": event.size}
             if isinstance(event, Store):
@@ -326,7 +351,7 @@ def _block_to_json(block: Block) -> dict:
 
 def _block_from_json(location: str, data: Mapping, registers: Mapping[str, int]) -> Block:
     symbols = {name: var(name, bits) for name, bits in registers.items()}
-    symbols |= {e["result"]: var(e["result"], 8 * e["size"]) for e in data["events"] if e["kind"] == "load"}
+    symbols |= {e["result"]: var(e["result"], 8 * e["size"]) for e in data["events"] if e["kind"] in ("load", "open")}
     reader = Reader(symbols, OPERATIONS)
     for line in data["define"]:
         reader.define(parse(line)[0])
@@ -335,6 +360,9 @@ def _block_from_json(location: str, data: Mapping, registers: Mapping[str, int])
         reached = reader.read(e.get("reached", "true"))
         if e["kind"] == "check":
             events.append(Check(e["at"], reader.read(e["condition"]), e["fault"], reached))
+            continue
+        if e["kind"] == "open":
+            events.append(Open(e["at"], symbols[e["result"]], reader.read(e["usual"]), reached))
             continue
         common = {
             "at": e["at"],
@@ -409,8 +437,11 @@ class Visit:
     exits: Mapping[str, tuple[Term, State]]
 
 
-def visit(block: Block, state: State) -> Visit:
-    """Execute a block symbolically from ``state``."""
+def visit(block: Block, state: State, fresh: Callable[[int, Open], Term]) -> Visit:
+    """Execute a block symbolically from ``state``.
+
+    ``fresh`` makes a variable for an open value, given the number of the event. Nothing else may have that variable.
+    """
     environment = dict(state.registers)
     memory = dict(state.memory)
     versions = [dict(memory)]
@@ -420,6 +451,10 @@ def visit(block: Block, state: State) -> Visit:
         reached = substitute(event.reached, environment)
         if isinstance(event, Check):
             hazards.append(Hazard(number, event.at, event.fault, and_(reached, not_(substitute(event.condition, environment)))))
+            versions.append(versions[-1])
+            continue
+        if isinstance(event, Open):
+            environment[event.result.param] = fresh(number, event)  # type: ignore[index]
             versions.append(versions[-1])
             continue
         address, guard = (substitute(x, environment) for x in (event.address, event.guard))
@@ -443,6 +478,12 @@ def visit(block: Block, state: State) -> Visit:
 
 
 Path = tuple[str, ...]
+_OPEN = "open"
+
+
+def was_open(variable: Term) -> bool:
+    """Whether a variable of a :class:`Runner` stands for a value that the manual leaves open."""
+    return f".{_OPEN}" in str(variable.param)
 
 
 class Runner:
@@ -474,7 +515,11 @@ class Runner:
     def visit(self, path: Path) -> Visit:
         """Execute the block at the end of ``path``."""
         if path not in self._visits:
-            self._visits[path] = visit(self.function.blocks[path[-1]], self.after(path)[1])
+            # An open value is a new one each time that the code gets there, so its name says how far along the path it is.
+            def fresh(number: int, event: Open) -> Term:
+                return self.symbol(f"{_OPEN}{number}@{len(path)}{event.at}", event.result.sort)
+
+            self._visits[path] = visit(self.function.blocks[path[-1]], self.after(path)[1], fresh)
         return self._visits[path]
 
     def after(self, path: Path) -> tuple[tuple[Term, ...], State]:
@@ -574,6 +619,10 @@ def run(
                     return trace
                 versions.append(versions[-1])
                 continue
+            if isinstance(event, Open):
+                environment[event.result.param] = evaluate(event.usual, environment, known)  # type: ignore[index]
+                versions.append(versions[-1])
+                continue
             address = evaluate(event.address, environment, known)
             active = evaluate(event.guard, environment, known)
             assert isinstance(address, int)
@@ -621,6 +670,6 @@ def _permitted(layout: Layout, event: Load | Store, address: int) -> bool:
 
 __all__ = [
     "BOOL", "CONSTANTS", "ENTRY", "EXIT", "FALSE", "PUBLIC", "RETURNED", "STACK", "UNFINISHED", "UNSAFE", "UNSUPPORTED",
-    "Access", "Block", "Check", "Event", "Exit", "Function", "Hazard", "Layout", "Load", "Path", "Refusal", "Runner", "Snapshot",
-    "State", "Store", "Touch", "Trace", "Unsupported", "Visit", "entry_block", "merge_exits", "run", "visit",
+    "Access", "Block", "Check", "Event", "Exit", "Function", "Hazard", "Layout", "Load", "Open", "Path", "Refusal", "Runner", "Snapshot",
+    "State", "Store", "Touch", "Trace", "Unsupported", "Visit", "entry_block", "merge_exits", "run", "visit", "was_open",
 ]  # fmt: skip

@@ -1,6 +1,7 @@
 """T12: every operator against two references that share none of its code."""
 
 import ctypes
+import itertools
 import random
 
 import pytest
@@ -180,6 +181,34 @@ def test_rewriting_keeps_the_meaning():
         for a in range(8):
             for b in range(8):
                 assert t.evaluate(term, {"x": a, "y": b}) == meaning(a, b), (term, a, b)
+
+
+EXTENDED = {
+    "with zeros": lambda x: t.zext(x, 6),
+    "with its sign": lambda x: t.sext(x, 6),
+    "after a register of zeros": lambda x: t.concat(t.bv(0, 3), x),
+    "after a register of signs": lambda x: t.concat(t.ashr(x, t.bv(2, 3)), x),
+    "after another number": lambda x: t.concat(t.bvnot(x), x),
+}
+
+
+@pytest.mark.parametrize("operator", [t.udiv, t.urem, t.sdiv, t.srem], ids=lambda f: f.__name__)
+def test_a_division_of_short_numbers_is_short(operator):
+    """All numbers of 3 bits, extended to 6 in each way, also divided by zero. The result has to be right in every bit that is looked at."""
+    x, y = t.var("x", 3), t.var("y", 3)
+    dividends = [extend(x) for extend in EXTENDED.values()]
+    divisors = [*(extend(y) for extend in EXTENDED.values()), t.bv(5, 6), t.bv(62, 6)]
+    shorter = 0
+    for whole in (operator(n, d) for n, d in itertools.product(dividends, divisors)):
+        for high, low in ((2, 0), (1, 1), (3, 0), (4, 2), (5, 1)):
+            part = t.extract(high, low, whole)
+            masked = t.bvand(whole, t.bv(2 ** (high + 1) - 1, 6))
+            shorter += whole not in t.postorder(part)
+            for a, b in itertools.product(range(8), repeat=2):
+                result = t.evaluate(whole, {"x": a, "y": b})
+                assert t.evaluate(part, {"x": a, "y": b}) == result % 2 ** (high + 1) >> low, (whole, high, low, a, b)
+                assert t.evaluate(masked, {"x": a, "y": b}) == result % 2 ** (high + 1), (whole, high, a, b)
+    assert shorter >= 2 * 3 * 4, "the rule was not used"
 
 
 def grow(draw, depth):

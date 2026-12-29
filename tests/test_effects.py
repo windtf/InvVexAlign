@@ -99,7 +99,7 @@ def test_every_way_out_is_there(name):
             targets.add(EXIT if irsb.jumpkind == "Ijk_Ret" else f"+{irsb.next.con.value - function.address:#x}")
             assert {leave.target for leave in block.exits} == targets, (side.symbol, location)
             faults = [kind for _, kind in ways if kind != "Ijk_Boring"]
-            wanting = [line for line in here if listing.alignment(side.abi.isa, line) > 1]
+            wanting = [line for line in here if listing.correction(side.abi.isa, line).alignment > 1]
             assert set(faults) <= {"Ijk_SigSEGV"} and len(faults) <= len(wanting)
             checked = {int(e.at, 16) for e in block.events if isinstance(e, Check) and "aligned" in e.fault}
             assert checked == {line.address for line in wanting if fixed_address(line, function) % 16 != 0}

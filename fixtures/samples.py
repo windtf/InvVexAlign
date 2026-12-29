@@ -19,7 +19,7 @@ registers are random. That goes for vector registers too, and for the rounding m
 from __future__ import annotations
 
 import random
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
 #: Where the answers of the conditions go, from the pointer onwards.
@@ -38,6 +38,10 @@ class Sample:
     refused: str = ""
     #: Only a processor can judge it. Unicorn has no AVX, chooses NaNs in the way of the x87 unit, and has faults of its own.
     native: bool = False
+    #: The result is an estimate, which the manual only wants to be close.
+    close: bool = False
+    #: The code uses addresses of 32 bits. The buffer is where they reach, and the upper halves of the pointer and of the index are random.
+    short: bool = False
 
 
 class _Names:
@@ -46,10 +50,10 @@ class _Names:
     def __init__(self) -> None:
         self.used: dict[str, int] = {}
 
-    def __call__(self, about: str, *code: str, answers: tuple[str, ...] = (), refused: str = "", native: bool = False) -> Sample:
+    def __call__(self, about: str, *code: str, answers: tuple[str, ...] = (), refused: str = "", **more: bool) -> Sample:
         word = ("refused_" if refused else "") + about.replace(".", "_").replace("-", "_")
         self.used[word] = number = self.used.get(word, 0) + 1
-        return Sample(f"{word}_{number}", about, code, answers, refused, native)
+        return Sample(f"{word}_{number}", about, code, answers, refused, **more)
 
 
 # --------------------------------------------------------------------- x86-64
@@ -79,13 +83,17 @@ _BEFORE = "cmp r8, r10"
 _INDEXED = "rdi + 4*rsi - 8"
 
 
+#: Makes the samples of an instruction that sets flags.
+_Judged = Callable[..., Iterator[Sample]]
+
+
 def x86_64() -> Iterator[Sample]:
     s = _Names()
 
-    def judged(about: str, *code: str, settled: str = "OCZSP") -> Iterator[Sample]:
+    def judged(about: str, *code: str, settled: str = "OCZSP", native: bool = False) -> Iterator[Sample]:
         """Look at every condition that the settled flags decide, and at none of the others."""
         asked = [c for c, flags in _READS.items() if set(flags) <= set(settled)]
-        yield s(about, *code, answers=tuple(f"set{c} byte ptr [rdi + {ANSWERS + i}]" for i, c in enumerate(asked)))
+        yield s(about, *code, answers=tuple(f"set{c} byte ptr [rdi + {ANSWERS + i}]" for i, c in enumerate(asked)), native=native)
         for c, flag in _READS.items():
             if flag not in settled and len(flag) == 1 and c[0] != "n" and c != "ae":
                 yield s(about, *code, f"set{c} al", refused=f"undefined-flag-{flag}F")
@@ -101,10 +109,17 @@ def x86_64() -> Iterator[Sample]:
             yield from judged(op, *first, f"{op} {r9}, -3")
             yield from judged(op, *first, f"{op} {d}, {long}")
             yield from judged(op, *first, f"{op} {_m(w, 'rdi + 1')}, {long}")
+            yield from judged(op, *first, f"{op} {a}, {long}")  # an opcode that only the accumulator has
             if op != "test":
                 yield from judged(op, *first, f"{op} {r9}, {_m(w, _INDEXED)}")
-        for operands in ("ah, dl", "al, dh", "ch, ah", "dh, 0x7f"):
+                yield from judged(op, *first, f"{op} {_m(w)}, 5")
+        for operands in ("ah, dl", "al, dh", "ch, ah", "dh, 0x7f", "byte ptr [rdi + 2], dh", *(["ch, byte ptr [rdi + 7]"] if op != "test" else [])):
             yield from judged(op, *first, f"{op} {operands}")
+    # Two registers in the encoding whose second operand could be in memory. The assembler has no way to ask for it.
+    for number, op in enumerate("add or adc sbb and sub xor cmp".split()):
+        for w, registers in ((64, 0xC2), (32, 0xC2), (16, 0xC2), (8, 0xC2), (8, 0xC6), (8, 0xE2), (8, 0xE6)):
+            code = (*{16: (0x66,), 64: (0x48,)}.get(w, ()), 8 * number + (2 if w == 8 else 3), registers)
+            yield from judged(op, *([_BEFORE] if op in ("adc", "sbb") else []), f".byte {', '.join(map(hex, code))}")
     # A register against itself: compilers make zero, or test for it, this way.
     for code in ("xor eax, eax", "sub edx, edx", "and rax, rax", "cmp eax, eax"):
         yield from judged(code.split()[0], code)
@@ -129,24 +144,49 @@ def x86_64() -> Iterator[Sample]:
             yield from judged(op, _BEFORE, f"{op} {_r('d', w)}, cl", settled=settled)
             yield from judged(op, _BEFORE, f"{op} {_m(w)}, cl", settled=settled)
         yield from judged(op, _BEFORE, f"{op} ah, 1")
+        yield from judged(op, _BEFORE, f"{op} ch, 3", settled="CZSP")
+        yield from judged(op, _BEFORE, f"{op} dh, cl", settled="ZSP" if op in ("shl", "shr") else "CZSP")
+
+    yield from _x86_long_shifts(judged)
+    yield from _x86_divisions(s, judged)
+    yield from _x86_single_bits(judged)
 
     for w in WIDTHS:
         for op in ("mul", "imul"):
             yield from judged(op, f"{op} {_r('d', w)}", settled="OC")
             yield from judged(op, f"{op} {_m(w, _INDEXED)}", settled="OC")
+    for op in ("mul", "imul"):
+        yield from judged(op, f"{op} dh", settled="OC")
     for w in WIDTHS[1:]:
-        for operands in (f"{_r('a', w)}, {_r('d', w)}", f"{_r('9', w)}, {_m(w)}", f"{_r('a', w)}, {_r('d', w)}, -7", f"{_r('c', w)}, {_m(w)}, 0x1234"):
+        for operands in (f"{_r('a', w)}, {_r('d', w)}", f"{_r('9', w)}, {_m(w)}"):
             yield from judged("imul", f"imul {operands}", settled="OC")
+            for constant in ("-7", "0x1234"):
+                yield from judged("imul", f"imul {operands}, {constant}", settled="OC")
 
     for w in WIDTHS:
         a, d = _r("a", w), _r("d", w)
         for operands in (f"{a}, {d}", f"{a}, {_m(w, _INDEXED)}", f"{_m(w, _INDEXED)}, {d}", f"{a}, -2", f"{_m(w, 'rdi + 3')}, 0x7b"):
             yield s("mov", f"mov {operands}")
+        yield s("mov", f"mov.s {a}, {d}")  # as in the comment about two registers above
         yield s("xchg", f"xchg {a}, {d}")
         yield s("xchg", f"xchg {_r('9', w)}, {_r('c', w)}")
     for operands in ("ah, dl", "dl, ah", "ah, dh", "byte ptr [rdi], ah", "ah, byte ptr [rdi + 5]", "ch, 9", "rax, rsp"):
         yield s("mov", f"mov {operands}")
+    for operands in ("ah, dl", "dl, ah", "ah, dh"):
+        yield s("mov", f"mov.s {operands}")
+    # Constants for registers, in the encoding that is meant for memory.
+    for code in ("0x66, 0xc7, 0xc2, 0x34, 0x92", "0xc7, 0xc2, 0x34, 0x12, 0, 0x80", "0xc6, 0xc2, 0x7b", "0xc6, 0xc6, 0x7b"):
+        yield s("mov", f".byte {code}")
     yield s("xchg", "xchg al, ah")
+    yield s("xchg", "xchg dh, ah")
+    yield s("xchg", "xchg ah, dl")
+    for w in WIDTHS:
+        yield s("xchg", f"xchg {_m(w, _INDEXED)}, {_r('d', w)}")
+        for operands in (f"{_r('a', w)}, {_r('d', w)}", f"{_r('c', w)}, {_r('c', w)}", f"{_m(w, _INDEXED)}, {_r('d', w)}"):
+            yield from judged("xadd", f"xadd {operands}")
+    yield s("xchg", "xchg byte ptr [rdi + 9], ah")
+    for operands in ("ah, dl", "dl, ah", "ch, dh", "byte ptr [rdi + 9], ah"):
+        yield from judged("xadd", f"xadd {operands}")
     yield s("movabs", "movabs rax, 0x123456789abcdef0")
     for op in ("movzx", "movsx"):
         for wide in (16, 32, 64):
@@ -154,28 +194,56 @@ def x86_64() -> Iterator[Sample]:
                 yield s(op, f"{op} {_r('a', wide)}, {_r('d', narrow)}")
                 yield s(op, f"{op} {_r('9', wide)}, {_m(narrow, _INDEXED)}")
         yield s(op, f"{op} eax, dh")
+        yield s(op, f"{op} cx, ah")
     yield s("movsxd", "movsxd rax, edx")
     yield s("movsxd", f"movsxd rax, {_m(32, _INDEXED)}")
     for target in ("rax", "eax"):
         for address in ("rdi + 4*rsi + 8", "rdx + 8*rcx - 100", "rdx", "4*rdx + 0x12345", "rip + table", "rsp + 8", "r9 + r10"):
             yield s("lea", f"lea {target}, [{address}]")
+    for address in ("rdi + 4*rsi + 8", "rdx - 1", "rip + table", "8*r9"):
+        yield s("lea", f"lea ax, [{address}]")
     yield s("bswap", "bswap eax")
     yield s("bswap", "bswap r9")
     for op in "cbw cwde cdqe cwd cdq cqo".split():
         yield s(op, op)
     for code in ("eax, dword ptr", "rax, qword ptr", "al, byte ptr"):
         yield s("mov", f"mov {code} [rip + table + 4]")
+    # Addresses of 32 bits.
+    for about, *code in (
+        ("mov", "mov eax, dword ptr [edi + 4*esi + 8]"),
+        ("mov", "mov word ptr [edi - 2], dx"),
+        ("mov", "mov rax, qword ptr [edi]"),
+        ("add", "add qword ptr [edi + esi], rdx"),
+        ("movsx", "movsx ecx, byte ptr [edi + 5]"),
+        ("imul", "imul r9, qword ptr [edi + 8*esi - 32], 3"),
+        ("push", "push qword ptr [edi]", "pop qword ptr [edi + 16]"),
+        ("bts", "bts dword ptr [edi], 7"),
+        ("lea", "lea rax, [edi + 8*edx - 100]"),
+        ("lea", "lea eax, [r9d + r10d]"),
+        ("lea", "lea ax, [4*edx + 0x12345]"),
+        ("lea", "lea r11, [edx - 1]"),
+        ("pop", "push rdx", "push rcx", "pop word ptr [edi + 2*esi]", "add rsp, 6", "pop rax"),
+        ("movdqu", "movdqu xmm1, xmmword ptr [edi + 3]"),
+        ("movups", "movups xmmword ptr [edi + 2*esi + 5], xmm2"),
+        ("movss", "movss xmm2, dword ptr [edi + 4*esi]"),
+        ("paddd", "and rdi, -16", "paddd xmm3, xmmword ptr [edi]"),
+        ("movaps", "and rdi, -16", "movaps xmmword ptr [edi + 32], xmm1"),
+    ):
+        yield s(about, *code, short=True)
 
     yield s("push", "push rdx", "push 5", "push -5", "push qword ptr [rdi]", "push rsp", "pop rax", "pop rcx", "pop r9", "pop qword ptr [rdi + 8]", "pop r11")
     yield s("pop", "push rdx", "push rcx", "pop qword ptr [rsp]", "pop rax")
+    yield s("push", "push dx", "push word ptr [rdi]", "push r9w", "pop ax", "pop word ptr [rdi + 8]", "pop r11w")
+    yield s("push", ".byte 0x66, 0x68, 0x34, 0x92", ".byte 0x66, 0x6a, 0xfe", "pop ax", "pop cx")
+    yield s("push", ".byte 0xff, 0xf2", ".byte 0x66, 0xff, 0xf1", "pop ax", "pop rcx")
+    yield s("pop", "push dx", "push cx", "push r8w", "push r9w", "pop word ptr [rsp + 4]", "pop ax", "add rsp, 4")
+    yield s("pop", "push rdx", "push rcx", ".byte 0x8f, 0xc0", ".byte 0x66, 0x8f, 0xc1", ".byte 0x66, 0x8f, 0xc3", "pop dx", "pop r8w")
     yield s("leave", "push rbp", "mov rbp, rsp", "sub rsp, 32", "mov qword ptr [rbp - 8], rdx", "mov eax, dword ptr [rsp + 24]", "leave")
     yield s("ret", "push rdx", "add rsp, 8")
 
     yield from judged("stc", _BEFORE, "stc")
     yield from judged("clc", _BEFORE, "clc")
     yield from judged("cmc", _BEFORE, "cmc")
-    for operands in ("ax, 3", "edx, 31", "rdx, 63", "r9d, 37", "rcx, 5"):
-        yield from judged("bt", _BEFORE, f"bt {operands}", settled="CZ")
 
     # Carries that travel from one instruction to the next.
     yield from judged("adc", "add rax, rdx", "adc rcx, r8", "adc r9, 0")
@@ -189,12 +257,15 @@ def x86_64() -> Iterator[Sample]:
     for c in _READS:
         for w in WIDTHS[1:]:
             yield s(f"cmov{c}", f"cmp {_r('8', w)}, {_r('d', w)}", f"cmov{c} {_r('a', w)}, {_r('c', w)}")
-        yield s(f"cmov{c}", "test r8d, edx", f"cmov{c} eax, dword ptr [rdi]")
+        for w in WIDTHS[1:]:
+            yield s(f"cmov{c}", "test r8d, edx", f"cmov{c} {_r('a', w)}, {_m(w)}")
         for code in ("cmp eax, edx", "cmp al, dl", "test r9, r9", "sub rax, rdx", "dec cx", "add r9d, edx"):
             yield s(f"j{c}", _BEFORE, code, f"j{c} 1f", "mov r11d, 1", "ret", "1:", "mov r11d, 2")
+        yield s(f"j{c}", "cmp eax, edx", f"{{disp32}} j{c} 1f", "mov r11d, 1", "ret", "1:", "mov r11d, 2")
         yield s(f"set{c}", "cmp ax, dx", f"set{c} al", f"set{c} dh", f"set{c} r9b")
     yield s("jmp", "jmp 1f", "mov eax, 2", "ret", "1:", "mov eax, 3")
     yield s("jmp", "jmp 2f", "1: jmp 3f", "2: jmp 1b", "3:")
+    yield s("jmp", "{disp32} jmp 1f", "mov eax, 2", "ret", "1:", "mov eax, 3")
     # Flags that one block sets and others test, along different ways.
     yield s("jb", "cmp eax, edx", "je 1f", "jb 2f", "mov r9d, 1", "ret", "1:", "mov r9d, 2", "ret", "2:", "mov r9d, 3")
     yield s("jg", "test sil, 1", "je 1f", "cmp eax, edx", "jmp 2f", "1:", "add r8, r9", "2:", "setg cl", "jg 3f", "mov r10d, 5", "3:")
@@ -207,35 +278,27 @@ def x86_64() -> Iterator[Sample]:
     yield s("ret", "mov eax, edx", ".byte 0xf3, 0xc3")  # "repz ret", as older compilers wrote it
 
     yield from _x86_vectors(s)
+    yield from _x86_avx(s)
 
     for reason, *code in (
         ("lock-add", "lock add dword ptr [rdi], eax"),
+        ("lock-xadd", "lock xadd dword ptr [rdi], eax"),
+        ("bit-of-the-stack-pointer", "bt rsp, rdx"),
+        ("bit-of-the-stack-pointer", "bts rdx, rsp"),
+        ("tzcnt", "tzcnt eax, edx"),
+        ("undecodable", "xlatb"),  # VEX does not know it
         ("rep-stosb", "xor ecx, ecx", "rep stosb"),
         ("stosb", "stosb"),
-        ("atomic-xchg", "xchg dword ptr [rdi], eax"),
-        ("bt-with-variable-bit", "bt eax, edx"),
-        ("bt-with-variable-bit", "bt dword ptr [rdi], 3"),
-        ("bts", "bts eax, 3"),
         ("mov-with-prefix", "mov rax, qword ptr fs:[0]"),
-        ("mov-with-prefix", "mov eax, dword ptr [edi]"),
-        ("lea-with-prefix", "lea eax, [edi + 1]"),
-        ("undecodable", "lea ax, [rdi + 1]"),  # VEX does not decode it
+        ("lea-with-prefix", "lea rax, fs:[rdi + 1]"),
         ("mov-with-special-register", "mov eax, ds"),
         ("mov-with-special-register", "mov rax, cr0"),
-        ("16-bit-push", "push ax", "add rsp, 2"),
-        ("16-bit-pop", "sub rsp, 2", "pop ax"),
         ("indirect-jump", "jmp rax"),
         ("indirect-jump", "jmp qword ptr [rdi]"),
         ("call", "call rax"),
-        ("div", "div ecx"),
-        ("idiv", "idiv ecx"),
         ("syscall", "syscall"),
         ("cpuid", "cpuid"),
         ("rdtsc", "rdtsc"),
-        ("popcnt", "popcnt eax, edx"),
-        ("bsf", "bsf eax, edx"),
-        ("rcl", "rcl eax, 1"),
-        ("shld", "shld eax, edx, 3"),
         ("cmpxchg", "cmpxchg dword ptr [rdi], ecx"),
         ("fld", "fld qword ptr [rdi]"),
         ("load-from-fixed-address", "mov eax, dword ptr [rip + cell]"),
@@ -255,6 +318,74 @@ def x86_64() -> Iterator[Sample]:
         ("undefined-flag-ZF", "test esi, esi", "je 1f", "imul ecx, edx", "cmp eax, edx", "1:", "imul ecx, edx", "jb 2f", "dec ecx", "2:", "jbe 1b"),
     ):
         yield s(reason, *code, refused=reason)
+
+
+def _x86_long_shifts(judged: _Judged) -> Iterator[Sample]:
+    """Rotations through the carry flag, and shifts that take their new bits from a second register."""
+    for op in ("rcl", "rcr"):
+        for w in WIDTHS:
+            for count in sorted({1, 2, 7, w - 1, w, w + 1, 31}):
+                yield from judged(op, _BEFORE, f"{op} {_r('a', w)}, {count}", settled="OCZSP" if count & (63 if w == 64 else 31) == 1 else "CZSP")
+            yield from judged(op, _BEFORE, f"{op} {_m(w, _INDEXED)}, 1")
+            for operands in (f"{_m(w)}, 3", f"{_r('d', w)}, cl", f"{_m(w)}, cl"):
+                yield from judged(op, _BEFORE, f"{op} {operands}", settled="CZSP")
+        yield from judged(op, _BEFORE, f"{op} ah, 1")
+        yield from judged(op, _BEFORE, f"{op} ch, 3", settled="CZSP")
+        yield from judged(op, _BEFORE, f"{op} dh, cl", settled="CZSP")
+    for op in ("shld", "shrd"):
+        for w in WIDTHS[1:]:
+            for count in sorted({0, 1, 2, w // 2, w - 1, *((16, 17, 31) if w == 16 else ())}):
+                settled = "" if w == 16 and count > 16 else "OCZSP" if count <= 1 else "CZSP"
+                yield from judged(op, _BEFORE, f"{op} {_r('a', w)}, {_r('9', w)}, {count}", settled=settled)
+            yield from judged(op, _BEFORE, f"{op} {_m(w, _INDEXED)}, {_r('d', w)}, 5", settled="CZSP")
+            # Beyond 16, a word is no longer defined, and neither are the flags.
+            for operands in (f"{_r('a', w)}, {_r('d', w)}, cl", f"{_m(w)}, {_r('9', w)}, cl"):
+                yield from judged(op, _BEFORE, f"{op} {operands}", settled="" if w == 16 else "CZSP")
+
+
+def _x86_divisions(s: _Names, judged: _Judged) -> Iterator[Sample]:
+    """The tests leave out the states in which the quotient does not fit, and try those on their own."""
+    for w in WIDTHS:
+        high, *divisors = ("ah", "cl", "ch") if w == 8 else (_r("d", w), _r("c", w))
+        for place in (*divisors, _m(w, "rdi + 6")):
+            yield s("div", f"div {place}")
+            yield s("idiv", f"idiv {place}")
+            # As compilers write it, for a dividend that is no wider than the divisor.
+            yield s("div", f"xor {high}, {high}", f"div {place}")
+            yield s("idiv", {8: "cbw", 16: "cwd", 32: "cdq", 64: "cqo"}[w], f"idiv {place}")
+    for op in ("div", "idiv"):
+        yield from judged(op, "movzx eax, al", "cdq", f"{op} ecx", settled="")
+
+
+def _x86_single_bits(judged: _Judged) -> Iterator[Sample]:
+    """Bits that an instruction finds, or that it gets at by their number."""
+    for op in ("bt", "btc", "btr", "bts"):
+        for operands in ("ax, 3", "edx, 31", "rdx, 63", "r9d, 37", "rcx, 5", "ax, dx", "ecx, r9d", "r9, rax", "rdx, rdx"):
+            yield from judged(op, _BEFORE, f"{op} {operands}", settled="CZ")
+        for w in WIDTHS[1:]:
+            # The number of the bit can lead away from the operand, in both directions. Here it is from 0 to 7 first, then from -4 to 3, then larger.
+            number = {16: "dx", 32: "edx", 64: "rdx"}[w]
+            yield from judged(op, _BEFORE, f"{op} {_m(w)}, {w - 3}", settled="CZ")
+            yield from judged(op, _BEFORE, f"{op} {_m(w)}, {({16: 'si', 32: 'esi', 64: 'rsi'})[w]}", settled="CZ")
+            yield from judged(op, _BEFORE, "movsxd rdx, edx", f"{op} {_m(w)}, {number}", settled="CZ")
+            yield from judged(op, "movsxd rdx, edx", "shl rdx, 6", "lea rdx, [rdx + 8*rsi + 3]", _BEFORE, f"{op} {_m(w)}, {number}", settled="CZ")
+    for w in WIDTHS[1:]:
+        a, d, c = _r("a", w), _r("d", w), _r("c", w)
+        for op, settled in (("bsf", "Z"), ("bsr", "Z"), ("popcnt", "OCZSP")):
+            yield from judged(op, _BEFORE, f"{op} {a}, {d}", settled=settled)
+            yield from judged(op, _BEFORE, f"{op} {c}, {_m(w, _INDEXED)}", settled=settled)
+            yield from judged(op, _BEFORE, f"{op} {a}, {a}", settled=settled)
+            yield from judged(op, f"and {d}, {c}", f"and {d}, {_r('9', w)}", f"{op} {a}, {d}", settled=settled)
+    for w in WIDTHS[2:]:
+        a, d, c, e = _r("a", w), _r("d", w), _r("c", w), _r("9", w)
+        for operands in (f"{a}, {d}, {c}", f"{e}, {d}, {_m(w, _INDEXED)}"):
+            yield from judged("andn", _BEFORE, f"andn {operands}", settled="OCZS", native=True)
+        for operands in (f"{a}, {d}", f"{e}, {_m(w, _INDEXED)}"):
+            yield from judged("blsr", _BEFORE, f"blsr {operands}", settled="OCZS", native=True)
+        for operands in (f"{a}, {d}, {c}", f"{e}, {_m(w, _INDEXED)}, {c}"):
+            yield from judged("bextr", _BEFORE, f"bextr {operands}", settled="OCZ", native=True)
+            # A random start and length are nearly always too large.
+            yield from judged("bextr", f"and {c}, 0x1f1f", f"bextr {operands}", settled="OCZ", native=True)
 
 
 # ............................................................. x86-64 vectors
@@ -304,6 +435,12 @@ def _x86_vectors(s: _Names) -> Iterator[Sample]:
     def aligned(size: int) -> list[str]:
         return ["and rdi, -16"] if size == 16 else []
 
+    for op, size in (("rcpps", 16), ("rsqrtps", 16), ("rcpss", 4), ("rsqrtss", 4)):
+        yield s(op, f"{op} xmm1, xmm2", native=True, close=True)
+        yield s(op, *aligned(size), f"{op} xmm3, {_WIDE[size]} [rdi]", native=True, close=True)
+    for op in ("cvtpi2ps", "cvtpi2pd"):  # with a register, it would be one of the x87 unit
+        yield s(op, f"{op} xmm1, qword ptr [rdi + 1]", native=True)
+
     for table, native in ((_COMBINE, False), (_COMBINE_FLOATS, True), (_CONVERT, False), (_CONVERT_FLOATS, True)):
         for size, names in table.items():
             for op in names.split():
@@ -346,6 +483,11 @@ def _x86_vectors(s: _Names) -> Iterator[Sample]:
         yield s("movd", f"movd {code}")
     for code in ("xmm1, rdx", "rdx, xmm1", "xmm1, xmm2", "xmm1, qword ptr [rdi]", "qword ptr [rdi], xmm1"):
         yield s("movq", f"movq {code}")
+    # Between two registers, a move can also have the encoding of a store. Compilers do not write it, and VEX gets three of them wrong.
+    for op in "movq movups movupd movdqu movdqa movaps movapd movss movsd".split():
+        yield s(op, f"{op}.s xmm1, xmm2", f"{op} xmm3, xmm1")
+    # The other encoding of a move from and to memory, which is the one between a vector register and a general one.
+    yield s("movq", ".byte 0x66, 0x48, 0x0f, 0x7e, 0x0f", ".byte 0x66, 0x48, 0x0f, 0x6e, 0x57, 0x08")
     for op, size in (("movss", 4), ("movsd", 8)):
         for code in (f"xmm1, {_WIDE[size]} [rdi + 5]", f"{_WIDE[size]} [rdi + 5], xmm1", "xmm1, xmm2"):
             yield s(op, f"{op} {code}")
@@ -393,6 +535,94 @@ def _x86_vectors(s: _Names) -> Iterator[Sample]:
     yield s("pxor", "pxor xmm0, xmm0", "movdqa xmm1, xmm0", "punpcklbw xmm2, xmm0", "paddd xmm1, xmm2", "movd eax, xmm1")
     yield s("movsd", "movsd xmm0, qword ptr [rdi]", "movhpd xmm0, qword ptr [rdi + 8]", "addpd xmm0, xmm0", "movlpd qword ptr [rdi], xmm0", native=True)
     yield s("movdqu", "movdqu xmm0, xmmword ptr [rdi]", "mov dword ptr [rdi + 6], edx", "movdqu xmm1, xmmword ptr [rdi]", "movups xmmword ptr [rdi + 3], xmm0")
+
+
+#: What only the AVX instructions have.
+_COMBINE_MORE = "psllvd psllvq psrlvd psrlvq psravd"
+
+
+def _x86_avx(s: _Names) -> Iterator[Sample]:
+    """The encodings of AVX, with a separate target and with 256 bits. Memory does not have to be aligned, except for the moves that say so.
+
+    An instruction that writes 128 bits clears the upper half of the ymm register.
+    """
+    sizes = (("xmm", 16), ("ymm", 32))
+    for op in f"{_COMBINE[16]} {_COMBINE_MORE} {_COMBINE_FLOATS[16]}".split():
+        for r, size in sizes:
+            yield s(f"v{op}", f"v{op} {r}1, {r}2, {r}3", native=True)
+            yield s(f"v{op}", f"v{op} {r}9, {r}9, {r}9", native=True)
+            yield s(f"v{op}", f"v{op} {r}3, {r}4, {_WIDE[size]} [rdi]", native=True)
+    for size in (8, 4):
+        for op in _COMBINE_FLOATS[size].split():
+            yield s(f"v{op}", f"v{op} xmm1, xmm2, xmm3", native=True)
+            yield s(f"v{op}", f"v{op} xmm3, xmm4, {_WIDE[size]} [rdi]", native=True)
+
+    # One operand. Some fill a wide register from a narrower one.
+    for table in (_CONVERT, _CONVERT_FLOATS):
+        for size, names in table.items():
+            for op in names.split():
+                shrinks = op.startswith(("cvtpd2", "cvttpd2"))
+                wider = "xmm" if size < 16 and op != "movddup" else "ymm"
+                yield s(f"v{op}", f"v{op} xmm1, xmm2", native=True)
+                yield s(f"v{op}", f"v{op} xmm1, {_WIDE[size]} [rdi]", native=True)
+                yield s(f"v{op}", f"v{op} {'xmm' if shrinks else 'ymm'}1, {wider}2", native=True)
+                yield s(f"v{op}", f"v{op} {'xmm' if shrinks else 'ymm'}1, {_WIDE[32 if op == 'movddup' else 2 * size]} [rdi]", native=True)
+    for op in ("vrcpps", "vrsqrtps"):
+        for r, size in sizes:
+            yield s(op, f"{op} {r}1, {r}2", native=True, close=True)
+            yield s(op, f"{op} {r}1, {_WIDE[size]} [rdi]", native=True, close=True)
+
+    for op in "vfmadd vfmsub vfnmadd vfnmsub".split():
+        for order in (132, 213, 231):
+            for kind, r, size in (("ps", "xmm", 16), ("ps", "ymm", 32), ("pd", "xmm", 16), ("pd", "ymm", 32), ("ss", "xmm", 4), ("sd", "xmm", 8)):
+                name = f"{op}{order}{kind}"
+                yield s(name, f"{name} {r}1, {r}2, {r}3", native=True)
+                yield s(name, f"{name} {r}1, {r}2, {_WIDE[size]} [rdi]", native=True)
+
+    for op, width in (("vpsllw", 16), ("vpslld", 32), ("vpsllq", 64), ("vpsrlw", 16), ("vpsrld", 32), ("vpsrlq", 64), ("vpsraw", 16), ("vpsrad", 32)):
+        for r, _ in sizes:
+            for amount in (0, 1, width - 1, width, 255):
+                yield s(op, f"{op} {r}1, {r}2, {amount}", native=True)
+            yield s(op, f"{op} {r}1, {r}2, xmm3", native=True)
+            yield s(op, "vmovd xmm3, esi", f"{op} {r}1, {r}2, xmm3", native=True)
+            yield s(op, f"{op} {r}1, {r}2, xmmword ptr [rdi]", native=True)
+            yield s(op, "mov qword ptr [rdi], rsi", f"{op} {r}1, {r}2, xmmword ptr [rdi]", native=True)
+
+    for r, size in sizes:
+        for op in ("vpshufd", "vpshuflw", "vpshufhw"):
+            for choice in _CHOICES:
+                yield s(op, f"{op} {r}1, {r}2, {choice}", native=True)
+            yield s(op, f"{op} {r}1, {_WIDE[size]} [rdi], 0x6c", native=True)
+        for op, choices in (("vshufps", _CHOICES), ("vshufpd", (0, 5, 10, 15)), ("vpalignr", (0, 1, 7, 15, 16, 17, 31, 32, 255))):
+            for choice in choices:
+                yield s(op, f"{op} {r}1, {r}2, {r}3, {choice}", native=True)
+            yield s(op, f"{op} {r}1, {r}2, {_WIDE[size]} [rdi], 6", native=True)
+
+        for op in "vmovdqa vmovdqu vmovaps vmovups vmovapd vmovupd".split():
+            first = [] if "u" in op.removeprefix("vmov") else [f"and rdi, -{size}"]
+            yield s(op, f"{op} {r}1, {r}2", native=True)
+            yield s(op, f"{op}.s {r}1, {r}2", native=True)
+            yield s(op, *first, f"{op} {r}1, {_WIDE[size]} [rdi + 32]", native=True)
+            yield s(op, *first, f"{op} {_WIDE[size]} [rdi - 32], {r}2", native=True)
+        yield s("vlddqu", f"vlddqu {r}1, {_WIDE[size]} [rdi + 1]", native=True)
+        yield s("vpmovmskb", f"vpmovmskb edx, {r}1", native=True)
+        yield s("vbroadcastss", f"vbroadcastss {r}1, xmm2", native=True)
+        yield s("vbroadcastss", f"vbroadcastss {r}1, dword ptr [rdi + 3]", native=True)
+    yield s("vbroadcastsd", "vbroadcastsd ymm1, xmm2", native=True)
+    yield s("vbroadcastsd", "vbroadcastsd ymm1, qword ptr [rdi + 3]", native=True)
+    yield s("vbroadcastf128", "vbroadcastf128 ymm1, xmmword ptr [rdi + 3]", native=True)
+    for op, size in (("vmovss", 4), ("vmovsd", 8)):
+        for code in (f"xmm1, {_WIDE[size]} [rdi + 5]", f"{_WIDE[size]} [rdi + 5], xmm1", "xmm1, xmm2, xmm3"):
+            yield s(op, f"{op} {code}", native=True)
+        yield s(op, f"{op}.s xmm1, xmm2, xmm3", native=True)
+    for op in "vmovlps vmovhps vmovlpd vmovhpd".split():
+        yield s(op, f"{op} xmm1, xmm2, qword ptr [rdi + 3]", native=True)
+        yield s(op, f"{op} qword ptr [rdi + 3], xmm1", native=True)
+    yield s("vzeroupper", "vzeroupper", native=True)
+    yield s("vzeroall", "vzeroall", native=True)
+    # An older instruction keeps the upper half, and a newer one clears it.
+    yield s("vpaddd", "vpaddd ymm1, ymm2, ymm3", "paddd xmm1, xmm2", "vpaddd ymm3, ymm1, ymm1", "vpaddd xmm1, xmm1, xmm2", native=True)
+    yield s("vaddps", "vaddps ymm1, ymm2, ymm3", "vzeroupper", "addps xmm1, xmm2", native=True)
 
 
 # -------------------------------------------------------------------- AArch64
@@ -491,7 +721,7 @@ def aarch64() -> Iterator[Sample]:
         yield s("clz", f"and {a}, {a}, #0xff", f"clz {nine}, {a}")
         yield s("mov", f"mov {nine}, {a}")
         yield s("mov", f"mov {nine}, {zero}")
-        for constant in ("#0", "#0x1234", "#-5", "#0xffff0000", "#0x7f8"):
+        for constant in ("#0", "#0x1234", "#-5", "#0xffff0000", "#0x7f8", "#0x0f0f0f0f" if w == 32 else "#0x0f0f0f0f0f0f0f0f"):
             yield s("mov", f"mov {nine}, {constant}")
         for op in ("movz", "movn", "movk"):
             for shift in range(0, w, 16):
@@ -763,10 +993,10 @@ def _mixtures(samples: tuple[Sample, ...], seed: str) -> Iterator[Sample]:
     """
 
     def fits(sample: Sample) -> bool:
-        """Whether the sample is one straight block that leaves the pointer to the buffer alone."""
+        """Whether the sample is one straight block that leaves the pointer to the buffer alone, and whose results are exact."""
         jumps = sample.refused or any(line.endswith(":") for line in sample.code)
         moves_pointer = any(part in str(sample.code) for part in ("], #", "]!", "and rdi"))
-        return not jumps and not moves_pointer and sample.about not in ("ret", "leave")
+        return not (jumps or moves_pointer or sample.short or sample.close) and sample.about not in ("ret", "leave")
 
     draw = random.Random(seed)
     first = [x for x in samples if fits(x)]
