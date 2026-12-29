@@ -4,6 +4,44 @@ The review found nine faults, R1 to R9. This page says for each one what was wro
 
 `make review` repeats the evidence. For each finding it unpacks the commit that had the fault, puts today's tests into it, and runs them there and here. [review.toml](review.toml) names the commits, the tests and the files that the old commit needs to run them. [review.json](review.json) keeps how each test ended on the old code, with its complaint. A *control* is a genuine case that has to pass on both sides. It shows that the others fail because of the finding, and not because they cannot run there.
 
+## R1: A changed label can hide an open question of a proof
+
+**What was wrong.** Every question of a proof has a row in `obligations/index.json`. The row says what kind of question it is, and the checker decided by that word whether the claim of equivalence needs it. The word came from the bundle. So an open question about the results could be called a `rank`, which only matters for termination, and the bundle was accepted. The tool never wrote such a bundle. But the checker is there for bundles that somebody else wrote.
+
+**What holds now.** The checker believes nothing that a bundle says about its own proof. From the block semantics, the contract, the graph and the facts it works out which questions there are, what each one is for, and which answer it needs. The index has to say exactly the same. Bitwuzla gets every question again, and the claims have to follow from the answers that it gives now. The report keeps two numbers apart: how many questions got the answer on record, and how many obligations hold.
+
+A bundle can still be a flawless proof of an easier question. `aligncheck recheck FOLDER --case FILE` holds it against a case file from outside.
+
+**Evidence.** Commit `d8ce332`. On `fe53001a`, 80 of 98 tests fail. In 57 of them the old checker accepts a bundle that it should refuse. In the others it stumbles over the changed row, or refuses it with a less exact reason. The kinds of question are all covered: `test_an_open_question_stays_open_whatever_it_is_called` takes every kind that the claim needs and calls it by every kind that it does not need, for both profiles. The controls are `test_the_real_proof_is_accepted` and `test_an_open_question_about_something_else_does_not_spoil_a_proof`. Two bundles that the old checker accepted are stored as `tests/accepted_once/relabelled-toy` and `relabelled-x86`. The second is about machine code: a function that returns one wrong bit.
+
+    make review FINDING=R1
+
+**Checked again.** Both proofs in `proofs/` are accepted, also with `--regenerate` and with their case files. They come from an older version of the tool and have one question less than today's, the one from R3. The checker asks it as well.
+
+## R2: A distance outside 64 bits makes a wrong shortcut about memory look proved
+
+**What was wrong.** To make a question about memory easier, the tool can put addresses into groups and say how far apart two of them are. Bitwuzla first proves that the groups are right, and then answers the easier question. The solver counts with 64 bits, so for it a distance of 0 to 2^64 is a distance of 0 to 0, and "outside of it" says nothing about the rest. The reader in Python counted without a limit, and for it this distance ruled out that two addresses are equal. So a load could miss the store right before it.
+
+**What holds now.** There is one strict way to write such a shortcut down. A distance is a signed number of 64 bits, a range has a first and a last number and is not empty, and nothing else is read. The solver and the tool work out from the same numbers, modulo 2^64, which addresses can be equal.
+
+**Evidence.** Commit `c3f6a69`. On `fe53001a`, 35 of 118 tests fail. In two the old checker accepts the bundle from the review, once for toy functions and once for machine code (`tests/accepted_once/gap-toy` and `gap-x86`). In 24 it takes a layout that has no meaning. The controls are `test_the_same_order_in_other_registers_is_a_proof` and `test_a_layout_is_still_used_where_it_helps`: a store and a load in the right order are still proved equal, for x86-64 and AArch64, and with a shortcut. `test_a_gap_means_the_same_to_both` compares the two readings for distances near every corner, and `test_two_unsat_parts_never_stand_for_a_satisfiable_question` does that for random questions about memory.
+
+    make review FINDING=R2
+
+**Checked again.** The two proofs in `proofs/` have no such shortcut. Proofs for the 59 comparisons do. None had been committed, and those that count will be made with the repaired code.
+
+## R3: A contract without anything to compare is accepted
+
+**What was wrong.** A contract could name no result and only memory that the caller does not see, or that nobody may write. Any two functions that keep to their memory are equal under it. The same goes for a buffer whose length an assumption fixes to 0.
+
+**What holds now.** A contract needs a result, or a buffer that the caller sees and the function may write. The parser refuses any other. Where the length is an input, that is not enough, so every proof has one more question, `entry-output`: some allowed input has to leave a byte to compare. It needs the answer "sat". A buffer of length 0 is still a legal input, and the proof still covers it.
+
+**Evidence.** Commit `5482b81`. On `fe53001a`, 19 of 22 tests fail. In six of them the old code proves or accepts something about nothing, and four of these are stored: `tests/accepted_once/empty-toy`, `empty-x86`, `zero-toy` and `zero-x86`. Seven ask the contract for something that it could not say before. The controls are `test_an_empty_buffer_stays_part_of_the_proof`, where a function goes wrong only for length 0 and is not proved, `test_a_result_is_enough_and_needs_no_question`, and `test_a_wrong_case_is_refused_with_a_useful_message[no output at all]`.
+
+    make review FINDING=R3
+
+**Checked again.** None of the 40 cases of this project and none of the 59 comparisons has such a contract. In the historical profile all of memory is compared.
+
 ## R5: A record of the authors' checker can agree with itself and answer another question
 
 **What was wrong.** A run of the authors' checker counted if its records agreed with each other. So a copy with every record changed in the same way counted too, although it was about another theorem, or showed no proof at all.
@@ -29,3 +67,27 @@ Two more things changed on the way:
 - The seed that the tool drew stands beside the zero that it was asked for, which means "draw one".
 
 **The old proof of `paper_example`.** It holds under the old contract, which keeps the buffer away from the image of the program. The theorem has no such condition: B = 0x601038 with N = 1 is one of its inputs. The report now says so, and counts no proof of the theorem for the tool as it was before this work.
+
+## R6: A load from constant memory loses its alignment fault
+
+**What was wrong.** The lifter reads constants from the file, so a formula has a number where the code has a load. The number came first, and the question whether the address is aligned was never asked. The review saw this in the source and with a compiler, but did not run it through the tool. It does lead to a wrong proof: the tool called a function with `movaps` from an odd address equivalent to one with `movups`. The processor stops the first and not the second.
+
+**What holds now.** The address is checked first, and only if the load happens at all. An instruction for which VEX notes a fault must have had its address checked. Otherwise the function is refused.
+
+**Evidence.** Commit `723783e`. On `fe53001a`, 23 of 86 tests fail. In eleven of them the old tool proves two functions equivalent although the processor stops at least one of them. `fixtures/src/constants.c` has 26 functions that load sixteen constant bytes: aligned or not, all zeros or not, with an address in the instruction, in a register or from an input, and behind a test. Each one also runs on the processor, and the signal, its address and the result have to agree with the lifted function. The controls are `test_an_aligned_constant_changes_nothing`, and `test_a_constant_load_ends_as_it_does_on_the_processor[aligned_zeros_0]` and `test_a_constant_load_ends_as_it_does_on_the_processor[any_zeros_1]`. The wrong proof is stored as `tests/accepted_once/fault-x86`. It holds for the semantics that it came with, so only `recheck --regenerate` can refuse it.
+
+    make review FINDING=R6
+
+**Checked again.** Both proofs in `proofs/` are accepted with `--regenerate`, so their semantics have not changed.
+
+## MOVSS: A move between two registers changes more than the processor does
+
+**What was wrong.** Between two registers, `movss` can also have the encoding of a store. Compilers do not write it. The processor changes the lowest of four numbers either way. VEX takes the other three from register 0 if the encoding is that of a store. The review knew this from PR 4 and asked for the repair here. `movups` and `movdqu` have the same trouble: VEX clears the upper half of the YMM register, and the processor leaves it alone.
+
+**What holds now.** The lifter keeps only the bytes that the instruction changes. The fourth such move, `movq`, is refused, because VEX does not know its encoding.
+
+**Evidence.** Commit `65a690f`. On `fe53001a`, 3 of 6 tests fail. In one the old tool proves a function equivalent to one that returns another number. That proof is stored as `tests/accepted_once/movss-x86`. The controls are the same two tests for the encoding that compilers write, `test_movss_between_registers_keeps_the_upper_lanes[merge_like_a_load]` and `test_the_answer_of_the_wrong_reading_is_a_difference[merge_like_a_load]`. Eight new samples run on the processor and in Unicorn, one for each move that can have such an encoding, and a ninth shows the refusal.
+
+    make review FINDING=MOVSS
+
+**Checked again.** Both proofs in `proofs/` are accepted with `--regenerate`. None of the functions in the 59 comparisons has a move with this encoding.

@@ -210,6 +210,13 @@ def told(busy_proof, bitwuzla, tmp_path_factory):
 
 @pytest.mark.parametrize("profile", KINDS)
 def test_the_real_proof_is_accepted(told, profile):
+    folder, solver, _ = told[profile]
+    report = recheck(folder, solver)
+    assert report.accepted, report.problems
+
+
+@pytest.mark.parametrize("profile", KINDS)
+def test_the_real_proof_shows_all_that_it_claims(told, profile):
     folder, solver, case = told[profile]
     report = recheck(folder, solver, case=case)
     assert report.accepted, report.problems
@@ -317,10 +324,16 @@ def endless(request, told, busy_proof, bitwuzla, tmp_path_factory):
 
 
 def test_an_open_question_about_something_else_does_not_spoil_a_proof(endless):
-    folder, name, solver, lifter = endless
+    folder, _, solver, lifter = endless
     for way in {None, lifter}:
         report = recheck(folder, solver, lifter=way)
         assert report.accepted, report.problems
+
+
+def test_what_is_open_is_said(endless):
+    folder, name, solver, lifter = endless
+    for way in {None, lifter}:
+        report = recheck(folder, solver, lifter=way)
         assert report.shown == [EQUIVALENCE]
         assert report.lacking == {EQUIVALENCE: [], TERMINATION: [f"{name} needs unsat and got unknown (reached its time limit)"]}
         assert (report.reproduced, report.discharged) == (report.queries, report.queries - 1)
@@ -492,19 +505,28 @@ def test_no_layout_makes_another_order_the_same(order, bitwuzla, tmp_path, gaps)
         assert {p.partition(" ")[0] for p in report.problems if "no proof of equivalence" in p} <= {wrong.id, f"{wrong.id}-layout"}, report.problems
 
 
-@pytest.mark.parametrize("isa", [building.X86, building.ARM])
-def test_the_same_order_in_other_registers_is_a_proof(bitwuzla, tmp_path, isa):
+@pytest.fixture(scope="module", params=[building.X86, building.ARM])
+def same_order(request, bitwuzla, tmp_path_factory):
     """The control has the same contract and the same graph. It differs only in how it comes by its 0."""
-    sides = [(isa, "order.so", name) for name in ("store_then_load", "store_then_load_again")]
+    sides = [(request.param, "order.so", name) for name in ("store_then_load", "store_then_load_again")]
     case = building.case(*sides, {"B": 64, "Q": 64}, ORDER["regions"], returns=64, assume=ORDER["assume"])
-    functions = lifted(case)
-    checked = evidence.claim(tmp_path / "claimed", case, functions, [Edge(*map(straight, functions))], bitwuzla)
+    functions, folder = lifted(case), tmp_path_factory.mktemp("same") / "claimed"
+    checked = evidence.claim(folder, case, functions, [Edge(*map(straight, functions))], bitwuzla)
     assert all(c.holds for c in checked) and any(c.layout for c in checked)
-    edit("result.json", evidence.status(TERMINATION, "proved"))(tmp_path / "claimed")
-    reseal(tmp_path / "claimed")
-    report = recheck(tmp_path / "claimed", bitwuzla, lifter=again, case=case)
-    assert report.accepted, report.problems
-    assert report.shown == [EQUIVALENCE, TERMINATION] and report.regenerated
+    edit("result.json", evidence.status(TERMINATION, "proved"))(folder)
+    reseal(folder)
+    return folder, case
+
+
+def test_the_same_order_in_other_registers_is_a_proof(same_order, bitwuzla):
+    report = recheck(same_order[0], bitwuzla, lifter=again)
+    assert report.accepted and report.regenerated, report.problems
+
+
+def test_the_same_order_is_what_was_asked_about(same_order, bitwuzla):
+    folder, case = same_order
+    report = recheck(folder, bitwuzla, lifter=again, case=case)
+    assert report.accepted and report.shown == [EQUIVALENCE, TERMINATION], report.problems
 
 
 # ------------------------------------------------------- what was accepted once
