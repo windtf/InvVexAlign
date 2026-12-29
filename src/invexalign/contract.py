@@ -34,6 +34,7 @@ from .isa import Abi
 from .machine import CONSTANTS, PUBLIC, STACK, Access, Function, Runner
 from .smtlib import Assertion
 from .terms import (
+    FALSE,
     TRUE,
     Term,
     add,
@@ -367,6 +368,8 @@ class Problem:
         """
         depth = self.contract.stack
         slot = party.abi.return_slot if access.kind == "load" else 0
+        if access.size > depth + slot:  # the difference below would wrap
+            return FALSE
         offset = sub(access.address, add(party.stack0, bv(-depth, 64)))
         return ule(offset, bv(depth + slot - access.size, 64))
 
