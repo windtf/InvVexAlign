@@ -257,7 +257,10 @@ checks = ["tests/test_parity_erratum.py"]
 gate = "R"
 due = "M1"
 needs = "Commands, assemblies, test inputs and constants of each run are kept byte for byte. Nothing claims to know a seed that nobody recorded."
-checks = ["tests/test_parity_checker.py::test_the_run_must_be_of_the_right_files"]
+checks = [
+  "tests/test_parity_checker.py::test_the_run_must_be_of_the_right_files",
+  "tests/test_parity_checker.py::test_the_seed_that_was_drawn_is_kept_beside_the_one_that_was_asked_for",
+]
 
 [conditions."3.4.4"]
 gate = "R"
@@ -282,6 +285,8 @@ needs = "The old tool has a record for all 59 comparisons, and one about another
 checks = [
   "tests/test_parity_frozen.py::test_the_old_tool_has_a_record_for_each_comparison",
   "tests/test_parity_frozen.py::test_a_verdict_about_another_contract_is_never_the_outcome",
+  "tests/test_parity_frozen.py::test_the_old_tool_still_says_what_is_recorded",
+  "tests/test_parity_report.py::test_the_old_proof_counts_under_its_old_contract_only",
 ]
 
 [conditions."3.4.7"]
@@ -289,6 +294,12 @@ gate = "R"
 due = "M1"
 needs = "Each launch has an ID of its own and whole records. A cut, stale, altered or contradictory log gives no answer."
 checks = [
+  "tests/test_parity_success.py",
+  "tests/test_parity_checker.py::test_a_log_without_its_trace_shows_no_proof",
+  "tests/test_parity_checker.py::test_a_narrower_theorem_is_not_the_one_that_was_asked_for",
+  "tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run",
+  "tests/test_parity_checker.py::test_what_was_measured_has_to_be_what_was_asked_for",
+  "tests/test_parity_checker.py::test_a_crash_next_to_the_memory_limit_is_a_crash_with_its_signal",
   "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
   "tests/test_parity_checker.py::test_a_record_that_nobody_sealed_spoils_the_run",
   "tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer",
@@ -1313,6 +1324,7 @@ due = "M1"
 needs = "Another checkout under the same label, another budget, a failed retry, a log cut after its answer and a pending job are each noticed for what they are."
 checks = [
   "tests/test_parity_checker.py::test_the_run_must_be_what_the_request_says",
+  "tests/test_parity_checker.py::test_what_was_measured_has_to_be_what_was_asked_for",
   "tests/test_parity_checker.py::test_only_whole_runs_in_the_main_series_count",
   "tests/test_parity_checker.py::test_the_first_run_that_counts_is_reported_and_later_ones_are_not_picked",
   "tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer",

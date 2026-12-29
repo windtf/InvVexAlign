@@ -15,7 +15,7 @@ from invexalign.forms import FORMS
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROOFS = ["bitflip-x86", "bitflip-cross"]
-PAGES = ["README.md", "docs/benchmark.md", "docs/mutants.md", "docs/reuse.md", *(f"proofs/{name}.md" for name in PROOFS)]
+PAGES = ["README.md", "docs/benchmark.md", "docs/mutants.md", "docs/reuse.md", "docs/review.md", *(f"proofs/{name}.md" for name in PROOFS)]
 FENCE = re.compile(r"^```(\w+)(?: from=(\S+))?\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 WORDS = {"seven": 7, "eight": 8, "nine": 9, "twelve": 12}
 

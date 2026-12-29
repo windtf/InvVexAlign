@@ -9,6 +9,7 @@
 #   make mutants     break one function bit by bit and rewrite docs/mutants.md
 #   make proofs      prove both bit-flip pairs again and replace proofs/
 #   make extras      install the package with one extra at a time, and do what that extra is for
+#   make review      run the tests for the findings of the review on the code before their repair and on today's
 #
 # Parity with the PLDI 2019 checker, see parity/README.md:
 #
@@ -25,7 +26,7 @@ VENV := .venv
 BIN := $(VENV)/bin
 READY := $(VENV)/ready
 
-.PHONY: setup solver fixtures check-fixtures appendix lint test demo report mutants proofs extras parity-prepare parity-baseline parity-report lock
+.PHONY: setup solver fixtures check-fixtures appendix lint test demo report mutants proofs extras review parity-prepare parity-baseline parity-report lock
 
 setup: $(READY) solver
 
@@ -77,6 +78,10 @@ proofs: setup
 # .venv has every package, so it would not notice an import that no extra declares.
 extras: setup
 	$(BIN)/python tools/extras.py
+
+# FINDING=R5 repeats one finding. Without it all of them run.
+review: setup
+	$(BIN)/python tools/review.py $(FINDING)
 
 # Nothing here replaces a pinned file. Each step compares a fresh result with the committed one.
 parity-prepare: setup
