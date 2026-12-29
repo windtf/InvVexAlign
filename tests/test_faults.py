@@ -162,13 +162,14 @@ def test_a_run_without_an_end_is_no_difference_to_a_fault():
     """Nobody knows whether the run that goes on would end in the same way."""
     found = endless()
     assert {(p.left.status, p.right.status) for p in found.pairs} == {(FAULTED, UNFINISHED), (RETURNED, RETURNED)}
-    assert (found.verdict, found.kind, found.counterexample) == (UNDECIDED, "budget", None)
+    assert (found.verdict, found.counterexample) == (UNDECIDED, None), found.reason
 
 
 @pytest.mark.parametrize("name", [*ALIKE, *OTHERWISE, "a run without an end"])
 def test_there_is_a_finding_only_where_a_fault_tells_them_apart(name):
     found = endless() if name == "a run without an end" else outcome(name)
     assert (found.contrast is not None) == (name in OTHERWISE and OTHERWISE[name][1])
+    assert found is not endless() or found.kind == "budget"
 
 
 def test_a_fault_in_every_test_is_no_proof():
@@ -176,15 +177,22 @@ def test_a_fault_in_every_test_is_no_proof():
     assert found.verdict == UNDECIDED and "a fault stops both functions in every test" in found.reason
 
 
-@pytest.mark.parametrize(
-    "name, right, said", [("both", "copy_again", "a 16-byte access has to be aligned"), ("one", "copy_anything", "safety failure in copy with")]
-)
-def test_a_strict_contract_allows_no_fault(name, right, said):
+@functools.cache
+def under_a_strict_contract(right):
     places = [words("source", "P", 4), words("target", "Q", 4)]
-    data = described((X86, "faults.so", "copy"), (X86, "faults.so", right), {"P": 64, "Q": 64}, places, {"residues": [4, 0]})
-    found = compared(data)
+    return compared(described((X86, "faults.so", "copy"), (X86, "faults.so", right), {"P": 64, "Q": 64}, places, {"residues": [4, 0]}))
+
+
+@pytest.mark.parametrize("right, said", [("copy_again", "a 16-byte access has to be aligned"), ("copy_anything", "safety failure in copy with")])
+def test_a_strict_contract_allows_no_fault(right, said):
+    found = under_a_strict_contract(right)
     assert found.verdict == UNDECIDED and found.kind == "safety" and said in found.reason, found.reason
-    assert (found.contrast is None) == (name == "both") and (name == "both" or not found.contrast.doubt)
+
+
+def test_a_strict_contract_keeps_the_finding_too():
+    assert under_a_strict_contract("copy_again").contrast is None  # both are stopped
+    found = under_a_strict_contract("copy_anything").contrast
+    assert not found.doubt and (found.mismatch.left.signal, found.mismatch.right) == (SIGSEGV, None)
 
 
 # ------------------------------------------------------------------ evidence

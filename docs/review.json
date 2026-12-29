@@ -425,6 +425,44 @@
    "tests/test_recheck.py::test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again[fault-x86]": "failure: AssertionError: assert 0 == 1 + where 0 = main(['recheck', '/tmp/tmp5u8ltzew/old/tests/accepted_once/fault-x86', '--regenerate'])"
   }
  },
+ "R7": {
+  "before": "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25",
+  "on the old code": {
+   "tests/test_faults.py::test_a_fault_hides_no_difference_on_another_input[the bytes after those]": "passed",
+   "tests/test_faults.py::test_a_fault_hides_no_difference_on_another_input[the remainder and a test for zero]": "passed",
+   "tests/test_faults.py::test_a_fault_hides_no_difference_on_another_input[the remainder]": "passed",
+   "tests/test_faults.py::test_a_fault_in_every_test_is_no_proof": "passed",
+   "tests/test_faults.py::test_a_fault_on_one_side_decides_nothing[only one divides by zero]": "failure: AssertionError: with X = 127, Y = 0, the left function is stopped by SIGFPE and the right one returns assert 'DIFFERENT' == 'UNKNOWN' - UNKNOWN + DIFFERENT",
+   "tests/test_faults.py::test_a_fault_on_one_side_decides_nothing[only one of them in a loop]": "failure: AssertionError: with P = 127, Q = 0, N = 3, the left function is stopped by SIGSEGV and the right one returns assert 'DIFFERENT' == 'UNKNOWN' - UNKNOWN + DIFFERENT",
+   "tests/test_faults.py::test_a_fault_on_one_side_decides_nothing[only one of them looks first]": "failure: AssertionError: with P = 3, Q = 0xffffffffffffffff, the left function is stopped by SIGSEGV and the right one returns assert 'DIFFERENT' == 'UNKNOWN' - UNKNOWN + DIFFERENT",
+   "tests/test_faults.py::test_a_fault_on_one_side_decides_nothing[only the left one needs an aligned source]": "failure: AssertionError: with P = 127, Q = 0, the left function is stopped by SIGSEGV and the right one returns assert 'DIFFERENT' == 'UNKNOWN' - UNKNOWN + DIFFERENT",
+   "tests/test_faults.py::test_a_fault_on_one_side_decides_nothing[only the right one needs an aligned target]": "failure: AssertionError: with P = 0x80000000, Q = 3, the left function returns and the right one is stopped by SIGSEGV assert 'DIFFERENT' == 'UNKNOWN' - UNKNOWN + DIFFERENT",
+   "tests/test_faults.py::test_a_fault_on_one_side_decides_nothing[the other fault comes first]": "failure: AssertionError: with P = 127, Y = 0, the left function is stopped by SIGSEGV and the right one is stopped by SIGFPE assert 'DIFFERENT' == 'UNKNOWN' - UNKNOWN + DIFFERENT",
+   "tests/test_faults.py::test_a_fault_on_one_side_decides_nothing[the other processor never stops]": "failure: AssertionError: with P = 0x7fffffffffffffff, Q = 0x80000000, the left function is stopped by SIGSEGV and the right one returns assert 'DIFFERENT' == 'UNKNOWN' - UNKNOWN + DIFFERENT",
+   "tests/test_faults.py::test_a_fault_on_one_side_decides_nothing[the smallest number divided by -1]": "failure: AssertionError: with X = 0x80000000, Y = 0xffffffff, the left function is stopped by SIGFPE and the right one returns assert 'DIFFERENT' == 'UNKNOWN' - UNKNOWN + DIFFERENT",
+   "tests/test_faults.py::test_a_run_without_an_end_is_no_difference_to_a_fault": "passed",
+   "tests/test_faults.py::test_a_strict_contract_allows_no_fault[copy_again-a 16-byte access has to be aligned]": "passed",
+   "tests/test_faults.py::test_a_strict_contract_allows_no_fault[copy_anything-safety failure in copy with]": "failure: AssertionError: with P = 0x504c9bb6b544, Q = 0x9611809c4a4, the left function is stopped by SIGSEGV and the right one returns assert ('DIFFERENT' == 'UNKNOWN' - UNKNOWN + DIFFERENT)",
+   "tests/test_faults.py::test_but_it_is_kept_as_a_finding[only one divides by zero]": "failure: AssertionError: assert (Counterexample(pair=Pair(sample=Sample(id='training-6', split='training', inputs={'X': 127, 'Y': 0}, contents={}, seed... point': '0x10001621', 'machine code': '15cb8d",
+   "tests/test_faults.py::test_but_it_is_kept_as_a_finding[only one of them in a loop]": "failure: AssertionError: assert (Counterexample(pair=Pair(sample=Sample(id='training-3', split='training', inputs={'P': 127, 'Q': 0, 'N': 3}, contents=...', result='skipped', detail='no process can us",
+   "tests/test_faults.py::test_but_it_is_kept_as_a_finding[only one of them looks first]": "failure: AssertionError: assert (Counterexample(pair=Pair(sample=Sample(id='training-0', split='training', inputs={'P': 3, 'Q': 18446744073709551615}, ... point': '0x100015b1', 'machine code': '0dea3d",
+   "tests/test_faults.py::test_but_it_is_kept_as_a_finding[only the left one needs an aligned source]": "failure: AssertionError: assert (Counterexample(pair=Pair(sample=Sample(id='training-6', split='training', inputs={'P': 127, 'Q': 0}, contents={}, seed...', result='skipped', detail='no process can us",
+   "tests/test_faults.py::test_but_it_is_kept_as_a_finding[only the right one needs an aligned target]": "failure: AssertionError: assert (Counterexample(pair=Pair(sample=Sample(id='training-4', split='training', inputs={'P': 2147483648, 'Q': 3}, contents={... point': '0x10001580', 'machine code': '4c051f",
+   "tests/test_faults.py::test_but_it_is_kept_as_a_finding[the other fault comes first]": "failure: AssertionError: assert (Counterexample(pair=Pair(sample=Sample(id='training-6', split='training', inputs={'P': 127, 'Y': 0}, contents={}, seed... point': '0x10001671', 'machine code': '580e68",
+   "tests/test_faults.py::test_but_it_is_kept_as_a_finding[the other processor never stops]": "failure: AssertionError: assert (Counterexample(pair=Pair(sample=Sample(id='training-1', split='training', inputs={'P': 9223372036854775807, 'Q': 21474...ped', detail='no process can use the address 0",
+   "tests/test_faults.py::test_but_it_is_kept_as_a_finding[the smallest number divided by -1]": "failure: AssertionError: assert (Counterexample(pair=Pair(sample=Sample(id='found-0-1-0', split='found by the solver', inputs={'X': 2147483648, 'Y': 42... point': '0x1000163d', 'machine code': '2f1677",
+   "tests/test_faults.py::test_they_end_alike[a division by zero]": "passed",
+   "tests/test_faults.py::test_they_end_alike[a function that looks first]": "passed",
+   "tests/test_faults.py::test_they_end_alike[a signed quotient that does not fit]": "passed",
+   "tests/test_faults.py::test_they_end_alike[a test for zero]": "passed",
+   "tests/test_faults.py::test_they_end_alike[aligned by contract on both processors]": "passed",
+   "tests/test_faults.py::test_they_end_alike[aligned by contract]": "passed",
+   "tests/test_faults.py::test_they_end_alike[one fault after the other]": "passed",
+   "tests/test_faults.py::test_they_end_alike[the same in a loop]": "passed",
+   "tests/test_faults.py::test_they_end_alike[two misaligned operands]": "passed",
+   "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[signal-x86]": "failure: AssertionError: assert not True + where True = Report(verdict='DIFFERENT', problems=[], queries=1, confirmed=1, seconds=0.006621578000022055, regenerated=False, doubt='no independent engine h"
+  }
+ },
  "MOVSS": {
   "before": "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac",
   "on the old code": {

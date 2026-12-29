@@ -120,6 +120,31 @@ control = [
     "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_zeros_1]",
 ]
 
+[R7]
+title = "A fault on one side counts as a difference"
+before = "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25"
+repaired = ["2b9438b"]
+tests = [
+    "tests/test_faults.py::test_they_end_alike",
+    "tests/test_faults.py::test_a_fault_on_one_side_decides_nothing",
+    "tests/test_faults.py::test_but_it_is_kept_as_a_finding",
+    "tests/test_faults.py::test_a_fault_hides_no_difference_on_another_input",
+    "tests/test_faults.py::test_a_run_without_an_end_is_no_difference_to_a_fault",
+    "tests/test_faults.py::test_a_fault_in_every_test_is_no_proof",
+    "tests/test_faults.py::test_a_strict_contract_allows_no_fault",
+    "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[signal-x86]",
+]
+take = [
+    "tests/test_faults.py", "tests/test_recheck.py", "tests/evidence.py", "tests/accepted_once",
+    "fixtures/build.py", "fixtures/manifest.json", "fixtures/build/*/order.*",
+]
+control = [
+    "tests/test_faults.py::test_they_end_alike",
+    "tests/test_faults.py::test_a_fault_hides_no_difference_on_another_input[the bytes after those]",
+    "tests/test_faults.py::test_a_fault_hides_no_difference_on_another_input[the remainder]",
+    "tests/test_faults.py::test_a_run_without_an_end_is_no_difference_to_a_fault",
+]
+
 [MOVSS]
 title = "A move between two registers changes more than the processor does"
 before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"

@@ -114,6 +114,26 @@ Two more things changed on the way:
 
 **Checked again.** Both proofs in `proofs/` are accepted with `--regenerate`, so their semantics have not changed.
 
+## R7: A fault on one side counts as a difference
+
+**What was wrong.** Under the historical profile, a fault is one of the ways in which a function can end. So the tool said `DIFFERENT` if a fault stopped one function and not the other, or if each got another signal. Even a strict contract had this verdict. But the contract of this project asks for two programs that return normally, and for two outputs that a caller can compare. The list of conditions, `parity/acceptance.toml`, had shortened that rule until it was gone.
+
+**What holds now.** Only two results can differ. An input with a fault on one side rules out a proof, and the verdict is `UNKNOWN`. The input is not lost. `fault.json` keeps it with both signals and the places in the code, `result.json` lists it as a finding, and `aligncheck replay` and `recheck` run it again on the machine code. The search goes on. If another input lets both functions return with two different results, the verdict is `DIFFERENT`, and the finding stands next to it. A finding never counts for a mutant that has to be told apart by its result. The conditions 9.1 and 9.2 now state the rule in full.
+
+| On some input | Before | Now |
+| --- | --- | --- |
+| a fault stops one function, and the other returns | `DIFFERENT` | `UNKNOWN`, with a finding |
+| each function gets another signal | `DIFFERENT` | `UNKNOWN`, with a finding |
+| the same signal stops both | no obstacle | no obstacle |
+| a fault stops one function, and the other has not ended in time | `UNKNOWN` | `UNKNOWN`, without a finding |
+| both return, with two different results | `DIFFERENT` | `DIFFERENT` |
+
+**Evidence.** Commit `2b9438b`. Today all pass. On `6879945b`, 18 of 33 tests fail. Nine of them show the old verdict: `test_a_fault_on_one_side_decides_nothing` has eight pairs, for misaligned operands, divisions, a loop, and an AArch64 function that no address can stop, and one more is about a strict contract. Eight ask for the finding. In the last one the old checker accepts a bundle that calls such a pair different. It is stored as `tests/accepted_once/signal-x86`. The controls are `test_they_end_alike`, nine pairs that both end with the same signal or not at all, `test_a_run_without_an_end_is_no_difference_to_a_fault`, and `test_a_fault_hides_no_difference_on_another_input[the bytes after those]` and `test_a_fault_hides_no_difference_on_another_input[the remainder]`, where two results differ.
+
+    make review FINDING=R7
+
+**Checked again.** PR 4's checker accepts the two runs that PR 3 has on record. The wrong-lane version of `s000` has two results that differ, and no fault.
+
 ## MOVSS: A move between two registers changes more than the processor does
 
 **What was wrong.** Between two registers, `movss` can also have the encoding of a store. Compilers do not write it. The processor changes the lowest of four numbers either way. VEX takes the other three from register 0 if the encoding is that of a store. The review knew this from PR 4 and asked for the repair here. `movups` and `movdqu` have the same trouble: VEX clears the upper half of the YMM register, and the processor leaves it alone.
