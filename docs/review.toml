@@ -371,7 +371,7 @@ title = "Another file about the same input is forgotten when one file is replaye
 before = "f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f"
 repaired = ["24974643c764c51071bcbf1e1d860f31d9770c777518c3f1919034b95984ac07"]
 tests = ["tests/test_sibling_replay.py"]
-take = ["tests/test_sibling_replay.py", "tests/witness/check_sibling_replay.py"]
+take = ["tests/test_sibling_replay.py", "tests/witness/check_sibling_replay.py", "tests/witness/on_this_version.py"]
 control = [
     "tests/test_sibling_replay.py::test_a5a_the_file_with_the_conflict_stays_in_doubt",
     "tests/test_sibling_replay.py::test_a5a_another_input_is_confirmed_next_to_the_conflict",

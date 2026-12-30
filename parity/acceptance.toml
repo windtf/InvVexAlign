@@ -1097,6 +1097,7 @@ due = "M4"
 needs = "A cached answer belongs to one complete identity and one attempt, and is never a fresh proof."
 checks = [
     "tests/test_parity_candidate.py::test_a_check_is_used_again_for_the_same_files_and_rules_only",
+    "tests/test_parity_candidate.py::test_the_digest_of_the_rules_says_so_if_one_of_their_files_is_missing",
     "tests/test_parity_candidate.py::test_a_check_that_somebody_changed_is_not_used",
     "tests/test_parity_candidate.py::test_the_check_in_a_packed_file_is_never_used",
     "tests/test_r12.py::test_r12_7_after_a_change_old_evidence_settles_nothing",

@@ -336,6 +336,21 @@ def test_the_right_answer_to_another_question_is_not_enough(attempts):
 # ------------------------------------------------------- when a check is used again
 
 
+def test_the_digest_of_the_rules_says_so_if_one_of_their_files_is_missing(tmp_path, monkeypatch):
+    """Without any one of them, no record of a check with all of them fits."""
+    for name in judge.RULES:
+        shutil.copyfile(judge.HERE / name, tmp_path / name)
+    whole = judge.policy()
+    monkeypatch.setattr(judge, "HERE", tmp_path)
+    assert judge.policy() == whole
+    seen = {whole}
+    for name in judge.RULES:
+        (tmp_path / name).rename(tmp_path / "aside")
+        seen.add(judge.policy())
+        (tmp_path / "aside").rename(tmp_path / name)
+    assert len(seen) == 1 + len(judge.RULES) and judge.policy() == whole
+
+
 def test_a_check_is_used_again_for_the_same_files_and_rules_only(copy, monkeypatch):
     folder, asked = copy(PROVED), []
     before = judge.ask

@@ -484,6 +484,12 @@ The files of earlier versions know neither `fs` nor `gs`. They are about the sam
 
 **Evidence.** The merge `57e1a64`. On `012ca545`, 25 of 35 tests fail. In 23 of them the command says `reproduced` there, and in two, both with AVX, it says `not confirmed` where it has to reject the claim. The ten that pass are the controls: `test_a5a_a_conflict_about_a_signal_stands_against_a_claim`, `test_a5a_another_input_is_confirmed_next_to_the_conflict` and `test_a5b_a_partial_record_changes_nothing`.
 
+**The script of the review here.** It builds its witness with two things from the inside of PR 2 that are different now. An output there has one return value, and here it can have several results, each with its name. And the function that writes a witness has another name. So `tests/witness/on_this_version.py` hands both to the script, and the script stays byte for byte as it came:
+
+    python3 -BS tests/witness/on_this_version.py tests/witness/check_sibling_replay.py
+
+That hides nothing. On `f344b72e` the script prints the same words with this help as without it, and on `012ca545` it finds all four decisions wrong. Here it finds none.
+
     make review FINDING=A5-M4
 
 ## B-M4: A saved answer closes an open claim of a proof
@@ -493,6 +499,8 @@ The files of earlier versions know neither `fs` nor `gs`. They are about the sam
 **What holds now.** The merge brought the repair of B here. What a run shows comes from its packed file, also what it leaves open. The record is held against that, and every command names the field that differs.
 
 The packed files of the large series are on a branch of their own. So a check can have the files of one comparison and not those of another. It names the one that it could not look at, and fails. If somebody asks for a single comparison, only the files of that one have to be there.
+
+`parity/transfer.json`, which has the authors' claims, belongs to the rules here. If it or another file of the rules is missing, their digest says so, and then no record of an earlier check fits. The script of the third review makes a checkout without that file, and finds none of the three faults there.
 
 **Evidence.** The merge `b1b69a7`. On `d5bedb82`, 2 of 5 tests fail. `test_b2_no_record_closes_an_open_claim` edits the record of `s122-llvm`, and there both the decision and the report repeat the edit. `test_c5_a_check_names_the_comparison_whose_file_the_branch_lacks` takes the file of one comparison away from the branch. The old check named it and failed, as it should. But it also failed when somebody asked for the other comparison alone, because it wanted the files of the whole series.
 

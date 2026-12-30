@@ -131,9 +131,12 @@ RULES = ("judge.py", "series.py", "history.py", "candidate.py", "transfer.json")
 
 
 def policy() -> str:
-    """Identifies the rules by which an attempt is judged: the files that decide it, the authors' claims, and the checker."""
+    """Identifies the rules by which an attempt is judged: the files that decide it, the authors' claims, and the checker.
+
+    If one of these files is missing, the answer says so. No record of a check with all of them fits it then.
+    """
     files = [HERE / name for name in RULES]
-    return sha256("".join([series.source_digest(), *(sha256(p.read_bytes()) for p in files)]).encode())
+    return sha256("".join([series.source_digest(), *(sha256(p.read_bytes()) if p.exists() else f"{p.name} is missing" for p in files)]).encode())
 
 
 # ----------------------------------------------------------------- the record
