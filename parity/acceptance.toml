@@ -993,6 +993,8 @@ checks = [
     "tests/test_r11.py::test_r11_3_it_returned_and_then_a_signal_ends_it",
     "tests/test_r11.py::test_r11_3_two_watched_runs_do_not_agree",
     "tests/test_r11.py::test_r11_3_the_processor_contradicts_the_account_of_an_instruction",
+    "tests/test_saved_witness.py::test_a2_one_bit_of_a_saved_result",
+    "tests/test_saved_witness.py::test_a3_a_saved_result_that_is_not_complete",
 ]
 
 [conditions."9.2.4"]
@@ -1011,6 +1013,8 @@ checks = [
     "tests/test_r11.py::test_r11_1_a_real_difference_is_confirmed",
     "tests/test_r11.py::test_r11_2_with_no_other_input_the_verdict_is_unknown",
     "tests/test_r11.py::test_r11_4_without_a_trace_the_evidence_stays_open",
+    "tests/test_saved_witness.py::test_a4_an_engine_that_was_really_skipped_changes_nothing",
+    "tests/test_saved_witness.py::test_a5_the_tool_does_not_try_an_input_again_under_another_name",
 ]
 
 [conditions."9.2.5"]
@@ -1026,6 +1030,14 @@ checks = [
     "tests/test_r11.py::test_r11_5_a_fresh_contradiction_withdraws_the_confirmation",
     "tests/test_r11.py::test_r11_5_a_saved_conflict_does_not_support_the_verdict",
     "tests/test_r11.py::test_r11_5_a_conflict_that_the_writer_recorded_stays",
+    "tests/test_saved_witness.py::test_a1_the_intact_witness_is_confirmed",
+    "tests/test_saved_witness.py::test_a2_one_bit_of_a_saved_result",
+    "tests/test_saved_witness.py::test_a3_a_saved_result_that_is_not_complete",
+    "tests/test_saved_witness.py::test_a3_what_every_row_lacks_is_missing_all_the_same",
+    "tests/test_saved_witness.py::test_a4_a_row_that_no_run_can_leave_behind",
+    "tests/test_saved_witness.py::test_a5_another_name_does_not_make_another_input",
+    "tests/test_saved_witness.py::test_a5_another_input_still_decides",
+    "tests/test_saved_witness.py::test_the_script_of_the_review_finds_no_fault",
 ]
 
 [conditions."9.3-bundle"]
@@ -1343,6 +1355,8 @@ checks = [
     "tests/test_replay.py::test_the_solver_finds_an_input_that_needs_a_byte_beyond_the_first_24",
     "tests/test_replay.py::test_the_untouched_witness_is_confirmed_again",
     "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes",
+    "tests/test_saved_witness.py::test_a1_the_intact_witness_is_confirmed",
+    "tests/test_saved_witness.py::test_a3_a_saved_result_that_is_not_complete",
 ]
 
 [conditions."N09"]
@@ -1360,6 +1374,9 @@ checks = [
     "tests/test_r11.py::test_r11_2_the_command_ends_with_unknown",
     "tests/test_r11.py::test_r11_6_another_input_decides_and_the_first_one_stays_on_record",
     "tests/test_r11.py::test_r11_6_the_input_in_doubt_cannot_be_dropped_from_the_evidence",
+    "tests/test_saved_witness.py::test_a4_the_lifted_code_does_not_confirm_itself",
+    "tests/test_saved_witness.py::test_a4_a_row_that_no_run_can_leave_behind",
+    "tests/test_saved_witness.py::test_a5_another_name_does_not_make_another_input",
 ]
 
 [conditions."N10"]

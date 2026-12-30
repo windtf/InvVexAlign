@@ -17,7 +17,7 @@ import json
 import pathlib
 import random
 from collections import Counter
-from collections.abc import Collection, Iterator, Mapping
+from collections.abc import Collection, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from functools import cached_property
 
@@ -349,6 +349,28 @@ def return_slot(party: Party, setup: Setup) -> range:
     return range(setup.stack0, setup.stack0 + party.abi.return_slot)
 
 
+def same_start(problem: Problem, one: Sample, other: Sample) -> bool:
+    """Whether two tests begin in the same state of the machine, whatever they are called and however the file writes their memory down.
+
+    That is about all registers, the return address and every byte that a function may use. Nothing depends on any other byte.
+    """
+    for party in problem.parties:
+        ours, theirs = (prepare(problem, party, sample) for sample in (one, other))
+        if (ours.registers, ours.return_address, ours.layout) != (theirs.registers, theirs.return_address, theirs.layout):
+            return False
+        if not all(_same_bytes(ours.memory[name], theirs.memory[name], places) for name, places in ours.layout.items()):
+            return False
+    return True
+
+
+def _same_bytes(one: HeapValue, other: HeapValue, places: Iterable[tuple[int, int, bool]]) -> bool:
+    if one.background == other.background:
+        listed = one.contents().keys() | other.contents().keys()
+        return all(one[address] == other[address] for address in listed if any(first <= address < end for first, end, _ in places))
+    # Two rules for the bytes that no list has. Over a really large place, such as all of memory, they give different bytes somewhere.
+    return all(end - first < 1 << 40 and all(one[a] == other[a] for a in range(first, end)) for first, end, _ in places)
+
+
 def public_memory(problem: Problem, sample: Sample) -> HeapValue:
     """The memory that both functions start from."""
     found = dict(sample.cells.get(PUBLIC, {}))
@@ -538,5 +560,6 @@ def stretches(cells: Mapping[int, int]) -> list[tuple[int, bytes]]:
 __all__ = [
     "BLIND", "ENTRY", "FOUND", "HELD_OUT", "PATTERNS", "TRAINING", "Given", "Mismatch", "Noise", "Output", "Pair", "Sample", "Setup", "StateFile", "TestPlan",
     "compare", "contents_to_json", "extent", "first_difference", "memory_from_json", "memory_to_json", "observe", "open_memory", "output_of",
-    "pair_to_json", "plan_samples", "prepare", "public_memory", "return_slot", "rule_from_json", "rule_to_json", "stretches",
+    "pair_to_json", "plan_samples", "prepare", "public_memory", "return_slot", "rule_from_json", "rule_to_json", "same_start",
+    "stretches",
 ]  # fmt: skip
