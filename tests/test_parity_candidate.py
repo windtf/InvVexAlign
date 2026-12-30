@@ -10,6 +10,7 @@ import pathlib
 import shutil
 import signal
 import subprocess
+import sys
 
 import candidate
 import contracts
@@ -1026,6 +1027,18 @@ def test_a_proof_counts_only_if_the_solver_has_just_said_that_the_claim_follows(
 
     monkeypatch.setattr(transfer, "implied", out_of_time)
     assert judged(copy(PROVED)) == {"state": "unchecked", "reason": f"the solver says unknown about the authors' claim: {silent}"}
+
+
+def test_without_the_questions_or_the_answers_no_proof_counts(attempts, copy, tmp_path, monkeypatch):
+    """The scripts of the reviews copy a part of the repository. What is missing there costs credit, and nothing stops with an error."""
+    entry = FROZEN["comparisons"][PROVED]
+    monkeypatch.setattr(judge, "TRANSFER", tmp_path / "transfer.json")
+    assert not judge.counts(judged(attempts[PROVED]), entry)
+    assert judge.barred(entry) == f"nobody has shown that parity/cases/{PROVED}.toml asks for all that the authors claim"
+    monkeypatch.setitem(sys.modules, "transfer", None)  # Python takes this for a module that is not there.
+    found = judged(copy(PROVED))
+    assert found["state"] == judge.UNCHECKED and found["reason"].startswith("nobody can ask whether the authors' claim follows: "), found
+    assert judged(copy(REFUTED))["verdict"] == DIFFERENT
 
 
 def test_the_solver_is_asked_about_the_evidence_itself(attempts, bitwuzla):

@@ -42,7 +42,6 @@ from collections.abc import Callable, Iterator, Mapping
 
 import contracts
 import series
-import transfer
 from series import ROOT, SOURCES, sha256
 
 from invexalign import bundle
@@ -386,6 +385,10 @@ def objections(checks: Mapping, evidence: Mapping, entry: Mapping, solver: Mappi
 
 def claim(evidence: pathlib.Path, entry: Mapping, solver: pathlib.Path) -> str:
     """Whether the authors' claim follows from a proof, or what the proof does not show. The solver is asked now, about what stands in the evidence."""
+    try:
+        import transfer  # Only a proof needs it. A part of this repository without it, such as the script of the third review makes, can judge all the rest.
+    except ModuleNotFoundError as problem:
+        raise Unfinished(f"nobody can ask whether the authors' claim follows: {problem}") from problem
     if contracts.contract(entry["case"]).digest != entry["contract"]["sha256"]:
         return f"the contract of {entry['case']} is not the one that was frozen"
     found = transfer.implied(entry["case"], bundle.read(evidence).problem, find_bitwuzla(str(solver)))
@@ -468,7 +471,7 @@ def _narrower(entry: Mapping) -> str:
     """
     if entry["variant"] is not None:
         return ""  # The paper says nothing about it.
-    found = load_json(TRANSFER)["comparisons"].get(entry["case"], {})
+    found = load_json(TRANSFER)["comparisons"].get(entry["case"], {}) if TRANSFER.is_file() else {}
     if (found.get("contract"), found.get("case")) != (entry["contract"]["sha256"], entry["case file"]["sha256"]):
         return f"nobody has shown that {entry['case file']['path']} asks for all that the authors claim"
     return "" if found["holds"] else f"{entry['case file']['path']} asks for less than the authors claim: {found['lost'][0]}"
