@@ -138,8 +138,9 @@ class Clone:
         ):
             (self.root / "parity" / path).unlink(missing_ok=True)
         pins = self.read("parity/frozen.json")
-        pins["published"].pop(series, None)
-        self.write("parity/frozen.json", pins)
+        if series in pins.get("published", {}):  # The reviewed code had no inventories.
+            del pins["published"][series]
+            self.write("parity/frozen.json", pins)
 
     def understands(self, option):
         """Whether the version of the tool in this clone has an option. The old one lacks some of them."""

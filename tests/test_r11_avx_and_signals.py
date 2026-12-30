@@ -137,14 +137,19 @@ def test_r11_3_the_upper_half_of_a_register(tell, after_watching, side):
     assert f"native contradicts itself about the {side} function" in doubts
 
 
+def in_doubt(folder):
+    """What a run says about an input that its own replays contradict. The reviewed code writes nothing."""
+    file = folder / "unconfirmed-1.json"
+    return json.loads(file.read_text()) if file.exists() else None
+
+
 @SIDE
 def test_r11_6_with_avx_another_input_decides(tell, tmp_path, side):
     """The first input meets the fault. The second one is confirmed on the processor, and the first one stays on record."""
     folder, log = tmp_path / "bundle", tmp_path / "log"
     made = ran("verify", AVX, "--out", folder, "--native", contradict=f"{side} first", log=log)
     check = ran("recheck", folder, "--case", ROOT / AVX, "--regenerate", "--native")
-    [fault], good = made.changed, json.loads((folder / "counterexample.json").read_text())
-    bad = json.loads((folder / "unconfirmed-1.json").read_text())
+    [fault], good, bad = made.changed, json.loads((folder / "counterexample.json").read_text()), in_doubt(folder)
     ran_on = [(r["engine"], r["side"], r["result"]) for r in good["replayed on"]]
     tell(row="R11.6", changed=made.changed, fixed=FIXED, expected="DIFFERENT, on another input, and the one with the conflict stays on record")
     tell(command=made.command, exit_status=made.status, said=made.said.splitlines(), evidence=WITH_AVX)
@@ -152,7 +157,8 @@ def test_r11_6_with_avx_another_input_decides(tell, tmp_path, side):
     tell(reached={"input with the fault": fault["input"], "input that decides": good["inputs"], "it ran on": ran_on, "machine code": BYTES})
     tell(check={"command": check.command, "exit status": check.status, "said": check.said.splitlines()})
     assert (fault["process"], fault["side"], made.status) == (made.process, side, 1)
-    assert good["confirmed"] and good["inputs"]["P"] != fault["input"]["rdi"] == bad["inputs"]["P"]
+    assert good["inputs"]["P"] != fault["input"]["rdi"], "the difference rests on the input with the conflict"
+    assert good["confirmed"] and bad["inputs"]["P"] == fault["input"]["rdi"]
     assert {row for row in ran_on if row[2] == AGREES} == {(engine, s, AGREES) for engine in ("lifted", "native") for s in SIDES}
     assert not bad["confirmed"] and [(r["engine"], r["side"]) for r in bad["replayed on"] if r["result"] == DISAGREES] == [("native", side)]
     assert check.status == 0 and "STILL OPEN: the functions differ on the input" in check.said and "unconfirmed-1.json" in check.said, check.said
@@ -220,7 +226,7 @@ def test_r11_6_another_input_shows_the_fault(tell, tmp_path, side):
     folder, log = tmp_path / "bundle", tmp_path / "log"
     made = ran("verify", DIVIDES, "--out", folder, "--native", contradict=f"{side} first", log=log)
     [met], good = made.changed, json.loads((folder / "fault.json").read_text())
-    bad, listed = json.loads((folder / "unconfirmed-1.json").read_text()), json.loads((folder / "result.json").read_text())["unconfirmed"]
+    bad, listed = in_doubt(folder), json.loads((folder / "result.json").read_text()).get("unconfirmed")
     check = ran("recheck", folder, "--case", ROOT / DIVIDES, "--regenerate", "--native")
     again, failed = (ran("replay", folder / name, "--native") for name in ("fault.json", "unconfirmed-1.json"))
     tell(row="R11.6", changed=made.changed, fixed=FIXED, expected="the finding rests on another input, and the one with the conflict stays on record")
@@ -231,7 +237,8 @@ def test_r11_6_another_input_shows_the_fault(tell, tmp_path, side):
     # Each argument is the lower half of a register.
     given = {name: hex(int(met["input"][register], 16) & 0xFFFFFFFF) for name, register in (("X", "rdi"), ("Y", "rsi"))}
     assert (made.status, made.first.split(":")[0], met["process"], met["side"]) == (2, UNDECIDED, made.process, side), made.said
-    assert good["confirmed"] and good["contrast"] and good["inputs"] != given == bad["inputs"]
+    assert good["inputs"] != given, "the finding rests on the input with the conflict"
+    assert good["confirmed"] and good["contrast"] and bad["inputs"] == given
     assert not bad["confirmed"] and [(r["engine"], r["side"]) for r in bad["replayed on"] if r["result"] == DISAGREES] == [("native", side)]
     assert [(row["file"], row["conflict"]) for row in listed] == [("unconfirmed-1.json", True)]
     told_open = f"STILL OPEN: on the input {bad['test']} {bad['contrast']}, but"
@@ -246,7 +253,8 @@ NOTHING_ELSE = "test_r11_1_a_fault_on_one_side_is_confirmed"
 def test_r11_1_a_fault_on_one_side_is_confirmed(tell, tmp_path):
     folder = tmp_path / "bundle"
     made = ran("verify", DIVIDES, "--out", folder, "--native")
-    good, listed = json.loads((folder / "fault.json").read_text()), json.loads((folder / "result.json").read_text())["unconfirmed"]
+    # The reviewed code writes no such list, and the test about inputs in doubt says what it leaves out.
+    good, listed = json.loads((folder / "fault.json").read_text()), json.loads((folder / "result.json").read_text()).get("unconfirmed", [])
     ran_on = [(r["engine"], r["side"], r["result"]) for r in good["replayed on"]]
     tell(row="R11.1", changed="nothing", fixed=FIXED, expected="UNKNOWN, with a finding that both engines confirm", control="this test")
     tell(command=made.command, exit_status=made.status, said=made.said.splitlines(), reached={"it ran on": ran_on}, evidence=WITH_SIGNALS)
@@ -258,6 +266,8 @@ def test_r11_6_a_difference_has_to_say_which_inputs_stayed_in_doubt(tell, tmp_pa
     """Evidence of the present format without this list is refused. The formats before it had no place for the list, and nobody can see it there."""
     folder = tmp_path / "bundle"
     made, faulty, good = first_contradicted(folder, "left", tmp_path / "log")
+    tell(row="R11.6", command=made.command, exit_status=made.status, said=made.said.splitlines())
+    assert made.status == 1 and good["inputs"]["P"] != faulty, "the difference rests on the input with the conflict"
     (folder / "unconfirmed-1.json").unlink()
     evidence.edit("result.json", lambda result: result.pop("unconfirmed"))(folder)
     evidence.reseal(folder)
@@ -269,6 +279,5 @@ def test_r11_6_a_difference_has_to_say_which_inputs_stayed_in_doubt(tell, tmp_pa
     tell(command=silent.command, exit_status=silent.status, said=silent.said.splitlines(), expected="refused, because the list is not there")
     tell(control="the same evidence with an empty list", reached={"with an empty list": [nothing.status, *nothing.said.splitlines()]})
     tell(evidence=made_here(folder))
-    assert made.status == 1 and good["inputs"]["P"] != faulty
     assert silent.status not in (0, 2) and "unconfirmed" in silent.said, silent.said
     assert nothing.status == 0, nothing.said

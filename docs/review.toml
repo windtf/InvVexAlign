@@ -283,3 +283,63 @@ control = [
     "tests/test_r12.py::test_r12_8_a_run_without_an_answer_is_no_proof",
     "tests/test_r12.py::test_r12_9_a_complete_series_holds_in_a_fresh_checkout",
 ]
+
+# The second review again, for what PR 4 adds: a third format of the evidence, functions with AVX, functions that a signal
+# stops, and packed files on another branch.
+
+[R10-M4]
+title = "A proof without an alignment is accepted, also in the newer evidence"
+before = "68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65"
+repaired = ["54c817790c6f6f414a7032c9878fa05e743a63039b31d021a77e199c0c4b2a5c"]
+tests = ["tests/test_r10.py"]
+take = ["tests/test_r10.py", "tests/records.py", "tests/telling.py", "tests/unaligned"]
+control = [
+    "tests/test_r10.py::test_r10_1_the_reviewers_script[equal]",
+    "tests/test_r10.py::test_r10_1_the_reviewers_script[unequal]",
+    "tests/test_r10.py::test_r10_3_a_way_on_that_the_graph_leaves_out_is_found",
+    "tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-same-whole-a finished proof]",
+    "tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-whole-a finished proof]",
+    "tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-historical-whole-a finished proof]",
+    "tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[third-signals-same-historical-whole-a finished proof]",
+    "tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[third-avx-same-whole-a finished proof]",
+    "tests/test_r10.py::test_r10_6_an_intact_proof_is_accepted",
+    "tests/test_r10.py::test_r10_6_the_first_two_proofs_still_hold",
+    "tests/test_r10.py::test_r10_6_an_open_claim_about_termination_stays_open",
+    "tests/test_r10.py::test_r10_6_a_run_without_a_graph_keeps_its_verdict",
+]
+
+[R11-M4]
+title = "Contrary runs on the processor confirm a difference, also with AVX and with signals"
+before = "68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65"
+repaired = ["54c817790c6f6f414a7032c9878fa05e743a63039b31d021a77e199c0c4b2a5c"]
+tests = ["tests/test_r11.py", "tests/test_r11_avx_and_signals.py"]
+take = ["tests/test_r11.py", "tests/test_r11_avx_and_signals.py", "tests/evidence.py", "tests/records.py", "tests/telling.py", "tests/contradiction", "tests/unaligned"]
+control = [
+    "tests/test_r11.py::test_r11_1_a_real_difference_is_confirmed",
+    "tests/test_r11.py::test_r11_1_the_command_calls_it_different",
+    "tests/test_r11.py::test_r11_1_functions_that_are_equal_show_no_difference",
+    "tests/test_r11.py::test_r11_4_without_a_trace_the_evidence_stays_open",
+    "tests/test_r11.py::test_r11_5_the_genuine_evidence_is_confirmed_again",
+    "tests/test_r11_avx_and_signals.py::test_r11_6_a_difference_with_avx_is_confirmed_by_the_processor_alone",
+    "tests/test_r11_avx_and_signals.py::test_r11_1_equal_functions_with_avx_show_no_difference",
+    "tests/test_r11_avx_and_signals.py::test_r11_1_a_fault_on_one_side_is_confirmed",
+]
+
+[R12-M4]
+title = "Collecting can lose the 64 runs, and nobody needs their packed files"
+before = "68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65"
+repaired = [
+    "54c817790c6f6f414a7032c9878fa05e743a63039b31d021a77e199c0c4b2a5c",
+    "e0cfb44cdad7dde0a8d6540aba43a443174957798ce3e100b1e5197cb9dd077d",
+]
+tests = ["tests/test_r12.py", "tests/test_r12_elsewhere.py"]
+take = ["tests/test_r12.py", "tests/test_r12_elsewhere.py", "tests/disposable.py", "tests/contrary.py", "tests/records.py", "tests/telling.py", "tests/spying", "tests/unaligned"]
+control = [
+    "tests/test_r12.py::test_r12_4_the_same_bytes_are_one_run",
+    "tests/test_r12.py::test_r12_5_the_genuine_file_brings_the_credit_back",
+    "tests/test_r12.py::test_r12_6_the_first_run_that_counts_is_the_answer",
+    "tests/test_r12.py::test_r12_7_a_cold_run_is_always_possible",
+    "tests/test_r12.py::test_r12_8_a_run_without_an_answer_is_no_proof",
+    "tests/test_r12.py::test_r12_9_a_complete_series_holds_in_a_fresh_checkout[control]",
+    "tests/test_r12_elsewhere.py::test_r12_1_the_published_files_are_the_reviewed_ones",
+]

@@ -647,11 +647,12 @@ def test_r12_7_a_cold_run_is_always_possible(tell, fresh):
 # --------------------------------------------------------------------- R12.8
 
 
-def test_r12_8_a_part_does_not_pass_for_the_whole(tell, fresh):
-    """The records of the published series answer both questions that it asked. They do not answer the twenty public ones."""
+@pytest.mark.parametrize("series", ["m3b", "control"])
+def test_r12_8_a_part_does_not_pass_for_the_whole(tell, fresh, series):
+    """The records of a series answer both questions that it asked. They do not answer the twenty public ones."""
     made = fresh()
     asked = json.loads(disposable.do_python(made, "import contracts, json; print(json.dumps([*contracts.SEED['examples'], *contracts.SEED['public']]))"))
-    small, large = made.candidate("check", "--series", "m3b"), made.candidate("check", "--series", "m3b", "--public")
+    small, large = made.candidate("check", "--series", series), made.candidate("check", "--series", series, "--public")
     missing = [one for one in asked if one != PROOF]
     tell(row="R12.8", changed="the check is asked for the twenty public comparisons", fixed=FIXED, **commands(small, large), requested=asked)
     tell(expected=f"exit status 0 for the two that the series has, and 1 for the twenty, with the names of the missing: {', '.join(missing)}")

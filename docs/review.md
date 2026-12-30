@@ -1,6 +1,6 @@
 # The reviews of PRs 1 to 4
 
-The first review found nine faults, R1 to R9, and the second one found three more, R10 to R12. This page says for each one what was wrong, what holds now, and which evidence there is. A finding has its section here once its repair is in this branch.
+The first review found nine faults, R1 to R9, and the second one found three more, R10 to R12. This page says for each one what was wrong, what holds now, and which evidence there is. A finding has its section here once its repair is in this branch. The second review also speaks of what PR 4 adds, such as AVX, signals and packed files on another branch. So R10, R11 and R12 have a second section each, `R10-M4` to `R12-M4`, and there the old commit is the PR 4 that was reviewed.
 
 `make review` repeats the evidence. For each finding it unpacks two commits, the one that had the fault and one with the repair. It puts the tests of the second into the first, and runs them in both. [review.toml](review.toml) names the commits, the tests and the files that the old commit needs to run them. [review.json](review.json) keeps how each test ended on the old code, with its complaint. A *control* is a genuine case that has to pass on both sides. It shows that the others fail because of the finding, and not because they cannot run there. For each test and each parameter, `runs/review/` then says what was changed and what was not, what each side did, what was expected, and which control goes with it.
 
@@ -284,3 +284,62 @@ The last three of the five gaps have their tests in `tests/test_parity_candidate
 `test_r12_6_contrary_answers_settle_nothing` is synthetic: it replaces the answer of the judge about one run, because a sound tool never gives two contrary answers about one pair of programs. No score counts a run from these tests.
 
     make review FINDING=R12
+
+## R10-M4: A proof without an alignment is accepted, also in the newer evidence
+
+**What was wrong.** The PR 4 that was reviewed checks a graph like the PRs before it, so an empty one passes there as well. It also has more to be wrong about. Its evidence has a third format, its functions may use AVX, and under a historical contract a function may end with a signal. `68883db1` itself wrote the fifteen bundles in `tests/unaligned/third-*`. Eight of them have no graph, and it calls all eight equivalent, with every claim proved. Three of the eight are about functions that differ: in one bit, in a number that comes out of code with AVX, and in what a division by zero does.
+
+**What holds now.** The repair is the one of PR 2, and a merge brought it here. Nothing in it depends on the format: every version of the evidence goes through the same question about the graph.
+
+The evidence has a fourth format now, because of R11. A verdict of `DIFFERENT` or `UNKNOWN` always says whether a run left an input in doubt, and the checker refuses a bundle that says nothing about it. So nobody can hide such an input by leaving out a line. For a run of the present version, the judge refuses evidence in an older format, which would not have to say it.
+
+**Evidence.** The merge `54c8177`. On `68883db1`, 72 of 132 tests fail. In 53 of them the old checker accepts a bundle without a graph. There are nineteen such bundles, in all three formats that it knows. It accepts each from its files alone, and all but one also with the programs lifted again. Two of the nineteen are about a comparison of the paper, `s000-gcc`, whose graph was taken out. In seventeen tests the old writer calls something a proof whose graph is missing, has no beginning, was never checked, or has questions that nobody asked. One is the script from the review, byte for byte as it came, and one asks which graphs have a beginning. Six tests show no fault of the old code: it already refused a graph that has edges, but none from the start.
+
+The controls are `test_r10_1_the_reviewers_script[equal]` and `test_r10_1_the_reviewers_script[unequal]`, `test_r10_3_a_way_on_that_the_graph_leaves_out_is_found`, `test_r10_5_the_writer_turns_down_what_is_no_proof[second-same-whole-a finished proof]` and the same for four more finished proofs (`test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-whole-a finished proof]`, `test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-historical-whole-a finished proof]`, `test_r10_5_the_writer_turns_down_what_is_no_proof[third-signals-same-historical-whole-a finished proof]` and `test_r10_5_the_writer_turns_down_what_is_no_proof[third-avx-same-whole-a finished proof]`), `test_r10_6_an_intact_proof_is_accepted`, `test_r10_6_the_first_two_proofs_still_hold`, `test_r10_6_an_open_claim_about_termination_stays_open` and `test_r10_6_a_run_without_a_graph_keeps_its_verdict`.
+
+    make review FINDING=R10-M4
+
+**Checked again.** All 61 published proofs of the series `m4` have a graph that leads from the start to the end, and both checks accept them. The same goes for the 61 proofs of the new series `m4b`. No published result rests on an empty graph.
+
+## R11-M4: Contrary runs on the processor confirm a difference, also with AVX and with signals
+
+**What was wrong.** Unicorn cannot run AVX. So for such code the processor is the only witness, and two of its runs that contradict each other are all that there is. The PR 4 that was reviewed took the first of them and called the functions different. And a function can stop with a signal here. If the first run stopped and the watched one returned, that was no question either.
+
+**What holds now.** A conflict on the only witness leaves the input in doubt. The verdict rests on another input, or it is `UNKNOWN`. A signal counts as a result of a run like any other, so a run that stops and one that returns are a conflict. The same goes for two different signals, for two places in the code, and for the upper half of a vector register. An input that shows a fault on one side only has the same rules. Its file `fault.json` proves nothing, and it says so when the runs contradict each other.
+
+**Evidence.** The merge `54c8177`. On `68883db1`, 70 of 79 tests fail. Fifty of them are the tests of PR 2, and fail as they do there. The other twenty are new here. In ten, the watched run of a function with AVX returns another number, on either side and in every order of the engines, and the old tool confirms the difference all the same. In two, only the upper half of a vector register is not the same. In three, the first run stops with a signal, and the watched one returns, gets another signal, or stops at another place. In four, another input shows the same without a conflict, and the old tool still rests its answer on the input that its own runs contradict: twice for a difference with AVX, and twice for a fault on one side. And one asks that a verdict say which inputs stayed in doubt.
+
+The controls are `test_r11_1_a_real_difference_is_confirmed`, `test_r11_1_the_command_calls_it_different`, `test_r11_1_functions_that_are_equal_show_no_difference`, `test_r11_4_without_a_trace_the_evidence_stays_open`, `test_r11_5_the_genuine_evidence_is_confirmed_again`, and three for what is new: `test_r11_6_a_difference_with_avx_is_confirmed_by_the_processor_alone`, `test_r11_1_equal_functions_with_avx_show_no_difference` and `test_r11_1_a_fault_on_one_side_is_confirmed`.
+
+    make review FINDING=R11-M4
+
+**Checked again.** Unicorn confirmed the three published differences of the series `m4` on both sides, and still does. The same goes for the three of `m4b`. None rests on the processor.
+
+## R12-M4: Collecting can lose the 64 runs, and nobody needs their packed files
+
+**What was wrong.** What R12 says about the two runs of `m3b` went for the 64 runs of `m4` as well. In a fresh clone `collect` replaced 64 rows by none, and `check` had no problem with that. One thing comes on top. The packed files of `m4` are 55 MB, so they are on a branch of their own, and no checkout has them. The report still counted every run.
+
+**What holds now.** The inventory `parity/published/m4.json` names the branch, its commit and the digest of each file, and `frozen.json` has the digest of the inventory. `check` gets the commit from the branch, also if the branch went on since then. It takes a file only with the digest on record. Without the files no run counts, and the report says for each one why. Some claims of `m4` are open, such as the memory safety of `s122-llvm`. They stay open through every step, and a record that says more is turned down.
+
+A check of the runs of PR 3 needed one repair more. The lifter of PR 4 cuts code into fewer blocks than the one of PR 3, and evidence names blocks. So the check from the programs turned down the genuine runs of `m3b`, which the check without packages accepted. Now a check begins a block wherever the saved function has one. It still lifts both programs itself, and compares every formula.
+
+**Evidence.** The merge `54c8177`, and `e0cfb44` for the runs of PR 3. On `68883db1`, 41 of 58 tests fail. Fifty of the tests are those of PR 3, one of them for a second series as well. The other eight are about `m4` itself, with its real ledger and its real branch.
+
+| Row of the review | What happens in the clone | Before | Now |
+| --- | --- | --- | --- |
+| R12.1 | `collect` for `m4` in a clone without any run of its own | no row is left of 64 | all 64 rows are there, and `check` judges each |
+| R12.1 | `collect` for `m3b`, a series of an earlier version | it writes an empty ledger for another series, `trial`, and ends with status 0 | it leaves both alone |
+| R12.5 | the packed files are on the branch, and the branch cannot be reached | the report counts all 64 | no run counts, and the report says why |
+| R12.5 | the branch has the files, and maybe a later commit as well | the check knew no commit, only the branch | it takes the commit in the inventory, and compares each digest |
+| R12.5 | one bit of a packed file changes on the branch, and maybe the inventory and its pin fit that | there was no inventory | refused, with the name of the run |
+| R12.8 | the record of a check says that the memory safety of `s122-llvm` is proved | there was no such record | the next check names the claim, and fails |
+
+The fifty tests of PR 3 run here with the tool of this branch and with evidence in its format, also those that plant the faults of R10 and R11 into a genuine run.
+
+The controls are `test_r12_1_the_published_files_are_the_reviewed_ones`, `test_r12_4_the_same_bytes_are_one_run`, `test_r12_5_the_genuine_file_brings_the_credit_back`, `test_r12_6_the_first_run_that_counts_is_the_answer`, `test_r12_7_a_cold_run_is_always_possible`, `test_r12_8_a_run_without_an_answer_is_no_proof` and `test_r12_9_a_complete_series_holds_in_a_fresh_checkout[control]`.
+
+Ten tests fail on `68883db1`, but show no fault of it. Six need something that the old code did not have: a command to publish (`test_r12_5_publishing_is_cut_off`), an option to check without fetching (`test_r12_5_the_branch_brings_the_packed_files`, twice), an inventory (`test_r12_5_other_bytes_on_the_branch_are_turned_down`, twice), or a record of a check (`test_r12_8_an_open_claim_stays_open`). `test_r12_7_a_new_check_does_not_make_old_runs_current` is about a gap that the repair had opened itself, as in PR 3. And three are about `m3b`, because the reviewed PR 4 wanted a column in its ledger that PR 3 had never written: `test_r12_1_the_published_series_is_the_reviewed_one`, and the case `[m3b]` of `test_r12_8_a_part_does_not_pass_for_the_whole` and of `test_r12_9_a_complete_series_holds_in_a_fresh_checkout`. Ten more pass on both sides. They show no fault either, as in PR 3.
+
+    make review FINDING=R12-M4
+
+**Checked again.** All 64 packed files are on the branch with the digests of the reviewed ledger. The two files that the review pins, `parity/series/m4.json` and `parity/attempts/candidate/m4.json`, are here byte for byte.
