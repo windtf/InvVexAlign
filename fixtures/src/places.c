@@ -42,6 +42,14 @@ FUNCTION(add_wide_lanes, "vpaddd %ymm1, %ymm0, %ymm0\n ret");
 FUNCTION(add_wide_lanes_again, "vpaddd %ymm0, %ymm1, %ymm0\n ret");
 FUNCTION(add_half_the_lanes, "vpaddd %xmm1, %xmm0, %xmm0\n ret");
 
+/* A floating-point number, alone and after something that changes few numbers or none. */
+FUNCTION(number, "movq %xmm0, %rax\n ret");
+FUNCTION(number_plus_zero, "xorpd %xmm1, %xmm1\n addsd %xmm1, %xmm0\n movq %xmm0, %rax\n ret");
+FUNCTION(number_minus_zero, "xorpd %xmm1, %xmm1\n subsd %xmm1, %xmm0\n movq %xmm0, %rax\n ret");
+FUNCTION(number_times_one, "movabsq $0x3ff0000000000000, %rax\n movq %rax, %xmm1\n mulsd %xmm1, %xmm0\n movq %xmm0, %rax\n ret");
+FUNCTION(number_plus_number, "addsd %xmm0, %xmm0\n movq %xmm0, %rax\n ret");
+FUNCTION(number_times_two, "movabsq $0x4000000000000000, %rax\n movq %rax, %xmm1\n mulsd %xmm1, %xmm0\n movq %xmm0, %rax\n ret");
+
 /* What is above the return address, and what is below it. */
 FUNCTION(load_from_the_caller, "movq 8(%rsp), %rax\n ret");
 FUNCTION(load_by_another_register, "movq %rsp, %rcx\n movq 8(%rcx), %rax\n ret");

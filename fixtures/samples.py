@@ -249,6 +249,8 @@ def x86_64() -> Iterator[Sample]:
     yield s("pop", "push rdx", "push rcx", ".byte 0x8f, 0xc0", ".byte 0x66, 0x8f, 0xc1", ".byte 0x66, 0x8f, 0xc3", "pop dx", "pop r8w")
     yield s("leave", "push rbp", "mov rbp, rsp", "sub rsp, 32", "mov qword ptr [rbp - 8], rdx", "mov eax, dword ptr [rsp + 24]", "leave")
     yield s("ret", "push rdx", "add rsp, 8")
+    for size in (0, 8, 16, 0x7FF8):  # also takes away what the caller has pushed
+        yield s("ret", "mov eax, edx", f"ret {size}")
 
     yield from judged("stc", _BEFORE, "stc")
     yield from judged("clc", _BEFORE, "clc")

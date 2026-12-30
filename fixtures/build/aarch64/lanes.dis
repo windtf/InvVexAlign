@@ -1,0 +1,157 @@
+lanes.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000010310 <mix_words>:
+   10310:      	cbz	x2, 0x1032c <mix_words+0x1c>
+   10314:      	ldr	w8, [x1], #0x4
+   10318:      	subs	x2, x2, #0x1
+   1031c:      	add	w9, w8, w3
+   10320:      	eor	w8, w9, w8
+   10324:      	str	w8, [x0], #0x4
+   10328:      	b.ne	0x10314 <mix_words+0x4>
+   1032c:      	ret
+
+0000000000010330 <mix_lanes>:
+   10330:      	cmp	x2, #0x4
+   10334:      	b.lo	0x10378 <mix_lanes+0x48>
+   10338:      	dup	v0.4s, w3
+   1033c:      	mov	x8, xzr
+   10340:      	mov	x9, x0
+   10344:      	mov	x10, x1
+   10348:      	ldr	q1, [x10], #0x10
+   1034c:      	sub	x8, x8, #0x4
+   10350:      	add	x11, x2, x8
+   10354:      	add	v2.4s, v1.4s, v0.4s
+   10358:      	cmp	x11, #0x3
+   1035c:      	eor	v1.16b, v2.16b, v1.16b
+   10360:      	str	q1, [x9], #0x10
+   10364:      	b.hi	0x10348 <mix_lanes+0x18>
+   10368:      	neg	x9, x8
+   1036c:      	subs	x8, x2, x9
+   10370:      	b.hi	0x10384 <mix_lanes+0x54>
+   10374:      	b	0x103a8 <mix_lanes+0x78>
+   10378:      	mov	x9, xzr
+   1037c:      	subs	x8, x2, x9
+   10380:      	b.ls	0x103a8 <mix_lanes+0x78>
+   10384:      	lsl	x10, x9, #2
+   10388:      	add	x9, x1, x10
+   1038c:      	add	x10, x0, x10
+   10390:      	ldr	w11, [x9], #0x4
+   10394:      	subs	x8, x8, #0x1
+   10398:      	add	w12, w11, w3
+   1039c:      	eor	w11, w12, w11
+   103a0:      	str	w11, [x10], #0x4
+   103a4:      	b.ne	0x10390 <mix_lanes+0x60>
+   103a8:      	ret
+
+00000000000103ac <mix_lanes_wrong>:
+   103ac:      	cmp	x2, #0x4
+   103b0:      	b.lo	0x103fc <mix_lanes_wrong+0x50>
+   103b4:      	dup	v0.4s, w3
+   103b8:      	add	w9, w3, #0x1
+   103bc:      	mov	x8, xzr
+   103c0:      	mov	x10, x1
+   103c4:      	mov	v0.s[2], w9
+   103c8:      	mov	x9, x0
+   103cc:      	ldr	q1, [x10], #0x10
+   103d0:      	sub	x8, x8, #0x4
+   103d4:      	add	x11, x2, x8
+   103d8:      	add	v2.4s, v1.4s, v0.4s
+   103dc:      	cmp	x11, #0x3
+   103e0:      	eor	v1.16b, v2.16b, v1.16b
+   103e4:      	str	q1, [x9], #0x10
+   103e8:      	b.hi	0x103cc <mix_lanes_wrong+0x20>
+   103ec:      	neg	x9, x8
+   103f0:      	subs	x8, x2, x9
+   103f4:      	b.hi	0x10408 <mix_lanes_wrong+0x5c>
+   103f8:      	b	0x1042c <mix_lanes_wrong+0x80>
+   103fc:      	mov	x9, xzr
+   10400:      	subs	x8, x2, x9
+   10404:      	b.ls	0x1042c <mix_lanes_wrong+0x80>
+   10408:      	lsl	x10, x9, #2
+   1040c:      	add	x9, x1, x10
+   10410:      	add	x10, x0, x10
+   10414:      	ldr	w11, [x9], #0x4
+   10418:      	subs	x8, x8, #0x1
+   1041c:      	add	w12, w11, w3
+   10420:      	eor	w11, w12, w11
+   10424:      	str	w11, [x10], #0x4
+   10428:      	b.ne	0x10414 <mix_lanes_wrong+0x68>
+   1042c:      	ret
+
+0000000000010430 <dot_words>:
+   10430:      	mov	w8, wzr
+   10434:      	cbz	x2, 0x1044c <dot_words+0x1c>
+   10438:      	ldr	w9, [x0], #0x4
+   1043c:      	subs	x2, x2, #0x1
+   10440:      	ldr	w10, [x1], #0x4
+   10444:      	madd	w8, w10, w9, w8
+   10448:      	b.ne	0x10438 <dot_words+0x8>
+   1044c:      	mov	w0, w8
+   10450:      	ret
+
+0000000000010454 <dot_lanes>:
+   10454:      	movi	v0.2d, #0000000000000000
+   10458:      	cmp	x2, #0x4
+   1045c:      	b.lo	0x1048c <dot_lanes+0x38>
+   10460:      	and	x9, x2, #0xfffffffffffffffc
+   10464:      	mov	x8, x2
+   10468:      	mov	x10, x1
+   1046c:      	mov	x11, x0
+   10470:      	ldr	q1, [x11], #0x10
+   10474:      	sub	x8, x8, #0x4
+   10478:      	ldr	q2, [x10], #0x10
+   1047c:      	cmp	x8, #0x3
+   10480:      	mla	v0.4s, v2.4s, v1.4s
+   10484:      	b.hi	0x10470 <dot_lanes+0x1c>
+   10488:      	b	0x10490 <dot_lanes+0x3c>
+   1048c:      	mov	x9, xzr
+   10490:      	addv	s0, v0.4s
+   10494:      	subs	x10, x2, x9
+   10498:      	fmov	w8, s0
+   1049c:      	b.ls	0x104c0 <dot_lanes+0x6c>
+   104a0:      	lsl	x11, x9, #2
+   104a4:      	add	x9, x1, x11
+   104a8:      	add	x11, x0, x11
+   104ac:      	ldr	w12, [x11], #0x4
+   104b0:      	subs	x10, x10, #0x1
+   104b4:      	ldr	w13, [x9], #0x4
+   104b8:      	madd	w8, w13, w12, w8
+   104bc:      	b.ne	0x104ac <dot_lanes+0x58>
+   104c0:      	mov	w0, w8
+   104c4:      	ret
+
+00000000000104c8 <dot_lanes_wrong>:
+   104c8:      	movi	v0.2d, #0000000000000000
+   104cc:      	cmp	x2, #0x4
+   104d0:      	b.lo	0x1050c <dot_lanes_wrong+0x44>
+   104d4:      	adrp	x8, 0x0
+   104d8:      	and	x9, x2, #0xfffffffffffffffc
+   104dc:      	mov	x10, x1
+   104e0:      	ldr	q1, [x8, #0x300]
+   104e4:      	mov	x8, x2
+   104e8:      	mov	x11, x0
+   104ec:      	ldr	q2, [x10], #0x10
+   104f0:      	sub	x8, x8, #0x4
+   104f4:      	ldr	q3, [x11], #0x10
+   104f8:      	cmp	x8, #0x3
+   104fc:      	eor	v2.16b, v2.16b, v1.16b
+   10500:      	mla	v0.4s, v2.4s, v3.4s
+   10504:      	b.hi	0x104ec <dot_lanes_wrong+0x24>
+   10508:      	b	0x10510 <dot_lanes_wrong+0x48>
+   1050c:      	mov	x9, xzr
+   10510:      	addv	s0, v0.4s
+   10514:      	subs	x10, x2, x9
+   10518:      	fmov	w8, s0
+   1051c:      	b.ls	0x10540 <dot_lanes_wrong+0x78>
+   10520:      	lsl	x11, x9, #2
+   10524:      	add	x9, x1, x11
+   10528:      	add	x11, x0, x11
+   1052c:      	ldr	w12, [x11], #0x4
+   10530:      	subs	x10, x10, #0x1
+   10534:      	ldr	w13, [x9], #0x4
+   10538:      	madd	w8, w13, w12, w8
+   1053c:      	b.ne	0x1052c <dot_lanes_wrong+0x64>
+   10540:      	mov	w0, w8
+   10544:      	ret

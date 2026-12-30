@@ -63,6 +63,12 @@ FUNCTION(movl, "movl (%rdi), %eax\n ret");
 /* Unicorn takes this for its older relative. */
 FUNCTION(vmovd, "vmovd (%rdi), %xmm0\n ret");
 
+/* Unicorn knows these, and gives something else than the processor. */
+FUNCTION(blsil, "blsil %esi, %ecx\n setc %al\n ret");
+FUNCTION(bextrl, "bextrl %esi, %edi, %eax\n ret");
+FUNCTION(phaddw, "phaddw %xmm0, %xmm0\n ret");
+FUNCTION(pshufb, "pshufb %xmm1, %xmm0\n ret");
+
 #else
 
 FUNCTION(ldr_stack, "ldr x0, [sp]\n ret");

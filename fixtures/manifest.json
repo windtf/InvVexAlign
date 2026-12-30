@@ -172,6 +172,53 @@
         }
       }
     },
+    "aarch64/conditions.so": {
+      "sha256": "0de1ac80a9edf7cee51e20df6f13d28e741bd2db3215d6867e70096a3e63dd33",
+      "source": "conditions.c",
+      "source_sha256": "06fd8feb932c0887b2b6674913d9661f5f407a4fb079e7f9709fef66acc652b7",
+      "symbols": {
+        "count_fours": {
+          "address": 66512,
+          "size": 28
+        },
+        "count_ones": {
+          "address": 66484,
+          "size": 28
+        },
+        "move_it": {
+          "address": 66576,
+          "size": 4
+        },
+        "push_it": {
+          "address": 66568,
+          "size": 8
+        },
+        "thrice": {
+          "address": 66452,
+          "size": 8
+        },
+        "thrice_but_at_seven": {
+          "address": 66460,
+          "size": 24
+        },
+        "twice": {
+          "address": 66444,
+          "size": 8
+        },
+        "write_one": {
+          "address": 66548,
+          "size": 8
+        },
+        "write_two": {
+          "address": 66556,
+          "size": 12
+        },
+        "zero_as_a_flag": {
+          "address": 66540,
+          "size": 8
+        }
+      }
+    },
     "aarch64/constants.so": {
       "sha256": "f3bd045f1bc26d7dd122d902ce868c91d599a25f66d415ca5d8a14fa50b2a727",
       "source": "constants.c",
@@ -327,7 +374,7 @@
     "aarch64/exceptions.so": {
       "sha256": "db6079a3d201be164176d9548eea3d5857029187fda85ecf4fb866558303e3a5",
       "source": "exceptions.c",
-      "source_sha256": "287a505b45b6d720b58a14a8e578febf03ac8e62eefe4d7dc32e6e6ccfb4950b",
+      "source_sha256": "e99213f2730a1a2cb84555a6e5f28febb5c96d98546a3a1cfd8c683e91fbf43c",
       "symbols": {
         "adds": {
           "address": 66272,
@@ -493,6 +540,74 @@
       "sha256": "18966f8a013697d969ec54aa58a94e2075bb5fdbf5f6af18bbb6e2883fb9e533",
       "source": "harness.c bitflip.c bitflip_mutants.c mix.c"
     },
+    "aarch64/lanes.so": {
+      "sha256": "d1466992c7440dfa19a3dbb1961b0be70f925ffcc4f766d9cde337bc89e22436",
+      "source": "lanes.c",
+      "source_sha256": "764330d2ea1e095b94c539578534c0c51df07d65a915181cb3cf8903d26cdc97",
+      "symbols": {
+        "dot_lanes": {
+          "address": 66644,
+          "size": 116
+        },
+        "dot_lanes_wrong": {
+          "address": 66760,
+          "size": 128
+        },
+        "dot_words": {
+          "address": 66608,
+          "size": 36
+        },
+        "mix_lanes": {
+          "address": 66352,
+          "size": 124
+        },
+        "mix_lanes_wrong": {
+          "address": 66476,
+          "size": 132
+        },
+        "mix_words": {
+          "address": 66320,
+          "size": 32
+        }
+      }
+    },
+    "aarch64/lanes_again.so": {
+      "further cflags": [
+        "-Oz",
+        "-mno-outline",
+        "-mllvm",
+        "-regalloc=basic"
+      ],
+      "sha256": "4ab8cde2d8f4407821ea0cca2b1144cc52a3114958859e5fd4c240af4e8da140",
+      "source": "lanes.c",
+      "source_sha256": "764330d2ea1e095b94c539578534c0c51df07d65a915181cb3cf8903d26cdc97",
+      "symbols": {
+        "dot_lanes": {
+          "address": 66580,
+          "size": 96
+        },
+        "dot_lanes_wrong": {
+          "address": 66676,
+          "size": 108
+        },
+        "dot_words": {
+          "address": 66544,
+          "size": 36
+        },
+        "mix_lanes": {
+          "address": 66352,
+          "size": 92
+        },
+        "mix_lanes_wrong": {
+          "address": 66444,
+          "size": 100
+        },
+        "mix_words": {
+          "address": 66320,
+          "size": 32
+        }
+      }
+    },
     "aarch64/mix.so": {
       "sha256": "0c7106d201b93f3a486724402aed5bc9440a127be9eb56b0f1f626a3d869fa5c",
       "source": "mix.c",
@@ -513,6 +628,53 @@
         "mix_xor": {
           "address": 66204,
           "size": 8
+        }
+      }
+    },
+    "aarch64/nests.so": {
+      "sha256": "3f7bf5877cf0cae6cfd814573e96444671d49594db28180b22bb4c3746c979dc",
+      "source": "nests.c",
+      "source_sha256": "e9e7fb715609980a66205f18510bc1de8aa5994c380fcb23c8f7bf1d4da315dd",
+      "symbols": {
+        "again_but_empty": {
+          "address": 66760,
+          "size": 88
+        },
+        "again_but_once": {
+          "address": 66668,
+          "size": 92
+        },
+        "again_by_index": {
+          "address": 66516,
+          "size": 80
+        },
+        "again_by_pointer": {
+          "address": 66596,
+          "size": 72
+        },
+        "fill_and_sum_by_index": {
+          "address": 66848,
+          "size": 80
+        },
+        "fill_and_sum_by_pointer": {
+          "address": 66928,
+          "size": 84
+        },
+        "fill_and_sum_too_little": {
+          "address": 67012,
+          "size": 108
+        },
+        "turn_at_once": {
+          "address": 67180,
+          "size": 48
+        },
+        "turn_by_steps": {
+          "address": 67120,
+          "size": 60
+        },
+        "turn_too_little": {
+          "address": 67228,
+          "size": 60
         }
       }
     },
@@ -538,7 +700,7 @@
     "aarch64/places.so": {
       "sha256": "6cb93871a8fb147f7e73548f5bc3fac41d61d3f8713ca4e3a53ae50060ac4e6c",
       "source": "places.c",
-      "source_sha256": "c3f70249b838318fe7599c245831ac6fa3a863f19ed59d9e7b28679ea1f7f99b",
+      "source_sha256": "cb042e4e86ec17e29bfe1d4c82f8c4c8034f78ef3f45b39112008d0c2f22df9e",
       "symbols": {
         "a_word_and_zeros_in_v8": {
           "address": 66960,
@@ -632,7 +794,26 @@
     "aarch64/samples.so": {
       "sha256": "9dac2b0ff20ab24c19ade0ed0851849d8a6f9c31990718de2c44f041382dd164",
       "source": "../samples.py",
-      "source_sha256": "f04b5ae1bcca8b25b1eb5dc086982bb033f771c226c5eec769b476dec95a41b1"
+      "source_sha256": "352213e0b24ff28d8da3724c036b2ce1aa624a3b53cba650b34721806dd57264"
+    },
+    "aarch64/signed.so": {
+      "sha256": "c67abc21591396b69f2f13fafcbd804ffa243f43525001923183ac0e91001844",
+      "source": "signed.c",
+      "source_sha256": "3d2be1676f1bd63a4ce3f3ffa70521da088da9bf826bd60a4c0e206340688925",
+      "symbols": {
+        "from_the_middle": {
+          "address": 66196,
+          "size": 64
+        },
+        "from_the_middle_all_pairs": {
+          "address": 66360,
+          "size": 72
+        },
+        "from_the_middle_by_two": {
+          "address": 66260,
+          "size": 100
+        }
+      }
     },
     "aarch64/step.so": {
       "sha256": "7156a3ea36ea09344ca12ee46008509cccd513e7183a89f009efc7a397861ae8",
@@ -677,6 +858,28 @@
         "writes_and_restores": {
           "address": 66284,
           "size": 20
+        }
+      }
+    },
+    "aarch64/ways.so": {
+      "further cflags": [
+        "-Oz"
+      ],
+      "sha256": "484f1816c208df6b7c8c1be3ee29d9737c9a9eb04cb091b63e498374f58844d2",
+      "source": "ways.c",
+      "source_sha256": "184a28c35f3b9c3c176b280726434cf819f85f29c67c8fdb2538a50304d98686",
+      "symbols": {
+        "weigh": {
+          "address": 66168,
+          "size": 140
+        },
+        "weigh_one_wrong": {
+          "address": 66452,
+          "size": 148
+        },
+        "weigh_the_rest": {
+          "address": 66308,
+          "size": 144
         }
       }
     },
@@ -830,6 +1033,113 @@
         "clamp_without_branches": {
           "address": 4928,
           "size": 53
+        }
+      }
+    },
+    "x86_64/conditions.so": {
+      "sha256": "182d2f8bc7cc39bb67be3c91cfa4195cc49e48a5f815332ac6c9c0b3ce62cfab",
+      "source": "conditions.c",
+      "source_sha256": "06fd8feb932c0887b2b6674913d9661f5f407a4fb079e7f9709fef66acc652b7",
+      "symbols": {
+        "add_lanes": {
+          "address": 5792,
+          "size": 5
+        },
+        "add_lanes_backwards": {
+          "address": 5797,
+          "size": 10
+        },
+        "add_the_carry": {
+          "address": 5959,
+          "size": 5
+        },
+        "count_down": {
+          "address": 5906,
+          "size": 17
+        },
+        "count_down_again": {
+          "address": 5923,
+          "size": 17
+        },
+        "count_down_late": {
+          "address": 5940,
+          "size": 19
+        },
+        "count_fours": {
+          "address": 5821,
+          "size": 15
+        },
+        "count_fours_and_a_five": {
+          "address": 5836,
+          "size": 18
+        },
+        "count_ones": {
+          "address": 5807,
+          "size": 14
+        },
+        "move_it": {
+          "address": 5896,
+          "size": 4
+        },
+        "not_zero_as_a_byte": {
+          "address": 5785,
+          "size": 7
+        },
+        "pass_by_index": {
+          "address": 5873,
+          "size": 7
+        },
+        "pass_by_long_pointer": {
+          "address": 5887,
+          "size": 7
+        },
+        "pass_by_pointer": {
+          "address": 5880,
+          "size": 7
+        },
+        "push_another": {
+          "address": 5900,
+          "size": 6
+        },
+        "push_it": {
+          "address": 5894,
+          "size": 2
+        },
+        "thrice": {
+          "address": 5745,
+          "size": 5
+        },
+        "thrice_but_at_seven": {
+          "address": 5750,
+          "size": 14
+        },
+        "thrice_with_a_dirty_half": {
+          "address": 5764,
+          "size": 10
+        },
+        "twice": {
+          "address": 5740,
+          "size": 5
+        },
+        "write_one": {
+          "address": 5854,
+          "size": 3
+        },
+        "write_two": {
+          "address": 5857,
+          "size": 6
+        },
+        "write_two_others": {
+          "address": 5863,
+          "size": 10
+        },
+        "zero_as_a_byte": {
+          "address": 5778,
+          "size": 7
+        },
+        "zero_as_a_flag": {
+          "address": 5774,
+          "size": 4
         }
       }
     },
@@ -1090,188 +1400,204 @@
       }
     },
     "x86_64/exceptions.so": {
-      "sha256": "84c4500cbdb5aad72e0fe691e7e62c3c248e8bfbd2cc8b050e4b028df073828e",
+      "sha256": "995ac0381a8025b928f3acc38eb479cf77ebbb9f8d05a1e62d1c96ace777c00e",
       "source": "exceptions.c",
-      "source_sha256": "287a505b45b6d720b58a14a8e578febf03ac8e62eefe4d7dc32e6e6ccfb4950b",
+      "source_sha256": "e99213f2730a1a2cb84555a6e5f28febb5c96d98546a3a1cfd8c683e91fbf43c",
       "symbols": {
         "addq": {
-          "address": 6411,
+          "address": 6555,
           "size": 10
         },
         "addss": {
-          "address": 6578,
+          "address": 6722,
           "size": 5
         },
+        "bextrl": {
+          "address": 6758,
+          "size": 6
+        },
+        "blsil": {
+          "address": 6749,
+          "size": 9
+        },
         "bsfl": {
-          "address": 6474,
+          "address": 6618,
           "size": 4
         },
         "btsl_memory": {
-          "address": 6444,
+          "address": 6588,
           "size": 4
         },
         "btsl_register": {
-          "address": 6440,
+          "address": 6584,
           "size": 4
         },
         "btsq_stack_pointer": {
-          "address": 6448,
+          "address": 6592,
           "size": 14
         },
         "cmc": {
-          "address": 6547,
+          "address": 6691,
           "size": 2
         },
         "cmpltps": {
-          "address": 6542,
+          "address": 6686,
           "size": 5
         },
         "cmpxchgb": {
-          "address": 6532,
+          "address": 6676,
           "size": 4
         },
         "comisd": {
-          "address": 6517,
+          "address": 6661,
           "size": 5
         },
         "cvtsi2ss": {
-          "address": 6495,
+          "address": 6639,
           "size": 6
         },
         "cvttsd2si": {
-          "address": 6588,
+          "address": 6732,
           "size": 5
         },
         "divl": {
-          "address": 6462,
+          "address": 6606,
           "size": 3
         },
         "imull": {
-          "address": 6549,
+          "address": 6693,
           "size": 4
         },
         "leaq": {
-          "address": 6522,
+          "address": 6666,
           "size": 5
         },
         "leaw": {
-          "address": 6388,
+          "address": 6532,
           "size": 5
         },
         "lzcntl": {
-          "address": 6553,
+          "address": 6697,
           "size": 5
         },
         "movaps": {
-          "address": 6426,
+          "address": 6570,
           "size": 4
         },
         "movl": {
-          "address": 6597,
+          "address": 6741,
           "size": 3
         },
         "movq": {
-          "address": 6406,
+          "address": 6550,
           "size": 5
         },
         "movss_registers": {
-          "address": 6469,
+          "address": 6613,
           "size": 5
         },
         "movups_memory": {
-          "address": 6513,
+          "address": 6657,
           "size": 4
         },
         "movups_registers": {
-          "address": 6465,
+          "address": 6609,
           "size": 4
         },
         "paddd": {
-          "address": 6421,
+          "address": 6565,
           "size": 5
         },
         "pavgb": {
-          "address": 6568,
+          "address": 6712,
           "size": 5
         },
+        "phaddw": {
+          "address": 6764,
+          "size": 6
+        },
         "popcntl": {
-          "address": 6561,
+          "address": 6705,
           "size": 5
         },
         "popq": {
-          "address": 6401,
+          "address": 6545,
           "size": 5
         },
         "popw": {
-          "address": 6393,
+          "address": 6537,
           "size": 8
         },
         "psadbw": {
-          "address": 6573,
+          "address": 6717,
           "size": 5
         },
+        "pshufb": {
+          "address": 6770,
+          "size": 6
+        },
         "psllw": {
-          "address": 6430,
+          "address": 6574,
           "size": 5
         },
         "pushq": {
-          "address": 6504,
+          "address": 6648,
           "size": 3
         },
         "rolb": {
-          "address": 6507,
+          "address": 6651,
           "size": 3
         },
         "shldw": {
-          "address": 6478,
+          "address": 6622,
           "size": 5
         },
         "shll": {
-          "address": 6558,
+          "address": 6702,
           "size": 3
         },
         "sqrtps": {
-          "address": 6593,
+          "address": 6737,
           "size": 4
         },
         "subss": {
-          "address": 6583,
+          "address": 6727,
           "size": 5
         },
         "testl_constant": {
-          "address": 6536,
+          "address": 6680,
           "size": 6
         },
         "testl_memory": {
-          "address": 6510,
+          "address": 6654,
           "size": 3
         },
         "vcvtpd2ps": {
-          "address": 6527,
+          "address": 6671,
           "size": 5
         },
         "vfmaddsub": {
-          "address": 6489,
+          "address": 6633,
           "size": 6
         },
         "vfnmadd": {
-          "address": 6483,
+          "address": 6627,
           "size": 6
         },
         "vmovd": {
-          "address": 6600,
+          "address": 6744,
           "size": 5
         },
         "vmovddup": {
-          "address": 6435,
+          "address": 6579,
           "size": 5
         },
         "xchgl": {
-          "address": 6501,
+          "address": 6645,
           "size": 3
         },
         "xlatb": {
-          "address": 6566,
+          "address": 6710,
           "size": 2
         }
       }
@@ -1494,6 +1820,74 @@
       "sha256": "9c5a345c18945048940ad9d1f58e5dd17f55a2b34ab07fe6b0d31a85e6ca95bd",
       "source": "harness.c bitflip.c bitflip_mutants.c mix.c"
     },
+    "x86_64/lanes.so": {
+      "sha256": "60871c304e60089bf33cfe6949bd5e996d85d34481c1d1b2b64390468ad31c08",
+      "source": "lanes.c",
+      "source_sha256": "764330d2ea1e095b94c539578534c0c51df07d65a915181cb3cf8903d26cdc97",
+      "symbols": {
+        "dot_lanes": {
+          "address": 5248,
+          "size": 101
+        },
+        "dot_lanes_wrong": {
+          "address": 5360,
+          "size": 133
+        },
+        "dot_words": {
+          "address": 5200,
+          "size": 40
+        },
+        "mix_lanes": {
+          "address": 4928,
+          "size": 113
+        },
+        "mix_lanes_wrong": {
+          "address": 5056,
+          "size": 129
+        },
+        "mix_words": {
+          "address": 4880,
+          "size": 40
+        }
+      }
+    },
+    "x86_64/lanes_again.so": {
+      "further cflags": [
+        "-Oz",
+        "-mno-outline",
+        "-mllvm",
+        "-regalloc=basic"
+      ],
+      "sha256": "618e8cc832856e218608c60aa83db9ada0a718781b700ffef5cfa6078fea03f0",
+      "source": "lanes.c",
+      "source_sha256": "764330d2ea1e095b94c539578534c0c51df07d65a915181cb3cf8903d26cdc97",
+      "symbols": {
+        "dot_lanes": {
+          "address": 5114,
+          "size": 91
+        },
+        "dot_lanes_wrong": {
+          "address": 5205,
+          "size": 103
+        },
+        "dot_words": {
+          "address": 5085,
+          "size": 29
+        },
+        "mix_lanes": {
+          "address": 4911,
+          "size": 79
+        },
+        "mix_lanes_wrong": {
+          "address": 4990,
+          "size": 95
+        },
+        "mix_words": {
+          "address": 4880,
+          "size": 31
+        }
+      }
+    },
     "x86_64/mix.so": {
       "sha256": "dd63a474b2cd1342150fce47271b15d0e5fc5e8a7e53a000e563fe7e50b1de52",
       "source": "mix.c",
@@ -1517,6 +1911,53 @@
         }
       }
     },
+    "x86_64/nests.so": {
+      "sha256": "9d5c169ca4b4bc45bdfc8e03184eb2346df26bbcfb90ba38717817bf9e0881a9",
+      "source": "nests.c",
+      "source_sha256": "e9e7fb715609980a66205f18510bc1de8aa5994c380fcb23c8f7bf1d4da315dd",
+      "symbols": {
+        "again_but_empty": {
+          "address": 5280,
+          "size": 60
+        },
+        "again_but_once": {
+          "address": 5216,
+          "size": 56
+        },
+        "again_by_index": {
+          "address": 5088,
+          "size": 53
+        },
+        "again_by_pointer": {
+          "address": 5152,
+          "size": 54
+        },
+        "fill_and_sum_by_index": {
+          "address": 5344,
+          "size": 64
+        },
+        "fill_and_sum_by_pointer": {
+          "address": 5408,
+          "size": 64
+        },
+        "fill_and_sum_too_little": {
+          "address": 5472,
+          "size": 66
+        },
+        "turn_at_once": {
+          "address": 5600,
+          "size": 68
+        },
+        "turn_by_steps": {
+          "address": 5552,
+          "size": 41
+        },
+        "turn_too_little": {
+          "address": 5680,
+          "size": 68
+        }
+      }
+    },
     "x86_64/order.so": {
       "sha256": "3593126597b0fa8310cf9316ab6eeb376d1d6d20501ce8f526774c1014cfb21d",
       "source": "order.c",
@@ -1537,204 +1978,228 @@
       }
     },
     "x86_64/places.so": {
-      "sha256": "383b919546bd3d42861062a523a2bf4460d1b99ca0d59179c0c4922a6feb1c60",
+      "sha256": "531275dd876f8856b50ae609e9c10ffc037c6abef7ee86226e75c445455c9e42",
       "source": "places.c",
-      "source_sha256": "c3f70249b838318fe7599c245831ac6fa3a863f19ed59d9e7b28679ea1f7f99b",
+      "source_sha256": "cb042e4e86ec17e29bfe1d4c82f8c4c8034f78ef3f45b39112008d0c2f22df9e",
       "symbols": {
         "a_byte_and_zeros_in_rbx": {
-          "address": 7279,
+          "address": 7641,
           "size": 5
         },
         "a_byte_in_rax": {
-          "address": 7272,
+          "address": 7634,
           "size": 3
         },
         "a_byte_in_rbx": {
-          "address": 7275,
+          "address": 7637,
           "size": 4
         },
         "add_and_a_bit": {
-          "address": 6943,
+          "address": 7211,
           "size": 11
         },
         "add_and_a_byte": {
-          "address": 6954,
+          "address": 7222,
           "size": 10
         },
         "add_half_the_lanes": {
-          "address": 7067,
+          "address": 7335,
           "size": 5
         },
         "add_lanes": {
-          "address": 7034,
+          "address": 7302,
           "size": 5
         },
         "add_lanes_again": {
-          "address": 7039,
+          "address": 7307,
           "size": 13
         },
         "add_long_lanes": {
-          "address": 7052,
+          "address": 7320,
           "size": 5
         },
         "add_wide_lanes": {
-          "address": 7057,
+          "address": 7325,
           "size": 5
         },
         "add_wide_lanes_again": {
-          "address": 7062,
+          "address": 7330,
           "size": 5
         },
         "add_with_carry": {
-          "address": 6936,
+          "address": 7204,
           "size": 7
         },
         "add_without_carry": {
-          "address": 6964,
+          "address": 7232,
           "size": 5
         },
         "compare": {
-          "address": 6969,
+          "address": 7237,
           "size": 4
         },
         "compare_again": {
-          "address": 6973,
+          "address": 7241,
           "size": 7
         },
         "compare_in_registers": {
-          "address": 6984,
+          "address": 7252,
           "size": 14
         },
         "compare_other_way": {
-          "address": 6980,
+          "address": 7248,
           "size": 4
         },
         "copy_a_half": {
-          "address": 7011,
+          "address": 7279,
           "size": 3
         },
         "double_with_a_note": {
-          "address": 7134,
+          "address": 7496,
           "size": 8
         },
         "double_without_a_note": {
-          "address": 7142,
+          "address": 7504,
           "size": 9
         },
         "just_five": {
-          "address": 7122,
+          "address": 7484,
           "size": 6
         },
         "just_six": {
-          "address": 7128,
+          "address": 7490,
           "size": 6
         },
         "leave_a_word_below": {
-          "address": 7092,
+          "address": 7454,
           "size": 9
         },
         "leave_nothing_below": {
-          "address": 7101,
+          "address": 7463,
           "size": 4
         },
         "load_a_word": {
-          "address": 7119,
+          "address": 7481,
           "size": 3
         },
         "load_by_another_register": {
-          "address": 7078,
+          "address": 7440,
           "size": 8
         },
         "load_by_fs": {
-          "address": 7214,
+          "address": 7576,
           "size": 5
         },
         "load_by_fs_in_halves": {
-          "address": 7219,
+          "address": 7581,
           "size": 15
         },
         "load_by_gs": {
-          "address": 7234,
+          "address": 7596,
           "size": 5
         },
         "load_by_no_segment": {
-          "address": 7239,
+          "address": 7601,
           "size": 4
         },
         "load_from_the_caller": {
-          "address": 7072,
+          "address": 7434,
           "size": 6
         },
         "load_further_up": {
-          "address": 7086,
+          "address": 7448,
           "size": 6
         },
         "load_global": {
-          "address": 7151,
+          "address": 7513,
           "size": 9
         },
         "load_global_by_pointer": {
-          "address": 7160,
+          "address": 7522,
           "size": 9
         },
         "load_the_next_global": {
-          "address": 7169,
+          "address": 7531,
           "size": 9
         },
         "nothing": {
-          "address": 7014,
+          "address": 7282,
           "size": 1
         },
+        "number": {
+          "address": 7340,
+          "size": 6
+        },
+        "number_minus_zero": {
+          "address": 7360,
+          "size": 14
+        },
+        "number_plus_number": {
+          "address": 7399,
+          "size": 10
+        },
+        "number_plus_zero": {
+          "address": 7346,
+          "size": 14
+        },
+        "number_times_one": {
+          "address": 7374,
+          "size": 25
+        },
+        "number_times_two": {
+          "address": 7409,
+          "size": 25
+        },
         "rotate_halves": {
-          "address": 7006,
+          "address": 7274,
           "size": 5
         },
         "shift_and_carry": {
-          "address": 6998,
+          "address": 7266,
           "size": 5
         },
         "store_and_load": {
-          "address": 7105,
+          "address": 7467,
           "size": 14
         },
         "store_by_fs": {
-          "address": 7266,
+          "address": 7628,
           "size": 6
         },
         "store_by_gs": {
-          "address": 7243,
+          "address": 7605,
           "size": 6
         },
         "store_by_gs_in_halves": {
-          "address": 7249,
+          "address": 7611,
           "size": 17
         },
         "store_global": {
-          "address": 7178,
+          "address": 7540,
           "size": 9
         },
         "store_global_in_halves": {
-          "address": 7187,
+          "address": 7549,
           "size": 19
         },
         "store_half_a_global": {
-          "address": 7206,
+          "address": 7568,
           "size": 8
         },
         "swap_halves": {
-          "address": 7003,
+          "address": 7271,
           "size": 3
         },
         "twice_and_a_lost_register": {
-          "address": 7027,
+          "address": 7295,
           "size": 7
         },
         "twice_in_rax": {
-          "address": 7020,
+          "address": 7288,
           "size": 7
         },
         "twice_in_rbx": {
-          "address": 7015,
+          "address": 7283,
           "size": 5
         }
       }
@@ -1855,9 +2320,28 @@
       }
     },
     "x86_64/samples.so": {
-      "sha256": "2f03f4d042ee318c4f9c26c35c0f820413105eeb291a7fda3b97628929148cb1",
+      "sha256": "b6a570761e658628ba3b1496759bd198da66f138fd68c39c0d87abbffe26d2c1",
       "source": "../samples.py",
-      "source_sha256": "f04b5ae1bcca8b25b1eb5dc086982bb033f771c226c5eec769b476dec95a41b1"
+      "source_sha256": "352213e0b24ff28d8da3724c036b2ce1aa624a3b53cba650b34721806dd57264"
+    },
+    "x86_64/signed.so": {
+      "sha256": "92c55eeb309c126cbf082a637241cb73f7d93ba5c621a39d86b728a414af3589",
+      "source": "signed.c",
+      "source_sha256": "3d2be1676f1bd63a4ce3f3ffa70521da088da9bf826bd60a4c0e206340688925",
+      "symbols": {
+        "from_the_middle": {
+          "address": 4768,
+          "size": 44
+        },
+        "from_the_middle_all_pairs": {
+          "address": 4896,
+          "size": 65
+        },
+        "from_the_middle_by_two": {
+          "address": 4816,
+          "size": 79
+        }
+      }
     },
     "x86_64/step.so": {
       "sha256": "1d7b8448408b6a90049d1e4c6bde84f86e5ac44fad5e5b8e5b2248850bffd257",
@@ -1914,6 +2398,28 @@
         "writes_and_restores": {
           "address": 4993,
           "size": 16
+        }
+      }
+    },
+    "x86_64/ways.so": {
+      "further cflags": [
+        "-Oz"
+      ],
+      "sha256": "00149f2b94542b650ca15dad4b9d9f54199ad7c88c07a21676c8783b1eddc9d8",
+      "source": "ways.c",
+      "source_sha256": "184a28c35f3b9c3c176b280726434cf819f85f29c67c8fdb2538a50304d98686",
+      "symbols": {
+        "weigh": {
+          "address": 4728,
+          "size": 100
+        },
+        "weigh_one_wrong": {
+          "address": 4936,
+          "size": 120
+        },
+        "weigh_the_rest": {
+          "address": 4828,
+          "size": 108
         }
       }
     }

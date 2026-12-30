@@ -1,0 +1,57 @@
+conditions.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+000000000001038c <twice>:
+   1038c:      	lsl	x0, x0, #1
+   10390:      	ret
+
+0000000000010394 <thrice>:
+   10394:      	add	x0, x0, x0, lsl #1
+   10398:      	ret
+
+000000000001039c <thrice_but_at_seven>:
+   1039c:      	mov	x1, x0
+   103a0:      	add	x0, x0, x0, lsl #1
+   103a4:      	cmp	x1, #0x7
+   103a8:      	b.ne	0x103b0 <thrice_but_at_seven+0x14>
+   103ac:      	add	x0, x0, #0x1
+   103b0:      	ret
+
+00000000000103b4 <count_ones>:
+   103b4:      	mov	w1, w0
+   103b8:      	mov	x0, #0x0                // =0
+   103bc:      	cbz	w1, 0x103cc <count_ones+0x18>
+   103c0:      	add	x0, x0, #0x1
+   103c4:      	subs	w1, w1, #0x1
+   103c8:      	b.ne	0x103c0 <count_ones+0xc>
+   103cc:      	ret
+
+00000000000103d0 <count_fours>:
+   103d0:      	mov	w1, w0
+   103d4:      	mov	x0, #0x0                // =0
+   103d8:      	cbz	w1, 0x103e8 <count_fours+0x18>
+   103dc:      	add	x0, x0, #0x4
+   103e0:      	subs	w1, w1, #0x1
+   103e4:      	b.ne	0x103dc <count_fours+0xc>
+   103e8:      	ret
+
+00000000000103ec <zero_as_a_flag>:
+   103ec:      	cmp	x0, #0x0
+   103f0:      	ret
+
+00000000000103f4 <write_one>:
+   103f4:      	str	w1, [x0]
+   103f8:      	ret
+
+00000000000103fc <write_two>:
+   103fc:      	str	w1, [x0]
+   10400:      	str	w1, [x0, #0x4]
+   10404:      	ret
+
+0000000000010408 <push_it>:
+   10408:      	str	x0, [sp, #-0x10]!
+   1040c:      	ret
+
+0000000000010410 <move_it>:
+   10410:      	ret

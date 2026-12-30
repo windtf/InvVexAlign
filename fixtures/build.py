@@ -68,10 +68,18 @@ LIBRARIES = {
     "places": ["places.c"],
     "promises": ["promises.c"],
     "ends": ["ends.c"],
+    "conditions": ["conditions.c"],
+    "nests": ["nests.c"],
     "faults": ["faults.c"],
     "exceptions": ["exceptions.c"],
     "branches": ["branches.c"],
+    # Here, too, so that one run over all bytes takes every way through the loop from its first block to its last.
+    "ways": ["ways.c", "-Oz"],
+    "lanes": ["lanes.c"],
+    # The same source once more, with other registers, and with loops that start with their test.
+    "lanes_again": ["lanes.c", "-Oz", "-mno-outline", "-mllvm", "-regalloc=basic"],
     "flags": ["flags.c"],
+    "signed": ["signed.c"],
 }
 #: Programs that lie where a linker script puts them.
 FIXED = {"fixed": ("fixed.c", "fixed.ld")}
