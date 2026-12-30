@@ -2,7 +2,12 @@
 
 This page is written by `parity/report.py` from recorded runs. Do not edit it. The same records are in [report.json](../parity/report.json).
 
-- **InvVexAlign now:** 0 of 59 attempted, 0 proved, 59 pending.
+- **InvVexAlign now:** 59 of 59 attempted, 59 proved, 0 pending.
+  In 57 of these proofs, both functions also stay in the memory of their contract. This is open for `strlen` and `s122-llvm`.
+  In 58 of these proofs, both functions also always return. This is open for `strlen`.
+  In 57 of these proofs, every operation has its exact meaning.
+  `s452-gcc` and `s452-llvm` compute with floating-point numbers. There a proof only knows that equal operands give equal results,
+  as in the authors' tool.
 - **InvVexAlign before this work:** proved 0 of these theorems. It proved `paper_example` under its old contract,
   which keeps the buffer away from the image of the program. The theorem has no such condition: B = 0x601038 and N = 1 is one of its inputs,
   and the old proof leaves it out. Its contracts could not state the other 58 at all.
@@ -15,8 +20,8 @@ Every gate is open. The program that decides them does not exist yet, and this p
 | Gate | What is missing |
 | --- | --- |
 | A, existing behaviour | its tests have to pass on the release |
-| B, the 20 public comparisons | 20 of 20 comparisons have not been run |
-| C, the 59 comparisons of the paper | 59 of 59 comparisons have not been run |
+| B, the 20 public comparisons | its tests have to pass on the release |
+| C, the 59 comparisons of the paper | its tests have to pass on the release |
 | D, everything that the original supports | 5 of 5 conditions have no test yet |
 | E, wider coverage | 4 of 4 conditions have no test yet |
 | R, reliability and maintenance | 18 of 134 conditions have no test yet |
@@ -37,65 +42,65 @@ a proof. Such a gap is a gap in that claim. It says nothing against the theorem,
 
 | Comparison | Paper | Authors' checker | Before | Now | Memory | Return |
 | --- | --- | --- | --- | --- | --- | --- |
-| paper_example \* | proved | proved, 9 s | proved under the old contract | not run yet |  |  |
-| strlen \* | proved | proved, 5 min | cannot state it: reads anywhere | not run yet |  |  |
-| aplas17 \* | proved | proved, 8 min | cannot state it: fixed arrays | not run yet |  |  |
-| s000-gcc \* | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | not run yet |  |  |
-| s000-llvm \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | not run yet |  |  |
-| s1112-gcc \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | not run yet |  |  |
-| s1112-llvm | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | not run yet |  |  |
-| s112-gcc | proved | crashed close to its memory limit, 20 min | cannot state it: fixed arrays | not run yet |  |  |
-| s112-llvm | proved | crashed close to its memory limit, 4 min | cannot state it: fixed arrays | not run yet |  |  |
-| s121-gcc \* | proved | out of memory, 6 min | cannot state it: fixed arrays | not run yet |  |  |
-| s121-llvm \* | proved | crashed close to its memory limit, 41 min | cannot state it: fixed arrays | not run yet |  |  |
-| s1221-gcc \* | proved | crashed close to its memory limit, 8 min | cannot state it: fixed arrays | not run yet |  |  |
-| s1221-llvm \* | proved | crashed close to its memory limit, 10 min | cannot state it: fixed arrays | not run yet |  |  |
-| s122-gcc | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | not run yet |  |  |
-| s122-llvm | proved | crashed close to its memory limit, 13 min | cannot state it: fixed arrays | not run yet |  |  |
-| s1251-gcc \* | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |  |  |
-| s1251-llvm | proved | out of memory, 15 min | cannot state it: fixed arrays | not run yet |  |  |
-| s127-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |  |  |
-| s127-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |  |  |
-| s1281-gcc | proved | crashed close to its memory limit, 15 min | cannot state it: fixed arrays | not run yet |  |  |
-| s1281-llvm | proved | crashed close to its memory limit, 18 min | cannot state it: fixed arrays | not run yet |  |  |
-| s1351-gcc \* | proved | crashed close to its memory limit, 8 min | cannot state it: fixed arrays | not run yet |  |  |
-| s1351-llvm \* | proved | crashed close to its memory limit, 34 min | cannot state it: fixed arrays | not run yet |  |  |
-| s162-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |  |  |
-| s162-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |  |  |
-| s173-gcc \* | proved | crashed close to its memory limit, 8 min | cannot state it: fixed arrays | not run yet |  |  |
-| s173-llvm | proved | crashed close to its memory limit, 10 min | cannot state it: fixed arrays | not run yet |  |  |
-| s176-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |  |  |
-| s176-llvm | proved | out of memory, 10 min | cannot state it: fixed arrays | not run yet |  |  |
-| s2244-gcc \* | proved | crashed close to its memory limit, 10 min | cannot state it: fixed arrays | not run yet |  |  |
-| s2244-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |  |  |
-| s243-gcc | proved | crashed close to its memory limit, 5 min | cannot state it: fixed arrays | not run yet |  |  |
-| s243-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |  |  |
-| s251-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |  |  |
-| s251-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |  |  |
-| s3251-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |  |  |
-| s3251-llvm | proved | crashed close to its memory limit, 15 min | cannot state it: fixed arrays | not run yet |  |  |
-| s351-gcc | timed out | crashed, 28 min | cannot state it: fixed arrays | not run yet |  |  |
-| s351-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |  |  |
-| s452-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |  |  |
-| s452-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |  |  |
-| s453-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |  |  |
-| s453-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |  |  |
-| sum1d-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |  |  |
-| sum1d-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |  |  |
-| vdotr-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |  |  |
-| vdotr-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |  |  |
-| vpvpv-gcc \* | proved | out of memory, 9 min | cannot state it: fixed arrays | not run yet |  |  |
-| vpvpv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |  |  |
-| vpv-gcc \* | proved | crashed close to its memory limit, 6 min | cannot state it: fixed arrays | not run yet |  |  |
-| vpv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |  |  |
-| vpvts-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |  |  |
-| vpvts-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |  |  |
-| vpvtv-gcc \* | proved | crashed close to its memory limit, 7 min | cannot state it: fixed arrays | not run yet |  |  |
-| vpvtv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |  |  |
-| vtv-gcc \* | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |  |  |
-| vtv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |  |  |
-| vtvtv-gcc \* | proved | crashed close to its memory limit, 6 min | cannot state it: fixed arrays | not run yet |  |  |
-| vtvtv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |  |  |
+| paper_example \* | proved | proved, 9 s | proved under the old contract | proved, 11 s | yes | yes |
+| strlen \* | proved | proved, 5 min | cannot state it: reads anywhere | proved, 12 s | open: 27 | open: 2 |
+| aplas17 \* | proved | proved, 8 min | cannot state it: fixed arrays | proved, 23 s | yes | yes |
+| s000-gcc \* | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
+| s000-llvm \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| s1112-gcc \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
+| s1112-llvm | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| s112-gcc | proved | crashed close to its memory limit, 20 min | cannot state it: fixed arrays | proved, 10 s | yes | yes |
+| s112-llvm | proved | crashed close to its memory limit, 4 min | cannot state it: fixed arrays | proved, 16 s | yes | yes |
+| s121-gcc \* | proved | out of memory, 6 min | cannot state it: fixed arrays | proved, 10 s | yes | yes |
+| s121-llvm \* | proved | crashed close to its memory limit, 41 min | cannot state it: fixed arrays | proved, 10 s | yes | yes |
+| s1221-gcc \* | proved | crashed close to its memory limit, 8 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
+| s1221-llvm \* | proved | crashed close to its memory limit, 10 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| s122-gcc | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | proved, 12 s | yes | yes |
+| s122-llvm | proved | crashed close to its memory limit, 13 min | cannot state it: fixed arrays | proved, 15 s | open: 6 | yes |
+| s1251-gcc \* | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 11 s | yes | yes |
+| s1251-llvm | proved | out of memory, 15 min | cannot state it: fixed arrays | proved, 12 s | yes | yes |
+| s127-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
+| s127-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 10 s | yes | yes |
+| s1281-gcc | proved | crashed close to its memory limit, 15 min | cannot state it: fixed arrays | proved, 12 s | yes | yes |
+| s1281-llvm | proved | crashed close to its memory limit, 18 min | cannot state it: fixed arrays | proved, 13 s | yes | yes |
+| s1351-gcc \* | proved | crashed close to its memory limit, 8 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
+| s1351-llvm \* | proved | crashed close to its memory limit, 34 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
+| s162-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 10 s | yes | yes |
+| s162-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 11 s | yes | yes |
+| s173-gcc \* | proved | crashed close to its memory limit, 8 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| s173-llvm | proved | crashed close to its memory limit, 10 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| s176-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 44 s | yes | yes |
+| s176-llvm | proved | out of memory, 10 min | cannot state it: fixed arrays | proved, 25 s | yes | yes |
+| s2244-gcc \* | proved | crashed close to its memory limit, 10 min | cannot state it: fixed arrays | proved, 10 s | yes | yes |
+| s2244-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 11 s | yes | yes |
+| s243-gcc | proved | crashed close to its memory limit, 5 min | cannot state it: fixed arrays | proved, 19 s | yes | yes |
+| s243-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 13 s | yes | yes |
+| s251-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| s251-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| s3251-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 15 s | yes | yes |
+| s3251-llvm | proved | crashed close to its memory limit, 15 min | cannot state it: fixed arrays | proved, 22 s | yes | yes |
+| s351-gcc | timed out | crashed, 28 min | cannot state it: fixed arrays | proved, 3 min | yes | yes |
+| s351-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| s452-gcc | proved | not run yet | cannot state it: fixed arrays | proved, 12 s | yes | yes |
+| s452-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 19 s | yes | yes |
+| s453-gcc | proved | not run yet | cannot state it: fixed arrays | proved, 10 s | yes | yes |
+| s453-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 17 s | yes | yes |
+| sum1d-gcc | proved | not run yet | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| sum1d-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 7 s | yes | yes |
+| vdotr-gcc | proved | not run yet | cannot state it: fixed arrays | proved, 7 s | yes | yes |
+| vdotr-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 7 s | yes | yes |
+| vpvpv-gcc \* | proved | out of memory, 9 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
+| vpvpv-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| vpv-gcc \* | proved | crashed close to its memory limit, 6 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| vpv-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| vpvts-gcc | proved | not run yet | cannot state it: fixed arrays | proved, 10 s | yes | yes |
+| vpvts-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| vpvtv-gcc \* | proved | crashed close to its memory limit, 7 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| vpvtv-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| vtv-gcc \* | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| vtv-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| vtvtv-gcc \* | proved | crashed close to its memory limit, 6 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| vtvtv-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 9 s | yes | yes |
 
 \* one of the authors' 20 public comparisons.
 
@@ -107,7 +112,75 @@ file, and lets two new processes check the evidence, one without any installed p
 It believes nothing that a run says about itself. `make parity-recheck` repeats all of this from the packed files.
 `parity/history.py` knows every run that was started or published, so none of them can disappear from this list.
 
-There is no run yet.
+| Run | Answer | Obligations | Time | Counts |
+| --- | --- | ---: | ---: | --- |
+| `20261230T020328Z-paper_example-m4b` | EQUIVALENT | 108 | 11 s | yes |
+| `20261230T020356Z-strlen-m4b` | EQUIVALENT | 284 | 12 s | yes |
+| `20261230T020412Z-aplas17-m4b` | EQUIVALENT | 152 | 23 s | yes |
+| `20261230T020440Z-s000-gcc-m4b` | EQUIVALENT | 86 | 9 s | yes |
+| `20261230T020451Z-s000-llvm-m4b` | EQUIVALENT | 111 | 8 s | yes |
+| `20261230T020502Z-s1112-gcc-m4b` | EQUIVALENT | 86 | 9 s | yes |
+| `20261230T020514Z-s1112-llvm-m4b` | EQUIVALENT | 109 | 8 s | yes |
+| `20261230T020525Z-s112-gcc-m4b` | EQUIVALENT | 121 | 10 s | yes |
+| `20261230T020539Z-s112-llvm-m4b` | EQUIVALENT | 69 | 16 s | yes |
+| `20261230T020558Z-s121-gcc-m4b` | EQUIVALENT | 115 | 10 s | yes |
+| `20261230T020611Z-s121-llvm-m4b` | EQUIVALENT | 162 | 10 s | yes |
+| `20261230T020625Z-s1221-gcc-m4b` | EQUIVALENT | 93 | 9 s | yes |
+| `20261230T020636Z-s1221-llvm-m4b` | EQUIVALENT | 97 | 8 s | yes |
+| `20261230T020648Z-s122-gcc-m4b` | EQUIVALENT | 152 | 12 s | yes |
+| `20261230T020703Z-s122-llvm-m4b` | EQUIVALENT | 71 | 15 s | yes |
+| `20261230T020720Z-s1251-gcc-m4b` | EQUIVALENT | 108 | 11 s | yes |
+| `20261230T020734Z-s1251-llvm-m4b` | EQUIVALENT | 121 | 12 s | yes |
+| `20261230T020749Z-s127-gcc-m4b` | EQUIVALENT | 208 | 9 s | yes |
+| `20261230T020802Z-s127-llvm-m4b` | EQUIVALENT | 75 | 10 s | yes |
+| `20261230T020815Z-s1281-gcc-m4b` | EQUIVALENT | 116 | 12 s | yes |
+| `20261230T020830Z-s1281-llvm-m4b` | EQUIVALENT | 129 | 13 s | yes |
+| `20261230T020847Z-s1351-gcc-m4b` | EQUIVALENT | 84 | 9 s | yes |
+| `20261230T020900Z-s1351-llvm-m4b` | EQUIVALENT | 119 | 9 s | yes |
+| `20261230T020912Z-s162-gcc-m4b` | EQUIVALENT | 127 | 10 s | yes |
+| `20261230T020925Z-s162-llvm-m4b` | EQUIVALENT | 176 | 11 s | yes |
+| `20261230T020940Z-s173-gcc-m4b` | EQUIVALENT | 143 | 8 s | yes |
+| `20261230T020951Z-s173-llvm-m4b` | EQUIVALENT | 123 | 8 s | yes |
+| `20261230T021003Z-s176-gcc-m4b` | EQUIVALENT | 677 | 44 s | yes |
+| `20261230T021102Z-s176-llvm-m4b` | EQUIVALENT | 116 | 25 s | yes |
+| `20261230T021129Z-s2244-gcc-m4b` | EQUIVALENT | 139 | 10 s | yes |
+| `20261230T021142Z-s2244-llvm-m4b` | EQUIVALENT | 192 | 11 s | yes |
+| `20261230T021157Z-s243-gcc-m4b` | EQUIVALENT | 77 | 19 s | yes |
+| `20261230T021219Z-s243-llvm-m4b` | EQUIVALENT | 165 | 13 s | yes |
+| `20261230T021235Z-s251-gcc-m4b` | EQUIVALENT | 90 | 8 s | yes |
+| `20261230T021246Z-s251-llvm-m4b` | EQUIVALENT | 127 | 8 s | yes |
+| `20261230T021257Z-s3251-gcc-m4b` | EQUIVALENT | 184 | 15 s | yes |
+| `20261230T021317Z-s3251-llvm-m4b` | EQUIVALENT | 79 | 22 s | yes |
+| `20261230T021341Z-s351-gcc-m4b` | EQUIVALENT | 1146 | 181 s | yes |
+| `20261230T021706Z-s351-llvm-m4b` | EQUIVALENT | 100 | 8 s | yes |
+| `20261230T021717Z-s452-gcc-m4b` | EQUIVALENT | 108 | 12 s | yes |
+| `20261230T021732Z-s452-llvm-m4b` | EQUIVALENT | 65 | 19 s | yes |
+| `20261230T021754Z-s453-gcc-m4b` | EQUIVALENT | 104 | 10 s | yes |
+| `20261230T021807Z-s453-llvm-m4b` | EQUIVALENT | 69 | 17 s | yes |
+| `20261230T021826Z-sum1d-gcc-m4b` | EQUIVALENT | 62 | 8 s | yes |
+| `20261230T021836Z-sum1d-llvm-m4b` | EQUIVALENT | 83 | 7 s | yes |
+| `20261230T021846Z-vdotr-gcc-m4b` | EQUIVALENT | 66 | 7 s | yes |
+| `20261230T021856Z-vdotr-llvm-m4b` | EQUIVALENT | 91 | 7 s | yes |
+| `20261230T021906Z-vpvpv-gcc-m4b` | EQUIVALENT | 90 | 9 s | yes |
+| `20261230T021917Z-vpvpv-llvm-m4b` | EQUIVALENT | 127 | 8 s | yes |
+| `20261230T021928Z-vpv-gcc-m4b` | EQUIVALENT | 84 | 8 s | yes |
+| `20261230T021939Z-vpv-llvm-m4b` | EQUIVALENT | 115 | 8 s | yes |
+| `20261230T021950Z-vpvts-gcc-m4b` | EQUIVALENT | 100 | 10 s | yes |
+| `20261230T022003Z-vpvts-llvm-m4b` | EQUIVALENT | 123 | 8 s | yes |
+| `20261230T022015Z-vpvtv-gcc-m4b` | EQUIVALENT | 90 | 8 s | yes |
+| `20261230T022026Z-vpvtv-llvm-m4b` | EQUIVALENT | 127 | 8 s | yes |
+| `20261230T022038Z-vtv-gcc-m4b` | EQUIVALENT | 84 | 8 s | yes |
+| `20261230T022049Z-vtv-llvm-m4b` | EQUIVALENT | 115 | 8 s | yes |
+| `20261230T022100Z-vtvtv-gcc-m4b` | EQUIVALENT | 90 | 8 s | yes |
+| `20261230T022111Z-vtvtv-llvm-m4b` | EQUIVALENT | 127 | 9 s | yes |
+| `20261230T022123Z-s000-gcc-wrong-lane-m4b` | DIFFERENT | 7 | 3 s | yes |
+| `20261230T022128Z-vdotr-gcc-sum-m4b` | EQUIVALENT | 72 | 8 s | yes |
+| `20261230T022138Z-vdotr-llvm-sum-m4b` | EQUIVALENT | 97 | 7 s | yes |
+| `20261230T022148Z-vdotr-gcc-wrong-sum-m4b` | DIFFERENT | 7 | 3 s | yes |
+| `20261230T022153Z-vdotr-llvm-wrong-sum-m4b` | DIFFERENT | 10 | 3 s | yes |
+
+Proofs that count: `paper_example`, `strlen`, `aplas17`, `s000-gcc`, `s000-llvm`, `s1112-gcc`, `s1112-llvm`, `s112-gcc`, `s112-llvm`, `s121-gcc`, `s121-llvm`, `s1221-gcc`, `s1221-llvm`, `s122-gcc`, `s122-llvm`, `s1251-gcc`, `s1251-llvm`, `s127-gcc`, `s127-llvm`, `s1281-gcc`, `s1281-llvm`, `s1351-gcc`, `s1351-llvm`, `s162-gcc`, `s162-llvm`, `s173-gcc`, `s173-llvm`, `s176-gcc`, `s176-llvm`, `s2244-gcc`, `s2244-llvm`, `s243-gcc`, `s243-llvm`, `s251-gcc`, `s251-llvm`, `s3251-gcc`, `s3251-llvm`, `s351-gcc`, `s351-llvm`, `s452-gcc`, `s452-llvm`, `s453-gcc`, `s453-llvm`, `sum1d-gcc`, `sum1d-llvm`, `vdotr-gcc`, `vdotr-llvm`, `vpvpv-gcc`, `vpvpv-llvm`, `vpv-gcc`, `vpv-llvm`, `vpvts-gcc`, `vpvts-llvm`, `vpvtv-gcc`, `vpvtv-llvm`, `vtv-gcc`, `vtv-llvm`, `vtvtv-gcc`, `vtvtv-llvm`, `vdotr-gcc-sum`, `vdotr-llvm-sum`.
+Mistakes that were found and confirmed on both programs: `s000-gcc-wrong-lane`, `vdotr-gcc-wrong-sum`, `vdotr-llvm-wrong-sum`.
 
 ## Runs of earlier versions
 
@@ -115,95 +188,95 @@ These runs belong to earlier series. Since then the tool or its plan has changed
 said* is only what the run itself put on record on that day. *Today's check* comes from two new processes with today's rules, which start from the
 packed file.
 
-**`m3`**, run by commit d9bf3bb2a977, published in 61b8c05b7389. Nobody has checked it by today's rules yet.
+**`m3`**, run by commit d9bf3bb2a977, published in 61b8c05b7389. Checked again on 2026-12-30 by commit 4883d36d24bd, with the rules c28f12d96205.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
-| `20261229T105418Z-s000-gcc-wrong-lane-m3` | DIFFERENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T105428Z-s000-gcc-m3` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
+| `20261229T105418Z-s000-gcc-wrong-lane-m3` | DIFFERENT | holds, DIFFERENT |
+| `20261229T105428Z-s000-gcc-m3` | EQUIVALENT | holds, EQUIVALENT |
 
-**`m3b`**, run by commit e786493ff5f2, published in 61b8c05b7389. Nobody has checked it by today's rules yet.
-
-| Run | It said | Today's check |
-| --- | --- | --- |
-| `20261229T123341Z-s000-gcc-wrong-lane-m3b` | DIFFERENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T123357Z-s000-gcc-m3b` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-
-**`m3c`**, run by commit f67422f6f1df, published in 28a84674bb5d. Nobody has checked it by today's rules yet.
+**`m3b`**, run by commit e786493ff5f2, published in 61b8c05b7389. Checked again on 2026-12-30 by commit 4883d36d24bd, with the rules c28f12d96205.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
-| `20261229T211708Z-s000-gcc-m3c` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T211723Z-s000-gcc-wrong-lane-m3c` | DIFFERENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
+| `20261229T123341Z-s000-gcc-wrong-lane-m3b` | DIFFERENT | holds, DIFFERENT |
+| `20261229T123357Z-s000-gcc-m3b` | EQUIVALENT | holds, EQUIVALENT |
 
-**`m4`**, run by commit 80d92fc96523, published in 68883db19e65. Nobody has checked it by today's rules yet.
+**`m3c`**, run by commit f67422f6f1df, published in 28a84674bb5d. Checked again on 2026-12-30 by commit 4883d36d24bd, with the rules c28f12d96205.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
-| `20261229T145727Z-s000-gcc-wrong-lane-m4` | DIFFERENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T145737Z-s000-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T145749Z-paper_example-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T145825Z-strlen-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T145839Z-aplas17-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T145904Z-s000-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T145915Z-s1112-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T145927Z-s1112-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T145938Z-s112-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T145953Z-s112-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150012Z-s121-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150025Z-s121-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150038Z-s1221-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150049Z-s1221-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150100Z-s122-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150115Z-s122-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150132Z-s1251-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150147Z-s1251-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150206Z-s127-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150221Z-s127-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150237Z-s1281-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150255Z-s1281-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150313Z-s1351-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150326Z-s1351-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150341Z-s162-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150353Z-s162-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150407Z-s173-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150418Z-s173-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150430Z-s176-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150535Z-s176-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150608Z-s2244-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150622Z-s2244-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150641Z-s243-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150707Z-s243-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150725Z-s251-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150739Z-s251-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150752Z-s3251-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150814Z-s3251-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T150842Z-s351-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151217Z-s351-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151228Z-s452-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151242Z-s452-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151303Z-s453-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151315Z-s453-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151334Z-sum1d-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151344Z-sum1d-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151354Z-vdotr-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151404Z-vdotr-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151414Z-vpvpv-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151426Z-vpvpv-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151437Z-vpv-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151447Z-vpv-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151458Z-vpvts-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151510Z-vpvts-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151522Z-vpvtv-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151533Z-vpvtv-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151545Z-vtv-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151557Z-vtv-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151607Z-vtvtv-gcc-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151618Z-vtvtv-llvm-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151633Z-vdotr-gcc-sum-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151644Z-vdotr-gcc-wrong-sum-m4` | DIFFERENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151649Z-vdotr-llvm-sum-m4` | EQUIVALENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
-| `20261229T151659Z-vdotr-llvm-wrong-sum-m4` | DIFFERENT | unchecked: nobody has checked it by today's rules. `candidate.py check --record` does |
+| `20261229T211708Z-s000-gcc-m3c` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T211723Z-s000-gcc-wrong-lane-m3c` | DIFFERENT | holds, DIFFERENT |
+
+**`m4`**, run by commit 80d92fc96523, published in 68883db19e65. Checked again on 2026-12-30 by commit 4883d36d24bd, with the rules c28f12d96205.
+
+| Run | It said | Today's check |
+| --- | --- | --- |
+| `20261229T145727Z-s000-gcc-wrong-lane-m4` | DIFFERENT | holds, DIFFERENT |
+| `20261229T145737Z-s000-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T145749Z-paper_example-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T145825Z-strlen-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T145839Z-aplas17-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T145904Z-s000-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T145915Z-s1112-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T145927Z-s1112-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T145938Z-s112-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T145953Z-s112-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150012Z-s121-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150025Z-s121-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150038Z-s1221-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150049Z-s1221-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150100Z-s122-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150115Z-s122-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150132Z-s1251-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150147Z-s1251-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150206Z-s127-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150221Z-s127-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150237Z-s1281-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150255Z-s1281-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150313Z-s1351-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150326Z-s1351-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150341Z-s162-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150353Z-s162-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150407Z-s173-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150418Z-s173-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150430Z-s176-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150535Z-s176-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150608Z-s2244-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150622Z-s2244-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150641Z-s243-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150707Z-s243-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150725Z-s251-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150739Z-s251-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150752Z-s3251-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150814Z-s3251-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T150842Z-s351-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151217Z-s351-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151228Z-s452-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151242Z-s452-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151303Z-s453-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151315Z-s453-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151334Z-sum1d-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151344Z-sum1d-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151354Z-vdotr-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151404Z-vdotr-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151414Z-vpvpv-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151426Z-vpvpv-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151437Z-vpv-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151447Z-vpv-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151458Z-vpvts-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151510Z-vpvts-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151522Z-vpvtv-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151533Z-vpvtv-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151545Z-vtv-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151557Z-vtv-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151607Z-vtvtv-gcc-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151618Z-vtvtv-llvm-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151633Z-vdotr-gcc-sum-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151644Z-vdotr-gcc-wrong-sum-m4` | DIFFERENT | holds, DIFFERENT |
+| `20261229T151649Z-vdotr-llvm-sum-m4` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T151659Z-vdotr-llvm-wrong-sum-m4` | DIFFERENT | holds, DIFFERENT |
 
 ## What the archived logs show
 
