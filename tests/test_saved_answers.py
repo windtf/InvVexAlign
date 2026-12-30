@@ -469,12 +469,14 @@ def test_b4_a_kept_report_with_a_seal_that_fits_is_not_enough(tell, origin, tmp_
     shutil.copytree(source, tmp_path / "work", symlinks=True)
     made, use = disposable.Clone(tmp_path / "work"), LOCAL_CONSUMERS[consumer]
     [one] = made.local()
-    kept = LOCAL.with_name("checks") / one
-    assert use(made, "doubtful", PROOF).selected is None  # Now there is a report of a genuine check, which turned the evidence down.
-    [folder, *_] = sorted((made.root / kept).iterdir())
+    kept, run = LOCAL.with_name("checks") / one, digest(made.root / LOCAL / one / "complete")
+    assert use(made, "doubtful", PROOF).selected is None
+    # Now there is a report of a genuine check, which turned this evidence down. The one next to it is about the proof that stood here before.
+    [folder] = [path for path in (made.root / kept).iterdir() if json.loads((path / "check.json").read_text())["identity"]["seal"] == run]
     report = folder / "check.json"
     original, seal = report.read_bytes(), (folder / "complete").read_bytes()
     data = json.loads(original)
+    assert all(not said["accepted"] and said["problems"] for said in data["checks"].values()), original
     for said in data["checks"].values():
         was = {key: said[key] for key in ("accepted", "problems", "exit status", "claims", "queries", "discharged")}
         said.update({"accepted": True, "problems": [], "exit status": 0, "claims": ["equivalence", "safety", "termination"], "queries": 86, "discharged": 86})
@@ -487,7 +489,7 @@ def test_b4_a_kept_report_with_a_seal_that_fits_is_not_enough(tell, origin, tmp_
     tell(row="B4", changed={"file": f"{kept}/{folder.name}/check.json", "about": one, "field": "both reports, and the seal over them", "was": was})
     tell(
         fixed={
-            "the run": digest(made.root / LOCAL / one / "complete"),
+            "the run": run,
             "original report": disposable.sha256(original),
             "original seal": disposable.sha256(seal),
         }
