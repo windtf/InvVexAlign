@@ -369,7 +369,8 @@ def test_r10_5_the_writer_turns_down_what_is_no_proof(name, shape, bitwuzla, tmp
         reached={"questions answered": answered, "claims": claims},
     )
     tell(expected="written" if good else "no claim, and nothing written", said=[refusal or "written"], control=f"[{name}-a finished proof]")
-    assert {text for text, status in claims.items() if status == "proved"} == ({bundle.CLAIMS[claim] for claim in shown_by(name)} if good else set())
+    words = bundle.claims(outcome.problem.contract)
+    assert {text for text, status in claims.items() if status == "proved"} == ({words[claim] for claim in shown_by(name)} if good else set())
     assert folder.exists() == good and refusal.startswith("this is no proof of equivalence: ") != good
     if good:
         assert recheck(folder, bitwuzla, case=case).accepted
@@ -409,10 +410,11 @@ def files_of(name):
 
 
 def newest(name, folder):
-    """A copy that says that it has the newest format, with a manifest that fits."""
+    """A copy that says that it has the newest format, with what that has to say about these functions, and a manifest that fits."""
     made = folder / name
     shutil.copytree(ROOT / UNALIGNED / name, made)
-    evidence.edit("result.json", lambda result: result.update({"schema": bundle.SCHEMA, "unconfirmed": []}))(made)
+    added = {"schema": bundle.SCHEMA, "unconfirmed": [], "abstract operations": []}
+    evidence.edit("result.json", lambda result: result.update(added))(made)
     evidence.reseal(made)
     return made
 
