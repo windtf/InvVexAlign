@@ -146,7 +146,7 @@ def run(commit: str, folder: pathlib.Path, tests: list[str], report: pathlib.Pat
     found = cases(report)
     return Side(
         commit,
-        " ".join(["python", *command[1:7], *tests]),
+        " ".join(["python", *command[1:8], *tests]),
         {test: said(case) for test, case in sorted(found.items())},
         {test: told(case) for test, case in found.items()},
         {test: float(case.get("time", 0)) for test, case in found.items()},
@@ -227,13 +227,15 @@ def rows(finding: dict, olds: list[Side], now: Side) -> list[dict]:
         gaps += [f"the control does not pass on {old.commit[:8]}" for old in failed if control]
         note = "a control, which passes on both sides" if control else "" if failed else "it passes on the old code as well, so it shows no old failure"
         known = {fact for part in PARTS.values() for fact in part} | {"row"}
-        before = {
-            old.commit: {
+        before = {}
+        for old in olds:
+            then = old.facts.get(test, {})
+            before[old.commit] = {
                 "ended": old.ends.get(test, "did not run"),
-                **{fact: old.facts[test][fact] for fact in ("command", "exit status", "said", "reached") if fact in old.facts.get(test, {})},
+                **{fact: then[fact] for fact in ("command", "exit status", "said", "reached") if fact in then},
+                # Whatever else came out in another way there.
+                **{fact: value for fact, value in then.items() if fact not in known and value != facts.get(fact)},
             }
-            for old in olds
-        }
         found.append(
             {
                 "identity": {"row": facts.get("row", ""), "test": name, "parameter": parameter.removesuffix("]")},

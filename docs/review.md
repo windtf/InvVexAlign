@@ -1,6 +1,6 @@
 # The reviews of PRs 1 to 4
 
-The first review found nine faults, R1 to R9, and the second one found three more, R10 to R12. This page says for each one what was wrong, what holds now, and which evidence there is. A finding has its section here once its repair is in this branch.
+The first review found nine faults, R1 to R9, and the second one found three more, R10 to R12. The third one found three records that were believed too easily, and calls them A, B and C. This page says for each one what was wrong, what holds now, and which evidence there is. A finding has its section here once its repair is in this branch.
 
 `make review` repeats the evidence. For each finding it unpacks the commit that had the fault, puts today's tests into it, and runs them there and here. [review.toml](review.toml) names the commits, the tests and the files that the old commit needs to run them. [review.json](review.json) keeps how each test ended on the old code, with its complaint. A *control* is a genuine case that has to pass on both sides. It shows that the others fail because of the finding, and not because they cannot run there. For each test and each parameter, `runs/review/` then says what was changed and what was not, what each side did, what was expected, and which control goes with it.
 
@@ -141,3 +141,21 @@ The controls are `test_r11_1_a_real_difference_is_confirmed`, `test_r11_1_the_co
     make review FINDING=R11
 
 **Checked again.** Nothing that was published rests on a run on the processor, because the runs for the 59 comparisons do not ask for one.
+
+## A: A saved run can contradict the difference that it should confirm
+
+**What was wrong.** The evidence for a difference has a row for each engine that ran each function. The row says that the engine agrees, and it holds what the function left behind there. The checker was content with one independent row on each side that fits. It held the others only against engines that ran again, and the processor runs only with `--native`. So the row of the processor could say that it agrees and give another return value, another byte, or no output at all, and the evidence was still accepted. The check without any engine did not notice a wrong row of Unicorn either.
+
+**What holds now.** The file has to agree with itself before anything runs, whichever engines are at hand today. Every row that claims agreement must have left behind all that its side has on record: the return value, every byte of every buffer, and every other byte that counts. One row that says something else is enough to refuse the evidence. The reason names the engine, the function, the place and both values. A run that goes well today does not make up for such a row.
+
+A row also has to be one that a run can leave behind. The tool knows its engines and which of them are independent, so no file can turn the lifted code into a witness for itself. A skipped engine has no result, and every other row names the program and the machine code of its own bundle. An engine that was really skipped still takes nothing away from the others.
+
+And an input stays the same input under another name. The tool compares the registers and every byte that the functions may use. If a conflict is on record for the same start, the difference is not confirmed, and the search does not try such an input twice.
+
+**Evidence.** Commit `76938e7`. On `15078a08`, 52 of 64 tests fail. Every test starts from a genuine witness that Unicorn and the processor confirm on both sides. It changes one thing in the file, makes the manifest fit, and runs the five commands of the review, each as a new process. In 40 of the 52 the old checker accepts the changed copy when it lifts the programs again and runs Unicorn, and in 24 of these it does so with `--native` as well. In ten the changed row belongs to Unicorn. The checks with an engine run that one again and compare, so only the check without any engine passed over it. One is the search, which tried the same input again under another name and counted it. And one is the script from the review, `tests/witness/check_saved_evidence.py`, byte for byte as it came.
+
+The controls are `test_a1_the_intact_witness_is_confirmed`, `test_a4_an_engine_that_was_really_skipped_changes_nothing` and `test_a5_another_input_still_decides`. Three more show what the old checker already refused, because it runs the lifted code again each time and compares whole rows: `test_a4_the_lifted_code_does_not_confirm_itself`, `test_a3_what_every_row_lacks_is_missing_all_the_same`, and a conflict that stands next to the word that the engine agrees, `test_a4_a_row_that_no_run_can_leave_behind[left-a conflict next to the word that it agrees]` and `test_a4_a_row_that_no_run_can_leave_behind[right-a conflict next to the word that it agrees]`.
+
+    make review FINDING=A
+
+**Checked again.** Nothing that this branch publishes has a witness. The two bundles in `proofs/` are proofs, and both are still accepted in both ways. The runs of the wrong lane belong to the next pull request, which holds every published one against the new rule.

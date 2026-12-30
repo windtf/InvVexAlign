@@ -163,3 +163,21 @@ control = [
     "tests/test_r11.py::test_r11_4_without_a_trace_the_evidence_stays_open",
     "tests/test_r11.py::test_r11_5_the_genuine_evidence_is_confirmed_again",
 ]
+
+# The third review, of 30 December. It calls its findings A to C, and its rows A1, A2 and so on.
+
+[A]
+title = "A saved run can contradict the difference that it should confirm"
+before = "15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42"
+repaired = ["76938e7c68ec1d65404a3643196a6d420a69f325a614dc3e1fe46f9d2717824c"]
+tests = ["tests/test_saved_witness.py"]
+take = ["tests/test_saved_witness.py", "tests/witness"]
+control = [
+    "tests/test_saved_witness.py::test_a1_the_intact_witness_is_confirmed",
+    "tests/test_saved_witness.py::test_a3_what_every_row_lacks_is_missing_all_the_same",
+    "tests/test_saved_witness.py::test_a4_the_lifted_code_does_not_confirm_itself",
+    "tests/test_saved_witness.py::test_a4_an_engine_that_was_really_skipped_changes_nothing",
+    "tests/test_saved_witness.py::test_a4_a_row_that_no_run_can_leave_behind[left-a conflict next to the word that it agrees]",
+    "tests/test_saved_witness.py::test_a4_a_row_that_no_run_can_leave_behind[right-a conflict next to the word that it agrees]",
+    "tests/test_saved_witness.py::test_a5_another_input_still_decides",
+]
