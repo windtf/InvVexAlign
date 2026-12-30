@@ -15,6 +15,11 @@ never touches the pack again. The ledger holds only what follows from the packs.
 was cut off, by a restart of the machine for example, is packed too. It has no answer and does
 not count, and everybody can see that it happened.
 
+Which launch a pack is of, the request inside it says. Its file has to have the same name, and no
+two packs may be of one launch. Nobody could tell which of the two is the right one. So collect,
+check, publish and run look at this first. If it is wrong anywhere, they stop, change nothing, and
+name the files.
+
 The packs cannot say which ones are missing. That is what attempts/published.json is for. It names every
 launch that was published, how it ended, and the digest of its pack, and frozen.json has the digest of the
 file. So nobody can take a launch out, change it, or put an earlier one before it without a word.
@@ -47,6 +52,8 @@ import contracts
 import importer
 import listing
 import success
+
+from invexalign.bundle import read_json
 
 HERE = pathlib.Path(__file__).resolve().parent
 WORK = HERE.parent / ".tools" / "parity" / "checker"
@@ -437,6 +444,59 @@ def _judge_early(request: Mapping, files: Mapping[str, bytes]) -> dict:
     return {**ending, "exit status": int(files["status"]), **times, "limits": limits, **usage_, "not recorded": list(EARLY)}
 
 
+# ---------------------------------------------------- which launch a pack is of
+
+
+def _table(text: str, name: str) -> dict:
+    """What one of the files about the launches says. If it says something twice, a reader could see the other one, so it says nothing."""
+    try:
+        return read_json(text, name)
+    except ValueError as problem:
+        raise SystemExit(f"checker: {problem}") from problem
+
+
+@dataclass(frozen=True)
+class Sealed:
+    """One pack: what its file is called, its bytes, the records in it, and the launch that they are of."""
+
+    file: str
+    data: bytes
+    records: Mapping[str, bytes]
+    attempt: str
+
+
+def stored() -> dict[str, bytes]:
+    """Every pack, under the name that its file really has. One whose name ends with .TAR.XZ is a pack with a wrong name, and not something else."""
+    return {path.name: path.read_bytes() for path in sorted(PACKS.glob("*")) if path.name.lower().endswith(".tar.xz")}
+
+
+def identified(packs: Mapping[str, bytes]) -> list[Sealed]:
+    """The packs with their launches, if each is of another launch and its file is called after it. Otherwise nothing may use any of them.
+
+    Only the request inside a pack says which launch it is of. Two packs of one launch can differ, and then each table would pick
+    one of them in its own way. So this comes first, whatever the files are called, and even if they are the same.
+    """
+    found, wrong = [], []
+    claims: dict[str, list[str]] = {}
+    for name, data in packs.items():
+        try:
+            records = unpack(data)
+            attempt = read_json(records["request.json"].decode(), "request.json")["attempt"]
+            _need(isinstance(attempt, str) and attempt, "the attempt in request.json is not a name")
+        except (KeyError, TypeError, ValueError, lzma.LZMAError, tarfile.TarError) as problem:
+            wrong.append(f"{name} does not say which launch it is of: {problem!r}")
+        else:
+            found.append(Sealed(name, data, records, attempt))
+            claims.setdefault(attempt, []).append(name)
+    wrong += [f"duplicate attempt ID {attempt} in {' and '.join(files)}" for attempt, files in claims.items() if len(files) > 1]
+    if not wrong:
+        names = [(one.file, one.attempt, f"{one.attempt}.tar.xz") for one in found]
+        wrong = [f"archive filename mismatch: {file} holds the launch {attempt}, so it has to be {name}" for file, attempt, name in names if file != name]
+    if wrong:
+        raise SystemExit("\n".join(f"checker: {problem}" for problem in wrong))
+    return found
+
+
 # ------------------------------------------------------------------ the ledger
 
 
@@ -491,11 +551,9 @@ def summary(rows: Iterable[Mapping], published: Iterable[str] = ()) -> dict:
 
 
 def ledger() -> dict:
-    """What follows from the packs. There is no ledger if a launch that was published is not among them as it was."""
-    rows, listed = [], published()
-    for path in sorted(PACKS.glob("*.tar.xz")):
-        data = path.read_bytes()
-        rows.append(entry(unpack(data), data))
+    """What follows from the packs. There is no ledger if two are of one launch, or if a launch that was published is not among them as it was."""
+    sealed, listed = identified(stored()), published()
+    rows = [entry(one.records, one.data) for one in sealed]
     if wrong := changed(rows, listed):
         raise SystemExit("\n".join(f"checker: {problem}" for problem in wrong))
     return {"schema": 1, "summary": summary(rows, listed), "attempts": rows}
@@ -514,11 +572,11 @@ def kept(row: Mapping) -> dict:
 def published() -> dict[str, dict]:
     """Every launch that was published, by its name. It has to be the file whose digest is in frozen.json."""
     path, pins = PACKS / "published.json", PACKS.parent / "frozen.json"
-    pinned = json.loads(pins.read_text()).get("attempts") if pins.is_file() else None
+    pinned = _table(pins.read_text(), pins.name).get("attempts") if pins.is_file() else None
     data = path.read_bytes() if path.is_file() else None
     if (_sha256(data) if data is not None else None) != pinned:
         raise SystemExit("checker: attempts/published.json is not the file that frozen.json names. The last commit that changed both has the right ones")
-    return json.loads(data)["attempts"] if data is not None else {}
+    return _table(data.decode(), path.name)["attempts"] if data is not None else {}
 
 
 def changed(rows: Iterable[Mapping], listed: Mapping[str, Mapping]) -> list[str]:
@@ -535,8 +593,8 @@ def changed(rows: Iterable[Mapping], listed: Mapping[str, Mapping]) -> list[str]
 
 def publish() -> int:
     """Put every launch of the ledger into the inventory. It only grows, and only at its end."""
-    before, found = published(), ledger()
-    if found != json.loads(LEDGER.read_text()):
+    found, before = ledger(), published()
+    if found != _table(LEDGER.read_text(), LEDGER.name):
         raise SystemExit("checker: attempts/ledger.json does not follow from the sealed launches")
     new = [row for row in found["attempts"] if row["attempt"] not in before]
     # A launch is packed once it has ended. One that began before others were published was left out then, and nobody said so.
@@ -546,7 +604,7 @@ def publish() -> int:
     data = (json.dumps({"schema": 1, "attempts": dict(sorted(rows.items()))}, indent=1) + "\n").encode()
     (PACKS / "published.json").write_bytes(data)
     pins = PACKS.parent / "frozen.json"
-    pins.write_text(json.dumps({**(json.loads(pins.read_text()) if pins.is_file() else {}), "attempts": _sha256(data)}, indent=1) + "\n")
+    pins.write_text(json.dumps({**(_table(pins.read_text(), pins.name) if pins.is_file() else {}), "attempts": _sha256(data)}, indent=1) + "\n")
     print(f"checker: {len(rows)} launches are published, {len(new)} of them new")
     return 0
 
@@ -563,19 +621,24 @@ def lost(name: str, reason: str) -> int:
 
 
 def collect() -> int:
-    """Pack what has ended and has no pack yet, then write the ledger."""
+    """Pack what has ended and has no pack yet, then write the ledger. The new packs, too, have to be of launches of their own before one is written."""
     PACKS.mkdir(exist_ok=True)
+    there, new = stored(), {}
+    identified(there)
     for folder in sorted((WORK / "attempts").iterdir()):
-        target = PACKS / f"{folder.name}.tar.xz"
+        name = f"{folder.name}.tar.xz"
         if not (folder / "complete").exists() and not (folder / "lost").exists():
             print(f"checker: {folder.name:44} has not ended")
-        elif not target.exists():
-            target.write_bytes(pack(read_folder(folder)))
+        elif name not in there:
+            new[name] = pack(read_folder(folder))
+    identified({**there, **new})
+    for name, data in new.items():
+        (PACKS / name).write_bytes(data)
     found = ledger()
     if LEDGER.exists():
-        before = {row["attempt"]: row["record sha256"] for row in json.loads(LEDGER.read_text())["attempts"]}
-        after = {row["attempt"]: row["record sha256"] for row in found["attempts"]}
-        if changed := sorted(name for name in before if after.get(name) != before[name]):
+        after = {(row["attempt"], row["record sha256"]) for row in found["attempts"]}
+        before = _table(LEDGER.read_text(), LEDGER.name)["attempts"]
+        if changed := sorted({row["attempt"] for row in before if (row["attempt"], row["record sha256"]) not in after}):
             sys.exit(f"checker: sealed launches were changed or removed: {', '.join(changed)}")
     LEDGER.write_text(json.dumps(found, indent=2) + "\n")
     return show(found)
@@ -605,7 +668,8 @@ def main() -> int:
     if options.action == "run":
         if bool(options.names) == options.pending:
             parser.error("run needs either the names of cases or --pending")
-        waiting = set(ledger()["summary"]["pending"]) if options.pending else set()
+        # Also if somebody names the cases. A launch takes up to an hour, and nobody could collect it next to records that do not hold.
+        waiting = set(ledger()["summary"]["pending"])
         for name in options.names or [name for name in order() if name in waiting]:
             folder = launch(name, options.series, Budget(options.seconds, options.memory), options.core)
             found = judge(read_folder(folder))
@@ -619,7 +683,7 @@ def main() -> int:
         return collect() if options.action == "collect" else publish()
     found = ledger()
     show(found)
-    if found != json.loads(LEDGER.read_text()):
+    if found != _table(LEDGER.read_text(), LEDGER.name):
         print("checker: attempts/ledger.json does not follow from the sealed launches")
         return 1
     if new := sorted({row["attempt"] for row in found["attempts"]} - set(published())):

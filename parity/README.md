@@ -69,6 +69,8 @@ Records can fit together and still answer another question. So a run is also hel
 
 A pile of sealed runs cannot say which ones are missing. So `attempts/published.json` names each launch that was published, with its outcome and the digest of its record, and `frozen.json` has the digest of that file. A launch that is gone or changed stops every command of `checker.py`, and the report as well. One that turns up later with an earlier time never comes before a published one. `checker.py publish` adds new launches at the end, and it changes nothing else.
 
+Every archive also says which launch it is of, in the request that it holds. `checker.py` goes by that name, and not by the name of the file. If two archives are of one launch, nobody can tell which of them is right, even if the list agrees with one. Then `checker.py` collects, checks, publishes and launches nothing, and there is no report. The message has the name of the launch and of each file. The same happens if a file is not called exactly after its launch, or if its archive does not say which launch it is of. All this comes before anything is counted, compared, launched or written. A second launch of the same comparison has a name of its own. So it stays beside the first one, and the first one still counts.
+
 A crash is reported with its signal. If the process was close to its memory limit, the report says so, but the limit is then only a guess.
 
 The series `main` has one core, one hour and 12,000,000 KiB of address space. Other limits go into other series, which never count for the main one.

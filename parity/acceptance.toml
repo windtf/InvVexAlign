@@ -1992,6 +1992,11 @@ checks = [
     "tests/test_parity_checker.py::test_the_inventory_itself_has_a_pin",
     "tests/test_parity_checker.py::test_a_launch_that_turns_up_later_does_not_come_before_a_published_one",
     "tests/test_parity_checker.py::test_a_new_launch_is_added_and_nothing_else_changes",
+    "tests/test_parity_checker.py::test_archive_identity",
+    "tests/test_parity_checker.py::test_archive_identity_valid_retry",
+    "tests/test_parity_checker.py::test_an_archive_that_does_not_say_which_launch_it_is_of_stops_everything",
+    "tests/test_parity_checker.py::test_what_a_file_about_the_launches_says_twice_it_does_not_say",
+    "tests/test_parity_checker.py::test_sets_of_archives_at_random",
 ]
 
 [conditions."12.2-evaluator"]

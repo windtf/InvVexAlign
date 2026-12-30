@@ -1,13 +1,18 @@
 """A run of the authors' checker counts only if its records are whole, unchanged, and fit together."""
 
+import functools
 import hashlib
+import io
 import json
 import lzma
 import pathlib
+import random
 import re
 import shlex
 import shutil
 import sys
+import tarfile
+from collections import Counter
 
 import checker
 import contracts
@@ -524,3 +529,336 @@ def test_a_run_under_the_main_name_needs_the_main_budget():
         checker.launch("strlen", "main", checker.Budget(3600, 24_000_000), 3)
     with pytest.raises(SystemExit, match="no other series"):
         checker.launch("strlen", "larger", checker.MAIN, 3)
+
+
+# ------------------------------------------------------- two archives of one launch
+
+IDENTITY_READERS = ("ledger", "collect", "check", "publish", "pending", "report")
+IDENTITY_CASES = (
+    "conflict-first",
+    "conflict-last",
+    "identical",
+    "unpublished",
+    "renamed",
+    "neither-name-matches",
+    "early",
+    "interrupted",
+)
+
+
+def identity_files(folder):
+    return {path.relative_to(folder): path.read_bytes() for path in folder.rglob("*") if path.is_file()}
+
+
+def identity_input(packs, case):
+    original_id = {"early": EARLY, "interrupted": CUT_OFF}.get(case, THREE[1])
+    if case == "unpublished":
+        original_id = "20270101T000001Z-paper_example-main"
+        (packs / f"{original_id}.tar.xz").write_bytes(named(original_id))
+        assert original_id not in checker.published()
+    original = packs / f"{original_id}.tar.xz"
+    earlier = packs / "20261228T100001Z-paper_example-main.tar.xz"
+    later = packs / "20270102T000001Z-paper_example-main.tar.xz"
+    assert earlier.name < original.name < later.name
+    if case == "renamed":
+        original.rename(earlier)
+        return "archive filename mismatch", original_id, original.name, earlier.name
+    copy = later if case == "conflict-last" else earlier
+    if case in ("conflict-first", "conflict-last"):
+        conflicting = with_log(LOG.replace("Equivalent: yes", "Equivalent: no"))
+        assert json.loads(conflicting["request.json"])["attempt"] == original_id
+        assert checker.judge(conflicting)["answer"] == "not_proved"
+        assert checker.published()[original_id]["answer"] == "equivalent"
+        copy.write_bytes(checker.pack(conflicting))
+    else:
+        copy.write_bytes(original.read_bytes())
+    if case == "neither-name-matches":
+        original = original.rename(later)
+    return "duplicate attempt ID", original_id, original.name, copy.name
+
+
+@pytest.mark.parametrize("reader", IDENTITY_READERS)
+@pytest.mark.parametrize("case", IDENTITY_CASES)
+@pytest.mark.parametrize("rebuild", [True, False], ids=["rebuilt", "untouched"])
+def test_archive_identity(small, monkeypatch, reader, case, rebuild):
+    reason, attempt, first, second = identity_input(small, case)
+    if rebuild:
+        rewrite(small)
+    before = identity_files(small.parent)
+
+    def unexpected_work(*args, **kwargs):
+        pytest.fail("Started a launch or candidate evaluation before rejecting bad archives")
+
+    monkeypatch.setattr(checker, "launch", unexpected_work)
+    monkeypatch.setattr(report, "series_now", unexpected_work)
+    try:
+        with pytest.raises(SystemExit) as stopped:
+            if reader == "ledger":
+                checker.ledger()
+            elif reader == "report":
+                report.data()
+            elif reader == "pending":
+                said("run", "--pending")
+            else:
+                said(reader)
+    finally:
+        assert identity_files(small.parent) == before
+    message = str(stopped.value.code)
+    assert isinstance(stopped.value.code, str)
+    assert all(part in message for part in (reason, attempt, first, second)), message
+
+
+def test_archive_identity_valid_retry(small):
+    original = checker.published()
+    retry = "20270101T000001Z-paper_example-main"
+    (small / f"{retry}.tar.xz").write_bytes(named(retry))
+    assert said("collect") == 0
+    assert said("check") == 1
+    assert said("publish") == 0
+    assert said("check") == 0
+    current = checker.published()
+    assert set(current) == set(original) | {retry}
+    assert {key: current[key] for key in original} == original
+    ledger = checker.ledger()
+    assert sorted(row["attempt"] for row in ledger["attempts"]) == sorted(current)
+    assert ledger["summary"]["main"]["paper_example"]["attempt"] == THREE[1]
+    row = next(row for row in report.rows(ledger, {"attempts": []}) if row["id"] == "paper_example")
+    assert row["reference"]["attempt"] == THREE[1]
+    assert row["reference"]["answer"] == "equivalent"
+
+
+# The block above came with the review of 7c97046b, and stays as it came. What follows are its neighbours.
+COMMANDS = (["collect"], ["check"], ["publish"], ["run", "--pending"], ["run", "strlen"], ["report"])
+
+
+@pytest.fixture
+def idle(small, monkeypatch):
+    """The same three launches, at a place where nobody may start another one or judge the runs of today's tool."""
+
+    def work(*args, **kwargs):
+        pytest.fail("work began next to archives that do not hold")
+
+    monkeypatch.setattr(checker, "launch", work)
+    monkeypatch.setattr(report, "series_now", work)
+    return small
+
+
+def refused_by_all(packs):
+    """What every command and the report say when they stop. All of them say the same, and none changes a file."""
+    before, answers = identity_files(packs.parent), set()
+    for words in COMMANDS:
+        with pytest.raises(SystemExit) as stopped:
+            report.data() if words == ["report"] else said(*words)
+        answers.add(stopped.value.code)
+        assert identity_files(packs.parent) == before, words
+    [answer] = answers
+    return answer
+
+
+def test_every_file_that_claims_a_launch_is_named(idle):
+    """Three files say that they are of one launch, and two that they are of another."""
+    whole = {name: (idle / f"{name}.tar.xz").read_bytes() for name in THREE}
+    for name, source in (("a", THREE[1]), ("b", CUT_OFF), ("c", THREE[1])):
+        (idle / f"{name}.tar.xz").write_bytes(whole[source])
+    assert refused_by_all(idle).splitlines() == [
+        f"checker: duplicate attempt ID {THREE[1]} in {THREE[1]}.tar.xz and a.tar.xz and c.tar.xz",
+        f"checker: duplicate attempt ID {CUT_OFF} in {CUT_OFF}.tar.xz and b.tar.xz",
+    ]
+
+
+def test_two_claims_to_a_launch_come_before_a_wrong_name(idle):
+    (idle / f"{CUT_OFF}.tar.xz").rename(idle / "another.tar.xz")
+    copy = idle / "copy.tar.xz"
+    copy.write_bytes((idle / f"{EARLY}.tar.xz").read_bytes())
+    assert refused_by_all(idle) == f"checker: duplicate attempt ID {EARLY} in {EARLY}.tar.xz and copy.tar.xz"
+    copy.unlink()
+    assert refused_by_all(idle) == f"checker: archive filename mismatch: another.tar.xz holds the launch {CUT_OFF}, so it has to be {CUT_OFF}.tar.xz"
+
+
+SPELLED = {
+    "all capitals": str.upper,
+    "one capital": lambda name: name.replace("paper", "Paper"),
+    "capitals in the ending": lambda name: name.replace(".tar.xz", ".TAR.XZ"),
+    "a dot in front": lambda name: f".{name}",
+    "a space": lambda name: name.replace(".tar.xz", " .tar.xz"),
+    "a number": lambda name: name.replace(".tar.xz", " (1).tar.xz"),
+    "the name of another launch": lambda name: f"{CUT_OFF}.tar.xz",
+}
+
+
+@pytest.mark.parametrize("spelled", SPELLED.values(), ids=SPELLED)
+def test_a_file_is_called_after_its_launch_letter_by_letter(idle, spelled):
+    file = idle / f"{THREE[1]}.tar.xz"
+    if spelled(file.name) == f"{CUT_OFF}.tar.xz":
+        (idle / f"{CUT_OFF}.tar.xz").unlink()
+    wrong = file.rename(idle / spelled(file.name)).name
+    assert refused_by_all(idle) == f"checker: archive filename mismatch: {wrong} holds the launch {THREE[1]}, so it has to be {THREE[1]}.tar.xz"
+
+
+def archive(*members):
+    """An archive of these files, also if two of them have one name."""
+    whole = io.BytesIO()
+    with tarfile.open(fileobj=whole, mode="w") as tar:
+        for name, data in members:
+            member = tarfile.TarInfo(name)
+            member.size = len(data)
+            tar.addfile(member, io.BytesIO(data))
+    return lzma.compress(whole.getvalue())
+
+
+def asking(text):
+    return archive(*{**REAL, "request.json": text}.items())
+
+
+REQUEST = REAL["request.json"]
+OTHER = "20270101T000001Z-paper_example-main"
+UNCLEAR = {
+    "no request": (archive(*(row for row in REAL.items() if row[0] != "request.json")), "KeyError('request.json')"),
+    "no JSON": (asking(REQUEST[:-3]), "request.json is not JSON"),
+    "no table": (asking(b"[]"), "TypeError("),
+    "no attempt": (asking(REQUEST.replace(b'"attempt"', b'"launch"')), "KeyError('attempt')"),
+    "a number": (asking(b'{"attempt": 20270101}'), "the attempt in request.json is not a name"),
+    "an empty name": (asking(b'{"attempt": ""}'), "the attempt in request.json is not a name"),
+    "two names": (asking(REQUEST.replace(b"{", b'{"attempt": "20261228T100001Z-paper_example-main", ', 1)), "request.json has two entries called attempt"),
+    "two requests": (archive(*REAL.items(), ("request.json", REQUEST)), "the pack holds an unexpected member 'request.json'"),
+    "a request further down": (archive(*REAL.items(), ("more/request.json", REQUEST)), "the pack holds an unexpected member 'more/request.json'"),
+    "cut off": (named(OTHER)[:-40], "LZMAError("),
+    "cut off before it was packed": (lzma.compress(lzma.decompress(named(OTHER))[:20000]), "ReadError("),
+    "empty": (b"", "LZMAError("),
+    "something else": (lzma.compress(REQUEST), "ReadError("),
+}
+
+
+@pytest.mark.parametrize("contents, reason", UNCLEAR.values(), ids=UNCLEAR)
+def test_an_archive_that_does_not_say_which_launch_it_is_of_stops_everything(idle, contents, reason):
+    (idle / f"{OTHER}.tar.xz").write_bytes(contents)
+    answer = refused_by_all(idle)
+    assert answer.startswith(f"checker: {OTHER}.tar.xz does not say which launch it is of: ") and reason in answer and "\n" not in answer
+
+
+def test_such_an_archive_does_not_hide_two_claims(idle):
+    (idle / f"{OTHER}.tar.xz").write_bytes(UNCLEAR["two names"][0])
+    (idle / "copy.tar.xz").write_bytes((idle / f"{CUT_OFF}.tar.xz").read_bytes())
+    first, second = refused_by_all(idle).splitlines()
+    assert f"{OTHER}.tar.xz does not say" in first
+    assert second == f"checker: duplicate attempt ID {CUT_OFF} in {CUT_OFF}.tar.xz and copy.tar.xz"
+
+
+@pytest.mark.parametrize("inside", [THREE[1], OTHER], ids=["a launch that is sealed already", "a new launch"])
+def test_a_folder_becomes_an_archive_only_under_the_name_of_its_launch(idle, inside):
+    """Somebody has copied or renamed a folder of this machine. An archive of it would spoil the set."""
+    folder = checker.WORK / "attempts" / "20270102T000001Z-paper_example-main"
+    folder.mkdir()
+    for name, data in checker.unpack(named(inside)).items():
+        (folder / name).write_bytes(data)
+    before = identity_files(idle.parent)
+    with pytest.raises(SystemExit) as stopped:
+        said("collect")
+    same = f"checker: duplicate attempt ID {inside} in {inside}.tar.xz and {folder.name}.tar.xz"
+    renamed = f"checker: archive filename mismatch: {folder.name}.tar.xz holds the launch {inside}, so it has to be {inside}.tar.xz"
+    assert stopped.value.code == (same if inside in THREE else renamed)
+    assert identity_files(idle.parent) == before
+    folder.rename(folder.with_name(inside))
+    assert said("collect") == 0
+    assert {path.name for path in idle.glob("*.tar.xz")} == {f"{name}.tar.xz" for name in (*THREE, inside)}
+
+
+def test_a_renamed_archive_is_the_fault_even_if_its_folder_is_still_here(idle):
+    """On the machine that made the launch, ``collect`` finds no archive with its name. It does not make a second one."""
+    folder = checker.WORK / "attempts" / THREE[1]
+    folder.mkdir()
+    for name, data in REAL.items():
+        (folder / name).write_bytes(data)
+    (idle / f"{THREE[1]}.tar.xz").rename(idle / "another.tar.xz")
+    assert refused_by_all(idle) == f"checker: archive filename mismatch: another.tar.xz holds the launch {THREE[1]}, so it has to be {THREE[1]}.tar.xz"
+
+
+def test_a_case_that_somebody_names_starts_only_next_to_sound_archives(small, monkeypatch):
+    folder, started = small.parent / "started", []
+    folder.mkdir()
+    for name, data in REAL.items():
+        (folder / name).write_bytes(data)
+    monkeypatch.setattr(checker, "launch", lambda name, *rest: started.append(name) or folder)
+    assert said("run", "strlen") == 0
+    assert started == ["strlen"]
+    (small / "copy.tar.xz").write_bytes(PACK.read_bytes())
+    with pytest.raises(SystemExit, match=f"^checker: duplicate attempt ID {THREE[1]} in "):
+        said("run", "strlen")
+    assert started == ["strlen"]
+
+
+@pytest.mark.parametrize("copy", ["20261228T100001Z-paper_example-main", "20270102T000001Z-paper_example-main"], ids=["first", "last"])
+def test_a_ledger_with_two_rows_of_one_launch_is_not_written_over(small, copy):
+    """Both files were in it, and then one of them went. Where the last row won, only one of the two orders was noticed."""
+    second = small / f"{copy}.tar.xz"
+    second.write_bytes(checker.pack(with_log(LOG.replace("Equivalent: yes", "Equivalent: no"))))
+    rewrite(small)
+    second.unlink()
+    before = identity_files(small.parent)
+    with pytest.raises(SystemExit, match=f"^checker: sealed launches were changed or removed: {THREE[1]}$"):
+        said("collect")
+    assert identity_files(small.parent) == before
+
+
+@pytest.mark.parametrize("name", ["published.json", "ledger.json", "frozen.json"])
+def test_what_a_file_about_the_launches_says_twice_it_does_not_say(small, name):
+    """The entry that comes first is wrong, and the last one is right. Python takes the last, and a person reads the first."""
+    path = small.parent / name if name == "frozen.json" else small / name
+    pins = small.parent / "frozen.json"
+    text, key = path.read_text(), "summary" if name == "ledger.json" else "attempts"
+    path.write_text(text.replace(f'"{key}": ', f'"{key}": {{}}, "{key}": ', 1))
+    if name == "published.json":
+        pins.write_text(json.dumps({"attempts": hashlib.sha256(path.read_bytes()).hexdigest()}))
+    with pytest.raises(SystemExit) as stopped:
+        said("check")
+    assert stopped.value.code == f"checker: {name} has two entries called {key}"
+
+
+def test_sets_of_archives_at_random(tmp_path, monkeypatch):
+    """Up to five files, each with some name and some launch, against a second opinion. A sound set has one row for each file."""
+    packs, dice, seen = tmp_path / "attempts", random.Random(5), Counter()
+    for name, place in (("PACKS", packs), ("LEDGER", packs / "ledger.json")):
+        monkeypatch.setattr(checker, name, place)
+    cases = ("paper_example", "strlen", "s000-gcc", "vtv-llvm")
+    launches = [f"2027010{day}T00000{day}Z-{case}-{series}" for day, case in enumerate(cases, 1) for series in ("main", "early", "larger")]
+    whole = functools.cache(named)
+    for _ in range(250):
+        shutil.rmtree(packs, ignore_errors=True)
+        packs.mkdir()
+        held = dice.sample(launches, dice.randrange(1, 6))
+        # Most files get their own name and launch. Some get the launch or the name of another one.
+        files = {f"{dice.choice(launches) if dice.random() < 0.1 else launch}.tar.xz": launch for launch in held}
+        files = {file: dice.choice(held) if dice.random() < 0.1 else launch for file, launch in files.items()}
+        for file, launch in files.items():
+            (packs / file).write_bytes(whole(launch))
+        twice = {launch: sorted(file for file, other in files.items() if other == launch) for launch in files.values()}
+        twice = {launch: claims for launch, claims in twice.items() if len(claims) > 1}
+        wrong = {file: launch for file, launch in files.items() if file.removesuffix(".tar.xz") != launch}
+        if not twice and not wrong:
+            assert [row["attempt"] for row in checker.ledger()["attempts"]] == sorted(files.values())
+            seen["sound"] += 1
+            continue
+        with pytest.raises(SystemExit) as stopped:
+            checker.ledger()
+        lines = stopped.value.code.splitlines()
+        if twice:
+            assert sorted(lines) == sorted(f"checker: duplicate attempt ID {launch} in {' and '.join(claims)}" for launch, claims in twice.items())
+        else:
+            assert len(lines) == len(wrong)
+            assert all(any(f": {file} holds the launch {launch}, so it has to be {launch}.tar.xz" in line for line in lines) for file, launch in wrong.items())
+        seen["two claims" if twice else "a wrong name"] += 1
+    assert min(seen[kind] for kind in ("sound", "two claims", "a wrong name")) >= 25, seen
+
+
+def test_every_launch_of_this_repository_says_its_own_name():
+    """Read with nothing from checker.py: 76 launches, each in the file with its name, and the main series with 59 results and three proofs."""
+    names = {}
+    for path in checker.PACKS.glob("*.tar.xz"):
+        with tarfile.open(path) as tar:
+            [member] = [member for member in tar if pathlib.PurePath(member.name).name == "request.json"]
+            names[path.name] = json.load(tar.extractfile(member))["attempt"]
+    assert len(names) == len(set(names.values())) == 76
+    assert all(file == f"{attempt}.tar.xz" for file, attempt in names.items())
+    summary = json.loads((checker.PACKS / "ledger.json").read_text())["summary"]
+    assert (summary["attempted"], len(summary["main"]), summary["pending"]) == (59, 59, [])
+    assert {name for name, row in summary["main"].items() if row["answer"] == "equivalent"} == {"paper_example", "strlen", "aplas17"}
