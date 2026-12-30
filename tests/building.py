@@ -44,7 +44,7 @@ def case(*arguments, **more):
 
 #: One attempt at a proof, and no second one that learns from it. This is for two functions that differ in the test runs. The tool stops
 #: there, so it never comes to this. But if nobody noticed the difference, a test would look for a proof for many minutes before it fails.
-ONCE = {"candidates": 1, "learn_from_failures": False}
+ONCE = {"candidates": 1, "learn_from_failures": False, "steps": 1}
 
 
 def words(name, base, count, **more):
