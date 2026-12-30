@@ -145,6 +145,7 @@ control = [
 [R10]
 title = "A proof without an alignment is accepted"
 before = "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f"
+also = ["61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56"]
 repaired = ["c2f69e027893e508876946d5b5cc959a2b67ea36eb035c6b2a3616d26f1858f0"]
 tests = ["tests/test_r10.py"]
 take = ["tests/test_r10.py", "tests/records.py", "tests/telling.py", "tests/unaligned"]
@@ -164,6 +165,7 @@ control = [
 [R11]
 title = "Two runs on the processor that contradict each other confirm a difference"
 before = "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f"
+also = ["61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56"]
 repaired = ["b5beefb952670c04743d1aca87451d8461bb802181e65feb6e88195bf51386ad"]
 tests = ["tests/test_r11.py"]
 take = ["tests/test_r11.py", "tests/records.py", "tests/telling.py", "tests/contradiction"]
@@ -173,4 +175,25 @@ control = [
     "tests/test_r11.py::test_r11_1_functions_that_are_equal_show_no_difference",
     "tests/test_r11.py::test_r11_4_without_a_trace_the_evidence_stays_open",
     "tests/test_r11.py::test_r11_5_the_genuine_evidence_is_confirmed_again",
+]
+
+[R12]
+title = "Collecting can lose runs, and a check of nothing passes"
+before = "61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56"
+repaired = [
+    "809f8f48a13b09adcc68d0fde73b4b882bbb68590af25933506d2490c230c27d",
+    "2267796cda00037174e2742c8983a9df7c20103096779e06b4898056db760178",
+    "5a27e04d60925dc0520299b5a00827c038ecf5dd0f445e11952399f83abfac50",
+    "21b1531d4a3d8798a49d3d8333662f42a890b4a904471276ab0a4c8aa67d83cb",
+]
+tests = ["tests/test_r12.py"]
+take = ["tests/test_r12.py", "tests/disposable.py", "tests/contrary.py", "tests/records.py", "tests/telling.py", "tests/spying", "tests/unaligned"]
+control = [
+    "tests/test_r12.py::test_r12_1_the_published_series_is_the_reviewed_one",
+    "tests/test_r12.py::test_r12_4_the_same_bytes_are_one_run",
+    "tests/test_r12.py::test_r12_5_the_genuine_file_brings_the_credit_back",
+    "tests/test_r12.py::test_r12_6_the_first_run_that_counts_is_the_answer",
+    "tests/test_r12.py::test_r12_7_a_cold_run_is_always_possible",
+    "tests/test_r12.py::test_r12_8_a_run_without_an_answer_is_no_proof",
+    "tests/test_r12.py::test_r12_9_a_complete_series_holds_in_a_fresh_checkout",
 ]
