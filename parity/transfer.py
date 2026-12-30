@@ -29,6 +29,10 @@ What is not a statement about states is checked on the code of the two functions
 If the answer is another one, each part of the question is asked alone. So the reason names an
 input that the contract leaves out, or a result that it does not compare.
 
+transfer.json keeps the answers about the case files. It gives no run any credit. Whenever judge.py
+takes a proof for a proof of the claim, it has asked all of this just then, and about the functions and
+the contract in the evidence itself.
+
 One difference is on purpose. They model a product of two integers, and every floating-point
 operation, as an unknown function, and their claim is about real programs only because the
 real operation is one such function. We multiply integers exactly. So a proof of ours is
@@ -55,7 +59,6 @@ import cases
 from invexalign import decoding
 from invexalign.case import Case, load
 from invexalign.contract import WITNESS, Problem
-from invexalign.lift import lift
 from invexalign.machine import PUBLIC, STACK, Check, Function
 from invexalign.smtlib import Assertion, Reader, script
 from invexalign.solver import SAT, UNSAT, Budget, Solver, find_bitwuzla, in_parallel
@@ -199,7 +202,7 @@ def questions(contract: contracts.Contract, problem: Problem) -> list[Question]:
     fails = [Assertion(not_(a.term), a.note) for a in problem.domain()] + [Assertion(f.violation, f.text) for f in facts]
     missing = {name for name in variables(*(f.term for f in fails)) if name not in to_ours} - {WITNESS.param}
     if missing:
-        raise AssertionError(f"{contract.id}: the map says nothing about {', '.join(sorted(missing))}")
+        raise contracts.ContractError(f"{contract.id}: the map says nothing about {', '.join(sorted(missing))}")
     ours = tuple(Assertion(substitute(a.term, to_ours), f"ours: {a.note}") for a in needs)
     fails = [Assertion(substitute(f.term, to_ours), f"ours asks for this: {f.note}. Theirs is also about other inputs") for f in fails]
     inputs = {name: theirs.register("target", name) for name in contract.entry if name in GENERAL}
@@ -277,6 +280,8 @@ def direction(function: Function) -> list[str]:
 @functools.cache
 def prepared(path: pathlib.Path) -> tuple[Case, Problem]:
     """A case with its two functions, as the verifier sees them."""
+    from invexalign.lift import lift  # It brings angr. Who asks about saved evidence has the functions already.
+
     case = load(path)
     left, right = (lift(s.binary, s.symbol, s.abi, base, case.contract) for s, base in ((case.left, 0x400000), (case.right, 0x10000000)))
     return case, case.problem(left, right)
@@ -286,6 +291,16 @@ def examine(name: str, solver: Solver, files: pathlib.Path | None = None, path: 
     """Everything there is to show for one comparison, and whether it holds. ``path`` is another case file to judge."""
     contract, path = contracts.contract(name), path or cases.CASES / f"{name}.toml"
     case, problem = prepared(path)
+    found = implied(name, problem, solver, files, jobs)
+    return {"contract": contract.digest, "case": cases.sha256(path), "profile": case.contract.profile, **found}
+
+
+def implied(name: str, problem: Problem, solver: Solver, files: pathlib.Path | None = None, jobs: int = 2) -> dict:
+    """Whether a proof about these two functions, under this contract, shows all that the authors claim about a comparison.
+
+    The answer has every question with what the solver says to it now, and what a proof would not show.
+    """
+    contract = contracts.contract(name)
     with tempfile.TemporaryDirectory(prefix="transfer-") as scratch:
         folder = files / name if files else pathlib.Path(scratch)
         folder.mkdir(parents=True, exist_ok=True)
@@ -311,9 +326,6 @@ def examine(name: str, solver: Solver, files: pathlib.Path | None = None, path: 
     }
     lost = _lost(answers.values()) + [line for lines in code.values() for line in lines]
     return {
-        "contract": contract.digest,
-        "case": cases.sha256(path),
-        "profile": case.contract.profile,
         "holds": not lost,
         **({"lost": lost} if lost else {}),
         "questions": answers,

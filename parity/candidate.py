@@ -30,9 +30,10 @@ validated/SERIES-RULES.json, which names the version of the tool that ran and th
 ``standing`` is the only place that says what counts. The report, ``show``, ``--pending`` and the end of
 a batch all ask it. An attempt counts if history.py knows where it came from, if its packed file is here
 with the right digest, if somebody has checked it by today's rules, and if it holds now: ``standing``
-judges it once more, in this process, from the packed file. A verdict in a ledger is only what a run once
-said, and an answer in ``validated`` is only what a check once found. Neither gives credit or keeps a
-comparison from running. Where the record of a check says something else than the evidence does today, that
+judges it once more, in this process, from the packed file, and asks the solver whether the authors' claim
+follows from it. A verdict in a ledger is only what a run once said, an answer in ``validated`` is only what
+a check once found, and transfer.json only has what the solver once said about the case files. None of them
+gives credit or keeps a comparison from running. Where the record of a check says something else than the evidence does today, that
 is a problem with a name, and the evidence decides.
 
 ``check`` does the same for every attempt on record, and also says which comparison has nothing to show. A
@@ -313,7 +314,7 @@ def _why_not(answer: Mapping, entry: Mapping) -> str:
         return f"{answer['verdict']}: {answer['reason']}"
     if answer["assistance"] != series.AUTOMATIC:
         return f"the search was {answer['assistance']}"
-    return judge.barred(entry)
+    return judge.barred(entry) or judge.short(answer, entry)
 
 
 def standing(name: str = PLAN["series"], places: Places = USUAL, only: Iterable[str] | None = None, past: History | None = None) -> dict:
@@ -854,6 +855,10 @@ def _afresh(entry: Entry, folder: pathlib.Path, frozen: Mapping, keep: pathlib.P
         shutil.copytree(check, keep / entry.attempt, dirs_exist_ok=True)
     said = _said_by(folder)
     apart = [f"the ledger has another {key!r} for {entry.attempt} than its packed file" for key in said if key in row and row[key] != said[key]]
+    asked = frozen["comparisons"].get(entry.comparison)
+    if asked and judge.CLAIM in answer and not judge.barred(asked) and (less := judge.short(answer, asked)):
+        path = asked["case file"]["path"]
+        apart.append(f"transfer.json says that {path} asks for all that the authors claim. {entry.attempt} shows that it does not: {less}")
     shutil.rmtree(work)
     return Seen({key: value for key, value in answer.items() if key != "check"}, found, whole, tuple(apart))
 

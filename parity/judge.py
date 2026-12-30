@@ -8,6 +8,10 @@ An attempt is a folder that anybody could have written. So nothing in it is take
 * The evidence is checked again here, in two new processes. One has no installed package, and the
   other lifts the programs again and runs the input of a difference on both. Both hold it against the
   case file of this checkout. What they find counts. The log of the attempt does not.
+* A proof can be right and still say less than the authors do. So the solver is asked here whether the
+  authors' claim follows from it, for the functions and the contract in the evidence (transfer.py).
+  transfer.json has the same answer about the case file. It can keep a run from counting, but no run
+  counts because of it.
 
 The answer has a state. ``finished`` means that there is a verdict, and that both checks bear it out.
 ``invalid_evidence`` means that something is missing, altered or at odds. ``unchecked`` means that a check
@@ -36,15 +40,20 @@ import threading
 import tomllib
 from collections.abc import Callable, Iterator, Mapping
 
+import contracts
 import series
+import transfer
 from series import ROOT, SOURCES, sha256
 
+from invexalign import bundle
 from invexalign.bundle import SCHEMA, load_json
-from invexalign.solver import SolverMissing
+from invexalign.solver import SAT, UNSAT, SolverMissing, find_bitwuzla
 
 HERE = pathlib.Path(__file__).resolve().parent
-#: For each comparison, whether a proof for its case file is a proof of the authors' claim.
+#: For each comparison, what the solver once said about its case file: whether a proof for it is a proof of the authors' claim.
 TRANSFER = HERE / "transfer.json"
+#: The place in an answer that says whether the authors' claim follows from a proof, and what stands there if it does.
+CLAIM, FOLLOWS = "authors' claim", "follows"
 SEAL, RUNNER = "complete", "runner.json"
 
 EQUIVALENT, DIFFERENT, UNKNOWN = "EQUIVALENT", "DIFFERENT", "UNKNOWN"
@@ -126,8 +135,8 @@ def unsealed(folder: pathlib.Path) -> dict:
     return {"state": CRASHED, "reason": "something cut the attempt off, and it has no complete record"}
 
 
-#: Whatever decides which attempts there are, what each one shows, and which one counts. The last one has the authors' claims.
-RULES = ("judge.py", "series.py", "history.py", "candidate.py", "transfer.json")
+#: Whatever decides which attempts there are, what each one shows, and which one counts. The last four are about the authors' claims.
+RULES = ("judge.py", "series.py", "history.py", "candidate.py", "transfer.py", "contracts.py", "contracts.toml", "transfer.json")
 
 
 def policy() -> str:
@@ -375,11 +384,28 @@ def objections(checks: Mapping, evidence: Mapping, entry: Mapping, solver: Mappi
             yield f"on another input {fault['what']}, but {fault['doubt']}"
 
 
+def claim(evidence: pathlib.Path, entry: Mapping, solver: pathlib.Path) -> str:
+    """Whether the authors' claim follows from a proof, or what the proof does not show. The solver is asked now, about what stands in the evidence."""
+    if contracts.contract(entry["case"]).digest != entry["contract"]["sha256"]:
+        return f"the contract of {entry['case']} is not the one that was frozen"
+    found = transfer.implied(entry["case"], bundle.read(evidence).problem, find_bitwuzla(str(solver)))
+    if silent := [asked for asked in found["questions"].values() if asked["answer"] not in (SAT, UNSAT)]:
+        raise Unfinished(f"the solver says {silent[0]['answer']} about the authors' claim: {silent[0]['says']}")
+    return FOLLOWS if found["holds"] else f"the proof shows less than the authors claim: {found['lost'][0]}"
+
+
 # --------------------------------------------------------------- the judgement
 
 
 def judge(folder: pathlib.Path, frozen: Mapping, solver: Callable[[], pathlib.Path], store: pathlib.Path, fresh: bool = False) -> dict:
-    """What an attempt shows, held against the record of its series. Nobody looks for the solver before there is evidence to check with it."""
+    """What an attempt shows, held against the record of its series. Nobody looks for the solver before there is evidence to check with it.
+
+    A reason names no place on this machine. So the same evidence gets the same answer wherever somebody unpacks it.
+    """
+
+    def told(problem: object) -> str:
+        return str(problem).replace(f"{folder}/", "").replace(f"{ROOT}/", "")
+
     if not (folder / SEAL).is_file():
         return unsealed(folder)
     try:
@@ -387,15 +413,17 @@ def judge(folder: pathlib.Path, frozen: Mapping, solver: Callable[[], pathlib.Pa
         record = recorded(folder, frozen)
         if ended := ending(folder, record["run"]):
             return ended
-        evidence = evidence_of(folder, record, frozen)
+        evidence, entry = evidence_of(folder, record, frozen), frozen["comparisons"][name_of(folder)]
         check = checked(folder, seal, frozen, solver(), store, fresh)
+        checks = load_json(check / "check.json")["checks"]
+        if problems := [told(problem) for problem in objections(checks, evidence, entry, frozen["solver"])]:
+            return {"state": INVALID, "reason": problems[0], "problems": problems, "check": check.name}
+        # The paper says nothing about a variant.
+        about = {CLAIM: claim(folder / "bundle", entry, solver())} if evidence["verdict"] == EQUIVALENT and entry["variant"] is None else {}
     except (Unfinished, SolverMissing) as problem:
-        return {"state": UNCHECKED, "reason": str(problem)}
+        return {"state": UNCHECKED, "reason": told(problem)}
     except (Contradiction, OSError, ValueError, KeyError, TypeError, AttributeError) as problem:
-        return {"state": INVALID, "reason": f"there is no {problem}" if isinstance(problem, KeyError) else str(problem)}
-    entry, checks = frozen["comparisons"][name_of(folder)], load_json(check / "check.json")["checks"]
-    if problems := list(objections(checks, evidence, entry, frozen["solver"])):
-        return {"state": INVALID, "reason": problems[0], "problems": problems, "check": check.name}
+        return {"state": INVALID, "reason": f"there is no {problem}" if isinstance(problem, KeyError) else told(problem)}
     again = checks[CHECKS[1]]
     return {
         "state": FINISHED,
@@ -406,6 +434,7 @@ def judge(folder: pathlib.Path, frozen: Mapping, solver: Callable[[], pathlib.Pa
         "open": {claim: len(lacks) for claim, lacks in again["lacking"].items() if lacks} if evidence["verdict"] == EQUIVALENT else {},
         "obligations": again["queries"],
         "assistance": entry["assistance"],
+        **about,
         "check": check.name,
     }
 
@@ -413,7 +442,15 @@ def judge(folder: pathlib.Path, frozen: Mapping, solver: Callable[[], pathlib.Pa
 def counts(judged: Mapping, entry: Mapping) -> bool:
     """Whether an attempt gives the answer that its comparison should have, by itself, with evidence that holds, to the whole question."""
     fits = judged["state"] == FINISHED and judged["verdict"] == entry["expected"]
-    return fits and judged["assistance"] == series.AUTOMATIC and not barred(entry)
+    return fits and judged["assistance"] == series.AUTOMATIC and not barred(entry) and not short(judged, entry)
+
+
+def short(judged: Mapping, entry: Mapping) -> str:
+    """Why an answer shows less than the authors claim, or nothing. If it does not say that all of the claim follows, that is a reason."""
+    if entry["variant"] is not None:
+        return ""  # The paper says nothing about it.
+    said = judged.get(CLAIM, "nobody has asked the solver whether the authors' claim follows from it")
+    return "" if said == FOLLOWS else said
 
 
 def barred(entry: Mapping) -> str:
@@ -425,7 +462,10 @@ def barred(entry: Mapping) -> str:
 
 
 def _narrower(entry: Mapping) -> str:
-    """Why a proof for this case file would not show what the authors claim. ``transfer.py`` asks the solver, and ``make parity-recheck`` asks again."""
+    """Why a proof for this case file would not show what the authors claim, by the record that ``transfer.py`` writes and ``make parity-recheck`` renews.
+
+    If the record says that it would, that alone gives no credit. ``claim`` asks again for each proof.
+    """
     if entry["variant"] is not None:
         return ""  # The paper says nothing about it.
     found = load_json(TRANSFER)["comparisons"].get(entry["case"], {})

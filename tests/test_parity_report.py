@@ -53,6 +53,7 @@ def a_run(name, verdict=None, number=1, **facts):
     claims = {"claims": ["equivalence", "safety", "termination"] if verdict == "EQUIVALENT" else [], "open": {}}
     answer = {"state": "finished", "verdict": verdict, "reason": "", **claims, "assistance": "automatic", "obligations": 80} if verdict else {}
     answer |= {"abstract operations": []} if verdict else {}
+    answer |= {"authors' claim": "follows"} if verdict == "EQUIVALENT" else {}
     used = {"wall seconds": 12.2}
     return {"attempt": f"2027010{number}T000000Z-{name}-m3", "comparison": name, "budget": "standard", "used": used, **answer, **facts}
 

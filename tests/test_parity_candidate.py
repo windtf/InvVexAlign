@@ -22,6 +22,7 @@ import watching
 from building import ROOT, X86, described
 from candidate import Places
 
+from invexalign import bundle
 from invexalign.case import from_mapping
 from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED
 
@@ -218,6 +219,29 @@ def test_files_that_do_not_fit_together_show_nothing(copy, name):
     found = judged(folder)
     assert found["state"] == judge.INVALID and words in found["reason"], found
     assert "verdict" not in found and not judge.counts(found, FROZEN["comparisons"][PROVED])
+
+
+@pytest.mark.parametrize(
+    ("gone", "state", "words"),
+    [
+        ("bundle/functions/left.json", judge.INVALID, "the check without packages says: cannot read the evidence in bundle: FileNotFoundError: "),
+        ("bundle/functions/left.bin", judge.UNCHECKED, "without a report: aligncheck: cannot read bundle/functions/left.bin: "),
+        ("record.json", judge.INVALID, "No such file or directory: 'record.json'"),
+    ],
+    ids=["a check rejects it", "a check cannot run", "the judge finds it"],
+)
+def test_a_reason_is_the_same_wherever_the_files_are(attempts, tmp_path, gone, state, words):
+    """The record of a check is held against later checks, and each of them unpacks the run in a new place."""
+    name, said = attempts[PROVED].name, []
+    for place in ("here", "somewhere-else"):
+        folder = shutil.copytree(attempts[PROVED], tmp_path / place / "attempts" / name)
+        (folder / gone).unlink()
+        if gone.startswith("bundle"):
+            _refit(folder)
+        seal(folder)
+        said.append({key: value for key, value in judged(folder).items() if key != "check"})
+    assert said[0] == said[1] and said[0]["state"] == state and words in said[0]["reason"], said
+    assert not any(str(place) in json.dumps(said) for place in (tmp_path, ROOT)), said
 
 
 # ------------------------------------------------------ what the checks have to say
@@ -444,7 +468,8 @@ def test_an_exception_is_told_from_a_wrong_case(copy, log, state):
 
 
 def answer(state, verdict=None, assistance="automatic"):
-    return {"state": state, "reason": "", **({"verdict": verdict, "assistance": assistance} if verdict else {})}
+    claim = {judge.CLAIM: judge.FOLLOWS} if verdict == EQUIVALENT else {}
+    return {"state": state, "reason": "", **({"verdict": verdict, "assistance": assistance} if verdict else {}), **claim}
 
 
 PROOF, MISTAKE, OPEN = (answer("finished", verdict) for verdict in (EQUIVALENT, DIFFERENT, UNDECIDED))
@@ -953,6 +978,40 @@ def test_a_case_that_asks_for_less_than_the_authors_claim_gets_no_credit(bitwuzl
     assert why(entry) == "nobody has shown that parity/cases/s000-gcc.toml asks for all that the authors claim"
     # The paper has no theorem about a variant, so there is nothing that it could fall short of.
     assert not judge.barred(FROZEN["comparisons"]["s000-gcc-wrong-lane"])
+
+
+def test_a_proof_counts_only_if_the_solver_has_just_said_that_the_claim_follows(attempts, copy, monkeypatch):
+    """``transfer.json`` says so for the case file, and gives no credit. An answer that leaves the question out gives none either."""
+    entry, name = FROZEN["comparisons"][PROVED], attempts[PROVED].name
+    found = judged(attempts[PROVED])
+    assert found[judge.CLAIM] == judge.FOLLOWS and judge.counts(found, entry)
+    for said, why in (
+        ({key: value for key, value in found.items() if key != judge.CLAIM}, "nobody has asked the solver whether the authors' claim follows from it"),
+        ({**found, judge.CLAIM: "the proof shows less than the authors claim: one input"}, "the proof shows less than the authors claim: one input"),
+    ):
+        assert not judge.barred(entry) and not judge.counts(said, entry)
+        assert candidate.decision(PROVED, FROZEN, [(name, "standard", said)]) == {"counts": None, "why": why, "excluded": {name: why}}
+    # A solver that does not answer in time has said nothing about the proof.
+    real, silent = transfer.implied, "every state that their claim allows is one that ours allows"
+
+    def out_of_time(*of):
+        answers = real(*of)
+        answers["questions"]["domain"]["answer"] = "unknown"
+        return {**answers, "holds": False, "lost": ["something"]}
+
+    monkeypatch.setattr(transfer, "implied", out_of_time)
+    assert judged(copy(PROVED)) == {"state": "unchecked", "reason": f"the solver says unknown about the authors' claim: {silent}"}
+
+
+def test_the_solver_is_asked_about_the_evidence_itself(attempts, bitwuzla):
+    """The questions about a proof are the ones about its case file, word for word. Another contract than the frozen one gets no answer."""
+    evidence, entry = attempts[PROVED] / "bundle", FROZEN["comparisons"][PROVED]
+    asked = transfer.implied(PROVED, bundle.read(evidence).problem, bitwuzla)
+    whole = transfer.examine(PROVED, bitwuzla)
+    assert asked == {key: whole[key] for key in asked} and asked["holds"] and len(asked["questions"]) == 4
+    other = {**entry, "contract": {**entry["contract"], "sha256": "0" * 64}}
+    assert judge.claim(evidence, entry, candidate.solver_here()) == judge.FOLLOWS
+    assert judge.claim(evidence, other, candidate.solver_here()) == f"the contract of {PROVED} is not the one that was frozen"
 
 
 def test_every_comparison_can_get_credit():
