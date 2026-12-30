@@ -36,7 +36,7 @@ at fixed addresses, and *reads anywhere* that they only allowed reads from a buf
 | paper_example \* | proved | proved, 9 s | proved under the old contract | not run yet |
 | strlen \* | proved | proved, 5 min | cannot state it: reads anywhere | not run yet |
 | aplas17 \* | proved | proved, 8 min | cannot state it: fixed arrays | not run yet |
-| s000-gcc \* | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | proved, 11 s |
+| s000-gcc \* | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | proved, 8 s |
 | s000-llvm \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | not run yet |
 | s1112-gcc \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | not run yet |
 | s1112-llvm | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | not run yet |
@@ -97,16 +97,17 @@ at fixed addresses, and *reads anywhere* that they only allowed reads from a buf
 
 ## Every run of InvVexAlign
 
-The series is `m3c`. Before its first run, a file in `parity/series` said what each run has to be: the comparison and its
+The series is `m3d`. Before its first run, a file in `parity/series` said what each run has to be: the comparison and its
 contract, the two programs, the source of the tool, the solver, the limits and the whole command. `parity/judge.py` holds every run against that
 file, and lets two new processes check the evidence, one without any installed package and one from the programs themselves.
-It believes nothing that a run says about itself. `make parity-recheck` repeats all of this from the packed files.
+It believes nothing that a run says about itself. This page was written from the packed files, and each of them was judged once more for it.
+What earlier checks have found stands in `parity/validated`. It is only compared with that, and gives no run any credit.
 `parity/history.py` knows every run that was started or published, so none of them can disappear from this list.
 
 | Run | Answer | Obligations | Time | Counts |
 | --- | --- | ---: | ---: | --- |
-| `20261229T211708Z-s000-gcc-m3c` | EQUIVALENT | 86 | 11 s | yes |
-| `20261229T211723Z-s000-gcc-wrong-lane-m3c` | DIFFERENT | 7 | 5 s | yes |
+| `20261230T081658Z-s000-gcc-m3d` | EQUIVALENT | 86 | 8 s | yes |
+| `20261230T081710Z-s000-gcc-wrong-lane-m3d` | DIFFERENT | 7 | 3 s | yes |
 
 Proofs that count: `s000-gcc`.
 Mistakes that were found and confirmed on both programs: `s000-gcc-wrong-lane`.
@@ -114,22 +115,29 @@ Mistakes that were found and confirmed on both programs: `s000-gcc-wrong-lane`.
 ## Runs of earlier versions
 
 These runs belong to earlier series. Since then the tool or its plan has changed. They stay as they were, and none counts in the tables above. *It
-said* is only what the run itself put on record on that day. *Today's check* comes from two new processes with today's rules, which start from the
-packed file.
+said* is only what the run itself put on record on that day. *Today's check* comes from two new processes with today's rules, which started from the
+packed file when this page was written.
 
-**`m3`**, run by commit d9bf3bb2a977, published in 61b8c05b7389. Checked again on 2026-12-29 by commit 21b1531d4a3d, with the rules 9631b40aecc7.
+**`m3`**, run by commit d9bf3bb2a977, published in 61b8c05b7389. Checked again on 2026-12-30 by commit 87100aafe256, with the rules 5da2b4a6ebf0.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
 | `20261229T105418Z-s000-gcc-wrong-lane-m3` | DIFFERENT | holds, DIFFERENT |
 | `20261229T105428Z-s000-gcc-m3` | EQUIVALENT | holds, EQUIVALENT |
 
-**`m3b`**, run by commit e786493ff5f2, published in 61b8c05b7389. Checked again on 2026-12-29 by commit 21b1531d4a3d, with the rules 9631b40aecc7.
+**`m3b`**, run by commit e786493ff5f2, published in 61b8c05b7389. Checked again on 2026-12-30 by commit 87100aafe256, with the rules 5da2b4a6ebf0.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
 | `20261229T123341Z-s000-gcc-wrong-lane-m3b` | DIFFERENT | holds, DIFFERENT |
 | `20261229T123357Z-s000-gcc-m3b` | EQUIVALENT | holds, EQUIVALENT |
+
+**`m3c`**, run by commit f67422f6f1df, published in 28a84674bb5d. Checked again on 2026-12-30 by commit 87100aafe256, with the rules 5da2b4a6ebf0.
+
+| Run | It said | Today's check |
+| --- | --- | --- |
+| `20261229T211708Z-s000-gcc-m3c` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T211723Z-s000-gcc-wrong-lane-m3c` | DIFFERENT | holds, DIFFERENT |
 
 ## What the archived logs show
 

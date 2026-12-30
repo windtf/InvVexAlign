@@ -245,7 +245,7 @@ The controls are `test_a1_the_intact_witness_is_confirmed`, `test_a4_an_engine_t
 
     make review FINDING=A
 
-**Checked again.** The two bundles in `proofs/` are proofs, and both are still accepted in both ways. The published runs with a witness are the ones of the wrong lane, in `m3`, `m3b` and `m3c`. Each of the three holds under the new rule, and a new run in Unicorn and on the processor confirms it.
+**Checked again.** The two bundles in `proofs/` are proofs, and both are still accepted in both ways. The published runs with a witness are the ones of the wrong lane, in `m3`, `m3b`, `m3c` and `m3d`. Each of the four holds under the new rule, and a new run in Unicorn and on the processor confirms it.
 
 ## A6: The benchmark believes such a difference, too
 
