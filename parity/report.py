@@ -37,6 +37,7 @@ import checker
 import contracts
 import erratum
 
+import cases
 from invexalign.bundle import SAFETY, TERMINATION
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -181,7 +182,7 @@ def series_now() -> dict:
     if name in candidate.series.names():
         return _complete(candidate.standing(name))
     empty = {"counts": None, "why": "no attempt", "excluded": {}}
-    names = (*contracts.names(), *contracts.variants())
+    names = (*contracts.names(), *contracts.variants(), *cases.FURTHER)
     head = {"series": name, "requested": candidate.series.members(candidate.PLAN["requested"]), "published in": None, "checked by": None}
     return {**head, "problems": [f"the series {name} is not frozen yet"], "attempts": [], "decisions": dict.fromkeys(names, empty)}
 
@@ -203,7 +204,7 @@ def data() -> dict:
     ledger, standing = checker.ledger(), series_now()
     found, counts = rows(ledger, standing), ledger["summary"]
     return {
-        "schema": 6,
+        "schema": 7,
         "contracts": contracts.contract("s000-gcc").version,
         "now": {
             **{key: standing[key] for key in ("series", "requested", "published in", "checked by", "problems")},
@@ -211,13 +212,14 @@ def data() -> dict:
             "proved": [row["id"] for row in found if proved(row, "now")],
             # Nobody has run these.
             "pending": [row["id"] for row in found if row["now"] == NOT_RUN],
-            # `candidate.py run --pending` would run these. It is every comparison and every variant that has no run that counts.
+            # `candidate.py run --pending` would run these: every comparison, every variant and every further case that has no run that counts.
             "unsettled": [name for name, row in standing["decisions"].items() if row["counts"] is None],
             "besides": {claim: _besides(found, claim) for claim in BESIDES},
             "abstract": {row["id"]: kept for row in found if proved(row, "now") and (kept := row["now"]["abstract operations"])},
         },
         "archive": archive(),
         "variants": {name: _today(name, standing) for name in contracts.variants()},
+        "further": {name: {"for": row["for"], "needs": row["verdict"], "now": _today(name, standing)} for name, row in cases.FURTHER.items()},
         "runs": [_run(row, standing["decisions"].get(row["comparison"])) for row in standing["attempts"]],
         "before": {
             "proved": [row["id"] for row in found if proved(row, "before")],
@@ -279,7 +281,7 @@ def _shown(run: dict) -> str:
         return "not run yet"
     if not run["counts"]:
         return f"does not count: {run['why not']}"
-    answer = {candidate.EQUIVALENT: "proved", candidate.DIFFERENT: "different"}[run["verdict"]]
+    answer = {candidate.EQUIVALENT: "proved", candidate.DIFFERENT: "different", candidate.UNKNOWN: "unknown, as it should be"}[run["verdict"]]
     return f"{answer}, {_time(run['used']['wall seconds'])}"
 
 
@@ -356,6 +358,7 @@ def page(found: dict) -> str:
         "",
         "\\* one of the authors' 20 public comparisons.",
         "",
+        *_further(found["further"]),
         *_runs(found),
         "## What the archived logs show",
         "",
@@ -428,6 +431,22 @@ def _older_contracts(launches: list[dict]) -> list[str]:
     return lines
 
 
+def _further(found: dict) -> list[str]:
+    """The comparisons beyond the 59, with the answer that each one needs."""
+    good = sum(row["now"] != NOT_RUN and row["now"]["counts"] for row in found.values())
+    lines = [
+        "## Beyond the 59",
+        "",
+        f"These {len(found)} comparisons are not in the paper, so none of them counts as one of the 59. {good} of them have a run with the right answer.",
+        "[further.toml](../parity/further.toml) says what each one is for and which answer it needs. The tool sees neither. Where a function can read",
+        "outside its memory, `UNKNOWN` is right. Then the run has to give that as its reason, and the tool has to say it again to the judge.",
+        "",
+        "| Comparison | For | It needs | Now |",
+        "| --- | --- | --- | --- |",
+    ]
+    return [*lines, *(f"| {name} | {', '.join(row['for'])} | `{row['needs']}` | {_shown(row['now'])} |" for name, row in found.items()), ""]
+
+
 def _runs(found: dict) -> list[str]:
     """Every attempt of today's tool, with the exact names of those that count, and a reason for each of the others."""
     lines = [
@@ -448,8 +467,9 @@ def _runs(found: dict) -> list[str]:
     for run in found["runs"]:
         seconds = f"{run['used']['wall seconds']:.0f} s" if "used" in run else ""
         lines.append(f"| `{run['attempt']}` | {run.get('verdict', run['state'])} | {run.get('obligations', '')} | {seconds} | {run['why not'] or 'yes'} |")
-    wrong = [f"`{name}`" for name, row in found["variants"].items() if row != NOT_RUN and row["counts"] and row["verdict"] == candidate.DIFFERENT]
-    proofs = [f"`{name}`" for name in (*found["now"]["proved"], *(n for n, row in found["variants"].items() if row != NOT_RUN and proved({"now": row}, "now")))]
+    others = found["variants"] | {name: row["now"] for name, row in found["further"].items()}
+    wrong = [f"`{name}`" for name, row in others.items() if row != NOT_RUN and row["counts"] and row["verdict"] == candidate.DIFFERENT]
+    proofs = [f"`{name}`" for name in (*found["now"]["proved"], *(n for n, row in others.items() if row != NOT_RUN and proved({"now": row}, "now")))]
     return [
         *lines,
         "",

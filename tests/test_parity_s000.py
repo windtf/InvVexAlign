@@ -5,7 +5,6 @@ shares nothing with the verifier, and the verifier never sees it. The runs that 
 record are made by ``make parity-case``. These tests repeat them.
 """
 
-import dataclasses
 import hashlib
 import json
 import random
@@ -14,7 +13,6 @@ import shutil
 import subprocess
 import sys
 import tomllib
-from collections import Counter
 
 import candidate
 import checker
@@ -24,16 +22,15 @@ import manifest
 import pytest
 import rebuild
 import series
+import spoil
 import transfer
 
 import cases
-from invexalign import bundle, engines, image
+from invexalign import engines, image
 from invexalign.cli import main
 from invexalign.decoding import decode
-from invexalign.graph import graph_checks, make_graph
 from invexalign.machine import PUBLIC, Check, Load, Store
 from invexalign.recheck import recheck
-from invexalign.rules import Rules
 from invexalign.run import run
 from invexalign.traces import Sample
 
@@ -341,62 +338,13 @@ def test_v04_the_known_control_comes_out_as_foretold(prepared):
 # ---------------------------------------------------------------- V05, attacked
 
 
-def reseal(folder):
-    files = (p for p in folder.rglob("*") if p.is_file() and p.name != "manifest.json")
-    manifest = json.loads((folder / "manifest.json").read_text())
-    manifest["files"] = {p.relative_to(folder).as_posix(): bundle.digest(p) for p in files}
-    (folder / "manifest.json").write_text(json.dumps(manifest))
-
-
-def without_edge(folder, name):
-    """The best that a forger can do: a smaller graph, with every query, number and hash made to fit it."""
-    whole = bundle.read(folder)
-    graph = make_graph(e for e in whole.graph.edges if whole.graph.edge_name(e) != name)
-    alignment = json.loads((folder / "alignment.json").read_text())
-    kept = {(tuple(e["left"]), tuple(e["right"])): e for e in alignment["edges"]}
-    alignment["edges"] = [
-        {**kept[e.left, e.right], "name": graph.edge_name(e), "from": graph.node_name(e.source), "to": graph.node_name(e.target)} for e in graph.edges
-    ]
-    alignment["nodes"] = {graph.node_name(n): list(n) for n in graph.nodes}
-    (folder / "alignment.json").write_text(json.dumps(alignment))
-    invariants = json.loads((folder / "invariants.json").read_text())
-    invariants["nodes"] = {name: node for name, node in invariants["nodes"].items() if name in alignment["nodes"]}
-    renamed = {whole.graph.edge_name(e): graph.edge_name(e) for e in graph.edges}
-    for rank in invariants["ranks"]:
-        rank["falls"] = {renamed[e]: amount for e, amount in rank["falls"].items() if e in renamed}
-        rank["steady"] = [renamed[e] for e in rank["steady"] if e in renamed]
-    (folder / "invariants.json").write_text(json.dumps(invariants))
-    ranks = [
-        dataclasses.replace(r, falls={e: n for e, n in r.falls.items() if e in graph.edges}, steady=tuple(e for e in r.steady if e in graph.edges))
-        for r in whole.ranks
-    ]
-    entries, queries = [], folder / "obligations"
-    for path in queries.glob("*.smt2"):
-        path.unlink()
-    for o in Rules(whole.problem, graph, whole.invariants).all(ranks):
-        (queries / f"{o.id}.smt2").write_text(o.text())
-        entries.append({**bundle.described(o, o.text()), "actual": o.expect})
-    checks = graph_checks(graph, *(p.function for p in whole.problem.parties))
-    (queries / "index.json").write_text(json.dumps({**whole.index, "graph checks": checks, "obligations": entries}))
-    result = json.loads((folder / "result.json").read_text())
-    result["counters"] |= {
-        "nodes": len(graph.nodes),
-        "edges": len(graph.edges),
-        "facts kept": sum(len(node["kept"]) for node in invariants["nodes"].values()),
-        "obligations": Counter(entry["kind"] for entry in entries),
-        "obligations that hold": len(entries),
-    }
-    (folder / "result.json").write_text(json.dumps(result))
-    reseal(folder)
-
-
 def test_v05_a_proof_without_one_of_its_edges_is_rejected(proof, bitwuzla, tmp_path):
     edges = data(proof, "alignment.json")["edges"]
     assert all(edge["times seen"] for edge in edges)  # each is feasible, and some run took it
     for edge in edges:
         folder = tmp_path / edge["name"]
         shutil.copytree(proof / "bundle", folder)
-        without_edge(folder, edge["name"])
+        spoil.without_edge(folder, edge["name"])
         report = recheck(folder, bitwuzla)
         assert not report.accepted
         # Some state goes where no edge leads, or a loop has no way in or out.
@@ -408,7 +356,7 @@ def test_v05_the_forger_would_succeed_with_the_whole_graph(proof, bitwuzla, tmp_
     """The same tools leave an acceptable bundle if they remove nothing. So it is the missing edge that counts above."""
     folder = tmp_path / "same"
     shutil.copytree(proof / "bundle", folder)
-    without_edge(folder, None)
+    spoil.without_edge(folder, None)
     report = recheck(folder, bitwuzla)
     assert report.accepted and report.shown == ["equivalence", "safety", "termination"]
 

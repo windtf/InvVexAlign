@@ -24,6 +24,7 @@ import cases
 import invexalign.verify as verify_module
 from invexalign.case import from_mapping, load
 from invexalign.graph import explore
+from invexalign.learn import Vocabulary, candidate_facts, states_at_nodes
 from invexalign.machine import EXIT, Block
 from invexalign.outcome import Limits
 from invexalign.rules import Rules
@@ -94,8 +95,27 @@ def test_the_sets_are_made_first_and_the_blind_one_stays_shut(bitwuzla, events, 
     # Until the proof is complete, no blind input has run, and no step has seen one. After that, nothing else happens.
     learned = frozenset({TRAINING, FOUND} if plan is EVEN_ONLY else {TRAINING})
     assert {event for event in during if not isinstance(event, tuple)} == learned - {TRAINING}
-    assert during[-1] == ("attempt", learned) and set(after) == {BLIND}
-    assert all(event[1] <= learned and set(event[2:]) <= {frozenset({HELD_OUT})} for event in during if isinstance(event, tuple))
+    assert set(after) == {BLIND}
+    # A search makes graphs from what it may learn from, and tries them on the held-out runs. A graph that has passed learns from both.
+    searches, attempts = ({event for event in during if event[0] == what} for what in ("search", "attempt"))
+    assert searches <= {("search", frozenset(some), frozenset({HELD_OUT})) for some in ({TRAINING}, {TRAINING, FOUND})}
+    assert during[-1] == ("attempt", learned | {HELD_OUT}) and all(event[1] <= learned | {HELD_OUT} for event in attempts)
+
+
+def test_a_graph_that_has_passed_its_test_learns_from_the_test_as_well(bitwuzla):
+    """The longest training run has 8 words, and the longest held-out one 14. So nobody guesses that there are never more than 8."""
+    plan = TestPlan(training=(0, 1, 2, 5, 8), held_out=(9, 14), blind=())
+    outcome = verify(toy.problem(), Settings(bitwuzla, plan=plan))
+    attempt, problem = outcome.attempt, outcome.problem
+    explored = attempt.candidate.explored
+    assert outcome.verdict == EQUIVALENT and splits(pair for pair, _ in explored) == {TRAINING, HELD_OUT}
+    [node] = attempt.refined.invariants
+    guessed = {fact.text for fact in (*attempt.refined.invariants[node], *(dropped.fact for dropped in attempt.refined.dropped))}
+    assert "N <= 14" in guessed and "N <= 8" not in guessed
+    # The training runs alone would suggest it.
+    alone = [(pair, exploration) for pair, exploration in explored if pair.sample.split == TRAINING]
+    states = states_at_nodes(attempt.graph, alone, ("L", "R"))[node]
+    assert "N <= 8" in {fact.text for fact in candidate_facts(problem, Vocabulary(problem, [pair for pair, _ in alone]), attempt.graph, node, states)}
 
 
 def test_other_blind_inputs_give_the_same_proof(bitwuzla):

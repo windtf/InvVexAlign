@@ -1,0 +1,139 @@
+# Cases besides the 59 comparisons and their variants, and the verdict that each of them needs.
+# The case files say nothing about it, and nor does anything else that the verifier sees.
+#
+# "for" has the conditions of the contract that a case stands for, as in acceptance.toml. An
+# UNKNOWN is the right answer where a function can read outside its memory. Then "because" is
+# what the reason has to say.
+
+schema = 1
+
+# ------------------------------------------- the paper's string length functions, strict.py
+
+[strlen-strict]
+file = "strict/strlen-strict.toml"
+verdict = "EQUIVALENT"
+for = ["4.3-strlen", "6.3-strlen", "N04"]
+
+[strlen-strict-one-short]
+file = "strict/strlen-strict-one-short.toml"
+verdict = "DIFFERENT"
+for = ["N04"]
+
+[strlen-strict-skipped-zero]
+file = "strict/strlen-strict-skipped-zero.toml"
+verdict = "DIFFERENT"
+for = ["N04"]
+
+[strlen-strict-any-address]
+file = "strict/strlen-strict-any-address.toml"
+verdict = "UNKNOWN"
+because = "outside the public region"
+for = ["4.3-strlen", "N04"]
+
+[strlen-strict-no-padding]
+file = "strict/strlen-strict-no-padding.toml"
+verdict = "UNKNOWN"
+because = "outside the public region"
+for = ["4.3-strlen", "N04"]
+
+# ------------------------------------------- loops with vectors on both processors, wider.py
+
+[mix-words-lanes]
+file = "wider/mix-words-lanes.toml"
+verdict = "EQUIVALENT"
+for = ["E02"]
+
+[mix-words-lanes-wrong-arm]
+file = "wider/mix-words-lanes-wrong-arm.toml"
+verdict = "DIFFERENT"
+for = ["E02"]
+
+[dot-words-lanes]
+file = "wider/dot-words-lanes.toml"
+verdict = "EQUIVALENT"
+for = ["E02"]
+
+[dot-words-lanes-wrong-arm]
+file = "wider/dot-words-lanes-wrong-arm.toml"
+verdict = "DIFFERENT"
+for = ["E02"]
+
+[mix-lanes-lanes]
+file = "wider/mix-lanes-lanes.toml"
+verdict = "EQUIVALENT"
+for = ["E03"]
+
+[mix-lanes-lanes-wrong-x86]
+file = "wider/mix-lanes-lanes-wrong-x86.toml"
+verdict = "DIFFERENT"
+for = ["E03"]
+
+[mix-lanes-lanes-wrong-arm]
+file = "wider/mix-lanes-lanes-wrong-arm.toml"
+verdict = "DIFFERENT"
+for = ["E03"]
+
+[dot-lanes-lanes]
+file = "wider/dot-lanes-lanes.toml"
+verdict = "EQUIVALENT"
+for = ["E03"]
+
+[dot-lanes-lanes-wrong-x86]
+file = "wider/dot-lanes-lanes-wrong-x86.toml"
+verdict = "DIFFERENT"
+for = ["E03"]
+
+[dot-lanes-lanes-wrong-arm]
+file = "wider/dot-lanes-lanes-wrong-arm.toml"
+verdict = "DIFFERENT"
+for = ["E03"]
+
+[mix-words-lanes-again]
+file = "wider/mix-words-lanes-again.toml"
+verdict = "EQUIVALENT"
+for = ["E02", "E04"]
+
+[mix-words-lanes-again-wrong-arm]
+file = "wider/mix-words-lanes-again-wrong-arm.toml"
+verdict = "DIFFERENT"
+for = ["E02", "E04"]
+
+[dot-words-lanes-again]
+file = "wider/dot-words-lanes-again.toml"
+verdict = "EQUIVALENT"
+for = ["E02", "E04"]
+
+[dot-words-lanes-again-wrong-arm]
+file = "wider/dot-words-lanes-again-wrong-arm.toml"
+verdict = "DIFFERENT"
+for = ["E02", "E04"]
+
+[mix-lanes-lanes-again]
+file = "wider/mix-lanes-lanes-again.toml"
+verdict = "EQUIVALENT"
+for = ["E03", "E04"]
+
+[mix-lanes-lanes-again-wrong-x86]
+file = "wider/mix-lanes-lanes-again-wrong-x86.toml"
+verdict = "DIFFERENT"
+for = ["E03", "E04"]
+
+[mix-lanes-lanes-again-wrong-arm]
+file = "wider/mix-lanes-lanes-again-wrong-arm.toml"
+verdict = "DIFFERENT"
+for = ["E03", "E04"]
+
+[dot-lanes-lanes-again]
+file = "wider/dot-lanes-lanes-again.toml"
+verdict = "EQUIVALENT"
+for = ["E03", "E04"]
+
+[dot-lanes-lanes-again-wrong-x86]
+file = "wider/dot-lanes-lanes-again-wrong-x86.toml"
+verdict = "DIFFERENT"
+for = ["E03", "E04"]
+
+[dot-lanes-lanes-again-wrong-arm]
+file = "wider/dot-lanes-lanes-again-wrong-arm.toml"
+verdict = "DIFFERENT"
+for = ["E03", "E04"]

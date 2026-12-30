@@ -25,11 +25,24 @@ import json
 import pathlib
 import re
 import sys
+import tomllib
 
 import contracts
 
 HERE = pathlib.Path(__file__).resolve().parent
 CASES = HERE / "cases"
+#: Cases besides the 59 and their variants. None of them counts as one of the 59.
+FURTHER = {name: row for name, row in tomllib.loads((HERE / "further.toml").read_text()).items() if name != "schema"}
+
+
+def path(name: str) -> pathlib.Path:
+    """The case file of a comparison, a variant or a further case."""
+    return HERE / FURTHER[name]["file"] if name in FURTHER else CASES / f"{name}.toml"
+
+
+def needs(name: str) -> str:
+    """The verdict that a case should get."""
+    return FURTHER[name]["verdict"] if name in FURTHER else contracts.expected(name)
 
 
 @functools.cache

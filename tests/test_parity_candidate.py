@@ -160,6 +160,17 @@ def _another_case(folder):
     _refit(folder)
 
 
+def _more_steps(folder):
+    edited(folder / "bundle" / "result.json", lambda result: result["search"]["at most"].update(steps=9))
+    _refit(folder)
+
+
+def _more_time(folder):
+    """Five times as long is what the second step of the search allows, and seven times is what no step does."""
+    edited(folder / "bundle" / "obligations" / "index.json", lambda index: index["budget"].update(timeout_ms=7 * index["budget"]["timeout_ms"]))
+    _refit(folder)
+
+
 def _another_program(folder):
     path = folder / "bundle" / "functions" / "right.bin"
     path.write_bytes(path.read_bytes() + bytes(1))
@@ -183,9 +194,11 @@ AT_ODDS = {
         lambda f: (_result(f, verdict=DIFFERENT), _run(f, **{"exit status": 1})),
         "the log does not show the verdict",
     ),
-    "an older format of the evidence": (lambda f: _result(f, schema=3), "the evidence has format 3, and this version of the tool writes 4"),
+    "an older format of the evidence": (lambda f: _result(f, schema=3), "the evidence has format 3, and this version of the tool writes 5"),
     "evidence that somebody replaced": (lambda f: _run(f, **{"manifest sha256": "0" * 64}), "not the one that the run left behind"),
     "other settings of the search": (_another_case, "or about one with other settings: search"),
+    "a longer search than planned": (_more_steps, "the search had other limits than the budget"),
+    "more time for a question than any step has": (_more_time, "the questions had other limits than any step of the search may have"),
     "another program": (_another_program, "functions/right.bin"),
     "another profile": (lambda f: _result(f, **{"contract profile": "strict"}), "the check without packages says: "),
     "packages of another version": (
@@ -226,10 +239,10 @@ def test_files_that_do_not_fit_together_show_nothing(copy, name):
     ("gone", "state", "words"),
     [
         ("bundle/functions/left.json", judge.INVALID, "the check without packages says: cannot read the evidence in bundle: FileNotFoundError: "),
-        ("bundle/functions/left.bin", judge.UNCHECKED, "without a report: aligncheck: cannot read bundle/functions/left.bin: "),
+        ("bundle/functions/left.bin", judge.INVALID, "nobody can lift the left binary again: cannot read bundle/functions/left.bin: "),
         ("record.json", judge.INVALID, "No such file or directory: 'record.json'"),
     ],
-    ids=["a check rejects it", "a check cannot run", "the judge finds it"],
+    ids=["a check rejects it", "the check that lifts again rejects it", "the judge finds it"],
 )
 def test_a_reason_is_the_same_wherever_the_files_are(attempts, tmp_path, gone, state, words):
     """The record of a check is held against later checks, and each of them unpacks the run in a new place."""
@@ -260,9 +273,10 @@ def _open(checks, name, claim):
     found.update(claims=kept, lacking=lacks, discharged=found["queries"] - 1)
 
 
-def _fault(doubt):
+def _fault(doubt, unseen=False):
     """What the checker reports about an input on which a fault stops only one of the two functions."""
-    return {"what": "the left function is stopped by SIGFPE at +0x4, and the right one returns", "doubt": doubt, "open": [], "replays": []}
+    what = "the left function is stopped by SIGFPE at +0x4, and the right one returns"
+    return {"what": what, "doubt": doubt, "not run": unseen, "open": [], "replays": []}
 
 
 #: One thing in the reports of the two checks: how to change it, and the objection.
@@ -326,6 +340,15 @@ def test_a_verdict_counts_only_if_both_checks_bear_it_out(attempts, copy, monkey
 def test_a_confirmed_fault_on_another_input_does_not_spoil_a_difference(attempts, copy, monkeypatch):
     said = reports(attempts, REFUTED)
     said[PROGRAMS]["signal contrast"] = _fault("")
+    monkeypatch.setattr(judge, "ask", lambda *_: said)
+    assert judge.counts(judged(copy(REFUTED), fresh=True), FROZEN["comparisons"][REFUTED])
+
+
+def test_an_input_that_no_engine_can_run_does_not_spoil_a_difference(attempts, copy, monkeypatch):
+    """No process can use some addresses. Such an input is no evidence, and engines have confirmed the difference on another one."""
+    said, why = reports(attempts, REFUTED), "no independent engine has run the left function"
+    said[PROGRAMS]["not run"] = [f"the functions differ on the input t1 as well, but {why}"]
+    said[PROGRAMS]["signal contrast"] = _fault(why, unseen=True)
     monkeypatch.setattr(judge, "ask", lambda *_: said)
     assert judge.counts(judged(copy(REFUTED), fresh=True), FROZEN["comparisons"][REFUTED])
 

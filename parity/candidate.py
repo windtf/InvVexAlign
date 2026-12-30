@@ -3,8 +3,9 @@
 
     python3 parity/candidate.py run CASE...                 these comparisons, one after another
     python3 parity/candidate.py run CASE --variant NAME     the same comparison with one program replaced
-    python3 parity/candidate.py run --requested | --public | --paper
-                                                            all that the series asks for, the twenty public ones, or all 59
+    python3 parity/candidate.py run --requested | --public | --paper | --further
+                                                            all that the series asks for, the twenty public ones, all 59, or
+                                                            the cases of further.toml, which are not among them
     python3 parity/candidate.py run --paper --pending       only those that this series has not settled. --dry-run just lists them
     python3 parity/candidate.py show [CASE...]              what every attempt shows today, and which one counts
     python3 parity/candidate.py collect                     add the attempts of this machine to the ledger, and pack them
@@ -70,6 +71,7 @@ from history import USUAL, Entry, History, HistoryError, Missing, Places
 from judge import CRASHED, DIFFERENT, EQUIVALENT, FINISHED, INVALID, UNCHECKED, UNKNOWN
 from series import PLAN, ROOT, SOURCES, TRIAL, sha256
 
+import cases
 from invexalign import bundle
 from invexalign.bundle import load_json
 from invexalign.smtlib import operations
@@ -87,8 +89,10 @@ AT_ONCE = 1
 
 
 def known(case: str, variant: str | None = None) -> str:
-    """The name of a comparison. A name that nobody has defined is an error."""
+    """The name of one of the 59 comparisons, of a variant, or of a further case. A name that nobody has defined is an error."""
     name = f"{case}-{variant}" if variant else case
+    if case in cases.FURTHER and variant is None:
+        return case
     if case not in contracts.names():
         raise contracts.ContractError(f"there is no comparison {case!r}. parity/benchmarks.json lists the 59")
     if variant and (name not in contracts.variants() or contracts.parent(name) != case):
@@ -208,7 +212,7 @@ def attempt(name: str, budget: str, frozen: Mapping, places: Places = USUAL, say
         "folder": str(folder),
         "budget": budget,
         # What is here, whatever the frozen record says. The judge compares the two.
-        "comparison": today["comparisons"][name],
+        "comparison": series.entries(today)[name],
         "tool": {**today["tool"], "packages": {package: importlib.metadata.version(package) for package in today["tool"]["packages"]}},
         "solver": {"name": "bitwuzla", "version": _said(str(solver), "--version"), "sha256": sha256(solver.read_bytes())},
         "revision": {"commit": commit, "changed since": changed()},
@@ -268,7 +272,8 @@ def run(name: str, frozen: Mapping, places: Places = USUAL, say: Callable[[str],
     for budget in frozen["plan"]["order"]:
         answer = judged(attempt(name, budget, frozen, places, say), frozen, places)
         say(f"  {answer['state']}: {answer.get('verdict') or answer['reason']}{', checked twice' if answer['state'] == FINISHED else ''}")
-        if over(answer, frozen):
+        # UNKNOWN is the right answer to a few questions, and then a longer search has nothing to add.
+        if over(answer, frozen) or judge.counts(answer, series.entries(frozen)[name]):
             break
     return answer
 
@@ -285,7 +290,7 @@ def decision(name: str, frozen: Mapping, answers: Iterable[tuple[str, str, Mappi
     evidence does not show today. Such an answer never counts, but it can stand against others. And nothing is settled as
     long as nobody can say what became of an attempt.
     """
-    entry, order = frozen["comparisons"][name], frozen["plan"]["order"]
+    entry, order = series.entries(frozen)[name], frozen["plan"]["order"]
     rows = sorted(answers, key=lambda row: (order.index(row[1]) if row[1] in order else len(order), row[0]))
     definite: dict[str, str] = {}
     for one, _, answer in rows:
@@ -310,11 +315,11 @@ def _why_not(answer: Mapping, entry: Mapping) -> str:
         return ""
     if answer["state"] != FINISHED:
         return f"{answer['state']}: {answer['reason']}"
-    if answer["verdict"] != entry["expected"]:
+    if not judge.fits(answer, entry):
         return f"{answer['verdict']}: {answer['reason']}"
     if answer["assistance"] != series.AUTOMATIC:
         return f"the search was {answer['assistance']}"
-    return judge.barred(entry) or judge.short(answer, entry)
+    return judge.barred(entry) or judge.short(answer, entry) or judge.hearsay(answer, entry)
 
 
 def standing(name: str = PLAN["series"], places: Places = USUAL, only: Iterable[str] | None = None, past: History | None = None) -> dict:
@@ -326,8 +331,9 @@ def standing(name: str = PLAN["series"], places: Places = USUAL, only: Iterable[
     is no source for anything that is shown or counted.
     """
     past = past or history.gather(name, places)
-    names, record = list(past.frozen["comparisons"] if only is None else only), record_of(name, past.frozen, places)
-    mine = [entry for entry in past.entries.values() if entry.comparison in names or entry.comparison not in past.frozen["comparisons"]]
+    every = series.entries(past.frozen)
+    names, record = list(every if only is None else only), record_of(name, past.frozen, places)
+    mine = [entry for entry in past.entries.values() if entry.comparison in names or entry.comparison not in every]
     with concurrent.futures.ThreadPoolExecutor(AT_ONCE) as crew:
         today = dict(zip([entry.attempt for entry in mine], crew.map(lambda entry: _today(entry, past, record, places), mine), strict=True))
     disputed = _disputed(record, past, {one: seen for one, seen in today.items() if seen.found or seen.answer["state"] == UNCHECKED})
@@ -718,7 +724,7 @@ def check(
     """
     past = history.gather(name, places)
     asked = list(wanted) or past.requested
-    mine = [entry for entry in past.entries.values() if entry.comparison in asked or entry.comparison not in past.frozen["comparisons"]]
+    mine = [entry for entry in past.entries.values() if entry.comparison in asked or entry.comparison not in series.entries(past.frozen)]
     known = sorted(entry.attempt for entry in mine if entry.published or entry.launch)
     published = f"published in commit {past.inventory['ledger']['commit']}" if past.inventory else "not published yet"
     say(f"candidate: the series {name}, {published}: {len(asked)} comparisons asked for, {len(known)} attempts known")
@@ -857,7 +863,7 @@ def _afresh(entry: Entry, folder: pathlib.Path, frozen: Mapping, keep: pathlib.P
         shutil.copytree(check, keep / entry.attempt, dirs_exist_ok=True)
     said = _said_by(folder)
     apart = [f"the ledger has another {key!r} for {entry.attempt} than its packed file" for key in said if key in row and row[key] != said[key]]
-    asked = frozen["comparisons"].get(entry.comparison)
+    asked = series.entries(frozen).get(entry.comparison)
     if asked and judge.CLAIM in answer and not judge.barred(asked) and (less := judge.short(answer, asked)):
         path = asked["case file"]["path"]
         apart.append(f"transfer.json says that {path} asks for all that the authors claim. {entry.attempt} shows that it does not: {less}")
@@ -920,10 +926,14 @@ def _against(entry: Entry, answer: Mapping) -> str:
 # ---------------------------------------------------------- the command line
 
 
+#: The groups of comparisons that the command line knows by an option of their own.
+WHOLE = ("public", "paper", "further")
+
+
 def _named(options: argparse.Namespace, requested: Sequence[str] = ()) -> list[str]:
     """The comparisons that the command line speaks of. None of them means the ones that the series asks for."""
-    if options.public or options.paper:
-        return series.members(["public" if options.public else "paper"])
+    if groups := [name for name in WHOLE if getattr(options, name)]:
+        return series.members(groups)
     return list(requested) if options.requested else [known(name, options.variant) for name in options.names]
 
 
@@ -1046,6 +1056,7 @@ def main() -> int:
     parser.add_argument("--variant", help="replace a program, or compare more, as contracts.toml says")
     parser.add_argument("--public", action="store_true", help="the twenty comparisons that anybody can try")
     parser.add_argument("--paper", action="store_true", help="all 59 comparisons")
+    parser.add_argument("--further", action="store_true", help="the cases of further.toml, which are not among the 59")
     parser.add_argument("--requested", action="store_true", help="all that the series asks for")
     parser.add_argument("--series", help="a frozen series, or 'trial'. Without it, the one that the plan names")
     parser.add_argument("--pending", action="store_true", help="run: leave out the comparisons that this series has settled")
@@ -1067,8 +1078,8 @@ def main() -> int:
     AT_ONCE = options.at_once
     if options.variant and len(options.names) != 1:
         parser.error("--variant goes with one case")
-    if options.action == "run" and options.public + options.paper + options.requested + bool(options.names) != 1:
-        parser.error("name some cases, or say --requested, --public or --paper")
+    if options.action == "run" and sum(getattr(options, name) for name in WHOLE) + options.requested + bool(options.names) != 1:
+        parser.error("name some cases, or say --requested, --public, --paper or --further")
     if options.action == "publish" and not (options.ledger_at and options.packs_at):
         parser.error("publish needs --ledger-at and --packs-at")
     if options.every and _named(options):

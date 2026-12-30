@@ -318,7 +318,7 @@ def problems_of(entry: Entry, frozen: Mapping, logged: bool, done: bool, name: s
     one, said = entry.attempt, entry.problems
     if not re.fullmatch(rf"\d{{8}}T\d{{6}}Z-.+-{re.escape(name)}", one):
         said.append(f"{one} does not have the name of an attempt of the series {name}")
-    if entry.comparison not in frozen["comparisons"]:
+    if entry.comparison not in series.entries(frozen):
         said.append(f"{one} is about {entry.comparison!r}, and there is no such comparison")
     if entry.row is None and entry.published is not None:
         said.append(f"{one} was published, and it is gone from the ledger")

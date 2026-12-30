@@ -6,9 +6,12 @@ import re
 import candidate
 import checker
 import contracts
+import judge
 import pytest
 import report
 import series
+
+import cases
 
 REAL = checker.ledger()
 SERIES = candidate.PLAN["series"]
@@ -40,7 +43,7 @@ def standing(monkeypatch):
         answers = {}
         for row in rows:
             answers.setdefault(row["comparison"], []).append((row["attempt"], row["budget"], row))
-        decisions = {name: candidate.decision(name, FROZEN, answers.get(name, [])) for name in FROZEN["comparisons"]}
+        decisions = {name: candidate.decision(name, FROZEN, answers.get(name, [])) for name in series.entries(FROZEN)}
         head = {"series": SERIES, "requested": FROZEN["requested"], "published in": None, "checked by": None, "problems": []}
         monkeypatch.setattr(report, "series_now", lambda: {**head, "attempts": list(rows), "decisions": decisions})
         return report.data()
@@ -98,17 +101,19 @@ def test_help_purpose_and_meaning_are_facts_of_their_own():
 
 
 def test_only_the_59_comparisons_enter_a_score(standing):
-    """The five variants have a table of their own. A run of one of them, or of something that nobody defined, changes no number."""
-    others = [a_run("s000-gcc-wrong-lane", "DIFFERENT"), a_run("vdotr-gcc-sum", "EQUIVALENT"), a_run("an-example-of-our-own", "EQUIVALENT")]
+    """The variants and the further cases have tables of their own. A run of one of them, or of something that nobody defined, changes no number."""
+    others = [a_run("s000-gcc-wrong-lane", "DIFFERENT"), a_run("vdotr-gcc-sum", "EQUIVALENT"), a_run("mix-words-lanes", "EQUIVALENT")]
+    others.append(a_run("an-example-of-our-own", "EQUIVALENT"))
     before, after = standing(), standing(*others)
     assert {row["comparison"] for row in others} & set(contracts.names()) == set()
     assert [run["comparison"] for run in after["runs"]] == [row["comparison"] for row in others]
-    # What is still to do is no score. It can get shorter, because the series asks for the variants as well.
+    # What is still to do is no score. It can get shorter, because the series asks for the variants and the further cases as well.
     todo = {"before": set(before["now"].pop("unsettled")), "after": set(after["now"].pop("unsettled"))}
-    assert todo["before"] - todo["after"] <= set(contracts.variants()) and todo["after"] <= todo["before"]
+    assert todo["before"] - todo["after"] == {row["comparison"] for row in others[:-1]} and todo["after"] <= todo["before"]
     for part in ("now", "gates", "rows", "before", "reference"):
         assert after[part] == before[part], part
     assert after["variants"].keys() == set(contracts.variants()) and after["variants"] != before["variants"]
+    assert after["further"].keys() == cases.FURTHER.keys() and after["further"] != before["further"]
 
 
 def test_nothing_attempted_is_not_the_same_as_nothing_proved(ledger):
@@ -137,7 +142,7 @@ def test_without_a_run_of_the_present_tool_the_page_says_so(standing):
     none = {"shown": [], "open": {}}
     now = {"series": SERIES, "attempted": 0, "proved": [], "pending": contracts.names()}
     now |= {"besides": {"safety": none, "termination": none}, "abstract": {}}
-    assert {key: found["now"][key] for key in now} == now and found["now"]["unsettled"] == [*contracts.names(), *contracts.variants()]
+    assert {key: found["now"][key] for key in now} == now and found["now"]["unsettled"] == [*contracts.names(), *contracts.variants(), *cases.FURTHER]
     page = report.page(found)
     assert "**InvVexAlign now:** 0 of 59 attempted, 0 proved, 59 pending." in page and "There is no run yet." in page
     assert all(row["now"] == report.NOT_RUN and row["now attempts"] == [] for row in found["rows"])
@@ -228,7 +233,29 @@ def test_the_unsettled_comparisons_are_the_ones_that_pending_would_run(standing)
     """Both ask for the decision, so a run that does not count leaves its comparison unsettled. It is no longer pending, because it was tried."""
     found = standing(a_run("s000-gcc", "EQUIVALENT"), a_run("strlen", state="timed_out", reason="stopped after 900 seconds"))
     assert "strlen" in found["now"]["unsettled"] and "strlen" not in found["now"]["pending"]
-    assert len(found["now"]["unsettled"]) == 58 + len(contracts.variants()) and "s000-gcc" not in found["now"]["unsettled"]
+    assert len(found["now"]["unsettled"]) == 58 + len(contracts.variants()) + len(cases.FURTHER) and "s000-gcc" not in found["now"]["unsettled"]
+
+
+def test_the_comparisons_beyond_the_59_have_a_table_with_the_answer_that_each_one_needs(standing):
+    """An UNKNOWN can be right. Then it says so, and it needs its reason. The others are open, or say why their run does not count."""
+    right, wrong, again = "a load is outside the public region", "no alignment was found", {judge.AGAIN: judge.SAME}
+    found = standing(
+        a_run("strlen-strict", "EQUIVALENT"),
+        a_run("mix-words-lanes-wrong-arm", "DIFFERENT"),
+        a_run("strlen-strict-any-address", "UNKNOWN", reason=right, **again),
+        a_run("strlen-strict-no-padding", "UNKNOWN", reason=wrong, **again),
+    )
+    page = report.page(found)
+    table = page.partition("## Beyond the 59\n")[2].partition("\n## ")[0]
+    assert f"These {len(cases.FURTHER)} comparisons are not in the paper" in table and "3 of them have a run with the right answer." in table
+    cells = [[cell.strip() for cell in line.strip("|").split("|")] for line in table.splitlines() if line.startswith("| ")]
+    rows = {name: rest for name, *rest in cells[2:]}
+    assert rows["strlen-strict"] == ["4.3-strlen, 6.3-strlen, N04", "`EQUIVALENT`", "proved, 12 s"]
+    assert rows["mix-words-lanes-wrong-arm"] == ["E02", "`DIFFERENT`", "different, 12 s"]
+    assert rows["strlen-strict-any-address"][1:] == ["`UNKNOWN`", "unknown, as it should be, 12 s"]
+    assert rows["strlen-strict-no-padding"][1:] == ["`UNKNOWN`", f"does not count: UNKNOWN: {wrong}"]
+    assert rows["dot-words-lanes"][1:] == ["`EQUIVALENT`", "not run yet"] and len(rows) == len(cases.FURTHER)
+    assert "Proofs that count: `strlen-strict`." in page and "confirmed on both programs: `mix-words-lanes-wrong-arm`." in page
 
 
 def test_the_page_shows_the_runs_of_earlier_versions_apart():

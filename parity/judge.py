@@ -12,6 +12,8 @@ An attempt is a folder that anybody could have written. So nothing in it is take
   authors' claim follows from it, for the functions and the contract in the evidence (transfer.py).
   transfer.json has the same answer about the case file. It can keep a run from counting, but no run
   counts because of it.
+* Nothing in the evidence can show that the tool has no answer. So where UNKNOWN is the right one, the
+  tool has to give it here once more, and for the reason that the frozen record has.
 
 The answer has a state. ``finished`` means that there is a verdict, and that both checks bear it out.
 ``invalid_evidence`` means that something is missing, altered or at odds. ``unchecked`` means that a check
@@ -26,6 +28,7 @@ checksums say. So a later process checks the evidence again.
 
 from __future__ import annotations
 
+import dataclasses
 import datetime
 import json
 import os
@@ -46,13 +49,16 @@ from series import ROOT, SOURCES, sha256
 
 from invexalign import bundle
 from invexalign.bundle import SCHEMA, load_json
-from invexalign.solver import SAT, UNSAT, SolverMissing, find_bitwuzla
+from invexalign.outcome import GROWTH
+from invexalign.solver import SAT, UNSAT, Budget, SolverMissing, find_bitwuzla
 
 HERE = pathlib.Path(__file__).resolve().parent
 #: For each comparison, what the solver once said about its case file: whether a proof for it is a proof of the authors' claim.
 TRANSFER = HERE / "transfer.json"
 #: The place in an answer that says whether the authors' claim follows from a proof, and what stands there if it does.
 CLAIM, FOLLOWS = "authors' claim", "follows"
+#: The place in an answer that says whether the tool still has none where it should have none, and what stands there if that is so.
+AGAIN, SAME = "asked again", "the same answer"
 SEAL, RUNNER = "complete", "runner.json"
 
 EQUIVALENT, DIFFERENT, UNKNOWN = "EQUIVALENT", "DIFFERENT", "UNKNOWN"
@@ -176,7 +182,7 @@ def shaped(data: object, shape: Mapping, what: str) -> None:
 
 def command(frozen: Mapping, name: str, budget: Mapping, python: str, attempt: str) -> list[str]:
     """What an attempt has to run, word by word."""
-    words = {"python": python, "attempt": attempt, "case": frozen["comparisons"][name]["case file"]["path"], **budget}
+    words = {"python": python, "attempt": attempt, "case": series.entries(frozen)[name]["case file"]["path"], **budget}
     return [word.format_map(words) for word in frozen["commands"]["verify"]]
 
 
@@ -193,10 +199,10 @@ def recorded(folder: pathlib.Path, frozen: Mapping) -> dict:
     need(record["attempt"] == folder.name, "the record belongs to an attempt of another name")
     need(record["series"] == frozen["series"], f"the attempt belongs to the series {record['series']}")
     need(record["frozen sha256"] == series.digest(frozen), "the attempt was made for another frozen record")
-    name = name_of(folder)
-    need(name in frozen["comparisons"], f"there is no comparison {name!r}")
+    name, entries = name_of(folder), series.entries(frozen)
+    need(name in entries, f"there is no comparison {name!r}")
     need(record["attempt"].endswith(f"-{name}-{record['series']}"), "the name of the attempt does not fit its comparison and series")
-    for part, wanted in (("comparison", frozen["comparisons"][name]), ("tool", frozen["tool"]), ("solver", frozen["solver"])):
+    for part, wanted in (("comparison", entries[name]), ("tool", frozen["tool"]), ("solver", frozen["solver"])):
         if other := series.differences(record[part], wanted):
             need(False, f"the {part} is not the one that was frozen: {', '.join(other)}")
     shaped(record["revision"], REVISION, "the revision")
@@ -234,7 +240,7 @@ def evidence_of(folder: pathlib.Path, record: Mapping, frozen: Mapping) -> dict:
     manifest = bundle / "manifest.json"
     need(manifest.is_file(), "the evidence has no manifest")
     need(sha256(manifest.read_bytes()) == run["manifest sha256"], "the evidence is not the one that the run left behind")
-    case = tomllib.loads(case_file(frozen["comparisons"][name_of(folder)]).read_text())
+    case = tomllib.loads(case_file(series.entries(frozen)[name_of(folder)]).read_text())
     if other := series.differences(load_json(bundle / "case.json"), case):
         need(False, f"the evidence is about another case, or about one with other settings: {', '.join(other)}")
     result, index = load_json(bundle / "result.json"), load_json(bundle / "obligations" / "index.json")
@@ -247,7 +253,10 @@ def evidence_of(folder: pathlib.Path, record: Mapping, frozen: Mapping) -> dict:
     solver, packages = frozen["solver"], frozen["tool"]["packages"]
     said = {"name": solver["name"], "version": solver["version"], "options": []}
     need((index["solver"], index["second solver"]) == (said, None), "the evidence names another solver, or other options for it")
-    need(index["budget"] == {"timeout_ms": 1000 * budget["query_seconds"], "memory_mb": budget["memory_mb"]}, "the questions had other limits than the budget")
+    if "steps" in budget:  # Before the series m5 a search had one step, and neither the plan nor the evidence speaks of it.
+        need(result["search"]["at most"] == {"steps": budget["steps"]}, "the search had other limits than the budget")
+    allowed = [Budget(1000 * budget["query_seconds"], budget["memory_mb"]).grown(GROWTH**step) for step in range(budget.get("steps", 1))]
+    need(index["budget"] in map(dataclasses.asdict, allowed), "the questions had other limits than any step of the search may have")
     used = {name: result["versions"].get(name) for name in (*packages, solver["name"])}
     need(used == {**packages, solver["name"]: solver["version"]}, "the evidence was made with other versions of the packages or of the solver")
     return {"verdict": verdict, "reason": result["reason"], "manifest sha256": run["manifest sha256"]}
@@ -278,6 +287,21 @@ def _environment(solver: str, packages: bool) -> dict[str, str]:
     return {**plain, **kept, "PYTHONPATH": str(SOURCES)} if packages else plain
 
 
+def _new_process(words: list[str], log: pathlib.Path, environment: Mapping[str, str], seconds: float) -> int:
+    """How a new process ends. When its time is over, it is stopped with all that it has started."""
+    with log.open("wb") as out:
+        started = subprocess.Popen(words, stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=ROOT, env=environment, start_new_session=True)
+        clock = threading.Timer(seconds, lambda: os.killpg(started.pid, signal.SIGKILL))
+        clock.start()
+        status = started.wait()
+        clock.cancel()
+    return status
+
+
+def _last(log: pathlib.Path) -> str:
+    return (log.read_text(errors="replace").strip().splitlines()[-1:] or ["no output"])[0]
+
+
 def ask(bundle: pathlib.Path, case: pathlib.Path, out: pathlib.Path, solver: str, jobs: int, seconds: float) -> dict:
     """Both checks of some evidence, one after the other in new processes, and what each of them reported."""
     commands = {
@@ -286,21 +310,27 @@ def ask(bundle: pathlib.Path, case: pathlib.Path, out: pathlib.Path, solver: str
     }
     found = {}
     for name, words in commands.items():
-        report = out / f"{name}.json"
-        with (out / f"{name}.log").open("wb") as log:
-            process = subprocess.Popen(
-                [*words, "--report", str(report)], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=ROOT,
-                env=_environment(solver, packages=name == CHECKS[1]), start_new_session=True,
-            )  # fmt: skip
-            clock = threading.Timer(seconds, lambda pid=process.pid: os.killpg(pid, signal.SIGKILL))
-            clock.start()
-            status = process.wait()
-            clock.cancel()
+        report, log = out / f"{name}.json", out / f"{name}.log"
+        status = _new_process([*words, "--report", str(report)], log, _environment(solver, packages=name == CHECKS[1]), seconds)
         if not report.is_file():
-            last = (out / f"{name}.log").read_text(errors="replace").strip().splitlines()[-1:] or ["no output"]
-            raise Unfinished(f"the check {name} ended with status {status} and without a report: {last[0]}")
+            raise Unfinished(f"the check {name} ended with status {status} and without a report: {_last(log)}")
         found[name] = {"exit status": status, **load_json(report)}
     return found
+
+
+def repeated(name: str, budget: Mapping, frozen: Mapping, out: pathlib.Path, solver: str) -> dict:
+    """What the tool says today about a comparison, when it runs once more with the command on record.
+
+    A proof and a difference have evidence that somebody else can check. That the tool found nothing is only a sentence in
+    a file, and anybody can write one.
+    """
+    log, evidence = out / f"{AGAIN}.log", out / "bundle"
+    status = _new_process(command(frozen, name, budget, sys.executable, str(out)), log, _environment(solver, packages=True), budget["seconds"])
+    if status not in STATUS.values():
+        raise Unfinished(f"the tool ran once more, ended with status {status} and gave no answer: {_last(log)}")
+    said = load_json(evidence / "result.json")
+    shutil.rmtree(evidence)
+    return {"exit status": status, "verdict": said["verdict"], "reason": said["reason"]}
 
 
 def _stamp() -> str:
@@ -326,13 +356,16 @@ def checked(folder: pathlib.Path, seal: str, frozen: Mapping, solver: pathlib.Pa
     place = store / folder.name
     if not fresh and (earlier := _earlier(place, identity)):
         return earlier
-    limits = frozen["plan"]["budgets"][load_json(folder / "record.json")["budget"]]
-    case, kept = case_file(frozen["comparisons"][name_of(folder)]), place / _stamp()
+    record, name = load_json(folder / "record.json"), name_of(folder)
+    limits, entry = frozen["plan"]["budgets"][record["budget"]], series.entries(frozen)[name]
+    case, kept = case_file(entry), place / _stamp()
     with tempfile.TemporaryDirectory() as scratch:
         out = pathlib.Path(scratch) / "check"
         out.mkdir()
-        found = ask(folder / "bundle", case, out, str(solver), limits["jobs"], limits["seconds"])
-        (out / "check.json").write_text(json.dumps({"identity": identity, "checks": found}, indent=1) + "\n")
+        found = {"identity": identity, "checks": ask(folder / "bundle", case, out, str(solver), limits["jobs"], limits["seconds"])}
+        if entry["expected"] == UNKNOWN and record["run"]["exit status"] == STATUS[UNKNOWN]:
+            found[AGAIN] = repeated(name, limits, frozen, out, str(solver))
+        (out / "check.json").write_text(json.dumps(found, indent=1) + "\n")
         write_seal(out)
         _MADE_HERE.add(sealed(out))
         place.mkdir(parents=True, exist_ok=True)
@@ -379,7 +412,8 @@ def objections(checks: Mapping, evidence: Mapping, entry: Mapping, solver: Mappi
             yield "no independent engine confirms the difference on both programs"
         yield from again["open"]
         # A fault that stops one function on another input is no part of the verdict. But nobody may settle a doubt about it by looking away.
-        if (fault := again.get("signal contrast")) and fault["doubt"]:
+        # That does not go for an input that no engine can run, such as one with an address that no process can use.
+        if (fault := again.get("signal contrast")) and fault["doubt"] and not fault["not run"]:
             yield f"on another input {fault['what']}, but {fault['doubt']}"
 
 
@@ -416,13 +450,15 @@ def judge(folder: pathlib.Path, frozen: Mapping, solver: Callable[[], pathlib.Pa
         record = recorded(folder, frozen)
         if ended := ending(folder, record["run"]):
             return ended
-        evidence, entry = evidence_of(folder, record, frozen), frozen["comparisons"][name_of(folder)]
+        evidence, entry = evidence_of(folder, record, frozen), series.entries(frozen)[name_of(folder)]
         check = checked(folder, seal, frozen, solver(), store, fresh)
-        checks = load_json(check / "check.json")["checks"]
+        found = load_json(check / "check.json")
+        checks = found["checks"]
         if problems := [told(problem) for problem in objections(checks, evidence, entry, frozen["solver"])]:
             return {"state": INVALID, "reason": problems[0], "problems": problems, "check": check.name}
-        # The paper says nothing about a variant.
-        about = {CLAIM: claim(folder / "bundle", entry, solver())} if evidence["verdict"] == EQUIVALENT and entry["variant"] is None else {}
+        about = {CLAIM: claim(folder / "bundle", entry, solver())} if evidence["verdict"] == EQUIVALENT and of_the_authors(entry) else {}
+        if AGAIN in found:
+            about[AGAIN] = SAME if fits(found[AGAIN], entry) else f"today the tool says {found[AGAIN]['verdict']}: {found[AGAIN]['reason']}"
     except (Unfinished, SolverMissing) as problem:
         return {"state": UNCHECKED, "reason": told(problem)}
     except (Contradiction, OSError, ValueError, KeyError, TypeError, AttributeError) as problem:
@@ -444,13 +480,31 @@ def judge(folder: pathlib.Path, frozen: Mapping, solver: Callable[[], pathlib.Pa
 
 def counts(judged: Mapping, entry: Mapping) -> bool:
     """Whether an attempt gives the answer that its comparison should have, by itself, with evidence that holds, to the whole question."""
-    fits = judged["state"] == FINISHED and judged["verdict"] == entry["expected"]
-    return fits and judged["assistance"] == series.AUTOMATIC and not barred(entry) and not short(judged, entry)
+    right = judged["state"] == FINISHED and fits(judged, entry)
+    return right and judged["assistance"] == series.AUTOMATIC and not barred(entry) and not short(judged, entry) and not hearsay(judged, entry)
+
+
+def fits(said: Mapping, entry: Mapping) -> bool:
+    """Whether an answer is the one that a comparison needs. In a few it is UNKNOWN, and then the reason has to be the one on record."""
+    return said["verdict"] == entry["expected"] and entry.get("because", "") in said["reason"]
+
+
+def hearsay(judged: Mapping, entry: Mapping) -> str:
+    """Why an UNKNOWN shows nothing where it would be the right answer, or nothing. It counts only if the tool still says so."""
+    if entry["expected"] != UNKNOWN:
+        return ""
+    said = judged.get(AGAIN, "nobody has asked the tool again")
+    return "" if said == SAME else said
+
+
+def of_the_authors(entry: Mapping) -> bool:
+    """Whether the paper claims something about a comparison. It says nothing about the further cases and our variants."""
+    return "for" not in entry and entry["variant"] is None
 
 
 def short(judged: Mapping, entry: Mapping) -> str:
     """Why an answer shows less than the authors claim, or nothing. If it does not say that all of the claim follows, that is a reason."""
-    if entry["variant"] is not None:
+    if not of_the_authors(entry):
         return ""  # The paper says nothing about it.
     said = judged.get(CLAIM, "nobody has asked the solver whether the authors' claim follows from it")
     return "" if said == FOLLOWS else said
@@ -469,7 +523,7 @@ def _narrower(entry: Mapping) -> str:
 
     If the record says that it would, that alone gives no credit. ``claim`` asks again for each proof.
     """
-    if entry["variant"] is not None:
+    if not of_the_authors(entry):
         return ""  # The paper says nothing about it.
     found = load_json(TRANSFER)["comparisons"].get(entry["case"], {}) if TRANSFER.is_file() else {}
     if (found.get("contract"), found.get("case")) != (entry["contract"]["sha256"], entry["case file"]["sha256"]):

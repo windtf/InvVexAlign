@@ -1,0 +1,167 @@
+"""The comparisons beyond the 59: a strict contract for the string lengths, and loops with vectors on both processors.
+
+They go through the same series, the same runner and the same judge as the 59. Nobody else has published an answer to
+them, so further.toml says which one is right. The tool sees neither that table nor the answer, and no score of the 59
+knows them.
+"""
+
+import json
+import re
+
+import acceptance
+import candidate
+import contracts
+import judge
+import pytest
+import series
+import strict
+import wider
+from candidate import Places
+from disposable import fit
+
+import cases
+from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED
+
+FROZEN = series.now(series.TRIAL)
+#: Where a function can read outside its memory, there is nothing to prove and nothing to refute.
+OUTSIDE = "strlen-strict-any-address"
+#: What each case with the strict contract is about, as an answer. test_parity_strlen.py shows that these answers are right.
+STRICT = {
+    "strlen-strict": EQUIVALENT,
+    "strlen-strict-one-short": DIFFERENT,
+    "strlen-strict-skipped-zero": DIFFERENT,
+    OUTSIDE: UNDECIDED,
+    "strlen-strict-no-padding": UNDECIDED,
+}
+#: One comparison for each answer. The others run for the record.
+SMALL = {"strlen-strict": EQUIVALENT, "mix-lanes-lanes-wrong-x86": DIFFERENT, OUTSIDE: UNDECIDED}
+
+
+def finished(verdict, reason="", assistance=series.AUTOMATIC, again=judge.SAME):
+    said = {"state": judge.FINISHED, "verdict": verdict, "reason": reason, "assistance": assistance, "claims": [], "open": {}, "obligations": 1}
+    return said | ({judge.AGAIN: again} if verdict == UNDECIDED and again else {})
+
+
+# -------------------------------------------------------- the table and the record
+
+
+def test_the_table_has_every_case_that_the_scripts_write_and_its_answer():
+    assert STRICT.keys() == strict.WANTED.keys()
+    wanted = {f"strict/{name}.toml": verdict for name, verdict in STRICT.items()}
+    wanted |= {f"wider/{name}.toml": DIFFERENT if wrong else EQUIVALENT for name, *_, wrong in wider.names()}
+    assert {row["file"]: row["verdict"] for row in cases.FURTHER.values()} == wanted and len(wanted) == 25
+    assert all(cases.path(name) == cases.HERE / row["file"] and cases.path(name).stem == name for name, row in cases.FURTHER.items())
+    assert {name: cases.needs(name) for name in SMALL} == SMALL
+    assert cases.path("s000-gcc") == cases.CASES / "s000-gcc.toml" and cases.needs("s000-gcc-wrong-lane") == DIFFERENT
+
+
+def test_no_case_file_says_anything_about_its_answer():
+    for name in cases.FURTHER:
+        assert not re.search(r"EQUIVALENT|DIFFERENT|UNKNOWN|align(ment)?\s*=\s*\"|invariant|ratio", cases.path(name).read_text()), name
+
+
+def test_every_case_stands_for_a_condition_of_the_contract():
+    known = acceptance.conditions()
+    assert {one for row in cases.FURTHER.values() for one in row["for"]} <= known.keys()
+
+
+def test_an_unknown_answer_needs_its_reason_and_no_other_answer_has_one():
+    assert all(bool(row.get("because")) == (row["verdict"] == UNDECIDED) for row in cases.FURTHER.values())
+
+
+def test_they_are_on_record_next_to_the_59_and_none_is_one_of_them():
+    further, paper = FROZEN["further"], FROZEN["comparisons"]
+    assert further.keys() == cases.FURTHER.keys() and not further.keys() & paper.keys()
+    assert series.entries(FROZEN) == {**paper, **further} and series.members(["paper", "variants", "further"]) == FROZEN["requested"] == [*paper, *further]
+    assert all(entry["case file"]["sha256"] == series.sha256(cases.path(name).read_bytes()) for name, entry in further.items())
+    assert all(entry["assistance"] == series.AUTOMATIC and not entry["exceptions"] and not judge.barred(entry) for entry in further.values())
+    assert {name for name, entry in series.entries(FROZEN).items() if judge.of_the_authors(entry)} == {*contracts.names()}
+
+
+def test_an_earlier_series_has_none_of_them():
+    old = series.frozen("m4c")
+    assert "further" not in old and series.entries(old) == old["comparisons"]
+
+
+# ------------------------------------------------------------- what counts
+
+
+@pytest.mark.parametrize(
+    ("name", "answer", "why"),
+    [
+        (OUTSIDE, finished(UNDECIDED, "a load is outside the public region"), ""),
+        (OUTSIDE, finished(UNDECIDED, "no alignment was found"), "UNKNOWN: no alignment was found"),
+        (OUTSIDE, finished(UNDECIDED, "a load is outside the public region", again=""), "nobody has asked the tool again"),
+        (OUTSIDE, finished(UNDECIDED, "a load is outside the public region", again="today the tool says EQUIVALENT"), "today the tool says EQUIVALENT"),
+        (OUTSIDE, finished(EQUIVALENT, "a load is outside the public region"), "EQUIVALENT: a load is outside the public region"),
+        (OUTSIDE, {"state": "timed_out", "reason": "outside the public region"}, "timed_out: outside the public region"),
+        ("strlen-strict", finished(UNDECIDED, "a load is outside the public region"), "UNKNOWN: a load is outside the public region"),
+        ("strlen-strict", finished(EQUIVALENT), ""),
+        ("strlen-strict", finished(EQUIVALENT, assistance=series.ASSISTED), "the search was assisted"),
+        ("s000-gcc", finished(UNDECIDED, "outside the public region"), "UNKNOWN: outside the public region"),
+    ],
+)
+def test_unknown_counts_only_where_it_is_right_and_only_for_its_reason(name, answer, why):
+    found = candidate.decision(name, FROZEN, [("1", "standard", answer)])
+    assert found == {"counts": None if why else "1", "why": why, "excluded": {"1": why} if why else {}}
+
+
+def test_nobody_asks_whether_the_authors_claim_follows_from_such_a_proof():
+    """They claim nothing about it. One of the 59 needs that answer."""
+    proof = finished(EQUIVALENT)
+    assert judge.counts(proof, FROZEN["further"]["strlen-strict"]) and not judge.counts(proof, FROZEN["comparisons"]["strlen"])
+
+
+@pytest.mark.parametrize(("reason", "budgets"), [("a load is outside the public region", 1), ("no alignment was found", 2)])
+def test_a_longer_search_adds_nothing_to_the_right_unknown(monkeypatch, reason, budgets):
+    used = []
+    monkeypatch.setattr(candidate, "attempt", lambda name, budget, *_: used.append(budget))
+    monkeypatch.setattr(candidate, "judged", lambda *_: finished(UNDECIDED, reason))
+    candidate.run(OUTSIDE, FROZEN, say=lambda _: None)
+    assert used == FROZEN["plan"]["order"][:budgets]
+
+
+# ---------------------------------------------------------------- the runs
+
+
+def test_the_command_line_knows_them(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["candidate.py", "run", "--further", "--dry-run", "--series", "trial"])
+    assert candidate.main() == 0
+    assert re.findall(r"candidate: (\S+) would run", capsys.readouterr().out) == [*cases.FURTHER]
+    monkeypatch.setattr("sys.argv", ["candidate.py", "run", "strlen-strict", "--variant", "sum", "--series", "trial"])
+    assert candidate.main() == 3 and "there is no comparison 'strlen-strict'" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("name", SMALL)
+def test_one_of_each_kind_runs_and_is_judged_like_the_59(tmp_path, name):
+    places = Places(work=tmp_path)
+    folder = candidate.attempt(name, "standard", FROZEN, places, lambda _: None)
+    found, entry = candidate.judged(folder, FROZEN, places), FROZEN["further"][name]
+    assert (found["state"], found["verdict"], found["assistance"]) == (judge.FINISHED, SMALL[name], series.AUTOMATIC)
+    assert judge.counts(found, entry) and judge.CLAIM not in found
+    assert candidate.decided([name], FROZEN, places)[name] == {"counts": folder.name, "why": "", "excluded": {}}
+    # Only where the right answer is UNKNOWN does the judge need a second run of the tool.
+    assert found.get(judge.AGAIN) == (judge.SAME if name == OUTSIDE else None)
+
+
+def test_a_file_cannot_show_that_the_tool_has_no_answer(monkeypatch, tmp_path):
+    """Somebody writes into the evidence what the record wants to read, and makes every digest fit. No check can object to that, but the tool does."""
+    monkeypatch.setitem(cases.FURTHER[OUTSIDE], "because", "no alignment was found")
+    frozen, places = series.now(series.TRIAL), Places(work=tmp_path)
+    folder, entry = candidate.attempt(OUTSIDE, "standard", frozen, places, lambda _: None), frozen["further"][OUTSIDE]
+    honest = candidate.judged(folder, frozen, places)
+    assert honest["state"] == judge.FINISHED and honest["reason"].startswith("safety failure in ") and not judge.fits(honest, entry)
+
+    result = folder / "bundle" / "result.json"
+    result.write_text(json.dumps(json.loads(result.read_text()) | {"reason": "no alignment was found"}))
+    fit(folder)
+    found = candidate.judged(folder, frozen, places)
+    assert (found["state"], found["reason"]) == (judge.FINISHED, "no alignment was found") and judge.fits(found, entry)
+    assert found[judge.AGAIN] == f"today the tool says UNKNOWN: {honest['reason']}" and not judge.counts(found, entry)
+    assert candidate.decided([OUTSIDE], frozen, places)[OUTSIDE] == {"counts": None, "why": found[judge.AGAIN], "excluded": {folder.name: found[judge.AGAIN]}}
+
+
+def test_a_tool_that_does_not_come_to_an_end_leaves_the_run_unchecked(tmp_path):
+    hasty = FROZEN["plan"]["budgets"]["standard"] | {"seconds": 0.1}
+    with pytest.raises(judge.Unfinished, match=r"^the tool ran once more, ended with status -9 and gave no answer: "):
+        judge.repeated(OUTSIDE, hasty, FROZEN, tmp_path, str(candidate.solver_here()))
