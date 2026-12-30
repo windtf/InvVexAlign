@@ -33,6 +33,7 @@ import tarfile
 import tempfile
 import tomllib
 import xml.etree.ElementTree as ElementTree
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PLAN = ROOT / "docs" / "review.toml"
@@ -154,17 +155,19 @@ def run(commit: str, folder: pathlib.Path, tests: list[str], report: pathlib.Pat
 
 
 def sides(finding: dict) -> tuple[list[Side], Side]:
-    """How the tests of a finding end on each commit that had the fault, and on today's code."""
+    """How the tests of a finding end on each commit that had the fault, and on today's code. All of them run at the same time."""
     with tempfile.TemporaryDirectory() as scratch:
-        olds = []
+        places = {}
         for commit in (finding["before"], *finding.get("also", [])):
-            old = pathlib.Path(scratch) / commit[:8]
+            old = places[commit] = pathlib.Path(scratch) / commit[:8]
             unpack(commit, old)
             bring(finding["take"], old)
             for name, text in added(commit).items():
                 (old / name).write_text(text)
-            olds.append(run(commit, old, finding["tests"], pathlib.Path(scratch) / f"{commit[:8]}.xml"))
-        return olds, run(git("rev-parse", "HEAD"), ROOT, finding["tests"], pathlib.Path(scratch) / "after.xml")
+        with ThreadPoolExecutor() as at_once:
+            olds = [at_once.submit(run, commit, old, finding["tests"], old.with_suffix(".xml")) for commit, old in places.items()]
+            now = at_once.submit(run, git("rev-parse", "HEAD"), ROOT, finding["tests"], pathlib.Path(scratch) / "after.xml")
+            return [side.result() for side in olds], now.result()
 
 
 def is_control(finding: dict, test: str) -> bool:
