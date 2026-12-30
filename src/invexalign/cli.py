@@ -157,7 +157,9 @@ def _recheck(options: argparse.Namespace) -> int:
 
         def lifter(bundle, side):  # type: ignore[no-untyped-def]
             entry, base = getattr(bundle.case, side), IMAGE_BASES[side == "right"]
-            return lift(bundle.folder / "functions" / f"{side}.bin", entry.symbol, entry.abi, base, bundle.case.contract)
+            # Another version may have begun more blocks than this one would. That does not change what the function does.
+            saved = bundle.problem.parties[side == "right"].function
+            return lift(bundle.folder / "functions" / f"{side}.bin", entry.symbol, entry.abi, base, bundle.case.contract, saved.beginnings())
 
     engines = _engines(options) if options.regenerate or options.native else ["lifted"]
     asked = load(options.case) if options.case else None

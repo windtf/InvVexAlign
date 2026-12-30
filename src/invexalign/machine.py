@@ -242,6 +242,10 @@ class Function:
     #: What the processor must have beyond the baseline of its instruction set, such as ``AVX2``.
     features: tuple[str, ...] = ()
 
+    def beginnings(self) -> list[int]:
+        """Where its blocks begin, counted from its first byte."""
+        return sorted(int(name, 16) for name in self.blocks if name != ENTRY)
+
     def successors(self, location: str) -> tuple[str, ...]:
         block = self.blocks.get(location)
         return tuple(leave.target for leave in block.exits) if block else ()

@@ -13,7 +13,7 @@ import importlib.metadata
 import logging
 import pathlib
 import platform
-from collections.abc import Collection, Iterator
+from collections.abc import Collection, Iterable, Iterator
 from dataclasses import dataclass
 from itertools import zip_longest
 from typing import Any
@@ -41,18 +41,21 @@ LARGEST_TABLE = 4096
 _ARCHITECTURES = {"x86_64": "AMD64", "aarch64": "AARCH64"}
 
 
-def lift(binary: pathlib.Path, symbol: str, abi: Abi, base: int = IMAGE_BASES[0], contract: Contract | None = None) -> Function:
+def lift(binary: pathlib.Path, symbol: str, abi: Abi, base: int = IMAGE_BASES[0], contract: Contract | None = None, cuts: Iterable[int] = ()) -> Function:
     """Read one function from an ELF file."""
-    return lift_symbol(open_binary(binary, abi, base), symbol, abi, contract)
+    return lift_symbol(open_binary(binary, abi, base), symbol, abi, contract, cuts)
 
 
-def lift_symbol(project: angr.Project, symbol: str, abi: Abi, contract: Contract | None = None) -> Function:
+def lift_symbol(project: angr.Project, symbol: str, abi: Abi, contract: Contract | None = None, cuts: Iterable[int] = ()) -> Function:
     """Read one function from an image that is already open.
 
     Code that uses a fixed address is refused, unless the contract names the memory there
     or it only reads bytes that nothing can write.
+
+    A block begins wherever a branch leads, and also at each offset in ``cuts``. That changes
+    how the function is written down, and not what it does.
     """
-    return _Lifter(project, symbol, abi, contract or Contract(())).function()
+    return _Lifter(project, symbol, abi, contract or Contract(()), cuts).function()
 
 
 def versions() -> dict[str, str]:
@@ -96,7 +99,7 @@ class _Code:
 
 
 class _Lifter:
-    def __init__(self, project: angr.Project, symbol: str, abi: Abi, contract: Contract):
+    def __init__(self, project: angr.Project, symbol: str, abi: Abi, contract: Contract, cuts: Iterable[int] = ()):
         self.project = project
         self.memory = contract.fixed
         self.historical = contract.profile == HISTORICAL
@@ -113,6 +116,7 @@ class _Lifter:
         if found is None or not found.is_function or found.is_import or not found.size:
             raise CaseError(f"{self.image.binary} has no function {symbol!r} of known size")
         self.code = range(found.rebased_addr, found.rebased_addr + found.size)
+        self.cuts = {self.code.start + offset for offset in cuts} & set(self.code)
         #: The parts of the image that nothing may write, because proofs take their contents for granted.
         self.fixed = tuple((s.min_addr, s.max_addr + 1) for s in self.image.segments if not s.is_writable or s.is_executable)
         for name, taken in self.memory.items():
@@ -194,7 +198,7 @@ class _Lifter:
 
     def _control_flow(self) -> dict[int, _Code]:
         """Decode from the first instruction until no branch leads anywhere new."""
-        leaders: set[int] = {self.code.start}
+        leaders: set[int] = {self.code.start, *self.cuts}
         while True:
             found: dict[int, _Code] = {}
             waiting = [self.code.start]

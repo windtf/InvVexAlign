@@ -6,7 +6,7 @@ import pytest
 from building import case, words
 from samples import SAMPLES
 
-from invexalign import bundle, isa
+from invexalign import bundle, isa, traces
 from invexalign.case import CaseError
 from invexalign.lift import IMAGE_BASES, lift, lift_symbol, open_binary
 from invexalign.machine import Function
@@ -50,6 +50,24 @@ def test_branches_name_the_block_they_lead_to():
     for binary, abi, branch in ((X86, isa.SYSV, "jne +0x20"), (ARM, isa.AAPCS64, "cbz w1, +0x2c")):
         text = [line for block in lift(binary, "flip_pairs", abi).blocks.values() for _, line in block.instructions]
         assert branch in text
+
+
+def test_a_block_can_begin_at_any_instruction():
+    """An earlier version of the lifter began more blocks, and its evidence is still about the same function."""
+    some = case(("x86_64", "bitflip.so", "flip_words"), ("x86_64", "bitflip.so", "flip_words"), {"P": 64, "N": 32}, [words("p", "P", "N")])
+    whole = lift(X86, "flip_words", isa.SYSV)
+    lines = [line.address for line in open_binary(X86, isa.SYSV, IMAGE_BASES[0]).arch.capstone.disasm(whole.code, 0)]
+    assert set(whole.beginnings()) < set(lines)
+    assert lift(X86, "flip_words", isa.SYSV, cuts=whole.beginnings()) == whole
+    # An offset inside an instruction changes nothing.
+    fine = lift(X86, "flip_words", isa.SYSV, cuts=range(len(whole.code) + 8))
+    assert fine.beginnings() == lines
+    problem = some.problem(whole, fine)
+    samples = traces.plan_samples(problem, some.tests)
+    assert len(samples) > 20
+    for sample in samples:
+        pair = traces.observe(problem, sample, 10_000)
+        assert pair is not None and traces.compare(problem, pair) is None
 
 
 def test_a_misaligned_stack_pointer_is_a_trap_on_aarch64_only():
