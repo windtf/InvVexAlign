@@ -1,0 +1,3755 @@
+{
+ "schema": 2,
+ "series": "m4c",
+ "frozen sha256": "a9c34143b6a4b6004c44a4e1a1145dbd4f9058cbd735cfc9076e860b42996ba4",
+ "attempts": [
+  {
+   "attempt": "20261230T124903Z-paper_example-m4c",
+   "comparison": "paper_example",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 108 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:49:03.687+00:00",
+    "wall seconds": 12.64,
+    "processor seconds": 24.5,
+    "peak memory of the largest process kB": 173280
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 48,
+     "blind": 48
+    },
+    "training states": 240,
+    "predicates tried": 1,
+    "facts dropped": 10,
+    "nodes": 3,
+    "edges": 6,
+    "facts kept": 9,
+    "obligations": {
+     "entry": 3,
+     "exits": 5,
+     "stack": 6,
+     "safety": 16,
+     "coverage": 8,
+     "preservation": 29,
+     "frame": 16,
+     "output": 23,
+     "rank": 2
+    },
+    "obligations that hold": 108,
+    "solver calls": 251,
+    "solver seconds": 21.63
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "heap": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "68c265dd590ca6cdce4350d9521ac3778f0b856e678792fec34b03172363c7c2",
+    "bytes": 124100
+   }
+  },
+  {
+   "attempt": "20261230T124934Z-strlen-m4c",
+   "comparison": "strlen",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 235 obligations of the equivalence claim hold, but not 27 of the 49 for other claims",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:49:34.230+00:00",
+    "wall seconds": 11.19,
+    "processor seconds": 13.43,
+    "peak memory of the largest process kB": 193484
+   },
+   "counters": {
+    "tests": {
+     "training": 76,
+     "held-out": 65,
+     "found by the solver": 1,
+     "blind": 64
+    },
+    "training states": 836,
+    "predicates tried": 3,
+    "facts dropped": 7,
+    "nodes": 4,
+    "edges": 17,
+    "facts kept": 18,
+    "obligations": {
+     "entry": 3,
+     "exits": 15,
+     "safety": 49,
+     "stack": 22,
+     "coverage": 54,
+     "preservation": 45,
+     "output": 96
+    },
+    "obligations that hold": 257,
+    "solver calls": 738,
+    "solver seconds": 4.647
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "branch": 7,
+    "congruence": 1,
+    "distance": 2,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "fcbfaebe9cafa186e3b60e17052fd9ca73051b1a4517d2526621beada84685ed",
+    "bytes": 220820
+   }
+  },
+  {
+   "attempt": "20261230T124949Z-aplas17-m4c",
+   "comparison": "aplas17",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 152 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:49:49.905+00:00",
+    "wall seconds": 23.49,
+    "processor seconds": 25.61,
+    "peak memory of the largest process kB": 245376
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 52,
+     "blind": 52
+    },
+    "training states": 1561,
+    "predicates tried": 13,
+    "facts dropped": 6,
+    "nodes": 3,
+    "edges": 6,
+    "facts kept": 11,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 30,
+     "safety": 37,
+     "coverage": 4,
+     "preservation": 36,
+     "output": 26,
+     "frame": 8,
+     "rank": 4
+    },
+    "obligations that hold": 152,
+    "solver calls": 322,
+    "solver seconds": 3.804
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "linear": 8,
+    "order": 1,
+    "pending stores": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "b4d64034b92822025286d64de2bda8ade03765570797485e2b4f4a57f4115736",
+    "bytes": 553292
+   }
+  },
+  {
+   "attempt": "20261230T125017Z-s000-gcc-m4c",
+   "comparison": "s000-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 86 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:50:17.669+00:00",
+    "wall seconds": 11.65,
+    "processor seconds": 12.33,
+    "peak memory of the largest process kB": 384564
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 13,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 14,
+     "coverage": 7,
+     "fault": 2,
+     "preservation": 27,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 86,
+    "solver calls": 166,
+    "solver seconds": 1.923
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 9,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "3da4f7f66a40d2b0c5996d96dd65ad32fdd8a5169aff8b495d54fdbfe918c11a",
+    "bytes": 881656
+   }
+  },
+  {
+   "attempt": "20261230T125032Z-s000-llvm-m4c",
+   "comparison": "s000-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 111 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:50:32.182+00:00",
+    "wall seconds": 8.22,
+    "processor seconds": 9.08,
+    "peak memory of the largest process kB": 376492
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 606,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 15,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 24,
+     "coverage": 13,
+     "fault": 4,
+     "preservation": 31,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 111,
+    "solver calls": 198,
+    "solver seconds": 2.169
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 10,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x7d",
+     "+0x80"
+    ]
+   },
+   "pack": {
+    "sha256": "b98d5c7fe2f89fa854169284545bc3fcb5a7f729ffcf17cf66d63358008cd69a",
+    "bytes": 886160
+   }
+  },
+  {
+   "attempt": "20261230T125043Z-s1112-gcc-m4c",
+   "comparison": "s1112-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 86 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:50:43.581+00:00",
+    "wall seconds": 9.44,
+    "processor seconds": 10.21,
+    "peak memory of the largest process kB": 385260
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 11,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 13,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 14,
+     "coverage": 7,
+     "fault": 2,
+     "preservation": 27,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 86,
+    "solver calls": 168,
+    "solver seconds": 1.894
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 2,
+    "heap": 1,
+    "linear": 9,
+    "order": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "3341fcc0a53a47003ed5358f97716cc43c5dd516b1080414bc6c5d692609bbb1",
+    "bytes": 897824
+   }
+  },
+  {
+   "attempt": "20261230T125055Z-s1112-llvm-m4c",
+   "comparison": "s1112-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 109 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:50:55.995+00:00",
+    "wall seconds": 8.82,
+    "processor seconds": 9.69,
+    "peak memory of the largest process kB": 376068
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 606,
+    "predicates tried": 11,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 14,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 24,
+     "coverage": 13,
+     "fault": 4,
+     "preservation": 29,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 109,
+    "solver calls": 200,
+    "solver seconds": 2.087
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 10,
+    "order": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0xaf",
+     "+0xb0"
+    ]
+   },
+   "pack": {
+    "sha256": "9f4d3c94c2ae8c1fe041d47a2f796b2225aa5284347019ef35eb473ec18da8d5",
+    "bytes": 901096
+   }
+  },
+  {
+   "attempt": "20261230T125108Z-s112-gcc-m4c",
+   "comparison": "s112-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 121 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:51:08.151+00:00",
+    "wall seconds": 11.05,
+    "processor seconds": 12.52,
+    "peak memory of the largest process kB": 391028
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1024,
+    "predicates tried": 11,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 14,
+    "obligations": {
+     "entry": 3,
+     "exits": 8,
+     "stack": 4,
+     "safety": 37,
+     "coverage": 13,
+     "fault": 2,
+     "preservation": 29,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 121,
+    "solver calls": 205,
+    "solver seconds": 3.032
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 3,
+    "heap": 1,
+    "linear": 8,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "3273084ccd6edc0b4c327e7d4fc8482afa5cd2a8f001b18bbe6af54a414cea07",
+    "bytes": 924344
+   }
+  },
+  {
+   "attempt": "20261230T125123Z-s112-llvm-m4c",
+   "comparison": "s112-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 69 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:51:23.273+00:00",
+    "wall seconds": 17.09,
+    "processor seconds": 17.63,
+    "peak memory of the largest process kB": 450144
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 3892,
+    "predicates tried": 9,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 9,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 10,
+     "coverage": 4,
+     "preservation": 19,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 69,
+    "solver calls": 143,
+    "solver seconds": 1.146
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 2,
+    "heap": 1,
+    "linear": 3,
+    "order": 1,
+    "range": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "3d3b27cb75f263a7f1fd7ef561971f173960b8aff250ab1d829d3d483d3f1b03",
+    "bytes": 874056
+   }
+  },
+  {
+   "attempt": "20261230T125142Z-s121-gcc-m4c",
+   "comparison": "s121-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 115 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:51:42.946+00:00",
+    "wall seconds": 10.26,
+    "processor seconds": 11.19,
+    "peak memory of the largest process kB": 390280
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1024,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 11,
+    "obligations": {
+     "entry": 3,
+     "exits": 8,
+     "stack": 4,
+     "safety": 37,
+     "coverage": 13,
+     "fault": 2,
+     "preservation": 23,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 115,
+    "solver calls": 197,
+    "solver seconds": 2.09
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 7,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0xc0"
+    ]
+   },
+   "pack": {
+    "sha256": "7bf09d4348f74225700dee65cd63d64143520e9d2666c526d0a7e48322a0fab5",
+    "bytes": 851552
+   }
+  },
+  {
+   "attempt": "20261230T125156Z-s121-llvm-m4c",
+   "comparison": "s121-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 162 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:51:56.664+00:00",
+    "wall seconds": 11.71,
+    "processor seconds": 13.38,
+    "peak memory of the largest process kB": 388844
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 966,
+    "predicates tried": 1,
+    "facts dropped": 5,
+    "nodes": 4,
+    "edges": 7,
+    "facts kept": 21,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 40,
+     "coverage": 14,
+     "fault": 4,
+     "preservation": 55,
+     "output": 15,
+     "frame": 16,
+     "rank": 4
+    },
+    "obligations that hold": 162,
+    "solver calls": 322,
+    "solver seconds": 3.662
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "branch": 1,
+    "congruence": 1,
+    "distance": 3,
+    "heap": 2,
+    "linear": 9,
+    "order": 5
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "353a7e8b403cf32034845704b974e53c4958e8fbe998d326192a2cf981d0adba",
+    "bytes": 856944
+   }
+  },
+  {
+   "attempt": "20261230T125212Z-s1221-gcc-m4c",
+   "comparison": "s1221-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 93 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:52:12.958+00:00",
+    "wall seconds": 11.7,
+    "processor seconds": 12.56,
+    "peak memory of the largest process kB": 376456
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1024,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 14,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 19,
+     "coverage": 7,
+     "fault": 2,
+     "preservation": 29,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 93,
+    "solver calls": 173,
+    "solver seconds": 1.971
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 5,
+    "memory": 4,
+    "order": 3
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "c01661d6f44e93fbfd54f834218e60dce99d47590eaef48ae24c5f4fc713a3b3",
+    "bytes": 839400
+   }
+  },
+  {
+   "attempt": "20261230T125227Z-s1221-llvm-m4c",
+   "comparison": "s1221-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 97 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:52:28.041+00:00",
+    "wall seconds": 9.77,
+    "processor seconds": 10.48,
+    "peak memory of the largest process kB": 376612
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1024,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 13,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 19,
+     "coverage": 9,
+     "fault": 3,
+     "preservation": 27,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 97,
+    "solver calls": 180,
+    "solver seconds": 1.808
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 2,
+    "heap": 1,
+    "linear": 6,
+    "order": 3
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x5d",
+     "+0x60"
+    ]
+   },
+   "pack": {
+    "sha256": "b2d3df77fa9e00455ae860a017cbd38d334474d019530cf7b3ad3f34bf823f86",
+    "bytes": 835980
+   }
+  },
+  {
+   "attempt": "20261230T125240Z-s122-gcc-m4c",
+   "comparison": "s122-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 152 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:52:40.975+00:00",
+    "wall seconds": 13.41,
+    "processor seconds": 15.22,
+    "peak memory of the largest process kB": 388900
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1024,
+    "predicates tried": 9,
+    "facts dropped": 6,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 20,
+    "obligations": {
+     "entry": 3,
+     "exits": 13,
+     "stack": 6,
+     "safety": 39,
+     "coverage": 16,
+     "fault": 2,
+     "preservation": 42,
+     "frame": 12,
+     "output": 17,
+     "rank": 2
+    },
+    "obligations that hold": 152,
+    "solver calls": 320,
+    "solver seconds": 4.493
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 2,
+    "heap": 1,
+    "linear": 14,
+    "order": 3
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x7a",
+     "+0x97",
+     "+0x134",
+     "+0x15a",
+     "+0x180",
+     "+0x1a8",
+     "+0x1c0",
+     "+0x1f0"
+    ]
+   },
+   "pack": {
+    "sha256": "d7c3f72775582e83f3acaf1d2ae599e9edad4c1070ced052c4bf4a9c28b7c121",
+    "bytes": 898884
+   }
+  },
+  {
+   "attempt": "20261230T125258Z-s122-llvm-m4c",
+   "comparison": "s122-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 51 obligations of the equivalence claim hold, but not 6 of the 20 for other claims",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:52:58.170+00:00",
+    "wall seconds": 16.72,
+    "processor seconds": 17.19,
+    "peak memory of the largest process kB": 449352
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 3892,
+    "predicates tried": 8,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 10,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 10,
+     "coverage": 4,
+     "preservation": 21,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 65,
+    "solver calls": 153,
+    "solver seconds": 1.265
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "heap": 1,
+    "linear": 6,
+    "order": 1,
+    "range": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "5c2e85e8acfb214d5ad51f30ea410285eb8f188a73647fa1b3b54dbfde3c336a",
+    "bytes": 852244
+   }
+  },
+  {
+   "attempt": "20261230T125318Z-s1251-gcc-m4c",
+   "comparison": "s1251-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 108 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:53:18.306+00:00",
+    "wall seconds": 12.54,
+    "processor seconds": 13.25,
+    "peak memory of the largest process kB": 450180
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 9,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 39,
+     "coverage": 7,
+     "fault": 7,
+     "preservation": 19,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 108,
+    "solver calls": 180,
+    "solver seconds": 1.64
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "a5fe417510933a7bd652ba370b30103761a5323845329aad85eefb4e254abd7f",
+    "bytes": 998032
+   }
+  },
+  {
+   "attempt": "20261230T125334Z-s1251-llvm-m4c",
+   "comparison": "s1251-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 121 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:53:34.621+00:00",
+    "wall seconds": 14.88,
+    "processor seconds": 15.86,
+    "peak memory of the largest process kB": 451708
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 13,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 39,
+     "coverage": 9,
+     "fault": 7,
+     "preservation": 27,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 121,
+    "solver calls": 204,
+    "solver seconds": 2.245
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "branch": 2,
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x91",
+     "+0xa0"
+    ]
+   },
+   "pack": {
+    "sha256": "67af2947c4c6d9958a9e624b236d7ca33ce552942667039df00590371e1c448f",
+    "bytes": 998720
+   }
+  },
+  {
+   "attempt": "20261230T125353Z-s127-gcc-m4c",
+   "comparison": "s127-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 208 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:53:53.623+00:00",
+    "wall seconds": 9.71,
+    "processor seconds": 11.47,
+    "peak memory of the largest process kB": 341220
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 546,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 5,
+    "facts kept": 11,
+    "obligations": {
+     "entry": 3,
+     "exits": 8,
+     "stack": 6,
+     "safety": 108,
+     "coverage": 17,
+     "fault": 6,
+     "preservation": 23,
+     "output": 23,
+     "frame": 12,
+     "rank": 2
+    },
+    "obligations that hold": 208,
+    "solver calls": 304,
+    "solver seconds": 3.753
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 7,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "8664561b73ce24821a24b08ceff0bee0a1dbf4774fadc1ee3bd8f7b97b32cb4b",
+    "bytes": 879012
+   }
+  },
+  {
+   "attempt": "20261230T125407Z-s127-llvm-m4c",
+   "comparison": "s127-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 75 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:54:07.740+00:00",
+    "wall seconds": 12.88,
+    "processor seconds": 13.44,
+    "peak memory of the largest process kB": 366716
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1980,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 9,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 16,
+     "coverage": 4,
+     "preservation": 19,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 75,
+    "solver calls": 149,
+    "solver seconds": 1.269
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 4,
+    "order": 3
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "58873a68bf735c4086366b97cf630232c630c602717dee69acba089b61608906",
+    "bytes": 833736
+   }
+  },
+  {
+   "attempt": "20261230T125423Z-s1281-gcc-m4c",
+   "comparison": "s1281-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 116 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:54:23.168+00:00",
+    "wall seconds": 11.78,
+    "processor seconds": 12.56,
+    "peak memory of the largest process kB": 450808
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 13,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 39,
+     "coverage": 7,
+     "fault": 7,
+     "preservation": 27,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 116,
+    "solver calls": 196,
+    "solver seconds": 1.814
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 9,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "75a76845126f62a5d71d6090ee15dc750a480a14cad833ef66a646804e2ca4b3",
+    "bytes": 979260
+   }
+  },
+  {
+   "attempt": "20261230T125438Z-s1281-llvm-m4c",
+   "comparison": "s1281-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 129 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:54:38.475+00:00",
+    "wall seconds": 13.6,
+    "processor seconds": 14.62,
+    "peak memory of the largest process kB": 452168
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 17,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 39,
+     "coverage": 9,
+     "fault": 7,
+     "preservation": 35,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 129,
+    "solver calls": 220,
+    "solver seconds": 2.388
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "branch": 2,
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 10,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x9e",
+     "+0xb0"
+    ]
+   },
+   "pack": {
+    "sha256": "e5137dd0fff11f90a0dbc9caf63c3b1e790264ab17f6377d1fffc673b9d084c8",
+    "bytes": 980060
+   }
+  },
+  {
+   "attempt": "20261230T125455Z-s1351-gcc-m4c",
+   "comparison": "s1351-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 84 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:54:55.515+00:00",
+    "wall seconds": 9.21,
+    "processor seconds": 9.87,
+    "peak memory of the largest process kB": 386288
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 9,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 19,
+     "coverage": 7,
+     "fault": 3,
+     "preservation": 19,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 84,
+    "solver calls": 156,
+    "solver seconds": 1.553
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "1acf1515297af9ad104dfdf7f8e63a50a1dd048cf8809168dfd9e1e173eca587",
+    "bytes": 844668
+   }
+  },
+  {
+   "attempt": "20261230T125507Z-s1351-llvm-m4c",
+   "comparison": "s1351-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 119 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:55:07.593+00:00",
+    "wall seconds": 10.01,
+    "processor seconds": 11.07,
+    "peak memory of the largest process kB": 377856
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 606,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 13,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 34,
+     "coverage": 13,
+     "fault": 6,
+     "preservation": 27,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 119,
+    "solver calls": 206,
+    "solver seconds": 2.333
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "heap": 1,
+    "linear": 10,
+    "order": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0xa8",
+     "+0xaf",
+     "+0xb0"
+    ]
+   },
+   "pack": {
+    "sha256": "74d75696e0a7a88c67344826b065cee70f1835a768db37c8a1de7095e8da0b2c",
+    "bytes": 879040
+   }
+  },
+  {
+   "attempt": "20261230T125521Z-s162-gcc-m4c",
+   "comparison": "s162-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 127 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:55:21.510+00:00",
+    "wall seconds": 9.92,
+    "processor seconds": 10.96,
+    "peak memory of the largest process kB": 391576
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1024,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 11,
+    "obligations": {
+     "entry": 3,
+     "exits": 8,
+     "stack": 4,
+     "safety": 48,
+     "coverage": 13,
+     "fault": 3,
+     "preservation": 23,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 127,
+    "solver calls": 209,
+    "solver seconds": 2.261
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 7,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0xe0"
+    ]
+   },
+   "pack": {
+    "sha256": "6ea9d67355e08f71c5ec98c14574585932dad2303d53b6be76e9d05792a9abe9",
+    "bytes": 899828
+   }
+  },
+  {
+   "attempt": "20261230T125534Z-s162-llvm-m4c",
+   "comparison": "s162-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 176 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:55:34.837+00:00",
+    "wall seconds": 11.8,
+    "processor seconds": 13.91,
+    "peak memory of the largest process kB": 390120
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 966,
+    "predicates tried": 1,
+    "facts dropped": 5,
+    "nodes": 4,
+    "edges": 7,
+    "facts kept": 21,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 52,
+     "coverage": 14,
+     "fault": 6,
+     "preservation": 55,
+     "output": 15,
+     "frame": 16,
+     "rank": 4
+    },
+    "obligations that hold": 176,
+    "solver calls": 336,
+    "solver seconds": 4.186
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "branch": 1,
+    "congruence": 1,
+    "distance": 3,
+    "heap": 2,
+    "linear": 9,
+    "order": 5
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "d3c4b1700469730c2a55562f74eaba27e6a2d51a550d82ef62b1101d6e906155",
+    "bytes": 908832
+   }
+  },
+  {
+   "attempt": "20261230T125550Z-s173-gcc-m4c",
+   "comparison": "s173-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 143 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:55:50.843+00:00",
+    "wall seconds": 7.83,
+    "processor seconds": 9.09,
+    "peak memory of the largest process kB": 305668
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 612,
+    "predicates tried": 1,
+    "facts dropped": 3,
+    "nodes": 4,
+    "edges": 7,
+    "facts kept": 21,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 6,
+     "safety": 27,
+     "coverage": 10,
+     "fault": 3,
+     "preservation": 44,
+     "output": 23,
+     "frame": 16,
+     "rank": 4
+    },
+    "obligations that hold": 143,
+    "solver calls": 295,
+    "solver seconds": 2.755
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 4,
+    "heap": 2,
+    "linear": 12,
+    "order": 2,
+    "range": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "5afcff87434675d3f15eaff0652fb521ff0187a5cd66757277938802af1145eb",
+    "bytes": 770908
+   }
+  },
+  {
+   "attempt": "20261230T125601Z-s173-llvm-m4c",
+   "comparison": "s173-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 123 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:56:02.102+00:00",
+    "wall seconds": 9.64,
+    "processor seconds": 10.8,
+    "peak memory of the largest process kB": 307628
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 606,
+    "predicates tried": 1,
+    "facts dropped": 6,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 16,
+    "obligations": {
+     "entry": 3,
+     "exits": 9,
+     "stack": 10,
+     "safety": 25,
+     "coverage": 11,
+     "fault": 3,
+     "preservation": 33,
+     "output": 19,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 123,
+    "solver calls": 242,
+    "solver seconds": 2.906
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 12,
+    "order": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0xcc",
+     "+0xe0"
+    ]
+   },
+   "pack": {
+    "sha256": "03d4f87f4f5d1e25113d18b1b7bb9cd0fb7fef18f435a587b13883f627a20e08",
+    "bytes": 782324
+   }
+  },
+  {
+   "attempt": "20261230T125615Z-s176-gcc-m4c",
+   "comparison": "s176-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 677 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:56:15.246+00:00",
+    "wall seconds": 48.53,
+    "processor seconds": 68.58,
+    "peak memory of the largest process kB": 371596
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1674,
+    "predicates tried": 5,
+    "facts dropped": 12,
+    "nodes": 4,
+    "edges": 14,
+    "facts kept": 71,
+    "obligations": {
+     "entry": 3,
+     "exits": 10,
+     "stack": 34,
+     "safety": 107,
+     "coverage": 33,
+     "fault": 2,
+     "preservation": 409,
+     "frame": 40,
+     "output": 26,
+     "rank": 13
+    },
+    "obligations that hold": 677,
+    "solver calls": 1222,
+    "solver seconds": 36.717
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "branch": 1,
+    "congruence": 1,
+    "distance": 4,
+    "heap": 2,
+    "linear": 54,
+    "order": 7,
+    "range": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "79d75aac0832d66c9a67ae8608b627b141d1a9be6989f386719be23c04209c72",
+    "bytes": 1125756
+   }
+  },
+  {
+   "attempt": "20261230T125718Z-s176-llvm-m4c",
+   "comparison": "s176-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 116 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:57:18.724+00:00",
+    "wall seconds": 27.36,
+    "processor seconds": 29.07,
+    "peak memory of the largest process kB": 382712
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 5004,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 5,
+    "facts kept": 16,
+    "obligations": {
+     "entry": 3,
+     "exits": 6,
+     "stack": 4,
+     "safety": 14,
+     "coverage": 7,
+     "preservation": 50,
+     "output": 15,
+     "frame": 12,
+     "rank": 5
+    },
+    "obligations that hold": 116,
+    "solver calls": 241,
+    "solver seconds": 3.531
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 2,
+    "heap": 1,
+    "linear": 10,
+    "order": 2,
+    "range": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "53c673882f489f5fe335a32bbd93a4492d2d8d01f64d3d6597301e684c829af7",
+    "bytes": 961624
+   }
+  },
+  {
+   "attempt": "20261230T125749Z-s2244-gcc-m4c",
+   "comparison": "s2244-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 139 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:57:49.435+00:00",
+    "wall seconds": 10.9,
+    "processor seconds": 11.97,
+    "peak memory of the largest process kB": 397096
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1024,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 11,
+    "obligations": {
+     "entry": 3,
+     "exits": 8,
+     "stack": 4,
+     "safety": 59,
+     "coverage": 13,
+     "fault": 4,
+     "preservation": 23,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 139,
+    "solver calls": 221,
+    "solver seconds": 2.375
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 7,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x110"
+    ]
+   },
+   "pack": {
+    "sha256": "f1895eed223efe0288f410e3e9e21ce3ee7eedaab600b9fe3dbd8002a92f09b7",
+    "bytes": 972016
+   }
+  },
+  {
+   "attempt": "20261230T125804Z-s2244-llvm-m4c",
+   "comparison": "s2244-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 192 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:58:04.242+00:00",
+    "wall seconds": 12.03,
+    "processor seconds": 13.74,
+    "peak memory of the largest process kB": 396316
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 966,
+    "predicates tried": 5,
+    "facts dropped": 4,
+    "nodes": 4,
+    "edges": 7,
+    "facts kept": 22,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 64,
+     "coverage": 14,
+     "fault": 8,
+     "preservation": 57,
+     "output": 15,
+     "frame": 16,
+     "rank": 4
+    },
+    "obligations that hold": 192,
+    "solver calls": 356,
+    "solver seconds": 3.718
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 2,
+    "heap": 2,
+    "linear": 12,
+    "order": 4,
+    "range": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "3cef9c2537e49f82fce229c7c0c18c119f70a6545dc14d6ff3419ae282bce967",
+    "bytes": 987632
+   }
+  },
+  {
+   "attempt": "20261230T125820Z-s243-gcc-m4c",
+   "comparison": "s243-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 77 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:58:20.486+00:00",
+    "wall seconds": 22.62,
+    "processor seconds": 23.17,
+    "peak memory of the largest process kB": 532440
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 3892,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 9,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 18,
+     "coverage": 4,
+     "preservation": 19,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 77,
+    "solver calls": 149,
+    "solver seconds": 1.243
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 4,
+    "order": 1,
+    "range": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "b091dd56547536ffae37a183ecf20b0e89a34822f82caa15503e7c82d3d33a32",
+    "bytes": 920480
+   }
+  },
+  {
+   "attempt": "20261230T125845Z-s243-llvm-m4c",
+   "comparison": "s243-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 165 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:58:45.918+00:00",
+    "wall seconds": 14.5,
+    "processor seconds": 15.76,
+    "peak memory of the largest process kB": 455556
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1024,
+    "predicates tried": 4,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 12,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 81,
+     "coverage": 14,
+     "fault": 6,
+     "preservation": 25,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 165,
+    "solver calls": 246,
+    "solver seconds": 2.568
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 7,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "d226568be58efa53141e32b4dd048b01b672672d01aa6f0ff8f41d14e25c1f90",
+    "bytes": 1104276
+   }
+  },
+  {
+   "attempt": "20261230T125904Z-s251-gcc-m4c",
+   "comparison": "s251-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 90 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:59:04.845+00:00",
+    "wall seconds": 8.87,
+    "processor seconds": 9.52,
+    "peak memory of the largest process kB": 387336
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 9,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 24,
+     "coverage": 7,
+     "fault": 4,
+     "preservation": 19,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 90,
+    "solver calls": 162,
+    "solver seconds": 1.407
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "e9c3b44b62d744054f436ad1a033ce3d32c55d4bbdb9306b8c855183a7c22849",
+    "bytes": 846900
+   }
+  },
+  {
+   "attempt": "20261230T125916Z-s251-llvm-m4c",
+   "comparison": "s251-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 127 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:59:17.151+00:00",
+    "wall seconds": 8.77,
+    "processor seconds": 9.8,
+    "peak memory of the largest process kB": 378792
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 606,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 11,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 44,
+     "coverage": 13,
+     "fault": 8,
+     "preservation": 23,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 127,
+    "solver calls": 206,
+    "solver seconds": 2.161
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x95",
+     "+0xa0"
+    ]
+   },
+   "pack": {
+    "sha256": "e7136a02a111d26c35ae86294f08b579c9f7f31a4e100e4c4ba017f2efc021de",
+    "bytes": 852632
+   }
+  },
+  {
+   "attempt": "20261230T125929Z-s3251-gcc-m4c",
+   "comparison": "s3251-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 184 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:59:30.083+00:00",
+    "wall seconds": 18.34,
+    "processor seconds": 20.0,
+    "peak memory of the largest process kB": 488784
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1024,
+    "predicates tried": 1,
+    "facts dropped": 6,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 15,
+    "obligations": {
+     "entry": 3,
+     "exits": 12,
+     "stack": 7,
+     "safety": 83,
+     "coverage": 15,
+     "fault": 6,
+     "preservation": 31,
+     "output": 17,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 184,
+    "solver calls": 303,
+    "solver seconds": 3.636
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 11,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x140",
+     "+0x1c3",
+     "+0x284",
+     "+0x2cc",
+     "+0x318",
+     "+0x320"
+    ]
+   },
+   "pack": {
+    "sha256": "b49b74ecfad071492286691177c6d92dfff6c961ae8585a4d56cb5313050bddd",
+    "bytes": 1098248
+   }
+  },
+  {
+   "attempt": "20261230T125952Z-s3251-llvm-m4c",
+   "comparison": "s3251-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 79 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T12:59:53.086+00:00",
+    "wall seconds": 23.36,
+    "processor seconds": 23.82,
+    "peak memory of the largest process kB": 571896
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 3892,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 10,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 18,
+     "coverage": 4,
+     "preservation": 21,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 79,
+    "solver calls": 151,
+    "solver seconds": 1.161
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 4,
+    "memory": 1,
+    "order": 2,
+    "range": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "777f076565ca626648c43d38d2a60d3a71ee8926a686221bb730f6f2ad7518b8",
+    "bytes": 1118644
+   }
+  },
+  {
+   "attempt": "20261230T130019Z-s351-gcc-m4c",
+   "comparison": "s351-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 1146 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:00:19.303+00:00",
+    "wall seconds": 204.66,
+    "processor seconds": 350.79,
+    "peak memory of the largest process kB": 443684
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 128,
+    "predicates tried": 161,
+    "facts dropped": 0,
+    "nodes": 2,
+    "edges": 16,
+    "facts kept": 0,
+    "obligations": {
+     "entry": 3,
+     "exits": 8,
+     "safety": 726,
+     "stack": 34,
+     "fault": 75,
+     "coverage": 113,
+     "output": 127,
+     "frame": 60
+    },
+    "obligations that hold": 1146,
+    "solver calls": 8374,
+    "solver seconds": 282.647
+   },
+   "abstract operations": [],
+   "kinds of facts": {},
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "21fb386b4b5f7236f25665fcceb5558d6ba45bbf238ed1a4f729b7a54fdfe2bd",
+    "bytes": 1009500
+   }
+  },
+  {
+   "attempt": "20261230T130408Z-s351-llvm-m4c",
+   "comparison": "s351-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 100 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:04:08.310+00:00",
+    "wall seconds": 7.78,
+    "processor seconds": 8.51,
+    "peak memory of the largest process kB": 310580
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 861,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 16,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "safety": 27,
+     "stack": 4,
+     "coverage": 4,
+     "preservation": 33,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 100,
+    "solver calls": 184,
+    "solver seconds": 1.778
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 2,
+    "heap": 1,
+    "linear": 10,
+    "order": 1,
+    "range": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "f5da703cb559e4acf5b7099ded7a8e2bade36aa79f108a9916a62b22d76b890d",
+    "bytes": 817700
+   }
+  },
+  {
+   "attempt": "20261230T130418Z-s452-gcc-m4c",
+   "comparison": "s452-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 108 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:04:18.999+00:00",
+    "wall seconds": 13.02,
+    "processor seconds": 13.92,
+    "peak memory of the largest process kB": 394220
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 21,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 19,
+     "coverage": 7,
+     "fault": 3,
+     "preservation": 43,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 108,
+    "solver calls": 204,
+    "solver seconds": 2.661
+   },
+   "abstract operations": [
+    "int32-to-float32",
+    "x86.add32",
+    "x86.float32-to-int32",
+    "x86.mul32"
+   ],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 17,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "996cacc59c62f7e4b2a15355e5f9e0e9a2a8caa648ac97fa1033242dac8556bc",
+    "bytes": 985620
+   }
+  },
+  {
+   "attempt": "20261230T130435Z-s452-llvm-m4c",
+   "comparison": "s452-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 65 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:04:35.378+00:00",
+    "wall seconds": 20.12,
+    "processor seconds": 20.5,
+    "peak memory of the largest process kB": 465544
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 3952,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 7,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 10,
+     "coverage": 4,
+     "preservation": 15,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 65,
+    "solver calls": 135,
+    "solver seconds": 1.333
+   },
+   "abstract operations": [
+    "int32-to-float32",
+    "x86.add32",
+    "x86.float32-to-int32",
+    "x86.mul32"
+   ],
+   "kinds of facts": {
+    "heap": 1,
+    "linear": 5,
+    "order": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "eadfb33f68e5fb08a977444be8955a31e2648381e49f087179fb09f8332e5922",
+    "bytes": 1087148
+   }
+  },
+  {
+   "attempt": "20261230T130458Z-s453-gcc-m4c",
+   "comparison": "s453-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 104 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:04:58.626+00:00",
+    "wall seconds": 13.61,
+    "processor seconds": 14.26,
+    "peak memory of the largest process kB": 384064
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 22,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 14,
+     "coverage": 7,
+     "fault": 2,
+     "preservation": 45,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 104,
+    "solver calls": 202,
+    "solver seconds": 1.912
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 18,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "00d2b32ae812469cc05a99167a9aa71a981076ff535fb5a4432d972d642b753b",
+    "bytes": 887260
+   }
+  },
+  {
+   "attempt": "20261230T130515Z-s453-llvm-m4c",
+   "comparison": "s453-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 69 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:05:15.908+00:00",
+    "wall seconds": 19.35,
+    "processor seconds": 19.49,
+    "peak memory of the largest process kB": 450344
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 3952,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 10,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 8,
+     "coverage": 4,
+     "preservation": 21,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 69,
+    "solver calls": 143,
+    "solver seconds": 1.41
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "ce77419758821e499a48493e5b9970f58354a0df2b1dbdd0a28a70d9038edc92",
+    "bytes": 840028
+   }
+  },
+  {
+   "attempt": "20261230T130538Z-sum1d-gcc-m4c",
+   "comparison": "sum1d-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 62 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:05:38.576+00:00",
+    "wall seconds": 8.79,
+    "processor seconds": 8.78,
+    "peak memory of the largest process kB": 285700
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 8,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 9,
+     "coverage": 7,
+     "fault": 1,
+     "preservation": 16,
+     "output": 16,
+     "rank": 2
+    },
+    "obligations that hold": 62,
+    "solver calls": 98,
+    "solver seconds": 1.115
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "linear": 5,
+    "order": 1,
+    "range": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "f48b83753eca63839253fcea9521700d1b620b97d01b914a63c86dc981154a1f",
+    "bytes": 780088
+   }
+  },
+  {
+   "attempt": "20261230T130550Z-sum1d-llvm-m4c",
+   "comparison": "sum1d-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 83 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:05:50.921+00:00",
+    "wall seconds": 8.79,
+    "processor seconds": 8.73,
+    "peak memory of the largest process kB": 285280
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 606,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 11,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 14,
+     "coverage": 13,
+     "fault": 2,
+     "preservation": 22,
+     "output": 16,
+     "rank": 2
+    },
+    "obligations that hold": 83,
+    "solver calls": 134,
+    "solver seconds": 1.514
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "linear": 7,
+    "order": 1,
+    "range": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x7b",
+     "+0x80"
+    ]
+   },
+   "pack": {
+    "sha256": "57da93406ac441a768f2f0b361c088dd3b6359e3f881668036f2fa98ccf61519",
+    "bytes": 778468
+   }
+  },
+  {
+   "attempt": "20261230T130602Z-vdotr-gcc-m4c",
+   "comparison": "vdotr-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 66 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:06:02.796+00:00",
+    "wall seconds": 8.04,
+    "processor seconds": 8.1,
+    "peak memory of the largest process kB": 288548
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 8,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 14,
+     "coverage": 7,
+     "fault": 2,
+     "preservation": 16,
+     "output": 14,
+     "rank": 2
+    },
+    "obligations that hold": 66,
+    "solver calls": 102,
+    "solver seconds": 0.896
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "9f1931fd15b1a6f0b1b88f7b13173ea726258f21fa66188b67a373a537b4c70f",
+    "bytes": 849128
+   }
+  },
+  {
+   "attempt": "20261230T130613Z-vdotr-llvm-m4c",
+   "comparison": "vdotr-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 91 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:06:13.778+00:00",
+    "wall seconds": 7.3,
+    "processor seconds": 7.46,
+    "peak memory of the largest process kB": 287924
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 606,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 10,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 24,
+     "coverage": 13,
+     "fault": 4,
+     "preservation": 20,
+     "output": 14,
+     "rank": 2
+    },
+    "obligations that hold": 91,
+    "solver calls": 134,
+    "solver seconds": 1.433
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x9f",
+     "+0xa0"
+    ]
+   },
+   "pack": {
+    "sha256": "8f06c7337bd058747ce2cf4265afb4154d2064ce028de1ebfca654c3ec4a9c11",
+    "bytes": 840680
+   }
+  },
+  {
+   "attempt": "20261230T130624Z-vpvpv-gcc-m4c",
+   "comparison": "vpvpv-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 90 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:06:24.291+00:00",
+    "wall seconds": 10.24,
+    "processor seconds": 10.51,
+    "peak memory of the largest process kB": 386468
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 9,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 24,
+     "coverage": 7,
+     "fault": 4,
+     "preservation": 19,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 90,
+    "solver calls": 162,
+    "solver seconds": 1.699
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "c819b3ef056a85488a4256c14bad8bdc0c1031ff79bc441c5eb403f64bcf76bb",
+    "bytes": 862148
+   }
+  },
+  {
+   "attempt": "20261230T130637Z-vpvpv-llvm-m4c",
+   "comparison": "vpvpv-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 127 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:06:37.692+00:00",
+    "wall seconds": 8.92,
+    "processor seconds": 9.3,
+    "peak memory of the largest process kB": 378388
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 606,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 11,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 44,
+     "coverage": 13,
+     "fault": 8,
+     "preservation": 23,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 127,
+    "solver calls": 206,
+    "solver seconds": 2.163
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x8d",
+     "+0x90"
+    ]
+   },
+   "pack": {
+    "sha256": "fed330eeca68bc3e0513d579f000131cd6c7b605e483de176ce9a6e5806211cf",
+    "bytes": 889364
+   }
+  },
+  {
+   "attempt": "20261230T130650Z-vpv-gcc-m4c",
+   "comparison": "vpv-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 84 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:06:50.262+00:00",
+    "wall seconds": 9.59,
+    "processor seconds": 9.82,
+    "peak memory of the largest process kB": 383840
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 9,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 19,
+     "coverage": 7,
+     "fault": 3,
+     "preservation": 19,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 84,
+    "solver calls": 156,
+    "solver seconds": 1.535
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "e9ed26d85921b3b75b201ccf2cdc3511a6ab38ffb924e6da72152d13c7fb3868",
+    "bytes": 862168
+   }
+  },
+  {
+   "attempt": "20261230T130703Z-vpv-llvm-m4c",
+   "comparison": "vpv-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 115 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:07:03.809+00:00",
+    "wall seconds": 8.67,
+    "processor seconds": 8.88,
+    "peak memory of the largest process kB": 375764
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 606,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 11,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 34,
+     "coverage": 13,
+     "fault": 6,
+     "preservation": 23,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 115,
+    "solver calls": 194,
+    "solver seconds": 2.007
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x7b",
+     "+0x80"
+    ]
+   },
+   "pack": {
+    "sha256": "fd69fd5f1a4bda8db3e052cc545cab58a2cd3e764782b5205a566b9051604db9",
+    "bytes": 887452
+   }
+  },
+  {
+   "attempt": "20261230T130716Z-vpvts-gcc-m4c",
+   "comparison": "vpvts-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 100 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:07:16.963+00:00",
+    "wall seconds": 10.7,
+    "processor seconds": 10.89,
+    "peak memory of the largest process kB": 394600
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 12,
+    "facts dropped": 4,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 15,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 6,
+     "safety": 21,
+     "coverage": 7,
+     "fault": 3,
+     "preservation": 31,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 100,
+    "solver calls": 184,
+    "solver seconds": 2.105
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 11,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "6d3cff6cc9adff386cd8ecdd96194ff126afec79ca53ab25014a98db9d9224f8",
+    "bytes": 890260
+   }
+  },
+  {
+   "attempt": "20261230T130730Z-vpvts-llvm-m4c",
+   "comparison": "vpvts-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 123 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:07:30.911+00:00",
+    "wall seconds": 8.49,
+    "processor seconds": 8.79,
+    "peak memory of the largest process kB": 376588
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 606,
+    "predicates tried": 4,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 15,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 34,
+     "coverage": 13,
+     "fault": 6,
+     "preservation": 31,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 123,
+    "solver calls": 210,
+    "solver seconds": 2.376
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 10,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x95",
+     "+0xa0"
+    ]
+   },
+   "pack": {
+    "sha256": "21a70668e2981d042ecb28ea3d0f49f9ac95cc5a53dfe8497e66f3295b38ce50",
+    "bytes": 897904
+   }
+  },
+  {
+   "attempt": "20261230T130743Z-vpvtv-gcc-m4c",
+   "comparison": "vpvtv-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 90 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:07:43.588+00:00",
+    "wall seconds": 9.62,
+    "processor seconds": 9.91,
+    "peak memory of the largest process kB": 386508
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 9,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 24,
+     "coverage": 7,
+     "fault": 4,
+     "preservation": 19,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 90,
+    "solver calls": 162,
+    "solver seconds": 1.818
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "a1eee082d199fc8b634287f435ce120150392dc01e2c94c9ddad00d9e7e9f5a1",
+    "bytes": 864320
+   }
+  },
+  {
+   "attempt": "20261230T130756Z-vpvtv-llvm-m4c",
+   "comparison": "vpvtv-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 127 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:07:56.486+00:00",
+    "wall seconds": 9.19,
+    "processor seconds": 9.6,
+    "peak memory of the largest process kB": 378516
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 606,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 11,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 44,
+     "coverage": 13,
+     "fault": 8,
+     "preservation": 23,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 127,
+    "solver calls": 206,
+    "solver seconds": 2.446
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x8f",
+     "+0x90"
+    ]
+   },
+   "pack": {
+    "sha256": "ca85afe3ab1225fab8be296a720ebdf19ad93c0925bf1b3a0df36c4ab68f6e07",
+    "bytes": 891624
+   }
+  },
+  {
+   "attempt": "20261230T130809Z-vtv-gcc-m4c",
+   "comparison": "vtv-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 84 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:08:09.542+00:00",
+    "wall seconds": 9.11,
+    "processor seconds": 9.27,
+    "peak memory of the largest process kB": 384480
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 9,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 19,
+     "coverage": 7,
+     "fault": 3,
+     "preservation": 19,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 84,
+    "solver calls": 156,
+    "solver seconds": 1.517
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "62d34706f0982ef0738912af3db8729d15d413ec262c3e556d65133e63a5dc44",
+    "bytes": 846776
+   }
+  },
+  {
+   "attempt": "20261230T130822Z-vtv-llvm-m4c",
+   "comparison": "vtv-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 115 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:08:22.298+00:00",
+    "wall seconds": 8.44,
+    "processor seconds": 8.74,
+    "peak memory of the largest process kB": 375988
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 606,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 11,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 34,
+     "coverage": 13,
+     "fault": 6,
+     "preservation": 23,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 115,
+    "solver calls": 194,
+    "solver seconds": 2.178
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x7d",
+     "+0x80"
+    ]
+   },
+   "pack": {
+    "sha256": "a653aad9207f2c953a84349ff0c5ea709c9abf4140205e76eb7e01a48e51cfbf",
+    "bytes": 879588
+   }
+  },
+  {
+   "attempt": "20261230T130834Z-vtvtv-gcc-m4c",
+   "comparison": "vtvtv-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 90 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:08:34.412+00:00",
+    "wall seconds": 9.28,
+    "processor seconds": 9.53,
+    "peak memory of the largest process kB": 386684
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 9,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 24,
+     "coverage": 7,
+     "fault": 4,
+     "preservation": 19,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 90,
+    "solver calls": 162,
+    "solver seconds": 1.703
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "heap": 1,
+    "linear": 5,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "d2fa269a0f84fa5891440149cfc2e2d057407dd344421b246a539ecf2cc917c0",
+    "bytes": 845088
+   }
+  },
+  {
+   "attempt": "20261230T130846Z-vtvtv-llvm-m4c",
+   "comparison": "vtvtv-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 127 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:08:47.046+00:00",
+    "wall seconds": 9.43,
+    "processor seconds": 9.9,
+    "peak memory of the largest process kB": 378756
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 606,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 11,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 44,
+     "coverage": 13,
+     "fault": 8,
+     "preservation": 23,
+     "output": 15,
+     "frame": 8,
+     "rank": 2
+    },
+    "obligations that hold": 127,
+    "solver calls": 206,
+    "solver seconds": 3.003
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "heap": 1,
+    "linear": 6,
+    "order": 2
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x91",
+     "+0xa0"
+    ]
+   },
+   "pack": {
+    "sha256": "249d8e19d898713f2e039a82e283f8e859a16ef1695f79596c9b686ec687cae3",
+    "bytes": 878760
+   }
+  },
+  {
+   "attempt": "20261230T130900Z-s000-gcc-wrong-lane-m4c",
+   "comparison": "s000-gcc-wrong-lane",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "reason": "with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, byte 12 of a is 0x7c on the left and 0x7b on the right",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:09:00.956+00:00",
+    "wall seconds": 5.28,
+    "processor seconds": 5.27,
+    "peak memory of the largest process kB": 314556
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64
+    },
+    "training states": 0,
+    "predicates tried": 0,
+    "facts dropped": 0,
+    "nodes": 0,
+    "edges": 0,
+    "facts kept": 0,
+    "obligations": {
+     "entry": 3,
+     "exits": 4
+    },
+    "obligations that hold": 7,
+    "solver calls": 7,
+    "solver seconds": 0.055
+   },
+   "abstract operations": [],
+   "pack": {
+    "sha256": "92a8d5a7074739e60f53570668c69368d3a51cc6e51366ffac16b33ae20c6144",
+    "bytes": 595488
+   }
+  },
+  {
+   "attempt": "20261230T130909Z-vdotr-gcc-sum-m4c",
+   "comparison": "vdotr-gcc-sum",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 72 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:09:09.328+00:00",
+    "wall seconds": 13.38,
+    "processor seconds": 13.53,
+    "peak memory of the largest process kB": 289428
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 1084,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 10,
+    "obligations": {
+     "entry": 3,
+     "exits": 4,
+     "stack": 4,
+     "safety": 14,
+     "coverage": 7,
+     "fault": 2,
+     "preservation": 20,
+     "output": 16,
+     "rank": 2
+    },
+    "obligations that hold": 72,
+    "solver calls": 112,
+    "solver seconds": 1.34
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "distance": 1,
+    "linear": 6,
+    "order": 2,
+    "range": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": []
+   },
+   "pack": {
+    "sha256": "4376aba3adecd32b3e4806366ca006141f1464875a11e56a8656f698e2baaad4",
+    "bytes": 850324
+   }
+  },
+  {
+   "attempt": "20261230T130926Z-vdotr-llvm-sum-m4c",
+   "comparison": "vdotr-llvm-sum",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "reason": "all 97 obligations hold",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:09:26.500+00:00",
+    "wall seconds": 8.1,
+    "processor seconds": 8.22,
+    "peak memory of the largest process kB": 287828
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64,
+     "blind": 64
+    },
+    "training states": 606,
+    "predicates tried": 1,
+    "facts dropped": 2,
+    "nodes": 3,
+    "edges": 4,
+    "facts kept": 12,
+    "obligations": {
+     "entry": 3,
+     "exits": 7,
+     "stack": 4,
+     "safety": 24,
+     "coverage": 13,
+     "fault": 4,
+     "preservation": 24,
+     "output": 16,
+     "rank": 2
+    },
+    "obligations that hold": 97,
+    "solver calls": 144,
+    "solver seconds": 1.577
+   },
+   "abstract operations": [],
+   "kinds of facts": {
+    "congruence": 1,
+    "distance": 1,
+    "linear": 7,
+    "order": 2,
+    "range": 1
+   },
+   "never entered": {
+    "left": [],
+    "right": [
+     "+0x9f",
+     "+0xa0"
+    ]
+   },
+   "pack": {
+    "sha256": "90aae4071682aa69884dcab9df576c46a1f7229ca5a2ec55389888400da6f4b1",
+    "bytes": 841848
+   }
+  },
+  {
+   "attempt": "20261230T130938Z-vdotr-gcc-wrong-sum-m4c",
+   "comparison": "vdotr-gcc-wrong-sum",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "reason": "with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:09:38.715+00:00",
+    "wall seconds": 3.45,
+    "processor seconds": 3.19,
+    "peak memory of the largest process kB": 253068
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64
+    },
+    "training states": 0,
+    "predicates tried": 0,
+    "facts dropped": 0,
+    "nodes": 0,
+    "edges": 0,
+    "facts kept": 0,
+    "obligations": {
+     "entry": 3,
+     "exits": 4
+    },
+    "obligations that hold": 7,
+    "solver calls": 7,
+    "solver seconds": 0.058
+   },
+   "abstract operations": [],
+   "pack": {
+    "sha256": "c31997ea61bb4169ef4a2fb5d2133cd45d4ab97e00d2cec8f477e67ca1c3dafb",
+    "bytes": 570436
+   }
+  },
+  {
+   "attempt": "20261230T130944Z-vdotr-llvm-wrong-sum-m4c",
+   "comparison": "vdotr-llvm-wrong-sum",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "reason": "with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xd74b81ba on the right",
+   "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+   "used": {
+    "started": "2026-12-30T13:09:44.467+00:00",
+    "wall seconds": 4.17,
+    "processor seconds": 4.16,
+    "peak memory of the largest process kB": 252904
+   },
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64
+    },
+    "training states": 0,
+    "predicates tried": 0,
+    "facts dropped": 0,
+    "nodes": 0,
+    "edges": 0,
+    "facts kept": 0,
+    "obligations": {
+     "entry": 3,
+     "exits": 7
+    },
+    "obligations that hold": 10,
+    "solver calls": 10,
+    "solver seconds": 0.084
+   },
+   "abstract operations": [],
+   "pack": {
+    "sha256": "f3d9e6d30dca458a3e93dcb5a5fd1fc838b3b67fa1f28eb444a673ea27ad1bc1",
+    "bytes": 564900
+   }
+  }
+ ]
+}
