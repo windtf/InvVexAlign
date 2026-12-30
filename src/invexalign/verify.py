@@ -29,7 +29,7 @@ from .refine import find_ranks, minimise, refine
 from .rules import EQUIVALENCE, Obligation, Rules, claim_of
 from .search import Candidate, candidates, rejection
 from .solver import SAT, UNSAT, in_parallel
-from .traces import BLIND, FOUND, HELD_OUT, TRAINING, Pair, Sample, compare, observe, plan_samples, smaller
+from .traces import BLIND, FOUND, HELD_OUT, TRAINING, Pair, Sample, compare, observe, plan_samples, same_start, smaller
 from .witness import entry_samples
 
 #: Longest pair of runs, in rows, that is worth adding to the training set.
@@ -253,6 +253,8 @@ def _examples(problem: Problem, pairs: Sequence[Pair], replay: Replayer | None) 
     for pair in pairs:
         if len(found) == REPLAYS or (found and not found[-1].doubt):
             break
+        if any(same_start(problem, pair.sample, tried.pair.sample) for tried in found):
+            continue  # this input under another name. What has gone wrong on it once is not explained by another try
         if mismatch := compare(problem, pair):
             replays = replay(problem, pair.sample) if replay else []
             found.append(Counterexample(pair, mismatch, replays, doubt(problem, pair.sample, mismatch, replays)))

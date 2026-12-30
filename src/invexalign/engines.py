@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from itertools import zip_longest
 
 from . import native as process
-from .confirm import AGREES, DISAGREES, SIDES, SKIPPED, Replay, Replayer
+from .confirm import AGREES, DISAGREES, INDEPENDENT, SIDES, SKIPPED, Replay, Replayer
 from .contract import HISTORICAL, Party, Problem
 from .machine import PUBLIC, RETURNED, STACK, Trace, run
 from .native import EXECUTE, PAGE, READ, WRITE, Area, Contradiction, Finished
@@ -391,7 +391,7 @@ class Engine:
     independent: bool
 
 
-ENGINES = {"lifted": Engine(lifted, False), "unicorn": Engine(unicorn, True), "native": Engine(native, True)}
+ENGINES = {name: Engine(way, INDEPENDENT[name]) for name, way in (("lifted", lifted), ("unicorn", unicorn), ("native", native))}
 
 
 def replay_on(engines: Sequence[str], binaries: Sequence[pathlib.Path]) -> Replayer:

@@ -5,9 +5,10 @@
 buffer address in ``a`` and a 32-bit count in the low half of ``n``.
 """
 
+import hashlib
 from dataclasses import replace
 
-from invexalign.confirm import AGREES, SIDES, Replay
+from invexalign.confirm import AGREES, INDEPENDENT, SIDES, Replay
 from invexalign.contract import Contract, Input, Party, Problem, Region
 from invexalign.isa import TOY
 from invexalign.machine import EXIT, Block, Exit, Function, Load, Store, entry_block, run
@@ -17,6 +18,8 @@ from invexalign.traces import output_of, prepare
 
 A, N, I, P, R, RA = (var(name, 64) for name in ("a", "n", "i", "p", "r", "ra"))
 COUNT = low(N, 32)
+#: No engine of the tool runs a toy, so the tests bring one of their own. Evidence cannot do that: the tool reads only rows of engines that it knows.
+INDEPENDENT["stand-in"] = True
 
 
 def flip(at, address, size, value_mask=None):
@@ -168,10 +171,11 @@ def paper_g():
 
 
 def confirm(problem, sample):
-    """Stands in for an engine that reads the machine code by itself. This machine has no code but the one above."""
+    """Stands in for an engine that reads the machine code by itself. This machine has no code but the one above, and no file for it."""
     found = []
     for side, party in zip(SIDES, problem.parties, strict=True):
-        setup = prepare(problem, party, sample)
-        trace = run(party.function, setup.registers, setup.memory, setup.layout, 10_000, setup.return_address)
-        found.append(Replay("stand-in", side, AGREES, independent=True, output=output_of(problem, party, trace)))
+        function, setup = party.function, prepare(problem, party, sample)
+        trace = run(function, setup.registers, setup.memory, setup.layout, 10_000, setup.return_address)
+        record = {"program": "0" * 64, "entry point": hex(function.address), "machine code": hashlib.sha256(function.code).hexdigest()}
+        found.append(Replay("stand-in", side, AGREES, independent=True, output=output_of(problem, party, trace), record=record))
     return found

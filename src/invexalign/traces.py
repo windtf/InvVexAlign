@@ -17,11 +17,12 @@ import json
 import pathlib
 import random
 from collections import Counter
-from collections.abc import Collection, Iterator, Mapping
+from collections.abc import Collection, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from functools import cached_property
 
 from .contract import HISTORICAL, Party, Problem, Region, merged
+from .isa import FLAGS
 from .machine import CONSTANTS, ENTRY, PUBLIC, RETURNED, STACK, UNFINISHED, Layout, Path, Trace, run
 from .terms import HeapValue, evaluate, mask
 
@@ -127,7 +128,7 @@ class Sample:
     #: What every other public byte holds.
     background: int | Noise = 0
     #: What the stack of a side holds where ``cells`` says nothing. Without a rule here the seed gives one.
-    stacks: Mapping[str, Noise] = field(default_factory=dict)
+    stacks: Mapping[str, int | Noise] = field(default_factory=dict)
 
 
 @dataclass
@@ -332,7 +333,7 @@ def prepare(problem: Problem, party: Party, sample: Sample) -> Setup:
         registers[abi.link_register] = return_address
     else:
         stack = {stack0 + i: b for i, b in enumerate(return_address.to_bytes(abi.return_slot, "little"))}
-    noise = sample.stacks.get(party.label) or Noise(draw.getrandbits(32))
+    noise = sample.stacks.get(party.label, Noise(draw.getrandbits(32)))
     layout = {
         PUBLIC: open_memory(problem, sample.inputs),
         STACK: ((stack0 - depth, stack0, True), (stack0 - depth, stack0 + abi.return_slot, False)),
@@ -347,6 +348,38 @@ def prepare(problem: Problem, party: Party, sample: Sample) -> Setup:
 def return_slot(party: Party, setup: Setup) -> range:
     """The bytes of the stack that hold the return address, if there are any."""
     return range(setup.stack0, setup.stack0 + party.abi.return_slot)
+
+
+def same_start(problem: Problem, one: Sample, other: Sample) -> bool:
+    """Whether two tests begin in the same state of the machine, whatever they are called and however a file writes that state down.
+
+    That is about every register that a processor has, the return address and every byte that a function may use. Nothing depends on
+    any other byte. The variables in which VEX keeps the flags exist only there, and no function that is lifted reads them at its start.
+    """
+    for party in problem.parties:
+        ours, theirs = (prepare(problem, party, sample) for sample in (one, other))
+        if (ours.return_address, ours.layout) != (theirs.return_address, theirs.layout):
+            return False
+        if any(ours.registers[name] != theirs.registers[name] for name in party.abi.registers if name not in FLAGS):
+            return False
+        if not all(_same_bytes(ours.memory[name], theirs.memory[name], places) for name, places in ours.layout.items()):
+            return False
+    return True
+
+
+def _same_bytes(one: HeapValue, other: HeapValue, places: Iterable[tuple[int, int, bool]]) -> bool:
+    if _same_rule(one.background, other.background):
+        listed = one.contents().keys() | other.contents().keys()
+        return all(one[address] == other[address] for address in listed if any(first <= address < end for first, end, _ in places))
+    # Two rules that are not the same soon give two different bytes, so this stops early wherever it could take long.
+    return all(one[address] == other[address] for first, end, _ in places for address in range(first, end))
+
+
+def _same_rule(one: object, other: object) -> bool:
+    """Whether two rules give the same byte for every address. Of its number a rule uses only eight bits."""
+    if isinstance(one, Noise) and isinstance(other, Noise):
+        return (one.number ^ other.number) >> 13 & 0xFF == 0
+    return one == other
 
 
 def public_memory(problem: Problem, sample: Sample) -> HeapValue:
@@ -498,10 +531,7 @@ def memory_to_json(sample: Sample) -> dict:
 
 def memory_from_json(problem: Problem, saved: Mapping) -> dict:
     """The fields of a sample that :func:`memory_to_json` wrote down."""
-    cells = {
-        name: {int(first, 16) + i: b for first, data in here.items() for i, b in enumerate(bytes.fromhex(data))}
-        for name, here in saved.get("further bytes", {}).items()
-    }
+    cells = {name: _by_address(here) for name, here in saved.get("further bytes", {}).items()}
     if "every other byte" in saved:
         background = rule_from_json(saved["every other byte"])
     elif problem.contract.profile == HISTORICAL:
@@ -511,6 +541,26 @@ def memory_from_json(problem: Problem, saved: Mapping) -> dict:
     return {"contents": contents_from_json(problem, saved["contents"]), "cells": cells, "background": background}
 
 
+def _by_address(stretches_: Mapping[str, str]) -> dict[int, int]:
+    """The bytes of some stretches. No byte is there twice, because then a reader could take the other one."""
+    found: dict[int, int] = {}
+    for first, data in stretches_.items():
+        start = number_from_json(first, 64)
+        for address, byte in enumerate(bytes.fromhex(data), start):
+            if address in found or address >> 64:
+                raise ValueError(f"it has {'two entries for the byte' if address in found else 'a byte'} at {address:#x}")
+            found[address] = byte
+    return found
+
+
+def number_from_json(text: str, bits: int) -> int:
+    """A number of so many bits, as ``hex`` writes it. Written in another way it could pass for another number, and mean the same."""
+    value = int(text, 16)
+    if value < 0 or value >> bits or hex(value) != text:
+        raise ValueError(f"{text!r} is not how it writes a number of {bits} bits")
+    return value
+
+
 def rule_to_json(rule: int | Noise) -> dict:
     """What an address holds that no list mentions: the same byte everywhere, or one that depends on the address."""
     return {"rule": str(rule), "number": rule.number if isinstance(rule, Noise) else rule}
@@ -518,10 +568,12 @@ def rule_to_json(rule: int | Noise) -> dict:
 
 def rule_from_json(saved: Mapping) -> int | Noise:
     number = saved["number"]
-    for rule in (Noise(number), number):
-        if str(rule) == saved["rule"]:
-            return rule
-    raise ValueError(f"this rule for the memory is not one that we know: {saved['rule']}")
+    if type(number) is int:  # for Python, true is a number, too
+        if saved["rule"] == str(Noise(number)):
+            return Noise(number)
+        if saved["rule"] == str(number) and 0 <= number < 256:
+            return number
+    raise ValueError(f"this rule for the memory is not one that we know: {saved['rule']} with {number!r}")
 
 
 def stretches(cells: Mapping[int, int]) -> list[tuple[int, bytes]]:
@@ -537,6 +589,7 @@ def stretches(cells: Mapping[int, int]) -> list[tuple[int, bytes]]:
 
 __all__ = [
     "BLIND", "ENTRY", "FOUND", "HELD_OUT", "PATTERNS", "TRAINING", "Given", "Mismatch", "Noise", "Output", "Pair", "Sample", "Setup", "StateFile", "TestPlan",
-    "compare", "contents_to_json", "extent", "first_difference", "memory_from_json", "memory_to_json", "observe", "open_memory", "output_of",
-    "pair_to_json", "plan_samples", "prepare", "public_memory", "return_slot", "rule_from_json", "rule_to_json", "stretches",
+    "compare", "contents_to_json", "extent", "first_difference", "memory_from_json", "memory_to_json", "number_from_json", "observe", "open_memory",
+    "output_of", "pair_to_json", "plan_samples", "prepare", "public_memory", "return_slot", "rule_from_json", "rule_to_json", "same_start",
+    "stretches",
 ]  # fmt: skip

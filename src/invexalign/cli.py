@@ -212,7 +212,7 @@ def _replay(options: argparse.Namespace) -> int:
     difference = saved["first difference"]
     what = f"{difference['what']} is {difference['left']} on the left and {difference['right']} on the right"
     if again.problems:
-        print("the recorded difference was not reproduced")
+        print(f"REJECTED: {options.file} does not show this difference")
         return 1
     if again.doubt:
         print(f"not confirmed: {what} when lifted, but {again.doubt}")
