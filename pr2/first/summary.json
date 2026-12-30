@@ -1,0 +1,2399 @@
+{
+ "revision": "601b6d502740cc79672b7666475c94a41229456593a1c311394495cb27ae4a9c",
+ "base": "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa",
+ "the base is an ancestor": true,
+ "runner": "0a31ff686ee32622c89a3aa6bb145f3c17479d6d13e55c3f9598dca8baafff93",
+ "started": "2026-12-29T19:54:25.265Z",
+ "left out": [
+  "review"
+ ],
+ "jobs": [
+  {
+   "job": "verify",
+   "passed": false,
+   "failed steps": [
+    "Test",
+    "Try each extra in an environment of its own",
+    "Run the demonstration"
+   ],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "601b6d502740cc79672b7666475c94a41229456593a1c311394495cb27ae4a9c",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": true,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-29T19:54:29.715Z",
+     "exit status": 0,
+     "seconds": 13.0,
+     "log": "logs/verify/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "a7da3c772c8f331c08c1bf606b386aa838417e96114a138b94ae15d85240610d"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": true,
+     "script": "make setup",
+     "started": "2026-12-29T19:54:42.769Z",
+     "exit status": 0,
+     "seconds": 35.1,
+     "log": "logs/verify/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "Run both cases of Appendix A",
+     "in the workflow": true,
+     "script": "make appendix",
+     "started": "2026-12-29T19:55:17.974Z",
+     "exit status": 0,
+     "seconds": 0.2,
+     "log": "logs/verify/03-run-both-cases-of-appendix-a.log",
+     "sha256": "d277f4b4923c543de72ce44641daad435026850c809bc736b547228118bde2e5"
+    },
+    {
+     "step": "Rebuild the fixtures and compare",
+     "in the workflow": true,
+     "script": "make check-fixtures",
+     "started": "2026-12-29T19:55:18.225Z",
+     "exit status": 0,
+     "seconds": 3.8,
+     "log": "logs/verify/04-rebuild-the-fixtures-and-compare.log",
+     "sha256": "304c5e23bbf7a427d902f0c9326767e93b0f12009d9c9aca1b3480f441da76bc"
+    },
+    {
+     "step": "Lint",
+     "in the workflow": true,
+     "script": "make lint",
+     "started": "2026-12-29T19:55:22.074Z",
+     "exit status": 0,
+     "seconds": 0.3,
+     "log": "logs/verify/05-lint.log",
+     "sha256": "83954788facdceabf268d721ae970fa71e027d81d1b1291796ce2814f17566f9"
+    },
+    {
+     "step": "Test",
+     "in the workflow": true,
+     "script": "make test",
+     "started": "2026-12-29T19:55:22.474Z",
+     "exit status": 2,
+     "seconds": 1170.5,
+     "log": "logs/verify/06-test.log",
+     "sha256": "f3186acddf56748ab0fa5d89fb931db950a9eb20d8aee1e7d19cdb36c8139e13"
+    },
+    {
+     "step": "Try each extra in an environment of its own",
+     "in the workflow": true,
+     "script": "make extras",
+     "started": "2026-12-29T20:14:53.049Z",
+     "exit status": 2,
+     "seconds": 32.6,
+     "log": "logs/verify/07-try-each-extra-in-an-environment-of-its-own.log",
+     "sha256": "d97e223a67a23e0dfe56b074df861be57dab20e15ec5751b947390dcf9aa1da4"
+    },
+    {
+     "step": "Run the demonstration",
+     "in the workflow": true,
+     "script": "make demo",
+     "started": "2026-12-29T20:15:25.785Z",
+     "exit status": 2,
+     "seconds": 2.7,
+     "log": "logs/verify/08-run-the-demonstration.log",
+     "sha256": "259d073ccee41a6102e76f86e39d20d5158de120b693fc7875b55d5a3167dc0b"
+    },
+    {
+     "step": "What this job ran on",
+     "in the workflow": false,
+     "script": "echo \"system: $(. /etc/os-release; echo \"$PRETTY_NAME\")\"\necho \"kernel: $(uname -srm)\"\necho \"processor: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs), $(nproc) of $(grep -c ^processor /proc/cpuinfo) cores for this job\"\necho \"processor features: $(grep -m1 ^flags /proc/cpuinfo | cut -d: -f2 | tr ' ' '\\n' | grep -x -E 'sse4_2|popcnt|avx|avx2|bmi1|bmi2|fma|f16c|avx512f' | tr '\\n' ' ')\"\necho \"memory: $(grep MemTotal /proc/meminfo | awk '{print $2, $3}')\"\necho \"virtualisation: $(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) $(grep -q hypervisor /proc/cpuinfo && echo hypervisor), in a container\"\necho \"ptrace_scope: $(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null || echo 'no yama')\"\necho \"seccomp: $(grep Seccomp: /proc/self/status | awk '{print $2}')\"\necho \"user: $(id)\"\necho \"python: $(python3 --version 2>&1)\"\nfor tool in git make gcc clang-18 ld.lld-18 llvm-objdump-18 qemu-aarch64 qemu-x86_64; do\n  command -v $tool >/dev/null && echo \"$tool: $($tool --version 2>/dev/null | head -1)\"\ndone\nif [ -x .venv/bin/python ]; then\n  echo \"python of the tests: $(.venv/bin/python --version)\"\n  .venv/bin/python -m pip list --format=freeze --disable-pip-version-check | sed 's/^/package: /'\nfi\necho \"requirements.lock: $(sha256sum requirements.lock | cut -d' ' -f1)\"\nif [ -x .tools/bitwuzla/bin/bitwuzla ]; then\n  echo \"bitwuzla: $(.tools/bitwuzla/bin/bitwuzla --version)\"\n  echo \"bitwuzla program: $(sha256sum .tools/bitwuzla/bin/bitwuzla | cut -d' ' -f1)\"\nfi\n\nif [ -x .venv/bin/python ] && [ -f src/invexalign/tracing.py ]; then\n  PYTHONPATH=src .venv/bin/python - <<'PYTHON'\nimport ctypes, os, signal\n# A child that stops itself, and an execution breakpoint in a debug register of that child.\nlibc = ctypes.CDLL(None, use_errno=True)\nlibc.ptrace.argtypes = [ctypes.c_long] * 4\nlibc.ptrace.restype = ctypes.c_long\nchild = os.fork()\nif child == 0:\n    libc.ptrace(0, 0, 0, 0)\n    os.kill(os.getpid(), signal.SIGSTOP)\n    os._exit(0)\nos.waitpid(child, 0)\nprint(\"ptrace: works\")\nOFFSET = 848  # offsetof(struct user, u_debugreg)\nwrote = libc.ptrace(6, child, OFFSET, 0x1000), libc.ptrace(6, child, OFFSET + 56, 1)\nprint(\"debug registers:\", \"work\" if wrote == (0, 0) else f\"refused, errno {ctypes.get_errno()}\")\nos.kill(child, signal.SIGKILL)\nos.waitpid(child, 0)\nPYTHON\nfi",
+     "started": "2026-12-29T20:15:28.565Z",
+     "exit status": 0,
+     "seconds": 0.8,
+     "log": "logs/verify/09-what-this-job-ran-on.log",
+     "sha256": "b5b55c5328a5c804d748026bc41c79a6529645893f12c85cb08337cfedf41825"
+    },
+    {
+     "step": "The names of all tests",
+     "in the workflow": false,
+     "script": ".venv/bin/python -m pytest --collect-only -q -o addopts=",
+     "started": "2026-12-29T20:15:29.478Z",
+     "exit status": 0,
+     "seconds": 9.7,
+     "log": "logs/verify/10-the-names-of-all-tests.log",
+     "sha256": "ff4dc5bf496d6fbee2cd9fbb9727c1a707df597b8a9d883a55eaaa492ddb570e"
+    }
+   ]
+  },
+  {
+   "job": "recheck",
+   "passed": false,
+   "failed steps": [
+    "Check the saved proofs again"
+   ],
+   "image": "sha256:59b9af699644054e344148949efaeda457df82a3a877c7b304aa159fd0451006",
+   "checkout": {
+    "commit": "601b6d502740cc79672b7666475c94a41229456593a1c311394495cb27ae4a9c",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Make sure that angr and Z3 are absent",
+     "in the workflow": true,
+     "script": "for package in angr claripy pyvex z3 unicorn; do\n  if python3 -c \"import $package\" 2>/dev/null; then echo \"$package is installed\"; exit 1; fi\ndone\nif command -v z3; then echo \"z3 is installed\"; exit 1; fi",
+     "started": "2026-12-29T20:15:43.694Z",
+     "exit status": 0,
+     "seconds": 0.2,
+     "log": "logs/recheck/01-make-sure-that-angr-and-z3-are-absent.log",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "step": "Check the saved proofs again",
+     "in the workflow": true,
+     "script": "python3 tools/get_bitwuzla.py\nfor run in runs/bitflip-x86 runs/bitflip-cross proofs/bitflip-x86 proofs/bitflip-cross; do\n  PYTHONPATH=src python3 -m invexalign.cli recheck \"$run\" --case \"cases/${run#*/}.toml\"\ndone",
+     "started": "2026-12-29T20:15:43.923Z",
+     "exit status": 3,
+     "seconds": 1.1,
+     "log": "logs/recheck/02-check-the-saved-proofs-again.log",
+     "sha256": "8c1fd2e770637e88e57c130a8b5279917af50b30bf7f0c4992c8e07fd416a763"
+    },
+    {
+     "step": "What this job ran on",
+     "in the workflow": false,
+     "script": "echo \"system: $(. /etc/os-release; echo \"$PRETTY_NAME\")\"\necho \"kernel: $(uname -srm)\"\necho \"processor: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs), $(nproc) of $(grep -c ^processor /proc/cpuinfo) cores for this job\"\necho \"processor features: $(grep -m1 ^flags /proc/cpuinfo | cut -d: -f2 | tr ' ' '\\n' | grep -x -E 'sse4_2|popcnt|avx|avx2|bmi1|bmi2|fma|f16c|avx512f' | tr '\\n' ' ')\"\necho \"memory: $(grep MemTotal /proc/meminfo | awk '{print $2, $3}')\"\necho \"virtualisation: $(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) $(grep -q hypervisor /proc/cpuinfo && echo hypervisor), in a container\"\necho \"ptrace_scope: $(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null || echo 'no yama')\"\necho \"seccomp: $(grep Seccomp: /proc/self/status | awk '{print $2}')\"\necho \"user: $(id)\"\necho \"python: $(python3 --version 2>&1)\"\nfor tool in git make gcc clang-18 ld.lld-18 llvm-objdump-18 qemu-aarch64 qemu-x86_64; do\n  command -v $tool >/dev/null && echo \"$tool: $($tool --version 2>/dev/null | head -1)\"\ndone\nif [ -x .venv/bin/python ]; then\n  echo \"python of the tests: $(.venv/bin/python --version)\"\n  .venv/bin/python -m pip list --format=freeze --disable-pip-version-check | sed 's/^/package: /'\nfi\necho \"requirements.lock: $(sha256sum requirements.lock | cut -d' ' -f1)\"\nif [ -x .tools/bitwuzla/bin/bitwuzla ]; then\n  echo \"bitwuzla: $(.tools/bitwuzla/bin/bitwuzla --version)\"\n  echo \"bitwuzla program: $(sha256sum .tools/bitwuzla/bin/bitwuzla | cut -d' ' -f1)\"\nfi",
+     "started": "2026-12-29T20:15:45.110Z",
+     "exit status": 0,
+     "seconds": 0.1,
+     "log": "logs/recheck/03-what-this-job-ran-on.log",
+     "sha256": "b96f6ad040f519eae410ff28fb9a25b1a75c5f1867fdbddada8020c10d6f312a"
+    }
+   ]
+  },
+  {
+   "job": "import",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "601b6d502740cc79672b7666475c94a41229456593a1c311394495cb27ae4a9c",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-29T19:54:27.956Z",
+     "exit status": 0,
+     "seconds": 15.7,
+     "log": "logs/import/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "42d7899b740c9b49b586b753676c6ef7f7f880ef92f323b485ee35380428923e"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-29T19:54:43.734Z",
+     "exit status": 0,
+     "seconds": 34.6,
+     "log": "logs/import/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "2f5ee3502412614eb65ae290dbb2fa64eafab5217a37014a5c69a3c9568befab"
+    },
+    {
+     "step": "Make the import again, build the programs again with the old compilers, and run P01 to P06",
+     "in the workflow": false,
+     "script": "make parity-prepare",
+     "started": "2026-12-29T19:55:18.449Z",
+     "exit status": 0,
+     "seconds": 220.7,
+     "log": "logs/import/03-make-the-import-again-build-the-programs-again-with-the-old-.log",
+     "sha256": "a6c62bcadf0727f65dbf01ec24aa2c54ee6dd403a67cfe457df81d2df39abc7c"
+    },
+    {
+     "step": "P01 to P06, test by test",
+     "in the workflow": false,
+     "script": ".venv/bin/python -m pytest -o addopts= -v tests/test_parity_listing.py",
+     "started": "2026-12-29T19:58:59.281Z",
+     "exit status": 0,
+     "seconds": 2.8,
+     "log": "logs/import/04-p01-to-p06-test-by-test.log",
+     "sha256": "5012693b7d615cfee22791d247d810654ca21385146e542b932172e88b8225dd"
+    },
+    {
+     "step": "The 59 comparisons with the tool as it was before this work",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/baseline.py --check",
+     "started": "2026-12-29T19:59:02.198Z",
+     "exit status": 0,
+     "seconds": 47.5,
+     "log": "logs/import/05-the-59-comparisons-with-the-tool-as-it-was-before-this-work.log",
+     "sha256": "dffe7af5a0e766b928830572f843e6bb4c84ae1a7c8f9eed011470f444ef4db5"
+    },
+    {
+     "step": "The report agrees with the records",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/report.py --check",
+     "started": "2026-12-29T19:59:49.780Z",
+     "exit status": 0,
+     "seconds": 7.3,
+     "log": "logs/import/06-the-report-agrees-with-the-records.log",
+     "sha256": "352eeef4ecf375739a5abf4edadc72c3dd20147250d7226307c5bf035f3a4208"
+    },
+    {
+     "step": "The reference runs that are still pending",
+     "in the workflow": false,
+     "script": "python3 - <<'PYTHON'\nimport json\nfound = json.load(open('parity/attempts/ledger.json'))['summary']\nprint(found['attempted'], 'of 59 attempted:', ' '.join(found['main']))\nprint(len(found['pending']), 'pending:', ' '.join(found['pending']))\nassert found['attempted'] + len(found['pending']) == 59 and not set(found['main']) & set(found['pending'])\nPYTHON",
+     "started": "2026-12-29T19:59:57.141Z",
+     "exit status": 0,
+     "seconds": 0.1,
+     "log": "logs/import/07-the-reference-runs-that-are-still-pending.log",
+     "sha256": "ea7e52839559e9b74e06252371067febcf459968328d9cd1167ae29b50c36c1f"
+    }
+   ]
+  },
+  {
+   "job": "original-40",
+   "passed": false,
+   "failed steps": [
+    "Run the project's own 40 cases",
+    "Compare their outcomes, name by name, with those from before this work"
+   ],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "601b6d502740cc79672b7666475c94a41229456593a1c311394495cb27ae4a9c",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-29T19:54:29.233Z",
+     "exit status": 0,
+     "seconds": 16.4,
+     "log": "logs/original-40/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "79eae1e651d11db2e9e22cb8fb3c5227031b0e01e7cceba2367dc6f9dfc6f3e6"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-29T19:54:45.713Z",
+     "exit status": 0,
+     "seconds": 35.7,
+     "log": "logs/original-40/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "Run the project's own 40 cases",
+     "in the workflow": false,
+     "script": "make report",
+     "started": "2026-12-29T19:55:21.542Z",
+     "exit status": 2,
+     "seconds": 1095.7,
+     "log": "logs/original-40/03-run-the-project-s-own-40-cases.log",
+     "sha256": "119e55f6c0143902fee0205a0c275fdb6a8e575adb481e361e079256e133d4a5"
+    },
+    {
+     "step": "Compare their outcomes, name by name, with those from before this work",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/suite.py",
+     "started": "2026-12-29T20:13:37.363Z",
+     "exit status": 1,
+     "seconds": 0.1,
+     "log": "logs/original-40/04-compare-their-outcomes-name-by-name-with-those-from-before-t.log",
+     "sha256": "35ef5b83faf3346433f9a9ccfb148de103a4795dd5a628a00d8a8575b7000841"
+    }
+   ]
+  }
+ ],
+ "ended": "2026-12-29T20:15:45.630Z",
+ "tests": {
+  "tests": 3236,
+  "passed": 2890,
+  "failure": 150,
+  "error": 196,
+  "skipped": 0,
+  "not passed": [
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-entry-rank]",
+    "end": "error",
+    "seconds": 0.773,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-exits-rank]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-fault-rank]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-safety-rank]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-coverage-rank]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-preservation-rank]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-frame-rank]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-output-rank]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-entry-safety]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-entry-frame]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-entry-rank]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-exits-safety]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-exits-frame]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-exits-rank]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-fault-safety]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-fault-frame]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-fault-rank]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-stack-safety]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-stack-frame]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-stack-rank]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-coverage-safety]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-coverage-frame]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-coverage-rank]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-preservation-safety]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-preservation-frame]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-preservation-rank]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-output-safety]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-output-frame]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-output-rank]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_real_proof_is_accepted[strict]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_real_proof_is_accepted[historical]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_real_proof_shows_all_that_it_claims[strict]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_real_proof_shows_all_that_it_claims[historical]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[kind]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[purpose]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[about]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[expected]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[logic]",
+    "end": "error",
+    "seconds": 0.013,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[sha256]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[layout]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[note]",
+    "end": "error",
+    "seconds": 0.009,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_no_label_may_be_missing[about]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_no_label_may_be_missing[expected]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_no_label_may_be_missing[kind]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_no_label_may_be_missing[logic]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_no_label_may_be_missing[purpose]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_no_label_may_be_missing[sha256]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_a_label_that_is_there_twice_is_refused",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[no claims]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[one is left out]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[one is there twice]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[another order]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[one that this contract does not have]",
+    "end": "error",
+    "seconds": 0.009,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[one that nobody knows]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[equivalence is not claimed]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[less than was shown]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[refuted]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_a_run_without_a_verdict_claims_nothing",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_about_something_else_does_not_spoil_a_proof[toy]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_what_is_open_is_said[toy]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_but_it_cannot_be_claimed[toy]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_an_open_question_about_something_else_does_not_spoil_a_proof[machine code]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_what_is_open_is_said[machine code]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_but_it_cannot_be_claimed[machine code]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[an assumption is left out]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[another function]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[another program]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[another case]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[another memory mode]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[more obligations]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[more that hold]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[a manifest for another case]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[a manifest for other programs]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[a counterexample]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[solvers that disagree]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[no invariants]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[no graph]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have[0]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have[-1]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have[18446744073709551616]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have[True]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have[1.0]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have[1]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_a_bundle_is_held_against_the_case_that_somebody_asked_about",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_every_part_of_the_question_counts[the binary on the left]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_every_part_of_the_question_counts[the function on the right]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_every_part_of_the_question_counts[the registers of the arguments on the left]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_every_part_of_the_question_counts[inputs in the contract]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_every_part_of_the_question_counts[regions in the contract]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_every_part_of_the_question_counts[returns in the contract]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_every_part_of_the_question_counts[stack in the contract]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_every_part_of_the_question_counts[profile in the contract]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_recheck.py::test_how_hard_to_try_is_not_part_of_the_question",
+    "end": "error",
+    "seconds": 0.003,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_effects.py::test_an_unsupported_instruction_is_written_down[rare-syscall]",
+    "end": "failure",
+    "seconds": 1.583,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_effects.py::test_an_unsupported_instruction_is_written_down[rare-syscall-cross]",
+    "end": "failure",
+    "seconds": 2.128,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_effects.py::test_an_unsupported_instruction_is_written_down[dead-syscall]",
+    "end": "failure",
+    "seconds": 1.85,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_effects.py::test_an_unsupported_instruction_is_written_down[dead-syscall-cross]",
+    "end": "failure",
+    "seconds": 1.568,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_effects.py::test_an_unsupported_instruction_that_can_be_reached_blocks_the_claim[rare-syscall]",
+    "end": "failure",
+    "seconds": 1.373,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_effects.py::test_an_unsupported_instruction_that_can_be_reached_blocks_the_claim[rare-syscall-cross]",
+    "end": "failure",
+    "seconds": 1.812,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_effects.py::test_an_unsupported_instruction_is_only_ignored_if_the_solver_says_that_nothing_gets_there[dead-syscall]",
+    "end": "failure",
+    "seconds": 1.665,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_effects.py::test_an_unsupported_instruction_is_only_ignored_if_the_solver_says_that_nothing_gets_there[dead-syscall-cross]",
+    "end": "failure",
+    "seconds": 1.466,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_constants.py::test_an_aligned_constant_changes_nothing[aligned_zeros_0-any_zeros_0-strict]",
+    "end": "failure",
+    "seconds": 0.322,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_constants.py::test_an_aligned_constant_changes_nothing[aligned_zeros_0-any_zeros_0-historical]",
+    "end": "failure",
+    "seconds": 0.29,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_constants.py::test_an_aligned_constant_changes_nothing[aligned_bytes_16-any_bytes_16-strict]",
+    "end": "failure",
+    "seconds": 0.263,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_constants.py::test_an_aligned_constant_changes_nothing[aligned_bytes_16-any_bytes_16-historical]",
+    "end": "failure",
+    "seconds": 0.205,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_constants.py::test_an_aligned_constant_changes_nothing[aligned_zeros_by_register_0-any_zeros_by_register_0-strict]",
+    "end": "failure",
+    "seconds": 0.332,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_constants.py::test_an_aligned_constant_changes_nothing[any_zeros_1-any_zeros_by_register_1-strict]",
+    "end": "failure",
+    "seconds": 1.105,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_constants.py::test_the_other_processor_loads_from_anywhere[0-EQUIVALENT]",
+    "end": "failure",
+    "seconds": 0.174,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_constants.py::test_a_fault_counts_only_where_the_contract_allows_it[aligned_zeros_1_if-zero-(= X #x0000000000000000)-EQUIVALENT]",
+    "end": "failure",
+    "seconds": 0.146,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_constants.py::test_a_fault_counts_only_where_the_contract_allows_it[aligned_bytes_by_input-any_bytes_by_input-(or (= X #x0000000000000000) (= X #x0000000000000010))-EQUIVALENT]",
+    "end": "failure",
+    "seconds": 0.271,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_replay.py::test_the_solver_finds_an_input_that_needs_a_byte_beyond_the_first_24",
+    "end": "error",
+    "seconds": 0.112,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_the_untouched_witness_is_confirmed_again",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[the far byte]",
+    "end": "error",
+    "seconds": 0.005,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[all contents after 24 elements]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[the contents of the buffer]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[the difference on the right]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[the difference on the left]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[the place of the difference]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[what one side returned]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[an input alone]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[an input and its registers]",
+    "end": "error",
+    "seconds": 0.002,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[the register of an argument]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[the alignment of the stack]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[a register left out]",
+    "end": "error",
+    "seconds": 0.005,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[the return address left out]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[the rest of the stack left out]",
+    "end": "error",
+    "seconds": 0.003,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[a rule that nobody knows]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[a byte said twice]",
+    "end": "error",
+    "seconds": 0.005,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[a second return address]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[a load left out]",
+    "end": "error",
+    "seconds": 0.004,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[one load more]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[another digest]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[other code that ran]",
+    "end": "error",
+    "seconds": 0.002,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[another result of a run]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[a run without its engine]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[a list that is missing without a word]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes[a gap that is not there]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_altered_list_of_the_processor_is_rejected_when_it_runs_again",
+    "end": "failure",
+    "seconds": 0.224,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_replay.py::test_another_version_of_the_emulator_may_split_a_load",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_a_strict_witness_need_not_say_what_nobody_may_read",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_a_region_that_is_too_large_to_show_has_a_digest",
+    "end": "failure",
+    "seconds": 1.112,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_replay.py::test_a_difference_needs_an_independent_run_of_each_side[no engine at all]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_a_difference_needs_an_independent_run_of_each_side[only the lifted code]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_a_difference_needs_an_independent_run_of_each_side[the lifted code twice]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_a_difference_needs_an_independent_run_of_each_side[nothing on the left]",
+    "end": "error",
+    "seconds": 0.002,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_a_difference_needs_an_independent_run_of_each_side[nothing on the right]",
+    "end": "error",
+    "seconds": 0.004,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_a_difference_needs_an_independent_run_of_each_side[nothing on either]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_a_difference_needs_an_independent_run_of_each_side[a run that does not come back]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_a_difference_needs_an_independent_run_of_each_side[an engine that sees something else]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_a_difference_needs_an_independent_run_of_each_side[an engine with nothing to show]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_the_two_sides_may_be_confirmed_by_different_engines",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_engine_that_is_not_independent_does_not_count",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_address_that_an_engine_does_not_have_confirms_nothing[0x8000000000001000-unicorn]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_address_that_an_engine_does_not_have_confirms_nothing[0x8000000000001000-native]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_address_that_an_engine_does_not_have_confirms_nothing[0xfffffffffffff000-unicorn]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_an_address_that_an_engine_does_not_have_confirms_nothing[0xfffffffffffff000-native]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_the_outputs_of_the_engines_are_compared_with_each_other",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_the_record_of_each_run_names_engine_program_layout_and_accesses",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_replay.py::test_a_clean_python_leaves_the_difference_open",
+    "end": "error",
+    "seconds": 0.005,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_r11.py::test_r11_1_functions_that_are_equal_show_no_difference",
+    "end": "failure",
+    "seconds": 3.145,
+    "message": "AssertionError: Traceback (most recent call last): File \"/home/runner/work/InvVexAlign/InvVexAlign/src/invexalign/cli.py\", line 39, in main return options.run(options) ^^^^^^^^^^^^^^^^^^^^ File \"/home/runner/work/InvVexAlign/InvVexAlign/src/invexalign/cli.py\", line 115, in _verify outcome = run( ^^^^ File \"/home/runner/work/InvVexAlign/InvVexAlign/src/invexalign/run.py\", line 52, in run outcome = "
+   },
+   {
+    "test": "tests/test_bundle.py::test_the_bundle_has_every_part",
+    "end": "error",
+    "seconds": 0.379,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_the_result_keeps_the_two_claims_apart",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_each_query_is_described_in_the_index",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_every_retained_edge_points_at_trace_rows",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_bundle_reads_back_as_the_same_proof",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_folder_that_is_not_a_bundle_is_left_alone",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_an_untouched_bundle_is_accepted",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[a query made trivially true]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[a query deleted with its entry]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[a query deleted without its entry]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[a query without an entry]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[a query for a rule that does not exist]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[an entry that is there twice]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[two entries with one query]",
+    "end": "error",
+    "seconds": 0.004,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[a question turned around]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[an expectation turned around]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[a query that is cut short]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[a query that uses integers]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[a query with two checks]",
+    "end": "error",
+    "seconds": 0.013,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[a query that declares another logic]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[an edge deleted]",
+    "end": "error",
+    "seconds": 0.013,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[an invented invariant]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[other block semantics]",
+    "end": "error",
+    "seconds": 0.013,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[a branch that goes the other way]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[an exit deleted]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[a rank deleted]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[a weaker contract]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[a wrong answer in the index]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[a graph check left out]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest[a bounded run dressed up as a proof]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_bundle_that_is_not_understood_is_not_accepted[a later version]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_bundle_that_is_not_understood_is_not_accepted[no version]",
+    "end": "error",
+    "seconds": 0.006,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_bundle_that_is_not_understood_is_not_accepted[no machine code]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_bundle_that_is_not_understood_is_not_accepted[no profile]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_bundle_that_is_not_understood_is_not_accepted[another profile]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_the_first_version_can_still_be_read",
+    "end": "error",
+    "seconds": 0.004,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_the_manifest_covers_every_file[missing]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_the_manifest_covers_every_file[extra]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_the_manifest_covers_every_file[changed]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_the_manifest_covers_every_file[no manifest]",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_timeout_during_recheck_is_not_a_confirmation",
+    "end": "error",
+    "seconds": 0.009,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_contradicting_second_solver_blocks_acceptance",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_recheck_on_the_command_line",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_explain_shows_the_loop_with_its_rows",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_bundle.py::test_a_missing_solver_is_an_error_and_not_a_verdict",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_contract.py::test_a_length_that_can_be_0_is_fine_as_long_as_it_can_be_more",
+    "end": "failure",
+    "seconds": 0.481,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_contract.py::test_a_result_is_enough_and_needs_no_question",
+    "end": "failure",
+    "seconds": 0.096,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_docs.py::test_a_shown_command_prints_what_is_shown[README.md]",
+    "end": "failure",
+    "seconds": 2.357,
+    "message": "AssertionError: assert 3 == 0 + where 3 = main(['verify', 'cases/bitflip-cross.toml', '--out', '/tmp/pytest-of-runner/pytest-0/popen-gw2/test_a_shown_command_prints_wh0/out'])"
+   },
+   {
+    "test": "tests/test_docs.py::test_the_page_about_libraries_counts_right",
+    "end": "failure",
+    "seconds": 0.001,
+    "message": "AssertionError: native.py assert 529 == 492 + where 529 = <built-in method count of str object at 0x4081c450>('\\n') + where <built-in method count of str object at 0x4081c450> = '\"\"\"Running machine code on a real processor, or under QEMU.\\n\\nThe state that a run starts from becomes a small stati...code(status)\\n raise\\n return subprocess.CompletedProcess(command, process.returncode, output, errors"
+   },
+   {
+    "test": "tests/test_bounded.py::test_the_symbolic_heap_proves_the_same_without_listing[poke-257-x86]",
+    "end": "failure",
+    "seconds": 0.09,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_bounded.py::test_the_symbolic_heap_proves_the_same_without_listing[poke-257-cross]",
+    "end": "failure",
+    "seconds": 0.099,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_libraries.py::test_the_small_case_is_fine_as_it_is",
+    "end": "failure",
+    "seconds": 0.171,
+    "message": "assert 3 == 0"
+   },
+   {
+    "test": "tests/test_frames.py::test_a_register_that_was_saved_is_intact[saved]",
+    "end": "failure",
+    "seconds": 0.167,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_frames.py::test_a_register_that_was_saved_is_intact[saved, AArch64]",
+    "end": "failure",
+    "seconds": 0.184,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_frames.py::test_a_register_that_the_caller_relies_on_has_to_survive[rbx lost-rbx]",
+    "end": "failure",
+    "seconds": 0.093,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_frames.py::test_a_register_that_the_caller_relies_on_has_to_survive[x19 lost-x19]",
+    "end": "failure",
+    "seconds": 0.127,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_frames.py::test_a_register_that_the_caller_relies_on_has_to_survive[d8 lost-d8]",
+    "end": "failure",
+    "seconds": 0.154,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_frames.py::test_a_register_that_nobody_relies_on_may_change[another register]",
+    "end": "failure",
+    "seconds": 0.107,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_frames.py::test_a_register_that_nobody_relies_on_may_change[another register, AArch64]",
+    "end": "failure",
+    "seconds": 0.13,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_frames.py::test_a_test_that_takes_too_long_gives_way_to_a_smaller_one",
+    "end": "failure",
+    "seconds": 0.412,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_frames.py::test_what_the_plan_itself_chose_does_not_change",
+    "end": "failure",
+    "seconds": 0.399,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_frames.py::test_where_a_region_lies_and_how_long_it_is_do_not_change",
+    "end": "failure",
+    "seconds": 1.285,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_alignment.py::test_the_paper_model_gives_one_reusable_two_to_one_loop",
+    "end": "failure",
+    "seconds": 0.002,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_alignment.py::test_every_edge_has_rows_to_show",
+    "end": "failure",
+    "seconds": 0.004,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[bitflip-x86]",
+    "end": "failure",
+    "seconds": 2.101,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[bitflip-cross]",
+    "end": "failure",
+    "seconds": 0.812,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_proof_is_complete_and_stands_on_its_own[bitflip-x86]",
+    "end": "failure",
+    "seconds": 0.546,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_proof_is_complete_and_stands_on_its_own[bitflip-cross]",
+    "end": "failure",
+    "seconds": 0.484,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_loop_pairs_two_short_steps_with_one_long_step[bitflip-x86]",
+    "end": "failure",
+    "seconds": 0.528,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_loop_pairs_two_short_steps_with_one_long_step[bitflip-cross]",
+    "end": "failure",
+    "seconds": 0.792,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_odd_and_even_lengths_enter_the_loop_on_their_own_edges[bitflip-x86]",
+    "end": "failure",
+    "seconds": 0.519,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_graph_without_the_odd_entry_is_rejected_and_the_whole_one_passes[bitflip-x86]",
+    "end": "failure",
+    "seconds": 0.591,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_odd_and_even_lengths_enter_the_loop_on_their_own_edges[bitflip-cross]",
+    "end": "failure",
+    "seconds": 0.49,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_lost_successor_blocks_the_claim[bitflip-x86]",
+    "end": "failure",
+    "seconds": 0.619,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_graph_without_the_odd_entry_is_rejected_and_the_whole_one_passes[bitflip-cross]",
+    "end": "failure",
+    "seconds": 0.429,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_lost_successor_blocks_the_claim[bitflip-cross]",
+    "end": "failure",
+    "seconds": 0.504,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_fact_that_only_breaks_where_no_run_goes_is_no_difference[bitflip-x86]",
+    "end": "failure",
+    "seconds": 0.478,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_fact_that_only_breaks_where_no_run_goes_is_no_difference[bitflip-cross]",
+    "end": "failure",
+    "seconds": 0.731,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_evidence_is_enough_without_angr_or_z3[bitflip-x86]",
+    "end": "failure",
+    "seconds": 0.74,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_evidence_is_enough_without_angr_or_z3[bitflip-cross]",
+    "end": "failure",
+    "seconds": 0.811,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_result_says_what_it_rests_on[bitflip-x86]",
+    "end": "failure",
+    "seconds": 0.919,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_result_says_what_it_rests_on[bitflip-cross]",
+    "end": "failure",
+    "seconds": 0.634,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_mutants.py::test_one_wrong_bit[x86_64-38-4-`adc rcx, 2`-expected0]",
+    "end": "failure",
+    "seconds": 0.37,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_mutants.py::test_one_wrong_bit[aarch64-11-5-`subs w1, w1, #1`-expected1]",
+    "end": "failure",
+    "seconds": 0.502,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_mutants.py::test_one_wrong_bit[x86_64-40-0-`cmp al, cl`-expected2]",
+    "end": "failure",
+    "seconds": 0.519,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_encodings.py::test_movss_between_registers_keeps_the_upper_lanes[merge_like_a_load]",
+    "end": "failure",
+    "seconds": 0.191,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_encodings.py::test_movss_between_registers_keeps_the_upper_lanes[merge_like_a_store]",
+    "end": "failure",
+    "seconds": 0.181,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[minimal]",
+    "end": "failure",
+    "seconds": 0.199,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_proof_is_complete_and_stands_on_its_own[minimal]",
+    "end": "failure",
+    "seconds": 0.199,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[mix-x86]",
+    "end": "failure",
+    "seconds": 0.192,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_proof_is_complete_and_stands_on_its_own[mix-x86]",
+    "end": "failure",
+    "seconds": 0.469,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[mix-cross]",
+    "end": "failure",
+    "seconds": 0.094,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_proof_is_complete_and_stands_on_its_own[mix-cross]",
+    "end": "failure",
+    "seconds": 0.101,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[mix-one-bit-rare]",
+    "end": "failure",
+    "seconds": 0.114,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_difference_is_replayed_from_function_entry[mix-one-bit-rare]",
+    "end": "failure",
+    "seconds": 0.1,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[mix-one-bit-rare-cross]",
+    "end": "failure",
+    "seconds": 0.101,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[step-x86]",
+    "end": "failure",
+    "seconds": 0.068,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_difference_is_replayed_from_function_entry[mix-one-bit-rare-cross]",
+    "end": "failure",
+    "seconds": 0.142,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_proof_is_complete_and_stands_on_its_own[step-x86]",
+    "end": "failure",
+    "seconds": 0.074,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[step-cross]",
+    "end": "failure",
+    "seconds": 0.078,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_proof_is_complete_and_stands_on_its_own[step-cross]",
+    "end": "failure",
+    "seconds": 0.074,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[overlap-x86]",
+    "end": "failure",
+    "seconds": 0.106,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_proof_is_complete_and_stands_on_its_own[overlap-x86]",
+    "end": "failure",
+    "seconds": 0.113,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[guarded-store-x86]",
+    "end": "failure",
+    "seconds": 0.13,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[overlap-cross]",
+    "end": "failure",
+    "seconds": 0.104,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_proof_is_complete_and_stands_on_its_own[guarded-store-x86]",
+    "end": "failure",
+    "seconds": 0.168,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_proof_is_complete_and_stands_on_its_own[overlap-cross]",
+    "end": "failure",
+    "seconds": 0.117,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[guarded-store-cross]",
+    "end": "failure",
+    "seconds": 0.127,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[poke-257-x86]",
+    "end": "failure",
+    "seconds": 0.097,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_proof_is_complete_and_stands_on_its_own[poke-257-x86]",
+    "end": "failure",
+    "seconds": 0.075,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_proof_is_complete_and_stands_on_its_own[guarded-store-cross]",
+    "end": "failure",
+    "seconds": 0.138,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[bitflip-small-x86]",
+    "end": "failure",
+    "seconds": 0.644,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[poke-257-cross]",
+    "end": "failure",
+    "seconds": 0.138,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_proof_is_complete_and_stands_on_its_own[poke-257-cross]",
+    "end": "failure",
+    "seconds": 0.154,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[dead-syscall]",
+    "end": "failure",
+    "seconds": 0.583,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_proof_is_complete_and_stands_on_its_own[bitflip-small-x86]",
+    "end": "failure",
+    "seconds": 0.554,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_proof_is_complete_and_stands_on_its_own[dead-syscall]",
+    "end": "failure",
+    "seconds": 0.44,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[bitflip-small-cross]",
+    "end": "failure",
+    "seconds": 0.399,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[dead-syscall-cross]",
+    "end": "failure",
+    "seconds": 0.488,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_proof_is_complete_and_stands_on_its_own[bitflip-small-cross]",
+    "end": "failure",
+    "seconds": 0.472,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_proof_is_complete_and_stands_on_its_own[dead-syscall-cross]",
+    "end": "failure",
+    "seconds": 0.777,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[magic-value-cross]",
+    "end": "failure",
+    "seconds": 0.777,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[magic-value]",
+    "end": "failure",
+    "seconds": 0.523,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_difference_is_replayed_from_function_entry[magic-value]",
+    "end": "failure",
+    "seconds": 0.449,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_difference_is_replayed_from_function_entry[magic-value-cross]",
+    "end": "failure",
+    "seconds": 0.456,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_variables_next_to_constants_are_proved[ones]",
+    "end": "failure",
+    "seconds": 0.167,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_the_evidence_holds_the_same_functions_and_survives_a_full_recheck[ones]",
+    "end": "error",
+    "seconds": 0.165,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[even-only-cross]",
+    "end": "failure",
+    "seconds": 0.323,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[rare-syscall]",
+    "end": "failure",
+    "seconds": 0.532,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[rare-syscall-cross]",
+    "end": "failure",
+    "seconds": 0.436,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[too-little-time]",
+    "end": "failure",
+    "seconds": 0.823,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_the_verdict_and_its_reason[even-only]",
+    "end": "failure",
+    "seconds": 0.492,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_loop_that_leaves_one_function_standing_is_rejected[left-bitflip-x86]",
+    "end": "failure",
+    "seconds": 1.101,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_loop_that_leaves_one_function_standing_is_rejected[right-bitflip-x86]",
+    "end": "failure",
+    "seconds": 0.766,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_loop_that_leaves_one_function_standing_is_rejected[left-bitflip-cross]",
+    "end": "failure",
+    "seconds": 0.639,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_five_arrays_are_proved[five]",
+    "end": "failure",
+    "seconds": 1.41,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_matrix.py::test_a_loop_that_leaves_one_function_standing_is_rejected[right-bitflip-cross]",
+    "end": "failure",
+    "seconds": 0.786,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_five_arrays_are_proved[five on AArch64]",
+    "end": "failure",
+    "seconds": 0.775,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_five_arrays_are_proved[five apart]",
+    "end": "failure",
+    "seconds": 1.213,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_a_region_that_is_not_observed_leaves_a_weaker_claim",
+    "end": "failure",
+    "seconds": 2.532,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_variables_next_to_constants_are_proved[ones on AArch64]",
+    "end": "failure",
+    "seconds": 0.255,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_variables_next_to_constants_are_proved[pair on AArch64]",
+    "end": "failure",
+    "seconds": 0.229,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_separation_that_nobody_promised_is_not_assumed",
+    "end": "failure",
+    "seconds": 0.987,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_a_store_may_cross_into_the_next_array_but_not_into_constants",
+    "end": "failure",
+    "seconds": 0.208,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_constants_and_variables_share_a_page",
+    "end": "failure",
+    "seconds": 0.212,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_a_later_check_does_not_excuse_an_earlier_load[peek]",
+    "end": "failure",
+    "seconds": 0.398,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_variables_next_to_constants_are_proved[pair into the next]",
+    "end": "failure",
+    "seconds": 0.181,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_a_later_check_does_not_excuse_an_earlier_load[peek, then trap]",
+    "end": "failure",
+    "seconds": 0.266,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_variables_next_to_constants_are_proved[pair]",
+    "end": "failure",
+    "seconds": 0.117,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_a_displacement_does_not_say_which_array_an_access_is_about",
+    "end": "failure",
+    "seconds": 0.247,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_a_question_about_a_load_mentions_nothing_that_happens_later",
+    "end": "failure",
+    "seconds": 0.413,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_the_check_before_a_load_does",
+    "end": "failure",
+    "seconds": 0.237,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_one_instruction_with_two_accesses",
+    "end": "failure",
+    "seconds": 0.095,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_variables_next_to_constants_are_proved[one]",
+    "end": "failure",
+    "seconds": 0.105,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_an_access_that_is_skipped_neither_happens_nor_faults",
+    "end": "failure",
+    "seconds": 0.353,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_accesses_that_overlap_in_part",
+    "end": "failure",
+    "seconds": 0.112,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_an_array_may_end_right_before_the_last_word_of_memory",
+    "end": "failure",
+    "seconds": 0.467,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_a_lost_store_is_found",
+    "end": "failure",
+    "seconds": 0.828,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_memory_is_compared_at_every_address",
+    "end": "failure",
+    "seconds": 0.818,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_an_emulator_that_has_these_addresses_agrees",
+    "end": "failure",
+    "seconds": 0.365,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_a_total_that_lies_in_the_array_it_adds_up",
+    "end": "failure",
+    "seconds": 0.579,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_memory.py::test_the_evidence_holds_the_same_functions_and_survives_a_full_recheck[through-the-stack]",
+    "end": "error",
+    "seconds": 0.167,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_memory.py::test_another_table_of_constants_is_noticed",
+    "end": "error",
+    "seconds": 0.156,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_memory.py::test_another_place_for_the_second_access_is_noticed",
+    "end": "error",
+    "seconds": 0.211,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_proof.py::test_a_handful_of_runs_does_not_lead_to_wild_equations",
+    "end": "failure",
+    "seconds": 0.053,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_proof.py::test_the_rank_falls_by_two_and_is_at_least_two_before",
+    "end": "error",
+    "seconds": 0.375,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_memory.py::test_a_load_sees_the_store_before_it",
+    "end": "failure",
+    "seconds": 0.199,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_proof.py::test_a_difference_that_no_test_hits_is_found_by_the_solver",
+    "end": "failure",
+    "seconds": 0.216,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_proof.py::test_it_learns_the_invariants_of_figure_6",
+    "end": "error",
+    "seconds": 0.386,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_proof.py::test_the_example_is_proved_without_any_hint",
+    "end": "error",
+    "seconds": 0.379,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_proof.py::test_training_on_even_lengths_only_never_gives_a_proof",
+    "end": "failure",
+    "seconds": 0.372,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_proof.py::test_every_kind_of_obligation_is_present_and_holds",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_proof.py::test_a_loop_tested_at_the_bottom_matches_one_tested_at_the_top",
+    "end": "failure",
+    "seconds": 0.766,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_proof.py::test_the_reason_for_not_deciding_is_exact[timeout]",
+    "end": "failure",
+    "seconds": 0.657,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_proof.py::test_an_input_that_the_solver_finds_has_ordinary_addresses[goes_astray-9]",
+    "end": "failure",
+    "seconds": 0.186,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_proof.py::test_an_input_that_the_solver_finds_has_ordinary_addresses[calls_out-40000]",
+    "end": "failure",
+    "seconds": 0.207,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_proof.py::test_an_input_that_the_solver_finds_is_never_too_large_to_run",
+    "end": "failure",
+    "seconds": 0.35,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_proof.py::test_an_input_that_takes_too_long_does_not_end_the_search",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_proof.py::test_a_fact_that_breaks_only_in_unreachable_states_is_no_difference",
+    "end": "failure",
+    "seconds": 0.75,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_proof.py::test_the_local_model_is_not_reported_even_when_all_facts_are_lost",
+    "end": "failure",
+    "seconds": 0.324,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_proof.py::test_the_missed_input_repairs_the_graph",
+    "end": "failure",
+    "seconds": 0.625,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_proof.py::test_obligations_are_reproducible",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_proof.py::test_both_entry_and_exit_are_nodes_of_every_graph",
+    "end": "error",
+    "seconds": 0.001,
+    "message": "failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+   },
+   {
+    "test": "tests/test_proof.py::test_the_reason_for_not_deciding_is_exact[rare wrong return]",
+    "end": "failure",
+    "seconds": 0.2,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_proof.py::test_a_silent_second_solver_does_not_block",
+    "end": "failure",
+    "seconds": 0.578,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   },
+   {
+    "test": "tests/test_proof.py::test_the_reason_for_not_deciding_is_exact[rare system call]",
+    "end": "failure",
+    "seconds": 0.188,
+    "message": "TypeError: batched() takes at most 2 arguments (3 given)"
+   }
+  ]
+ }
+}

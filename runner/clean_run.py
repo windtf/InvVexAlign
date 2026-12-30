@@ -10,6 +10,9 @@ lines of the Dockerfile say. Every step runs with ``bash -e``, as on GitHub, and
 times. When a step fails, the later ones still run, and the job counts as failed.
 
 ``--extra`` names further jobs in a JSON file. They are not part of the workflow, and the summary says so.
+
+Each job leaves a record of its own when it ends. If the machine goes down, the same command does the jobs that have
+no record from their beginning, each in a new container, and the summary names what was interrupted.
 """
 
 from __future__ import annotations
@@ -121,6 +124,7 @@ class Job:
         self.name, self.revision, self.folder = name, revision, folder
         self.tree, self.logs = folder / "work" / name / "repo", folder / "logs" / name
         self.steps: list[dict] = []
+        self.started = now()
         self.logs.mkdir(parents=True)
         self.tree.parent.mkdir(parents=True)
         subprocess.run([*GIT, "clone", "--quiet", "--no-checkout", REPOSITORY, str(self.tree)], check=True)
@@ -148,6 +152,8 @@ class Job:
             command += ["--group-add", str(socket.stat().st_gid), "--env", f"TMPDIR={scratch}"]
         self.image = said("docker", "image", "inspect", image, "--format", "{{.Id}}")
         subprocess.run([*command, image, "sleep", "infinity"], check=True, capture_output=True)
+        # sudo drops the variables above, so the way to the network has to stand in a file for apt.
+        self.inside("sh", "-c", f"""echo 'Acquire::https::Proxy "{os.environ["HTTPS_PROXY"]}";' > /etc/apt/apt.conf.d/90proxy""", user="root")
         if not docker:
             self.put(self.tree, PLACE)
 
@@ -162,6 +168,7 @@ class Job:
 
     def take(self, source: str, target: pathlib.Path) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.rmtree(target, ignore_errors=True)  # an interrupted job may have left a part of it
         subprocess.run(["docker", "cp", "--quiet", f"{self.container}:{self.place}/{source.rstrip('/')}", str(target)], check=True)
 
     def step(self, name: str, script: str, part_of_the_workflow: bool = True) -> int:
@@ -184,14 +191,36 @@ class Job:
         changed = self.inside("git", "-C", self.place, "status", "--porcelain").stdout.splitlines()
         subprocess.run(["docker", "stop", "--time", "2", self.container], check=False, capture_output=True)
         failed = [row["step"] for row in self.steps if row["exit status"]]
-        return {
+        record = {
             "job": self.name,
+            "started": self.started,
+            "ended": now(),
             "passed": not failed,
             "failed steps": failed,
             "image": self.image,
             "checkout": self.checkout | {"changed files after the last step": changed},
             "steps": self.steps,
         }
+        record_of(self.folder, self.name).write_text(json.dumps(record, indent=1) + "\n")
+        shutil.rmtree(self.tree.parent, ignore_errors=True)
+        return record
+
+
+def record_of(folder: pathlib.Path, name: str) -> pathlib.Path:
+    return folder / "jobs" / f"{name}.json"
+
+
+def once(run, name: str, plan: dict, revision: str, folder: pathlib.Path) -> dict:
+    """Do a job, unless its record is there. What an interrupted one has left is set aside."""
+    if (record := record_of(folder, name)).exists():
+        return json.loads(record.read_text())
+    subprocess.run(["docker", "rm", "--force", f"clean-{folder.name}-{name}"], check=False, capture_output=True)
+    shutil.rmtree(folder / "work" / name, ignore_errors=True)
+    if (logs := folder / "logs" / name).exists():
+        number = len(list((folder / "interrupted").glob(f"{name}-*"))) + 1
+        (folder / "interrupted").mkdir(exist_ok=True)
+        logs.rename(folder / "interrupted" / f"{name}-{number}")
+    return run(name, plan, revision, folder)
 
 
 def tests(report: pathlib.Path) -> dict:
@@ -256,10 +285,11 @@ def main() -> int:
     parser.add_argument("--artifacts", type=pathlib.Path, help="what an earlier run of the same revision handed on, for a job that needs it")
     options = parser.parse_args()
     folder = options.folder.resolve()
-    folder.mkdir(parents=True)
+    (folder / "jobs").mkdir(parents=True, exist_ok=True)
     if options.artifacts:
-        shutil.copytree(options.artifacts, folder / "artifacts")
+        shutil.copytree(options.artifacts, folder / "artifacts", dirs_exist_ok=True)
     peek = folder / "work" / "peek"
+    shutil.rmtree(peek, ignore_errors=True)
     subprocess.run([*GIT, "clone", "--quiet", "--no-checkout", REPOSITORY, str(peek)], check=True)
     subprocess.run([*GIT, "-C", str(peek), "checkout", "--quiet", "--detach", options.revision], check=True)
     revision, base = (said(*GIT, "-C", str(peek), "rev-parse", f"{name}^{{commit}}") for name in (options.revision, options.base))
@@ -275,11 +305,20 @@ def main() -> int:
     if options.only:
         summary["left out"] = sorted((plan.keys() | extra.keys()) - set(options.only))
         plan, extra = ({name: job for name, job in jobs.items() if name in options.only} for jobs in (plan, extra))
+    shutil.rmtree(peek, ignore_errors=True)
+    done = [json.loads(record.read_text())["checkout"]["commit"] for record in (folder / "jobs").glob("*.json")]
+    if set(done) - {revision}:
+        raise SystemExit(f"clean run: {folder} has records of another revision")
     with concurrent.futures.ThreadPoolExecutor(1 + len(extra)) as pool:
-        first = pool.submit(lambda: [of_the_workflow(name, job, revision, folder) for name, job in plan.items()])
-        others = [pool.submit(beside_the_workflow, name, job, revision, folder) for name, job in extra.items()]
+        first = pool.submit(lambda: [once(of_the_workflow, name, job, revision, folder) for name, job in plan.items()])
+        others = [pool.submit(once, beside_the_workflow, name, job, revision, folder) for name, job in extra.items()]
         summary["jobs"] = first.result() + [other.result() for other in others]
+    summary["started"] = min([summary["started"], *(job["started"] for job in summary["jobs"])])
     summary["ended"] = now()
+    summary["interrupted"] = [
+        {"job": logs.name.rpartition("-")[0], "logs": logs.relative_to(folder).as_posix(), "steps begun": len(list(logs.iterdir()))}
+        for logs in sorted((folder / "interrupted").glob("*"))
+    ]
     report = folder / "artifacts" / "evidence" / "tests.xml"
     if report.exists():
         found = tests(report)

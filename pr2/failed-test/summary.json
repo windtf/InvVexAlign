@@ -1,0 +1,60 @@
+{
+ "revision": "15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42",
+ "base": "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa",
+ "the base is an ancestor": true,
+ "runner": "4d227067aba53a9746d6145e8227a854ebedd65a85bde0180b7f309f7d44e2b7",
+ "started": "2026-12-29T22:38:39.448Z",
+ "left out": [
+  "recheck",
+  "verify"
+ ],
+ "jobs": [
+  {
+   "job": "failed-test",
+   "started": "2026-12-29T22:38:39.559Z",
+   "ended": "2026-12-29T22:39:46.004Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-29T22:38:42.607Z",
+     "exit status": 0,
+     "seconds": 15.1,
+     "log": "logs/failed-test/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "fa18d8141cd6cbd895f7d4273fa5e50f64f826fb9877882c171f59fd3b3b2b75"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-29T22:38:57.737Z",
+     "exit status": 0,
+     "seconds": 32.1,
+     "log": "logs/failed-test/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "The test that ran out of time, alone, five times",
+     "in the workflow": false,
+     "script": "for number in 1 2 3 4 5; do\n  .venv/bin/python -m pytest -o addopts= -v --durations=2 'tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture'\ndone",
+     "started": "2026-12-29T22:39:29.946Z",
+     "exit status": 0,
+     "seconds": 15.2,
+     "log": "logs/failed-test/03-the-test-that-ran-out-of-time-alone-five-times.log",
+     "sha256": "0901e3e19c3a73a36de978e7c379c397e652bbd4abccaaa31a46134b4926efbd"
+    }
+   ]
+  }
+ ],
+ "ended": "2026-12-29T22:39:46.382Z",
+ "interrupted": []
+}

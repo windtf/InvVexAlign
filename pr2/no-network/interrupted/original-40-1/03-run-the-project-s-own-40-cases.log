@@ -1,0 +1,23 @@
+Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python tools/benchmark.py
+   2.4 s  minimal                      EQUIVALENT
+   2.1 s  mix-x86                      EQUIVALENT
+   2.1 s  mix-cross                    EQUIVALENT
+   1.9 s  mix-one-bit                  DIFFERENT
+   1.8 s  mix-one-bit-cross            DIFFERENT
+   2.4 s  mix-one-bit-rare             DIFFERENT
+   2.4 s  mix-one-bit-rare-cross       DIFFERENT
+   3.5 s  step-x86                     EQUIVALENT
+   3.6 s  step-cross                   EQUIVALENT
+   2.4 s  step-low-half                DIFFERENT
+   2.8 s  step-low-half-cross          DIFFERENT
+   4.1 s  overlap-x86                  EQUIVALENT
+   3.9 s  overlap-cross                EQUIVALENT
+   3.5 s  guarded-store-x86            EQUIVALENT
+   3.6 s  guarded-store-cross          EQUIVALENT
+   2.5 s  poke-257-x86                 EQUIVALENT
+   2.4 s  poke-257-cross               EQUIVALENT
+   4.5 s  poke-256-bounded             UNKNOWN
+   2.7 s  poke-257-bounded             UNKNOWN
+  27.6 s  bitflip-x86                  EQUIVALENT
+  18.5 s  bitflip-cross                EQUIVALENT

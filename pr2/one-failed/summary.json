@@ -1,0 +1,333 @@
+{
+ "revision": "15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42",
+ "base": "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa",
+ "the base is an ancestor": true,
+ "runner": "4d227067aba53a9746d6145e8227a854ebedd65a85bde0180b7f309f7d44e2b7",
+ "started": "2026-12-29T22:02:19.510Z",
+ "left out": [
+  "review"
+ ],
+ "jobs": [
+  {
+   "job": "verify",
+   "started": "2026-12-29T22:02:19.611Z",
+   "ended": "2026-12-29T22:37:11.620Z",
+   "passed": false,
+   "failed steps": [
+    "Test"
+   ],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": true,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-29T22:02:23.713Z",
+     "exit status": 0,
+     "seconds": 15.9,
+     "log": "logs/verify/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "56f671fdabe7c5303b700e55429f6147c0941bb5684c94587564db90c43e590f"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": true,
+     "script": "make setup",
+     "started": "2026-12-29T22:02:39.716Z",
+     "exit status": 0,
+     "seconds": 34.0,
+     "log": "logs/verify/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "Run both cases of Appendix A",
+     "in the workflow": true,
+     "script": "make appendix",
+     "started": "2026-12-29T22:03:13.782Z",
+     "exit status": 0,
+     "seconds": 0.2,
+     "log": "logs/verify/03-run-both-cases-of-appendix-a.log",
+     "sha256": "d277f4b4923c543de72ce44641daad435026850c809bc736b547228118bde2e5"
+    },
+    {
+     "step": "Rebuild the fixtures and compare",
+     "in the workflow": true,
+     "script": "make check-fixtures",
+     "started": "2026-12-29T22:03:14.058Z",
+     "exit status": 0,
+     "seconds": 4.1,
+     "log": "logs/verify/04-rebuild-the-fixtures-and-compare.log",
+     "sha256": "304c5e23bbf7a427d902f0c9326767e93b0f12009d9c9aca1b3480f441da76bc"
+    },
+    {
+     "step": "Lint",
+     "in the workflow": true,
+     "script": "make lint",
+     "started": "2026-12-29T22:03:18.218Z",
+     "exit status": 0,
+     "seconds": 0.4,
+     "log": "logs/verify/05-lint.log",
+     "sha256": "83954788facdceabf268d721ae970fa71e027d81d1b1291796ce2814f17566f9"
+    },
+    {
+     "step": "Test",
+     "in the workflow": true,
+     "script": "make test",
+     "started": "2026-12-29T22:03:18.680Z",
+     "exit status": 2,
+     "seconds": 1889.1,
+     "log": "logs/verify/06-test.log",
+     "sha256": "8280860c1c3f84ecbb116def0e17d26d2f0cb45635f71ee491817a713dcc5f6a"
+    },
+    {
+     "step": "Try each extra in an environment of its own",
+     "in the workflow": true,
+     "script": "make extras",
+     "started": "2026-12-29T22:34:47.839Z",
+     "exit status": 0,
+     "seconds": 89.5,
+     "log": "logs/verify/07-try-each-extra-in-an-environment-of-its-own.log",
+     "sha256": "e9397b9f47e0d1b3b69473aa1f4dfb0454974f26b9740092619a50c3c5f2e130"
+    },
+    {
+     "step": "Run the demonstration",
+     "in the workflow": true,
+     "script": "make demo",
+     "started": "2026-12-29T22:36:17.421Z",
+     "exit status": 0,
+     "seconds": 42.9,
+     "log": "logs/verify/08-run-the-demonstration.log",
+     "sha256": "defc2c849a502d170ccd63b3a0782a7047587bc401911df86abd22d9bb63a58c"
+    },
+    {
+     "step": "What this job ran on",
+     "in the workflow": false,
+     "script": "echo \"system: $(. /etc/os-release; echo \"$PRETTY_NAME\")\"\necho \"kernel: $(uname -srm)\"\necho \"processor: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs), $(nproc) of $(grep -c ^processor /proc/cpuinfo) cores for this job\"\necho \"processor features: $(grep -m1 ^flags /proc/cpuinfo | cut -d: -f2 | tr ' ' '\\n' | grep -x -E 'sse4_2|popcnt|avx|avx2|bmi1|bmi2|fma|f16c|avx512f' | tr '\\n' ' ')\"\necho \"memory: $(grep MemTotal /proc/meminfo | awk '{print $2, $3}')\"\necho \"virtualisation: $(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) $(grep -q hypervisor /proc/cpuinfo && echo hypervisor), in a container\"\necho \"ptrace_scope: $(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null || echo 'no yama')\"\necho \"seccomp: $(grep Seccomp: /proc/self/status | awk '{print $2}')\"\necho \"user: $(id)\"\necho \"python: $(python3 --version 2>&1)\"\nfor tool in git make gcc clang-18 ld.lld-18 llvm-objdump-18 qemu-aarch64 qemu-x86_64; do\n  command -v $tool >/dev/null && echo \"$tool: $($tool --version 2>/dev/null | head -1)\"\ndone\nif [ -x .venv/bin/python ]; then\n  echo \"python of the tests: $(.venv/bin/python --version)\"\n  .venv/bin/python -m pip list --format=freeze --disable-pip-version-check | sed 's/^/package: /'\nfi\necho \"requirements.lock: $(sha256sum requirements.lock | cut -d' ' -f1)\"\nif [ -x .tools/bitwuzla/bin/bitwuzla ]; then\n  echo \"bitwuzla: $(.tools/bitwuzla/bin/bitwuzla --version)\"\n  echo \"bitwuzla program: $(sha256sum .tools/bitwuzla/bin/bitwuzla | cut -d' ' -f1)\"\nfi\n\nif [ -x .venv/bin/python ] && [ -f src/invexalign/tracing.py ]; then\n  PYTHONPATH=src .venv/bin/python - <<'PYTHON'\nimport ctypes, os, signal\n# A child that stops itself, and an execution breakpoint in a debug register of that child.\nlibc = ctypes.CDLL(None, use_errno=True)\nlibc.ptrace.argtypes = [ctypes.c_long] * 4\nlibc.ptrace.restype = ctypes.c_long\nchild = os.fork()\nif child == 0:\n    libc.ptrace(0, 0, 0, 0)\n    os.kill(os.getpid(), signal.SIGSTOP)\n    os._exit(0)\nos.waitpid(child, 0)\nprint(\"ptrace: works\")\nOFFSET = 848  # offsetof(struct user, u_debugreg)\nwrote = libc.ptrace(6, child, OFFSET, 0x1000), libc.ptrace(6, child, OFFSET + 56, 1)\nprint(\"debug registers:\", \"work\" if wrote == (0, 0) else f\"refused, errno {ctypes.get_errno()}\")\nos.kill(child, signal.SIGKILL)\nos.waitpid(child, 0)\nPYTHON\nfi",
+     "started": "2026-12-29T22:37:00.524Z",
+     "exit status": 0,
+     "seconds": 1.1,
+     "log": "logs/verify/09-what-this-job-ran-on.log",
+     "sha256": "b5b55c5328a5c804d748026bc41c79a6529645893f12c85cb08337cfedf41825"
+    },
+    {
+     "step": "The names of all tests",
+     "in the workflow": false,
+     "script": ".venv/bin/python -m pytest --collect-only -q -o addopts=",
+     "started": "2026-12-29T22:37:01.639Z",
+     "exit status": 0,
+     "seconds": 9.5,
+     "log": "logs/verify/10-the-names-of-all-tests.log",
+     "sha256": "953abc94b2e3f019b423a564be26d71d9b0cf23e5792420f530be9880a797e20"
+    }
+   ]
+  },
+  {
+   "job": "recheck",
+   "started": "2026-12-29T22:37:12.054Z",
+   "ended": "2026-12-29T22:37:40.022Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:59b9af699644054e344148949efaeda457df82a3a877c7b304aa159fd0451006",
+   "checkout": {
+    "commit": "15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Make sure that angr and Z3 are absent",
+     "in the workflow": true,
+     "script": "for package in angr claripy pyvex z3 unicorn; do\n  if python3 -c \"import $package\" 2>/dev/null; then echo \"$package is installed\"; exit 1; fi\ndone\nif command -v z3; then echo \"z3 is installed\"; exit 1; fi",
+     "started": "2026-12-29T22:37:15.888Z",
+     "exit status": 0,
+     "seconds": 1.3,
+     "log": "logs/recheck/01-make-sure-that-angr-and-z3-are-absent.log",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "step": "Check the saved proofs again",
+     "in the workflow": true,
+     "script": "python3 tools/get_bitwuzla.py\nfor run in runs/bitflip-x86 runs/bitflip-cross proofs/bitflip-x86 proofs/bitflip-cross; do\n  PYTHONPATH=src python3 -m invexalign.cli recheck \"$run\" --case \"cases/${run#*/}.toml\"\ndone",
+     "started": "2026-12-29T22:37:17.277Z",
+     "exit status": 0,
+     "seconds": 21.9,
+     "log": "logs/recheck/02-check-the-saved-proofs-again.log",
+     "sha256": "c3ceacce971365ee16f4d118240db8347d7568b2aea59853ca86f2a070df54fc"
+    },
+    {
+     "step": "What this job ran on",
+     "in the workflow": false,
+     "script": "echo \"system: $(. /etc/os-release; echo \"$PRETTY_NAME\")\"\necho \"kernel: $(uname -srm)\"\necho \"processor: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs), $(nproc) of $(grep -c ^processor /proc/cpuinfo) cores for this job\"\necho \"processor features: $(grep -m1 ^flags /proc/cpuinfo | cut -d: -f2 | tr ' ' '\\n' | grep -x -E 'sse4_2|popcnt|avx|avx2|bmi1|bmi2|fma|f16c|avx512f' | tr '\\n' ' ')\"\necho \"memory: $(grep MemTotal /proc/meminfo | awk '{print $2, $3}')\"\necho \"virtualisation: $(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) $(grep -q hypervisor /proc/cpuinfo && echo hypervisor), in a container\"\necho \"ptrace_scope: $(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null || echo 'no yama')\"\necho \"seccomp: $(grep Seccomp: /proc/self/status | awk '{print $2}')\"\necho \"user: $(id)\"\necho \"python: $(python3 --version 2>&1)\"\nfor tool in git make gcc clang-18 ld.lld-18 llvm-objdump-18 qemu-aarch64 qemu-x86_64; do\n  command -v $tool >/dev/null && echo \"$tool: $($tool --version 2>/dev/null | head -1)\"\ndone\nif [ -x .venv/bin/python ]; then\n  echo \"python of the tests: $(.venv/bin/python --version)\"\n  .venv/bin/python -m pip list --format=freeze --disable-pip-version-check | sed 's/^/package: /'\nfi\necho \"requirements.lock: $(sha256sum requirements.lock | cut -d' ' -f1)\"\nif [ -x .tools/bitwuzla/bin/bitwuzla ]; then\n  echo \"bitwuzla: $(.tools/bitwuzla/bin/bitwuzla --version)\"\n  echo \"bitwuzla program: $(sha256sum .tools/bitwuzla/bin/bitwuzla | cut -d' ' -f1)\"\nfi",
+     "started": "2026-12-29T22:37:39.233Z",
+     "exit status": 0,
+     "seconds": 0.3,
+     "log": "logs/recheck/03-what-this-job-ran-on.log",
+     "sha256": "b96f6ad040f519eae410ff28fb9a25b1a75c5f1867fdbddada8020c10d6f312a"
+    }
+   ]
+  },
+  {
+   "job": "import",
+   "started": "2026-12-29T22:02:19.609Z",
+   "ended": "2026-12-29T22:07:45.129Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-29T22:02:22.825Z",
+     "exit status": 0,
+     "seconds": 16.8,
+     "log": "logs/import/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "0dccdbb470ab97f7bbc07fd513eccfea693052c5922ef37d07422688294c3c05"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-29T22:02:39.723Z",
+     "exit status": 0,
+     "seconds": 40.1,
+     "log": "logs/import/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "2f5ee3502412614eb65ae290dbb2fa64eafab5217a37014a5c69a3c9568befab"
+    },
+    {
+     "step": "Make the import again, build the programs again with the old compilers, and run P01 to P06",
+     "in the workflow": false,
+     "script": "make parity-prepare",
+     "started": "2026-12-29T22:03:19.928Z",
+     "exit status": 0,
+     "seconds": 207.1,
+     "log": "logs/import/03-make-the-import-again-build-the-programs-again-with-the-old-.log",
+     "sha256": "ff9e8aa1d1e8b44bf0755b5a0207145bc76f26c65bfb71155ce9e74dc97c4480"
+    },
+    {
+     "step": "P01 to P06, test by test",
+     "in the workflow": false,
+     "script": ".venv/bin/python -m pytest -o addopts= -v tests/test_parity_listing.py",
+     "started": "2026-12-29T22:06:47.125Z",
+     "exit status": 0,
+     "seconds": 3.1,
+     "log": "logs/import/04-p01-to-p06-test-by-test.log",
+     "sha256": "98e4665c0c7f860510d1e8b781d7e99965403dbf8cf0813222afce66ce264a59"
+    },
+    {
+     "step": "The 59 comparisons with the tool as it was before this work",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/baseline.py --check",
+     "started": "2026-12-29T22:06:50.302Z",
+     "exit status": 0,
+     "seconds": 47.1,
+     "log": "logs/import/05-the-59-comparisons-with-the-tool-as-it-was-before-this-work.log",
+     "sha256": "dffe7af5a0e766b928830572f843e6bb4c84ae1a7c8f9eed011470f444ef4db5"
+    },
+    {
+     "step": "The report agrees with the records",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/report.py --check",
+     "started": "2026-12-29T22:07:37.465Z",
+     "exit status": 0,
+     "seconds": 7.0,
+     "log": "logs/import/06-the-report-agrees-with-the-records.log",
+     "sha256": "352eeef4ecf375739a5abf4edadc72c3dd20147250d7226307c5bf035f3a4208"
+    },
+    {
+     "step": "The reference runs that are still pending",
+     "in the workflow": false,
+     "script": "python3 - <<'PYTHON'\nimport json\nfound = json.load(open('parity/attempts/ledger.json'))['summary']\nprint(found['attempted'], 'of 59 attempted:', ' '.join(found['main']))\nprint(len(found['pending']), 'pending:', ' '.join(found['pending']))\nassert found['attempted'] + len(found['pending']) == 59 and not set(found['main']) & set(found['pending'])\nPYTHON",
+     "started": "2026-12-29T22:07:44.589Z",
+     "exit status": 0,
+     "seconds": 0.2,
+     "log": "logs/import/07-the-reference-runs-that-are-still-pending.log",
+     "sha256": "ea7e52839559e9b74e06252371067febcf459968328d9cd1167ae29b50c36c1f"
+    }
+   ]
+  },
+  {
+   "job": "original-40",
+   "started": "2026-12-29T22:02:19.603Z",
+   "ended": "2026-12-29T22:25:14.622Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42",
+    "changed files before the first step": [],
+    "changed files after the last step": [
+     " M docs/benchmark.md"
+    ]
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-29T22:02:23.551Z",
+     "exit status": 0,
+     "seconds": 17.5,
+     "log": "logs/original-40/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "6a2f68e09269d67edd2da7df673124cf32d976282cd7aa43731790ac8bd2f30c"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-29T22:02:41.157Z",
+     "exit status": 0,
+     "seconds": 34.2,
+     "log": "logs/original-40/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "Run the project's own 40 cases",
+     "in the workflow": false,
+     "script": "make report",
+     "started": "2026-12-29T22:03:15.414Z",
+     "exit status": 0,
+     "seconds": 1316.9,
+     "log": "logs/original-40/03-run-the-project-s-own-40-cases.log",
+     "sha256": "fc4317de1c8bb0fa02f3a2c641c78e65255bca0916d89a91ce5838c923c86417"
+    },
+    {
+     "step": "Compare their outcomes, name by name, with those from before this work",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/suite.py",
+     "started": "2026-12-29T22:25:12.414Z",
+     "exit status": 0,
+     "seconds": 0.2,
+     "log": "logs/original-40/04-compare-their-outcomes-name-by-name-with-those-from-before-t.log",
+     "sha256": "4046ccb22987b4c14d8f2425b66fceffd8981942c3f866304ca0bdacca3aa069"
+    }
+   ]
+  }
+ ],
+ "ended": "2026-12-29T22:37:40.393Z",
+ "interrupted": [],
+ "tests": {
+  "tests": 3237,
+  "passed": 3236,
+  "failure": 1,
+  "error": 0,
+  "skipped": 0,
+  "not passed": [
+   {
+    "test": "tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[aarch64]",
+    "end": "failure",
+    "seconds": 7.186,
+    "message": "AssertionError: assert '20001 words:...es not return' == '' + 20001 words: it does not return"
+   }
+  ]
+ }
+}

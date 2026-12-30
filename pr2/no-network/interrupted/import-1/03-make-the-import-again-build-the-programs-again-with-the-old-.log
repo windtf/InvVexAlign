@@ -1,0 +1,8 @@
+Bitwuzla 0.11.1 is already at /tmp/work/review2/clean/pr2/work/import/repo/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python parity/frozen.py
+frozen: 14 pinned files, 2 revisions, 0 problems
+.venv/bin/python parity/importer.py --check
+importer: 84 files, 0 differ
+.venv/bin/python parity/rebuild.py --check
+build: 17 files, 0 differ
+.venv/bin/python parity/contracts.py --check

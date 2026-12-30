@@ -1,0 +1,32 @@
+Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python tools/extras.py
+nothing: 0 packages, installed in 4 s
+  $ aligncheck recheck proofs/bitflip-cross
+    exit status 0, ACCEPTED: EQUIVALENT
+  $ aligncheck verify cases/bitflip-cross.toml
+    exit status 3, aligncheck: reading binaries needs angr (No module named 'angr'). Run `make setup`, or install invexalign[lift].
+lift: 42 packages, installed in 21 s
+extras: with lift, aligncheck verify /home/runner/work/InvVexAlign/InvVexAlign/cases/bitflip-cross.toml --out proof gave exit status 3, not 0, or did not say 'EQUIVALENT':
+  ran 112 tests on both functions
+Traceback (most recent call last):
+  File "/tmp/extras-k1bxgr7q/lift/venv/lib/python3.12/site-packages/invexalign/cli.py", line 39, in main
+    return options.run(options)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/extras-k1bxgr7q/lift/venv/lib/python3.12/site-packages/invexalign/cli.py", line 115, in _verify
+    outcome = run(
+              ^^^^
+  File "/tmp/extras-k1bxgr7q/lift/venv/lib/python3.12/site-packages/invexalign/run.py", line 52, in run
+    outcome = diagnose(case, problem, projects, settings, replayer) if bounded else verify(problem, settings, replayer, note)
+                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/extras-k1bxgr7q/lift/venv/lib/python3.12/site-packages/invexalign/verify.py", line 82, in verify
+    candidate = next(proposals, None)
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/extras-k1bxgr7q/lift/venv/lib/python3.12/site-packages/invexalign/search.py", line 393, in candidates
+    for candidate in _proposals(problem, training, limits):
+  File "/tmp/extras-k1bxgr7q/lift/venv/lib/python3.12/site-packages/invexalign/search.py", line 378, in _proposals
+    for number, batch in enumerate(batched(chain(_ranked(problem, training, limits), [Candidate(None, 0.0)]), BATCH, strict=False)):
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: batched() takes at most 2 arguments (3 given)
+aligncheck: this is a fault in the tool or in a library, and no verdict
+
+make: *** [Makefile:80: extras] Error 1

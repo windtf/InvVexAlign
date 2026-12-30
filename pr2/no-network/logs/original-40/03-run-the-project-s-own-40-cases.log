@@ -1,0 +1,5 @@
+Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python tools/benchmark.py
+   2.2 s  minimal                      EQUIVALENT
+   2.2 s  mix-x86                      EQUIVALENT
+   1.9 s  mix-cross                    EQUIVALENT

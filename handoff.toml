@@ -1,0 +1,141 @@
+# What runner/handoff.py cannot read from a record: the commits, and the decisions in words.
+# The program holds each decision against the records and stops if they do not bear it out.
+
+repository = "https://github.com/windtf/invexalign"
+review = { name = "InvVexAlign-PR-Review-2-R10-R12.md", reviewed = "2026-12-29" }
+title = "The second review of PRs 1 to 4: where things stand"
+
+introduction = """
+This page is for the reviewer. It answers *InvVexAlign-PR-Review-2-R10-R12.md*. A program made it from the logs and records on this branch and in the pull requests ([how](runner/handoff.py)). [handoff.json](handoff.json) has the same for another program: every test with its parameter, every run, and every number below.
+
+This branch holds logs and nothing else, and shares no history with the code.
+"""
+
+records = """
+Each line on those pages is one test with one parameter: what was changed, what stayed as it was, what the old and the new code did, and the control that goes with it. The `.json` file next to a page has the full record, with the command, its exit status, and the digests of the files.
+
+**The runs.** *Expected* is every run that was ever published under a name, whatever came out. *Newly run* are those that the repaired version made itself. Only these can count for it. [attempts.md](attempts.md) has a line for each of them.
+"""
+
+attempts = """
+Each run was checked twice more, in new processes, from its packed file alone. The first check has no installed package and needs only Python and the solver. The second one lifts both programs again and runs the input of a difference on both. *Counted then* is what the report of that day said. *Today* is what the rules of the repaired version say.
+
+The packed files are in Git. [handoff.json](handoff.json) has the command that brings each one, and its SHA-256.
+"""
+
+commands = """
+## How to repeat it
+
+From a clean checkout of the commit in the table above, on Ubuntu 24.04 with `clang-18`, `lld-18`, `llvm-18` and `qemu-user`:
+
+| Command | What it does |
+| --- | --- |
+| `make setup` | installs the pinned packages and Bitwuzla into the checkout |
+| `make review FINDING=R10` | the tests for R10, on the reviewed code and on this one. The same for `R11`, and from PR 3 on for `R12` |
+| `make test` | all tests |
+
+[runner/clean_run.py](runner/clean_run.py) makes a run like the ones here: a new container for each job, a fresh clone from GitHub, and then the steps of the workflow file of that commit.
+"""
+
+[[pull]]
+number = 1
+title = "the import"
+reviewed = "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa"
+commit = "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa"
+base = "3c0375c129e2c1b26c59370b9be8ffba927670d3afd52e1197de93f0f39c2ae8"
+"base is" = "`main`"
+decision = "READY"
+run = "pr1/complete"
+page = "pr1/README.md"
+
+[[pull]]
+number = 2
+title = "the foundations"
+reviewed = "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f"
+commit = "15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42"
+base = "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa"
+"base is" = "the head of PR 1"
+decision = "READY"
+run = "pr2/final"
+review = ["pr2/final/review"]
+page = "pr2/README.md"
+
+[[pull]]
+number = 3
+title = "the verifier"
+reviewed = "61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56"
+commit = "f67422f6f1df76116e04e36c31c3da32b2d98096b0cf7764cf47207f5d96b2a9"
+base = "15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42"
+"base is" = "the head of PR 2"
+decision = "OPEN"
+blocker = "The repair of R12 is on this commit, and two of its tests fail there, because freezing a new series brought out one more gap. That is repaired, and not pushed yet"
+
+[[pull]]
+number = 4
+title = "the coverage"
+reviewed = "68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65"
+commit = "68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65"
+base = "61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56"
+"base is" = "the reviewed head of PR 3"
+decision = "OPEN"
+blocker = "The three repairs are not here yet"
+
+[[finding]]
+name = "R10"
+title = "a proof without an alignment is accepted"
+rows = 6
+"pull requests" = [2]
+decision = "OPEN"
+blocker = "Repaired in PR 2. PRs 3 and 4 have to show it, too"
+
+[[finding]]
+name = "R11"
+title = "two runs on the processor that contradict each other confirm a difference"
+rows = 6
+"pull requests" = [2]
+decision = "OPEN"
+blocker = "Repaired in PR 2. PRs 3 and 4 have to show it, too"
+
+[[finding]]
+name = "R12"
+title = "collecting can lose runs, and a check of nothing passes"
+rows = 9
+"pull requests" = []
+decision = "OPEN"
+blocker = "The repair is in PR 3, and its complete logs are still to come"
+
+[[gate]]
+name = "A"
+title = "existing behaviour"
+decision = "OPEN"
+blocker = "The program that decides the gates for a release is not written yet"
+
+[[gate]]
+name = "B"
+title = "the 20 public comparisons"
+decision = "OPEN"
+blocker = "The repaired version has not run them yet"
+
+[[gate]]
+name = "C"
+title = "the 59 comparisons of the paper"
+decision = "OPEN"
+blocker = "The repaired version has not run them yet"
+
+[[gate]]
+name = "D"
+title = "everything that the original supports"
+decision = "OPEN"
+blocker = "The list of what the original supports is not in any of these pull requests"
+
+[[gate]]
+name = "E"
+title = "wider coverage"
+decision = "OPEN"
+blocker = "The wider cases E01 to E04 are not in any of these pull requests"
+
+[[gate]]
+name = "R"
+title = "reliability and maintenance"
+decision = "OPEN"
+blocker = "Some conditions have no test yet, the first being that learning may use the validation runs"

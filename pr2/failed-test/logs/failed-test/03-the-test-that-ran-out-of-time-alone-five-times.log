@@ -1,0 +1,75 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0 -- /home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/InvVexAlign/InvVexAlign
+configfile: pyproject.toml
+plugins: platformdirs-4.16.0, xdist-3.9.0
+collecting ... collected 2 items
+
+tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[x86_64] PASSED [ 50%]
+tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[aarch64] PASSED [100%]
+
+============================= slowest 2 durations ==============================
+0.51s call     tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[x86_64]
+0.43s call     tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[aarch64]
+============================== 2 passed in 2.47s ===============================
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0 -- /home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/InvVexAlign/InvVexAlign
+configfile: pyproject.toml
+plugins: platformdirs-4.16.0, xdist-3.9.0
+collecting ... collected 2 items
+
+tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[x86_64] PASSED [ 50%]
+tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[aarch64] PASSED [100%]
+
+============================= slowest 2 durations ==============================
+0.41s call     tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[aarch64]
+0.40s call     tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[x86_64]
+============================== 2 passed in 2.08s ===============================
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0 -- /home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/InvVexAlign/InvVexAlign
+configfile: pyproject.toml
+plugins: platformdirs-4.16.0, xdist-3.9.0
+collecting ... collected 2 items
+
+tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[x86_64] PASSED [ 50%]
+tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[aarch64] PASSED [100%]
+
+============================= slowest 2 durations ==============================
+0.64s call     tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[aarch64]
+0.41s call     tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[x86_64]
+============================== 2 passed in 2.25s ===============================
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0 -- /home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/InvVexAlign/InvVexAlign
+configfile: pyproject.toml
+plugins: platformdirs-4.16.0, xdist-3.9.0
+collecting ... collected 2 items
+
+tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[x86_64] PASSED [ 50%]
+tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[aarch64] PASSED [100%]
+
+============================= slowest 2 durations ==============================
+0.46s call     tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[aarch64]
+0.40s call     tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[x86_64]
+============================== 2 passed in 2.09s ===============================
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0 -- /home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/InvVexAlign/InvVexAlign
+configfile: pyproject.toml
+plugins: platformdirs-4.16.0, xdist-3.9.0
+collecting ... collected 2 items
+
+tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[x86_64] PASSED [ 50%]
+tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[aarch64] PASSED [100%]
+
+============================= slowest 2 durations ==============================
+0.47s call     tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[x86_64]
+0.40s call     tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture[aarch64]
+============================== 2 passed in 2.19s ===============================

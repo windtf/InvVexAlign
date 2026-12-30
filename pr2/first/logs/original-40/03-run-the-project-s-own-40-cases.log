@@ -1,0 +1,56 @@
+Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python tools/benchmark.py
+   2.4 s  minimal                      refused    NOT AS EXPECTED
+   2.6 s  mix-x86                      refused    NOT AS EXPECTED
+   2.6 s  mix-cross                    refused    NOT AS EXPECTED
+   2.6 s  mix-one-bit                  DIFFERENT
+   2.0 s  mix-one-bit-cross            DIFFERENT
+   2.0 s  mix-one-bit-rare             refused    NOT AS EXPECTED
+   2.0 s  mix-one-bit-rare-cross       refused    NOT AS EXPECTED
+   2.1 s  step-x86                     refused    NOT AS EXPECTED
+   2.0 s  step-cross                   refused    NOT AS EXPECTED
+   2.1 s  step-low-half                DIFFERENT
+   2.3 s  step-low-half-cross          DIFFERENT
+   2.5 s  overlap-x86                  refused    NOT AS EXPECTED
+   2.9 s  overlap-cross                refused    NOT AS EXPECTED
+   2.4 s  guarded-store-x86            refused    NOT AS EXPECTED
+   2.8 s  guarded-store-cross          refused    NOT AS EXPECTED
+   1.9 s  poke-257-x86                 refused    NOT AS EXPECTED
+   2.1 s  poke-257-cross               refused    NOT AS EXPECTED
+   5.3 s  poke-256-bounded             UNKNOWN
+   4.0 s  poke-257-bounded             UNKNOWN
+   2.6 s  bitflip-x86                  refused    NOT AS EXPECTED
+   2.4 s  bitflip-cross                refused    NOT AS EXPECTED
+   2.9 s  bitflip-small-x86            refused    NOT AS EXPECTED
+   2.4 s  bitflip-small-cross          refused    NOT AS EXPECTED
+   2.5 s  dead-syscall                 refused    NOT AS EXPECTED
+   3.1 s  dead-syscall-cross           refused    NOT AS EXPECTED
+   3.1 s  wrong-mask                   DIFFERENT
+   2.3 s  wrong-mask-cross             DIFFERENT
+   2.5 s  skip-odd                     DIFFERENT
+   3.7 s  skip-odd-cross               DIFFERENT
+   2.8 s  magic-value                  refused    NOT AS EXPECTED
+   3.1 s  magic-value-cross            refused    NOT AS EXPECTED
+   2.5 s  even-only                    refused    NOT AS EXPECTED
+   2.6 s  even-only-cross              refused    NOT AS EXPECTED
+   3.2 s  rare-syscall                 refused    NOT AS EXPECTED
+   3.4 s  rare-syscall-cross           refused    NOT AS EXPECTED
+   2.7 s  past-the-end                 UNKNOWN
+   2.8 s  past-the-end-cross           UNKNOWN
+   2.5 s  empty-contract               UNKNOWN
+   3.0 s  too-little-time              refused    NOT AS EXPECTED
+   0.2 s  invalid                      refused
+635 passed, 275 deselected in 898.84s (0:14:58) (x86-64 instructions)
+275 passed, 635 deselected in 988.53s (0:16:28) (AArch64 instructions)
+Traceback (most recent call last):
+  File "/home/runner/work/InvVexAlign/InvVexAlign/tools/benchmark.py", line 350, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/runner/work/InvVexAlign/InvVexAlign/tools/benchmark.py", line 344, in main
+    REPORT.write_text(report(runs, agree, appendix(solver, answers)))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/InvVexAlign/InvVexAlign/tools/benchmark.py", line 310, in report
+    versions = runs[0].result["versions"]
+               ~~~~~~~~~~~~~~^^^^^^^^^^^^
+KeyError: 'versions'
+make: *** [Makefile:68: report] Error 1

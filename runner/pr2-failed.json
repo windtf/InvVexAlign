@@ -1,0 +1,10 @@
+{
+ "failed-test": {
+  "keep": [],
+  "steps": [
+   ["Install the compiler and the AArch64 emulator", "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"],
+   ["Install the pinned packages and Bitwuzla", "make setup"],
+   ["The test that ran out of time, alone, five times", "for number in 1 2 3 4 5; do\n  .venv/bin/python -m pytest -o addopts= -v --durations=2 'tests/test_mutants.py::test_the_judge_finds_no_fault_with_the_fixture'\ndone"]
+  ]
+ }
+}

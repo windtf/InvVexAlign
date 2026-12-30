@@ -151,4 +151,4 @@ GitHub's image [lists Ruby 3.2.3 and GCC 13.3.0](https://github.com/actions/runn
     python3 runner/clean_run.py d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa \
         3c0375c129e2c1b26c59370b9be8ffba927670d3afd52e1197de93f0f39c2ae8 FOLDER --extra runner/pr1.json
 
-It needs Docker and the two images from the files in [runner](../runner). `runner/first_version.py` made the first run, `runner/second_version.py` the runs `import` and `complete`, and `runner/clean_run.py` the repeated second job. Each `summary.json` names the digest of the program that made it.
+It needs Docker and the two images from the files in [runner](../runner). `runner/first_version.py` made the first run, `runner/second_version.py` the runs `import` and `complete`, and `runner/third_version.py` the repeated second job. `runner/clean_run.py` is the present version. It does the same steps, and can go on after the computer restarts. Each `summary.json` names the digest of the program that made it.

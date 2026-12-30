@@ -1,0 +1,35 @@
+Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python tools/demo.py
+
+
+1. Prove both pairs with Bitwuzla
+=================================
+
+flip_words inverts an array one 32-bit word at a time. flip_pairs inverts an odd first
+word and then two words at once. The case files name the functions, their arguments and
+the buffer. They do not say how the loops line up.
+
+$ aligncheck verify cases/bitflip-x86.toml --out runs/bitflip-x86
+  ran 112 tests on both functions
+Traceback (most recent call last):
+  File "/home/runner/work/InvVexAlign/InvVexAlign/src/invexalign/cli.py", line 39, in main
+    return options.run(options)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/InvVexAlign/InvVexAlign/src/invexalign/cli.py", line 115, in _verify
+    outcome = run(
+              ^^^^
+  File "/home/runner/work/InvVexAlign/InvVexAlign/src/invexalign/run.py", line 52, in run
+    outcome = diagnose(case, problem, projects, settings, replayer) if bounded else verify(problem, settings, replayer, note)
+                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/InvVexAlign/InvVexAlign/src/invexalign/verify.py", line 82, in verify
+    candidate = next(proposals, None)
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/InvVexAlign/InvVexAlign/src/invexalign/search.py", line 393, in candidates
+    for candidate in _proposals(problem, training, limits):
+  File "/home/runner/work/InvVexAlign/InvVexAlign/src/invexalign/search.py", line 378, in _proposals
+    for number, batch in enumerate(batched(chain(_ranked(problem, training, limits), [Candidate(None, 0.0)]), BATCH, strict=False)):
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: batched() takes at most 2 arguments (3 given)
+aligncheck: this is a fault in the tool or in a library, and no verdict
+demo: expected exit status 0, not 3
+make: *** [Makefile:65: demo] Error 1

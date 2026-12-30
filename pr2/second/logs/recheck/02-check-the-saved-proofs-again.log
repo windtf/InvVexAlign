@@ -1,0 +1,31 @@
+Bitwuzla 0.11.1 installed at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+ACCEPTED: EQUIVALENT
+  116 of 116 questions got the recorded answer from bitwuzla 0.11.1
+  116 of 116 obligations hold. All were worked out again from the block semantics, the graph and the invariants
+  equivalence: proved
+  termination: proved
+  the question is the one of cases/bitflip-x86.toml
+  the binaries were not lifted again (use --regenerate for that)
+ACCEPTED: EQUIVALENT
+  89 of 89 questions got the recorded answer from bitwuzla 0.11.1
+  89 of 89 obligations hold. All were worked out again from the block semantics, the graph and the invariants
+  equivalence: proved
+  termination: proved
+  the question is the one of cases/bitflip-cross.toml
+  the binaries were not lifted again (use --regenerate for that)
+ACCEPTED: EQUIVALENT
+  100 of 101 questions got the recorded answer from bitwuzla 0.11.1
+  101 of 101 obligations hold. All were worked out again from the block semantics, the graph and the invariants
+  equivalence: proved
+  termination: proved
+  entry-output was not asked when this bundle was written, and holds
+  the question is the one of cases/bitflip-x86.toml
+  the binaries were not lifted again (use --regenerate for that)
+ACCEPTED: EQUIVALENT
+  76 of 77 questions got the recorded answer from bitwuzla 0.11.1
+  77 of 77 obligations hold. All were worked out again from the block semantics, the graph and the invariants
+  equivalence: proved
+  termination: proved
+  entry-output was not asked when this bundle was written, and holds
+  the question is the one of cases/bitflip-cross.toml
+  the binaries were not lifted again (use --regenerate for that)
