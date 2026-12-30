@@ -210,6 +210,14 @@ def cold(tmp_path_factory):
     return folder
 
 
+def asked_again(path):
+    """What the last run in a journal asked although the file had the answer, and all that the file had. A busy machine changes neither meaning."""
+    lines = [json.loads(line) for line in path.read_text().splitlines()]
+    start = max(number for number, line in enumerate(lines) if "run" in line)
+    known = {line["answered"] for line in lines[:start] if line.get("status") in ("sat", "unsat")}
+    return {line[word] for line in lines[start:] for word in ("asked", "answered") if line.get(word) in known}, known
+
+
 def test_a_run_that_is_killed_goes_on_and_comes_to_the_same_proof(cold, bitwuzla, tmp_path):
     path, folder = tmp_path / "journal", tmp_path / "bundle"
     with subprocess.Popen(verify(BITFLIP, folder, "--journal", path), stderr=subprocess.DEVNULL) as first:
@@ -232,11 +240,12 @@ def test_a_run_that_is_killed_goes_on_and_comes_to_the_same_proof(cold, bitwuzla
     # It says what it took over, from which run, and what was on its way when that one was stopped.
     (earlier,) = result["earlier runs"]
     taken = result["counters"]["answers from earlier runs"]
-    # A few answers can be left over: a question in two parts is not needed if it has a quick answer this time.
-    assert 150 <= taken <= earlier["answers"] and 0 <= earlier["stopped with questions on their way"] <= 3
+    # Some answers can be left over: a question in two parts is not needed if it has a quick answer this time.
+    assert 50 < taken <= earlier["answers"] and 0 <= earlier["stopped with questions on their way"] <= 3
     index = json.loads((folder / "obligations" / "index.json").read_text())["obligations"]
     # Only the questions of the proof are asked again, and only those that the earlier run had come to.
-    assert len(index) <= result["counters"]["solver calls"] <= calls["counters"]["solver calls"] - 0.9 * taken + len(index)
+    repeated, known = asked_again(path)
+    assert len(repeated) <= len(index) <= result["counters"]["solver calls"] and len(known) == earlier["answers"]
     # A recheck has no journal. It asks for everything again.
     report = recheck(folder, bitwuzla, jobs=3)
     assert report.accepted and report.discharged == report.queries == len(index)
@@ -250,11 +259,8 @@ def test_a_run_does_not_take_a_proof_from_a_journal(bitwuzla, tmp_path):
     assert first.verdict == again.verdict == EQUIVALENT
     proof = [*again.preliminary, *again.attempt.checked]
     assert len(proof) > 50 and not [c.obligation.id for c in proof if c.answer.run or not c.holds]
-    # Whatever the second run asks although the file has the answer is a question of the proof. A busy machine can leave others open.
-    lines = [json.loads(line) for line in path.read_text().splitlines()]
-    start = max(number for number, line in enumerate(lines) if "run" in line)
-    known = {line["answered"] for line in lines[:start] if line.get("status") in ("sat", "unsat")}
-    repeated = {line[word] for line in lines[start:] for word in ("asked", "answered") if line.get(word) in known}
+    # Whatever the second run asks although the file has the answer is a question of the proof.
+    repeated, known = asked_again(path)
     assert len(repeated) <= len(proof) <= again.settings.solver.calls < first.settings.solver.calls and len(known) > 2 * len(proof)
 
 

@@ -8,11 +8,11 @@ and what little-endian memory, rotations and guards mean.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 
 import bitwuzla
 
-from invexalign.terms import HeapValue, Operation, SortError, mask, signed
+from invexalign.terms import HeapValue, Operation, SortError, demanded, mask, signed
 
 K = bitwuzla.Kind
 BOOL, HEAP = "Bool", "Heap"
@@ -298,13 +298,9 @@ def in_pieces(roots: Sequence[Term]) -> list[Term]:
     return list(roots)
 
 
-def demanded(wanted: Iterable[tuple[Term, int]]) -> dict[str, int]:
-    raise NotImplementedError("only the search asks for this")
-
-
 def show(term: Term, limit: int = 400) -> str:
     return term.native.str(16)[:limit]
 
 
 __all__ = [name for name in dir() if not name.startswith("_")]
-_ = (HeapValue, signed)
+_ = (HeapValue, demanded, signed)  # demanded only looks at the properties that every Term has here, too
