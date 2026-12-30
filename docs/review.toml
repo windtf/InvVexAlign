@@ -364,6 +364,23 @@ control = [
     "tests/test_saved_witness.py::test_a5_another_input_still_decides",
 ]
 
+# The follow-up, of the same day. Both of its cases belong to row A5.
+
+[A5]
+title = "Another file about the same input is forgotten when one file is replayed"
+before = "f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f"
+repaired = ["24974643c764c51071bcbf1e1d860f31d9770c777518c3f1919034b95984ac07"]
+tests = ["tests/test_sibling_replay.py"]
+take = ["tests/test_sibling_replay.py", "tests/witness/check_sibling_replay.py"]
+control = [
+    "tests/test_sibling_replay.py::test_a5a_the_file_with_the_conflict_stays_in_doubt",
+    "tests/test_sibling_replay.py::test_a5a_another_input_is_confirmed_next_to_the_conflict",
+    "tests/test_sibling_replay.py::test_a5a_a_conflict_still_stands_against_a_claim_on_record",
+    "tests/test_sibling_replay.py::test_a5b_a_partial_record_changes_nothing",
+    "tests/test_sibling_replay.py::test_a5b_the_changed_file_itself_is_refused",
+    "tests/test_sibling_replay.py::test_a5b_a_wrong_row_about_another_input_changes_nothing",
+]
+
 [A6]
 title = "The benchmark believes such a difference, too"
 before = "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5"

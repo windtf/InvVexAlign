@@ -489,6 +489,11 @@ class Bundle:
         """The files about inputs on which the lifted functions differ, the one that the verdict rests on first."""
         return [name for name in (COUNTEREXAMPLE, *_others(self.folder)) if (self.folder / name).is_file()]
 
+    @property
+    def inputs(self) -> list[str]:
+        """All files about inputs: the same ones, and the one about a fault that stops only one function."""
+        return [*self.examples, *([FAULT] if (self.folder / FAULT).is_file() else [])]
+
 
 def _others(folder: pathlib.Path) -> list[str]:
     return sorted((p.name for p in folder.glob("unconfirmed-*.json")), key=lambda name: (len(name), name))
