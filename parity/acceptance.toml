@@ -319,6 +319,8 @@ checks = [
   "tests/test_parity_frozen.py::test_the_old_tool_has_a_record_for_each_comparison",
   "tests/test_parity_frozen.py::test_a_verdict_about_another_contract_is_never_the_outcome",
   "tests/test_parity_frozen.py::test_the_old_tool_still_says_what_is_recorded",
+  "tests/test_parity_frozen.py::test_only_a_question_without_time_is_asked_again",
+  "tests/test_parity_frozen.py::test_a_diagnosis_without_time_is_late_as_well",
   "tests/test_parity_report.py::test_the_old_proof_counts_under_its_old_contract_only",
 ]
 
