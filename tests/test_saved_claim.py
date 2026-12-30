@@ -127,7 +127,8 @@ print(json.dumps([counted, sorted(path.relative_to(here).as_posix() for path in 
 #: What the files are that a decision about ``control`` may read, besides the programs. Only the last ones say how something came out.
 GROUNDS = {
     "what the runs had to be": r"parity/(series|published)/control\.json|parity/(frozen\.json|plan\.toml)|requirements\.lock",
-    "what the comparisons are": r"parity/(benchmarks|paper|toolchain)\.json|parity/(contracts|mutants|further)\.toml|parity/(cases|binaries|sources)/.+",
+    "what the comparisons are": r"parity/(benchmarks|paper|toolchain)\.json|parity/(contracts|mutants|further)\.toml"
+    r"|parity/(cases|strict|wider|binaries|sources)/.+",
     "the runs": r"parity/attempts/candidate/(control\.(json|launches)|\w+-[\w-]+-control\.tar\.xz)",
     "saved answers": r"parity/validated/control-\w+\.json|parity/transfer\.json",
 }

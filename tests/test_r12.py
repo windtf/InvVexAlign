@@ -704,12 +704,15 @@ def test_r12_8_a_saved_answer_that_says_more_than_the_evidence(tell, fresh, what
 
 def empty(folder):
     """R10: the evidence of a proof without any alignment. The reviewed tool wrote it for the same comparison."""
+    path = folder / "bundle" / "result.json"
+    genuine = json.loads(path.read_text())
     shutil.rmtree(folder / "bundle")
     shutil.copytree(ROOT / "tests" / "unaligned" / "parity" / "s000-gcc-no-graph-third", folder / "bundle")
-    # The newest format says one thing more. Without it the judge would refuse the evidence for its age, and not for the fault.
-    path = folder / "bundle" / "result.json"
-    newest = {"schema": bundle.SCHEMA, "unconfirmed": []}
-    path.write_text(json.dumps(json.loads(path.read_text()) | newest, indent=1, ensure_ascii=False) + "\n")
+    # The newest format says a few things more. Without them the judge would refuse the evidence for its age, and not for the fault.
+    # So they come from the genuine run that stood here.
+    empty = json.loads(path.read_text())
+    newest = {key: value for key, value in genuine.items() if key not in empty} | {"schema": bundle.SCHEMA}
+    path.write_text(json.dumps(empty | newest, indent=1, ensure_ascii=False) + "\n")
 
 
 def contradicted(folder):

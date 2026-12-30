@@ -249,8 +249,13 @@ def test_a_run_does_not_take_a_proof_from_a_journal(bitwuzla, tmp_path):
     again = run(problem, bitwuzla, jobs=3, journal=path)
     assert first.verdict == again.verdict == EQUIVALENT
     proof = [*again.preliminary, *again.attempt.checked]
-    assert len(proof) <= again.settings.solver.calls < first.settings.solver.calls / 2
     assert len(proof) > 50 and not [c.obligation.id for c in proof if c.answer.run or not c.holds]
+    # Whatever the second run asks although the file has the answer is a question of the proof. A busy machine can leave others open.
+    lines = [json.loads(line) for line in path.read_text().splitlines()]
+    start = max(number for number, line in enumerate(lines) if "run" in line)
+    known = {line["answered"] for line in lines[:start] if line.get("status") in ("sat", "unsat")}
+    repeated = {line[word] for line in lines[start:] for word in ("asked", "answered") if line.get(word) in known}
+    assert len(repeated) <= len(proof) <= again.settings.solver.calls < first.settings.solver.calls and len(known) > 2 * len(proof)
 
 
 def even_only(folder, old="", new=""):
