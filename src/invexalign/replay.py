@@ -11,17 +11,24 @@ and then the input stays open. Another run that goes well does not explain the f
 Before anything runs, the file has to agree with itself. Each engine that agrees has the
 whole output of its side on record, and was about the programs of this bundle. That does not
 depend on which engines are at hand today, so a new run cannot make up for it either.
+
+A bundle can have several files about the same start of the machine, whatever they call their
+inputs. All of them are about the same two runs. So a conflict in one of them leaves the input
+open in each, even where it is confirmed for the first time today. And a file that contradicts
+itself, or another one, speaks against all of them.
 """
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import json
 import pathlib
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from .bundle import COUNTEREXAMPLE, Bundle, BundleError, damaged, difference_to_json, load_json, read, sum_up
-from .confirm import SIDES, SKIPPED, Replay, conflict, disorder, doubt, recorded, replay_to_json, replays_in, retold, shown, unwatched
+from .confirm import AGREES, SIDES, SKIPPED, Replay, conflict, disorder, doubt, recorded, replay_to_json, replays_in, retold, shown, unlike, unwatched
 from .contract import Problem
 from .engines import BLOCKS, replay_on
 from .machine import PUBLIC
@@ -69,32 +76,118 @@ def replay(path: pathlib.Path, engines: Sequence[str]) -> tuple[Bundle, Rerun]:
 
 
 def rerun(bundle: Bundle, engines: Sequence[str], name: str = COUNTEREXAMPLE) -> Rerun:
-    """Run one of the inputs of a bundle again. If the verdict rests on it, its own record has to bear the difference out."""
-    try:
-        saved = load_json(bundle.folder / name)
-        found = Rerun(saved, _sample(bundle, saved))
-        records = replays_in(saved)
-        said = {side: saved[side]["output"] for side in SIDES}, saved["first difference"], [then.record for then in records]
-        found.problems += [*disorder(saved), *_other_programs(bundle, records), *_listed(bundle, name, saved, records)]
-        if saved.get("still open", unwatched(records)) != unwatched(records):
-            found.problems.append("what it calls still open is not what its own replays leave open")
-        believed = saved.get("confirmed") is True or (bundle.result["verdict"], name) == (DIFFERENT, COUNTEREXAMPLE)
-        against = recorded(saved)
-        if believed and not found.problems and against:
-            found.problems.append(f"it calls the difference confirmed, but on its own record {against}")
-        if not believed and not against:
-            found.problems.append("it says that nobody has confirmed the difference, but on its own record both sides are confirmed")
-        if believed:
-            found.problems += _conflicts_elsewhere(bundle, name, found.sample)
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as problem:
-        what = "the counterexample" if name == COUNTEREXAMPLE else name
-        raise BundleError(f"cannot read {what} in {bundle.folder}: {type(problem).__name__}: {problem}") from problem
-    _run(bundle, engines, found, *said)
-    if not found.doubt and (against := conflict(records)):
-        found.doubt = f"when this was recorded, {against}"
+    """Run one of the inputs of a bundle again. If the verdict rests on it, the record has to bear the difference out.
+
+    The record is all that the bundle has about this input, in this file and in every other one.
+    """
+    with _reading(f"cannot read {'the counterexample' if name == COUNTEREXAMPLE else name} in {bundle.folder}"):
+        this = _file(bundle, name)
+        found = Rerun(this.saved, this.sample, problems=_wrong(bundle, this))
+        said = {side: this.saved[side]["output"] for side in SIDES}, this.saved["first difference"]
+        rows = [(row, "was recorded") for row in this.saved["replayed on"]]
+        conflicts = [f"when this was recorded, {against}"] if (against := conflict(this.replays)) else []
+    sound = [] if found.problems else [this]
+    for other in _about_the_same(bundle, this):
+        same = f"{other.name} is about the same input"
+        with _reading(f"{same}, and nobody can read what it says"):
+            wrong = [f"something is wrong there: {what}" for what in _wrong(bundle, other)]
+            wrong = wrong or [what for file in sound for what in _contradictions(file, other)]
+            found.problems += [f"{same}, and {what}" for what in wrong]
+            if not wrong:
+                sound.append(other)
+                rows += [(row, f"{other.name} says, which is about the same input") for row in other.saved["replayed on"] if row["result"] == AGREES]
+            if against := conflict(other.replays):
+                conflicts.append(f"{same}, and there {against}")
+                if this.believed:
+                    found.problems.append(f"it calls the difference confirmed, but {conflicts[-1]}")
+    _run(bundle, engines, found, *said, rows)
+    if conflicts:  # whatever comes out today does not explain what went wrong then
+        found.doubt = "; ".join([*filter(None, [conflict(found.replays)]), *conflicts])
     if found.doubt:
         found.open = []
     return found
+
+
+@dataclass(frozen=True)
+class _File:
+    """What a bundle has on record about an input under one name."""
+
+    name: str
+    saved: Mapping
+    sample: Sample
+    #: Whether it calls the difference confirmed, or the verdict rests on it.
+    believed: bool
+
+    @property
+    def replays(self) -> list[Replay]:
+        return replays_in(self.saved)
+
+
+def _file(bundle: Bundle, name: str) -> _File:
+    saved = load_json(bundle.folder / name)
+    believed = saved.get("confirmed") is True or (bundle.result["verdict"], name) == (DIFFERENT, COUNTEREXAMPLE)
+    return _File(name, saved, _sample(bundle, saved), believed)
+
+
+def _about_the_same(bundle: Bundle, this: _File) -> Iterator[_File]:
+    """The other files about the same start. What they and their inputs are called says nothing about that."""
+    for name in bundle.examples:
+        if name != this.name:
+            with _reading(f"nobody can say whether {name} is about the same input"):
+                other = _file(bundle, name)
+                same = _same(bundle, this, other)
+            if same:
+                yield other
+
+
+def _same(bundle: Bundle, one: _File, other: _File) -> bool:
+    """Whether two files are about one start. An old file may leave out registers that its functions do not use. They make no difference."""
+    parties = list(zip(SIDES, bundle.problem.parties, strict=True))
+    there = [(file.saved[side]["registers at entry"], party) for file in (one, other) for side, party in parties]
+    left_out = {f"{party.label}.{name}": 0 for values, party in there for name in party.abi.registers if name not in values}
+    if same_start(bundle.problem, *(replace(file.sample, registers={**file.sample.registers, **left_out}) for file in (one, other))):
+        return True
+    observe(bundle.problem, other.sample, 0)  # raises if its arguments say one thing and its registers another
+    return False
+
+
+@contextlib.contextmanager
+def _reading(otherwise: str) -> Iterator[None]:
+    """Say this if a file lacks something there, or has it in a form that the tool never writes."""
+    try:
+        yield
+    except BundleError:
+        raise
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, AssertionError) as problem:
+        raise BundleError(f"{otherwise}: {type(problem).__name__}: {problem}") from problem
+
+
+def _wrong(bundle: Bundle, file: _File) -> list[str]:
+    """Where a file does not agree with itself, with the programs of its bundle or with result.json. No engine has to run for that."""
+    saved, records = file.saved, file.replays
+    found = [*disorder(saved), *_other_programs(bundle, records), *_listed(bundle, file.name, saved, records)]
+    if saved.get("still open", unwatched(records)) != unwatched(records):
+        found.append("what it calls still open is not what its own replays leave open")
+    against = recorded(saved)
+    if file.believed and not found and against:
+        found.append(f"it calls the difference confirmed, but on its own record {against}")
+    if not file.believed and not against:
+        found.append("it says that nobody has confirmed the difference, but on its own record both sides are confirmed")
+    return found
+
+
+def _contradictions(one: _File, other: _File) -> Iterator[str]:
+    """Where the other file says something else than the first one. Both are about the same two runs, so nothing should be different."""
+    ours, theirs = one.saved, other.saved
+    if theirs["first difference"] != ours["first difference"]:
+        there, here = (json.dumps(saved["first difference"]) for saved in (theirs, ours))
+        yield f"it has another first difference than {one.name}: {there}, and not {here}"
+    for side in SIDES:
+        if wrong := unlike(theirs[side]["output"], ours[side]["output"], f"the one of {one.name}"):
+            yield f"it has another output for the {side} function: {wrong}"
+    for row in (row for row in theirs["replayed on"] if row["result"] == AGREES):
+        for part in (part for mine in ours["replayed on"] for part in retold(row, mine) if part != "output"):  # that one is the output above
+            yield f"its record of {row['engine']} about the {row['side']} function has another entry for {part!r} than the one of {one.name}"
 
 
 def _other_programs(bundle: Bundle, records: Sequence[Replay]) -> Iterator[str]:
@@ -117,20 +210,6 @@ def _listed(bundle: Bundle, name: str, saved: Mapping, records: Sequence[Replay]
     here = {"file": name, "test": saved["test"], "conflict": bool(conflict(records)), "because": saved.get("not confirmed because")}
     if any(row["file"] == name and row != here for row in bundle.result.get("unconfirmed", [])):
         yield "result.json does not say the same about it"
-
-
-def _conflicts_elsewhere(bundle: Bundle, name: str, sample: Sample) -> Iterator[str]:
-    """Conflicts about the same input that stand in another file, where it may have another name."""
-    for other in bundle.examples:
-        if other != name:
-            saved = load_json(bundle.folder / other)
-            if against := conflict(replays_in(saved)):
-                try:
-                    there = _sample(bundle, saved)
-                except (ValueError, KeyError, TypeError, AttributeError) as problem:
-                    raise ValueError(f"nobody can say whether {other} is about the same input: {problem}") from problem
-                if same_start(bundle.problem, sample, there):
-                    yield f"it calls the difference confirmed, but {other} is about the same input, and there {against}"
 
 
 def _sample(bundle: Bundle, saved: Mapping) -> Sample:
@@ -183,7 +262,7 @@ def _all_there(problem: Problem, sample: Sample, unseen: Mapping[str, Mapping]) 
             raise ValueError(f"it has two entries for the byte at {twice:#x}")
 
 
-def _run(bundle: Bundle, engines: Sequence[str], found: Rerun, outputs: Mapping[str, dict], first: dict, records: Sequence[Mapping]) -> None:
+def _run(bundle: Bundle, engines: Sequence[str], found: Rerun, outputs: Mapping[str, dict], first: dict, rows: Sequence[tuple[Mapping, str]]) -> None:
     problem, sample = bundle.problem, found.sample
     try:
         pair = observe(problem, sample, BLOCKS)
@@ -205,8 +284,8 @@ def _run(bundle: Bundle, engines: Sequence[str], found: Rerun, outputs: Mapping[
     found.replays = replay_on(engines, [bundle.folder / "functions" / f"{side}.bin" for side in SIDES])(problem, sample)
     for replay in found.replays:
         now = replay_to_json(problem, sample, replay)
-        for part in (part for then in records for part in retold(then, now)):
-            found.problems.append(f"the run of the {replay.side} function on {replay.engine} has another entry for {part!r} than was recorded")
+        for part, where in ((part, where) for then, where in rows for part in retold(then, now)):
+            found.problems.append(f"the run of the {replay.side} function on {replay.engine} has another entry for {part!r} than {where}")
     found.doubt = doubt(problem, sample, mismatch, found.replays)
     found.open = [] if found.doubt else unwatched(found.replays)
 

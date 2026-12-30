@@ -1,6 +1,6 @@
 # The reviews of PRs 1 to 4
 
-The first review found nine faults, R1 to R9, and the second one found three more, R10 to R12. The third one found three records that were believed too easily, and calls them A, B and C. This page says for each one what was wrong, what holds now, and which evidence there is. A finding has its section here once its repair is in this branch.
+The first review found nine faults, R1 to R9, and the second one found three more, R10 to R12. The third one found three records that were believed too easily, and calls them A, B and C. A follow-up found two more ways past the repair of A. They belong to row A5 of that review, so this page calls them A5. It says for each one what was wrong, what holds now, and which evidence there is. A finding has its section here once its repair is in this branch.
 
 `make review` repeats the evidence. For each finding it unpacks the commit that had the fault, puts today's tests into it, and runs them there and here. [review.toml](review.toml) names the commits, the tests and the files that the old commit needs to run them. [review.json](review.json) keeps how each test ended on the old code, with its complaint. A *control* is a genuine case that has to pass on both sides. It shows that the others fail because of the finding, and not because they cannot run there. For each test and each parameter, `runs/review/` then says what was changed and what was not, what each side did, what was expected, and which control goes with it.
 
@@ -245,7 +245,25 @@ The controls are `test_a1_the_intact_witness_is_confirmed`, `test_a4_an_engine_t
 
     make review FINDING=A
 
-**Checked again.** The two bundles in `proofs/` are proofs, and both are still accepted in both ways. The published runs with a witness are the ones of the wrong lane, in `m3`, `m3b`, `m3c` and `m3d`. Each of the four holds under the new rule, and a new run in Unicorn and on the processor confirms it.
+**Checked again.** The two bundles in `proofs/` are proofs, and both are still accepted in both ways. The published runs with a witness are the ones of the wrong lane, in `m3`, `m3b`, `m3c`, `m3d` and `m3e`. Each of the five holds under the new rule, and a new run in Unicorn and on the processor confirms it.
+
+## A5: Another file about the same input is forgotten when one file is replayed
+
+**What was wrong.** A bundle can have several files about one start of the machine, because an input can have more than one name. `aligncheck replay` gets one of these files. Since the repair of A it also looked at the others, but only halfway. It asked them only if the chosen file was believed already. Take an input that nobody had confirmed yet, and a conflict about it that is on record in another file. If all went well today, the command said `reproduced` all the same (A5a). And it asked the others only for rows that call themselves a conflict. A row that says "agrees" next to another result is refused in the chosen file, and in any other file it went unnoticed (A5b).
+
+**What holds now.** What counts is the input, and not the file. The command gathers every file of the bundle with the same start for both functions, wherever it stands and whatever it is called. Each of them has to pass every check that the chosen file has to pass before anything runs. And all of them have to tell the same story: one output for each function, one first difference, and one record of what an engine did where it agreed. If a file does not, the command ends with status 1. The reason names the file, the engine, the function, the place and both values. An engine that runs today is held against the rows of all these files.
+
+A recorded conflict is another matter. The file that has it is in order, and what it says is that nobody knows what this input does. So the conflict stays on record, and the input stays in doubt under each of its names, with status 2, however well it goes today. The reason names the file and repeats the conflict. It does so even if no engine is at hand. And if nobody can tell which start a file is about, because a number is not written the way the tool writes it, or because an argument and its register do not fit each other, then it could be about this one. So the command stops with status 3.
+
+An engine that was really skipped leaves a gap in its own file, and takes nothing away from the others. A file about another input says nothing about this one. None of these checks needs the processor, and none of them changes the evidence.
+
+**Evidence.** Commit `2497464`. On `f344b72e`, 66 of 92 tests fail. Every test starts from genuine witnesses of `verify --native`. It puts the history together from copies of them, lists it as the tool would, makes the manifest fit, works out both starts from the files, and runs `aligncheck replay` on the chosen file with and without `--native`, each time as a new process. In 64 of the 66 the reviewed code says `reproduced`. In 26 of these a conflict is on record in another file. That is done for both functions, with another result from Unicorn or from the processor and with two runs that contradict each other, written down by a test or by the tool itself, in the first file or the last one of up to eleven, and with the same start in other words. In 38 the other file is not in order. It has one other bit in a saved return value, one of fifteen rows that no run can leave behind, or another story than the chosen file. Or `result.json` says something about it that it does not say itself, or nobody can tell which start it is about. Of the last two, one is about the reason that the command gives when nothing can run today. The other one is the script from the review, `tests/witness/check_sibling_replay.py`, byte for byte as it came.
+
+The controls are `test_a5a_the_file_with_the_conflict_stays_in_doubt`, `test_a5a_another_input_is_confirmed_next_to_the_conflict`, `test_a5a_a_conflict_still_stands_against_a_claim_on_record`, `test_a5b_a_partial_record_changes_nothing`, `test_a5b_the_changed_file_itself_is_refused` and `test_a5b_a_wrong_row_about_another_input_changes_nothing`. The first five are the controls that the review lists.
+
+    make review FINDING=A5
+
+**Checked again.** The tool never writes two files about one start, because its search does not try an input twice. So only a bundle that somebody has put together can have them. Each published run of the wrong lane has one file with a witness, and no other file about any input. So the new rule changes nothing for them.
 
 ## A6: The benchmark believes such a difference, too
 
