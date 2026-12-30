@@ -8,8 +8,8 @@
 docs/review.toml says for each finding which commits had the fault and which tests are about it. The old source is
 unpacked into an empty folder. Then today's version of those tests goes in, with the files that they need and that the
 old commit did not have. A control has to pass on both sides. So a failure on the old side is about the finding, not
-about a test that cannot run there. Two of the old commits need a function of Python 3.13. An older Python gets it from
-one file that is added to the unpacked source. No file of an old commit is changed.
+about a test that cannot run there. Three of these commits need a function of Python 3.13. An older Python gets it from
+one file that is added to the unpacked source. No file of a commit is changed.
 
 Later changes can teach a test words that the old code does not know. A finding then names the commit that has the
 repair and the tests as they were, and that commit takes the place of today's code.
@@ -44,9 +44,13 @@ ROWS = ROOT / "runs" / "review"
 PASSED = "passed"
 #: As much of a failure's message as the record keeps.
 WIDTH = 200
-#: Both commits call ``itertools.batched`` with ``strict``, which only Python 3.13 has. The project promises 3.12, and there
-#: their search ends with a TypeError before a test gets to its point.
-NEED_BATCHED = ("fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac", "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f")
+#: These commits call ``itertools.batched`` with ``strict``, which only Python 3.13 has. The project promises 3.12, and there
+#: their search ends with a TypeError before a test gets to its point. The last one has the repair of some findings, but not this one.
+NEED_BATCHED = (
+    "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac",
+    "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f",
+    "722acaf62d596bc5aea011aec7b0e2652861e7a61f58f4436e0dd102083f1142",
+)
 #: Python runs a file with this name before anything else.
 ADDED = "src/sitecustomize.py"
 BATCHED = '''"""tools/review.py added this file. It gives an older Python the itertools.batched of Python 3.13."""
