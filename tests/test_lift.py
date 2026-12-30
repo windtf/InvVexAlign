@@ -1,6 +1,8 @@
 """Opening images and finding functions: mistakes are errors, and traps are kept."""
 
 import pathlib
+import shutil
+import subprocess
 
 import pytest
 from building import case, words
@@ -31,6 +33,18 @@ def test_a_missing_file_a_wrong_file_and_a_wrong_isa_are_errors(tmp_path):
     ):
         with pytest.raises(CaseError, match=reason):
             lift(path, "flip_words", abi)
+
+
+def test_an_object_file_has_to_be_linked_first(tmp_path):
+    """Proofs would work all the same, but no engine could run its code."""
+    (tmp_path / "code.s").write_text(".globl three\n.type three, @function\nthree: movl $3, %eax\n ret\n.size three, . - three\n")
+    tools = [shutil.which(name) or name for name in ("clang", "ld.lld")]
+    subprocess.run([tools[0], "--target=x86_64-linux-gnu", "-c", "code.s", "-o", "code.o"], cwd=tmp_path, check=True)
+    with pytest.raises(CaseError, match=r"is an object file.*Link it first, for example with: ld\.lld -shared") as refused:
+        lift(tmp_path / "code.o", "three", isa.SYSV)
+    command = str(refused.value).partition("with: ")[2].split()
+    subprocess.run([tools[1], *command[1:]], cwd=tmp_path, check=True)
+    assert lift(tmp_path / "code.so", "three", isa.SYSV).blocks
 
 
 def test_a_symbol_that_is_not_there_is_an_error():

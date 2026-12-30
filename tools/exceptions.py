@@ -475,16 +475,24 @@ def _second_byte() -> Answers:
     return Answers(raw, among(name for name in known if name == "sih"), among(name for name in ("sih",) if _is_ours(name, "rsi")))
 
 
-def _replayed(symbol: str, address: int, look: Callable[[After], str], start: Start, registers: Mapping[str, int]) -> Answers:
-    """The same input in Unicorn, on the processor, and in a replay that could ask Unicorn."""
+def _replayed(
+    symbol: str, address: int, look: Callable[[After], str], start: Start, registers: Mapping[str, int], result: tuple[str, int] | None = None
+) -> Answers:
+    """The same input in Unicorn, on the processor, and in a replay that could ask Unicorn. The replay may be about a register with a result."""
     file = ROOT / "fixtures" / "build" / X86 / "exceptions.so"
     side = {"binary": str(file), "sha256": library(X86).sha256, "symbol": symbol, "isa": X86, "abi": "sysv", "arguments": {"P": "rdi"}}
     contract = {"inputs": {"P": 64}, "regions": [], "profile": "historical"}
+    if result:
+        contract["results"], side["results"] = {"Y": result[1]}, {"Y": result[0]}
     case = from_mapping({"schema": 2, "name": "one-input", "left": side, "right": side, "contract": contract}, ROOT)
     sample = Sample("one", "one", {"P": address}, registers={f"L.{name}": value for name, value in registers.items()})
     found = replay_on(("unicorn",), [file, file])(case.problem(lifted(symbol), lifted(symbol)), sample)[0]
     real = by_processor(symbol, start, watched=address < 1 << 47)
     return Answers(seen(in_unicorn(symbol, start), look), seen(real, look), SILENT if found.result == SKIPPED else found.result)
+
+
+#: Eight numbers of 16 bits, each of them twice the one before.
+_DOUBLES = sum(1 << 17 * lane for lane in range(8))
 
 
 def _goes_on(_: After) -> str:
@@ -881,6 +889,32 @@ ROWS: dict[str, Row] = {
         "movl", "What does it load if rdi is 2^52 + 0x10000, and 5 is at 0x10000?", PROCESSOR,
         lambda: _replayed("movl", 2**52 + BUFFER, register("rax"), Start({"rdi": 2**52 + BUFFER}, b"\5"), {}),
         "Unicorn has no say about a run that uses such an address.", "Unicorn reports it.", lambda: ["every run with an address from 2^52 on"],
+    ),
+    "X57": Row(
+        EMULATOR, "It gives the opposite of the carry flag.",
+        "blsil", "Is the carry flag set if esi is 5?", PROCESSOR, lambda: _replayed("blsil", BUFFER, register("rax", 8), Start({"rsi": 5}), {"rsi": 5}),
+        "Unicorn has no say about a run that has such an instruction. `engines.MISTAKES` lists them, and a test holds the list against the processor.",
+        "Unicorn is built from a newer QEMU.", lambda: names(lambda line: line.mnemonic == "blsi"),
+    ),
+    "X58": Row(
+        EMULATOR, "It looks at the upper half of an operand of 32 bits.",
+        "bextrl", "Which four bits from bit 30 on does it take out of rdi = 2^32 + 2^30?", PROCESSOR,
+        lambda: _replayed("bextrl", 2**32 + 2**30, register("rax"), Start({"rdi": 2**32 + 2**30, "rsi": 0x41E}), {"rsi": 0x41E}),
+        "As for X57.", "Unicorn is built from a newer QEMU.", lambda: names(lambda line: line.mnemonic == "bextr" and line.operands[0].size == 4),
+    ),
+    "X59": Row(
+        EMULATOR, "It takes the wrong numbers if both operands are one register.",
+        "phaddw", "What is in xmm0 if its eight numbers were 1, 2, 4, 8, 16, 32, 64 and 128?", PROCESSOR,
+        lambda: _replayed("phaddw", BUFFER, register("ymm0", 128), Start({"ymm0": _DOUBLES}), {"ymm0": _DOUBLES}),
+        "As for X57.", "Unicorn is built from a newer QEMU.",
+        lambda: names(lambda line: line.mnemonic.startswith(("phadd", "phsub")) and len({operand.reg for operand in line.operands if operand.type == 1}) == 1),
+    ),
+    "X60": Row(
+        EMULATOR, "It changes the upper half of the register.",
+        "pshufb", "What is in the upper half of ymm0 if it was 7?", PROCESSOR,
+        lambda: _replayed("pshufb", BUFFER, register("ymm0", 128, 128), Start({"ymm0": 7 << 128}), {"ymm0": 7 << 128}, ("ymm0", 256)),
+        "Unicorn has no say about a run that has such an instruction if a result is wider than 128 bits.",
+        "Unicorn is built from a newer QEMU.", lambda: names(lambda line: line.mnemonic == "pshufb"),
     ),
     # Bitwuzla decides every question of a proof.
     "X56": Row(

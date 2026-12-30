@@ -259,7 +259,7 @@ def test_a_forged_bundle_is_rejected_even_with_a_matching_manifest(proved, bitwu
 
 
 OTHER_FORMATS = {
-    "a later version": (edit_json("result.json", lambda d: d.update(schema=5)), "it has schema 5, and this version reads 1, 2, 3 and 4"),
+    "a later version": (edit_json("result.json", lambda d: d.update(schema=6)), "it has schema 6, and this version reads 1, 2, 3, 4 and 5"),
     "no version": (edit_json("result.json", lambda d: d.pop("schema")), "KeyError"),
     "no machine code": (edit_json("functions/left.json", lambda d: d.pop("code")), "there is no machine code for words"),
     "no profile": (edit_json("result.json", lambda d: d.pop("contract profile")), "KeyError"),
@@ -384,6 +384,16 @@ def test_explain_shows_the_loop_with_its_rows(proved, capsys):
     assert main(["explain", str(proved[1]), "--edge", "e2"]) == 0
     shown = capsys.readouterr().out
     assert "L takes 4 blocks: +1 +2 +1 +2 +1" in shown and "R takes 2 blocks: +2 +3 +2" in shown
+    # From the instructions to the questions: this is all that somebody needs to follow the step by hand.
+    index = json.loads((proved[1] / "obligations" / "index.json").read_text())["obligations"]
+    asked = [line.split() for line in shown.splitlines() if " needs unsat, got unsat: " in line]
+    assert [line[0] for line in asked] == [row["file"] for row in index if row["about"].get("edge") == "e2"] and len(asked) > 5
+    assert main(["explain", str(proved[1])]) == 0
+    shown = capsys.readouterr().out
+    assert " needs unsat, got unsat: " not in shown
+    # The whole explanation ends with everything that the proof takes for granted.
+    granted = json.loads((proved[1] / "result.json").read_text())["assumptions"]
+    assert granted and shown.endswith("all of this takes for granted:\n" + "".join(f"  {text}\n" for text in granted))
     assert main(["explain", str(proved[1]), "--edge", "e9"]) == 3
     assert "no edge e9" in capsys.readouterr().err
 

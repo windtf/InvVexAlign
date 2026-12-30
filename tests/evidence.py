@@ -8,8 +8,11 @@ import dataclasses
 import json
 import pathlib
 
+import toy
+
 from invexalign import bundle
 from invexalign.aliasing import split
+from invexalign.contract import HISTORICAL
 from invexalign.graph import graph_checks, make_graph
 from invexalign.outcome import EQUIVALENT, UNDECIDED, Attempt, Checked, Outcome, Settings
 from invexalign.refine import Refined
@@ -17,6 +20,9 @@ from invexalign.rules import EQUIVALENCE, Rules
 from invexalign.search import Candidate
 from invexalign.solver import Answer, Budget
 from invexalign.verify import check
+
+#: What each claim says, by its name. A contract with conditions at the end would say more.
+CLAIMS = bundle.claims(dataclasses.replace(toy.problem().contract, profile=HISTORICAL))
 
 
 def claim(folder, case, functions, edges, solver, *, invariants=None, ranks=(), answers=None):
@@ -107,7 +113,7 @@ def status(claim, word):
     """Say something else about one of the claims."""
 
     def change(data):
-        [line] = [line for line in data["claims"] if line["claim"] == bundle.CLAIMS[claim]]
+        [line] = [line for line in data["claims"] if line["claim"] == CLAIMS[claim]]
         line["status"] = word
 
     return change

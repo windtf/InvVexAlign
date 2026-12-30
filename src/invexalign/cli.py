@@ -15,14 +15,18 @@ import os
 import pathlib
 import sys
 import traceback
+from collections import Counter
 from collections.abc import Sequence
+from itertools import zip_longest
 
 from . import __version__
-from .bundle import CLAIMS, FAULT, BundleError, aside, damaged, digest, read, write
+from .bundle import FAULT, Bundle, BundleError, aside, claims, damaged, digest, read, write
 from .case import CaseError, load
 from .confirm import AGREES, DISAGREES, shown, unwatched
+from .contract import Party
 from .engines import ENGINES
 from .graph import START
+from .journal import JournalError
 from .outcome import DIFFERENT, EQUIVALENT
 from .recheck import recheck
 from .replay import replay
@@ -38,7 +42,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     options = _parser().parse_args(arguments)
     try:
         return options.run(options)
-    except (CaseError, BundleError, SolverMissing, LiftMissing) as problem:
+    except (CaseError, BundleError, JournalError, SolverMissing, LiftMissing) as problem:
         print(f"aligncheck: {problem}", file=sys.stderr)
         return ERROR_STATUS
     except BrokenPipeError:  # whoever read the output has seen enough
@@ -69,7 +73,12 @@ def _parser() -> argparse.ArgumentParser:
     one = commands.add_parser("verify", parents=[solving], help="compare the two functions of a case")
     one.add_argument("case", type=pathlib.Path, help="a case file, such as cases/bitflip-x86.toml")
     one.add_argument("--out", type=pathlib.Path, help="folder for the evidence (default: runs/<case name>)")
-    one.add_argument("--timeout", type=float, metavar="SECONDS", help="time limit per proof query, instead of the case's own")
+    one.add_argument("--timeout", type=float, metavar="SECONDS", help="time limit per proof query in the first step of the search, instead of the case's own")
+    one.add_argument("--steps", type=int, metavar="N", help="how often the search may go on with larger limits, counting the first time (default: 2)")
+    one.add_argument("--within", type=float, metavar="SECONDS", help="begin no further proof attempt after this time")
+    one.add_argument(
+        "--journal", type=pathlib.Path, metavar="FILE", help="write down every answer of the solver, and go on from the file if an earlier run was stopped"
+    )
     one.add_argument("--native", action="store_true", help="also replay a difference on this processor (only for binaries you trust)")
     one.add_argument("--quiet", action="store_true", help="print only the verdict")
     one.set_defaults(run=_verify)
@@ -120,6 +129,9 @@ def _verify(options: argparse.Namespace) -> int:
         second=second,
         jobs=options.jobs,
         timeout_ms=None if options.timeout is None else max(1, round(options.timeout * 1000)),
+        steps=None if options.steps is None else max(1, options.steps),
+        seconds=options.within,
+        journal=options.journal,
         engines=_engines(options),
         note=(lambda _: None) if options.quiet else (lambda text: print(f"  {text}", file=sys.stderr)),
     )
@@ -193,6 +205,8 @@ def _recheck(options: argparse.Namespace) -> int:
             print(f"  STILL OPEN about it: {line}")
     for line in report.open:
         print(f"  STILL OPEN: {line}")
+    for line in report.unseen:
+        print(f"  NOT RUN: {line}")
     if report.doubt:
         print(f"  UNCONFIRMED: the lifted functions differ as recorded, but {report.doubt}")
         return UNDECIDED_STATUS
@@ -265,23 +279,35 @@ def _explain(options: argparse.Namespace) -> int:
                 print(f"  {fact.text}")
     for entry in alignment["edges"]:
         if options.edge in (None, entry["name"]):
-            _show_edge(entry, traces)
-    if not options.edge and {"claim": CLAIMS[TERMINATION], "status": "proved"} in bundle.result["claims"]:
+            _show_edge(entry, traces, bundle.problem.parties if options.edge else ())
+    if options.edge:
+        _show_questions(bundle, options.edge)
+    if not options.edge and {"claim": claims(bundle.problem.contract)[TERMINATION], "status": "proved"} in bundle.result["claims"]:
         print("\nboth functions return, because every loop runs out:")
         for rank in bundle.ranks:
             for edge, amount in rank.falls.items():
                 print(f"  along {bundle.graph.edge_name(edge)}, {rank.terms[edge.source][0]} falls{f' by {amount}' if amount else ''}")
+    if not options.edge and bundle.result.get("assumptions"):
+        print("\nall of this takes for granted:")
+        for text in bundle.result["assumptions"]:
+            print(f"  {text}")
     return 0
 
 
-def _show_edge(entry: dict, traces: dict) -> None:
-    steps = [len(entry[s]) - 1 for s in ("left", "right")]
+def _show_edge(entry: dict, traces: dict, parties: Sequence[Party]) -> None:
+    """The way of both functions along an edge. With the parties, it also says which instructions run on it."""
     print(f"\n{entry['name']}, {entry['from']} to {entry['to']}, seen {entry['times seen']} times in training")
-    for side, label, count in zip(("left", "right"), "LR", steps, strict=True):
-        blocks = "block" if count == 1 else "blocks"
-        print(f"  {label} takes {count} {blocks}: {' '.join(entry[side])}")
+    for side, label, party in zip_longest(("left", "right"), "LR", parties):
+        path = entry[side]
+        print(f"  {label} takes {len(path) - 1} {'block' if len(path) == 2 else 'blocks'}: {' '.join(path)}")
         for condition in entry["conditions"][side]:
             print(f"    when {condition}")
+        # The block at the end of the path runs along the next edge.
+        for place, times in Counter(path[:-1]).items() if party else ():
+            block = party.function.blocks.get(place)
+            for number, (at, text) in enumerate(block.instructions if block else ()):
+                again = f" ({times} times)" if times > 1 and not number else ""
+                print(f"    {at:8} {text}{again}")
     if not entry["examples"]:
         return
     example = entry["examples"][-1]
@@ -293,6 +319,16 @@ def _show_edge(entry: dict, traces: dict) -> None:
             changed = {**row["registers"], **{k: f"{len(v)} bytes" for k, v in row.items() if k.endswith(" writes")}}
             text = ", ".join(f"{name}={value}" for name, value in changed.items()) if row["row"] else "entry state"
             print(f"    {label} row {row['row']:<3} {row['at']:8} {text}".rstrip())
+
+
+def _show_questions(bundle: Bundle, edge: str) -> None:
+    """What the proof had to show about an edge, and what the solver said to each of these questions."""
+    rows = [row for row in bundle.index["obligations"] if row["about"].get("edge") == edge]
+    if rows:
+        print(f"  the proof asks {len(rows)} questions about it, in {bundle.folder / 'obligations'}:")
+    width = max((len(row["file"]) for row in rows), default=0)
+    for row in rows:
+        print(f"    {row['file']:{width}} needs {row['expected']}, got {row['actual']}: {row['purpose']}")
 
 
 if __name__ == "__main__":

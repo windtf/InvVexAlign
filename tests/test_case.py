@@ -127,6 +127,21 @@ def test_a_wrong_case_is_refused_with_a_useful_message(folder, name):
         from_mapping(data, folder)
 
 
+def test_an_input_that_no_function_gets(folder):
+    """Only the contract speaks about it. Each function takes the others, and no more."""
+    good = {**load(folder / "case.toml").source, "schema": 2}
+    contract = {**good["contract"], "unseen": ["N"], "assume": {"the last word is zero": "(= (select memory (bvadd B (_ bv8 64))) #x00)"}}
+    sides = {side: {**good[side], "arguments": {"B": register}} for side, register in (("left", "rdi"), ("right", "x0"))}
+    case = from_mapping({**good, **sides, "contract": {**contract, "must_admit": {"a zero at once": "(= (select memory B) #x00)"}}}, folder)
+    assert ([i.name for i in case.contract.inputs], [i.name for i in case.contract.passed]) == (["B", "N"], ["B"])
+    with pytest.raises(CaseError, match=r"left.arguments must name a register for each of B$"):
+        from_mapping({**good, "contract": contract}, folder)
+    with pytest.raises(CaseError, match=r"contract.unseen: there is no input M$"):
+        from_mapping({**good, **sides, "contract": {**contract, "unseen": ["N", "M"]}}, folder)
+    with pytest.raises(CaseError, match=r"unknown setting: contract.unseen$"):
+        from_mapping({**good, "schema": 1, "contract": {**good["contract"], "unseen": []}}, folder)
+
+
 def test_a_broken_file_names_itself(folder):
     (folder / "case.toml").write_text("schema = ")
     with pytest.raises(CaseError, match=r"case\.toml is not valid TOML"):

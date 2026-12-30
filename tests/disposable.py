@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tomllib
 
 from invexalign.solver import find_bitwuzla
 
@@ -195,8 +196,11 @@ def clone(source, folder, *options):
     return made
 
 
-#: So little time that no attempt can end in it.
-SHORT = "\n[profiles.short]\njobs = 3\nquery_seconds = 60\nmemory_mb = 4096\nseconds = 1\n"
+def with_short(plan):
+    """The plan with one more budget. It is the first one, but with so little time that no attempt can end in it."""
+    first = {**tomllib.loads(plan)["profiles"]["standard"], "seconds": 1}
+    plan = re.sub(r"(?s)\n\[profiles\.short\]\n.*?(?=\n\[|\Z)", "", plan)
+    return plan + "\n[profiles.short]\n" + "".join(f"{key} = {json.dumps(value)}\n" for key, value in first.items())
 
 
 #: A series with more attempts than this is about all 59 comparisons. To judge them again takes minutes.
@@ -214,7 +218,7 @@ def freeze(made, name, requested, order=("standard",)):
     path = made.root / "parity" / "plan.toml"
     text = re.sub(r"(?m)^requested = .*\n", "", path.read_text())
     text = re.sub(r"(?m)^series = .*$", f"series = {json.dumps(name)}\nrequested = {json.dumps(list(requested))}", text)
-    path.write_text(re.sub(r"(?m)^order = .*$", f"order = {json.dumps(list(order))}", text.replace(SHORT, "")) + SHORT)
+    path.write_text(with_short(re.sub(r"(?m)^order = .*$", f"order = {json.dumps(list(order))}", text)))
     done = made.do(sys.executable, "parity/series.py", "freeze", name)
     assert done.status == 0, done
     return made.commit(f"Freeze the series {name}")

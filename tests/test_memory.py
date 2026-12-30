@@ -11,10 +11,11 @@ import json
 import random
 import re
 import shutil
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 import transfer
-from building import ARM, BUILD, ROOT, X86, case, described, verdict, words
+from building import ARM, BUILD, ONCE, ROOT, X86, case, described, verdict, words
 
 import cases
 from invexalign import bundle, engines, image, lift
@@ -23,6 +24,8 @@ from invexalign.confirm import AGREES
 from invexalign.contract import WITNESS, Problem
 from invexalign.machine import CONSTANTS, PUBLIC, RETURNED, STACK, Function, Load, Runner, Store, run
 from invexalign.recheck import recheck
+from invexalign.rules import Rules
+from invexalign.solver import SAT, UNSAT, Budget
 from invexalign.terms import HeapValue, evaluate, postorder, variables
 from invexalign.traces import Sample, prepare
 from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED
@@ -82,8 +85,8 @@ CASES = {
     "five on AArch64": rotating("rotate5", "rotate5_counting_down", ARM),
     # They are apart, because the contract says so.
     "five apart": rotating("rotate5", "rotate5_loads_first", separate=True),
-    "five not apart": rotating("rotate5", "rotate5_loads_first"),
-    "five without d": rotating("rotate5", "rotate5_without_d", separate=True),
+    "five not apart": rotating("rotate5", "rotate5_loads_first", search=ONCE),
+    "five without d": rotating("rotate5", "rotate5_without_d", separate=True, search=ONCE),
     # A total in memory after every step, or only at the end.
     "total": adding("add_up", "add_up_late", separate=True),
     "total on AArch64": adding("add_up", "add_up_late", ARM, separate=True),
@@ -152,6 +155,51 @@ def test_five_arrays_are_proved(name):
     assert len(texts) == (10 if name == "five apart" else 0)
 
 
+def narrowed(problem, name, region):
+    """The same two functions under a contract in which one array is something else, or not there at all."""
+    contract = problem.contract
+    regions = tuple(region if r.name == name else r for r in contract.regions if region or r.name != name)
+    apart = tuple(pair for pair in contract.apart if region or name not in pair)
+    return Problem(dataclasses.replace(contract, regions=regions, apart=apart), *problem.parties)
+
+
+@pytest.mark.parametrize("name", ["five apart"])
+def test_a_proof_asks_about_every_access_to_each_array_and_about_every_round(bitwuzla, name):
+    """8.2: in one round, each function loads and stores one word of each array. The graph and its facts stay as they are, and the contract changes.
+
+    Without one of the arrays, or with one word less in it, exactly the questions about this array and
+    about the bytes that a round may change get another answer. If nobody may write to it, it is the
+    same without the load.
+    """
+    found = outcome(name)
+    problem, attempt = found.problem, found.attempt
+    [loop] = [edge for edge in attempt.graph.edges if edge.source == edge.target]
+    registers = [{party.arguments[array.upper()]: array for array in "abcde"} for party in problem.parties]
+    accesses = {}
+    for party, runner, path, names in zip(problem.parties, problem.runners, (loop.left, loop.right), registers, strict=True):
+        for number, event in enumerate(runner.function.blocks[path[0]].events):
+            [array] = [names[v] for v in variables(event.address) if v in names]
+            accesses[f"safety-{attempt.graph.node_name(loop.source)}-{party.label}0-{number}"] = array, isinstance(event, Store)
+    assert sorted(accesses.values()) == sorted((array, stores) for array in "abcde" for stores in (False, True) for _ in "LR")
+
+    def missed(changed):
+        """The questions about a round that the solver answers with an example, now that the contract is another one."""
+        asked = [o for o in Rules(changed, attempt.graph, attempt.refined.invariants).all(attempt.ranks) if o.id in accesses or o.id in frames]
+        assert {o.id for o in asked} == accesses.keys() | frames
+        with ThreadPoolExecutor(2) as pool:
+            answers = dict(zip((o.id for o in asked), pool.map(lambda o: bitwuzla.check(o.assertions, Budget()).status, asked), strict=True))
+        assert set(answers.values()) <= {SAT, UNSAT}, answers
+        return {question for question, answer in answers.items() if answer == SAT}
+
+    frames = {f"frame-{attempt.graph.edge_name(loop)}-{label}" for label in "LR"}
+    assert missed(problem) == set()
+    for region in problem.contract.regions:
+        about = {question for question, (array, _) in accesses.items() if array == region.name}
+        writes = {question for question in about if accesses[question][1]}
+        assert missed(narrowed(problem, region.name, None)) == about | frames
+        assert missed(narrowed(problem, region.name, dataclasses.replace(region, writable=False))) == writes | frames
+
+
 def test_separation_that_nobody_promised_is_not_assumed():
     """The same two functions are equal if the arrays are apart. The input that tells them apart has arrays that are not."""
     found = outcome("five not apart")
@@ -170,7 +218,7 @@ def test_a_region_that_is_not_observed_leaves_a_weaker_claim():
     assert " of d is " in found.reason
     weaker = [{**r, "observable": r["name"] != "d"} for r in ARRAYS]
     # No fact of ours describes memory that is equal but for a whole array, so one attempt at a proof is enough to see that.
-    made = rotating("rotate5", "rotate5_without_d", regions=weaker, separate=True, search={"candidates": 1, "learn_from_failures": False})
+    made = rotating("rotate5", "rotate5_without_d", regions=weaker, separate=True, search=ONCE)
     without = verdict(made)
     assert without.verdict != DIFFERENT
     said = [[fact.text for fact in o.problem.at_exit if fact.kind == "output memory"] for o in (found, without)]
@@ -225,7 +273,7 @@ def test_a_store_may_cross_into_the_next_array_but_not_into_constants():
     for name in ("pair into constants", "pair into constants, seen"):
         found = outcome(name)
         assert (found.verdict, found.kind) == (UNDECIDED, "safety")
-        assert re.search(r"store of 8 bytes at \+0x\w+ touches 0x50002c, outside the public region", found.reason)
+        assert re.search(r"store of 8 bytes at \+0x\w+ touches 0x500030, outside the public region", found.reason)
     # The same store into an array that may be written is fine, and it does happen in the runs.
     problem = outcome("pair into the next").problem
     sample = Sample("crossing", "chosen", {"I": 3, "V": 0x1122334455667788}, {r.name: bytes(16) for r in problem.contract.regions}, seed="crossing")

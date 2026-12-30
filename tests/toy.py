@@ -10,6 +10,7 @@ from dataclasses import replace
 
 from invexalign.confirm import AGREES, INDEPENDENT, SIDES, Replay
 from invexalign.contract import Contract, Input, Party, Problem, Region
+from invexalign.graph import Edge
 from invexalign.isa import TOY
 from invexalign.machine import EXIT, Block, Exit, Function, Load, Store, entry_block, run
 from invexalign.smtlib import Reader
@@ -138,6 +139,13 @@ def problem(left=None, right=None, **changes):
         Party("L", left or words(), TOY, arguments),
         Party("R", right or pairs(), TOY, arguments),
     )
+
+
+#: The graph that proves the two equal: one word or none before the loop, two words in every round, and the way out.
+ODD = Edge(("entry", "+0", "+1", "+2", "+1"), ("entry", "+0", "+1", "+2"))
+EVEN = Edge(("entry", "+0", "+1"), ("entry", "+0", "+2"))
+LOOP = Edge(("+1", "+2", "+1", "+2", "+1"), ("+2", "+3", "+2"))
+DONE = Edge(("+1", "+3", "exit"), ("+2", "+4", "exit"))
 
 
 # ------------------------------------------------- figures 2 to 6 of the paper

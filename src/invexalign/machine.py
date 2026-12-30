@@ -687,7 +687,7 @@ def run(
             if active and not _permitted(layout, event, address):
                 kind = "load" if isinstance(event, Load) else "store"
                 trace.status, trace.strayed = UNSAFE, event.region
-                trace.detail = f"{kind} of {event.size} bytes at {event.at} touches {address:#x}, outside the {event.region} region"
+                trace.detail = f"{kind} of {event.size} bytes at {event.at} touches {_outside(layout, event, address):#x}, outside the {event.region} region"
                 return trace
             if active:
                 trace.touches.append(Touch(event.at, event.region, isinstance(event, Store), address, event.size))
@@ -725,6 +725,12 @@ def _permitted(layout: Layout, event: Load | Store, address: int) -> bool:
     end = address + event.size
     writes = isinstance(event, Store)
     return any(first <= address and end <= last and (writable or not writes) for first, last, writable in layout[event.region])
+
+
+def _outside(layout: Layout, event: Load | Store, address: int) -> int:
+    """The first byte of a forbidden access that lies outside. It can start where everything is fine and reach too far."""
+    writes = isinstance(event, Store)
+    return next((last for first, last, writable in layout[event.region] if first <= address < last and (writable or not writes)), address)
 
 
 __all__ = [

@@ -1319,6 +1319,55 @@
     "engines.py"
    ]
   },
+  "X57": {
+   "example": "blsil %esi, %ecx",
+   "library": "0x0",
+   "judge": "0x1",
+   "ours": "does not ask it",
+   "for": [
+    "blsi"
+   ],
+   "in": [
+    "engines.py"
+   ]
+  },
+  "X58": {
+   "example": "bextrl %esi, %edi, %eax",
+   "library": "0x5",
+   "judge": "0x1",
+   "ours": "does not ask it",
+   "for": [
+    "bextr"
+   ],
+   "in": []
+  },
+  "X59": {
+   "example": "phaddw %xmm0, %xmm0",
+   "library": "0x17f00ff00f0000f00c00030000c0003",
+   "judge": "0xc00030000c000300c00030000c0003",
+   "ours": "does not ask it",
+   "for": [
+    "phaddd",
+    "phaddsw",
+    "phaddw",
+    "phsubd",
+    "phsubsw",
+    "phsubw"
+   ],
+   "in": []
+  },
+  "X60": {
+   "example": "pshufb %xmm1, %xmm0",
+   "library": "0x801000007fdd7b003ac0",
+   "judge": "0x7",
+   "ours": "does not ask it",
+   "for": [
+    "pshufb"
+   ],
+   "in": [
+    "engines.py"
+   ]
+  },
   "X56": {
    "example": "copy 32 bytes at once, or 4 bytes 8 times",
    "library": "no answer",

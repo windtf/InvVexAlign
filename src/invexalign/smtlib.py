@@ -10,11 +10,12 @@ reals, quantifiers, unknown operators or mismatched widths does not read at all.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from . import terms as t
-from .terms import BOOL, HEAP, Sort, SortError, Term, in_pieces, postorder, variables
+from .terms import BOOL, HEAP, Sort, SortError, Term, in_pieces, postorder
 
 HEAP_SORT = "(Array (_ BitVec 64) (_ BitVec 8))"
 
@@ -76,7 +77,11 @@ def _head(term: Term) -> str:
 
 def operations(*roots: Term) -> list[t.Operation]:
     """The operations that some terms mention, by name."""
-    return [t.OPERATIONS[name] for name in sorted({term.param for term in postorder(*roots) if term.op == "apply"})]  # type: ignore[type-var, index]
+    return _operations(postorder(*roots))
+
+
+def _operations(terms: Iterable[Term]) -> list[t.Operation]:
+    return [t.OPERATIONS[name] for name in sorted({term.param for term in terms if term.op == "apply"})]  # type: ignore[type-var, index]
 
 
 def _signature(operation: t.Operation) -> str:
@@ -91,51 +96,51 @@ class Printer:
     ``definitions`` collects the ``define-fun`` lines, in dependency order.
     """
 
-    def __init__(self, roots: Iterable[Term]):
+    def __init__(self, roots: Iterable[Term], subterms: Iterable[Term] | None = None):
+        """``subterms`` are all those of the roots, if they are at hand."""
         self.definitions: list[str] = []
-        self._text: dict[int, str] = {}
-        self._uses: dict[int, int] = {}
-        for term in postorder(*roots):
-            for arg in term.args:
-                self._uses[id(arg)] = self._uses.get(id(arg), 0) + 1
+        self._text: dict[Term, str] = {}
+        self._uses = Counter(arg for term in (postorder(*roots) if subterms is None else subterms) for arg in term.args)
 
     def text(self, root: Term) -> str:
-        for term in postorder(root):
-            if id(term) in self._text:
-                continue
+        for term in postorder(root, known=self._text):
             if term.op == "const":
                 body = constant_text(term.param, term.sort)  # type: ignore[arg-type]
             elif term.op == "var":
                 body = symbol_text(term.param)  # type: ignore[arg-type]
             else:
-                body = f"({_head(term)} {' '.join(self._text[id(a)] for a in term.args)})"
-                if self._uses.get(id(term), 0) > 1:
+                body = f"({_head(term)} {' '.join([self._text[a] for a in term.args])})"
+                if self._uses[term] > 1:
                     name = f"${len(self.definitions)}"
                     self.definitions.append(f"(define-fun {name} () {sort_text(term.sort)} {body})")
                     body = name
-            self._text[id(term)] = body
-        return self._text[id(root)]
+            self._text[term] = body
+        return self._text[root]
 
 
 LOGICS = ("QF_BV", "QF_ABV", "QF_UFBV", "QF_AUFBV")
 
 
 def logic_of(*roots: Term) -> str:
-    uses_heap = any(term.sort == HEAP or term.op == "select" for term in postorder(*roots))
-    return f"QF_{'A' if uses_heap else ''}{'UF' if operations(*roots) else ''}BV"
+    return _logic(list(postorder(*roots)))
+
+
+def _logic(terms: Iterable[Term]) -> str:
+    uses_heap = any(term.sort == HEAP or term.op == "select" for term in terms)
+    return f"QF_{'A' if uses_heap else ''}{'UF' if any(term.op == 'apply' for term in terms) else ''}BV"
 
 
 def script(assertions: Sequence[Assertion], *, comments: Iterable[str] = (), want: Sequence[Term] = ()) -> str:
     """Print a query. ``want`` asks for the values of some terms if it is sat."""
     roots = in_pieces([a.term for a in assertions] + list(want))
+    terms = list(postorder(*roots))
     lines = [f"; {line}".rstrip() for line in comments]
     if want:
         lines.append("(set-option :produce-models true)")
-    lines.append(f"(set-logic {logic_of(*roots)})")
-    lines += map(_signature, operations(*roots))
-    for name, term in variables(*roots).items():
-        lines.append(f"(declare-const {symbol_text(name)} {sort_text(term.sort)})")
-    printer = Printer(roots)
+    lines.append(f"(set-logic {_logic(terms)})")
+    lines += map(_signature, _operations(terms))
+    lines += [f"(declare-const {symbol_text(term.param)} {sort_text(term.sort)})" for term in terms if term.op == "var"]  # type: ignore[arg-type]
+    printer = Printer(roots, terms)
     shown = 0
     for assertion, root in zip(assertions, roots, strict=False):
         body = printer.text(root)

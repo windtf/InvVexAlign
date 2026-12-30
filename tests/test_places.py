@@ -16,6 +16,7 @@ import shutil
 import pytest
 from building import ARM, ROOT, X86, described
 
+import invexalign.verify as verify_module
 from invexalign import bundle, isa
 from invexalign.case import CaseError, MemoryPlan, from_mapping
 from invexalign.confirm import AGREES, DISAGREES, SKIPPED
@@ -26,8 +27,9 @@ from invexalign.replay import rerun
 from invexalign.run import run
 from invexalign.solver import find_bitwuzla
 from invexalign.terms import evaluate
-from invexalign.traces import BLIND, HELD_OUT, TRAINING, Sample
+from invexalign.traces import BLIND, HELD_OUT, TRAINING, Sample, complete
 from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED
+from invexalign.witness import allowed_samples
 
 ANY = {"profile": "historical"}
 CROSS = (X86, ARM)
@@ -226,6 +228,36 @@ def test_the_solver_finds_tests_that_a_narrow_condition_allows():
     for pair_of_runs in found.pairs:
         start = pair_of_runs.environment(("L", "R"), 0, 0)
         assert all(evaluate(fact.term, start) for fact in found.problem.at_entry)
+
+
+def in_one_place():
+    """The same with a condition that leaves one address and one word. Only the two stacks can still be anywhere."""
+    data = copy.deepcopy(PROVED["a word whose value is known"])
+    data["contract"].setdefault("assume", {})["in one place"] = "(= P #x0000000000010000)"
+    return run(from_mapping(data, ROOT), find_bitwuzla(), jobs=3, engines=("lifted", "unicorn"))
+
+
+def test_no_input_from_the_solver_is_in_two_sets():
+    """8.1.1: as the contract leaves so little, all tests have the same input in the same place. But no two start from the same state."""
+    samples = [p.sample for p in in_one_place().pairs]
+    assert {s.split for s in samples} == {TRAINING, HELD_OUT, BLIND} and all(s.id.startswith(f"{s.split}-asked-") for s in samples)
+    assert {(s.inputs["P"], s.contents["word"]) for s in samples} == {(0x10000, bytes((5, 0, 0, 0)))}
+    stacks = {(s.registers["L.rsp"], s.registers["R.rsp"]) for s in samples}
+    assert len(stacks) == len({complete(s) for s in samples}) == len(samples)
+
+
+def test_if_the_solver_finds_the_same_input_again_it_is_used_once(monkeypatch):
+    """Here it finds the inputs of the training set once more for the held-out set, and again for the blind one."""
+    first = []
+
+    def again(problem, runs, split, *arguments):
+        first.extend([] if first else allowed_samples(problem, runs, split, *arguments))
+        return [dataclasses.replace(sample, id=sample.id.replace(TRAINING, split), split=split) for sample in first]
+
+    monkeypatch.setattr(verify_module, "allowed_samples", again)
+    found = in_one_place()
+    assert found.verdict == EQUIVALENT, found.reason
+    assert first and [p.sample for p in found.pairs] == first and {s.split for s in first} == {TRAINING}
 
 
 @pytest.mark.parametrize("place", ["al", "bl", "bh"])

@@ -6,8 +6,8 @@ from invexalign.solver import SolverMissing, find_bitwuzla
 
 #: Files with many long tests. With ``pytest -n``, each case in them may go to another process.
 SPLIT = (
-    "test_exceptions", "test_matrix", "test_memory", "test_parity_paths", "test_parity_traps", "test_proof", "test_r12",
-    "test_requested_scope", "test_saved_answers", "test_scored_witness",
+    "test_exceptions", "test_matrix", "test_memory", "test_negatives", "test_parity_paths", "test_parity_traps", "test_proof", "test_r12",
+    "test_release", "test_requested_scope", "test_saved_answers", "test_scored_witness",
 )  # fmt: skip
 
 

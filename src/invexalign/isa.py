@@ -23,8 +23,8 @@ FLAGS = ("cc_op", "cc_dep1", "cc_dep2", "cc_ndep")
 #: The flags as the processor keeps them, in one word. A function that has to leave some of them
 #: for its caller gets this register on the way out.
 FLAG_WORD = "flags"
-#: The flag operation of a caller that has put that word into ``cc_dep1``.
-FLAGS_AS_THEY_ARE = 0
+#: Where that word is when a function is entered, and the flag operation that goes with it.
+FLAGS_AT_ENTRY, FLAGS_AS_THEY_ARE = "cc_dep1", 0
 
 
 @dataclass(frozen=True)
@@ -140,6 +140,10 @@ class Abi:
         if found.low or found.register == FLAG_WORD:
             raise ValueError(f"{name!r} is not at the start of a register of {self.isa}")
         return found.register, found.width
+
+    def flags_among(self, word: int) -> set[str]:
+        """The names of the flags that are set in the processor's own word."""
+        return {name for name, bit in self.flags.items() if word >> bit & 1}
 
     def _pieces(self, carrying: bool) -> dict[str, Place]:
         """The registers to preserve, cut where a result begins or ends: the pieces that carry one, or all the others."""

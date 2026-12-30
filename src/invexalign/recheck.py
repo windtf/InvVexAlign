@@ -63,13 +63,16 @@ class Report:
     pinned: bool = False
     #: Why a difference is not confirmed here, if it is not.
     doubt: str = ""
-    #: What evidence is still missing for a difference that is confirmed.
+    #: What evidence is still missing for a difference that is confirmed, and other inputs on which an engine saw something else.
     open: list[str] = field(default_factory=list)
+    #: Other inputs on which the functions differ, and that no engine could run. They speak neither for the verdict nor against it.
+    unseen: list[str] = field(default_factory=list)
     #: What each engine did with the input of a difference.
     replays: list[Replay] = field(default_factory=list)
     #: How a fault ended the two runs differently, if the bundle has such a finding, and the same three things about it.
     contrast: str = ""
     contrast_doubt: str = ""
+    contrast_unseen: bool = False
     contrast_open: list[str] = field(default_factory=list)
     contrast_replays: list[Replay] = field(default_factory=list)
     #: The size of the graph that a proof rests on, and what is wrong with it.
@@ -104,12 +107,14 @@ class Report:
             "lifted again": self.regenerated,
             "doubt": self.doubt,
             "open": self.open,
+            "not run": self.unseen,
             "replays": _told(self.replays),
             **({"signal contrast": self._contrast()} if self.contrast else {}),
         }
 
     def _contrast(self) -> dict:
-        return {"what": self.contrast, "doubt": self.contrast_doubt, "open": self.contrast_open, "replays": _told(self.contrast_replays)}
+        said = {"what": self.contrast, "doubt": self.contrast_doubt, "not run": self.contrast_unseen, "open": self.contrast_open}
+        return {**said, "replays": _told(self.contrast_replays)}
 
 
 def _told(replays: Sequence[Replay]) -> list[dict]:
@@ -176,7 +181,7 @@ def recheck(
 
 
 def _example(bundle: Bundle, name: str, engines: Sequence[str], report: Report) -> None:
-    """Run an input again on which the lifted functions differ. The verdict rests on one at most, and all the others stay open."""
+    """Run an input again on which the lifted functions differ. The verdict rests on one at most, and the others stay on record."""
     decides = (report.verdict, name) == (DIFFERENT, COUNTEREXAMPLE)
     try:
         again = rerun(bundle, engines, name)
@@ -189,7 +194,7 @@ def _example(bundle: Bundle, name: str, engines: Sequence[str], report: Report) 
         report.open = [*again.open, *report.open]
     else:
         doubt = again.doubt or "nobody had confirmed it then"
-        report.open.append(f"{aside(again.saved['test'], again.saved.get('contrast', ''), doubt)} ({name})")
+        (report.unseen if again.unseen else report.open).append(f"{aside(again.saved['test'], again.saved.get('contrast', ''), doubt)} ({name})")
 
 
 def _contrast(bundle: Bundle, engines: Sequence[str], report: Report) -> None:
@@ -200,7 +205,7 @@ def _contrast(bundle: Bundle, engines: Sequence[str], report: Report) -> None:
         report.problems.append(str(problem))
         return
     report.problems += (f"{FAULT}: {problem}" for problem in again.problems)
-    report.contrast, report.contrast_doubt = again.saved["contrast"], again.doubt
+    report.contrast, report.contrast_doubt, report.contrast_unseen = again.saved["contrast"], again.doubt, again.unseen
     report.contrast_open, report.contrast_replays = again.open, again.replays
 
 
@@ -240,7 +245,11 @@ def _regenerate(bundle: Bundle, lifter: Lifter, report: Report) -> Bundle:
     """
     functions = []
     for side, party in zip(SIDES, bundle.problem.parties, strict=True):
-        fresh, saved = lifter(bundle, side), party.function
+        try:
+            fresh, saved = lifter(bundle, side), party.function
+        except CaseError as problem:  # The binary belongs to the evidence, and it has gone, or it has no such function.
+            report.problems.append(f"nobody can lift the {side} binary again: {problem}")
+            return bundle
         if bundle.result["schema"] == 1:
             saved = replace(saved, code=saved.code or fresh.code, constants=fresh.constants, refusals=fresh.refusals, features=fresh.features)
         if where := _changed(saved, fresh):
@@ -423,6 +432,8 @@ def _result(bundle: Bundle, reported: Proof, report: Report) -> Iterator[str]:
         return
     said = json.loads(json.dumps(subject(bundle.case, bundle.problem)))
     keys = dict.fromkeys((*said, "further assumptions of the claims about memory"))
+    if result["schema"] < 5:  # there, only a sentence among the assumptions says it
+        del keys["abstract operations"]
     if result["schema"] == 2:  # the same goes for its assumptions, and it says nothing about help
         keys = {key: None for key in keys if "assumptions" not in key and key != "assistance"}
     for key in keys:

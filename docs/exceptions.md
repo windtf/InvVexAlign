@@ -1,7 +1,7 @@
 # Where we do not follow a library
 
 This project leaves the reading of machine code to libraries ([what comes from them](reuse.md)). Sometimes a
-library is wrong, or has nothing to say, or says it in a way that a proof cannot use. This page lists all 56
+library is wrong, or has nothing to say, or says it in a way that a proof cannot use. This page lists all 60
 such places. For each there is a smallest example and a question about it, and three parties answer: the
 library with nothing of ours, somebody who can judge it, and our code. The library's answer is always another
 one than the judge's. Ours is the judge's, or we refuse to answer.
@@ -261,6 +261,10 @@ Unicorn runs both functions again when the lifted code has found a difference. I
 | X53 | `paddd (%rdi), %xmm0` | What happens if rdi is 0x10004? | it goes on | SIGSEGV (the processor) | does not ask it |
 | X54 | `addss %xmm1, %xmm0` | What is the sum of the NaNs 0x7fc00001 and 0x7fc00002? | 0x7fc00002 | 0x7fc00001 (the processor) | does not ask it |
 | X55 | `movl (%rdi), %eax` | What does it load if rdi is 2^52 + 0x10000, and 5 is at 0x10000? | 0x5 | SIGSEGV (the processor) | does not ask it |
+| X57 | `blsil %esi, %ecx` | Is the carry flag set if esi is 5? | 0x0 | 0x1 (the processor) | does not ask it |
+| X58 | `bextrl %esi, %edi, %eax` | Which four bits from bit 30 on does it take out of rdi = 2^32 + 2^30? | 0x5 | 0x1 (the processor) | does not ask it |
+| X59 | `phaddw %xmm0, %xmm0` | What is in xmm0 if its eight numbers were 1, 2, 4, 8, 16, 32, 64 and 128? | 0x17f00ff00f0000f00c00030000c0003 | 0xc00030000c000300c00030000c0003 (the processor) | does not ask it |
+| X60 | `pshufb %xmm1, %xmm0` | What is in the upper half of ymm0 if it was 7? | 0x801000007fdd7b003ac0 | 0x7 (the processor) | does not ask it |
 
 * **X52.** It does not know AVX, and takes some instructions for older ones that do something else. A replay decodes every block that ran, and Unicorn has no say if one has such an instruction. The processor has one, with `--native`.
   * For every instruction with a VEX prefix, in `engines.py`.
@@ -274,6 +278,18 @@ Unicorn runs both functions again when the lifted code has found a difference. I
 * **X55.** It drops the upper bits of an address without a word. Unicorn has no say about a run that uses such an address.
   * For every run with an address from 2^52 on, in `engines.py`.
   * It can go when Unicorn reports it.
+* **X57.** It gives the opposite of the carry flag. Unicorn has no say about a run that has such an instruction. `engines.MISTAKES` lists them, and a test holds the list against the processor.
+  * For `blsi`, in `engines.py`.
+  * It can go when Unicorn is built from a newer QEMU.
+* **X58.** It looks at the upper half of an operand of 32 bits. As for X57.
+  * For `bextr`, in .
+  * It can go when Unicorn is built from a newer QEMU.
+* **X59.** It takes the wrong numbers if both operands are one register. As for X57.
+  * For `phaddd`, `phaddsw`, `phaddw`, `phsubd`, `phsubsw`, `phsubw`, in .
+  * It can go when Unicorn is built from a newer QEMU.
+* **X60.** It changes the upper half of the register. Unicorn has no say about a run that has such an instruction if a result is wider than 128 bits.
+  * For `pshufb`, in `engines.py`.
+  * It can go when Unicorn is built from a newer QEMU.
 
 ## Bitwuzla
 

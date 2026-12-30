@@ -36,7 +36,7 @@ from dataclasses import dataclass, field, replace
 from itertools import chain, combinations, pairwise
 
 from . import floats
-from .contract import HISTORICAL, Fact, Party, Problem
+from .contract import HISTORICAL, MEMORY, Fact, Party, Problem
 from .graph import END, START, Edge, Graph, Node, compatible, components, is_prefix
 from .machine import PUBLIC, STACK, Path, Runner
 from .smtlib import Assertion, script
@@ -211,10 +211,11 @@ class Rules:
         known = tuple(self.known(START, safety=True))
         yield Obligation("entry-contract", "entry", "some input satisfies the contract", known, (), expect=SAT, node=START)
         if (compared := self.problem.contract.compared) is not TRUE:
-            wanted = Assertion(compared, "the contract must allow this: a byte that a function may write and the caller sees")
+            other = ", or two ends that break a condition" if self.problem.contract.ensure else ""
+            wanted = Assertion(compared, f"the contract must allow this: a byte that a function may write and the caller sees{other}")
             yield Obligation("entry-output", "entry", "some input leaves something to compare", known, (), wanted, SAT, node=START)
         for index, (text, term) in enumerate(self.problem.contract.must_admit):
-            wanted = Assertion(term, f"the contract must allow this: {text}")
+            wanted = Assertion(substitute(term, {MEMORY: self.problem.heaps[0]}), f"the contract must allow this: {text}")
             yield Obligation(f"entry-admits-{index}", "entry", f"the contract allows inputs with {text}", known, (), wanted, SAT, node=START)
 
     def exits(self) -> Iterator[Obligation]:

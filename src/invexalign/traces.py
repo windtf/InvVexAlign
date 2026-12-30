@@ -20,15 +20,22 @@ from collections import Counter
 from collections.abc import Collection, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from functools import cached_property
-from itertools import combinations, islice
+from itertools import combinations, cycle, islice
 
+from . import floats
 from .contract import ASSUMED, HISTORICAL, Party, Problem, Region, merged
-from .isa import FLAGS, FLAGS_AS_THEY_ARE
+from .isa import FLAGS, FLAGS_AS_THEY_ARE, FLAGS_AT_ENTRY
 from .machine import CONSTANTS, ENTRY, LEFT_OUT, PUBLIC, RETURNED, STACK, UNFINISHED, Fault, Function, Layout, Path, Trace, run
 from .terms import HeapValue, evaluate, mask
 
 TRAINING, HELD_OUT, BLIND, FOUND = "training", "held-out", "blind", "found by the solver"
 PATTERNS = ("random", "zeros", "ones", "alternating")
+#: Floating-point numbers of similar size. Of two random ones, the smaller is often too small to change their sum.
+NUMBERS = "numbers"
+#: Zeros, infinities, NaNs, and the largest and smallest floating-point numbers.
+EDGES = "edges"
+#: All 256 bytes one after the other, in some order, and then again. A case can ask for it if each byte sends a loop another way.
+EVERY = "every byte"
 CORNERS = (0, 1, 2, 3, 0x7F, 0x80, 0xFF, 0x7FFFFFFF, 0x80000000, 0xFFFFFFFF, 0x7FFFFFFFFFFFFFFF, 0x8000000000000000, mask(64))
 #: Numbers below this one replace larger ones in a test that takes too long.
 SMALL = 61
@@ -179,17 +186,23 @@ class Pair:
         return found
 
 
+def complete(sample: Sample) -> tuple:
+    """The state that a test starts from, without what it leaves to chance, such as the junk in a register that nobody reads."""
+    chosen = tuple((place, tuple(sorted(held.items()))) for place, held in sorted(sample.cells.items()) if held)
+    return tuple(sample.inputs.items()), tuple(sample.contents.items()), chosen, tuple(sample.registers.items()), tuple(sample.stacks.items())
+
+
 def plan_samples(problem: Problem, plan: TestPlan) -> list[Sample]:
     """All planned samples. An input that comes up twice is only used the first time."""
     groups = ((TRAINING, plan.training), (HELD_OUT, plan.held_out), (BLIND, plan.blind))
     given = plan.states.read() if plan.states else []
     random.Random(f"{plan.seed}/states").shuffle(given)
     found: dict[object, Sample] = {}
+    fill = _Filler(problem, plan)
     for number, (split, counts) in enumerate(groups):
         theirs = (_given(problem, plan, split, state) for state in given[number * plan.samples :][: plan.samples])
-        for sample in (*theirs, *_samples(problem, plan, split, counts)):
-            cells = tuple((name, tuple(here.items())) for name, here in sample.cells.items())
-            found.setdefault((tuple(sample.inputs.items()), tuple(sample.contents.items()), cells), sample)
+        for sample in (*theirs, *_samples(problem, plan, split, counts, fill)):
+            found.setdefault(complete(sample), sample)
     return list(found.values())
 
 
@@ -205,7 +218,7 @@ def _given(problem: Problem, plan: TestPlan, split: str, state: Given) -> Sample
     return Sample(f"{split}-{state.name}", split, inputs, contents, seed, cells={PUBLIC: others} if others else {}, background=_background(problem, seed))
 
 
-def _samples(problem: Problem, plan: TestPlan, split: str, counts: tuple[int, ...]) -> Iterator[Sample]:
+def _samples(problem: Problem, plan: TestPlan, split: str, counts: tuple[int, ...], fill: _Filler) -> Iterator[Sample]:
     contract = problem.contract
     draw = random.Random(f"{plan.seed}/{split}")
     #: Each with the largest number that the base of its regions has to be a multiple of.
@@ -217,6 +230,14 @@ def _samples(problem: Problem, plan: TestPlan, split: str, counts: tuple[int, ..
     lengths = list(dict.fromkeys(str(r.count.param) for r in contract.regions if not r.count.is_const))
     tops = _stack_pointers(problem)
     halved = [item for item in problem.halved() if item.name not in (*bases, *lengths, *tops)]
+    vectors = [i for i in contract.passed if any(p.abi.registers.get(p.carries(i).register, 0) > 64 for p in problem.parties)]
+
+    def numbers(values: dict[str, int], pattern: str) -> dict[str, int]:
+        """The same inputs with floating-point numbers in the vector registers, if memory has them, too."""
+        if pattern not in (NUMBERS, EDGES):
+            return values
+        found = values | {i.name: int.from_bytes(fill(pattern, i.bits // 8, draw), "little") for i in vectors}
+        return found if all(evaluate(term, found) for _, term in contract.on_inputs) else values
 
     def littered(values: dict[str, int]) -> dict[str, int]:
         """The same inputs with something above those of which a function reads the lower half, where a caller may leave it."""
@@ -227,24 +248,25 @@ def _samples(problem: Problem, plan: TestPlan, split: str, counts: tuple[int, ..
         for number in range(plan.samples):
             corner = number % 3 != 2
             values = {i.name: (draw.choice(CORNERS) if corner else draw.getrandbits(max(64, i.bits))) & mask(i.bits) for i in contract.inputs}
-            # Every other test has nothing special about its memory.
-            pattern = "random" if number % 2 == 0 else plan.patterns[number // 2 % len(plan.patterns)]
             if contract.regions:
                 chosen, again = _in_turn(plan, number)
                 values |= chosen
-                pattern = "random" if again % 2 == 0 else plan.patterns[number % len(plan.patterns)]
+                pattern = fill.pattern(again, number)
             else:
+                pattern = fill.pattern(number, number // len(fill.usual))
                 values |= _chosen(plan, draw)
             values |= {name: _top(draw) + residue for name, residue in tops.items()}
             if number % 2:
                 values = littered(values)
+            values = numbers(values, pattern)
             seed = f"{plan.seed}/{split}/{number}"
-            yield Sample(f"{split}-{number}", split, values, _contents(contract.regions, values, pattern, draw), seed, background=_background(problem, seed))
+            contents = {r.name: fill(pattern, len(extent(r, values)), draw) for r in contract.regions}
+            yield Sample(f"{split}-{number}", split, values, contents, seed, background=_background(problem, seed))
         return
     sizes = counts if lengths else [int(contract.regions[0].count.value)]
     for size in sizes:
         for residue in plan.residues:
-            for pattern in plan.patterns:
+            for pattern in fill.patterns:
                 name = f"{split}-{size}-{residue}-{pattern}"
                 for _ in range(TRIES):
                     values = {i.name: draw.getrandbits(i.bits) for i in contract.inputs} | _chosen(plan, draw)
@@ -255,14 +277,15 @@ def _samples(problem: Problem, plan: TestPlan, split: str, counts: tuple[int, ..
                         values[length] = size if place == 0 else draw.choice(counts)
                     if all(evaluate(term, values) for _, term in contract.on_inputs):
                         break
-                values = littered(values)
+                values = numbers(littered(values), pattern)
                 seed = f"{plan.seed}/{name}"
-                yield Sample(name, split, values, _contents(contract.regions, values, pattern, draw), seed, background=_background(problem, seed))
+                contents = {r.name: fill(pattern, len(extent(r, values)), draw) for r in contract.regions}
+                yield Sample(name, split, values, contents, seed, background=_background(problem, seed))
 
 
 def _stack_pointers(problem: Problem) -> dict[str, int]:
     """The inputs that are in a stack pointer, each with what it usually is modulo 16."""
-    inputs = problem.contract.inputs
+    inputs = problem.contract.passed
     return {i.name: p.abi.stack_residue for p in problem.parties for i in inputs if p.carries(i).register == p.abi.stack_pointer}
 
 
@@ -312,10 +335,6 @@ def extent(region: Region, inputs: Mapping[str, int]) -> range:
     return range(first, first + count * region.stride)  # type: ignore[operator, arg-type]
 
 
-def _contents(regions: tuple[Region, ...], inputs: Mapping[str, int], pattern: str, draw: random.Random) -> dict[str, bytes]:
-    return {r.name: _fill(pattern, len(extent(r, inputs)), draw) for r in regions}
-
-
 def _chosen(plan: TestPlan, draw: random.Random) -> dict[str, int]:
     return {name: draw.choice(pool) for name, pool in plan.values.items()}
 
@@ -332,17 +351,42 @@ def _in_turn(plan: TestPlan, number: int) -> tuple[dict[str, int], int]:
     return values, number
 
 
-def _fill(pattern: str, size: int, draw: random.Random) -> bytes:
-    match pattern:
-        case "zeros":
-            return bytes(size)
-        case "ones":
-            return b"\xff" * size
-        case "alternating":
-            return (b"\x55\x55\x55\x55\xaa\xaa\xaa\xaa" * (size // 8 + 1))[:size]
-        case "random":
-            return draw.randbytes(size)
-    raise ValueError(f"unknown pattern {pattern!r}, expected one of {', '.join(PATTERNS)}")
+class _Filler:
+    """Fills memory, and vector registers if the functions compute with floating-point numbers."""
+
+    def __init__(self, problem: Problem, plan: TestPlan):
+        operations = [term for p in problem.parties for block in p.function.blocks.values() for term in block.arithmetic]
+        #: How wide the numbers are that the functions compute with, or 0 if they do not.
+        self.width = min(floats.widths(operations), default=0)
+        numbers = (NUMBERS, EDGES) if self.width and plan.patterns == PATTERNS else ()
+        self.patterns = (*plan.patterns, *numbers)
+        #: What most tests have. The others take the patterns in turn.
+        self.usual = (*(numbers or ("random",)), None)
+        edges = list(floats.edges(self.width, floats.estimates(operations))) if self.width else []
+        random.Random(f"{plan.seed}/{EDGES}").shuffle(edges)
+        self.edges = cycle(edges)
+
+    def pattern(self, number: int, turn: int) -> str:
+        return self.usual[number % len(self.usual)] or self.patterns[turn % len(self.patterns)]
+
+    def __call__(self, pattern: str, size: int, draw: random.Random) -> bytes:
+        match pattern:
+            case "numbers":
+                return b"".join(floats.of_similar_size(draw, self.width) for _ in range(-(-size * 8 // self.width)))[:size]
+            case "edges":
+                return b"".join(edge.to_bytes(self.width // 8, "little") for edge in islice(self.edges, -(-size * 8 // self.width)))[:size]
+            case "zeros":
+                return bytes(size)
+            case "ones":
+                return b"\xff" * size
+            case "alternating":
+                return (b"\x55\x55\x55\x55\xaa\xaa\xaa\xaa" * (size // 8 + 1))[:size]
+            case "random":
+                return draw.randbytes(size)
+            case "every byte":
+                first, step = draw.randrange(256), draw.randrange(1, 256, 2)
+                return bytes((first + step * place) % 256 for place in range(size))
+        raise ValueError(f"unknown pattern {pattern!r}, expected one of {', '.join(PATTERNS)}")
 
 
 @dataclass(frozen=True)
@@ -372,8 +416,8 @@ def prepare(problem: Problem, party: Party, sample: Sample) -> Setup:
     return_address = where.randrange(0x10000, 0x7F0000000000)
     registers[abi.stack_pointer] = stack0
     if abi.flags_in:
-        registers |= {"cc_op": FLAGS_AS_THEY_ARE, "cc_dep1": registers["cc_dep1"] & flag_mask(party)}
-    for item in contract.inputs:
+        registers |= {"cc_op": FLAGS_AS_THEY_ARE, FLAGS_AT_ENTRY: registers[FLAGS_AT_ENTRY] & flag_mask(party)}
+    for item in contract.passed:
         place = party.carries(item)
         name = party.entry_name(place)
         registers[name] = place.put(registers[name], sample.inputs[item.name])
@@ -530,16 +574,23 @@ def left_out(problem: Problem, function: Function, beginning: Path) -> bool:
     return True
 
 
+#: How a condition at the end begins that does not hold.
+CONDITION = "condition: "
+
+
 @dataclass(frozen=True)
 class Mismatch:
     """The first thing that a caller sees differ after both functions have returned."""
 
     what: str
+    #: Two values. For a condition, what it is and what it should be.
     left: int
     right: int
     address: int | None = None
 
     def __str__(self) -> str:
+        if self.what.startswith(CONDITION):
+            return f"the condition {self.what.removeprefix(CONDITION)!r} does not hold at the end"
         return f"{self.what} is {self.left:#x} on the left and {self.right:#x} on the right"
 
 
@@ -564,6 +615,11 @@ class Output:
 
     changed: Mapping[int, int]
     values: Mapping[str, int]
+    #: What conditions at the end are about: the bits of the registers that count, and the private stack.
+    asked: Mapping[str, int] = field(default_factory=dict)
+    stack: HeapValue | None = None
+    #: The bytes of that stack that the function has changed.
+    pushed: Mapping[int, int] = field(default_factory=dict)
 
 
 #: How a run ends that says something about the function: with an output, or with a fault.
@@ -580,14 +636,20 @@ def stopped(problem: Problem, pair: Pair) -> bool:
 
 
 def output_of(problem: Problem, party: Party, trace: Trace) -> Output:
-    before, after = trace.snapshots[0].memory[PUBLIC], trace.last.memory[PUBLIC]
-    return Output({address: after[address] for address in after.differences(before)}, results_in(problem, party, trace.last.registers))
+    first, last = trace.snapshots[0].memory, trace.last.memory
+    changed = {address: last[PUBLIC][address] for address in last[PUBLIC].differences(first[PUBLIC])}
+    return left_behind(problem, party, changed, trace.last.registers, first[STACK], last[STACK])
 
 
-def results_in(problem: Problem, party: Party, registers: Mapping[str, int]) -> dict[str, int]:
-    """What the caller finds in the registers of a function that has returned."""
+def left_behind(problem: Problem, party: Party, changed: Mapping[int, int], registers: Mapping[str, int], before: HeapValue, stack: HeapValue) -> Output:
+    """What the caller finds in memory and in the registers of a function that has returned."""
     places = {result.name: party.leaves(result) for result in problem.contract.outputs}
-    return {name: place.of(registers[place.register]) for name, place in places.items()}
+    values = {name: place.of(registers[place.register]) for name, place in places.items()}
+    asked = problem.contract.asked(party.label)
+    kept = {name: registers[name] & bits for name, bits in asked.items() if name not in (PUBLIC, STACK)}
+    if STACK not in asked:
+        return Output(changed, values, kept)
+    return Output(changed, values, kept, stack, {address: stack[address] for address in stack.differences(before)})
 
 
 def compare(problem: Problem, pair: Pair) -> Mismatch | None:
@@ -612,7 +674,7 @@ def contrasted(left: Ending | None, right: Ending | None) -> Contrast | None:
 
 
 def first_difference(problem: Problem, inputs: Mapping[str, int], before: HeapValue, left: Output, right: Output) -> Mismatch | None:
-    """The first thing that a caller sees differ: the lowest address in memory, and after memory the results."""
+    """The first thing that is wrong: the lowest address in memory, after memory the results, and after these the conditions at the end."""
     contract = problem.contract
     places = [(r, extent(r, inputs)) for r in contract.regions]
     for address in sorted(left.changed.keys() | right.changed.keys()) if contract.compares_memory else ():
@@ -626,7 +688,12 @@ def first_difference(problem: Problem, inputs: Mapping[str, int], before: HeapVa
     for name in left.values:
         if left.values[name] != right.values[name]:
             return Mismatch(name, left.values[name], right.values[name])
-    return None
+    state: dict[str, object] = {**inputs}
+    for party, side in zip(problem.parties, (left, right), strict=True):
+        found = {**side.asked, PUBLIC: before.updated(side.changed), STACK: side.stack}
+        state |= {f"{party.label}.{name}": value for name, value in found.items()}
+    broken = next((text for text, term in contract.ensure if not evaluate(term, state)), None)
+    return Mismatch(f"{CONDITION}{broken}", 0, 1) if broken is not None else None
 
 
 def trace_to_json(trace: Trace, names: Collection[str]) -> dict:
@@ -747,6 +814,7 @@ def stretches(cells: Mapping[int, int]) -> list[tuple[int, bytes]]:
 __all__ = [
     "BLIND", "ENTRY", "FOUND", "HELD_OUT", "PATTERNS", "TRAINING", "Contrast", "Ending", "Given", "Mismatch", "Noise", "Output", "Pair", "Sample",
     "Setup", "StateFile", "TestPlan", "compare", "contents_to_json", "contrast", "contrasted", "ending_of", "extent", "first_difference",
-    "memory_from_json", "memory_to_json", "number_from_json", "observe", "open_memory", "output_of", "pair_to_json", "plan_samples", "prepare",
-    "public_memory", "return_slot", "return_slots", "rounder", "rule_from_json", "rule_to_json", "same_start", "smaller", "start", "stopped", "stretches",
+    "left_behind", "memory_from_json", "memory_to_json", "number_from_json", "observe", "open_memory", "output_of", "pair_to_json", "plan_samples",
+    "prepare", "public_memory", "return_slot", "return_slots", "rounder", "rule_from_json", "rule_to_json", "same_start", "smaller", "start",
+    "stopped", "stretches",
 ]  # fmt: skip

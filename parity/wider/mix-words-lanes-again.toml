@@ -1,0 +1,50 @@
+# Written by parity/wider.py. Change that file, not this one.
+schema = 2
+name = "mix-words-lanes-again"
+title = "Each word plus a key, and then the exclusive or with the word itself: one word at a time on x86-64 and four words at a time on AArch64"
+
+[left]
+binary = "../../fixtures/build/x86_64/lanes_again.so"
+sha256 = "618e8cc832856e218608c60aa83db9ada0a718781b700ffef5cfa6078fea03f0"
+symbol = "mix_words"
+isa = "x86_64"
+abi = "sysv"
+arguments = { To = "rdi", From = "rsi", N = "rdx", Key = "ecx" }
+
+[right]
+binary = "../../fixtures/build/aarch64/lanes_again.so"
+sha256 = "4ab8cde2d8f4407821ea0cca2b1144cc52a3114958859e5fd4c240af4e8da140"
+symbol = "mix_lanes"
+isa = "aarch64"
+abi = "aapcs64"
+arguments = { To = "x0", From = "x1", N = "x2", Key = "w3" }
+
+[contract]
+inputs = { To = 64, From = 64, N = 64, Key = 32 }
+separate = true
+
+[contract.must_admit]
+"no words at all" = "(= N #x0000000000000000)"
+"one group of four and one word more" = "(= N #x0000000000000005)"
+"arrays that fill half of all addresses together" = "(= N #x1000000000000000)"
+
+[[contract.regions]]
+name = "to"
+base = "To"
+count = "N"
+stride = 4
+align = 4
+access = "read-write"
+
+[[contract.regions]]
+name = "from"
+base = "From"
+count = "N"
+stride = 4
+align = 4
+access = "read-only"
+
+[tests]
+training = [0, 1, 3, 4, 5, 7, 8, 9]
+held_out = [6, 10, 12, 13, 15, 21, 32]
+blind = [2, 11, 16, 17, 31, 64, 100]

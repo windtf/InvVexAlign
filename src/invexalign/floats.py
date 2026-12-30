@@ -3,10 +3,10 @@
 A proof never looks inside an addition or a conversion. It knows that the same
 operation on the same bits, in the same rounding mode, gives the same bits, and
 beyond that only a few :func:`laws`: the order of two summands or factors does not
-matter unless both are NaNs, and an integer never turns into a NaN. All of this is
-true of every processor of the family, whatever the rounding mode is. Other laws
-that seem familiar are false: ``(a + b) + c`` is not ``a + (b + c)``, and
-``a + 0`` is not ``a`` if ``a`` is a negative zero.
+matter unless both are NaNs, ``a - b`` is ``a + -b`` unless ``b`` is a NaN, and an
+integer never turns into a NaN. All of this is true of every processor of the family,
+whatever the rounding mode is. Other laws that seem familiar are false: ``(a + b) + c``
+is not ``a + (b + c)``, and ``a + 0`` is not ``a`` if ``a`` is a negative zero.
 
 Moving, comparing and negating numbers is exact, so those are ordinary
 bitvector formulas.
@@ -22,6 +22,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from math import isqrt
+from random import Random
 
 from .terms import Term, and_, apply, bv, bvand, bvor, bvxor, eq, extract, ite, not_, operation, or_, postorder, ult
 
@@ -360,6 +361,40 @@ def meets_two_nans(term: Term, values: Mapping[int, object]) -> bool:
     return all(_format(a).is_nan(values[id(a)]) for a in term.args[1:])  # type: ignore[arg-type]
 
 
+def widths(terms: Iterable[Term]) -> set[int]:
+    """How wide the numbers are that some operations take."""
+    return {_TAKEN[term.param] for term in terms if term.param in _TAKEN}  # type: ignore[index]
+
+
+def of_similar_size(draw: Random, width: int) -> bytes:
+    """A random number from 1/4 up to 8, or below zero, as it lies in memory."""
+    f = _FORMATS[width]
+    value = draw.getrandbits(1) << f.bits - 1 | f.bias + draw.randrange(-2, 3) << f.fraction | draw.getrandbits(f.fraction)
+    return value.to_bytes(width // 8, "little")
+
+
+def estimates(terms: Iterable[Term]) -> bool:
+    """Whether some operations give an estimate, which every processor makes in its own way."""
+    return any(term.param in _ESTIMATES for term in terms)
+
+
+def edges(width: int, estimated: bool = False) -> tuple[int, ...]:
+    """The numbers that make most exceptions from familiar laws.
+
+    With either sign: zero, infinity, a NaN of each kind, the smallest number, the smallest one with full precision, one,
+    and the largest one. If something estimates a result from them, only the first four stay. For those, the manual says
+    what comes out, and emulators agree. One more number makes the count odd, so that any lane of a vector meets each of
+    them in turn if they fill one vector after the other.
+    """
+    f = _FORMATS[width]
+    one, quiet = f.bias << f.fraction, f.infinity | f.quiet
+    positive = (0, f.infinity, quiet, f.infinity | 1)
+    if estimated:
+        return (*positive, *(x | f.sign for x in positive), quiet | 1)
+    positive += (1, 1 << f.fraction, one, f.infinity - 1)
+    return (*positive, *(x | f.sign for x in positive), one + 1)
+
+
 def _format(x: Term) -> Format:
     return _FORMATS[x.sort]  # type: ignore[index]
 
@@ -424,6 +459,15 @@ def negated(a: Term) -> Term:
 
 _COMMUTATIVE = {f"{family}.{name}{width}" for family in FAMILY.values() for name in ("add", "mul") for width in _FORMATS}
 _BINARIES = {f"{family}.{name}{width}": family for family in FAMILY.values() for name in _BINARY for width in _FORMATS}
+#: Each subtraction, with the addition that does the same to the negated operand.
+_SUBTRACTIONS = {f"{family}.sub{width}": f"{family}.add{width}" for family in FAMILY.values() for width in _FORMATS}
+#: How wide the numbers are that an operation takes.
+_TAKEN = {
+    **{f"{family}.{name}{width}": width for family in FAMILY.values() for name in (*_BINARY, "sqrt", "fma") for width in _FORMATS},
+    **{f"{family}.float{width}-to-int{bits}": width for family in FAMILY.values() for width in _FORMATS for bits in (32, 64)},
+    **{"x86.recip32": 32, "x86.rsqrt32": 32, "float32-to-float64": 32, "float64-to-float32": 64},
+}
+_ESTIMATES = {"x86.recip32", "x86.rsqrt32"}
 _CONVERSIONS = {f"int{bits}-to-float{width}" for bits in (32, 64) for width in _FORMATS}
 
 
@@ -437,5 +481,9 @@ def laws(terms: Iterable[Term]) -> Iterator[tuple[str, Term]]:
             if a is not b:
                 swapped = apply(term.param, mode, b, a)
                 yield f"the order of the operands of {term.param} matters only if both are NaNs", or_(not_(at_most_one_nan(a, b)), eq(term, swapped))
+        elif term.param in _SUBTRACTIONS:
+            mode, a, b = term.args
+            other = apply(_SUBTRACTIONS[term.param], mode, a, negated(b))
+            yield f"{term.param} adds the negated second operand unless that is a NaN", or_(is_nan(b), eq(term, other))
         elif term.param in _CONVERSIONS:
             yield f"{term.param} never gives a NaN", not_(is_nan(term))

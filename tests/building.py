@@ -42,6 +42,11 @@ def case(*arguments, **more):
     return from_mapping(described(*arguments, **more), ROOT)
 
 
+#: One attempt at a proof, and no second one that learns from it. This is for two functions that differ in the test runs. The tool stops
+#: there, so it never comes to this. But if nobody noticed the difference, a test would look for a proof for many minutes before it fails.
+ONCE = {"candidates": 1, "learn_from_failures": False}
+
+
 def words(name, base, count, **more):
     """An array of 32-bit words at an address that is an input."""
     return {"name": name, "base": base, "count": count, "stride": 4, "align": 4, **more}

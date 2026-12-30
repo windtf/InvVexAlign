@@ -12,8 +12,8 @@ import shutil
 from collections import Counter
 
 import pytest
-from building import ARM, BUILD, X86, case, verdict, words
-from test_parity_s000 import without_edge
+from building import ARM, BUILD, ONCE, X86, case, verdict, words
+from spoil import without_edge
 
 from invexalign import bundle
 from invexalign.confirm import AGREES
@@ -27,8 +27,8 @@ from invexalign.verify import DIFFERENT, EQUIVALENT
 INPUTS = {"A": 64, "N": 32, "Limit": 32}
 
 
-def clamping(left, right, on=X86):
-    return lambda: case((X86, "branches.so", left), (on, "branches.so", right), INPUTS, [words("a", "A", "N")], returns=32)
+def clamping(left, right, on=X86, **more):
+    return lambda: case((X86, "branches.so", left), (on, "branches.so", right), INPUTS, [words("a", "A", "N")], returns=32, **more)
 
 
 CASES = {
@@ -40,8 +40,8 @@ CASES = {
     "two at a time, AArch64": clamping("clamp_inverted", "clamp_pairs", ARM),
 }
 WRONG = {
-    "equal numbers count": clamping("clamp", "clamp_counts_equal_ones"),
-    "equal numbers count, AArch64": clamping("clamp_without_branches", "clamp_counts_equal_ones", ARM),
+    "equal numbers count": clamping("clamp", "clamp_counts_equal_ones", search=ONCE),
+    "equal numbers count, AArch64": clamping("clamp_without_branches", "clamp_counts_equal_ones", ARM, search=ONCE),
 }
 #: The instruction that decides in each version, by ISA.
 DECIDES = {

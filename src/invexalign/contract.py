@@ -36,7 +36,7 @@ from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 
 from . import floats
-from .isa import FLAG_WORD, FLAGS_AS_THEY_ARE, Abi, Place
+from .isa import FLAG_WORD, FLAGS_AS_THEY_ARE, FLAGS_AT_ENTRY, Abi, Place
 from .machine import CONSTANTS, PUBLIC, STACK, Access, Function, Runner
 from .smtlib import Assertion
 from .terms import (
@@ -48,6 +48,7 @@ from .terms import (
     and_,
     bv,
     bvand,
+    demanded,
     eq,
     extract,
     low,
@@ -176,6 +177,8 @@ class Contract:
     returns: int | None = None
     #: Extra conditions on the inputs, and on the memory at entry, as (text, term).
     assume: tuple[tuple[str, Term], ...] = ()
+    #: Conditions that have to hold when both functions are done, about the inputs and what each function leaves behind.
+    ensure: tuple[tuple[str, Term], ...] = ()
     #: Inputs that the contract must allow, as (text, term).
     must_admit: tuple[tuple[str, Term], ...] = ()
     #: Private stack bytes each function may use below its entry stack pointer.
@@ -199,11 +202,23 @@ class Contract:
     before_return: bool = False
     #: How many bytes from the entry stack pointer on belong to a function as well. Usually its return address is there.
     stack_above: int = 0
+    #: Names of inputs that no function gets, such as how much memory follows a string.
+    unseen: frozenset[str] = frozenset()
+
+    @property
+    def passed(self) -> tuple[Input, ...]:
+        """The inputs that both functions get."""
+        return tuple(i for i in self.inputs if i.name not in self.unseen)
 
     @property
     def outputs(self) -> tuple[Result, ...]:
         """Every result that the caller looks at, the return value first."""
         return (*((Result(RETURN_VALUE, self.returns),) if self.returns is not None else ()), *self.results)
+
+    def asked(self, label: str, conditions: Iterable[tuple[str, Term]] | None = None) -> dict[str, int]:
+        """The bits of each register or memory of one function that conditions are about, as masks. Usually the conditions at the end."""
+        needed = demanded((term, 1) for _, term in (self.ensure if conditions is None else conditions))
+        return {what: bits for name, bits in needed.items() for side, _, what in (name.partition("."),) if side == label and what}
 
     def grants(self, condition: Term) -> bool:
         """Whether a condition that saved evidence takes for granted is one that this contract promises."""
@@ -242,15 +257,21 @@ class Contract:
 
     @property
     def compared(self) -> Term:
-        """That there is something to compare after both functions: a result, or a byte that they may write and the caller sees.
+        """That there is something to look at after both functions: a result, a byte that they may write and the caller sees, or a condition.
 
-        The historical profile compares all of memory, unless nobody looks at it.
+        The historical profile compares all of memory, unless nobody looks at it. A condition counts only if the functions
+        could leave something behind that breaks it. One that holds whatever they do asks for nothing.
         """
-        if self.outputs:
+        historical = self.profile == HISTORICAL
+        if self.outputs or (historical and self.compares_memory):
             return TRUE
-        if self.profile == HISTORICAL:
-            return TRUE if self.compares_memory else FALSE
-        return or_(*(ne(r.count, bv(0, r.count.sort)) for r in self.regions if r.writable and r.observable))  # type: ignore[arg-type]
+        found = [] if historical else [ne(r.count, bv(0, r.count.sort)) for r in self.regions if r.writable and r.observable]  # type: ignore[arg-type]
+        if self.ensure:
+            # The registers at the end are not those at entry, about which the question has conditions under the same names.
+            every, inputs = and_(*(term for _, term in self.ensure)), {i.name for i in self.inputs}
+            at_end = {name: var(f"{name} at the end", state.sort) for name, state in variables(every).items() if name not in inputs}
+            found.append(not_(substitute(every, at_end)))
+        return or_(*found)
 
     @property
     def fixed(self) -> dict[str, range]:
@@ -301,7 +322,7 @@ class Party:
 
     def entry_name(self, place: Place) -> str:
         """The register that holds these bits when the function is entered."""
-        return "cc_dep1" if place.register == FLAG_WORD else place.register
+        return FLAGS_AT_ENTRY if place.register == FLAG_WORD else place.register
 
     def part(self, register: str, place: Place) -> Term:
         """Some bits of what a register holds now."""
@@ -339,6 +360,17 @@ class Party:
     def return_address(self) -> Term:
         link = self.abi.link_register
         return self.initially(link) if link else var(f"{self.label}.return", 64)
+
+
+def names_of_state(label: str, abi: Abi, flag_word: str = "") -> dict[str, Term]:
+    """What a condition calls the state of one function: its registers, the parts of them, its memory, and the flags if one register holds them."""
+    found = {name: var(f"{label}.{name}", bits) for name, bits in abi.registers.items()}
+    for name, place in abi.parts.items():
+        found[name] = extract(place.low + place.width - 1, place.low, found[place.register])
+    if flag_word:
+        found |= {name: extract(bit, bit, var(f"{label}.{flag_word}", 64)) for name, bit in abi.flags.items()}
+    found |= {name: var(f"{label}.{name}", HEAP) for name in (PUBLIC, STACK)}
+    return {f"{label}.{name}": term for name, term in found.items()}
 
 
 class Problem:
@@ -410,7 +442,7 @@ class Problem:
         taken = set()
         for party in self.parties:
             halves = {t.args[0].param for t in postorder(*party.function.terms) if t.op == "extract" and t.param == (31, 0) and t.args[0].op == "var"}
-            carried = {item.name: party.carries(item) for item in self.contract.inputs if item.bits == 64}
+            carried = {item.name: party.carries(item) for item in self.contract.passed if item.bits == 64}
             taken |= {name for name, place in carried.items() if place.low == 0 and party.entry_name(place) in halves}
         return [item for item in self.contract.inputs if item.name in taken]
 
@@ -426,7 +458,7 @@ class Problem:
         for text, term in self.contract.on_entry:
             yield Fact(ASSUMED, substitute(term, {MEMORY: self.heaps[0]}), f"contract: {text}")
         for party in self.parties:
-            for item in self.contract.inputs:
+            for item in self.contract.passed:
                 place = party.carries(item)
                 held = party.part(party.entry_name(place), place)
                 yield Fact("argument", eq(held, var(item.name, item.bits)), f"{party.label}.{party.arguments[item.name]} = {item.name}")
@@ -466,6 +498,8 @@ class Problem:
             left, right = (p.part(place.register, place) for p in self.parties for place in (p.leaves(result),))
             text = f"the {result.bits}-bit return values are equal" if result.name == RETURN_VALUE else f"{result.name} is equal, {result.bits} bits"
             yield Fact("return value", eq(left, right), text)
+        for text, term in self.contract.ensure:
+            yield Fact("condition", term, f"contract: {text}")
         for party in self.parties:
             abi, side, slot = party.abi, party.label, party.abi.return_slot
             if self.contract.before_return:

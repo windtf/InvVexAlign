@@ -39,6 +39,8 @@ IMAGE_BASES = (0x400000, 0x10000000)
 LARGEST_TABLE = 4096
 
 _ARCHITECTURES = {"x86_64": "AMD64", "aarch64": "AARCH64"}
+#: Two of the kinds of ELF files.
+OBJECT_FILE, LIBRARY = 1, 3
 
 
 def lift(binary: pathlib.Path, symbol: str, abi: Abi, base: int = IMAGE_BASES[0], contract: Contract | None = None, cuts: Iterable[int] = ()) -> Function:
@@ -72,7 +74,11 @@ def open_binary(binary: pathlib.Path, abi: Abi, base: int) -> angr.Project:
         raise CaseError(f"cannot read {binary}: {problem.strerror}") from problem
     if header[:6] != b"\x7fELF\x02\x01":
         raise CaseError(f"{binary} is not a little-endian 64-bit ELF file")
-    movable = header[16:18] == b"\x03\x00"
+    kind = int.from_bytes(header[16:18], "little")
+    if kind == OBJECT_FILE:
+        how = f"ld.lld -shared -o {binary.stem}.so {binary.name}"
+        raise CaseError(f"{binary} is an object file, so its parts have no addresses yet. Link it first, for example with: {how}")
+    movable = kind == LIBRARY
     logging.getLogger("cle").setLevel(logging.ERROR)
     undecoded.install()
     project = angr.Project(str(binary), auto_load_libs=False, main_opts={"base_addr": base} if movable else {})

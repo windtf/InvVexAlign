@@ -10,7 +10,8 @@ An engine that sees something else than the lifted code, or that contradicts its
 more than that. It is a conflict, and it blocks this input for good. No other engine can
 make up for it, and neither can another try that goes better or the same input under
 another name. A different input can still show the difference, but then the conflict stays
-on record next to it.
+on record next to it, and somebody has to explain it. An input that no engine could run
+stays on record, too. It is no evidence, but nothing about it needs an explanation.
 
 A fault that stops only one function is worth knowing, but there are no two results then.
 So it is a finding of its own. It is confirmed in the same way, by the same signal at the
@@ -29,7 +30,7 @@ from dataclasses import dataclass, field
 from signal import Signals
 
 from .contract import HISTORICAL, Problem
-from .machine import Fault
+from .machine import PUBLIC, Fault
 from .traces import Contrast, Ending, Mismatch, Sample, contrasted, extent, first_difference, public_memory, stretches
 
 AGREES, DISAGREES, SKIPPED = "agrees", "disagrees", "skipped"
@@ -78,6 +79,12 @@ Replayer = Callable[[Problem, Sample], list[Replay]]
 def conflict(replays: Sequence[Replay]) -> str:
     """The first engine that saw something else than the lifted code, or that contradicts itself."""
     return next((r.conflict for r in replays if r.conflict), "")
+
+
+def unseen(replays: Sequence[Replay]) -> bool:
+    """Whether nothing is known but that no engine could run one of the two functions. A conflict is more than that."""
+    ran = {r.side for r in replays if r.independent and r.result == AGREES}
+    return not conflict(replays) and ran != set(SIDES)
 
 
 def doubt(problem: Problem, sample: Sample, found: Mismatch | Contrast, replays: Sequence[Replay]) -> str:
@@ -212,18 +219,22 @@ def unwatched(replays: Sequence[Replay]) -> list[str]:
 
 
 def shown(problem: Problem, sample: Sample, output: Ending) -> dict:
-    """What a caller sees after a function has returned: its observable memory and its results. Or the fault that stopped it."""
+    """What counts after a function has returned: observable memory, its results, and what conditions at the end are about. Or the fault that stopped it."""
     if isinstance(output, Fault):
         return {"stopped by": output.signal.name, "at": output.at}
     contract = problem.contract
-    everything = contract.profile == HISTORICAL
+    everything = contract.profile == HISTORICAL or any(PUBLIC in contract.asked(party.label) for party in problem.parties)
     before = public_memory(problem, sample)
     places = {r.name: extent(r, sample.inputs) for r in contract.regions if r.observable or everything}
     found: dict = {name: bytes(output.changed.get(address, before[address]) for address in place).hex() for name, place in places.items()}
     others = {a: b for a, b in output.changed.items() if not any(a in place for place in places.values())}
     if everything and others:
         found["other bytes"] = {hex(first): data.hex() for first, data in stretches(others)}
-    return found | {name: hex(value) for name, value in output.values.items()}
+    found |= {name: hex(value) for name, value in output.values.items()}
+    found |= {f"{name} at the end": hex(bits) for name, bits in output.asked.items()}  # a condition is about these, and about nothing else
+    if output.stack is not None:
+        found["changed on the stack"] = {hex(first): data.hex() for first, data in stretches(output.pushed)}
+    return found
 
 
 #: What can be different on another machine, or with another version of an engine. An engine that contradicts itself may do that in many ways.
@@ -252,5 +263,5 @@ def replay_to_json(problem: Problem, sample: Sample, replay: Replay) -> dict:
 
 __all__ = [
     "AGREES", "DISAGREES", "EXCEPTIONS", "INDEPENDENT", "SIDES", "SKIPPED", "Replay", "Replayer", "conflict", "disorder", "doubt", "recorded",
-    "replay_to_json", "replays_in", "retold", "shown", "unlike", "unwatched",
+    "replay_to_json", "replays_in", "retold", "shown", "unlike", "unseen", "unwatched",
 ]  # fmt: skip

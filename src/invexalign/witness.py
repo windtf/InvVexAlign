@@ -24,8 +24,28 @@ from .machine import CONSTANTS, PUBLIC, STACK
 from .rules import Obligation, Rules, laws_for
 from .smtlib import Assertion, script
 from .solver import SAT, Budget, Solver, in_parallel
-from .terms import HEAP, Term, add, and_, bv, eq, extract, low, mask, or_, postorder, select, substitute, ule, ult, var, variables
-from .traces import FOUND, Noise, Sample, extent, public_memory, return_slots
+from .terms import (
+    HEAP,
+    Term,
+    add,
+    and_,
+    bv,
+    eq,
+    extract,
+    implies,
+    low,
+    mask,
+    or_,
+    postorder,
+    select,
+    substitute,
+    substitute_all,
+    ule,
+    ult,
+    var,
+    variables,
+)
+from .traces import FOUND, Noise, Pair, Sample, extent, public_memory, return_slots
 
 #: How far to look. A longer walk or a longer region may exist and be missed.
 EDGES, WALKS, ITEMS, LARGEST = 5, 40, 24, 1 << 20
@@ -76,7 +96,8 @@ def entry_samples(problem: Problem, graph: Graph, obligation: Obligation, solver
             situation = list(obligation.situation)
         else:
             after = rules.after(walk)
-            situation = [*rules.along(walk), *(Assertion(substitute(a.term, after), a.note) for a in obligation.situation)]
+            there = substitute_all([a.term for a in obligation.situation], after)
+            situation = [*rules.along(walk), *(Assertion(term, a.note) for term, a in zip(there, obligation.situation, strict=True))]
         questions.append(_question(problem, [*entry, *situation]))
 
     def ask(short: bool, ordinary: bool) -> Sample | None:
@@ -91,6 +112,35 @@ def entry_samples(problem: Problem, graph: Graph, obligation: Obligation, solver
     if (nice := ask(short=True, ordinary=True)) or not (strange := ask(short=False, ordinary=False)):
         return nice
     return ask(short=False, ordinary=True) or strange
+
+
+def unlisted(problem: Problem, runs: Graph, solver: Solver, budget: Budget, name: str) -> tuple[str, Sample | None]:
+    """An input that leads the two functions on paths that no edge of a list of whole runs has, or the news that there is none."""
+    rules = Rules(problem, runs, {})
+    other = or_(*(and_(*(a.term for a in o.run)) for o in rules.coverage(START)))
+    question = _question(problem, [*rules.known(START), Assertion(other, "goal: they take paths that are not listed")])
+    answer = solver.run_text(script(question.assertions, want=question.want), budget)
+    if answer.status != SAT:
+        return answer.status, None
+    nicer = solver.run_text(script([*question.assertions, *_ordinary(problem, question)], want=question.want), budget)
+    return SAT, _sample(problem, question, (nicer if nicer.status == SAT else answer).values, name)
+
+
+def alike(problem: Problem, pair: Pair, solver: Solver, budget: Budget, name: str) -> Sample | None:
+    """An input with which both functions go the same ways as in a run and end differently again, all at addresses that a process can use.
+
+    A random number makes a poor pointer. The lifted code reads there all the same, but no other engine can.
+    """
+    edge = Edge(*pair.paths)
+    rules = Rules(problem, Graph((edge,)), {})
+    after = rules.after(edge)
+    differs = Assertion(or_(*(substitute(fact.violation, after) for fact in rules.goals(edge))), "goal: they end differently")
+    touched = (a for runner, path in zip(problem.runners, pair.paths, strict=True) for n in range(1, len(path)) for a in runner.visit(path[:n]).accesses)
+    places = [implies(a.condition, _usable(problem, a.address)) for a in touched if a.region == PUBLIC and not a.address.is_const]
+    question = _question(problem, [*rules.known(START), *rules.along(edge), differs], places)
+    wishes = [*_ordinary(problem, question), *map(Assertion, places)]
+    answer = solver.run_text(script([*question.assertions, *wishes], want=question.want), budget)
+    return _sample(problem, question, answer.values, name) if answer.status == SAT else None
 
 
 def allowed_samples(problem: Problem, runs: Graph, split: str, count: int, solver: Solver, budget: Budget, jobs: int) -> list[Sample]:
@@ -128,14 +178,15 @@ def allowed_samples(problem: Problem, runs: Graph, split: str, count: int, solve
     return [sample for sample in in_parallel(jobs, ask, range(count if questions else 0)) if sample]
 
 
-def _question(problem: Problem, assertions: Sequence[Assertion]) -> _Question:
+def _question(problem: Problem, assertions: Sequence[Assertion], wishes: Sequence[Term] = ()) -> _Question:
+    """What to ask the solver, with a name for all that it has to choose. ``wishes`` are conditions that may follow later."""
     labels = tuple(f"{p.label}." for p in problem.parties)
     inputs = [var(i.name, i.bits) for i in problem.contract.inputs]
     terms = [a.term for a in assertions]
     assertions = [*assertions, *laws_for(terms), *map(Assertion, nans_come_out(terms))]
-    used = variables(*(a.term for a in assertions))
+    used = variables(*(a.term for a in assertions), *wishes)
     registers = (term for name, term in used.items() if name.startswith(labels) and isinstance(term.sort, int))
-    return _Question(tuple(assertions), (*inputs, *registers), tuple(_cells(a.term for a in assertions)))
+    return _Question(tuple(assertions), (*inputs, *registers), tuple(_cells([*(a.term for a in assertions), *wishes])))
 
 
 def _cells(terms: Iterable[Term]) -> Iterator[tuple[str, Term, Term]]:
@@ -159,24 +210,28 @@ def _at_most(region: Region, items: int) -> list[Assertion]:
     return [Assertion(ule(region.count, bv(items, region.count.sort)))]  # type: ignore[arg-type]
 
 
+def _between(low: int, address: Term, high: int) -> Term:
+    return and_(ule(bv(low, 64), address), ult(address, bv(high, 64)))
+
+
+def _usable(problem: Problem, address: Term) -> Term:
+    """Where a process can have data. If both functions share a stack, that is a part of it, and it is at the top."""
+    return _between(0x10000, address, (1 << 47) - 4096 if problem.contract.shared_stack else 1 << 45)
+
+
 def _ordinary(problem: Problem, question: _Question) -> list[Assertion]:
     """Addresses as a real process has them: data at the bottom, then the caller, then the stacks."""
-
-    def between(low: int, address: Term, high: int) -> Term:
-        return and_(ule(bv(low, 64), address), ult(address, bv(high, 64)))
-
     regions = problem.contract.regions
     data = [r.base for r in regions if not r.base.is_const]
     public = [address for heap, address, _ in question.cells if heap.endswith(f".{PUBLIC}") and not address.is_const]
+    found = [_between(0x10000, address, 1 << 45) for address in data] + [_usable(problem, address) for address in public]
     if not problem.contract.shared_stack:
         data += public
-    found = [between(0x10000, address, 1 << 45) for address in data]
-    found += [between(0x10000, address, (1 << 47) - 4096) for address in public]  # a shared stack is at the top
     for party in problem.parties:
         caller = party.return_address
         # The frame lies below the stack pointer. A push must not write over the code of the caller.
         lowest, highest = (1 << 46) + problem.contract.stack + 4096, (1 << 47) - 4096 - problem.contract.stack_above
-        found += [between(lowest, party.stack0, highest), between(1 << 45, caller, 1 << 46)]
+        found += [_between(lowest, party.stack0, highest), _between(1 << 45, caller, 1 << 46)]
         found += [region.avoids(caller, add(caller, bv(1, 64))) for region in regions]
         taken = party.function.fixed or (party.function.image,)
         found += [or_(ult(address, bv(first, 64)), ule(bv(end, 64), address)) for first, end in taken for address in data if end > first]

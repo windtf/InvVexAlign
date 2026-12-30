@@ -25,13 +25,13 @@ from itertools import combinations, pairwise
 from typing import Any
 
 from . import isa
-from .contract import HISTORICAL, MEMORY, PROFILES, STRICT, Contract, Input, Party, Problem, Region, Result
-from .machine import PUBLIC, STACK, Function
+from .contract import HISTORICAL, MEMORY, PROFILES, STRICT, Contract, Input, Party, Problem, Region, Result, names_of_state
+from .machine import STACK, Function
 from .outcome import Given, Limits
 from .smtlib import Reader, SyntaxProblem
 from .solver import Budget
 from .terms import BOOL, FALSE, HEAP, Term, bv, var
-from .traces import PATTERNS, StateFile, TestPlan
+from .traces import EVERY, PATTERNS, StateFile, TestPlan
 
 SCHEMAS = (1, 2)
 #: How many bits an input or a result can have. Those that fit no general register came with schema 2.
@@ -95,8 +95,10 @@ class MemoryPlan:
 @dataclass(frozen=True)
 class SearchPlan:
     limits: Limits = field(default_factory=Limits)
+    #: How many steps with growing limits there may be, and after how many seconds no new proof attempt begins.
+    steps: int = 2
+    seconds: int | None = None
     given: Given | None = None
-    rounds: int = 4
     learn_from_failures: bool = True
 
 
@@ -219,7 +221,7 @@ def from_mapping(data: Mapping[str, Any], folder: pathlib.Path) -> Case:
     title = top.take("title", str, name)
     abis = [_abi(data.get(side)) for side in ("left", "right")]
     contract = _contract(top.table("contract"), schema, abis)
-    left, right = (_side(top.table(side), folder, contract, schema) for side in ("left", "right"))
+    left, right = (_side(top.table(side), folder, contract, schema, label) for side, label in (("left", "L"), ("right", "R")))
     case = Case(
         name=name,
         title=title,
@@ -227,7 +229,7 @@ def from_mapping(data: Mapping[str, Any], folder: pathlib.Path) -> Case:
         right=right,
         contract=contract,
         tests=_tests(top.table("tests"), contract, folder),
-        search=_search(top.table("search"), {i.name: var(i.name, i.bits) for i in contract.inputs} | _state(left.abi, right.abi)),
+        search=_search(top.table("search"), {i.name: var(i.name, i.bits) for i in contract.inputs} | _state([left.abi, right.abi])),
         solver=_solver(top.table("solver")),
         memory=_memory(top.table("memory")),
         source=data,
@@ -244,7 +246,7 @@ def _abi(side: object) -> isa.Abi | None:
         return None
 
 
-def _side(table: _Table, folder: pathlib.Path, contract: Contract, schema: int) -> Side:
+def _side(table: _Table, folder: pathlib.Path, contract: Contract, schema: int, label: str) -> Side:
     try:
         abi = isa.find(table.take("isa", str, required=True), table.take("abi", str, required=True))
     except ValueError as problem:
@@ -255,7 +257,7 @@ def _side(table: _Table, folder: pathlib.Path, contract: Contract, schema: int) 
     arguments = table.take("arguments", dict, required=True)
     #: Nobody needs the stack pointer any more if the function does not return.
     preserved = (*abi.callee_saved, *((abi.stack_pointer,) if contract.before_return else ()))
-    given = _places(table.name("arguments"), arguments, {i.name: i.bits for i in contract.inputs}, abi, preserved)
+    given = _places(table.name("arguments"), arguments, {i.name: i.bits for i in contract.passed}, abi, preserved)
     used: set[tuple[str, int]] = set()
     for name, place in given.items():
         bits = {(place.register, place.low + n) for n in range(place.width)}
@@ -280,7 +282,9 @@ def _side(table: _Table, folder: pathlib.Path, contract: Contract, schema: int) 
         if place.bits & ~taken == 0 or (taken and name == abi.stack_pointer):
             raise CaseError(f"{table.name('clobbers')} must name {name}, which carries a result and which {abi.name} asks the function to preserve")
     flags_in = {arguments[name] for name, place in given.items() if place.register == isa.FLAG_WORD}
+    flags_in |= abi.flags_among(contract.asked(label, contract.on_entry).get(isa.FLAGS_AT_ENTRY, 0))
     flags_out = {results[name] for name, place in left.items() if place.register == isa.FLAG_WORD}
+    flags_out |= abi.flags_among(contract.asked(label).get(isa.FLAG_WORD, 0))
     side = Side(
         binary=folder / table.take("binary", str, required=True),
         sha256=digest,
@@ -318,6 +322,7 @@ def _contract(table: _Table, schema: int, abis: Sequence[isa.Abi | None]) -> Con
     results: tuple[Result, ...] = ()
     compares_memory, shared_stack, before_return = True, False, False
     indices, rounds, two_nans = None, None, True
+    unseen: frozenset[str] = frozenset()
     if "buffer" in table.data:
         regions.append(_region(table.table("buffer"), symbols, "buffer"))
     if schema >= 2:
@@ -327,6 +332,9 @@ def _contract(table: _Table, schema: int, abis: Sequence[isa.Abi | None]) -> Con
         if profile not in PROFILES:
             raise CaseError(f"{table.name('profile')} must be {' or '.join(PROFILES)}")
         results = tuple(Result(*item) for item in _named(table, "results", "a result", schema).items())
+        unseen = frozenset(table.list_of("unseen", str, ()))
+        if unknown := unseen - symbols.keys():
+            raise CaseError(f"{table.name('unseen')}: there is no input {min(unknown)}")
         compares_memory = _choice(table, "memory", "compared", "ignored")
         shared_stack = not _choice(table, "frames", "private", "shared")
         before_return = not _choice(table, "ends", "after the return", "before the return")
@@ -349,13 +357,16 @@ def _contract(table: _Table, schema: int, abis: Sequence[isa.Abi | None]) -> Con
         if size < 0 or size % 16 or size > 1 << 30:
             raise CaseError(f"{table.name(key)} must be a multiple of 16 bytes, up to 1 GiB")
     # A historical contract can also speak about what only one of the functions starts with.
-    entry = _state(*abis) if profile == HISTORICAL else {}
+    entry = _state(abis, isa.FLAGS_AT_ENTRY) if profile == HISTORICAL else {}
+    at_end = _at_end(abis, shared_stack)
+    at_start = symbols if schema == 1 else {**symbols, MEMORY: var(MEMORY, HEAP), **entry}
     contract = Contract(
         inputs=tuple(inputs),
         regions=tuple(regions),
         returns=returns,
-        assume=_conditions(table, "assume", symbols if schema == 1 else {**symbols, MEMORY: var(MEMORY, HEAP), **entry}),
-        must_admit=_conditions(table, "must_admit", symbols),
+        assume=_conditions(table, "assume", at_start),
+        ensure=_conditions(table, "ensure", {**symbols, **at_end}) if schema >= 2 else (),
+        must_admit=_conditions(table, "must_admit", at_start),
         stack=stack,
         apart=apart,
         profile=profile,
@@ -367,9 +378,11 @@ def _contract(table: _Table, schema: int, abis: Sequence[isa.Abi | None]) -> Con
         two_nans=two_nans,
         before_return=before_return,
         stack_above=above,
+        unseen=unseen,
     )
     if contract.compared is FALSE:
-        raise CaseError("the contract has no output: give it a return value, or memory that the functions may write and the caller sees")
+        always = ". Its conditions at the end hold whatever the functions do" if contract.ensure else ""
+        raise CaseError(f"the contract has no output: give it a return value, or memory that the functions may write and the caller sees{always}")
     table.done()
     return contract
 
@@ -488,8 +501,8 @@ def _tests(table: _Table, contract: Contract, folder: pathlib.Path) -> TestPlan:
         states=_states(table, folder),
         limit=table.take("limit", int, default.limit),
     )
-    if unknown := set(plan.patterns) - set(PATTERNS):
-        raise CaseError(f"{table.name('patterns')}: unknown pattern {min(unknown)!r}, choose from {', '.join(PATTERNS)}")
+    if unknown := set(plan.patterns) - {*PATTERNS, EVERY}:
+        raise CaseError(f"{table.name('patterns')}: unknown pattern {min(unknown)!r}, choose from {', '.join((*PATTERNS, EVERY))}")
     if any(not 0 <= r < 8 for r in plan.residues):
         raise CaseError(f"{table.name('residues')} are addresses modulo 8")
     for region in contract.regions:
@@ -527,14 +540,16 @@ def _pools(table: _Table, contract: Contract) -> dict[str, tuple[int, ...]]:
     return {name: tuple(values) for name, values in pools.data.items()}
 
 
-def _state(left: isa.Abi | None, right: isa.Abi | None) -> dict[str, Term]:
+def _state(abis: Sequence[isa.Abi | None], flag_word: str = "") -> dict[str, Term]:
     """What a condition on both states can be about: the registers and the memory of each side."""
-    found = {}
-    for label, abi in (("L", left), ("R", right)):
-        if abi is not None:
-            found |= {f"{label}.{name}": var(f"{label}.{name}", bits) for name, bits in abi.registers.items()}
-            found |= {f"{label}.{name}": var(f"{label}.{name}", HEAP) for name in (PUBLIC, STACK)}
-    return found
+    return {name: term for label, abi in zip("LR", abis, strict=True) if abi for name, term in names_of_state(label, abi, flag_word).items()}
+
+
+def _at_end(abis: Sequence[isa.Abi | None], shared_stack: bool) -> dict[str, Term]:
+    """The same when both functions are done. Then nobody can see how the lifter keeps the flags, nor modes of the processor."""
+    hidden = {f"{label}.{name}" for label, abi in zip("LR", abis, strict=True) if abi for name in (*isa.FLAGS, *abi.fixed, *abi.shared)}
+    hidden |= {f"L.{STACK}", f"R.{STACK}"} if shared_stack else set()
+    return {name: term for name, term in _state(abis, isa.FLAG_WORD).items() if name not in hidden}
 
 
 def _search(table: _Table, names: Mapping[str, Term]) -> SearchPlan:
@@ -546,11 +561,12 @@ def _search(table: _Table, names: Mapping[str, Term]) -> SearchPlan:
         raise CaseError(f"{table.name('predicate_with_memory')} needs a predicate")
     plan = SearchPlan(
         limits=Limits(**limits),
+        steps=table.take("steps", int, default.steps),
+        seconds=table.take("seconds", int, default.seconds),
         given=given,
-        rounds=table.take("rounds", int, default.rounds),
         learn_from_failures=table.take("learn_from_failures", bool, default.learn_from_failures),
     )
-    if min(*limits.values(), plan.rounds) < 1:
+    if min(*limits.values(), plan.steps, plan.seconds or 1) < 1 or plan.seconds == 0:
         raise CaseError(f"{table.where}: every limit must be at least 1")
     table.done()
     return plan
