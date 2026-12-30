@@ -35,8 +35,8 @@ said, and an answer in ``validated`` is only what a check once found. Neither gi
 comparison from running. Where the record of a check says something else than the evidence does today, that
 is a problem with a name, and the evidence decides.
 
-``check`` does the same for every attempt on record. A record that is wrong stays as it is, and ``--record``
-writes a second one next to it.
+``check`` does the same for every attempt on record, and also says which comparison has nothing to show. A
+record that is wrong stays as it is, and ``--record`` writes a second one next to it.
 """
 
 from __future__ import annotations
@@ -391,6 +391,8 @@ class Seen:
     answer: Mapping
     #: What goes on record about it, if it was judged from its packed file.
     found: Mapping = dataclasses.field(default_factory=dict)
+    #: Whether the run has left a complete record, which shows how it ended.
+    whole: bool = False
     #: Where its row in the ledger does not say what the packed file says.
     apart: tuple[str, ...] = ()
 
@@ -499,6 +501,8 @@ def collect(name: str = PLAN["series"], places: Places = USUAL, packs: pathlib.P
         entry = past.entries.get(one)
         if entry is None or entry.row is not None or entry.folder is not None:
             raise HistoryError(f"nothing was written. {one} is not an attempt that was started and left nothing here")
+        if there := [path for folder in places.packs if (path := folder / f"{one}.tar.xz").is_file()]:
+            raise HistoryError(f"nothing was written. {one} is not lost, because its packed file is here: {there[0]}")
         said = f"it was started, and on {datetime.date.today().isoformat()} somebody said that nothing is left of it"
         rows[one] = {"attempt": one, "comparison": entry.comparison, "budget": entry.budget, "state": LOST, "reason": said, "commit": entry.launch["commit"]}  # type: ignore[index]
         new.append(one)
@@ -673,7 +677,8 @@ def check(
     """Judge every attempt on record afresh, from its packed file and in an empty folder.
 
     What has to be there is settled first: the comparisons that were asked for, and the attempts that were published or
-    started. Only then is the ledger read. The answer says for each attempt what became of it, and what is not as it should be.
+    started. Only then is the ledger read. The answer says for each attempt what became of it, for each comparison which
+    attempts have shown how a run of it ended, and what is not as it should be.
     """
     past = history.gather(name, places)
     asked = list(wanted) or past.requested
@@ -689,6 +694,8 @@ def check(
     problems = [*past.problems, *(problem for entry in mine for problem in entry.problems)]
     if past.apart:
         problems.append(_apart(name, past))
+    if not asked:
+        problems.append(f"nobody asked for any comparison of the series {name}, so there is nothing to confirm")
     if past.ledger is None and not past.problems:
         problems.append(f"the series {name} has no ledger. `candidate.py collect` writes one")
     problems += [f"{one} has no attempt in the series {name}" for one in asked if not past.of(one)]
@@ -734,6 +741,9 @@ def check(
     problems += disputed
     decisions = {one: decision(one, past.frozen, [(e.attempt, e.budget, today[e.attempt].answer) for e in mine if e.comparison == one]) for one in asked}
     problems += [f"{one} is open, because {row['why']}" for one, row in decisions.items() if row["why"].startswith(CONTRARY)]
+    outcomes = {one: sorted(e.attempt for e in mine if e.comparison == one and _shows_an_outcome(today[e.attempt])) for one in asked}
+    uncovered = {one: {e.attempt: _why(today[e.attempt].answer) for e in mine if e.comparison == one} for one, shown in outcomes.items() if not shown}
+    problems += [_nothing_to_show(name, one, attempts) for one, attempts in uncovered.items() if attempts]
     done = {
         "series": name,
         "requested": asked,
@@ -742,6 +752,8 @@ def check(
         "rejected": sorted(rejected),
         "unavailable": sorted(unavailable),
         "never published": sorted(entry.attempt for entry in mine if entry.published is None),
+        "outcomes": outcomes,
+        "without an outcome": uncovered,
         "answers": dict(sorted((one, seen.answer) for one, seen in today.items())),
         "decisions": decisions,
         "problems": list(dict.fromkeys(problems)),
@@ -763,7 +775,7 @@ def check(
                     **head,
                     **more,
                     "requested": asked,
-                    **{key: done[key] for key in ("expected", "checked", "rejected", "unavailable", "never published", "problems")},
+                    **{key: done[key] for key in ("expected", "checked", "rejected", "unavailable", "never published", "without an outcome", "problems")},
                     "attempts": dict(sorted({**rest, **{one: _signed(found, head) for one, found in results.items()}}.items())),
                 }
             ),
@@ -774,9 +786,32 @@ def check(
     return done
 
 
+#: How a run can have ended so that its complete record shows it. A run that did not get as far as the tool is not one of them.
+ENDED = (FINISHED, judge.TIMED_OUT, judge.OUT_OF_MEMORY, CRASHED)
+
+
+def _shows_an_outcome(seen: Seen) -> bool:
+    """Whether a check has just now seen from complete evidence how a run ended, be it with a proof, a difference or no answer.
+
+    A launch, a row in a ledger, a lost run and an old check show nothing of the kind.
+    """
+    return seen.whole and seen.answer["state"] in ENDED
+
+
+def _why(answer: Mapping) -> str:
+    return f"{answer['state']}: {answer['reason']}"
+
+
+def _nothing_to_show(name: str, comparison: str, attempts: Mapping[str, str]) -> str:
+    """The gap that a requested comparison leaves in a check."""
+    which = "; ".join(f"{one} is {why}" for one, why in attempts.items())
+    return f"the series {name} has no outcome of {comparison} that this check could look at. {which}"
+
+
 def _afresh(entry: Entry, folder: pathlib.Path, frozen: Mapping, keep: pathlib.Path | None) -> Seen:
     """One attempt from its packed file, judged where nobody has checked anything before."""
     work, row = folder.parents[1], entry.row or {}
+    whole = (folder / judge.SEAL).is_file()
     answer = judge.judge(folder, frozen, solver_here, work / "checks", fresh=True)
     check = work / "checks" / entry.attempt / answer["check"] if "check" in answer else None
     found = _found(folder, row, answer, check)
@@ -787,7 +822,7 @@ def _afresh(entry: Entry, folder: pathlib.Path, frozen: Mapping, keep: pathlib.P
     said = _said_by(folder)
     apart = [f"the ledger has another {key!r} for {entry.attempt} than its packed file" for key in said if key in row and row[key] != said[key]]
     shutil.rmtree(work)
-    return Seen({key: value for key, value in answer.items() if key != "check"}, found, tuple(apart))
+    return Seen({key: value for key, value in answer.items() if key != "check"}, found, whole, tuple(apart))
 
 
 def _disputed(record: Record, past: History, today: Mapping[str, Seen]) -> dict[str, list[str]]:
@@ -893,6 +928,8 @@ def _check_one(options: argparse.Namespace, name: str) -> int:
         f"candidate: {len(found['checked'])} of {len(found['expected'])} attempts of the series {name} were judged afresh: "
         f"{proofs} proofs, {differences} differences, {max(0, others)} without an answer, {len(found['rejected'])} rejected"
     )
+    covered = sum(bool(attempts) for attempts in found["outcomes"].values())
+    _say(f"candidate: of {len(found['requested'])} comparisons that were asked for, {covered} have an outcome that was checked just now")
     _say(f"candidate: {settled} of {len(found['requested'])} comparisons are settled, and there are {len(found['problems'])} problems")
     return 1 if found["problems"] else 0
 

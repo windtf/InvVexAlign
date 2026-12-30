@@ -5,7 +5,7 @@ import pytest
 from invexalign.solver import SolverMissing, find_bitwuzla
 
 #: Files with many long tests. With ``pytest -n``, each case in them may go to another process.
-SPLIT = ("test_matrix", "test_memory", "test_proof", "test_r12", "test_saved_answers")
+SPLIT = ("test_matrix", "test_memory", "test_proof", "test_r12", "test_requested_scope", "test_saved_answers")
 
 
 @pytest.hookimpl(tryfirst=True)
