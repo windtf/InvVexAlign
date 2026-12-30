@@ -23,6 +23,9 @@ Each run was checked twice more, in new processes, from its packed file alone. T
 The packed files are in Git. [handoff.json](handoff.json) has the command that brings each one, and its SHA-256.
 """
 
+# These series asked the same questions, the first one with the reviewed version and the second one with the repaired one.
+compared = [["m3b", "m3c"]]
+
 commands = """
 ## How to repeat it
 
@@ -34,8 +37,41 @@ From a clean checkout of the commit in the table above, on Ubuntu 24.04 with `cl
 | `make review FINDING=R10` | the tests for R10, on the reviewed code and on this one. The same for `R11`, and from PR 3 on for `R12` |
 | `make test` | all tests |
 
+The runs of the comparisons, from the commit of PR 3 on:
+
+| Command | What it does |
+| --- | --- |
+| `make parity-recheck SERIES=m3b` | the two runs that the review names, unpacked and judged afresh. It prints the digests of the records first |
+| `make parity-recheck` | the same for every series, also those of earlier versions |
+| `.venv/bin/python parity/candidate.py check --series m3b --record --keep FOLDER` | the same for one series. It writes the record that names both versions, and keeps the reports and logs of all checks in a folder |
+| `make parity-case CASE=s000-gcc` and `make parity-case CASE=s000-gcc VARIANT=wrong-lane` | the new runs for M3: the proof by induction, and the wrong lane that a second engine confirms |
+| `make parity-report` | writes the report of the present version from the records |
+| `.venv/bin/python parity/report.py --check` | the same, compared with the committed report. It changes nothing and fails if one number differs |
+
 [runner/clean_run.py](runner/clean_run.py) makes a run like the ones here: a new container for each job, a fresh clone from GitHub, and then the steps of the workflow file of that commit.
 """
+
+[[series]]
+name = "m3"
+"pull request" = 3
+"ledger at" = "61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56"
+old = true
+
+[[series]]
+name = "m3b"
+"pull request" = 3
+"ledger at" = "61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56"
+old = true
+
+[series.digests]
+"parity/series/m3b.json" = "6d4c0fdec69996692e5af825bfaaaa3935f53e36873b24afbc9bb02c76c5ab51"
+"parity/attempts/candidate/m3b.json" = "7706e834c7ac41575964e3861584f242d83bf11d30e6eff31eae649d36c9e7a3"
+
+[[series]]
+name = "m3c"
+"pull request" = 3
+"ledger at" = "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5"
+old = false
 
 [[pull]]
 number = 1
@@ -64,11 +100,13 @@ page = "pr2/README.md"
 number = 3
 title = "the verifier"
 reviewed = "61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56"
-commit = "f67422f6f1df76116e04e36c31c3da32b2d98096b0cf7764cf47207f5d96b2a9"
+commit = "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5"
 base = "15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42"
 "base is" = "the head of PR 2"
-decision = "OPEN"
-blocker = "The repair of R12 is on this commit, and two of its tests fail there, because freezing a new series brought out one more gap. That is repaired, and not pushed yet"
+decision = "READY"
+run = "pr3/final"
+review = ["pr3/final/review"]
+page = "pr3/README.md"
 
 [[pull]]
 number = 4
@@ -84,25 +122,25 @@ blocker = "The three repairs are not here yet"
 name = "R10"
 title = "a proof without an alignment is accepted"
 rows = 6
-"pull requests" = [2]
+"pull requests" = [2, 3]
 decision = "OPEN"
-blocker = "Repaired in PR 2. PRs 3 and 4 have to show it, too"
+blocker = "Repaired in PRs 2 and 3. PR 4 has to show it, too"
 
 [[finding]]
 name = "R11"
 title = "two runs on the processor that contradict each other confirm a difference"
 rows = 6
-"pull requests" = [2]
+"pull requests" = [2, 3]
 decision = "OPEN"
-blocker = "Repaired in PR 2. PRs 3 and 4 have to show it, too"
+blocker = "Repaired in PRs 2 and 3. PR 4 has to show it, too"
 
 [[finding]]
 name = "R12"
 title = "collecting can lose runs, and a check of nothing passes"
 rows = 9
-"pull requests" = []
+"pull requests" = [3]
 decision = "OPEN"
-blocker = "The repair is in PR 3, and its complete logs are still to come"
+blocker = "Repaired in PR 3. PR 4 has to show it, too"
 
 [[gate]]
 name = "A"
@@ -139,3 +177,8 @@ name = "R"
 title = "reliability and maintenance"
 decision = "OPEN"
 blocker = "Some conditions have no test yet, the first being that learning may use the validation runs"
+
+# Tests that fail on the reviewed code for another reason than the fault.
+[remarks]
+"tests/test_r12.py::test_r12_5_publishing_is_cut_off" = "It fails on the reviewed code because that had no command for publishing. It shows no fault of it"
+"tests/test_r12.py::test_r12_7_a_new_check_does_not_make_old_runs_current" = "It fails on the reviewed code because that could not check the runs of an earlier version at all. The gap that it shows was opened by the repair itself, and closed in 5a27e04"

@@ -1,0 +1,7 @@
+Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python parity/candidate.py run s000-gcc --variant wrong-lane  
+20261229T211723Z-s000-gcc-wrong-lane-m3c
+  $ aligncheck verify parity/cases/s000-gcc-wrong-lane.toml --out .tools/parity/candidate/attempts/20261229T211723Z-s000-gcc-wrong-lane-m3c/bundle --timeout 60 --jobs 3
+  exit status 1 after 5.12 s. DIFFERENT: with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, byte 12 of a is 0x7c on the left and 0x7b on t
+  evidence: .tools/parity/candidate/attempts/20261229T211723Z-s000-gcc-wrong-lane-m3c
+  finished: DIFFERENT, checked twice

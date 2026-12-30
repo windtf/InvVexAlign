@@ -1,0 +1,426 @@
+{
+ "finding": "R4",
+ "title": "A run without evidence counts, and its case is skipped",
+ "commits with the fault": [
+  "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0"
+ ],
+ "commits with the repair": [
+  "6da4177"
+ ],
+ "tested commit": "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5",
+ "changed files in the checkout": [],
+ "files of the tests": {
+  "tests/test_parity_forged.py": "fc2de47987ab1eb1437e8b207b79ba77c5d22bdd0959f8905d67263e9499737a"
+ },
+ "taken along to the old commits": [
+  "tests/test_parity_forged.py"
+ ],
+ "added to the old commits": {
+  "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0": {}
+ },
+ "ran on": {
+  "python": "3.12.3",
+  "system": "Linux 6.18.44-fc-v5796 x86_64",
+  "solver": "050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33",
+  "requirements.lock": "17a5221b2fed21b9fe51f08b3d2ee7c31d86a5f6fc4bf0c5de025f84fa08d814",
+  "environment of the tests": {
+   "PYTHONPATH": "src of the folder that is tested",
+   "INVEXALIGN_BITWUZLA": "the solver above"
+  }
+ },
+ "folder": "the root of a checkout",
+ "command": "make review FINDING=R4",
+ "command on each side": "python -m pytest -q -o addopts= -p tests/test_parity_forged.py",
+ "tests": [
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing",
+    "parameter": "a claim left out"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[a claim left out]'",
+    "seconds": 2.43
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0": {
+      "ended": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has a claim left out assert not True"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing",
+    "parameter": "a claim that is open"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[a claim that is open]'",
+    "seconds": 2.44
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0": {
+      "ended": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has a claim that is open assert not True"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing",
+    "parameter": "an older tool"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[an older tool]'",
+    "seconds": 0.15
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing",
+    "parameter": "another budget"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[another budget]'",
+    "seconds": 0.14
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0": {
+      "ended": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has another budget assert not True"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing",
+    "parameter": "another command"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[another command]'",
+    "seconds": 0.15
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0": {
+      "ended": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has another command assert not True"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing",
+    "parameter": "another contract"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[another contract]'",
+    "seconds": 0.17
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0": {
+      "ended": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has another contract assert not True"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing",
+    "parameter": "another solver"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[another solver]'",
+    "seconds": 0.15
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0": {
+      "ended": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has another solver assert not True"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing",
+    "parameter": "another version of the solver"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[another version of the solver]'",
+    "seconds": 0.17
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0": {
+      "ended": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has another version of the solver assert not True"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing",
+    "parameter": "help with the search"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[help with the search]'",
+    "seconds": 0.17
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0": {
+      "ended": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has help with the search assert not True"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing",
+    "parameter": "made-up numbers"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[made-up numbers]'",
+    "seconds": 2.41
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0": {
+      "ended": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has made-up numbers assert not True"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing",
+    "parameter": "no manifest"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[no manifest]'",
+    "seconds": 0.15
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0": {
+      "ended": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has no manifest assert not True"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing",
+    "parameter": "no obligation"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[no obligation]'",
+    "seconds": 2.58
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0": {
+      "ended": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has no obligation assert not True"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing",
+    "parameter": "questions about nothing"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_forged.py::test_a_forged_attempt_settles_nothing[questions about nothing]'",
+    "seconds": 2.41
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0": {
+      "ended": "failure: AssertionError: sum1d-gcc counts as settled, although its attempt has questions about nothing assert not True"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_forged.py::test_the_genuine_attempt_counts",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_forged.py::test_the_genuine_attempt_counts'",
+    "seconds": 9.92
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_forged.py::test_the_record_of_the_review_settles_nothing",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_forged.py::test_the_record_of_the_review_settles_nothing'",
+    "seconds": 0.13
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0": {
+      "ended": "failure: AssertionError: a case without a single obligation counts as settled assert not True"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  }
+ ]
+}

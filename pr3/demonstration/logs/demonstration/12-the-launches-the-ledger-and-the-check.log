@@ -1,0 +1,7 @@
+{"attempt": "20261229T211708Z-s000-gcc-m3c", "comparison": "s000-gcc", "budget": "standard", "commit": "f67422f6f1df76116e04e36c31c3da32b2d98096b0cf7764cf47207f5d96b2a9", "frozen sha256": "34aa1e8afe1311b2a032a03b080d8154232076da22a0ba6d01bb58ff5f103cfe", "after": "34aa1e8afe1311b2a032a03b080d8154232076da22a0ba6d01bb58ff5f103cfe"}
+{"attempt": "20261229T211723Z-s000-gcc-wrong-lane-m3c", "comparison": "s000-gcc-wrong-lane", "budget": "standard", "commit": "f67422f6f1df76116e04e36c31c3da32b2d98096b0cf7764cf47207f5d96b2a9", "frozen sha256": "34aa1e8afe1311b2a032a03b080d8154232076da22a0ba6d01bb58ff5f103cfe", "after": "0ca8a3d98febfa46c707aa11c91e93424b79fc3f0a39012e3087564fb98390da"}
+d0b7ea6a56498756c316cbd54b37b747f428a786cb426f36ac4bfd4cb44b5936  parity/attempts/candidate/m3c.json
+b70f736991557b730d57ad839f0978a3ee81594ca7c81f0cdea8e92e13a289d2  parity/attempts/candidate/m3c.launches
+52b33395d6721a540e3c4273fbc55c9269be2eb7a4a0bdfdf04c3d677d7bb742  parity/validated/m3c-ea722601205d.json
+e6122958271e7043e5945bb226fd57caeff40010d4ba3d3452c74bc2b456ed58  .tools/parity/candidate/packs/20261229T211708Z-s000-gcc-m3c.tar.xz
+53adbde3af4cca04a9170e5fdbde40818764dc69aa55c25591c8f4aa1040db8d  .tools/parity/candidate/packs/20261229T211723Z-s000-gcc-wrong-lane-m3c.tar.xz

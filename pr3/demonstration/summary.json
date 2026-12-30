@@ -1,0 +1,156 @@
+{
+ "revision": "f67422f6f1df76116e04e36c31c3da32b2d98096b0cf7764cf47207f5d96b2a9",
+ "base": "15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42",
+ "the base is an ancestor": true,
+ "runner": "0a31ff686ee32622c89a3aa6bb145f3c17479d6d13e55c3f9598dca8baafff93",
+ "started": "2026-12-29T21:16:19.825Z",
+ "left out": [
+  "import",
+  "original-40",
+  "recheck",
+  "records",
+  "review-others",
+  "review-r12",
+  "verify"
+ ],
+ "jobs": [
+  {
+   "job": "demonstration",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "f67422f6f1df76116e04e36c31c3da32b2d98096b0cf7764cf47207f5d96b2a9",
+    "changed files before the first step": [],
+    "changed files after the last step": [
+     "?? parity/attempts/candidate/m3c.json",
+     "?? parity/attempts/candidate/m3c.launches",
+     "?? parity/validated/"
+    ]
+   },
+   "steps": [
+    {
+     "step": "What is here before: a fresh clone and no attempt",
+     "in the workflow": false,
+     "script": "git status --short\ngit log -1 --format='%H %s'\ntest ! -e .tools/parity\nls parity/attempts/candidate\ntest ! -e parity/attempts/candidate/m3c.json\necho 'no attempt, no check and no ledger of the series m3c'",
+     "started": "2026-12-29T21:16:22.792Z",
+     "exit status": 0,
+     "seconds": 0.2,
+     "log": "logs/demonstration/01-what-is-here-before-a-fresh-clone-and-no-attempt.log",
+     "sha256": "83ca5dda00f954051b7a9bf7ddc786d8b77bf5f52c82bbd119c18d96bbf7a9a3"
+    },
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-29T21:16:23.061Z",
+     "exit status": 0,
+     "seconds": 13.8,
+     "log": "logs/demonstration/02-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "fd297dd8c614c1e9b385b92fa2e8175345c788074407de51ce8055ef70ff4c85"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-29T21:16:36.868Z",
+     "exit status": 0,
+     "seconds": 30.7,
+     "log": "logs/demonstration/03-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "The frozen record of the series",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/series.py check\nsha256sum parity/series/m3c.json parity/plan.toml parity/cases/s000-gcc.toml parity/cases/s000-gcc-wrong-lane.toml",
+     "started": "2026-12-29T21:17:07.709Z",
+     "exit status": 0,
+     "seconds": 0.5,
+     "log": "logs/demonstration/04-the-frozen-record-of-the-series.log",
+     "sha256": "9a9492296c633d814cb831a71b59201d95c9f327f104e1905e1eb3cd13684f31"
+    },
+    {
+     "step": "s000-gcc from its case file",
+     "in the workflow": false,
+     "script": "make parity-case CASE=s000-gcc",
+     "started": "2026-12-29T21:17:08.273Z",
+     "exit status": 0,
+     "seconds": 14.2,
+     "log": "logs/demonstration/05-s000-gcc-from-its-case-file.log",
+     "sha256": "b1e522edc7c77eba9e23394a8e2df23311625c9b284c970fa1dae4e7d0071774"
+    },
+    {
+     "step": "The same with one wrong lane",
+     "in the workflow": false,
+     "script": "make parity-case CASE=s000-gcc VARIANT=wrong-lane",
+     "started": "2026-12-29T21:17:22.616Z",
+     "exit status": 0,
+     "seconds": 7.9,
+     "log": "logs/demonstration/06-the-same-with-one-wrong-lane.log",
+     "sha256": "b4028a4a4691a4b767f61a74f9ee030ef995e01704353c92631fec530ac3d91a"
+    },
+    {
+     "step": "What each run shows, checked once more by new processes",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/candidate.py show --fresh",
+     "started": "2026-12-29T21:17:30.622Z",
+     "exit status": 0,
+     "seconds": 6.1,
+     "log": "logs/demonstration/07-what-each-run-shows-checked-once-more-by-new-processes.log",
+     "sha256": "6d735aeee713620f22e8d411879853ae895abf9488b56985c4f1be614f8876d7"
+    },
+    {
+     "step": "The difference without an engine stays unconfirmed",
+     "in the workflow": false,
+     "script": "for bundle in .tools/parity/candidate/attempts/*-s000-gcc-wrong-lane-m3c/bundle; do\n  status=0\n  PYTHONPATH=src python3 -S -m invexalign.cli recheck \"$bundle\" --case parity/cases/s000-gcc-wrong-lane.toml || status=$?\n  echo \"exit status $status\"\n  test $status -eq 2\ndone",
+     "started": "2026-12-29T21:17:36.802Z",
+     "exit status": 0,
+     "seconds": 0.3,
+     "log": "logs/demonstration/08-the-difference-without-an-engine-stays-unconfirmed.log",
+     "sha256": "f51a75be8600e1ede1475052b97c246756c5c8a4847781def16affb57b6d73ea"
+    },
+    {
+     "step": "The proof without any package",
+     "in the workflow": false,
+     "script": "for bundle in .tools/parity/candidate/attempts/*-s000-gcc-m3c/bundle; do\n  PYTHONPATH=src python3 -S -m invexalign.cli recheck \"$bundle\" --case parity/cases/s000-gcc.toml\ndone",
+     "started": "2026-12-29T21:17:37.188Z",
+     "exit status": 0,
+     "seconds": 0.6,
+     "log": "logs/demonstration/09-the-proof-without-any-package.log",
+     "sha256": "93fb73d7fd2dd2e8b6a47328ca29f56c2d861a5c6865b074ec2870700d4dd59e"
+    },
+    {
+     "step": "V01 to V06, test by test",
+     "in the workflow": false,
+     "script": ".venv/bin/python -m pytest -o addopts= -v tests/test_parity_s000.py",
+     "started": "2026-12-29T21:17:37.878Z",
+     "exit status": 0,
+     "seconds": 34.5,
+     "log": "logs/demonstration/10-v01-to-v06-test-by-test.log",
+     "sha256": "6427a848c2fa156cd60ac56cf00475408da26fcb6e647949d9e0761afb251d9e"
+    },
+    {
+     "step": "Collect both runs",
+     "in the workflow": false,
+     "script": "make parity-collect",
+     "started": "2026-12-29T21:18:12.450Z",
+     "exit status": 0,
+     "seconds": 4.8,
+     "log": "logs/demonstration/11-collect-both-runs.log",
+     "sha256": "909f58674c8044886c7e6d115a32452e0940ae735b1aac6b33f5042eca077106"
+    },
+    {
+     "step": "The launches, the ledger and the check",
+     "in the workflow": false,
+     "script": "cat parity/attempts/candidate/m3c.launches\nsha256sum parity/attempts/candidate/m3c.* parity/validated/m3c-*.json .tools/parity/candidate/packs/*",
+     "started": "2026-12-29T21:18:17.323Z",
+     "exit status": 0,
+     "seconds": 0.1,
+     "log": "logs/demonstration/12-the-launches-the-ledger-and-the-check.log",
+     "sha256": "a1cd27233d57c2195c8917516ac1c53ff7a6a02603ea033987d533a601bdf4ad"
+    }
+   ]
+  }
+ ],
+ "ended": "2026-12-29T21:18:17.760Z"
+}

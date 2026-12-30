@@ -1,0 +1,4 @@
+Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python parity/candidate.py collect  
+candidate: the ledger of the series m3c has 2 attempts, and 2 of them are new
+candidate: 2 of 2 comparisons that were asked for are settled

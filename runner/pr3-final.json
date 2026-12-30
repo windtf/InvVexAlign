@@ -1,0 +1,125 @@
+{
+ "records": {
+  "keep": [
+   "runs",
+   "parity/validated"
+  ],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "The report agrees with the records",
+    ".venv/bin/python parity/report.py --check"
+   ],
+   [
+    "Every published run, unpacked, judged afresh, and held against the record of the last check",
+    "make parity-recheck ARGS='--record --keep runs/recheck'"
+   ],
+   [
+    "The commands of the review for R12, on the series m3b in this clone",
+    "ledger=parity/attempts/candidate/m3b.json\nsha256sum $ledger\n.venv/bin/python parity/candidate.py collect --series m3b; echo \"collect exit $?\"\nsha256sum $ledger\n.venv/bin/python parity/candidate.py check --series m3b; echo \"check exit $?\"\ngit status --short"
+   ]
+  ]
+ },
+ "review-r12": {
+  "keep": [
+   "runs/review"
+  ],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "R12 on the code that had the fault and on this revision",
+    "make review FINDING=R12"
+   ]
+  ]
+ },
+ "review-others": {
+  "keep": [
+   "runs/review"
+  ],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "The other findings on the code that had the fault and on this revision",
+    "make review FINDING='R1 R2 R3 R4 R5 R6 R8 MOVSS R10 R11'"
+   ]
+  ]
+ },
+ "import": {
+  "docker": true,
+  "keep": [],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "Make the import again, build the programs again with the old compilers, and run P01 to P06",
+    "make parity-prepare"
+   ],
+   [
+    "P01 to P06, test by test",
+    ".venv/bin/python -m pytest -o addopts= -v tests/test_parity_listing.py"
+   ],
+   [
+    "The 59 comparisons with the tool as it was before this work",
+    ".venv/bin/python parity/baseline.py --check"
+   ],
+   [
+    "The report agrees with the records",
+    ".venv/bin/python parity/report.py --check"
+   ],
+   [
+    "The reference runs that are still pending",
+    "python3 - <<'PYTHON'\nimport json\nfound = json.load(open('parity/attempts/ledger.json'))['summary']\nprint(found['attempted'], 'of 59 attempted:', ' '.join(found['main']))\nprint(len(found['pending']), 'pending:', ' '.join(found['pending']))\nassert found['attempted'] + len(found['pending']) == 59 and not set(found['main']) & set(found['pending'])\nPYTHON"
+   ]
+  ]
+ },
+ "original-40": {
+  "keep": [
+   "runs"
+  ],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "Run the project's own 40 cases",
+    "make report"
+   ],
+   [
+    "Compare their outcomes, name by name, with those from before this work",
+    ".venv/bin/python parity/suite.py"
+   ]
+  ]
+ }
+}

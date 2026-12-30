@@ -1,0 +1,7 @@
+Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python parity/candidate.py run s000-gcc   
+20261229T211708Z-s000-gcc-m3c
+  $ aligncheck verify parity/cases/s000-gcc.toml --out .tools/parity/candidate/attempts/20261229T211708Z-s000-gcc-m3c/bundle --timeout 60 --jobs 3
+  exit status 0 after 10.66 s. EQUIVALENT: all 86 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261229T211708Z-s000-gcc-m3c
+  finished: EQUIVALENT, checked twice
