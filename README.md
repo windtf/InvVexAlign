@@ -207,7 +207,7 @@ A misspelt setting is an error. [`cases/invalid.toml`](cases/invalid.toml) shows
 
 - The contract, and that each image is loaded at the address in the evidence.
 - That valid memory can be read and written without a fault, that nobody else touches it, and that code does not change.
-- That the lifted semantics are right, and so are Bitwuzla and the 13,000 lines of Python here.
+- That the lifted semantics are right, and so are Bitwuzla and the 14,000 lines of Python here.
 
 **What a proof leaves out**
 
