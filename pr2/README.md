@@ -78,6 +78,198 @@ The limit of five seconds is as it was. Only the load of the computer changed be
 
 The computer restarted three times during the final run, each time after both jobs of the workflow had ended. The first restart cut off the job with the review's tests, and the other two cut off the 40 cases. So these two jobs ran separately from the rest: each of them began again in a new container, with a new clone. The logs of the tries that were cut off are here as well ([review](final/interrupted/review-1), [40 cases, first try](final/interrupted/original-40-1), [40 cases, second try](final/interrupted/original-40-2)). Nothing that had ended was run again. While the last two jobs, the import and the 40 cases, ran on three of the four cores, single tests for the later pull requests ran on the fourth.
 
+### first
+
+| Job | Step | Exit status | Seconds | Log |
+| --- | --- | --- | --- | --- |
+| `verify` | Install the compiler and the AArch64 emulator | 0 | 13.0 | [log](first/logs/verify/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `verify` | Install the pinned packages and Bitwuzla | 0 | 35.1 | [log](first/logs/verify/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `verify` | Run both cases of Appendix A | 0 | 0.2 | [log](first/logs/verify/03-run-both-cases-of-appendix-a.log) |
+| `verify` | Rebuild the fixtures and compare | 0 | 3.8 | [log](first/logs/verify/04-rebuild-the-fixtures-and-compare.log) |
+| `verify` | Lint | 0 | 0.3 | [log](first/logs/verify/05-lint.log) |
+| `verify` | Test | 2 | 1170.5 | [log](first/logs/verify/06-test.log) |
+| `verify` | Try each extra in an environment of its own | 2 | 32.6 | [log](first/logs/verify/07-try-each-extra-in-an-environment-of-its-own.log) |
+| `verify` | Run the demonstration | 2 | 2.7 | [log](first/logs/verify/08-run-the-demonstration.log) |
+| `verify` | What this job ran on (added) | 0 | 0.8 | [log](first/logs/verify/09-what-this-job-ran-on.log) |
+| `verify` | The names of all tests (added) | 0 | 9.7 | [log](first/logs/verify/10-the-names-of-all-tests.log) |
+| `recheck` | Make sure that angr and Z3 are absent | 0 | 0.2 | [log](first/logs/recheck/01-make-sure-that-angr-and-z3-are-absent.log) |
+| `recheck` | Check the saved proofs again | 3 | 1.1 | [log](first/logs/recheck/02-check-the-saved-proofs-again.log) |
+| `recheck` | What this job ran on (added) | 0 | 0.1 | [log](first/logs/recheck/03-what-this-job-ran-on.log) |
+| `import` | Install the compiler and the AArch64 emulator (added) | 0 | 15.7 | [log](first/logs/import/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `import` | Install the pinned packages and Bitwuzla (added) | 0 | 34.6 | [log](first/logs/import/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `import` | Make the import again, build the programs again with the old compilers, and run P01 to P06 (added) | 0 | 220.7 | [log](first/logs/import/03-make-the-import-again-build-the-programs-again-with-the-old-.log) |
+| `import` | P01 to P06, test by test (added) | 0 | 2.8 | [log](first/logs/import/04-p01-to-p06-test-by-test.log) |
+| `import` | The 59 comparisons with the tool as it was before this work (added) | 0 | 47.5 | [log](first/logs/import/05-the-59-comparisons-with-the-tool-as-it-was-before-this-work.log) |
+| `import` | The report agrees with the records (added) | 0 | 7.3 | [log](first/logs/import/06-the-report-agrees-with-the-records.log) |
+| `import` | The reference runs that are still pending (added) | 0 | 0.1 | [log](first/logs/import/07-the-reference-runs-that-are-still-pending.log) |
+| `original-40` | Install the compiler and the AArch64 emulator (added) | 0 | 16.4 | [log](first/logs/original-40/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `original-40` | Install the pinned packages and Bitwuzla (added) | 0 | 35.7 | [log](first/logs/original-40/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `original-40` | Run the project's own 40 cases (added) | 2 | 1095.7 | [log](first/logs/original-40/03-run-the-project-s-own-40-cases.log) |
+| `original-40` | Compare their outcomes, name by name, with those from before this work (added) | 1 | 0.1 | [log](first/logs/original-40/04-compare-their-outcomes-name-by-name-with-those-from-before-t.log) |
+
+`first/tests.xml`: 1,694,523 bytes, SHA-256 `380039405d97f8cdeab46eb18574b62756cce2d11dca5224e940f80f6321b476`
+
+`first/tests.json`: 481,230 bytes, SHA-256 `f9ce1e2cdd20ae90f4251c6da60677c007e070d562e6f21d83ac9ba68211ec55`
+
+`first/summary.json`: 101,806 bytes, SHA-256 `abcc7424c1f6d17389464261670e175ca842e62fb6d96c74131301ca527940b4`
+
+### second
+
+| Job | Step | Exit status | Seconds | Log |
+| --- | --- | --- | --- | --- |
+| `verify` | Install the compiler and the AArch64 emulator | 0 | 13.2 | [log](second/logs/verify/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `verify` | Install the pinned packages and Bitwuzla | 0 | 32.1 | [log](second/logs/verify/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `verify` | Run both cases of Appendix A | 0 | 0.2 | [log](second/logs/verify/03-run-both-cases-of-appendix-a.log) |
+| `verify` | Rebuild the fixtures and compare | 0 | 3.4 | [log](second/logs/verify/04-rebuild-the-fixtures-and-compare.log) |
+| `verify` | Lint | 0 | 0.3 | [log](second/logs/verify/05-lint.log) |
+| `verify` | Test | 0 | 2075.0 | [log](second/logs/verify/06-test.log) |
+| `verify` | Try each extra in an environment of its own | 0 | 83.4 | [log](second/logs/verify/07-try-each-extra-in-an-environment-of-its-own.log) |
+| `verify` | Run the demonstration | 0 | 43.8 | [log](second/logs/verify/08-run-the-demonstration.log) |
+| `verify` | What this job ran on (added) | 0 | 0.8 | [log](second/logs/verify/09-what-this-job-ran-on.log) |
+| `verify` | The names of all tests (added) | 0 | 9.0 | [log](second/logs/verify/10-the-names-of-all-tests.log) |
+| `recheck` | Make sure that angr and Z3 are absent | 0 | 0.1 | [log](second/logs/recheck/01-make-sure-that-angr-and-z3-are-absent.log) |
+| `recheck` | Check the saved proofs again | 0 | 18.0 | [log](second/logs/recheck/02-check-the-saved-proofs-again.log) |
+| `recheck` | What this job ran on (added) | 0 | 0.1 | [log](second/logs/recheck/03-what-this-job-ran-on.log) |
+| `import` | Install the compiler and the AArch64 emulator (added) | 0 | 10.5 | [log](second/logs/import/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `import` | Install the pinned packages and Bitwuzla (added) | 0 | 32.3 | [log](second/logs/import/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `import` | Make the import again, build the programs again with the old compilers, and run P01 to P06 (added) | 0 | 200.0 | [log](second/logs/import/03-make-the-import-again-build-the-programs-again-with-the-old-.log) |
+| `import` | P01 to P06, test by test (added) | 0 | 3.9 | [log](second/logs/import/04-p01-to-p06-test-by-test.log) |
+| `import` | The 59 comparisons with the tool as it was before this work (added) | 0 | 46.8 | [log](second/logs/import/05-the-59-comparisons-with-the-tool-as-it-was-before-this-work.log) |
+| `import` | The report agrees with the records (added) | 0 | 8.0 | [log](second/logs/import/06-the-report-agrees-with-the-records.log) |
+| `import` | The reference runs that are still pending (added) | 0 | 0.1 | [log](second/logs/import/07-the-reference-runs-that-are-still-pending.log) |
+| `original-40` | Install the compiler and the AArch64 emulator (added) | 0 | 15.7 | [log](second/logs/original-40/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `original-40` | Install the pinned packages and Bitwuzla (added) | 0 | 32.3 | [log](second/logs/original-40/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `original-40` | Run the project's own 40 cases (added) | 0 | 1408.1 | [log](second/logs/original-40/03-run-the-project-s-own-40-cases.log) |
+| `original-40` | Compare their outcomes, name by name, with those from before this work (added) | 0 | 0.1 | [log](second/logs/original-40/04-compare-their-outcomes-name-by-name-with-those-from-before-t.log) |
+
+`second/tests.xml`: 763,914 bytes, SHA-256 `435e24c66781208d6871eedc2b59f2cf442ff6aa3ec0fb7b784695d677b16094`
+
+`second/tests.json`: 450,465 bytes, SHA-256 `8c4d973244689c18987ae974a56b01d224341fa1dcd9399e348fe06842487588`
+
+`second/summary.json`: 16,022 bytes, SHA-256 `6b116ecd3aa858b04eef788da992498dbc4b2547571bdd79b0e122d0e98e7447`
+
+### interrupted
+
+| Job | Log | SHA-256 |
+| --- | --- | --- |
+| `import` | [01-install-the-compiler-and-the-aarch64-emulator](interrupted/logs/import/01-install-the-compiler-and-the-aarch64-emulator.log) | `50a77fe6bc390e2999450a02a002b3953269f15193416c18f01920ab90c211cd` |
+| `import` | [02-install-the-pinned-packages-and-bitwuzla](interrupted/logs/import/02-install-the-pinned-packages-and-bitwuzla.log) | `2f5ee3502412614eb65ae290dbb2fa64eafab5217a37014a5c69a3c9568befab` |
+| `import` | [03-make-the-import-again-build-the-programs-again-with-the-old-](interrupted/logs/import/03-make-the-import-again-build-the-programs-again-with-the-old-.log) | `9fcf0c49001f3948e01cbb9b70a2dad8ab0b2c9f54ec1e4d01cdc67b78057e09` |
+| `import` | [04-p01-to-p06-test-by-test](interrupted/logs/import/04-p01-to-p06-test-by-test.log) | `02488727d570a7279efa826da45457854a62f8018645cc95cf020cae760a960f` |
+| `import` | [05-the-59-comparisons-with-the-tool-as-it-was-before-this-work](interrupted/logs/import/05-the-59-comparisons-with-the-tool-as-it-was-before-this-work.log) | `fda3f0b47c2313d33d6fc09888d6536d49f635df55a2064b576ab01a2b031411` |
+| `import` | [06-the-report-agrees-with-the-records](interrupted/logs/import/06-the-report-agrees-with-the-records.log) | `352eeef4ecf375739a5abf4edadc72c3dd20147250d7226307c5bf035f3a4208` |
+| `import` | [07-the-reference-runs-that-are-still-pending](interrupted/logs/import/07-the-reference-runs-that-are-still-pending.log) | `ea7e52839559e9b74e06252371067febcf459968328d9cd1167ae29b50c36c1f` |
+| `original-40` | [01-install-the-compiler-and-the-aarch64-emulator](interrupted/logs/original-40/01-install-the-compiler-and-the-aarch64-emulator.log) | `7bbafbe0c08b0bcd892eed618ee845f243c4989cd6edd03d7cbda9c245203e18` |
+| `original-40` | [02-install-the-pinned-packages-and-bitwuzla](interrupted/logs/original-40/02-install-the-pinned-packages-and-bitwuzla.log) | `327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e` |
+| `original-40` | [03-run-the-project-s-own-40-cases](interrupted/logs/original-40/03-run-the-project-s-own-40-cases.log) | `3a907d5d26daa8fea5c3cbea14856e7f63710139226076478f1989d5e9997ff7` |
+| `verify` | [01-install-the-compiler-and-the-aarch64-emulator](interrupted/logs/verify/01-install-the-compiler-and-the-aarch64-emulator.log) | `03dc5b8d7224c4382db432bd809b3736343e252df42d21e2f65d56590d2e3a5d` |
+| `verify` | [02-install-the-pinned-packages-and-bitwuzla](interrupted/logs/verify/02-install-the-pinned-packages-and-bitwuzla.log) | `327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e` |
+| `verify` | [03-run-both-cases-of-appendix-a](interrupted/logs/verify/03-run-both-cases-of-appendix-a.log) | `d277f4b4923c543de72ce44641daad435026850c809bc736b547228118bde2e5` |
+| `verify` | [04-rebuild-the-fixtures-and-compare](interrupted/logs/verify/04-rebuild-the-fixtures-and-compare.log) | `304c5e23bbf7a427d902f0c9326767e93b0f12009d9c9aca1b3480f441da76bc` |
+| `verify` | [05-lint](interrupted/logs/verify/05-lint.log) | `83954788facdceabf268d721ae970fa71e027d81d1b1291796ce2814f17566f9` |
+| `verify` | [06-test](interrupted/logs/verify/06-test.log) | `a58084e092a617bb9d0948428a3628a4e7d18b7bad13abd55ce33d7b854a8114` |
+
+### no-network
+
+| Job | Log | SHA-256 |
+| --- | --- | --- |
+| `import` | [01-install-the-compiler-and-the-aarch64-emulator](no-network/logs/import/01-install-the-compiler-and-the-aarch64-emulator.log) | `46a7895fefa647ff0794d4733cf2a082c51b8b7f5fab7bf89b750e0398e06222` |
+| `import` | [02-install-the-pinned-packages-and-bitwuzla](no-network/logs/import/02-install-the-pinned-packages-and-bitwuzla.log) | `2f5ee3502412614eb65ae290dbb2fa64eafab5217a37014a5c69a3c9568befab` |
+| `import` | [03-make-the-import-again-build-the-programs-again-with-the-old-](no-network/logs/import/03-make-the-import-again-build-the-programs-again-with-the-old-.log) | `2af2606434c8d887cd455bcc16cd69ee6a4ad9b05d2fcbe696c67fbbc61ac1e5` |
+| `original-40` | [01-install-the-compiler-and-the-aarch64-emulator](no-network/logs/original-40/01-install-the-compiler-and-the-aarch64-emulator.log) | `f9e8594e23061bdb982ae5a37139b8f441ce5bc858cfaf473e54a7bf3233a316` |
+| `original-40` | [02-install-the-pinned-packages-and-bitwuzla](no-network/logs/original-40/02-install-the-pinned-packages-and-bitwuzla.log) | `327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e` |
+| `original-40` | [03-run-the-project-s-own-40-cases](no-network/logs/original-40/03-run-the-project-s-own-40-cases.log) | `6add2109d17651190444c4b2ffbbc8543f805983af8963a68cf472617fbbcb68` |
+| `verify` | [01-install-the-compiler-and-the-aarch64-emulator](no-network/logs/verify/01-install-the-compiler-and-the-aarch64-emulator.log) | `6d582354d67b75e86a51e5a3bed243d14bf8c4a7ce0eb23fd66e5d332aab61ab` |
+| `verify` | [02-install-the-pinned-packages-and-bitwuzla](no-network/logs/verify/02-install-the-pinned-packages-and-bitwuzla.log) | `327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e` |
+| `verify` | [03-run-both-cases-of-appendix-a](no-network/logs/verify/03-run-both-cases-of-appendix-a.log) | `d277f4b4923c543de72ce44641daad435026850c809bc736b547228118bde2e5` |
+| `verify` | [04-rebuild-the-fixtures-and-compare](no-network/logs/verify/04-rebuild-the-fixtures-and-compare.log) | `8a401043d779c9f18a9dcc6299ee9d24322a554d563e06452d61cd9b99dbe822` |
+| `verify` | [05-lint](no-network/logs/verify/05-lint.log) | `83954788facdceabf268d721ae970fa71e027d81d1b1291796ce2814f17566f9` |
+| `verify` | [06-test](no-network/logs/verify/06-test.log) | `5e6d9ed08650ab765d41fbb7239c23a8e72e9adcdd4a088547191d18eb4c9dc0` |
+
+### one-failed
+
+| Job | Step | Exit status | Seconds | Log |
+| --- | --- | --- | --- | --- |
+| `verify` | Install the compiler and the AArch64 emulator | 0 | 15.9 | [log](one-failed/logs/verify/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `verify` | Install the pinned packages and Bitwuzla | 0 | 34.0 | [log](one-failed/logs/verify/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `verify` | Run both cases of Appendix A | 0 | 0.2 | [log](one-failed/logs/verify/03-run-both-cases-of-appendix-a.log) |
+| `verify` | Rebuild the fixtures and compare | 0 | 4.1 | [log](one-failed/logs/verify/04-rebuild-the-fixtures-and-compare.log) |
+| `verify` | Lint | 0 | 0.4 | [log](one-failed/logs/verify/05-lint.log) |
+| `verify` | Test | 2 | 1889.1 | [log](one-failed/logs/verify/06-test.log) |
+| `verify` | Try each extra in an environment of its own | 0 | 89.5 | [log](one-failed/logs/verify/07-try-each-extra-in-an-environment-of-its-own.log) |
+| `verify` | Run the demonstration | 0 | 42.9 | [log](one-failed/logs/verify/08-run-the-demonstration.log) |
+| `verify` | What this job ran on (added) | 0 | 1.1 | [log](one-failed/logs/verify/09-what-this-job-ran-on.log) |
+| `verify` | The names of all tests (added) | 0 | 9.5 | [log](one-failed/logs/verify/10-the-names-of-all-tests.log) |
+| `recheck` | Make sure that angr and Z3 are absent | 0 | 1.3 | [log](one-failed/logs/recheck/01-make-sure-that-angr-and-z3-are-absent.log) |
+| `recheck` | Check the saved proofs again | 0 | 21.9 | [log](one-failed/logs/recheck/02-check-the-saved-proofs-again.log) |
+| `recheck` | What this job ran on (added) | 0 | 0.3 | [log](one-failed/logs/recheck/03-what-this-job-ran-on.log) |
+| `import` | Install the compiler and the AArch64 emulator (added) | 0 | 16.8 | [log](one-failed/logs/import/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `import` | Install the pinned packages and Bitwuzla (added) | 0 | 40.1 | [log](one-failed/logs/import/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `import` | Make the import again, build the programs again with the old compilers, and run P01 to P06 (added) | 0 | 207.1 | [log](one-failed/logs/import/03-make-the-import-again-build-the-programs-again-with-the-old-.log) |
+| `import` | P01 to P06, test by test (added) | 0 | 3.1 | [log](one-failed/logs/import/04-p01-to-p06-test-by-test.log) |
+| `import` | The 59 comparisons with the tool as it was before this work (added) | 0 | 47.1 | [log](one-failed/logs/import/05-the-59-comparisons-with-the-tool-as-it-was-before-this-work.log) |
+| `import` | The report agrees with the records (added) | 0 | 7.0 | [log](one-failed/logs/import/06-the-report-agrees-with-the-records.log) |
+| `import` | The reference runs that are still pending (added) | 0 | 0.2 | [log](one-failed/logs/import/07-the-reference-runs-that-are-still-pending.log) |
+| `original-40` | Install the compiler and the AArch64 emulator (added) | 0 | 17.5 | [log](one-failed/logs/original-40/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `original-40` | Install the pinned packages and Bitwuzla (added) | 0 | 34.2 | [log](one-failed/logs/original-40/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `original-40` | Run the project's own 40 cases (added) | 0 | 1316.9 | [log](one-failed/logs/original-40/03-run-the-project-s-own-40-cases.log) |
+| `original-40` | Compare their outcomes, name by name, with those from before this work (added) | 0 | 0.2 | [log](one-failed/logs/original-40/04-compare-their-outcomes-name-by-name-with-those-from-before-t.log) |
+
+`one-failed/tests.xml`: 764,485 bytes, SHA-256 `fe5ce5c0f52d034fede07506da653bebf511fddb9213654caa5c0d8074bca76e`
+
+`one-failed/tests.json`: 450,671 bytes, SHA-256 `077ef2316db2a3b4a90014faa17cebc6758662fe35c4b5ef739b2d3d16be58f1`
+
+`one-failed/summary.json`: 16,648 bytes, SHA-256 `db38d78dcbcf523e2a5b1fc76f195f16cd0df90be4dbf13a8d87d57a80fc2de5`
+
+### failed-test
+
+| Job | Step | Exit status | Seconds | Log |
+| --- | --- | --- | --- | --- |
+| `failed-test` | Install the compiler and the AArch64 emulator (added) | 0 | 15.1 | [log](failed-test/logs/failed-test/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `failed-test` | Install the pinned packages and Bitwuzla (added) | 0 | 32.1 | [log](failed-test/logs/failed-test/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `failed-test` | The test that ran out of time, alone, five times (added) | 0 | 15.2 | [log](failed-test/logs/failed-test/03-the-test-that-ran-out-of-time-alone-five-times.log) |
+
+`failed-test/summary.json`: 2,320 bytes, SHA-256 `e170aeac8465d6c00cecb9efe66ae029aefbe53bfb400cc98782f939fd3578b4`
+
+### final
+
+| Job | Step | Exit status | Seconds | Log |
+| --- | --- | --- | --- | --- |
+| `verify` | Install the compiler and the AArch64 emulator | 0 | 15.7 | [log](final/logs/verify/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `verify` | Install the pinned packages and Bitwuzla | 0 | 33.3 | [log](final/logs/verify/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `verify` | Run both cases of Appendix A | 0 | 0.1 | [log](final/logs/verify/03-run-both-cases-of-appendix-a.log) |
+| `verify` | Rebuild the fixtures and compare | 0 | 3.1 | [log](final/logs/verify/04-rebuild-the-fixtures-and-compare.log) |
+| `verify` | Lint | 0 | 0.2 | [log](final/logs/verify/05-lint.log) |
+| `verify` | Test | 0 | 1379.4 | [log](final/logs/verify/06-test.log) |
+| `verify` | Try each extra in an environment of its own | 0 | 85.8 | [log](final/logs/verify/07-try-each-extra-in-an-environment-of-its-own.log) |
+| `verify` | Run the demonstration | 0 | 43.3 | [log](final/logs/verify/08-run-the-demonstration.log) |
+| `verify` | What this job ran on (added) | 0 | 1.0 | [log](final/logs/verify/09-what-this-job-ran-on.log) |
+| `verify` | The names of all tests (added) | 0 | 8.8 | [log](final/logs/verify/10-the-names-of-all-tests.log) |
+| `recheck` | Make sure that angr and Z3 are absent | 0 | 0.2 | [log](final/logs/recheck/01-make-sure-that-angr-and-z3-are-absent.log) |
+| `recheck` | Check the saved proofs again | 0 | 17.5 | [log](final/logs/recheck/02-check-the-saved-proofs-again.log) |
+| `recheck` | What this job ran on (added) | 0 | 0.1 | [log](final/logs/recheck/03-what-this-job-ran-on.log) |
+| `review` | Install the compiler and the AArch64 emulator (added) | 0 | 16.8 | [log](final/logs/review/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `review` | Install the pinned packages and Bitwuzla (added) | 0 | 34.5 | [log](final/logs/review/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `review` | Every finding on the code that had the fault and on this revision (added) | 0 | 658.6 | [log](final/logs/review/03-every-finding-on-the-code-that-had-the-fault-and-on-this-rev.log) |
+| `import` | Install the compiler and the AArch64 emulator (added) | 0 | 13.7 | [log](final/logs/import/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `import` | Install the pinned packages and Bitwuzla (added) | 0 | 29.5 | [log](final/logs/import/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `import` | Make the import again, build the programs again with the old compilers, and run P01 to P06 (added) | 0 | 167.0 | [log](final/logs/import/03-make-the-import-again-build-the-programs-again-with-the-old-.log) |
+| `import` | P01 to P06, test by test (added) | 0 | 2.6 | [log](final/logs/import/04-p01-to-p06-test-by-test.log) |
+| `import` | The 59 comparisons with the tool as it was before this work (added) | 0 | 26.1 | [log](final/logs/import/05-the-59-comparisons-with-the-tool-as-it-was-before-this-work.log) |
+| `import` | The report agrees with the records (added) | 0 | 6.0 | [log](final/logs/import/06-the-report-agrees-with-the-records.log) |
+| `import` | The reference runs that are still pending (added) | 0 | 0.1 | [log](final/logs/import/07-the-reference-runs-that-are-still-pending.log) |
+| `original-40` | Install the compiler and the AArch64 emulator (added) | 0 | 9.8 | [log](final/logs/original-40/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `original-40` | Install the pinned packages and Bitwuzla (added) | 0 | 30.3 | [log](final/logs/original-40/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `original-40` | Run the project's own 40 cases (added) | 0 | 794.2 | [log](final/logs/original-40/03-run-the-project-s-own-40-cases.log) |
+| `original-40` | Compare their outcomes, name by name, with those from before this work (added) | 0 | 0.1 | [log](final/logs/original-40/04-compare-their-outcomes-name-by-name-with-those-from-before-t.log) |
+
+`final/artifacts.tar.xz`: 761,288 bytes, SHA-256 `4fe7bcdee08525d2a3589698eed2a8b01ac15b6857bccaf3b1b433b34a479069`
+
+`final/tests.xml`: 763,950 bytes, SHA-256 `9daa540e658b66a2fcded0c6964dff4c8fce373773f71231f7b1206120e7eb9d`
+
+`final/tests.json`: 450,440 bytes, SHA-256 `894ccf7e5e3d057ee7756286ed9671b33df99551ae5fdcfbbb9805c8f55c9162`
+
+`final/summary.json`: 18,361 bytes, SHA-256 `6db4afecb48af86e3b7594d2b5795d0de2d8b9651e2efbfab76b7a497cfb4a1a`
 
 ## Do it again
 
@@ -86,4 +278,3 @@ The computer restarted three times during the final run, each time after both jo
         FOLDER runner/pr2.json verify,recheck review import original-40
 
 It needs Docker and the two images from the files in [runner](../runner). [quiet.sh](../runner/quiet.sh) starts [clean_run.py](../runner/clean_run.py) for one group of jobs after another. [pr2.json](../runner/pr2.json) has the jobs beside the workflow. `runner/third_version.py` made the runs `first` and `second`, and `runner/clean_run.py` the later ones. Each `summary.json` names the digest of the program that made it. The two runs that were cut off have no summary.
-
