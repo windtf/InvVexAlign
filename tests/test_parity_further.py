@@ -63,6 +63,8 @@ def test_no_case_file_says_anything_about_its_answer():
 def test_every_case_stands_for_a_condition_of_the_contract():
     known = acceptance.conditions()
     assert {one for row in cases.FURTHER.values() for one in row["for"]} <= known.keys()
+    for name, _, left, library, _ in wider.names():
+        assert cases.FURTHER[name]["for"] == ["E02" if left == "words" else "E03", *([] if library == "lanes" else ["E04"])], name
 
 
 def test_an_unknown_answer_needs_its_reason_and_no_other_answer_has_one():
