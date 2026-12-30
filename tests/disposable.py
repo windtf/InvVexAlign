@@ -128,6 +128,19 @@ class Clone:
             assert json.loads(lines[-1])["attempt"] == attempt
             log.write_text("".join(f"{line}\n" for line in lines[:-1]))
 
+    def forget(self, series):
+        """Take everything about a series out of the clone: its record, its runs, its inventory with the pin, and what a check wrote down."""
+        for path in (
+            f"series/{series}.json",
+            f"published/{series}.json",
+            f"validated/{series}.json",
+            *(f"attempts/candidate/{series}{end}" for end in (".json", ".launches")),
+        ):
+            (self.root / "parity" / path).unlink(missing_ok=True)
+        pins = self.read("parity/frozen.json")
+        pins["published"].pop(series, None)
+        self.write("parity/frozen.json", pins)
+
     def understands(self, option):
         """Whether the version of the tool in this clone has an option. The old one lacks some of them."""
         return option in self.candidate("--help").said

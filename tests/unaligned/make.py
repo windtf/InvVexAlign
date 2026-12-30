@@ -8,7 +8,8 @@ The same with 3c0375c129e2c1b26c59370b9be8ffba927670d3afd52e1197de93f0f39c2ae8 a
 first format, and with 61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56 and ``parity`` the one about a
 comparison of the paper, which the tests of the benchmark runner put into an attempt. With
 68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65 and ``third`` come the ones in the third format. That
-version of the tool also knows signals and AVX, so some of them are about functions that only it can compare.
+version of the tool also knows signals and AVX, so some of them are about functions that only it can compare. With the
+same commit, ``parity third`` writes the one about a comparison of the paper in that format.
 
 The solver has given every answer in them, and the old writer has written every file. In ``no-beginning`` and
 ``path-left-out``, and in the first format, somebody who wants to be believed has changed the verdict or the claims
@@ -85,12 +86,12 @@ def lessened(folder, case, found, solver, edges):
     print(folder.name, [str(c) for c in checked if not c.holds], graph_checks(graph, *functions))
 
 
-def main(era):
+def main(era, ending=""):
     solver = find_bitwuzla()
     if era == "parity":
         for name, path in PARITY.items():
             case = load(path)
-            write(HERE / "parity" / f"{name}-no-graph", case, without_a_graph(case, run(case, solver, jobs=3), solver))
+            write(HERE / "parity" / "-".join((name, "no-graph", *([ending] if ending else []))), case, without_a_graph(case, run(case, solver, jobs=3), solver))
         return
     for name, path in ERAS[era].items():
         case = load(path)

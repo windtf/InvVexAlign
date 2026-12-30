@@ -139,7 +139,7 @@ parity-collect: setup
 	$(BIN)/python parity/candidate.py collect $(CHOSEN)
 
 parity-fetch: setup
-	$(BIN)/python parity/candidate.py fetch
+	$(BIN)/python parity/candidate.py fetch $(CHOSEN)
 
 # Without SERIES, every series that has a run on record, and the current one.
 parity-recheck: setup

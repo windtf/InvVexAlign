@@ -102,6 +102,9 @@ def test_only_the_59_comparisons_enter_a_score(standing):
     before, after = standing(), standing(*others)
     assert {row["comparison"] for row in others} & set(contracts.names()) == set()
     assert [run["comparison"] for run in after["runs"]] == [row["comparison"] for row in others]
+    # What is still to do is no score. It can get shorter, because the series asks for the variants as well.
+    todo = {"before": set(before["now"].pop("unsettled")), "after": set(after["now"].pop("unsettled"))}
+    assert todo["before"] - todo["after"] <= set(contracts.variants()) and todo["after"] <= todo["before"]
     for part in ("now", "gates", "rows", "before", "reference"):
         assert after[part] == before[part], part
     assert after["variants"].keys() == set(contracts.variants()) and after["variants"] != before["variants"]

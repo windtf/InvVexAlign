@@ -219,6 +219,24 @@ def test_r10_4_the_same_in_the_newest_format(name, mode, bitwuzla, tmp_path, tel
     assert not report.accepted and report.shown == [] and report.regenerated == (mode == FULL)
 
 
+#: The evidence for a comparison of the paper, as the reviewed versions of PRs 3 and 4 wrote it. Each of them accepted its own.
+PAPER = [("parity/s000-gcc-no-graph", CLEAN), ("parity/s000-gcc-no-graph-third", CLEAN), ("parity/s000-gcc-no-graph-third", FULL)]
+
+
+@pytest.mark.parametrize(("name", "mode"), PAPER)
+def test_r10_4_a_comparison_of_the_paper_without_a_graph(name, mode, tell):
+    case, result, index = "parity/cases/s000-gcc.toml", read(name, "result.json"), read(name, "obligations/index.json")
+    assert read(name, "alignment.json")["edges"] == [] and result["verdict"] == EQUIVALENT
+    done = rechecked(f"{UNALIGNED}/{name}", case, mode)
+    changed = f"the graph has no edges, in a bundle of format {result['schema']} about a comparison of the paper"
+    tell(row="R10.4", changed=changed, expected="exit status 1, and no claim", control="test_r12_9_a_complete_series_holds_in_a_fresh_checkout[m3b]")
+    tell(fixed="both programs, their lifted functions, the case file outside the bundle, the solver", command=done.command, exit_status=done.status)
+    tell(said=done.said.splitlines()[:6], reached={"edges": 0, "questions": len(index["obligations"]), "schema": result["schema"]})
+    tell(evidence={f"{UNALIGNED}/{name}/manifest.json": digest(ROOT / UNALIGNED / name / "manifest.json"), case: digest(ROOT / case)})
+    assert done.status == 1 and NO_BEGINNING in done.said and "REJECTED" in done.said, done.said
+    assert "ACCEPTED" not in done.said and ": proved" not in done.said
+
+
 # ----------------------------------------------------------------------- R10.3
 
 

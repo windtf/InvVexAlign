@@ -10,7 +10,7 @@
     python3 parity/candidate.py collect                     add the attempts of this machine to the ledger, and pack them
     python3 parity/candidate.py check [CASE...]             unpack every attempt on record and judge it afresh
     python3 parity/candidate.py check --record              and write down what came out, with both versions of the tool
-    python3 parity/candidate.py fetch                       get the packed files that were published elsewhere
+    python3 parity/candidate.py fetch [--series NAME]       get the packed files that were published elsewhere, of one series or of all
     python3 parity/candidate.py publish --ledger-at C --packs-at C
                                                             write the inventory of a series that is on record in some commits
 
@@ -869,11 +869,12 @@ def _run(options: argparse.Namespace) -> int:
 
 
 def _fetch(options: argparse.Namespace) -> int:
-    problems = [problem for name in history.names() for problem in history.fetch(history.gather(name))]
+    names = [options.named] if options.named else history.names()
+    problems = [problem for name in names for problem in history.fetch(history.gather(name))]
     for problem in problems:
         _say(f"candidate: {problem}")
     if not problems:
-        _say(f"candidate: every packed file of the series {', '.join(history.names())} is here")
+        _say(f"candidate: every packed file of the series {', '.join(names)} is here")
     return 1 if problems else 0
 
 
@@ -892,7 +893,7 @@ def main() -> int:
     parser.add_argument("--public", action="store_true", help="the twenty comparisons that anybody can try")
     parser.add_argument("--paper", action="store_true", help="all 59 comparisons")
     parser.add_argument("--requested", action="store_true", help="all that the series asks for")
-    parser.add_argument("--series", default=PLAN["series"], help="a frozen series, or 'trial'")
+    parser.add_argument("--series", help="a frozen series, or 'trial'. Without it, the one that the plan names")
     parser.add_argument("--pending", action="store_true", help="run: leave out the comparisons that this series has settled")
     parser.add_argument("--dry-run", action="store_true", help="run: only say which comparisons would run")
     parser.add_argument("--fresh", action="store_true", help="show: check the attempts of this machine again")
@@ -909,6 +910,7 @@ def main() -> int:
     parser.add_argument("--branch", help="publish: a branch to fetch that commit from")
     parser.add_argument("--asked-for", nargs="+", default=[], metavar="CASE", help="publish: the scope of a series whose record does not say it")
     options = parser.parse_intermixed_args()  # Python 3.12 takes no name after an option otherwise.
+    options.named, options.series = options.series, options.series or PLAN["series"]
     if options.variant and len(options.names) != 1:
         parser.error("--variant goes with one case")
     if options.action == "run" and options.public + options.paper + options.requested + bool(options.names) != 1:

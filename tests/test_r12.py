@@ -20,6 +20,8 @@ import pytest
 from disposable import LEDGERS, ROOT, clone
 from records import digest
 
+from invexalign import bundle
+
 pytest_plugins = ["telling"]
 
 PROOF, DIFFERENCE = "s000-gcc", "vdotr-gcc-wrong-sum"
@@ -150,11 +152,17 @@ def test_r12_1_the_published_series_is_the_reviewed_one(tell, fresh):
 def test_r12_1_the_make_commands_do_the_same(tell, fresh):
     """``make parity-recheck`` after ``collect``. It checks every published series and the current one."""
     made = fresh()
+    # A series about all 59 comparisons would take a quarter of an hour. test_r12_elsewhere.py is about those.
+    large = [path.stem for path in sorted((made.root / LEDGERS).glob("*.json")) if len(made.rows(path.stem)) > 10]
+    for series in large:
+        made.forget(series)
+    made.commit("Leave out the large series")
     before = {series: record(made, series) for series in ("control", "m3b")}
     collected = made.candidate("collect")
     checked = made.make("parity-recheck")
     after = {series: record(made, series) for series in before}
-    tell(row="R12.1", changed="nothing. The clone has the published ledgers and no run of its own", fixed=FIXED, **commands(collected, checked))
+    changed = f"nothing. The clone has the published ledgers and no run of its own, and nothing about {' and '.join(large) or 'a large series'}"
+    tell(row="R12.1", changed=changed, fixed=FIXED, **commands(collected, checked))
     tell(records={series: shown(before[series], after[series]) for series in before}, expected="exit status 0, with every published run in the list")
     missed = [one for old in before.values() for one in old.rows if one not in checked.said]
     assert after == before and checked.status == 0 and missed == [], checked.said
@@ -378,7 +386,7 @@ def test_r12_5_the_genuine_file_brings_the_credit_back(tell, fresh):
     source.commit("Without one packed file")
     made = fresh("--depth", "1", of=source.root.as_uri())
     if made.understands("--no-fetch"):
-        got = made.candidate("fetch")
+        got = made.candidate("fetch", "--series", "control")
     else:  # The reviewed tool cannot get a file, so somebody has to put it there.
         got = made.do("git", "fetch", "--quiet", "--unshallow")
         (made.root / LEDGERS / f"{one}.tar.xz").write_bytes(disposable.blob(made.root, "HEAD~1", LEDGERS / f"{one}.tar.xz"))
@@ -701,7 +709,11 @@ def test_r12_8_a_saved_answer_that_says_more_than_the_evidence(tell, fresh, what
 def empty(folder):
     """R10: the evidence of a proof without any alignment. The reviewed tool wrote it for the same comparison."""
     shutil.rmtree(folder / "bundle")
-    shutil.copytree(ROOT / "tests" / "unaligned" / "parity" / "s000-gcc-no-graph", folder / "bundle")
+    shutil.copytree(ROOT / "tests" / "unaligned" / "parity" / "s000-gcc-no-graph-third", folder / "bundle")
+    # The newest format says one thing more. Without it the judge would refuse the evidence for its age, and not for the fault.
+    path = folder / "bundle" / "result.json"
+    newest = {"schema": bundle.SCHEMA, "unconfirmed": []}
+    path.write_text(json.dumps(json.loads(path.read_text()) | newest, indent=1, ensure_ascii=False) + "\n")
 
 
 def contradicted(folder):
