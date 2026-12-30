@@ -1,0 +1,7 @@
+Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python tools/review.py R10 R11 R12
+review: R10   on b49470e3 31 of 65 tests fail. On b56f3b99 all pass.
+review: R10   on 61b8c05b 31 of 65 tests fail. On b56f3b99 all pass.
+review: R11   on b49470e3 50 of 56 tests fail. On b56f3b99 all pass.
+review: R11   on 61b8c05b 50 of 56 tests fail. On b56f3b99 all pass.
+review: R12   on 61b8c05b 31 of 49 tests fail. On b56f3b99 all pass.

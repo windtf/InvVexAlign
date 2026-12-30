@@ -1,0 +1,827 @@
+{
+ "revision": "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34",
+ "base": "74a7285ac60d8b511af069b956f00ddb17b7229d02fce686f31b1cf753b53e69",
+ "the base is an ancestor": true,
+ "runner": "7f5a8244df383f47e718a58c81963874bd9957698477963bff995b25a7849b21",
+ "started": "2026-12-30T16:02:20.691Z",
+ "jobs": [
+  {
+   "job": "verify",
+   "started": "2026-12-30T16:02:20.691Z",
+   "ended": "2026-12-30T17:14:18.072Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": true,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-30T16:02:31.545Z",
+     "exit status": 0,
+     "seconds": 10.5,
+     "log": "logs/verify/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "58101025ee2e29d1c1af75ea15c6b25c2d78ecb4bc86b8606bd1cf5abd547d92"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": true,
+     "script": "make setup",
+     "started": "2026-12-30T16:02:42.217Z",
+     "exit status": 0,
+     "seconds": 34.7,
+     "log": "logs/verify/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "Run both cases of Appendix A",
+     "in the workflow": true,
+     "script": "make appendix",
+     "started": "2026-12-30T16:03:17.083Z",
+     "exit status": 0,
+     "seconds": 0.2,
+     "log": "logs/verify/03-run-both-cases-of-appendix-a.log",
+     "sha256": "d277f4b4923c543de72ce44641daad435026850c809bc736b547228118bde2e5"
+    },
+    {
+     "step": "Rebuild the fixtures and compare",
+     "in the workflow": true,
+     "script": "make check-fixtures",
+     "started": "2026-12-30T16:03:17.513Z",
+     "exit status": 0,
+     "seconds": 5.3,
+     "log": "logs/verify/04-rebuild-the-fixtures-and-compare.log",
+     "sha256": "83b765143da80363ac9adc0d8e782fbf320397e7a3c42cf973f2d47984711715"
+    },
+    {
+     "step": "Lint",
+     "in the workflow": true,
+     "script": "make lint",
+     "started": "2026-12-30T16:03:22.985Z",
+     "exit status": 0,
+     "seconds": 0.3,
+     "log": "logs/verify/05-lint.log",
+     "sha256": "2977e2441a0b193dcf8aa888b28e4e72fb80ce2c1ed277dcee9328fb2a208a17"
+    },
+    {
+     "step": "Test",
+     "in the workflow": true,
+     "script": "make test",
+     "started": "2026-12-30T16:03:23.434Z",
+     "exit status": 0,
+     "seconds": 4106.7,
+     "log": "logs/verify/06-test.log",
+     "sha256": "eafd24545f4b7f6ccc6aba4f9951c5907f14a9a7ade11f36c18a56dce348cfdb"
+    },
+    {
+     "step": "Try each extra in an environment of its own",
+     "in the workflow": true,
+     "script": "make extras",
+     "started": "2026-12-30T17:11:50.347Z",
+     "exit status": 0,
+     "seconds": 84.3,
+     "log": "logs/verify/07-try-each-extra-in-an-environment-of-its-own.log",
+     "sha256": "8129a0f0979964c9d8a8668348ecb65529b7fa4e1f6451957ebfa51e372cc153"
+    },
+    {
+     "step": "Run the demonstration",
+     "in the workflow": true,
+     "script": "make demo",
+     "started": "2026-12-30T17:13:14.754Z",
+     "exit status": 0,
+     "seconds": 49.1,
+     "log": "logs/verify/08-run-the-demonstration.log",
+     "sha256": "c046826a28cfd0d6a069eaa1432d98d4e8a91e05accc954cc7e93d60c06b7aa0"
+    },
+    {
+     "step": "What this job ran on",
+     "in the workflow": false,
+     "script": "echo \"system: $(. /etc/os-release; echo \"$PRETTY_NAME\")\"\necho \"kernel: $(uname -srm)\"\necho \"processor: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs), $(nproc) of $(grep -c ^processor /proc/cpuinfo) cores for this job\"\necho \"processor features: $(grep -m1 ^flags /proc/cpuinfo | cut -d: -f2 | tr ' ' '\\n' | grep -x -E 'sse4_2|popcnt|avx|avx2|bmi1|bmi2|fma|f16c|avx512f' | tr '\\n' ' ')\"\necho \"memory: $(grep MemTotal /proc/meminfo | awk '{print $2, $3}')\"\necho \"virtualisation: $(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) $(grep -q hypervisor /proc/cpuinfo && echo hypervisor), in a container\"\necho \"ptrace_scope: $(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null || echo 'no yama')\"\necho \"seccomp: $(grep Seccomp: /proc/self/status | awk '{print $2}')\"\necho \"user: $(id)\"\necho \"python: $(python3 --version 2>&1)\"\nfor tool in git make gcc clang-18 ld.lld-18 llvm-objdump-18 qemu-aarch64 qemu-x86_64; do\n  command -v $tool >/dev/null && echo \"$tool: $($tool --version 2>/dev/null | head -1)\"\ndone\nif [ -x .venv/bin/python ]; then\n  echo \"python of the tests: $(.venv/bin/python --version)\"\n  .venv/bin/python -m pip list --format=freeze --disable-pip-version-check | sed 's/^/package: /'\nfi\necho \"requirements.lock: $(sha256sum requirements.lock | cut -d' ' -f1)\"\nif [ -x .tools/bitwuzla/bin/bitwuzla ]; then\n  echo \"bitwuzla: $(.tools/bitwuzla/bin/bitwuzla --version)\"\n  echo \"bitwuzla program: $(sha256sum .tools/bitwuzla/bin/bitwuzla | cut -d' ' -f1)\"\nfi\n\nif [ -x .venv/bin/python ] && [ -f src/invexalign/tracing.py ]; then\n  PYTHONPATH=src .venv/bin/python - <<'PYTHON'\nimport ctypes, os, signal\n# A child that stops itself, and an execution breakpoint in a debug register of that child.\nlibc = ctypes.CDLL(None, use_errno=True)\nlibc.ptrace.argtypes = [ctypes.c_long] * 4\nlibc.ptrace.restype = ctypes.c_long\nchild = os.fork()\nif child == 0:\n    libc.ptrace(0, 0, 0, 0)\n    os.kill(os.getpid(), signal.SIGSTOP)\n    os._exit(0)\nos.waitpid(child, 0)\nprint(\"ptrace: works\")\nOFFSET = 848  # offsetof(struct user, u_debugreg)\nwrote = libc.ptrace(6, child, OFFSET, 0x1000), libc.ptrace(6, child, OFFSET + 56, 1)\nprint(\"debug registers:\", \"work\" if wrote == (0, 0) else f\"refused, errno {ctypes.get_errno()}\")\nos.kill(child, signal.SIGKILL)\nos.waitpid(child, 0)\nPYTHON\nfi",
+     "started": "2026-12-30T17:14:04.064Z",
+     "exit status": 0,
+     "seconds": 1.7,
+     "log": "logs/verify/09-what-this-job-ran-on.log",
+     "sha256": "c3d575b171bf1ad4c8a3bf9e3494116202a27d742caa866be0859b94e83c93c5"
+    },
+    {
+     "step": "The names of all tests",
+     "in the workflow": false,
+     "script": ".venv/bin/python -m pytest --collect-only -q -o addopts=",
+     "started": "2026-12-30T17:14:05.879Z",
+     "exit status": 0,
+     "seconds": 11.7,
+     "log": "logs/verify/10-the-names-of-all-tests.log",
+     "sha256": "3099856c5f1b26ad3389d4d138b94eeb930d1e4becdd589e9d4c8022a3455d81"
+    }
+   ]
+  },
+  {
+   "job": "recheck",
+   "started": "2026-12-30T17:14:19.543Z",
+   "ended": "2026-12-30T17:14:50.468Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:59b9af699644054e344148949efaeda457df82a3a877c7b304aa159fd0451006",
+   "checkout": {
+    "commit": "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Make sure that angr and Z3 are absent",
+     "in the workflow": true,
+     "script": "for package in angr claripy pyvex z3 unicorn; do\n  if python3 -c \"import $package\" 2>/dev/null; then echo \"$package is installed\"; exit 1; fi\ndone\nif command -v z3; then echo \"z3 is installed\"; exit 1; fi",
+     "started": "2026-12-30T17:14:28.279Z",
+     "exit status": 0,
+     "seconds": 0.2,
+     "log": "logs/recheck/01-make-sure-that-angr-and-z3-are-absent.log",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "step": "Check the saved proofs again",
+     "in the workflow": true,
+     "script": "python3 tools/get_bitwuzla.py\nfor run in runs/bitflip-x86 runs/bitflip-cross proofs/bitflip-x86 proofs/bitflip-cross; do\n  PYTHONPATH=src python3 -m invexalign.cli recheck \"$run\" --case \"cases/${run#*/}.toml\"\ndone",
+     "started": "2026-12-30T17:14:28.585Z",
+     "exit status": 0,
+     "seconds": 20.3,
+     "log": "logs/recheck/02-check-the-saved-proofs-again.log",
+     "sha256": "40cd3a98c475f293121078cdac01682aad6626e7220d0597bc91dd6292cf9827"
+    },
+    {
+     "step": "What this job ran on",
+     "in the workflow": false,
+     "script": "echo \"system: $(. /etc/os-release; echo \"$PRETTY_NAME\")\"\necho \"kernel: $(uname -srm)\"\necho \"processor: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs), $(nproc) of $(grep -c ^processor /proc/cpuinfo) cores for this job\"\necho \"processor features: $(grep -m1 ^flags /proc/cpuinfo | cut -d: -f2 | tr ' ' '\\n' | grep -x -E 'sse4_2|popcnt|avx|avx2|bmi1|bmi2|fma|f16c|avx512f' | tr '\\n' ' ')\"\necho \"memory: $(grep MemTotal /proc/meminfo | awk '{print $2, $3}')\"\necho \"virtualisation: $(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) $(grep -q hypervisor /proc/cpuinfo && echo hypervisor), in a container\"\necho \"ptrace_scope: $(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null || echo 'no yama')\"\necho \"seccomp: $(grep Seccomp: /proc/self/status | awk '{print $2}')\"\necho \"user: $(id)\"\necho \"python: $(python3 --version 2>&1)\"\nfor tool in git make gcc clang-18 ld.lld-18 llvm-objdump-18 qemu-aarch64 qemu-x86_64; do\n  command -v $tool >/dev/null && echo \"$tool: $($tool --version 2>/dev/null | head -1)\"\ndone\nif [ -x .venv/bin/python ]; then\n  echo \"python of the tests: $(.venv/bin/python --version)\"\n  .venv/bin/python -m pip list --format=freeze --disable-pip-version-check | sed 's/^/package: /'\nfi\necho \"requirements.lock: $(sha256sum requirements.lock | cut -d' ' -f1)\"\nif [ -x .tools/bitwuzla/bin/bitwuzla ]; then\n  echo \"bitwuzla: $(.tools/bitwuzla/bin/bitwuzla --version)\"\n  echo \"bitwuzla program: $(sha256sum .tools/bitwuzla/bin/bitwuzla | cut -d' ' -f1)\"\nfi",
+     "started": "2026-12-30T17:14:49.136Z",
+     "exit status": 0,
+     "seconds": 0.3,
+     "log": "logs/recheck/03-what-this-job-ran-on.log",
+     "sha256": "2d2044ada6ed6776bb167feac34b6e43461514d6204d063557db62359f32c9d5"
+    }
+   ]
+  },
+  {
+   "job": "records",
+   "started": "2026-12-30T17:16:15.129Z",
+   "ended": "2026-12-30T18:19:07.140Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34",
+    "changed files before the first step": [],
+    "changed files after the last step": [
+     " M parity/validated/m3-8a503105175d.json",
+     " M parity/validated/m3b-8a503105175d.json",
+     " M parity/validated/m3c-8a503105175d.json",
+     " M parity/validated/m3d-8a503105175d.json",
+     " M parity/validated/m3e-8a503105175d.json",
+     " M parity/validated/m4-8a503105175d.json",
+     " M parity/validated/m4b-8a503105175d.json",
+     " M parity/validated/m4c-8a503105175d.json"
+    ]
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-30T17:17:29.944Z",
+     "exit status": 0,
+     "seconds": 15.9,
+     "log": "logs/records/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "cd421f553f7106bea7d614741342a64df0ca0236c7e4bd96b02c4ca5aea8d11a"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-30T17:17:47.805Z",
+     "exit status": 0,
+     "seconds": 42.3,
+     "log": "logs/records/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "The files that the second and the third review pin, against their digests",
+     "in the workflow": false,
+     "script": "sha256sum --check <<'PINS'\n6d4c0fdec69996692e5af825bfaaaa3935f53e36873b24afbc9bb02c76c5ab51  parity/series/m3b.json\n7706e834c7ac41575964e3861584f242d83bf11d30e6eff31eae649d36c9e7a3  parity/attempts/candidate/m3b.json\n3dbdc3fb07f1e76a777e22cf5c1f4d00c7d4e18e2fc510730cac00c01725d3d9  parity/series/m3c.json\nd0b7ea6a56498756c316cbd54b37b747f428a786cb426f36ac4bfd4cb44b5936  parity/attempts/candidate/m3c.json\nc826466d6d062ad117cb95392e947251894ae37a7fd45ba9c4064d5886e5a10c  parity/published/m3c.json\n1fc795b7074829d793c85ef4d773c9b99dfbcff40aacfb37029fcd0400f56a5e  parity/series/m4.json\n67624afba7a02215a1eff90d69faf0d742793b0a52d82bed22b23f895b264e7c  parity/attempts/candidate/m4.json\nPINS",
+     "started": "2026-12-30T17:18:31.825Z",
+     "exit status": 0,
+     "seconds": 0.7,
+     "log": "logs/records/03-the-files-that-the-second-and-the-third-review-pin-against-t.log",
+     "sha256": "48ad60335d28648968b325052dd60efcbd02b5a2c912e05849c5a30e35c0aa5d"
+    },
+    {
+     "step": "The report agrees with the records",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/report.py --check",
+     "started": "2026-12-30T17:18:33.078Z",
+     "exit status": 0,
+     "seconds": 1273.0,
+     "log": "logs/records/04-the-report-agrees-with-the-records.log",
+     "sha256": "352eeef4ecf375739a5abf4edadc72c3dd20147250d7226307c5bf035f3a4208"
+    },
+    {
+     "step": "Get the packed files from the other branches, each by its commit and its digest",
+     "in the workflow": false,
+     "script": "make parity-fetch",
+     "started": "2026-12-30T17:39:50.450Z",
+     "exit status": 0,
+     "seconds": 4.7,
+     "log": "logs/records/05-get-the-packed-files-from-the-other-branches-each-by-its-com.log",
+     "sha256": "e858bee5e6b9909e814a8c5e53fdd2148f0b2e96b0ddf589bf09c20c14f99301"
+    },
+    {
+     "step": "Every published run, unpacked, judged afresh, and held against the record of the last check",
+     "in the workflow": false,
+     "script": "make parity-recheck ARGS='--record --keep runs/recheck --at-once 3'",
+     "started": "2026-12-30T17:39:58.357Z",
+     "exit status": 0,
+     "seconds": 1449.7,
+     "log": "logs/records/06-every-published-run-unpacked-judged-afresh-and-held-against-.log",
+     "sha256": "a474c127b6e78ad4aa62438d950b0468a075e1e78c70ede77c5a6b3df0f70924"
+    },
+    {
+     "step": "The commands of the review for R12, on the series m4 in this clone",
+     "in the workflow": false,
+     "script": "ledger=parity/attempts/candidate/m4.json\nsha256sum $ledger\n.venv/bin/python parity/candidate.py collect --series m4; echo \"collect exit $?\"\nsha256sum $ledger\n.venv/bin/python parity/candidate.py check --series m4; echo \"check exit $?\"\ngit status --short",
+     "started": "2026-12-30T18:04:08.369Z",
+     "exit status": 0,
+     "seconds": 897.6,
+     "log": "logs/records/07-the-commands-of-the-review-for-r12-on-the-series-m4-in-this-.log",
+     "sha256": "50dc9a6f6854e362a1c310b4538b3893fb8cbb52ca75b74966882ed695b17c07"
+    }
+   ]
+  },
+  {
+   "job": "review-second",
+   "started": "2026-12-30T18:19:28.007Z",
+   "ended": "2026-12-30T19:03:30.997Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-30T18:19:46.710Z",
+     "exit status": 0,
+     "seconds": 17.1,
+     "log": "logs/review-second/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "9ff90d677985c3864060dbf100775107115a934d92e45afb5800945450def513"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-30T18:20:03.983Z",
+     "exit status": 0,
+     "seconds": 38.2,
+     "log": "logs/review-second/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "The findings of the second review on the reviewed PR 4 and on this revision",
+     "in the workflow": false,
+     "script": "make review FINDING='R10-M4 R11-M4 R12-M4'",
+     "started": "2026-12-30T18:20:42.450Z",
+     "exit status": 0,
+     "seconds": 2568.0,
+     "log": "logs/review-second/03-the-findings-of-the-second-review-on-the-reviewed-pr-4-and-o.log",
+     "sha256": "9a36afca7f38f5bb835dcd4bd0f831330ae97497d4f2f665a14fd657aa710083"
+    }
+   ]
+  },
+  {
+   "job": "review-later",
+   "started": "2026-12-30T19:03:47.662Z",
+   "ended": "2026-12-30T19:17:55.666Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-30T19:04:03.944Z",
+     "exit status": 0,
+     "seconds": 15.9,
+     "log": "logs/review-later/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "f38e609785de365956a8b92a850d5c07efb3f2895e89970853017f027e232ea4"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-30T19:04:19.974Z",
+     "exit status": 0,
+     "seconds": 32.7,
+     "log": "logs/review-later/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "The later findings on the PR 4 that came before their repair, and on this revision",
+     "in the workflow": false,
+     "script": "make review FINDING='A-M4 A5-M4 B-M4 B-CLAIM'",
+     "started": "2026-12-30T19:04:52.774Z",
+     "exit status": 0,
+     "seconds": 782.6,
+     "log": "logs/review-later/03-the-later-findings-on-the-pr-4-that-came-before-their-repair.log",
+     "sha256": "15dcc333e9f5a7e59b8543e02961b80fae24cd976afd1d4097fd28eefd91c108"
+    }
+   ]
+  },
+  {
+   "job": "review-first",
+   "started": "2026-12-30T17:15:09.508Z",
+   "ended": "2026-12-30T17:20:56.726Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-30T17:15:28.081Z",
+     "exit status": 0,
+     "seconds": 10.5,
+     "log": "logs/review-first/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "640c277886ecc11a26dce7d23e3f667e0df6ed28e8ed74961c2eed15c57e60cb"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-30T17:15:38.713Z",
+     "exit status": 0,
+     "seconds": 35.1,
+     "log": "logs/review-first/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "The findings of the first review on the code that had the fault and on this revision",
+     "in the workflow": false,
+     "script": "make review FINDING='R1 R2 R3 R4 R5 R6 R7 R8 R8-AVX R9 MOVSS'",
+     "started": "2026-12-30T17:16:14.026Z",
+     "exit status": 0,
+     "seconds": 281.6,
+     "log": "logs/review-first/03-the-findings-of-the-first-review-on-the-code-that-had-the-fa.log",
+     "sha256": "9b974f280d835d91daa26247f69e628391e800648cd1efd782d347c9603322a3"
+    }
+   ]
+  },
+  {
+   "job": "review-r",
+   "started": "2026-12-30T19:18:03.875Z",
+   "ended": "2026-12-30T19:35:21.708Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-30T19:18:12.289Z",
+     "exit status": 0,
+     "seconds": 15.9,
+     "log": "logs/review-r/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "f80c4a4944c98e743f889388236e75351a340f7837cff06989ba8ee731e11cb9"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-30T19:18:28.338Z",
+     "exit status": 0,
+     "seconds": 35.5,
+     "log": "logs/review-r/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "R10, R11 and R12 as in PRs 2 and 3, on the code that had the fault and on this revision",
+     "in the workflow": false,
+     "script": "make review FINDING='R10 R11 R12'",
+     "started": "2026-12-30T19:19:03.896Z",
+     "exit status": 0,
+     "seconds": 977.1,
+     "log": "logs/review-r/03-r10-r11-and-r12-as-in-prs-2-and-3-on-the-code-that-had-the-f.log",
+     "sha256": "fdb5c74b5870770abadcd9e83488b3c36863112fb304060d0e487f1eacf55827"
+    }
+   ]
+  },
+  {
+   "job": "review-a",
+   "started": "2026-12-30T17:21:31.240Z",
+   "ended": "2026-12-30T17:54:46.284Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-30T17:22:10.957Z",
+     "exit status": 0,
+     "seconds": 19.0,
+     "log": "logs/review-a/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "747cf486a9fb1f53043188f43ea2dc9b107afcf1267c62ca423ace2a3d974d9a"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-30T17:22:30.524Z",
+     "exit status": 0,
+     "seconds": 40.5,
+     "log": "logs/review-a/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "A and its follow-up as in PR 2, on the code that had the fault and on this revision",
+     "in the workflow": false,
+     "script": "make review FINDING='A A5'",
+     "started": "2026-12-30T17:23:11.470Z",
+     "exit status": 0,
+     "seconds": 1893.7,
+     "log": "logs/review-a/03-a-and-its-follow-up-as-in-pr-2-on-the-code-that-had-the-faul.log",
+     "sha256": "017483693cbda7053f262ef800b6f80523e37d44f7720a8ef88b4c63d065a5fd"
+    }
+   ]
+  },
+  {
+   "job": "review-b",
+   "started": "2026-12-30T17:15:49.714Z",
+   "ended": "2026-12-30T18:26:57.387Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-30T17:16:07.687Z",
+     "exit status": 0,
+     "seconds": 15.1,
+     "log": "logs/review-b/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "08bb0f6bf410a0dde05fcc4facf76a3e104b2aa167255dba138025efd8cf12ca"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-30T17:16:22.998Z",
+     "exit status": 0,
+     "seconds": 44.3,
+     "log": "logs/review-b/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "A6, B and C as in PR 3, on the code that had the fault and on this revision",
+     "in the workflow": false,
+     "script": "make review FINDING='A6 B C'",
+     "started": "2026-12-30T17:17:08.697Z",
+     "exit status": 0,
+     "seconds": 4186.2,
+     "log": "logs/review-b/03-a6-b-and-c-as-in-pr-3-on-the-code-that-had-the-fault-and-on-.log",
+     "sha256": "3bd229bd6e7b66f4a23b7ce036987ddae1433e6157de637392d982fd0a5ee20f"
+    }
+   ]
+  },
+  {
+   "job": "third-review",
+   "started": "2026-12-30T17:20:21.104Z",
+   "ended": "2026-12-30T17:22:51.305Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-30T17:21:06.264Z",
+     "exit status": 0,
+     "seconds": 17.1,
+     "log": "logs/third-review/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "72d9bd3eda1c8098e51f55cbb37c092e27679bc000fb2a025fdf54464f224238"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-30T17:21:23.919Z",
+     "exit status": 0,
+     "seconds": 43.8,
+     "log": "logs/third-review/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "The script of the third review, unchanged, on this revision",
+     "in the workflow": false,
+     "script": "sha256sum tests/witness/check_saved_evidence.py\npython3 --version\npython3 -BS tests/witness/check_saved_evidence.py",
+     "started": "2026-12-30T17:22:08.050Z",
+     "exit status": 0,
+     "seconds": 1.3,
+     "log": "logs/third-review/03-the-script-of-the-third-review-unchanged-on-this-revision.log",
+     "sha256": "4372ac0b8482746efe674e0212f766f5892c80869d40da117fd939133c8bf498"
+    },
+    {
+     "step": "The five commands of finding A on a real witness and on changed copies",
+     "in the workflow": false,
+     "script": "# The five commands of the third review, exactly as it gives them, on a real witness, on copies with one changed saved\n# observation, and on the restored copy. Each command is a process of its own, with its own output and exit status.\nset +e\nCASE=tests/contradiction/next-number.toml\nWORK=$(mktemp -d)\nwrong=0\none() {  # one EXPECTED COMMAND\n  echo \"\\$ $2\"\n  bash -c \"$2\"\n  local status=$?\n  echo \"exit status $status, expected $1\"\n  [ \"$status\" = \"$1\" ] || wrong=1\n  echo\n}\nfive() {  # five TITLE COPY STATUSES...\n  echo \"=== $1\"\n  (cd \"$2\" && sha256sum counterexample.json manifest.json)\n  export BUNDLE=$2 CASE\n  one \"$3\" '.venv/bin/python -m invexalign.cli recheck \"$BUNDLE\" --case \"$CASE\" --regenerate'\n  one \"$4\" '.venv/bin/python -m invexalign.cli recheck \"$BUNDLE\" --case \"$CASE\" --regenerate --native'\n  one \"$5\" '.venv/bin/python -m invexalign.cli replay \"$BUNDLE/counterexample.json\"'\n  one \"$6\" '.venv/bin/python -m invexalign.cli replay \"$BUNDLE/counterexample.json\" --native'\n  one \"$7\" 'PYTHONPATH=src python3 -S -m invexalign.cli recheck \"$BUNDLE\" --case \"$CASE\"'\n}\nchange() {  # change COPY ENGINE SIDE WHAT: change one saved observation, and renew the digest of its file in the manifest\n  python3 -S - \"$@\" <<'PYTHON'\nimport hashlib, json, pathlib, sys\ncopy, engine, side, what = pathlib.Path(sys.argv[1]), *sys.argv[2:]\nsaved = json.loads((copy / \"counterexample.json\").read_text())\n[row] = [r for r in saved[\"replayed on\"] if (r[\"engine\"], r[\"side\"]) == (engine, side)]\noutput = row[\"output\"]\nif what == \"one bit of the return value\":\n    then = output[\"return value\"]\n    output[\"return value\"] = now = hex(int(then, 16) ^ 1)\nelif what == \"one byte of the buffer\":\n    then = output[\"word\"]\n    output[\"word\"] = now = f\"{int(then[:2], 16) ^ 1:02x}{then[2:]}\"\nelse:\n    then, now = row.pop(\"output\"), \"nothing\"\n(copy / \"counterexample.json\").write_text(json.dumps(saved, indent=1, ensure_ascii=False) + \"\\n\")\nmanifest = json.loads((copy / \"manifest.json\").read_text())\nmanifest[\"files\"][\"counterexample.json\"] = hashlib.sha256((copy / \"counterexample.json\").read_bytes()).hexdigest()\n(copy / \"manifest.json\").write_text(json.dumps(manifest))\nprint(f\"changed: {what} of the row of {engine} for the {side} function, from {then} to {now}. Its label is still {row['result']!r}\")\nPYTHON\n}\nexport CASE CONTROL=$WORK/control\none 1 '.venv/bin/python -m invexalign.cli verify tests/contradiction/next-number.toml --out \"$CONTROL\" --native'\nsha256sum \"$CASE\"\npython3 -S -c 'import json, sys; saved = json.load(open(sys.argv[1])); print(json.dumps({key: saved[key] for key in (\"left\", \"right\", \"inputs\", \"first difference\", \"replayed on\")}, indent=1))' \"$CONTROL/counterexample.json\"\necho\nfive \"The intact witness\" \"$CONTROL\" 0 0 0 0 2\nnumber=0\nwhile IFS='|' read -r engine side what; do\n  number=$((number + 1)); copy=$WORK/copy-$number\n  cp -r \"$CONTROL\" \"$copy\"\n  change \"$copy\" \"$engine\" \"$side\" \"$what\"\n  five \"Changed: $what, $engine, $side\" \"$copy\" 1 1 1 1 1\ndone <<'ROWS'\nnative|left|one bit of the return value\nnative|right|one bit of the return value\nunicorn|left|one bit of the return value\nnative|left|one byte of the buffer\nnative|right|the whole output\nROWS\ncp \"$CONTROL/counterexample.json\" \"$CONTROL/manifest.json\" \"$WORK/copy-1/\"\nfive \"The first copy with its original files back\" \"$WORK/copy-1\" 0 0 0 0 2\n[ \"$wrong\" = 0 ] && echo \"Every command ended as the review expects.\" || echo \"SOME COMMAND ENDED IN ANOTHER WAY.\"\nexit $wrong",
+     "started": "2026-12-30T17:22:09.989Z",
+     "exit status": 0,
+     "seconds": 35.9,
+     "log": "logs/third-review/04-the-five-commands-of-finding-a-on-a-real-witness-and-on-chan.log",
+     "sha256": "7404756821ce4c9f316b0397192a585674b017400d54dd57f157090f1197c256"
+    },
+    {
+     "step": "The script of the second review, unchanged",
+     "in the workflow": false,
+     "script": "sha256sum tests/unaligned/check_empty_alignment.py\nPYTHONPATH=src python3 -S tests/unaligned/check_empty_alignment.py",
+     "started": "2026-12-30T17:22:46.169Z",
+     "exit status": 0,
+     "seconds": 1.2,
+     "log": "logs/third-review/05-the-script-of-the-second-review-unchanged.log",
+     "sha256": "aa3fb135af7a9a6be44f900fd49e31a85d10c5c76667dffe2bed25c6935980ea"
+    }
+   ]
+  },
+  {
+   "job": "follow-up",
+   "started": "2026-12-30T17:16:00.671Z",
+   "ended": "2026-12-30T17:18:24.201Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-30T17:16:30.129Z",
+     "exit status": 0,
+     "seconds": 15.5,
+     "log": "logs/follow-up/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "1174a07ab777927ebc690daf0c04e094042c5a368518ece74237e4d2698ef11a"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-30T17:16:46.375Z",
+     "exit status": 0,
+     "seconds": 38.9,
+     "log": "logs/follow-up/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "The script of the follow-up, unchanged, on this commit, with the helper that hands it two things from PR 2",
+     "in the workflow": false,
+     "script": "sha256sum tests/witness/check_sibling_replay.py tests/witness/on_this_version.py\npython3 --version\npython3 -BS tests/witness/on_this_version.py tests/witness/check_sibling_replay.py",
+     "started": "2026-12-30T17:17:25.797Z",
+     "exit status": 0,
+     "seconds": 1.7,
+     "log": "logs/follow-up/03-the-script-of-the-follow-up-unchanged-on-this-commit-with-th.log",
+     "sha256": "aacf2f03c5ca43a0a8a229afea77d614045f4ecd911b776e7d63ebccf3d9ae6b"
+    },
+    {
+     "step": "The same on the PR 4 that came before the follow-up, and on the reviewed PR 2 with the helper and without it",
+     "in the workflow": false,
+     "script": "HERE=$PWD/tests/witness\nwrong=0\nset +e\none() {  # one COMMIT COMMAND...: the command in an unpacked copy of that commit. Each of them has the fault.\n  WORK=$(mktemp -d)\n  git archive \"$1\" | tar -x -C \"$WORK\"\n  echo \"=== $1: python3 -BS ${*:2}\"\n  (cd \"$WORK\" && python3 -BS \"${@:2}\")\n  status=$?\n  echo \"exit status $status, expected 1\"\n  [ \"$status\" = 1 ] || wrong=1\n}\none 012ca5450bf35d83596b5d6ee3c166d81acaf98acfaf294ba92a34199c7fee8b \"$HERE/on_this_version.py\" \"$HERE/check_sibling_replay.py\"\none f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f \"$HERE/on_this_version.py\" \"$HERE/check_sibling_replay.py\"\none f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f \"$HERE/check_sibling_replay.py\"\n[ \"$wrong\" = 0 ]",
+     "started": "2026-12-30T17:17:29.785Z",
+     "exit status": 0,
+     "seconds": 3.9,
+     "log": "logs/follow-up/04-the-same-on-the-pr-4-that-came-before-the-follow-up-and-on-t.log",
+     "sha256": "9d7f25fff371e5ec558f6e5cafe84175c6816404e23ac991e8f16078e64b12f0"
+    },
+    {
+     "step": "The replay commands of the follow-up on both commits",
+     "in the workflow": false,
+     "script": "# The two replay commands of the follow-up, on every file of each history that it describes, once with the reviewed commit\n# and once with this one. Both read the same bundles. Each command is a process of its own, with its own output and exit\n# status. Run it in the root of a checkout, after `make setup`. OLD= names the reviewed commit.\nset +e\nOLD=${OLD:-012ca5450bf35d83596b5d6ee3c166d81acaf98acfaf294ba92a34199c7fee8b}\nCASE=tests/contradiction/next-number.toml\nWORK=$(mktemp -d)\nROOT=$PWD\nPYTHON=${PYTHON:-$ROOT/.venv/bin/python}\nexport PYTHONDONTWRITEBYTECODE=1 PATH=$WORK/bin:$PATH\nwrong=0\nmkdir -p \"$WORK/old\" \"$WORK/bin\"\ngit archive \"$OLD\" | tar -x -C \"$WORK/old\"\nprintf '#!/bin/sh\\nexec \"%s\" -m invexalign.cli \"$@\"\\n' \"$PYTHON\" > \"$WORK/bin/aligncheck\"\nchmod +x \"$WORK/bin/aligncheck\"\n\ncat > \"$WORK/history.py\" <<'PYTHON'\n\"\"\"Put a history together from genuine witnesses, list it in result.json as the tool would, and renew the manifest. It uses nothing of the tool.\"\"\"\nimport copy, hashlib, json, pathlib, shutil, sys\n\ntitle, genuine, other, target = sys.argv[1], *map(pathlib.Path, sys.argv[2:5])\nfirst, second = (json.loads((folder / \"counterexample.json\").read_text()) for folder in (genuine, other))\n\n\ndef row(saved, engine, side):\n    [found] = [r for r in saved[\"replayed on\"] if (r[\"engine\"], r[\"side\"]) == (engine, side)]\n    return found\n\n\ndef in_doubt(saved, because):\n    saved |= {\"confirmed\": False, \"not confirmed because\": because}\n    saved.pop(\"still open\", None)\n    return saved\n\n\ndef skipped(saved, *sides):\n    saved = copy.deepcopy(saved) | {\"test\": \"another-name\"}\n    for side in sides:\n        for engine in (\"unicorn\", \"native\"):\n            here = row(saved, engine, side)\n            kept = {name: here[name] for name in (\"engine\", \"side\", \"independent\")}\n            here.clear()\n            here |= kept | {\"result\": \"skipped\", \"detail\": \"it is not installed\"}\n    return in_doubt(saved, f\"no independent engine has run the {sides[0]} function (unicorn was skipped, it is not installed; native was skipped, it is not installed)\")\n\n\ndef conflict(saved):\n    saved = copy.deepcopy(saved)\n    here = row(saved, \"native\", \"left\")\n    then = here[\"output\"][\"return value\"]\n    now = here[\"output\"][\"return value\"] = hex(int(then, 16) ^ 1)\n    here |= {\"result\": \"disagrees\", \"detail\": f\"the return value is {then} when lifted and {now} here\"}\n    return in_doubt(saved, f\"the lifted code and native disagree about the left function: {here['detail']}\")\n\n\ndef flipped(saved):\n    output = row(saved, \"native\", \"left\")[\"output\"]\n    output[\"return value\"] = hex(int(output[\"return value\"], 16) ^ 1)\n    return saved\n\n\nfiles = {\n    \"A5a\": (conflict(first), skipped(first, \"left\", \"right\")),\n    \"A5a, control: another input\": (conflict(first), skipped(second, \"left\", \"right\")),\n    \"A5b, control: the bit as it was\": (first, skipped(first, \"right\")),\n    \"A5b\": (first, flipped(skipped(first, \"right\"))),\n    \"control: a conflict next to a claim on record\": (first, conflict(first) | {\"test\": \"another-name\"}),\n    \"control: every engine was skipped in the other file\": (first, skipped(first, \"left\", \"right\")),\n}[title]\nshutil.copytree(genuine, target)\nresult, listed = json.loads((target / \"result.json\").read_text()), []\nfor name, saved in zip((\"counterexample.json\", \"unconfirmed-1.json\"), files):\n    (target / name).write_text(json.dumps(saved | {\"replay\": f\"aligncheck replay {name}\"}, indent=1) + \"\\n\")\n    if not saved[\"confirmed\"]:\n        rows = saved[\"replayed on\"]\n        listed.append({\"file\": name, \"test\": saved[\"test\"], \"conflict\": any(r[\"result\"] == \"disagrees\" for r in rows), \"because\": saved[\"not confirmed because\"]})\n    told = [f\"{r['engine']} {r['side']} {r['result']}\" + (f\" {r['output']['return value']}\" if \"output\" in r else \"\") for r in saved[\"replayed on\"]]\n    print(f\"{name}: test {saved['test']}, P = {saved['inputs']['P']}, word {saved['contents']['word']}, confirmed {saved['confirmed']}\")\n    print(f\"    declared outputs: left {saved['left']['output']}, right {saved['right']['output']}\")\n    print(f\"    rows: {'; '.join(told)}\")\nresult[\"unconfirmed\"] = listed\nif not files[0][\"confirmed\"]:\n    result |= {\"verdict\": \"UNKNOWN\", \"kind\": \"replay\", \"reason\": f\"{result['reason']} when lifted, but {listed[0]['because']}\"}\n    for claim in result[\"claims\"]:\n        claim[\"status\"] = \"not proved\"\nprint(f\"result.json: verdict {result['verdict']}, unconfirmed {json.dumps(listed)}\")\n(target / \"result.json\").write_text(json.dumps(result, indent=1) + \"\\n\")\nmanifest = json.loads((target / \"manifest.json\").read_text())\nmanifest[\"files\"] = {p.relative_to(target).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(target.rglob(\"*\")) if p.is_file() and p.name != \"manifest.json\"}\n(target / \"manifest.json\").write_text(json.dumps(manifest))\nPYTHON\n\ncat > \"$WORK/starts.py\" <<'PYTHON'\n\"\"\"The manifest, and the state in which each function starts, for both files of a bundle. This part uses the reader of the tool.\"\"\"\nimport hashlib, json, pathlib, sys\nfrom invexalign.bundle import damaged, load_json, read\nfrom invexalign.replay import _sample\nfrom invexalign.traces import FLAGS, prepare, same_start\n\nfolder = pathlib.Path(sys.argv[1])\nbundle, samples = read(folder), {}\nprint(f\"files that the manifest does not describe: {damaged(folder)}\")\nfor name in bundle.examples:\n    samples[name] = _sample(bundle, load_json(folder / name))\n    for side, party in zip((\"left\", \"right\"), bundle.problem.parties):\n        state = prepare(bundle.problem, party, samples[name])\n        memory = [[place, first, bytes(state.memory[place][a] for a in range(first, end)).hex()] for place in sorted(state.layout) for first, end, _ in state.layout[place]]\n        registers = sorted([r, v] for r, v in state.registers.items() if r not in FLAGS)\n        whole = json.dumps([state.return_address, registers, memory]).encode()\n        print(f\"start of the {side} function in {name}: rdi {state.registers['rdi']:#x}, return address {state.return_address:#x}, all registers and bytes {hashlib.sha256(whole).hexdigest()}\")\nprint(f\"the same start for both functions: {same_start(bundle.problem, *samples.values())}\")\nPYTHON\n\none() {  # one REVISION FOLDER EXPECTED COMMAND: run a command with the code of one revision\n  echo \"[$1] \\$ $4\"\n  (cd \"$2\" && PYTHONPATH=$2/src bash -c \"$4\")\n  local status=$?\n  if [ \"$status\" = \"$3\" ]; then echo \"[$1] exit status $status\"; else echo \"[$1] exit status $status, and the review requires $3\"; fi\n  [ \"$1\" = this ] && [ \"$status\" != \"$3\" ] && wrong=1\n  [ \"$1\" = old ] && [ \"$status\" != \"$3\" ] && faults=$((faults + 1))\n  echo\n}\nhistory() {  # history TITLE STATUS_OF_THE_FIRST_FILE STATUS_OF_THE_SECOND_FILE FAULTS: how the review wants each to end, and how often the reviewed commit ends otherwise\n  number=$((number + 1)); faults=0\n  export BUNDLE=$WORK/history-$number\n  echo \"=== $1\"\n  \"$PYTHON\" -I \"$WORK/history.py\" \"$1\" \"$WORK/first\" \"$WORK/second\" \"$BUNDLE\"\n  PYTHONPATH=$ROOT/src \"$PYTHON\" \"$WORK/starts.py\" \"$BUNDLE\"\n  (cd \"$BUNDLE\" && sha256sum counterexample.json unconfirmed-1.json result.json manifest.json) | tee \"$WORK/before\"\n  echo\n  for FILE in counterexample.json unconfirmed-1.json; do\n    export FILE\n    [ \"$FILE\" = counterexample.json ] && expected=$2 || expected=$3\n    echo \"--- FILE=$FILE, required exit status: $expected\"\n    for mode in \"\" \" --native\"; do\n      one old \"$WORK/old\" \"$expected\" 'aligncheck replay \"$BUNDLE/$FILE\"'\"$mode\"\n      one this \"$ROOT\" \"$expected\" 'aligncheck replay \"$BUNDLE/$FILE\"'\"$mode\"\n    done\n  done\n  (cd \"$BUNDLE\" && sha256sum counterexample.json unconfirmed-1.json result.json manifest.json) > \"$WORK/after\"\n  cmp \"$WORK/before\" \"$WORK/after\" && echo \"all four files are as they were before these commands\" || wrong=1\n  echo \"the reviewed commit ends in another way $faults times, expected $4\"\n  [ \"$faults\" = \"$4\" ] || wrong=1\n  table=\"$table$1: counterexample.json $2, unconfirmed-1.json $3, on the reviewed commit $faults of 4 commands end otherwise\n\"\n  echo\n}\n\necho \"[old] is $OLD, the commit that was reviewed: $(cd \"$WORK/old\" && PYTHONPATH=$WORK/old/src \"$PYTHON\" -c 'import invexalign.replay as r; print(r.__file__)')\"\necho \"[this] is $(git rev-parse HEAD): $(PYTHONPATH=$ROOT/src \"$PYTHON\" -c 'import invexalign.replay as r; print(r.__file__)')\"\nsha256sum \"$CASE\" \"$WORK/old/src/invexalign/replay.py\" src/invexalign/replay.py\n\"$PYTHON\" --version\necho\necho '$ aligncheck verify \"$CASE\" --out \"$WORK/first\" --native'\nPYTHONPATH=$ROOT/src aligncheck verify \"$CASE\" --out \"$WORK/first\" --native\necho \"exit status $?, a genuine witness\"\necho\necho \"The same command, with a native engine that contradicts itself on the first input. So the witness that it writes is about the second one.\"\nPYTHONPATH=$ROOT/src:$ROOT/tests/contradiction INVEXALIGN_CONTRADICT=\"left first\" INVEXALIGN_CONTRADICT_LOG=$WORK/log aligncheck verify \"$CASE\" --out \"$WORK/second\" --native\necho \"exit status $?\"\necho\nnumber=0 table=\"\"\nhistory \"A5a\" 2 2 2\nhistory \"A5a, control: another input\" 2 0 0\nhistory \"A5b, control: the bit as it was\" 0 0 0\nhistory \"A5b\" 1 1 2\nhistory \"control: a conflict next to a claim on record\" 1 2 0\nhistory \"control: every engine was skipped in the other file\" 0 0 0\necho \"=== In short\"\nprintf '%s' \"$table\"\n[ \"$wrong\" = 0 ] && echo \"This commit ends every command as the review requires.\" || echo \"SOME COMMAND ENDED IN ANOTHER WAY.\"\nexit $wrong",
+     "started": "2026-12-30T17:17:35.118Z",
+     "exit status": 0,
+     "seconds": 37.9,
+     "log": "logs/follow-up/05-the-replay-commands-of-the-follow-up-on-both-commits.log",
+     "sha256": "f7306a2ae9fedca521f48074f096d13c2b645492a2be283131dc33ed187f00fd"
+    }
+   ]
+  },
+  {
+   "job": "import",
+   "started": "2026-12-30T17:55:13.722Z",
+   "ended": "2026-12-30T18:43:50.322Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-30T17:55:34.597Z",
+     "exit status": 0,
+     "seconds": 21.0,
+     "log": "logs/import/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "ee8a65b54cf82f4b3192314bcdb4a50358b0d52b84027b18cfefd384c13fa859"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-30T17:55:55.846Z",
+     "exit status": 0,
+     "seconds": 58.9,
+     "log": "logs/import/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "0e0c523d969b166fe2794a67711ec78f7f47fe89ce2ef9bc48e6ff778dfa9001"
+    },
+    {
+     "step": "Make the import again, build the programs again with the old compilers, and run P01 to P06",
+     "in the workflow": false,
+     "script": "make parity-prepare",
+     "started": "2026-12-30T17:56:55.005Z",
+     "exit status": 0,
+     "seconds": 1647.2,
+     "log": "logs/import/03-make-the-import-again-build-the-programs-again-with-the-old-.log",
+     "sha256": "f058144acd054d058416bb768bae060370908f7e5eb82c10176826df9a1a859e"
+    },
+    {
+     "step": "P01 to P06, test by test",
+     "in the workflow": false,
+     "script": ".venv/bin/python -m pytest -o addopts= -v tests/test_parity_listing.py",
+     "started": "2026-12-30T18:24:22.428Z",
+     "exit status": 0,
+     "seconds": 4.3,
+     "log": "logs/import/04-p01-to-p06-test-by-test.log",
+     "sha256": "3ffdd420a93339c9dad5f7b79159974326155592a1714f159822726cf072fbec"
+    },
+    {
+     "step": "The 59 comparisons with the tool as it was before this work",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/baseline.py --check",
+     "started": "2026-12-30T18:24:26.999Z",
+     "exit status": 0,
+     "seconds": 43.0,
+     "log": "logs/import/05-the-59-comparisons-with-the-tool-as-it-was-before-this-work.log",
+     "sha256": "dffe7af5a0e766b928830572f843e6bb4c84ae1a7c8f9eed011470f444ef4db5"
+    },
+    {
+     "step": "The report agrees with the records",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/report.py --check",
+     "started": "2026-12-30T18:25:10.169Z",
+     "exit status": 0,
+     "seconds": 1118.9,
+     "log": "logs/import/06-the-report-agrees-with-the-records.log",
+     "sha256": "352eeef4ecf375739a5abf4edadc72c3dd20147250d7226307c5bf035f3a4208"
+    },
+    {
+     "step": "The reference runs that are still pending",
+     "in the workflow": false,
+     "script": "python3 - <<'PYTHON'\nimport json\nfound = json.load(open('parity/attempts/ledger.json'))['summary']\nprint(found['attempted'], 'of 59 attempted:', ' '.join(found['main']))\nprint(len(found['pending']), 'pending:', ' '.join(found['pending']))\nassert found['attempted'] + len(found['pending']) == 59 and not set(found['main']) & set(found['pending'])\nPYTHON",
+     "started": "2026-12-30T18:43:49.156Z",
+     "exit status": 0,
+     "seconds": 0.2,
+     "log": "logs/import/07-the-reference-runs-that-are-still-pending.log",
+     "sha256": "ea7e52839559e9b74e06252371067febcf459968328d9cd1167ae29b50c36c1f"
+    }
+   ]
+  },
+  {
+   "job": "original-40",
+   "started": "2026-12-30T18:27:20.860Z",
+   "ended": "2026-12-30T19:05:55.413Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34",
+    "changed files before the first step": [],
+    "changed files after the last step": [
+     " M docs/benchmark.md"
+    ]
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-30T18:27:43.067Z",
+     "exit status": 0,
+     "seconds": 15.8,
+     "log": "logs/original-40/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "f534bfed7bedf76a47a988a3926a38aa31e9fd915d0575bf587d1e2555907276"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-30T18:27:59.064Z",
+     "exit status": 0,
+     "seconds": 37.5,
+     "log": "logs/original-40/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "Run the project's own 40 cases",
+     "in the workflow": false,
+     "script": "make report",
+     "started": "2026-12-30T18:28:36.782Z",
+     "exit status": 0,
+     "seconds": 2234.2,
+     "log": "logs/original-40/03-run-the-project-s-own-40-cases.log",
+     "sha256": "c6453e1b62f464e4cec4f426c65aa8cd31765842fa82d9384eaff60bc2eb1c6e"
+    },
+    {
+     "step": "Compare their outcomes, name by name, with those from before this work",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/suite.py",
+     "started": "2026-12-30T19:05:51.190Z",
+     "exit status": 0,
+     "seconds": 0.2,
+     "log": "logs/original-40/04-compare-their-outcomes-name-by-name-with-those-from-before-t.log",
+     "sha256": "4046ccb22987b4c14d8f2425b66fceffd8981942c3f866304ca0bdacca3aa069"
+    }
+   ]
+  }
+ ],
+ "ended": "2026-12-30T19:35:22.367Z",
+ "interrupted": [],
+ "done again": [
+  {
+   "job": "review-r",
+   "kept": "failed/review-r-1",
+   "started": "2026-12-30T17:25:05.741Z",
+   "ended": "2026-12-30T18:15:34.123Z",
+   "passed": false,
+   "failed steps": [
+    "R10, R11 and R12 as in PRs 2 and 3, on the code that had the fault and on this revision"
+   ]
+  }
+ ],
+ "tests": {
+  "tests": 6007,
+  "passed": 6007,
+  "failure": 0,
+  "error": 0,
+  "skipped": 0,
+  "not passed": []
+ }
+}

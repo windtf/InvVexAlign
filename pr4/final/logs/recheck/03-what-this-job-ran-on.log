@@ -1,0 +1,14 @@
+system: Ubuntu 24.04.5 LTS
+kernel: Linux 6.18.44-fc-v5796 x86_64
+processor: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 of 4 cores for this job
+processor features: fma sse4_2 popcnt avx f16c bmi1 avx2 bmi2 avx512f 
+memory: 16473216 kB
+virtualisation:  hypervisor, in a container
+ptrace_scope: no yama
+seccomp: 0
+user: uid=1001(runner) gid=1001(runner) groups=1001(runner)
+python: Python 3.12.3
+git: git version 2.43.0
+requirements.lock: 17a5221b2fed21b9fe51f08b3d2ee7c31d86a5f6fc4bf0c5de025f84fa08d814
+bitwuzla: 0.11.1
+bitwuzla program: 050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33

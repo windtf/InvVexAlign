@@ -1,0 +1,1545 @@
+{
+ "finding": "A6",
+ "title": "The benchmark believes such a difference, too",
+ "commits with the fault": [
+  "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5"
+ ],
+ "commits with the repair": [
+  "76938e7c68ec1d65404a3643196a6d420a69f325a614dc3e1fe46f9d2717824c"
+ ],
+ "tested commit": "8a2a17baf8d86e0df0eac897007d53fbafe7e98216be2962cfe26514a245f6c1",
+ "changed files in the checkout": [],
+ "files of the tests": {
+  "tests/contrary.py": "99a5d55165289dfe1a6333e1949da288f4e81d8c2bbe9eba5a7c00d2b459ddbe",
+  "tests/disposable.py": "d3283a23f809f85526b0bf5949aca08f4578c068a6cae970cb6d8ff657f63792",
+  "tests/records.py": "6f7978e6a7ddeae91a4c57020d9ba145186364946ddb6a83f338a4f4d2b2a373",
+  "tests/telling.py": "5cc25ed61f76af91d16978c057cfca8e277ffbb179db097d4a0e6386d79b4f2a",
+  "tests/test_r12.py": "cfc6b6cba34acc53a76bcacccabdf806685b3d41a2e64da84058ceee17fd9692",
+  "tests/test_saved_answers.py": "6c2013e565c26f9e08f9dbdddd2a51fff3dcd628b9ef2e0134a82fa962a97dab",
+  "tests/test_saved_witness.py": "3344836a36ffd8a16498bead44948f29760a984e250f20b195e0e54a44ad7fb4",
+  "tests/test_scored_witness.py": "d3479e4cb55222f3bf8317cae5904e5c60d43483e9414b96755d76a5619c4f84"
+ },
+ "taken along to the old commits": [
+  "tests/test_scored_witness.py",
+  "tests/test_saved_answers.py",
+  "tests/test_saved_witness.py",
+  "tests/witness",
+  "tests/test_r12.py",
+  "tests/disposable.py",
+  "tests/contrary.py",
+  "tests/records.py",
+  "tests/telling.py",
+  "tests/spying",
+  "tests/unaligned"
+ ],
+ "added to the old commits": {
+  "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {},
+  "8a2a17baf8d86e0df0eac897007d53fbafe7e98216be2962cfe26514a245f6c1": {}
+ },
+ "ran on": {
+  "python": "3.12.3",
+  "system": "Linux 6.18.44-fc-v5796 x86_64",
+  "solver": "050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33",
+  "requirements.lock": "17a5221b2fed21b9fe51f08b3d2ee7c31d86a5f6fc4bf0c5de025f84fa08d814",
+  "environment of the tests": {
+   "PYTHONPATH": "src of the folder that is tested",
+   "INVEXALIGN_BITWUZLA": "the solver above"
+  }
+ },
+ "folder": "the root of a checkout",
+ "command": "make review FINDING=A6",
+ "command on each side": "python -m pytest -q -o addopts= -p no:cacheprovider tests/test_scored_witness.py",
+ "tests": [
+  {
+   "identity": {
+    "row": "A6",
+    "test": "tests/test_scored_witness.py::test_a6_a_witness_that_contradicts_itself_counts_for_nothing",
+    "parameter": "left-native"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_scored_witness.py::test_a6_a_witness_that_contradicts_itself_counts_for_nothing[left-native]'",
+    "seconds": 63.28,
+    "command": [
+     "python -c 'import sys; sys.path.insert(0, '\"'\"'parity'\"'\"'); import candidate, json; found = candidate.standing('\"'\"'witnessed'\"'\"'); print(json.dumps([found['\"'\"'decisions'\"'\"'], found['\"'\"'attempts'\"'\"']]))'",
+     "python parity/report.py",
+     "python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending --dry-run",
+     "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending",
+     "python parity/candidate.py check --series witnessed"
+    ],
+    "exit status": [
+     0,
+     0,
+     0,
+     -9,
+     1
+    ]
+   },
+   "trigger": {
+    "changed": "one bit of what native returned for the left function: 0x90f104b6 is now 0x90f104b7",
+    "fixed": {
+     "source": "91b93456f0bc1198fa10d4c30ac01d0af0a113d7",
+     "plan": "c3048e6e3081cf45a38eb0ff687f805e0209b08c",
+     "frozen series": "5d2f66cc1c00889084227aad1f201b32ac97f99e",
+     "pins": "703b079d7223c89689203fd821d1720c4d41d568",
+     "inventory": "edd79a306f6a7745843e3b7e70d1db030873ed6f",
+     "ledger": "ccee4a53889464e15c62eb2b03b4f09515d802f6",
+     "launches": "93fa32a71dc05a8bfc9dd644b52defb18c79ac87",
+     "rules of the judge": "d781b776a28fc8bb4ff1ac2b51b541b309b45644",
+     "rules of the series": "8c8c123ec58996b598c40c0e064e2e7597f30fa1",
+     "rules of the history": "77a49989604382a1531fcc2ddbddab244024d21f",
+     "rules of the decision": "3dde6f7504f18463647ce29fbb112ecfe1a6a591",
+     "packed files": {
+      "20261230T171717Z-vdotr-gcc-wrong-sum-witnessed.tar.xz": "4205f2542461f2275957e46f0fe73d7d9171fa38b708563c37d84ce58e4a4498"
+     },
+     "the frozen command of the run": [
+      "{python}",
+      "-m",
+      "invexalign.cli",
+      "verify",
+      "{case}",
+      "--out",
+      "{attempt}/bundle",
+      "--timeout",
+      "{query_seconds}",
+      "--jobs",
+      "{jobs}",
+      "--native"
+     ]
+    },
+    "reached": {
+     "rows of the witness": [
+      [
+       "lifted",
+       "left",
+       "agrees",
+       "0x90f104b6"
+      ],
+      [
+       "unicorn",
+       "left",
+       "agrees",
+       "0x90f104b6"
+      ],
+      [
+       "native",
+       "left",
+       "agrees",
+       "0x90f104b7"
+      ],
+      [
+       "lifted",
+       "right",
+       "agrees",
+       "0xbfde360"
+      ],
+      [
+       "unicorn",
+       "right",
+       "agrees",
+       "0xbfde360"
+      ],
+      [
+       "native",
+       "right",
+       "agrees",
+       "0xbfde360"
+      ]
+     ],
+     "outputs": {
+      "left": "0x90f104b6",
+      "right": "0xbfde360"
+     }
+    }
+   },
+   "control and decision": {
+    "expected": "20261230T171717Z-vdotr-gcc-wrong-sum-witnessed settles nothing, a new run starts, and the audit turns the evidence down",
+    "control": "test_a6_the_intact_witness_counts",
+    "on the old code": {
+     "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {
+      "ended": "failure: AssertionError: candidate: the series witnessed, published in commit 4a9eadd64ceaf3db0547e312e5ae2e5efc09274f: 1 comparisons asked for, 1 attempts known 90c5dd69fd59963d490177f8be8ff74aa10436",
+      "command": [
+       "python -c 'import sys; sys.path.insert(0, '\"'\"'parity'\"'\"'); import candidate, json; found = candidate.standing('\"'\"'witnessed'\"'\"'); print(json.dumps([found['\"'\"'decisions'\"'\"'], found['\"'\"'attempts'\"'\"']]))'",
+       "python parity/report.py",
+       "python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending --dry-run",
+       "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending",
+       "python parity/candidate.py check --series witnessed"
+      ],
+      "exit status": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "said": [
+       [
+        "[{\"paper_example\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"strlen\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"aplas17\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc-wrong-lane\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-wrong-sum\": {\"counts\": \"20261230T171718Z-vdotr-gcc-wrong-sum-witnessed\", \"why\": \"\", \"excluded\": {}}, \"vdotr-llvm-wrong-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}}, [{\"attempt\": \"20261230T171718Z-vdotr-gcc-wrong-sum-witnessed\", \"comparison\": \"vdotr-gcc-wrong-sum\", \"budget\": \"standard\", \"on record\": true, \"its run said\": {\"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\"}, \"commit\": \"1c95eab17ad00c5675b4920ab3622b1cacb5490d\", \"used\": {\"started\": \"2026-12-30T17:17:18.901+00:00\", \"wall seconds\": 5.32, \"processor seconds\": 4.48, \"peak memory of the largest process kB\": 252200}, \"counters\": {\"tests\": {\"training\": 64, \"held-out\": 64}, \"training states\": 0, \"predicates tried\": 0, \"facts dropped\": 0, \"nodes\": 0, \"edges\": 0, \"facts kept\": 0, \"obligations\": {\"entry\": 3, \"exits\": 4}, \"obligations that hold\": 7, \"solver calls\": 7, \"solver seconds\": 0.121}, \"pack\": {\"sha256\": \"3c3840172b22f8cd3eaeeb8881158fe01d849b43ba683b1d310618315b70b011\", \"bytes\": 605084}, \"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\", \"claims\": [], \"obligations\": 7, \"assistance\": \"automatic\", \"checked\": \"2026-12-30T17:18:31+00:00\"}]]"
+       ],
+       [
+        "report: authors' checker 44 of 59 attempted, 3 proved",
+        "report: InvVexAlign 0 of 59 attempted, 0 proved",
+        "report: 20261230T171718Z-vdotr-gcc-wrong-sum-witnessed counts: DIFFERENT",
+        "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+        "report: all six gates are open"
+       ],
+       [
+        "candidate: vdotr-gcc-wrong-sum is settled by 20261230T171718Z-vdotr-gcc-wrong-sum-witnessed"
+       ],
+       [
+        "candidate: vdotr-gcc-wrong-sum is settled by 20261230T171718Z-vdotr-gcc-wrong-sum-witnessed",
+        "candidate: 0 of 0 as expected"
+       ],
+       [
+        "candidate: the series witnessed, published in commit 4a9eadd64ceaf3db0547e312e5ae2e5efc09274f: 1 comparisons asked for, 1 attempts known",
+        "  90c5dd69fd59963d490177f8be8ff74aa10436fb3bfe40c5840310ce012e3df4  parity/series/witnessed.json",
+        "  bab0c88b8419dd76f23e57e26af89a13f7e2e801bfbf7de2865c49fdfa12060d  parity/published/witnessed.json",
+        "  402beced9655e260d69c1d590fe5668a4ccf5dd07318273969be1cd39e1603bd  parity/attempts/candidate/witnessed.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T171718Z-vdotr-gcc-wrong-sum-witnessed: finished, DIFFERENT",
+        "candidate: 1 of 1 attempts of the series witnessed were judged afresh: 0 proofs, 1 differences, 0 without an answer, 0 rejected",
+        "candidate: 1 of 1 comparisons are settled, and there are 0 problems"
+       ]
+      ],
+      "reached": {
+       "rows of the witness": [
+        [
+         "lifted",
+         "left",
+         "agrees",
+         "0x90f104b6"
+        ],
+        [
+         "unicorn",
+         "left",
+         "agrees",
+         "0x90f104b6"
+        ],
+        [
+         "native",
+         "left",
+         "agrees",
+         "0x90f104b7"
+        ],
+        [
+         "lifted",
+         "right",
+         "agrees",
+         "0xbfde360"
+        ],
+        [
+         "unicorn",
+         "right",
+         "agrees",
+         "0xbfde360"
+        ],
+        [
+         "native",
+         "right",
+         "agrees",
+         "0xbfde360"
+        ]
+       ],
+       "outputs": {
+        "left": "0x90f104b6",
+        "right": "0xbfde360"
+       }
+      },
+      "selected": {
+       "the decision that all share": "20261230T171718Z-vdotr-gcc-wrong-sum-witnessed",
+       "the report": "20261230T171718Z-vdotr-gcc-wrong-sum-witnessed",
+       "the plan of the next runs": "20261230T171718Z-vdotr-gcc-wrong-sum-witnessed",
+       "the start of the next run": "20261230T171718Z-vdotr-gcc-wrong-sum-witnessed"
+      },
+      "launched": {}
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "[{\"paper_example\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"strlen\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"aplas17\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc-wrong-lane\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-wrong-sum\": {\"counts\": null, \"why\": \"invalid_evidence: the check without packages says: the record of native about the left function says that it agrees, but return value is 0x90f104b7 in its output, and 0x90f104b6 in the output of the function\", \"excluded\": {\"20261230T171717Z-vdotr-gcc-wrong-sum-witnessed\": \"invalid_evidence: the check without packages says: the record of native about the left function says that it agrees, but return value is 0x90f104b7 in its output, and 0x90f104b6 in the output of the function\"}}, \"vdotr-llvm-wrong-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}}, [{\"attempt\": \"20261230T171717Z-vdotr-gcc-wrong-sum-witnessed\", \"comparison\": \"vdotr-gcc-wrong-sum\", \"budget\": \"standard\", \"on record\": true, \"its run said\": {\"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\"}, \"commit\": \"5d1573b3a5b47cbe77b7ca39852d1267953deeac\", \"used\": {\"started\": \"2026-12-30T17:17:17.845+00:00\", \"wall seconds\": 5.21, \"processor seconds\": 4.31, \"peak memory of the largest process kB\": 252768}, \"counters\": {\"tests\": {\"training\": 64, \"held-out\": 64}, \"training states\": 0, \"predicates tried\": 0, \"facts dropped\": 0, \"nodes\": 0, \"edges\": 0, \"facts kept\": 0, \"obligations\": {\"entry\": 3, \"exits\": 4}, \"obligations that hold\": 7, \"solver calls\": 7, \"solver seconds\": 0.148}, \"pack\": {\"sha256\": \"4205f2542461f2275957e46f0fe73d7d9171fa38b708563c37d84ce58e4a4498\", \"bytes\": 604840}, \"state\": \"invalid_evidence\", \"reason\": \"the check without packages says: the record of native about the left function says that it agrees, but return value is 0x90f104b7 in its output, and 0x90f104b6 in the output of the function\", \"problems\": [\"the check without packages says: the record of native about the left function says that it agrees, but return value is 0x90f104b7 in its output, and 0x90f104b6 in the output of the function\", \"the check from the programs says: the record of native about the left function says that it agrees, but return value is 0x90f104b7 in its output, and 0x90f104b6 in the output of the function\"], \"checked\": \"2026-12-30T17:20:07+00:00\"}]]"
+      ],
+      [
+       "report: authors' checker 44 of 59 attempted, 3 proved",
+       "report: InvVexAlign 0 of 59 attempted, 0 proved",
+       "report: 20261230T171717Z-vdotr-gcc-wrong-sum-witnessed does not count. invalid_evidence: the check without packages says: the record of native about the left function says that it agrees, but return value is 0x90f104b7 in its output, and 0x90f104b6 in the output of the function",
+       "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3d, 2 hold by today's rules. They do not count for this version",
+       "report: all six gates are open"
+      ],
+      [
+       "candidate: vdotr-gcc-wrong-sum would run"
+      ],
+      [
+       "20261230T172100Z-vdotr-gcc-wrong-sum-witnessed",
+       "  $ aligncheck verify parity/cases/vdotr-gcc-wrong-sum.toml --out .tools/parity/candidate/attempts/20261230T172100Z-vdotr-gcc-wrong-sum-witnessed/bundle --timeout 60 --jobs 3 --native"
+      ],
+      [
+       "candidate: the series witnessed, published in commit 7ad328aeefb7c462963fb83e83c011b467e884b4: 1 comparisons asked for, 1 attempts known",
+       "  46e702286c265de48cb4bea2f0ecc790c7d74712b35a5a2b00c31b4571e1a54f  parity/series/witnessed.json",
+       "  274e39a079437af305a3c2279cfa839d3bdf3a40b734816d1d9e3ab5fab71bf9  parity/published/witnessed.json",
+       "  3209f45d7cb6766b4f09a6ef5f44e2d563c5f9a10075b2f986dc09f5faa57d5f  parity/attempts/candidate/witnessed.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T171717Z-vdotr-gcc-wrong-sum-witnessed: invalid_evidence: the check without packages says: the record of native about the left function says that it agrees, but return value is 0x90f104b7 in its output, and 0x90f104b6 in the output of the function",
+       "candidate: 20261230T171717Z-vdotr-gcc-wrong-sum-witnessed does not show what is on record. invalid_evidence: the check without packages says: the record of native about the left function says that it agrees, but return value is 0x90f104b7 in its output, and 0x90f104b6 in the output of the function",
+       "candidate: the series witnessed has no outcome of vdotr-gcc-wrong-sum that this check could look at. 20261230T171717Z-vdotr-gcc-wrong-sum-witnessed is invalid_evidence: the check without packages says: the record of native about the left function says that it agrees, but return value is 0x90f104b7 in its output, and 0x90f104b6 in the output of the function",
+       "candidate: 1 of 1 attempts of the series witnessed were judged afresh: 0 proofs, 0 differences, 0 without an answer, 1 rejected",
+       "candidate: of 1 comparisons that were asked for, 0 have an outcome that was checked just now",
+       "candidate: 0 of 1 comparisons are settled, and there are 2 problems"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {
+    "ledger row": {
+     "attempt": "20261230T171717Z-vdotr-gcc-wrong-sum-witnessed",
+     "comparison": "vdotr-gcc-wrong-sum",
+     "budget": "standard",
+     "state": "finished",
+     "verdict": "DIFFERENT",
+     "reason": "with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right",
+     "commit": "5d1573b3a5b47cbe77b7ca39852d1267953deeac",
+     "used": {
+      "started": "2026-12-30T17:17:17.845+00:00",
+      "wall seconds": 5.21,
+      "processor seconds": 4.31,
+      "peak memory of the largest process kB": 252768
+     },
+     "counters": {
+      "tests": {
+       "training": 64,
+       "held-out": 64
+      },
+      "training states": 0,
+      "predicates tried": 0,
+      "facts dropped": 0,
+      "nodes": 0,
+      "edges": 0,
+      "facts kept": 0,
+      "obligations": {
+       "entry": 3,
+       "exits": 4
+      },
+      "obligations that hold": 7,
+      "solver calls": 7,
+      "solver seconds": 0.148
+     },
+     "pack": {
+      "sha256": "4205f2542461f2275957e46f0fe73d7d9171fa38b708563c37d84ce58e4a4498",
+      "bytes": 604840
+     }
+    },
+    "packed file": "4205f2542461f2275957e46f0fe73d7d9171fa38b708563c37d84ce58e4a4498"
+   },
+   "more": {
+    "selected": {
+     "the decision that all share": null,
+     "the report": null,
+     "the plan of the next runs": null,
+     "the start of the next run": null
+    },
+    "launched": {
+     "the start of the next run": [
+      "invexalign.cli verify parity/cases/vdotr-gcc-wrong-sum.toml"
+     ]
+    }
+   }
+  },
+  {
+   "identity": {
+    "row": "A6",
+    "test": "tests/test_scored_witness.py::test_a6_a_witness_that_contradicts_itself_counts_for_nothing",
+    "parameter": "left-unicorn"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_scored_witness.py::test_a6_a_witness_that_contradicts_itself_counts_for_nothing[left-unicorn]'",
+    "seconds": 70.82,
+    "command": [
+     "python -c 'import sys; sys.path.insert(0, '\"'\"'parity'\"'\"'); import candidate, json; found = candidate.standing('\"'\"'witnessed'\"'\"'); print(json.dumps([found['\"'\"'decisions'\"'\"'], found['\"'\"'attempts'\"'\"']]))'",
+     "python parity/report.py",
+     "python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending --dry-run",
+     "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending",
+     "python parity/candidate.py check --series witnessed"
+    ],
+    "exit status": [
+     0,
+     0,
+     0,
+     -9,
+     1
+    ]
+   },
+   "trigger": {
+    "changed": "one bit of what unicorn returned for the left function: 0x90f104b6 is now 0x90f104b7",
+    "fixed": {
+     "source": "91b93456f0bc1198fa10d4c30ac01d0af0a113d7",
+     "plan": "c3048e6e3081cf45a38eb0ff687f805e0209b08c",
+     "frozen series": "5d2f66cc1c00889084227aad1f201b32ac97f99e",
+     "pins": "8d7a82cdad2a5ebb48321c0ff65fe18429666f19",
+     "inventory": "77b3fd78cde26a22b953e95b483473176b5ecce4",
+     "ledger": "b41e9f88f3f19a5482c4c9eab4d1d30dce1d8d0e",
+     "launches": "93fa32a71dc05a8bfc9dd644b52defb18c79ac87",
+     "rules of the judge": "d781b776a28fc8bb4ff1ac2b51b541b309b45644",
+     "rules of the series": "8c8c123ec58996b598c40c0e064e2e7597f30fa1",
+     "rules of the history": "77a49989604382a1531fcc2ddbddab244024d21f",
+     "rules of the decision": "3dde6f7504f18463647ce29fbb112ecfe1a6a591",
+     "packed files": {
+      "20261230T171717Z-vdotr-gcc-wrong-sum-witnessed.tar.xz": "e57c2547348dd79d115fa16913d43f9ea51fc3aa76b50c65a41706252315cf49"
+     },
+     "the frozen command of the run": [
+      "{python}",
+      "-m",
+      "invexalign.cli",
+      "verify",
+      "{case}",
+      "--out",
+      "{attempt}/bundle",
+      "--timeout",
+      "{query_seconds}",
+      "--jobs",
+      "{jobs}",
+      "--native"
+     ]
+    },
+    "reached": {
+     "rows of the witness": [
+      [
+       "lifted",
+       "left",
+       "agrees",
+       "0x90f104b6"
+      ],
+      [
+       "unicorn",
+       "left",
+       "agrees",
+       "0x90f104b7"
+      ],
+      [
+       "native",
+       "left",
+       "agrees",
+       "0x90f104b6"
+      ],
+      [
+       "lifted",
+       "right",
+       "agrees",
+       "0xbfde360"
+      ],
+      [
+       "unicorn",
+       "right",
+       "agrees",
+       "0xbfde360"
+      ],
+      [
+       "native",
+       "right",
+       "agrees",
+       "0xbfde360"
+      ]
+     ],
+     "outputs": {
+      "left": "0x90f104b6",
+      "right": "0xbfde360"
+     }
+    }
+   },
+   "control and decision": {
+    "expected": "20261230T171717Z-vdotr-gcc-wrong-sum-witnessed settles nothing, a new run starts, and the audit turns the evidence down",
+    "control": "test_a6_the_intact_witness_counts",
+    "on the old code": {
+     "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {
+      "ended": "passed",
+      "command": [
+       "python -c 'import sys; sys.path.insert(0, '\"'\"'parity'\"'\"'); import candidate, json; found = candidate.standing('\"'\"'witnessed'\"'\"'); print(json.dumps([found['\"'\"'decisions'\"'\"'], found['\"'\"'attempts'\"'\"']]))'",
+       "python parity/report.py",
+       "python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending --dry-run",
+       "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending",
+       "python parity/candidate.py check --series witnessed"
+      ],
+      "exit status": [
+       0,
+       0,
+       0,
+       -9,
+       1
+      ],
+      "said": [
+       [
+        "[{\"paper_example\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"strlen\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"aplas17\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc-wrong-lane\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-wrong-sum\": {\"counts\": null, \"why\": \"invalid_evidence: the check from the programs says: the run of the left function on unicorn has another entry for 'output' than was recorded\", \"excluded\": {\"20261230T171718Z-vdotr-gcc-wrong-sum-witnessed\": \"invalid_evidence: the check from the programs says: the run of the left function on unicorn has another entry for 'output' than was recorded\"}}, \"vdotr-llvm-wrong-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}}, [{\"attempt\": \"20261230T171718Z-vdotr-gcc-wrong-sum-witnessed\", \"comparison\": \"vdotr-gcc-wrong-sum\", \"budget\": \"standard\", \"on record\": true, \"its run said\": {\"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\"}, \"commit\": \"1c95eab17ad00c5675b4920ab3622b1cacb5490d\", \"used\": {\"started\": \"2026-12-30T17:17:18.901+00:00\", \"wall seconds\": 5.32, \"processor seconds\": 4.48, \"peak memory of the largest process kB\": 252200}, \"counters\": {\"tests\": {\"training\": 64, \"held-out\": 64}, \"training states\": 0, \"predicates tried\": 0, \"facts dropped\": 0, \"nodes\": 0, \"edges\": 0, \"facts kept\": 0, \"obligations\": {\"entry\": 3, \"exits\": 4}, \"obligations that hold\": 7, \"solver calls\": 7, \"solver seconds\": 0.121}, \"pack\": {\"sha256\": \"e64a2b740b58b97cb391d3526937901438404b965f790cf1e16a7730b1c8970e\", \"bytes\": 605140}, \"state\": \"invalid_evidence\", \"reason\": \"the check from the programs says: the run of the left function on unicorn has another entry for 'output' than was recorded\", \"problems\": [\"the check from the programs says: the run of the left function on unicorn has another entry for 'output' than was recorded\"], \"checked\": \"2026-12-30T17:18:01+00:00\"}]]"
+       ],
+       [
+        "report: authors' checker 44 of 59 attempted, 3 proved",
+        "report: InvVexAlign 0 of 59 attempted, 0 proved",
+        "report: 20261230T171718Z-vdotr-gcc-wrong-sum-witnessed does not count. invalid_evidence: the check from the programs says: the run of the left function on unicorn has another entry for 'output' than was recorded",
+        "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+        "report: all six gates are open"
+       ],
+       [
+        "candidate: vdotr-gcc-wrong-sum would run"
+       ],
+       [
+        "20261230T171817Z-vdotr-gcc-wrong-sum-witnessed",
+        "  $ aligncheck verify parity/cases/vdotr-gcc-wrong-sum.toml --out .tools/parity/candidate/attempts/20261230T171817Z-vdotr-gcc-wrong-sum-witnessed/bundle --timeout 60 --jobs 3 --native"
+       ],
+       [
+        "candidate: the series witnessed, published in commit 93780a54610a08c196e507aa895fba71edff081f: 1 comparisons asked for, 1 attempts known",
+        "  90c5dd69fd59963d490177f8be8ff74aa10436fb3bfe40c5840310ce012e3df4  parity/series/witnessed.json",
+        "  bdb529e4c555c443e9868bb882274ee1c231e0be3233e500a76cbac434b9f0d2  parity/published/witnessed.json",
+        "  2c575cede430a9f33408942ff757610dd39caee1995099d41c1f87a3f29ce32f  parity/attempts/candidate/witnessed.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T171718Z-vdotr-gcc-wrong-sum-witnessed: invalid_evidence: the check from the programs says: the run of the left function on unicorn has another entry for 'output' than was recorded",
+        "candidate: 20261230T171718Z-vdotr-gcc-wrong-sum-witnessed does not show what is on record. invalid_evidence: the check from the programs says: the run of the left function on unicorn has another entry for 'output' than was recorded",
+        "candidate: 1 of 1 attempts of the series witnessed were judged afresh: 0 proofs, 0 differences, 0 without an answer, 1 rejected",
+        "candidate: 0 of 1 comparisons are settled, and there are 1 problems"
+       ]
+      ],
+      "reached": {
+       "rows of the witness": [
+        [
+         "lifted",
+         "left",
+         "agrees",
+         "0x90f104b6"
+        ],
+        [
+         "unicorn",
+         "left",
+         "agrees",
+         "0x90f104b7"
+        ],
+        [
+         "native",
+         "left",
+         "agrees",
+         "0x90f104b6"
+        ],
+        [
+         "lifted",
+         "right",
+         "agrees",
+         "0xbfde360"
+        ],
+        [
+         "unicorn",
+         "right",
+         "agrees",
+         "0xbfde360"
+        ],
+        [
+         "native",
+         "right",
+         "agrees",
+         "0xbfde360"
+        ]
+       ],
+       "outputs": {
+        "left": "0x90f104b6",
+        "right": "0xbfde360"
+       }
+      }
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "[{\"paper_example\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"strlen\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"aplas17\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc-wrong-lane\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-wrong-sum\": {\"counts\": null, \"why\": \"invalid_evidence: the check without packages says: the record of unicorn about the left function says that it agrees, but return value is 0x90f104b7 in its output, and 0x90f104b6 in the output of the function\", \"excluded\": {\"20261230T171717Z-vdotr-gcc-wrong-sum-witnessed\": \"invalid_evidence: the check without packages says: the record of unicorn about the left function says that it agrees, but return value is 0x90f104b7 in its output, and 0x90f104b6 in the output of the function\"}}, \"vdotr-llvm-wrong-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}}, [{\"attempt\": \"20261230T171717Z-vdotr-gcc-wrong-sum-witnessed\", \"comparison\": \"vdotr-gcc-wrong-sum\", \"budget\": \"standard\", \"on record\": true, \"its run said\": {\"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\"}, \"commit\": \"5d1573b3a5b47cbe77b7ca39852d1267953deeac\", \"used\": {\"started\": \"2026-12-30T17:17:17.845+00:00\", \"wall seconds\": 5.21, \"processor seconds\": 4.31, \"peak memory of the largest process kB\": 252768}, \"counters\": {\"tests\": {\"training\": 64, \"held-out\": 64}, \"training states\": 0, \"predicates tried\": 0, \"facts dropped\": 0, \"nodes\": 0, \"edges\": 0, \"facts kept\": 0, \"obligations\": {\"entry\": 3, \"exits\": 4}, \"obligations that hold\": 7, \"solver calls\": 7, \"solver seconds\": 0.148}, \"pack\": {\"sha256\": \"e57c2547348dd79d115fa16913d43f9ea51fc3aa76b50c65a41706252315cf49\", \"bytes\": 605076}, \"state\": \"invalid_evidence\", \"reason\": \"the check without packages says: the record of unicorn about the left function says that it agrees, but return value is 0x90f104b7 in its output, and 0x90f104b6 in the output of the function\", \"problems\": [\"the check without packages says: the record of unicorn about the left function says that it agrees, but return value is 0x90f104b7 in its output, and 0x90f104b6 in the output of the function\", \"the check from the programs says: the record of unicorn about the left function says that it agrees, but return value is 0x90f104b7 in its output, and 0x90f104b6 in the output of the function\", \"the check from the programs says: the run of the left function on unicorn has another entry for 'output' than was recorded\"], \"checked\": \"2026-12-30T17:18:58+00:00\"}]]"
+      ],
+      [
+       "report: authors' checker 44 of 59 attempted, 3 proved",
+       "report: InvVexAlign 0 of 59 attempted, 0 proved",
+       "report: 20261230T171717Z-vdotr-gcc-wrong-sum-witnessed does not count. invalid_evidence: the check without packages says: the record of unicorn about the left function says that it agrees, but return value is 0x90f104b7 in its output, and 0x90f104b6 in the output of the function",
+       "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3d, 2 hold by today's rules. They do not count for this version",
+       "report: all six gates are open"
+      ],
+      [
+       "candidate: vdotr-gcc-wrong-sum would run"
+      ],
+      [
+       "20261230T171958Z-vdotr-gcc-wrong-sum-witnessed",
+       "  $ aligncheck verify parity/cases/vdotr-gcc-wrong-sum.toml --out .tools/parity/candidate/attempts/20261230T171958Z-vdotr-gcc-wrong-sum-witnessed/bundle --timeout 60 --jobs 3 --native"
+      ],
+      [
+       "candidate: the series witnessed, published in commit 2932483abae9dc28ea415239749d23ac71c5961c: 1 comparisons asked for, 1 attempts known",
+       "  46e702286c265de48cb4bea2f0ecc790c7d74712b35a5a2b00c31b4571e1a54f  parity/series/witnessed.json",
+       "  6fb1730eccfac0665bcc4e80a34c8de314872ac134fe80a382a9773ef8298947  parity/published/witnessed.json",
+       "  42f58bb4ab68fe72297ad4d7497a2244297881245ff5b8029436d777a03b272e  parity/attempts/candidate/witnessed.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T171717Z-vdotr-gcc-wrong-sum-witnessed: invalid_evidence: the check without packages says: the record of unicorn about the left function says that it agrees, but return value is 0x90f104b7 in its output, and 0x90f104b6 in the output of the function",
+       "candidate: 20261230T171717Z-vdotr-gcc-wrong-sum-witnessed does not show what is on record. invalid_evidence: the check without packages says: the record of unicorn about the left function says that it agrees, but return value is 0x90f104b7 in its output, and 0x90f104b6 in the output of the function",
+       "candidate: the series witnessed has no outcome of vdotr-gcc-wrong-sum that this check could look at. 20261230T171717Z-vdotr-gcc-wrong-sum-witnessed is invalid_evidence: the check without packages says: the record of unicorn about the left function says that it agrees, but return value is 0x90f104b7 in its output, and 0x90f104b6 in the output of the function",
+       "candidate: 1 of 1 attempts of the series witnessed were judged afresh: 0 proofs, 0 differences, 0 without an answer, 1 rejected",
+       "candidate: of 1 comparisons that were asked for, 0 have an outcome that was checked just now",
+       "candidate: 0 of 1 comparisons are settled, and there are 2 problems"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {
+    "ledger row": {
+     "attempt": "20261230T171717Z-vdotr-gcc-wrong-sum-witnessed",
+     "comparison": "vdotr-gcc-wrong-sum",
+     "budget": "standard",
+     "state": "finished",
+     "verdict": "DIFFERENT",
+     "reason": "with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right",
+     "commit": "5d1573b3a5b47cbe77b7ca39852d1267953deeac",
+     "used": {
+      "started": "2026-12-30T17:17:17.845+00:00",
+      "wall seconds": 5.21,
+      "processor seconds": 4.31,
+      "peak memory of the largest process kB": 252768
+     },
+     "counters": {
+      "tests": {
+       "training": 64,
+       "held-out": 64
+      },
+      "training states": 0,
+      "predicates tried": 0,
+      "facts dropped": 0,
+      "nodes": 0,
+      "edges": 0,
+      "facts kept": 0,
+      "obligations": {
+       "entry": 3,
+       "exits": 4
+      },
+      "obligations that hold": 7,
+      "solver calls": 7,
+      "solver seconds": 0.148
+     },
+     "pack": {
+      "sha256": "e57c2547348dd79d115fa16913d43f9ea51fc3aa76b50c65a41706252315cf49",
+      "bytes": 605076
+     }
+    },
+    "packed file": "e57c2547348dd79d115fa16913d43f9ea51fc3aa76b50c65a41706252315cf49"
+   },
+   "more": {
+    "selected": {
+     "the decision that all share": null,
+     "the report": null,
+     "the plan of the next runs": null,
+     "the start of the next run": null
+    },
+    "launched": {
+     "the start of the next run": [
+      "invexalign.cli verify parity/cases/vdotr-gcc-wrong-sum.toml"
+     ]
+    }
+   }
+  },
+  {
+   "identity": {
+    "row": "A6",
+    "test": "tests/test_scored_witness.py::test_a6_a_witness_that_contradicts_itself_counts_for_nothing",
+    "parameter": "right-native"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_scored_witness.py::test_a6_a_witness_that_contradicts_itself_counts_for_nothing[right-native]'",
+    "seconds": 59.14,
+    "command": [
+     "python -c 'import sys; sys.path.insert(0, '\"'\"'parity'\"'\"'); import candidate, json; found = candidate.standing('\"'\"'witnessed'\"'\"'); print(json.dumps([found['\"'\"'decisions'\"'\"'], found['\"'\"'attempts'\"'\"']]))'",
+     "python parity/report.py",
+     "python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending --dry-run",
+     "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending",
+     "python parity/candidate.py check --series witnessed"
+    ],
+    "exit status": [
+     0,
+     0,
+     0,
+     -9,
+     1
+    ]
+   },
+   "trigger": {
+    "changed": "one bit of what native returned for the right function: 0xbfde360 is now 0xbfde361",
+    "fixed": {
+     "source": "91b93456f0bc1198fa10d4c30ac01d0af0a113d7",
+     "plan": "c3048e6e3081cf45a38eb0ff687f805e0209b08c",
+     "frozen series": "5d2f66cc1c00889084227aad1f201b32ac97f99e",
+     "pins": "32df56b8124559a3445af4e69dcb85230abaa3b9",
+     "inventory": "6d0a405655e3fbdbebf6a5c08f64fa6d43d34d22",
+     "ledger": "ebfd0a1ede53f7a397f6c5cfa7869631e69a7045",
+     "launches": "93fa32a71dc05a8bfc9dd644b52defb18c79ac87",
+     "rules of the judge": "d781b776a28fc8bb4ff1ac2b51b541b309b45644",
+     "rules of the series": "8c8c123ec58996b598c40c0e064e2e7597f30fa1",
+     "rules of the history": "77a49989604382a1531fcc2ddbddab244024d21f",
+     "rules of the decision": "3dde6f7504f18463647ce29fbb112ecfe1a6a591",
+     "packed files": {
+      "20261230T171717Z-vdotr-gcc-wrong-sum-witnessed.tar.xz": "30262a58050d0aed1093ca09717fa42cb4d0ba7a858afb8003063bd17c3ff580"
+     },
+     "the frozen command of the run": [
+      "{python}",
+      "-m",
+      "invexalign.cli",
+      "verify",
+      "{case}",
+      "--out",
+      "{attempt}/bundle",
+      "--timeout",
+      "{query_seconds}",
+      "--jobs",
+      "{jobs}",
+      "--native"
+     ]
+    },
+    "reached": {
+     "rows of the witness": [
+      [
+       "lifted",
+       "left",
+       "agrees",
+       "0x90f104b6"
+      ],
+      [
+       "unicorn",
+       "left",
+       "agrees",
+       "0x90f104b6"
+      ],
+      [
+       "native",
+       "left",
+       "agrees",
+       "0x90f104b6"
+      ],
+      [
+       "lifted",
+       "right",
+       "agrees",
+       "0xbfde360"
+      ],
+      [
+       "unicorn",
+       "right",
+       "agrees",
+       "0xbfde360"
+      ],
+      [
+       "native",
+       "right",
+       "agrees",
+       "0xbfde361"
+      ]
+     ],
+     "outputs": {
+      "left": "0x90f104b6",
+      "right": "0xbfde360"
+     }
+    }
+   },
+   "control and decision": {
+    "expected": "20261230T171717Z-vdotr-gcc-wrong-sum-witnessed settles nothing, a new run starts, and the audit turns the evidence down",
+    "control": "test_a6_the_intact_witness_counts",
+    "on the old code": {
+     "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {
+      "ended": "failure: AssertionError: candidate: the series witnessed, published in commit f8b8d060dd21b5ae74f81e0c251427e1fcaec0f4: 1 comparisons asked for, 1 attempts known 90c5dd69fd59963d490177f8be8ff74aa10436",
+      "command": [
+       "python -c 'import sys; sys.path.insert(0, '\"'\"'parity'\"'\"'); import candidate, json; found = candidate.standing('\"'\"'witnessed'\"'\"'); print(json.dumps([found['\"'\"'decisions'\"'\"'], found['\"'\"'attempts'\"'\"']]))'",
+       "python parity/report.py",
+       "python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending --dry-run",
+       "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending",
+       "python parity/candidate.py check --series witnessed"
+      ],
+      "exit status": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "said": [
+       [
+        "[{\"paper_example\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"strlen\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"aplas17\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc-wrong-lane\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-wrong-sum\": {\"counts\": \"20261230T171718Z-vdotr-gcc-wrong-sum-witnessed\", \"why\": \"\", \"excluded\": {}}, \"vdotr-llvm-wrong-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}}, [{\"attempt\": \"20261230T171718Z-vdotr-gcc-wrong-sum-witnessed\", \"comparison\": \"vdotr-gcc-wrong-sum\", \"budget\": \"standard\", \"on record\": true, \"its run said\": {\"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\"}, \"commit\": \"1c95eab17ad00c5675b4920ab3622b1cacb5490d\", \"used\": {\"started\": \"2026-12-30T17:17:18.901+00:00\", \"wall seconds\": 5.32, \"processor seconds\": 4.48, \"peak memory of the largest process kB\": 252200}, \"counters\": {\"tests\": {\"training\": 64, \"held-out\": 64}, \"training states\": 0, \"predicates tried\": 0, \"facts dropped\": 0, \"nodes\": 0, \"edges\": 0, \"facts kept\": 0, \"obligations\": {\"entry\": 3, \"exits\": 4}, \"obligations that hold\": 7, \"solver calls\": 7, \"solver seconds\": 0.121}, \"pack\": {\"sha256\": \"09a2f808b4b89e029d0c7dce83a036aaaf1b260af73434afad549ace9ce75ece\", \"bytes\": 605032}, \"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\", \"claims\": [], \"obligations\": 7, \"assistance\": \"automatic\", \"checked\": \"2026-12-30T17:19:24+00:00\"}]]"
+       ],
+       [
+        "report: authors' checker 44 of 59 attempted, 3 proved",
+        "report: InvVexAlign 0 of 59 attempted, 0 proved",
+        "report: 20261230T171718Z-vdotr-gcc-wrong-sum-witnessed counts: DIFFERENT",
+        "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+        "report: all six gates are open"
+       ],
+       [
+        "candidate: vdotr-gcc-wrong-sum is settled by 20261230T171718Z-vdotr-gcc-wrong-sum-witnessed"
+       ],
+       [
+        "candidate: vdotr-gcc-wrong-sum is settled by 20261230T171718Z-vdotr-gcc-wrong-sum-witnessed",
+        "candidate: 0 of 0 as expected"
+       ],
+       [
+        "candidate: the series witnessed, published in commit f8b8d060dd21b5ae74f81e0c251427e1fcaec0f4: 1 comparisons asked for, 1 attempts known",
+        "  90c5dd69fd59963d490177f8be8ff74aa10436fb3bfe40c5840310ce012e3df4  parity/series/witnessed.json",
+        "  f961f00e4dccba91aeb0d64cbdf4af34ccdb359c323d053114900238460d444f  parity/published/witnessed.json",
+        "  fa081c872df3c3a9f315a3331aa22dc581ffeb9c81a96d484ea0b6117d7ac01f  parity/attempts/candidate/witnessed.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T171718Z-vdotr-gcc-wrong-sum-witnessed: finished, DIFFERENT",
+        "candidate: 1 of 1 attempts of the series witnessed were judged afresh: 0 proofs, 1 differences, 0 without an answer, 0 rejected",
+        "candidate: 1 of 1 comparisons are settled, and there are 0 problems"
+       ]
+      ],
+      "reached": {
+       "rows of the witness": [
+        [
+         "lifted",
+         "left",
+         "agrees",
+         "0x90f104b6"
+        ],
+        [
+         "unicorn",
+         "left",
+         "agrees",
+         "0x90f104b6"
+        ],
+        [
+         "native",
+         "left",
+         "agrees",
+         "0x90f104b6"
+        ],
+        [
+         "lifted",
+         "right",
+         "agrees",
+         "0xbfde360"
+        ],
+        [
+         "unicorn",
+         "right",
+         "agrees",
+         "0xbfde360"
+        ],
+        [
+         "native",
+         "right",
+         "agrees",
+         "0xbfde361"
+        ]
+       ],
+       "outputs": {
+        "left": "0x90f104b6",
+        "right": "0xbfde360"
+       }
+      },
+      "selected": {
+       "the decision that all share": "20261230T171718Z-vdotr-gcc-wrong-sum-witnessed",
+       "the report": "20261230T171718Z-vdotr-gcc-wrong-sum-witnessed",
+       "the plan of the next runs": "20261230T171718Z-vdotr-gcc-wrong-sum-witnessed",
+       "the start of the next run": "20261230T171718Z-vdotr-gcc-wrong-sum-witnessed"
+      },
+      "launched": {}
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "[{\"paper_example\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"strlen\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"aplas17\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc-wrong-lane\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-wrong-sum\": {\"counts\": null, \"why\": \"invalid_evidence: the check without packages says: the record of native about the right function says that it agrees, but return value is 0xbfde361 in its output, and 0xbfde360 in the output of the function\", \"excluded\": {\"20261230T171717Z-vdotr-gcc-wrong-sum-witnessed\": \"invalid_evidence: the check without packages says: the record of native about the right function says that it agrees, but return value is 0xbfde361 in its output, and 0xbfde360 in the output of the function\"}}, \"vdotr-llvm-wrong-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}}, [{\"attempt\": \"20261230T171717Z-vdotr-gcc-wrong-sum-witnessed\", \"comparison\": \"vdotr-gcc-wrong-sum\", \"budget\": \"standard\", \"on record\": true, \"its run said\": {\"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\"}, \"commit\": \"5d1573b3a5b47cbe77b7ca39852d1267953deeac\", \"used\": {\"started\": \"2026-12-30T17:17:17.845+00:00\", \"wall seconds\": 5.21, \"processor seconds\": 4.31, \"peak memory of the largest process kB\": 252768}, \"counters\": {\"tests\": {\"training\": 64, \"held-out\": 64}, \"training states\": 0, \"predicates tried\": 0, \"facts dropped\": 0, \"nodes\": 0, \"edges\": 0, \"facts kept\": 0, \"obligations\": {\"entry\": 3, \"exits\": 4}, \"obligations that hold\": 7, \"solver calls\": 7, \"solver seconds\": 0.148}, \"pack\": {\"sha256\": \"30262a58050d0aed1093ca09717fa42cb4d0ba7a858afb8003063bd17c3ff580\", \"bytes\": 604976}, \"state\": \"invalid_evidence\", \"reason\": \"the check without packages says: the record of native about the right function says that it agrees, but return value is 0xbfde361 in its output, and 0xbfde360 in the output of the function\", \"problems\": [\"the check without packages says: the record of native about the right function says that it agrees, but return value is 0xbfde361 in its output, and 0xbfde360 in the output of the function\", \"the check from the programs says: the record of native about the right function says that it agrees, but return value is 0xbfde361 in its output, and 0xbfde360 in the output of the function\"], \"checked\": \"2026-12-30T17:22:20+00:00\"}]]"
+      ],
+      [
+       "report: authors' checker 44 of 59 attempted, 3 proved",
+       "report: InvVexAlign 0 of 59 attempted, 0 proved",
+       "report: 20261230T171717Z-vdotr-gcc-wrong-sum-witnessed does not count. invalid_evidence: the check without packages says: the record of native about the right function says that it agrees, but return value is 0xbfde361 in its output, and 0xbfde360 in the output of the function",
+       "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3d, 2 hold by today's rules. They do not count for this version",
+       "report: all six gates are open"
+      ],
+      [
+       "candidate: vdotr-gcc-wrong-sum would run"
+      ],
+      [
+       "20261230T172311Z-vdotr-gcc-wrong-sum-witnessed",
+       "  $ aligncheck verify parity/cases/vdotr-gcc-wrong-sum.toml --out .tools/parity/candidate/attempts/20261230T172311Z-vdotr-gcc-wrong-sum-witnessed/bundle --timeout 60 --jobs 3 --native"
+      ],
+      [
+       "candidate: the series witnessed, published in commit 42a97d6d5078fb990be21aa4fb0a00d834102b8e: 1 comparisons asked for, 1 attempts known",
+       "  46e702286c265de48cb4bea2f0ecc790c7d74712b35a5a2b00c31b4571e1a54f  parity/series/witnessed.json",
+       "  265c8c37c5c4ee1c57e39350871b7f30bd31b0456ac874ae60acbce62fcb7a62  parity/published/witnessed.json",
+       "  7f111679423a9f92b7cff0529bfe635959cfe7e22925482096818b3c27394e9a  parity/attempts/candidate/witnessed.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T171717Z-vdotr-gcc-wrong-sum-witnessed: invalid_evidence: the check without packages says: the record of native about the right function says that it agrees, but return value is 0xbfde361 in its output, and 0xbfde360 in the output of the function",
+       "candidate: 20261230T171717Z-vdotr-gcc-wrong-sum-witnessed does not show what is on record. invalid_evidence: the check without packages says: the record of native about the right function says that it agrees, but return value is 0xbfde361 in its output, and 0xbfde360 in the output of the function",
+       "candidate: the series witnessed has no outcome of vdotr-gcc-wrong-sum that this check could look at. 20261230T171717Z-vdotr-gcc-wrong-sum-witnessed is invalid_evidence: the check without packages says: the record of native about the right function says that it agrees, but return value is 0xbfde361 in its output, and 0xbfde360 in the output of the function",
+       "candidate: 1 of 1 attempts of the series witnessed were judged afresh: 0 proofs, 0 differences, 0 without an answer, 1 rejected",
+       "candidate: of 1 comparisons that were asked for, 0 have an outcome that was checked just now",
+       "candidate: 0 of 1 comparisons are settled, and there are 2 problems"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {
+    "ledger row": {
+     "attempt": "20261230T171717Z-vdotr-gcc-wrong-sum-witnessed",
+     "comparison": "vdotr-gcc-wrong-sum",
+     "budget": "standard",
+     "state": "finished",
+     "verdict": "DIFFERENT",
+     "reason": "with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right",
+     "commit": "5d1573b3a5b47cbe77b7ca39852d1267953deeac",
+     "used": {
+      "started": "2026-12-30T17:17:17.845+00:00",
+      "wall seconds": 5.21,
+      "processor seconds": 4.31,
+      "peak memory of the largest process kB": 252768
+     },
+     "counters": {
+      "tests": {
+       "training": 64,
+       "held-out": 64
+      },
+      "training states": 0,
+      "predicates tried": 0,
+      "facts dropped": 0,
+      "nodes": 0,
+      "edges": 0,
+      "facts kept": 0,
+      "obligations": {
+       "entry": 3,
+       "exits": 4
+      },
+      "obligations that hold": 7,
+      "solver calls": 7,
+      "solver seconds": 0.148
+     },
+     "pack": {
+      "sha256": "30262a58050d0aed1093ca09717fa42cb4d0ba7a858afb8003063bd17c3ff580",
+      "bytes": 604976
+     }
+    },
+    "packed file": "30262a58050d0aed1093ca09717fa42cb4d0ba7a858afb8003063bd17c3ff580"
+   },
+   "more": {
+    "selected": {
+     "the decision that all share": null,
+     "the report": null,
+     "the plan of the next runs": null,
+     "the start of the next run": null
+    },
+    "launched": {
+     "the start of the next run": [
+      "invexalign.cli verify parity/cases/vdotr-gcc-wrong-sum.toml"
+     ]
+    }
+   }
+  },
+  {
+   "identity": {
+    "row": "A6",
+    "test": "tests/test_scored_witness.py::test_a6_a_witness_that_contradicts_itself_counts_for_nothing",
+    "parameter": "right-unicorn"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_scored_witness.py::test_a6_a_witness_that_contradicts_itself_counts_for_nothing[right-unicorn]'",
+    "seconds": 69.82,
+    "command": [
+     "python -c 'import sys; sys.path.insert(0, '\"'\"'parity'\"'\"'); import candidate, json; found = candidate.standing('\"'\"'witnessed'\"'\"'); print(json.dumps([found['\"'\"'decisions'\"'\"'], found['\"'\"'attempts'\"'\"']]))'",
+     "python parity/report.py",
+     "python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending --dry-run",
+     "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending",
+     "python parity/candidate.py check --series witnessed"
+    ],
+    "exit status": [
+     0,
+     0,
+     0,
+     -9,
+     1
+    ]
+   },
+   "trigger": {
+    "changed": "one bit of what unicorn returned for the right function: 0xbfde360 is now 0xbfde361",
+    "fixed": {
+     "source": "91b93456f0bc1198fa10d4c30ac01d0af0a113d7",
+     "plan": "c3048e6e3081cf45a38eb0ff687f805e0209b08c",
+     "frozen series": "5d2f66cc1c00889084227aad1f201b32ac97f99e",
+     "pins": "5c2b42ebb586657075f5afd43987f639c5e4f58a",
+     "inventory": "8f3d5a34268f33300cc2efb733c4a8dadb152e1d",
+     "ledger": "cb96f8df8984dcde111618f15c3d54e9a4225e54",
+     "launches": "93fa32a71dc05a8bfc9dd644b52defb18c79ac87",
+     "rules of the judge": "d781b776a28fc8bb4ff1ac2b51b541b309b45644",
+     "rules of the series": "8c8c123ec58996b598c40c0e064e2e7597f30fa1",
+     "rules of the history": "77a49989604382a1531fcc2ddbddab244024d21f",
+     "rules of the decision": "3dde6f7504f18463647ce29fbb112ecfe1a6a591",
+     "packed files": {
+      "20261230T171717Z-vdotr-gcc-wrong-sum-witnessed.tar.xz": "ffb6e893d6d08e5f3e690b7e4853fc619b4eaa9ec329f85f717877f82def1a76"
+     },
+     "the frozen command of the run": [
+      "{python}",
+      "-m",
+      "invexalign.cli",
+      "verify",
+      "{case}",
+      "--out",
+      "{attempt}/bundle",
+      "--timeout",
+      "{query_seconds}",
+      "--jobs",
+      "{jobs}",
+      "--native"
+     ]
+    },
+    "reached": {
+     "rows of the witness": [
+      [
+       "lifted",
+       "left",
+       "agrees",
+       "0x90f104b6"
+      ],
+      [
+       "unicorn",
+       "left",
+       "agrees",
+       "0x90f104b6"
+      ],
+      [
+       "native",
+       "left",
+       "agrees",
+       "0x90f104b6"
+      ],
+      [
+       "lifted",
+       "right",
+       "agrees",
+       "0xbfde360"
+      ],
+      [
+       "unicorn",
+       "right",
+       "agrees",
+       "0xbfde361"
+      ],
+      [
+       "native",
+       "right",
+       "agrees",
+       "0xbfde360"
+      ]
+     ],
+     "outputs": {
+      "left": "0x90f104b6",
+      "right": "0xbfde360"
+     }
+    }
+   },
+   "control and decision": {
+    "expected": "20261230T171717Z-vdotr-gcc-wrong-sum-witnessed settles nothing, a new run starts, and the audit turns the evidence down",
+    "control": "test_a6_the_intact_witness_counts",
+    "on the old code": {
+     "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {
+      "ended": "passed",
+      "command": [
+       "python -c 'import sys; sys.path.insert(0, '\"'\"'parity'\"'\"'); import candidate, json; found = candidate.standing('\"'\"'witnessed'\"'\"'); print(json.dumps([found['\"'\"'decisions'\"'\"'], found['\"'\"'attempts'\"'\"']]))'",
+       "python parity/report.py",
+       "python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending --dry-run",
+       "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending",
+       "python parity/candidate.py check --series witnessed"
+      ],
+      "exit status": [
+       0,
+       0,
+       0,
+       -9,
+       1
+      ],
+      "said": [
+       [
+        "[{\"paper_example\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"strlen\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"aplas17\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc-wrong-lane\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-wrong-sum\": {\"counts\": null, \"why\": \"invalid_evidence: the check from the programs says: the run of the right function on unicorn has another entry for 'output' than was recorded\", \"excluded\": {\"20261230T171718Z-vdotr-gcc-wrong-sum-witnessed\": \"invalid_evidence: the check from the programs says: the run of the right function on unicorn has another entry for 'output' than was recorded\"}}, \"vdotr-llvm-wrong-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}}, [{\"attempt\": \"20261230T171718Z-vdotr-gcc-wrong-sum-witnessed\", \"comparison\": \"vdotr-gcc-wrong-sum\", \"budget\": \"standard\", \"on record\": true, \"its run said\": {\"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\"}, \"commit\": \"1c95eab17ad00c5675b4920ab3622b1cacb5490d\", \"used\": {\"started\": \"2026-12-30T17:17:18.901+00:00\", \"wall seconds\": 5.32, \"processor seconds\": 4.48, \"peak memory of the largest process kB\": 252200}, \"counters\": {\"tests\": {\"training\": 64, \"held-out\": 64}, \"training states\": 0, \"predicates tried\": 0, \"facts dropped\": 0, \"nodes\": 0, \"edges\": 0, \"facts kept\": 0, \"obligations\": {\"entry\": 3, \"exits\": 4}, \"obligations that hold\": 7, \"solver calls\": 7, \"solver seconds\": 0.121}, \"pack\": {\"sha256\": \"520fbf51c77cc0dfc89074823163c68db17e524e45762970f497dd7974f26e79\", \"bytes\": 605276}, \"state\": \"invalid_evidence\", \"reason\": \"the check from the programs says: the run of the right function on unicorn has another entry for 'output' than was recorded\", \"problems\": [\"the check from the programs says: the run of the right function on unicorn has another entry for 'output' than was recorded\"], \"checked\": \"2026-12-30T17:18:59+00:00\"}]]"
+       ],
+       [
+        "report: authors' checker 44 of 59 attempted, 3 proved",
+        "report: InvVexAlign 0 of 59 attempted, 0 proved",
+        "report: 20261230T171718Z-vdotr-gcc-wrong-sum-witnessed does not count. invalid_evidence: the check from the programs says: the run of the right function on unicorn has another entry for 'output' than was recorded",
+        "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+        "report: all six gates are open"
+       ],
+       [
+        "candidate: vdotr-gcc-wrong-sum would run"
+       ],
+       [
+        "20261230T171914Z-vdotr-gcc-wrong-sum-witnessed",
+        "  $ aligncheck verify parity/cases/vdotr-gcc-wrong-sum.toml --out .tools/parity/candidate/attempts/20261230T171914Z-vdotr-gcc-wrong-sum-witnessed/bundle --timeout 60 --jobs 3 --native"
+       ],
+       [
+        "candidate: the series witnessed, published in commit b02638ff582e8c5303be0fe9c5d832f5568f27bc: 1 comparisons asked for, 1 attempts known",
+        "  90c5dd69fd59963d490177f8be8ff74aa10436fb3bfe40c5840310ce012e3df4  parity/series/witnessed.json",
+        "  0482435bf08385bfc20da7caf93a5345bafce89f8c8e99a31216e4a7834bdc9e  parity/published/witnessed.json",
+        "  6f42fa02f38517dd21f889b8f0aaeb61ab2159413308783b4a1cc1685aa7f3f9  parity/attempts/candidate/witnessed.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T171718Z-vdotr-gcc-wrong-sum-witnessed: invalid_evidence: the check from the programs says: the run of the right function on unicorn has another entry for 'output' than was recorded",
+        "candidate: 20261230T171718Z-vdotr-gcc-wrong-sum-witnessed does not show what is on record. invalid_evidence: the check from the programs says: the run of the right function on unicorn has another entry for 'output' than was recorded",
+        "candidate: 1 of 1 attempts of the series witnessed were judged afresh: 0 proofs, 0 differences, 0 without an answer, 1 rejected",
+        "candidate: 0 of 1 comparisons are settled, and there are 1 problems"
+       ]
+      ],
+      "reached": {
+       "rows of the witness": [
+        [
+         "lifted",
+         "left",
+         "agrees",
+         "0x90f104b6"
+        ],
+        [
+         "unicorn",
+         "left",
+         "agrees",
+         "0x90f104b6"
+        ],
+        [
+         "native",
+         "left",
+         "agrees",
+         "0x90f104b6"
+        ],
+        [
+         "lifted",
+         "right",
+         "agrees",
+         "0xbfde360"
+        ],
+        [
+         "unicorn",
+         "right",
+         "agrees",
+         "0xbfde361"
+        ],
+        [
+         "native",
+         "right",
+         "agrees",
+         "0xbfde360"
+        ]
+       ],
+       "outputs": {
+        "left": "0x90f104b6",
+        "right": "0xbfde360"
+       }
+      }
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "[{\"paper_example\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"strlen\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"aplas17\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc-wrong-lane\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-wrong-sum\": {\"counts\": null, \"why\": \"invalid_evidence: the check without packages says: the record of unicorn about the right function says that it agrees, but return value is 0xbfde361 in its output, and 0xbfde360 in the output of the function\", \"excluded\": {\"20261230T171717Z-vdotr-gcc-wrong-sum-witnessed\": \"invalid_evidence: the check without packages says: the record of unicorn about the right function says that it agrees, but return value is 0xbfde361 in its output, and 0xbfde360 in the output of the function\"}}, \"vdotr-llvm-wrong-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}}, [{\"attempt\": \"20261230T171717Z-vdotr-gcc-wrong-sum-witnessed\", \"comparison\": \"vdotr-gcc-wrong-sum\", \"budget\": \"standard\", \"on record\": true, \"its run said\": {\"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\"}, \"commit\": \"5d1573b3a5b47cbe77b7ca39852d1267953deeac\", \"used\": {\"started\": \"2026-12-30T17:17:17.845+00:00\", \"wall seconds\": 5.21, \"processor seconds\": 4.31, \"peak memory of the largest process kB\": 252768}, \"counters\": {\"tests\": {\"training\": 64, \"held-out\": 64}, \"training states\": 0, \"predicates tried\": 0, \"facts dropped\": 0, \"nodes\": 0, \"edges\": 0, \"facts kept\": 0, \"obligations\": {\"entry\": 3, \"exits\": 4}, \"obligations that hold\": 7, \"solver calls\": 7, \"solver seconds\": 0.148}, \"pack\": {\"sha256\": \"ffb6e893d6d08e5f3e690b7e4853fc619b4eaa9ec329f85f717877f82def1a76\", \"bytes\": 605108}, \"state\": \"invalid_evidence\", \"reason\": \"the check without packages says: the record of unicorn about the right function says that it agrees, but return value is 0xbfde361 in its output, and 0xbfde360 in the output of the function\", \"problems\": [\"the check without packages says: the record of unicorn about the right function says that it agrees, but return value is 0xbfde361 in its output, and 0xbfde360 in the output of the function\", \"the check from the programs says: the record of unicorn about the right function says that it agrees, but return value is 0xbfde361 in its output, and 0xbfde360 in the output of the function\", \"the check from the programs says: the run of the right function on unicorn has another entry for 'output' than was recorded\"], \"checked\": \"2026-12-30T17:21:10+00:00\"}]]"
+      ],
+      [
+       "report: authors' checker 44 of 59 attempted, 3 proved",
+       "report: InvVexAlign 0 of 59 attempted, 0 proved",
+       "report: 20261230T171717Z-vdotr-gcc-wrong-sum-witnessed does not count. invalid_evidence: the check without packages says: the record of unicorn about the right function says that it agrees, but return value is 0xbfde361 in its output, and 0xbfde360 in the output of the function",
+       "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3d, 2 hold by today's rules. They do not count for this version",
+       "report: all six gates are open"
+      ],
+      [
+       "candidate: vdotr-gcc-wrong-sum would run"
+      ],
+      [
+       "20261230T172206Z-vdotr-gcc-wrong-sum-witnessed",
+       "  $ aligncheck verify parity/cases/vdotr-gcc-wrong-sum.toml --out .tools/parity/candidate/attempts/20261230T172206Z-vdotr-gcc-wrong-sum-witnessed/bundle --timeout 60 --jobs 3 --native"
+      ],
+      [
+       "candidate: the series witnessed, published in commit 7d83a2932cdb2f08da9fc6c57e9c9a5ae7ae66ed: 1 comparisons asked for, 1 attempts known",
+       "  46e702286c265de48cb4bea2f0ecc790c7d74712b35a5a2b00c31b4571e1a54f  parity/series/witnessed.json",
+       "  2195456425e20d0513353ac71f66f93912e0c1f5a3dfe96bae79f13d1a418290  parity/published/witnessed.json",
+       "  1ddc4b3f2dfaa33c247f50ed8c0820880e61352a11f43638b25613e4984a1eda  parity/attempts/candidate/witnessed.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T171717Z-vdotr-gcc-wrong-sum-witnessed: invalid_evidence: the check without packages says: the record of unicorn about the right function says that it agrees, but return value is 0xbfde361 in its output, and 0xbfde360 in the output of the function",
+       "candidate: 20261230T171717Z-vdotr-gcc-wrong-sum-witnessed does not show what is on record. invalid_evidence: the check without packages says: the record of unicorn about the right function says that it agrees, but return value is 0xbfde361 in its output, and 0xbfde360 in the output of the function",
+       "candidate: the series witnessed has no outcome of vdotr-gcc-wrong-sum that this check could look at. 20261230T171717Z-vdotr-gcc-wrong-sum-witnessed is invalid_evidence: the check without packages says: the record of unicorn about the right function says that it agrees, but return value is 0xbfde361 in its output, and 0xbfde360 in the output of the function",
+       "candidate: 1 of 1 attempts of the series witnessed were judged afresh: 0 proofs, 0 differences, 0 without an answer, 1 rejected",
+       "candidate: of 1 comparisons that were asked for, 0 have an outcome that was checked just now",
+       "candidate: 0 of 1 comparisons are settled, and there are 2 problems"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {
+    "ledger row": {
+     "attempt": "20261230T171717Z-vdotr-gcc-wrong-sum-witnessed",
+     "comparison": "vdotr-gcc-wrong-sum",
+     "budget": "standard",
+     "state": "finished",
+     "verdict": "DIFFERENT",
+     "reason": "with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right",
+     "commit": "5d1573b3a5b47cbe77b7ca39852d1267953deeac",
+     "used": {
+      "started": "2026-12-30T17:17:17.845+00:00",
+      "wall seconds": 5.21,
+      "processor seconds": 4.31,
+      "peak memory of the largest process kB": 252768
+     },
+     "counters": {
+      "tests": {
+       "training": 64,
+       "held-out": 64
+      },
+      "training states": 0,
+      "predicates tried": 0,
+      "facts dropped": 0,
+      "nodes": 0,
+      "edges": 0,
+      "facts kept": 0,
+      "obligations": {
+       "entry": 3,
+       "exits": 4
+      },
+      "obligations that hold": 7,
+      "solver calls": 7,
+      "solver seconds": 0.148
+     },
+     "pack": {
+      "sha256": "ffb6e893d6d08e5f3e690b7e4853fc619b4eaa9ec329f85f717877f82def1a76",
+      "bytes": 605108
+     }
+    },
+    "packed file": "ffb6e893d6d08e5f3e690b7e4853fc619b4eaa9ec329f85f717877f82def1a76"
+   },
+   "more": {
+    "selected": {
+     "the decision that all share": null,
+     "the report": null,
+     "the plan of the next runs": null,
+     "the start of the next run": null
+    },
+    "launched": {
+     "the start of the next run": [
+      "invexalign.cli verify parity/cases/vdotr-gcc-wrong-sum.toml"
+     ]
+    }
+   }
+  },
+  {
+   "identity": {
+    "row": "A6",
+    "test": "tests/test_scored_witness.py::test_a6_the_intact_witness_counts",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_scored_witness.py::test_a6_the_intact_witness_counts'",
+    "seconds": 97.03,
+    "command": [
+     "python -c 'import sys; sys.path.insert(0, '\"'\"'parity'\"'\"'); import candidate, json; found = candidate.standing('\"'\"'witnessed'\"'\"'); print(json.dumps([found['\"'\"'decisions'\"'\"'], found['\"'\"'attempts'\"'\"']]))'",
+     "python parity/report.py",
+     "python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending --dry-run",
+     "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending",
+     "python parity/candidate.py check --series witnessed"
+    ],
+    "exit status": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "trigger": {
+    "changed": "nothing",
+    "fixed": {
+     "source": "91b93456f0bc1198fa10d4c30ac01d0af0a113d7",
+     "plan": "c3048e6e3081cf45a38eb0ff687f805e0209b08c",
+     "frozen series": "5d2f66cc1c00889084227aad1f201b32ac97f99e",
+     "pins": "b3533acea8eccb9415873eb6015ae531aa6d44c4",
+     "inventory": "ebf3d5980c3f629a931a44a063fcc1703cd9616e",
+     "ledger": "fcca509b4f09db9ed57ec7fbddbe3b4e7eba9f8e",
+     "launches": "93fa32a71dc05a8bfc9dd644b52defb18c79ac87",
+     "rules of the judge": "d781b776a28fc8bb4ff1ac2b51b541b309b45644",
+     "rules of the series": "8c8c123ec58996b598c40c0e064e2e7597f30fa1",
+     "rules of the history": "77a49989604382a1531fcc2ddbddab244024d21f",
+     "rules of the decision": "3dde6f7504f18463647ce29fbb112ecfe1a6a591",
+     "packed files": {
+      "20261230T171717Z-vdotr-gcc-wrong-sum-witnessed.tar.xz": "a3332c86a8899ccd5db1ce07061f37a3fb95062648c2046a9c2d25627c639cc8"
+     },
+     "the frozen command of the run": [
+      "{python}",
+      "-m",
+      "invexalign.cli",
+      "verify",
+      "{case}",
+      "--out",
+      "{attempt}/bundle",
+      "--timeout",
+      "{query_seconds}",
+      "--jobs",
+      "{jobs}",
+      "--native"
+     ]
+    },
+    "reached": {
+     "rows of the witness": [
+      [
+       "lifted",
+       "left",
+       "agrees",
+       "0x90f104b6"
+      ],
+      [
+       "unicorn",
+       "left",
+       "agrees",
+       "0x90f104b6"
+      ],
+      [
+       "native",
+       "left",
+       "agrees",
+       "0x90f104b6"
+      ],
+      [
+       "lifted",
+       "right",
+       "agrees",
+       "0xbfde360"
+      ],
+      [
+       "unicorn",
+       "right",
+       "agrees",
+       "0xbfde360"
+      ],
+      [
+       "native",
+       "right",
+       "agrees",
+       "0xbfde360"
+      ]
+     ],
+     "outputs": {
+      "left": "0x90f104b6",
+      "right": "0xbfde360"
+     }
+    }
+   },
+   "control and decision": {
+    "expected": "20261230T171717Z-vdotr-gcc-wrong-sum-witnessed settles the comparison, nothing runs again, and the audit passes",
+    "control": "itself",
+    "on the old code": {
+     "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {
+      "ended": "passed",
+      "command": [
+       "python -c 'import sys; sys.path.insert(0, '\"'\"'parity'\"'\"'); import candidate, json; found = candidate.standing('\"'\"'witnessed'\"'\"'); print(json.dumps([found['\"'\"'decisions'\"'\"'], found['\"'\"'attempts'\"'\"']]))'",
+       "python parity/report.py",
+       "python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending --dry-run",
+       "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run vdotr-gcc --variant wrong-sum --series witnessed --pending",
+       "python parity/candidate.py check --series witnessed"
+      ],
+      "exit status": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "said": [
+       [
+        "[{\"paper_example\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"strlen\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"aplas17\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc-wrong-lane\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-wrong-sum\": {\"counts\": \"20261230T171718Z-vdotr-gcc-wrong-sum-witnessed\", \"why\": \"\", \"excluded\": {}}, \"vdotr-llvm-wrong-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}}, [{\"attempt\": \"20261230T171718Z-vdotr-gcc-wrong-sum-witnessed\", \"comparison\": \"vdotr-gcc-wrong-sum\", \"budget\": \"standard\", \"on record\": true, \"its run said\": {\"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\"}, \"commit\": \"1c95eab17ad00c5675b4920ab3622b1cacb5490d\", \"used\": {\"started\": \"2026-12-30T17:17:18.901+00:00\", \"wall seconds\": 5.32, \"processor seconds\": 4.48, \"peak memory of the largest process kB\": 252200}, \"counters\": {\"tests\": {\"training\": 64, \"held-out\": 64}, \"training states\": 0, \"predicates tried\": 0, \"facts dropped\": 0, \"nodes\": 0, \"edges\": 0, \"facts kept\": 0, \"obligations\": {\"entry\": 3, \"exits\": 4}, \"obligations that hold\": 7, \"solver calls\": 7, \"solver seconds\": 0.121}, \"pack\": {\"sha256\": \"97974d2863fe329c8d023b1a7a94f95f28e0c75de3b30edacdb39be96dfec8cc\", \"bytes\": 605124}, \"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\", \"claims\": [], \"obligations\": 7, \"assistance\": \"automatic\", \"checked\": \"2026-12-30T17:17:29+00:00\"}]]"
+       ],
+       [
+        "report: authors' checker 44 of 59 attempted, 3 proved",
+        "report: InvVexAlign 0 of 59 attempted, 0 proved",
+        "report: 20261230T171718Z-vdotr-gcc-wrong-sum-witnessed counts: DIFFERENT",
+        "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+        "report: all six gates are open"
+       ],
+       [
+        "candidate: vdotr-gcc-wrong-sum is settled by 20261230T171718Z-vdotr-gcc-wrong-sum-witnessed"
+       ],
+       [
+        "candidate: vdotr-gcc-wrong-sum is settled by 20261230T171718Z-vdotr-gcc-wrong-sum-witnessed",
+        "candidate: 0 of 0 as expected"
+       ],
+       [
+        "candidate: the series witnessed, published in commit 7c5d2afcf4a57434e52f9d3b3e97ed6e12156b25: 1 comparisons asked for, 1 attempts known",
+        "  90c5dd69fd59963d490177f8be8ff74aa10436fb3bfe40c5840310ce012e3df4  parity/series/witnessed.json",
+        "  76dcd68c18e82f93cd842a6cb0484383fef7df25f141b61bc7a9fae5fb062b55  parity/published/witnessed.json",
+        "  9a9cdd15067af3f7d73f978ef9c21262238080410f2d73e8d3d0d8a4288fd95d  parity/attempts/candidate/witnessed.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T171718Z-vdotr-gcc-wrong-sum-witnessed: finished, DIFFERENT",
+        "candidate: 1 of 1 attempts of the series witnessed were judged afresh: 0 proofs, 1 differences, 0 without an answer, 0 rejected",
+        "candidate: 1 of 1 comparisons are settled, and there are 0 problems"
+       ]
+      ],
+      "reached": {
+       "rows of the witness": [
+        [
+         "lifted",
+         "left",
+         "agrees",
+         "0x90f104b6"
+        ],
+        [
+         "unicorn",
+         "left",
+         "agrees",
+         "0x90f104b6"
+        ],
+        [
+         "native",
+         "left",
+         "agrees",
+         "0x90f104b6"
+        ],
+        [
+         "lifted",
+         "right",
+         "agrees",
+         "0xbfde360"
+        ],
+        [
+         "unicorn",
+         "right",
+         "agrees",
+         "0xbfde360"
+        ],
+        [
+         "native",
+         "right",
+         "agrees",
+         "0xbfde360"
+        ]
+       ],
+       "outputs": {
+        "left": "0x90f104b6",
+        "right": "0xbfde360"
+       }
+      },
+      "selected": {
+       "the decision that all share": "20261230T171718Z-vdotr-gcc-wrong-sum-witnessed",
+       "the report": "20261230T171718Z-vdotr-gcc-wrong-sum-witnessed",
+       "the plan of the next runs": "20261230T171718Z-vdotr-gcc-wrong-sum-witnessed",
+       "the start of the next run": "20261230T171718Z-vdotr-gcc-wrong-sum-witnessed"
+      }
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "[{\"paper_example\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"strlen\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"aplas17\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s112-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s121-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1221-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s122-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s127-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1281-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s1351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s162-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s173-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s176-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s2244-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s243-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s3251-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s351-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s452-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s453-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"sum1d-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvts-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vpvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-gcc\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vtvtv-llvm\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"s000-gcc-wrong-lane\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-llvm-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}, \"vdotr-gcc-wrong-sum\": {\"counts\": \"20261230T171717Z-vdotr-gcc-wrong-sum-witnessed\", \"why\": \"\", \"excluded\": {}}, \"vdotr-llvm-wrong-sum\": {\"counts\": null, \"why\": \"no attempt\", \"excluded\": {}}}, [{\"attempt\": \"20261230T171717Z-vdotr-gcc-wrong-sum-witnessed\", \"comparison\": \"vdotr-gcc-wrong-sum\", \"budget\": \"standard\", \"on record\": true, \"its run said\": {\"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\"}, \"commit\": \"5d1573b3a5b47cbe77b7ca39852d1267953deeac\", \"used\": {\"started\": \"2026-12-30T17:17:17.845+00:00\", \"wall seconds\": 5.21, \"processor seconds\": 4.31, \"peak memory of the largest process kB\": 252768}, \"counters\": {\"tests\": {\"training\": 64, \"held-out\": 64}, \"training states\": 0, \"predicates tried\": 0, \"facts dropped\": 0, \"nodes\": 0, \"edges\": 0, \"facts kept\": 0, \"obligations\": {\"entry\": 3, \"exits\": 4}, \"obligations that hold\": 7, \"solver calls\": 7, \"solver seconds\": 0.148}, \"pack\": {\"sha256\": \"a3332c86a8899ccd5db1ce07061f37a3fb95062648c2046a9c2d25627c639cc8\", \"bytes\": 605060}, \"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\", \"claims\": [], \"obligations\": 7, \"assistance\": \"automatic\", \"checked\": \"2026-12-30T17:17:30+00:00\"}]]"
+      ],
+      [
+       "report: authors' checker 44 of 59 attempted, 3 proved",
+       "report: InvVexAlign 0 of 59 attempted, 0 proved",
+       "report: 20261230T171717Z-vdotr-gcc-wrong-sum-witnessed counts: DIFFERENT",
+       "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3d, 2 hold by today's rules. They do not count for this version",
+       "report: all six gates are open"
+      ],
+      [
+       "candidate: vdotr-gcc-wrong-sum is settled by 20261230T171717Z-vdotr-gcc-wrong-sum-witnessed"
+      ],
+      [
+       "candidate: vdotr-gcc-wrong-sum is settled by 20261230T171717Z-vdotr-gcc-wrong-sum-witnessed",
+       "candidate: 0 of 0 as expected"
+      ],
+      [
+       "candidate: the series witnessed, published in commit 3755c2d160f2f6e5b9e4c1d8d9c1507facf95225: 1 comparisons asked for, 1 attempts known",
+       "  46e702286c265de48cb4bea2f0ecc790c7d74712b35a5a2b00c31b4571e1a54f  parity/series/witnessed.json",
+       "  e6a828842b04b25ff1c541e47dc5757ae563276704147c6e97294a2089fbe3fe  parity/published/witnessed.json",
+       "  5d00a75552874bccc8bfabd82bb3fcf0f5d652e3ace926229dff73d9f7518597  parity/attempts/candidate/witnessed.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T171717Z-vdotr-gcc-wrong-sum-witnessed: finished, DIFFERENT",
+       "candidate: 1 of 1 attempts of the series witnessed were judged afresh: 0 proofs, 1 differences, 0 without an answer, 0 rejected",
+       "candidate: of 1 comparisons that were asked for, 1 have an outcome that was checked just now",
+       "candidate: 1 of 1 comparisons are settled, and there are 0 problems"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {
+    "ledger row": {
+     "attempt": "20261230T171717Z-vdotr-gcc-wrong-sum-witnessed",
+     "comparison": "vdotr-gcc-wrong-sum",
+     "budget": "standard",
+     "state": "finished",
+     "verdict": "DIFFERENT",
+     "reason": "with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right",
+     "commit": "5d1573b3a5b47cbe77b7ca39852d1267953deeac",
+     "used": {
+      "started": "2026-12-30T17:17:17.845+00:00",
+      "wall seconds": 5.21,
+      "processor seconds": 4.31,
+      "peak memory of the largest process kB": 252768
+     },
+     "counters": {
+      "tests": {
+       "training": 64,
+       "held-out": 64
+      },
+      "training states": 0,
+      "predicates tried": 0,
+      "facts dropped": 0,
+      "nodes": 0,
+      "edges": 0,
+      "facts kept": 0,
+      "obligations": {
+       "entry": 3,
+       "exits": 4
+      },
+      "obligations that hold": 7,
+      "solver calls": 7,
+      "solver seconds": 0.148
+     },
+     "pack": {
+      "sha256": "a3332c86a8899ccd5db1ce07061f37a3fb95062648c2046a9c2d25627c639cc8",
+      "bytes": 605060
+     }
+    },
+    "packed file": "a3332c86a8899ccd5db1ce07061f37a3fb95062648c2046a9c2d25627c639cc8"
+   },
+   "more": {
+    "selected": {
+     "the decision that all share": "20261230T171717Z-vdotr-gcc-wrong-sum-witnessed",
+     "the report": "20261230T171717Z-vdotr-gcc-wrong-sum-witnessed",
+     "the plan of the next runs": "20261230T171717Z-vdotr-gcc-wrong-sum-witnessed",
+     "the start of the next run": "20261230T171717Z-vdotr-gcc-wrong-sum-witnessed"
+    },
+    "launched": {}
+   }
+  }
+ ]
+}

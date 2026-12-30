@@ -1,0 +1,82 @@
+{
+ "revision": "1f89bfed344d86586c7e66376627196df9ac6395c0a87d4d157188956ceab2f8",
+ "base": "74a7285ac60d8b511af069b956f00ddb17b7229d02fce686f31b1cf753b53e69",
+ "the base is an ancestor": true,
+ "runner": "e6d2677230b78976a3a52f84ed8bb119cd42165dfdcfb581dcfd26621f661382",
+ "started": "2026-12-30T13:48:25.542Z",
+ "left out": [
+  "follow-up",
+  "import",
+  "recheck",
+  "records",
+  "review-a",
+  "review-b",
+  "review-first",
+  "review-later",
+  "review-r",
+  "review-second",
+  "third-review",
+  "verify"
+ ],
+ "jobs": [
+  {
+   "job": "original-40",
+   "started": "2026-12-30T13:48:25.704Z",
+   "ended": "2026-12-30T14:34:35.243Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "1f89bfed344d86586c7e66376627196df9ac6395c0a87d4d157188956ceab2f8",
+    "changed files before the first step": [],
+    "changed files after the last step": [
+     " M docs/benchmark.md"
+    ]
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-30T13:48:31.757Z",
+     "exit status": 0,
+     "seconds": 16.3,
+     "log": "logs/original-40/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "e8847e164fc899581ab5b2fbe9cdb373adfe82c360fec50ab79698980f984ec0"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-30T13:48:48.117Z",
+     "exit status": 0,
+     "seconds": 28.3,
+     "log": "logs/original-40/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "Run the project's own 40 cases",
+     "in the workflow": false,
+     "script": "make report",
+     "started": "2026-12-30T13:49:16.510Z",
+     "exit status": 0,
+     "seconds": 2713.4,
+     "log": "logs/original-40/03-run-the-project-s-own-40-cases.log",
+     "sha256": "1ce29f7a70f0248a4a7108d245dd317aa2c4466696c03daf65cfd8f50131368f"
+    },
+    {
+     "step": "Compare their outcomes, name by name, with those from before this work",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/suite.py",
+     "started": "2026-12-30T14:34:30.254Z",
+     "exit status": 0,
+     "seconds": 0.3,
+     "log": "logs/original-40/04-compare-their-outcomes-name-by-name-with-those-from-before-t.log",
+     "sha256": "4046ccb22987b4c14d8f2425b66fceffd8981942c3f866304ca0bdacca3aa069"
+    }
+   ]
+  }
+ ],
+ "ended": "2026-12-30T14:34:41.942Z",
+ "interrupted": []
+}

@@ -1,0 +1,321 @@
+20261230T124903Z-paper_example-m4c
+  $ aligncheck verify parity/cases/paper_example.toml --out .tools/parity/candidate/attempts/20261230T124903Z-paper_example-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 12.64 s. EQUIVALENT: all 108 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T124903Z-paper_example-m4c
+  finished: EQUIVALENT, checked twice
+20261230T124934Z-strlen-m4c
+  $ aligncheck verify parity/cases/strlen.toml --out .tools/parity/candidate/attempts/20261230T124934Z-strlen-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 11.19 s. EQUIVALENT: all 235 obligations of the equivalence claim hold, but not 27 of the 49 for other claims
+  evidence: .tools/parity/candidate/attempts/20261230T124934Z-strlen-m4c
+  finished: EQUIVALENT, checked twice
+20261230T124949Z-aplas17-m4c
+  $ aligncheck verify parity/cases/aplas17.toml --out .tools/parity/candidate/attempts/20261230T124949Z-aplas17-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 23.49 s. EQUIVALENT: all 152 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T124949Z-aplas17-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125017Z-s000-gcc-m4c
+  $ aligncheck verify parity/cases/s000-gcc.toml --out .tools/parity/candidate/attempts/20261230T125017Z-s000-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 11.65 s. EQUIVALENT: all 86 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125017Z-s000-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125032Z-s000-llvm-m4c
+  $ aligncheck verify parity/cases/s000-llvm.toml --out .tools/parity/candidate/attempts/20261230T125032Z-s000-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 8.22 s. EQUIVALENT: all 111 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125032Z-s000-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125043Z-s1112-gcc-m4c
+  $ aligncheck verify parity/cases/s1112-gcc.toml --out .tools/parity/candidate/attempts/20261230T125043Z-s1112-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 9.44 s. EQUIVALENT: all 86 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125043Z-s1112-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125055Z-s1112-llvm-m4c
+  $ aligncheck verify parity/cases/s1112-llvm.toml --out .tools/parity/candidate/attempts/20261230T125055Z-s1112-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 8.82 s. EQUIVALENT: all 109 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125055Z-s1112-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125108Z-s112-gcc-m4c
+  $ aligncheck verify parity/cases/s112-gcc.toml --out .tools/parity/candidate/attempts/20261230T125108Z-s112-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 11.05 s. EQUIVALENT: all 121 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125108Z-s112-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125123Z-s112-llvm-m4c
+  $ aligncheck verify parity/cases/s112-llvm.toml --out .tools/parity/candidate/attempts/20261230T125123Z-s112-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 17.09 s. EQUIVALENT: all 69 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125123Z-s112-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125142Z-s121-gcc-m4c
+  $ aligncheck verify parity/cases/s121-gcc.toml --out .tools/parity/candidate/attempts/20261230T125142Z-s121-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 10.26 s. EQUIVALENT: all 115 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125142Z-s121-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125156Z-s121-llvm-m4c
+  $ aligncheck verify parity/cases/s121-llvm.toml --out .tools/parity/candidate/attempts/20261230T125156Z-s121-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 11.71 s. EQUIVALENT: all 162 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125156Z-s121-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125212Z-s1221-gcc-m4c
+  $ aligncheck verify parity/cases/s1221-gcc.toml --out .tools/parity/candidate/attempts/20261230T125212Z-s1221-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 11.7 s. EQUIVALENT: all 93 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125212Z-s1221-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125227Z-s1221-llvm-m4c
+  $ aligncheck verify parity/cases/s1221-llvm.toml --out .tools/parity/candidate/attempts/20261230T125227Z-s1221-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 9.77 s. EQUIVALENT: all 97 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125227Z-s1221-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125240Z-s122-gcc-m4c
+  $ aligncheck verify parity/cases/s122-gcc.toml --out .tools/parity/candidate/attempts/20261230T125240Z-s122-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 13.41 s. EQUIVALENT: all 152 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125240Z-s122-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125258Z-s122-llvm-m4c
+  $ aligncheck verify parity/cases/s122-llvm.toml --out .tools/parity/candidate/attempts/20261230T125258Z-s122-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 16.72 s. EQUIVALENT: all 51 obligations of the equivalence claim hold, but not 6 of the 20 for other claims
+  evidence: .tools/parity/candidate/attempts/20261230T125258Z-s122-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125318Z-s1251-gcc-m4c
+  $ aligncheck verify parity/cases/s1251-gcc.toml --out .tools/parity/candidate/attempts/20261230T125318Z-s1251-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 12.54 s. EQUIVALENT: all 108 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125318Z-s1251-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125334Z-s1251-llvm-m4c
+  $ aligncheck verify parity/cases/s1251-llvm.toml --out .tools/parity/candidate/attempts/20261230T125334Z-s1251-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 14.88 s. EQUIVALENT: all 121 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125334Z-s1251-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125353Z-s127-gcc-m4c
+  $ aligncheck verify parity/cases/s127-gcc.toml --out .tools/parity/candidate/attempts/20261230T125353Z-s127-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 9.71 s. EQUIVALENT: all 208 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125353Z-s127-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125407Z-s127-llvm-m4c
+  $ aligncheck verify parity/cases/s127-llvm.toml --out .tools/parity/candidate/attempts/20261230T125407Z-s127-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 12.88 s. EQUIVALENT: all 75 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125407Z-s127-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125423Z-s1281-gcc-m4c
+  $ aligncheck verify parity/cases/s1281-gcc.toml --out .tools/parity/candidate/attempts/20261230T125423Z-s1281-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 11.78 s. EQUIVALENT: all 116 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125423Z-s1281-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125438Z-s1281-llvm-m4c
+  $ aligncheck verify parity/cases/s1281-llvm.toml --out .tools/parity/candidate/attempts/20261230T125438Z-s1281-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 13.6 s. EQUIVALENT: all 129 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125438Z-s1281-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125455Z-s1351-gcc-m4c
+  $ aligncheck verify parity/cases/s1351-gcc.toml --out .tools/parity/candidate/attempts/20261230T125455Z-s1351-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 9.21 s. EQUIVALENT: all 84 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125455Z-s1351-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125507Z-s1351-llvm-m4c
+  $ aligncheck verify parity/cases/s1351-llvm.toml --out .tools/parity/candidate/attempts/20261230T125507Z-s1351-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 10.01 s. EQUIVALENT: all 119 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125507Z-s1351-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125521Z-s162-gcc-m4c
+  $ aligncheck verify parity/cases/s162-gcc.toml --out .tools/parity/candidate/attempts/20261230T125521Z-s162-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 9.92 s. EQUIVALENT: all 127 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125521Z-s162-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125534Z-s162-llvm-m4c
+  $ aligncheck verify parity/cases/s162-llvm.toml --out .tools/parity/candidate/attempts/20261230T125534Z-s162-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 11.8 s. EQUIVALENT: all 176 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125534Z-s162-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125550Z-s173-gcc-m4c
+  $ aligncheck verify parity/cases/s173-gcc.toml --out .tools/parity/candidate/attempts/20261230T125550Z-s173-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 7.83 s. EQUIVALENT: all 143 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125550Z-s173-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125601Z-s173-llvm-m4c
+  $ aligncheck verify parity/cases/s173-llvm.toml --out .tools/parity/candidate/attempts/20261230T125601Z-s173-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 9.64 s. EQUIVALENT: all 123 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125601Z-s173-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125615Z-s176-gcc-m4c
+  $ aligncheck verify parity/cases/s176-gcc.toml --out .tools/parity/candidate/attempts/20261230T125615Z-s176-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 48.53 s. EQUIVALENT: all 677 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125615Z-s176-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125718Z-s176-llvm-m4c
+  $ aligncheck verify parity/cases/s176-llvm.toml --out .tools/parity/candidate/attempts/20261230T125718Z-s176-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 27.36 s. EQUIVALENT: all 116 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125718Z-s176-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125749Z-s2244-gcc-m4c
+  $ aligncheck verify parity/cases/s2244-gcc.toml --out .tools/parity/candidate/attempts/20261230T125749Z-s2244-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 10.9 s. EQUIVALENT: all 139 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125749Z-s2244-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125804Z-s2244-llvm-m4c
+  $ aligncheck verify parity/cases/s2244-llvm.toml --out .tools/parity/candidate/attempts/20261230T125804Z-s2244-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 12.03 s. EQUIVALENT: all 192 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125804Z-s2244-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125820Z-s243-gcc-m4c
+  $ aligncheck verify parity/cases/s243-gcc.toml --out .tools/parity/candidate/attempts/20261230T125820Z-s243-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 22.62 s. EQUIVALENT: all 77 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125820Z-s243-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125845Z-s243-llvm-m4c
+  $ aligncheck verify parity/cases/s243-llvm.toml --out .tools/parity/candidate/attempts/20261230T125845Z-s243-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 14.5 s. EQUIVALENT: all 165 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125845Z-s243-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125904Z-s251-gcc-m4c
+  $ aligncheck verify parity/cases/s251-gcc.toml --out .tools/parity/candidate/attempts/20261230T125904Z-s251-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 8.87 s. EQUIVALENT: all 90 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125904Z-s251-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125916Z-s251-llvm-m4c
+  $ aligncheck verify parity/cases/s251-llvm.toml --out .tools/parity/candidate/attempts/20261230T125916Z-s251-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 8.77 s. EQUIVALENT: all 127 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125916Z-s251-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125929Z-s3251-gcc-m4c
+  $ aligncheck verify parity/cases/s3251-gcc.toml --out .tools/parity/candidate/attempts/20261230T125929Z-s3251-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 18.34 s. EQUIVALENT: all 184 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125929Z-s3251-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T125952Z-s3251-llvm-m4c
+  $ aligncheck verify parity/cases/s3251-llvm.toml --out .tools/parity/candidate/attempts/20261230T125952Z-s3251-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 23.36 s. EQUIVALENT: all 79 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T125952Z-s3251-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130019Z-s351-gcc-m4c
+  $ aligncheck verify parity/cases/s351-gcc.toml --out .tools/parity/candidate/attempts/20261230T130019Z-s351-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 204.66 s. EQUIVALENT: all 1146 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130019Z-s351-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130408Z-s351-llvm-m4c
+  $ aligncheck verify parity/cases/s351-llvm.toml --out .tools/parity/candidate/attempts/20261230T130408Z-s351-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 7.78 s. EQUIVALENT: all 100 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130408Z-s351-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130418Z-s452-gcc-m4c
+  $ aligncheck verify parity/cases/s452-gcc.toml --out .tools/parity/candidate/attempts/20261230T130418Z-s452-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 13.02 s. EQUIVALENT: all 108 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130418Z-s452-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130435Z-s452-llvm-m4c
+  $ aligncheck verify parity/cases/s452-llvm.toml --out .tools/parity/candidate/attempts/20261230T130435Z-s452-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 20.12 s. EQUIVALENT: all 65 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130435Z-s452-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130458Z-s453-gcc-m4c
+  $ aligncheck verify parity/cases/s453-gcc.toml --out .tools/parity/candidate/attempts/20261230T130458Z-s453-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 13.61 s. EQUIVALENT: all 104 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130458Z-s453-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130515Z-s453-llvm-m4c
+  $ aligncheck verify parity/cases/s453-llvm.toml --out .tools/parity/candidate/attempts/20261230T130515Z-s453-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 19.35 s. EQUIVALENT: all 69 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130515Z-s453-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130538Z-sum1d-gcc-m4c
+  $ aligncheck verify parity/cases/sum1d-gcc.toml --out .tools/parity/candidate/attempts/20261230T130538Z-sum1d-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 8.79 s. EQUIVALENT: all 62 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130538Z-sum1d-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130550Z-sum1d-llvm-m4c
+  $ aligncheck verify parity/cases/sum1d-llvm.toml --out .tools/parity/candidate/attempts/20261230T130550Z-sum1d-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 8.79 s. EQUIVALENT: all 83 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130550Z-sum1d-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130602Z-vdotr-gcc-m4c
+  $ aligncheck verify parity/cases/vdotr-gcc.toml --out .tools/parity/candidate/attempts/20261230T130602Z-vdotr-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 8.04 s. EQUIVALENT: all 66 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130602Z-vdotr-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130613Z-vdotr-llvm-m4c
+  $ aligncheck verify parity/cases/vdotr-llvm.toml --out .tools/parity/candidate/attempts/20261230T130613Z-vdotr-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 7.3 s. EQUIVALENT: all 91 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130613Z-vdotr-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130624Z-vpvpv-gcc-m4c
+  $ aligncheck verify parity/cases/vpvpv-gcc.toml --out .tools/parity/candidate/attempts/20261230T130624Z-vpvpv-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 10.24 s. EQUIVALENT: all 90 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130624Z-vpvpv-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130637Z-vpvpv-llvm-m4c
+  $ aligncheck verify parity/cases/vpvpv-llvm.toml --out .tools/parity/candidate/attempts/20261230T130637Z-vpvpv-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 8.92 s. EQUIVALENT: all 127 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130637Z-vpvpv-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130650Z-vpv-gcc-m4c
+  $ aligncheck verify parity/cases/vpv-gcc.toml --out .tools/parity/candidate/attempts/20261230T130650Z-vpv-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 9.59 s. EQUIVALENT: all 84 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130650Z-vpv-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130703Z-vpv-llvm-m4c
+  $ aligncheck verify parity/cases/vpv-llvm.toml --out .tools/parity/candidate/attempts/20261230T130703Z-vpv-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 8.67 s. EQUIVALENT: all 115 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130703Z-vpv-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130716Z-vpvts-gcc-m4c
+  $ aligncheck verify parity/cases/vpvts-gcc.toml --out .tools/parity/candidate/attempts/20261230T130716Z-vpvts-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 10.7 s. EQUIVALENT: all 100 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130716Z-vpvts-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130730Z-vpvts-llvm-m4c
+  $ aligncheck verify parity/cases/vpvts-llvm.toml --out .tools/parity/candidate/attempts/20261230T130730Z-vpvts-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 8.49 s. EQUIVALENT: all 123 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130730Z-vpvts-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130743Z-vpvtv-gcc-m4c
+  $ aligncheck verify parity/cases/vpvtv-gcc.toml --out .tools/parity/candidate/attempts/20261230T130743Z-vpvtv-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 9.62 s. EQUIVALENT: all 90 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130743Z-vpvtv-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130756Z-vpvtv-llvm-m4c
+  $ aligncheck verify parity/cases/vpvtv-llvm.toml --out .tools/parity/candidate/attempts/20261230T130756Z-vpvtv-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 9.19 s. EQUIVALENT: all 127 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130756Z-vpvtv-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130809Z-vtv-gcc-m4c
+  $ aligncheck verify parity/cases/vtv-gcc.toml --out .tools/parity/candidate/attempts/20261230T130809Z-vtv-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 9.11 s. EQUIVALENT: all 84 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130809Z-vtv-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130822Z-vtv-llvm-m4c
+  $ aligncheck verify parity/cases/vtv-llvm.toml --out .tools/parity/candidate/attempts/20261230T130822Z-vtv-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 8.44 s. EQUIVALENT: all 115 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130822Z-vtv-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130834Z-vtvtv-gcc-m4c
+  $ aligncheck verify parity/cases/vtvtv-gcc.toml --out .tools/parity/candidate/attempts/20261230T130834Z-vtvtv-gcc-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 9.28 s. EQUIVALENT: all 90 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130834Z-vtvtv-gcc-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130846Z-vtvtv-llvm-m4c
+  $ aligncheck verify parity/cases/vtvtv-llvm.toml --out .tools/parity/candidate/attempts/20261230T130846Z-vtvtv-llvm-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 9.43 s. EQUIVALENT: all 127 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130846Z-vtvtv-llvm-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130900Z-s000-gcc-wrong-lane-m4c
+  $ aligncheck verify parity/cases/s000-gcc-wrong-lane.toml --out .tools/parity/candidate/attempts/20261230T130900Z-s000-gcc-wrong-lane-m4c/bundle --timeout 60 --jobs 3
+  exit status 1 after 5.28 s. DIFFERENT: with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, byte 12 of a is 0x7c on the left and 0x7b on t
+  evidence: .tools/parity/candidate/attempts/20261230T130900Z-s000-gcc-wrong-lane-m4c
+  finished: DIFFERENT, checked twice
+20261230T130909Z-vdotr-gcc-sum-m4c
+  $ aligncheck verify parity/cases/vdotr-gcc-sum.toml --out .tools/parity/candidate/attempts/20261230T130909Z-vdotr-gcc-sum-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 13.38 s. EQUIVALENT: all 72 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130909Z-vdotr-gcc-sum-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130926Z-vdotr-llvm-sum-m4c
+  $ aligncheck verify parity/cases/vdotr-llvm-sum.toml --out .tools/parity/candidate/attempts/20261230T130926Z-vdotr-llvm-sum-m4c/bundle --timeout 60 --jobs 3
+  exit status 0 after 8.1 s. EQUIVALENT: all 97 obligations hold
+  evidence: .tools/parity/candidate/attempts/20261230T130926Z-vdotr-llvm-sum-m4c
+  finished: EQUIVALENT, checked twice
+20261230T130938Z-vdotr-gcc-wrong-sum-m4c
+  $ aligncheck verify parity/cases/vdotr-gcc-wrong-sum.toml --out .tools/parity/candidate/attempts/20261230T130938Z-vdotr-gcc-wrong-sum-m4c/bundle --timeout 60 --jobs 3
+  exit status 1 after 3.45 s. DIFFERENT: with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xb
+  evidence: .tools/parity/candidate/attempts/20261230T130938Z-vdotr-gcc-wrong-sum-m4c
+  finished: DIFFERENT, checked twice
+20261230T130944Z-vdotr-llvm-wrong-sum-m4c
+  $ aligncheck verify parity/cases/vdotr-llvm-wrong-sum.toml --out .tools/parity/candidate/attempts/20261230T130944Z-vdotr-llvm-wrong-sum-m4c/bundle --timeout 60 --jobs 3
+  exit status 1 after 4.17 s. DIFFERENT: with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xd
+  evidence: .tools/parity/candidate/attempts/20261230T130944Z-vdotr-llvm-wrong-sum-m4c
+  finished: DIFFERENT, checked twice
+candidate: 64 of 64 as expected

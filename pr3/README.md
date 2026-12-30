@@ -174,4 +174,4 @@ On `f67422f6` itself, two of the tests for R12 fail: `test_r12_1_the_make_comman
         15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42 \
         FOLDER runner/pr3-final.json verify,recheck review-r12,review-others,records import,original-40
 
-It needs Docker and the two images from the files in [runner](../runner), as for [PR 2](../pr2/README.md#do-it-again). [pr3-final.json](../runner/pr3-final.json) has the jobs beside the workflow. The demonstration needs its own commit, which is `f67422f6`, and [pr3.json](../runner/pr3.json).
+It needs Docker and the two images from the files in [runner](../runner), as for [PR 2](../pr2/README.md#do-it-again). [pr3-final.json](../runner/pr3-final.json) has the jobs beside the workflow. The demonstration needs its own commit, which is `f67422f6`, and [pr3.json](../runner/pr3.json). `runner/third_version.py` made the demonstration, and `runner/fourth_version.py` the complete run. `runner/clean_run.py` is the present version.

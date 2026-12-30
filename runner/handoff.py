@@ -10,7 +10,7 @@ handoff.toml has the commits, and what was decided in words. Everything else com
 clean runs, the rows of the tests, and the ledgers, inventories and checks that are in the commits themselves. The packed
 file of each attempt is read here once more and held against the digest that the reviewed ledger has.
 
-A decision has to follow from the records, or this program stops. A pull request is READY only if every step of its
+A decision has to follow from the records, or this program stops. A pull request is READY, or MERGED, only if every step of its
 workflow ended with status 0 on that very commit, in a clean checkout, and no test failed or was skipped. A finding is
 CLOSED only if each row of the review has a test, and each test of it passes on every pull request that has the repair.
 """
@@ -21,6 +21,7 @@ import argparse
 import hashlib
 import json
 import pathlib
+import re
 import subprocess
 import sys
 import tomllib
@@ -36,6 +37,10 @@ WORKFLOW = ("verify", "recheck")
 
 class Unfounded(SystemExit):
     """A decision that the records do not bear out."""
+
+
+#: The decisions about a pull request that need a complete run without a fault.
+PASSED = ("READY", "MERGED")
 
 
 def need(condition: object, problem: str) -> None:
@@ -68,6 +73,10 @@ class Code:
     def names(self, commit: str, folder: str) -> list[str]:
         done = subprocess.run(["git", "ls-tree", "--name-only", commit, f"{folder}/"], cwd=self.clone, capture_output=True, text=True, check=True)
         return done.stdout.split()
+
+    def files(self, commit: str) -> str:
+        """The name of the whole tree of files. Two commits with one name have the same files."""
+        return subprocess.run(["git", "rev-parse", f"{commit}^{{tree}}"], cwd=self.clone, capture_output=True, text=True, check=True).stdout.strip()
 
     def parents(self, commit: str) -> str:
         return subprocess.run(["git", "log", "-1", "--format=%P", commit], cwd=self.clone, capture_output=True, text=True, check=True).stdout.strip()
@@ -125,15 +134,23 @@ def workflow(pull: Mapping) -> dict:
 # ------------------------------------------------------------- the tests
 
 
-def rows(pull: Mapping) -> Iterator[dict]:
-    """The record of each test and each parameter that shows a finding, on one pull request."""
+def rows(pull: Mapping, code: Code) -> Iterator[dict]:
+    """The record of each test and each parameter that shows a finding, on one pull request.
+
+    A finding that was repaired earlier names the commit that has the repair and the tests as they were, and its tests are
+    compared there. Such a record says nothing about this pull request, and it does not count here.
+    """
+    plan = tomllib.loads((code.blob(pull["commit"], "docs/review.toml") or b"").decode())
     for folder in pull.get("review", []):
         logs = [step for job in summary(str(pathlib.PurePath(folder).parent))["jobs"] for step in job["steps"] if "make review" in step["script"]]
         for path in sorted((ROOT / folder).glob("*.json")):
             found = json.loads(path.read_text())
-            need(found["tested commit"] == pull["commit"], f"{path.relative_to(ROOT)} is not about PR {pull['number']} as it is now")
+            if found["tested commit"] != pull["commit"]:
+                elsewhere = plan.get(found["finding"], {}).get("at")
+                need(found["tested commit"] == elsewhere, f"{path.relative_to(ROOT)} is not about PR {pull['number']} as it is now")
+                continue
             need(not found["changed files in the checkout"], f"{path.relative_to(ROOT)} comes from a checkout with changes")
-            log = next((step["log"] for step in logs if found["finding"] in step["script"].split("FINDING=")[-1].replace('"', "").split()), None)
+            log = next((step["log"] for step in logs if found["finding"] in re.sub("[\"']", "", step["script"].split("FINDING=")[-1]).split()), None)
             log = log or next((step["log"] for step in logs if "FINDING" not in step["script"]), None)
             for row in found["tests"]:
                 yield {
@@ -181,8 +198,12 @@ def attempts(code: Code, series: Mapping, commits: Mapping[int, str]) -> tuple[l
     ledger = code.table(series["ledger at"], f"parity/attempts/candidate/{name}.json")
     listed = code.table(here, f"parity/published/{name}.json")
     frozen = code.blob(series["ledger at"], f"parity/series/{name}.json")
-    [path] = [p for p in code.names(here, "parity/validated") if pathlib.PurePath(p).name.startswith(f"{name}-")]
-    checked, report = code.table(here, path), code.table(here, "parity/report.json")
+    report = code.table(here, "parity/report.json")
+    # A commit keeps the records of earlier checks. The one that counts was made by the rules that the report was made by.
+    rules = report["now"]["checked by"]["rules sha256"]
+    checks = [code.table(here, p) for p in code.names(here, "parity/validated") if pathlib.PurePath(p).name.startswith(f"{name}-{rules[:12]}")]
+    need(len(checks) == 1 and checks[0]["policy sha256"] == rules, f"there is not exactly one record of a check of {name} by the rules {rules[:12]}")
+    [checked] = checks
     today = {run["attempt"]: run for part in (report, *report["archive"]) for run in part["runs"]}
     then = {run["attempt"]: run for run in code.table(series["ledger at"], "parity/report.json")["runs"]} if series["old"] else {}
     found, recovered = [], []
@@ -329,7 +350,8 @@ def _failing(there: Mapping) -> str:
 
 
 def _decided(one: Mapping) -> str:
-    return f"**{one['decision']}**" + (f". {one['blocker']}" if one.get("blocker") else "")
+    merged = f" as {link(one['merged'])}, with the same files" if "merged" in one else ""
+    return f"**{one['decision']}**{merged}" + (f". {one['blocker']}" if one.get("blocker") else "")
 
 
 COLUMNS = (
@@ -350,7 +372,10 @@ def every_attempt(found: dict) -> str:
         for row in mine:
             clean, full, witness = row["clean check"], row["full check"], row["witness"]
             shape = f"{row['structure']['nodes']} nodes, {row['structure']['edges']} edges" if row["structure"] else "none"
-            held = ", ".join(f"{claim} {n['discharged']} of {n['required']}" for claim, n in row["obligations"].items())
+            shown = {claim: (n["discharged"], n["required"]) for claim, n in row["obligations"].items()}
+            # A claim can lack what a question would need, such as a measure that falls. Then nobody could ask it, and it is open all the same.
+            shown |= {claim: (0, n) for claim, n in row["open obligations"].items() if n and claim not in shown}
+            held = ", ".join(f"{claim} {holds} of {required}" for claim, (holds, required) in shown.items())
             if witness:  # A difference needs no proof. The questions of its search came up before it was found.
                 held = f"no proof. {full.get('reproduced', 0)} of {full.get('queries', 0)} earlier questions got the same answer"
             told = "<br>".join(witness["independent runs"]) if witness else ""
@@ -379,15 +404,23 @@ def gather(code: Code) -> dict:
     for number, pull in pulls.items():
         if "run" in pull:
             runs[number] = workflow(pull)
-            tests += rows(pull)
+            tests += rows(pull, code)
         wrong = runs[number]["not as it should be"] if number in runs else ["it has no complete run"]
-        need(pull["decision"] != "READY" or not wrong, f"PR {number} is called ready, but {', '.join(wrong)}")
-        need(pull["decision"] == "READY" or pull.get("blocker"), f"PR {number} is {pull['decision']}, and nobody says why")
+        need(pull["decision"] not in PASSED or not wrong, f"PR {number} is called {pull['decision']}, but {', '.join(wrong)}")
+        need(pull["decision"] in PASSED or pull.get("blocker"), f"PR {number} is {pull['decision']}, and nobody says why")
+        need(("merged" in pull) == (pull["decision"] == "MERGED"), f"PR {number} is {pull['decision']}, and its merge does not fit that")
+        if "merged" in pull:
+            need(pull["commit"] in code.parents(pull["merged"]).split(), f"{pull['merged'][:8]} is not the merge of PR {number}")
+            need(code.files(pull["merged"]) == code.files(pull["commit"]), f"the merge of PR {number} has other files than the commit with the logs")
     # A test can fail on the old code for another reason than the fault. Then the plan says so, and the test does not pass for a sign of the fault.
-    for test, remark in PLAN.get("remarks", {}).items():
-        need(mine := [row for row in tests if row["identity"]["test"] == test], f"there is no {test}, and the plan has a remark about it")
-        for row in mine:
-            row["control and decision"]["remark"] = remark
+    for name, remarks in PLAN.get("remarks", {}).items():
+        for test, remark in remarks.items():
+            path, bracket, parameter = test.partition("[")
+            about = [row for row in tests if (row["identity"]["finding"], row["identity"]["test"]) == (name, path)]
+            mine = [row for row in about if not bracket or row["identity"]["parameter"] == parameter.removesuffix("]")]
+            need(mine, f"{name} has no test {test}, and the plan has a remark about it")
+            for row in mine:
+                row["control and decision"]["remark"] = remark
     findings = {}
     for plan in PLAN["finding"]:
         shown = finding(plan, tests)

@@ -1,0 +1,259 @@
+{
+ "records": {
+  "keep": [
+   "runs",
+   "parity/validated"
+  ],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "The files that the second and the third review pin, against their digests",
+    "sha256sum --check <<'PINS'\n6d4c0fdec69996692e5af825bfaaaa3935f53e36873b24afbc9bb02c76c5ab51  parity/series/m3b.json\n7706e834c7ac41575964e3861584f242d83bf11d30e6eff31eae649d36c9e7a3  parity/attempts/candidate/m3b.json\n3dbdc3fb07f1e76a777e22cf5c1f4d00c7d4e18e2fc510730cac00c01725d3d9  parity/series/m3c.json\nd0b7ea6a56498756c316cbd54b37b747f428a786cb426f36ac4bfd4cb44b5936  parity/attempts/candidate/m3c.json\nc826466d6d062ad117cb95392e947251894ae37a7fd45ba9c4064d5886e5a10c  parity/published/m3c.json\n1fc795b7074829d793c85ef4d773c9b99dfbcff40aacfb37029fcd0400f56a5e  parity/series/m4.json\n67624afba7a02215a1eff90d69faf0d742793b0a52d82bed22b23f895b264e7c  parity/attempts/candidate/m4.json\nPINS\n"
+   ],
+   [
+    "The report agrees with the records",
+    ".venv/bin/python parity/report.py --check"
+   ],
+   [
+    "Get the packed files from the other branches, each by its commit and its digest",
+    "make parity-fetch"
+   ],
+   [
+    "Every published run, unpacked, judged afresh, and held against the record of the last check",
+    "make parity-recheck ARGS='--record --keep runs/recheck --at-once 3'"
+   ],
+   [
+    "The commands of the review for R12, on the series m4 in this clone",
+    "ledger=parity/attempts/candidate/m4.json\nsha256sum $ledger\n.venv/bin/python parity/candidate.py collect --series m4; echo \"collect exit $?\"\nsha256sum $ledger\n.venv/bin/python parity/candidate.py check --series m4; echo \"check exit $?\"\ngit status --short"
+   ]
+  ]
+ },
+ "review-second": {
+  "keep": [
+   "runs/review"
+  ],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "The findings of the second review on the reviewed PR 4 and on this revision",
+    "make review FINDING='R10-M4 R11-M4 R12-M4'"
+   ]
+  ]
+ },
+ "review-later": {
+  "keep": [
+   "runs/review"
+  ],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "The later findings on the PR 4 that came before their repair, and on this revision",
+    "make review FINDING='A-M4 A5-M4 B-M4 B-CLAIM'"
+   ]
+  ]
+ },
+ "review-first": {
+  "keep": [
+   "runs/review"
+  ],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "The findings of the first review on the code that had the fault and on this revision",
+    "make review FINDING='R1 R2 R3 R4 R5 R6 R7 R8 R8-AVX R9 MOVSS'"
+   ]
+  ]
+ },
+ "review-r": {
+  "keep": [
+   "runs/review"
+  ],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "R10, R11 and R12 as in PRs 2 and 3, on the code that had the fault and on this revision",
+    "make review FINDING='R10 R11 R12'"
+   ]
+  ]
+ },
+ "review-a": {
+  "keep": [
+   "runs/review"
+  ],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "A and its follow-up as in PR 2, on the code that had the fault and on this revision",
+    "make review FINDING='A A5'"
+   ]
+  ]
+ },
+ "review-b": {
+  "keep": [
+   "runs/review"
+  ],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "A6, B and C as in PR 3, on the code that had the fault and on this revision",
+    "make review FINDING='A6 B C'"
+   ]
+  ]
+ },
+ "third-review": {
+  "keep": [],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "The script of the third review, unchanged, on this revision",
+    "sha256sum tests/witness/check_saved_evidence.py\npython3 --version\npython3 -BS tests/witness/check_saved_evidence.py"
+   ],
+   [
+    "The five commands of finding A on a real witness and on changed copies",
+    "# The five commands of the third review, exactly as it gives them, on a real witness, on copies with one changed saved\n# observation, and on the restored copy. Each command is a process of its own, with its own output and exit status.\nset +e\nCASE=tests/contradiction/next-number.toml\nWORK=$(mktemp -d)\nwrong=0\none() {  # one EXPECTED COMMAND\n  echo \"\\$ $2\"\n  bash -c \"$2\"\n  local status=$?\n  echo \"exit status $status, expected $1\"\n  [ \"$status\" = \"$1\" ] || wrong=1\n  echo\n}\nfive() {  # five TITLE COPY STATUSES...\n  echo \"=== $1\"\n  (cd \"$2\" && sha256sum counterexample.json manifest.json)\n  export BUNDLE=$2 CASE\n  one \"$3\" '.venv/bin/python -m invexalign.cli recheck \"$BUNDLE\" --case \"$CASE\" --regenerate'\n  one \"$4\" '.venv/bin/python -m invexalign.cli recheck \"$BUNDLE\" --case \"$CASE\" --regenerate --native'\n  one \"$5\" '.venv/bin/python -m invexalign.cli replay \"$BUNDLE/counterexample.json\"'\n  one \"$6\" '.venv/bin/python -m invexalign.cli replay \"$BUNDLE/counterexample.json\" --native'\n  one \"$7\" 'PYTHONPATH=src python3 -S -m invexalign.cli recheck \"$BUNDLE\" --case \"$CASE\"'\n}\nchange() {  # change COPY ENGINE SIDE WHAT: change one saved observation, and renew the digest of its file in the manifest\n  python3 -S - \"$@\" <<'PYTHON'\nimport hashlib, json, pathlib, sys\ncopy, engine, side, what = pathlib.Path(sys.argv[1]), *sys.argv[2:]\nsaved = json.loads((copy / \"counterexample.json\").read_text())\n[row] = [r for r in saved[\"replayed on\"] if (r[\"engine\"], r[\"side\"]) == (engine, side)]\noutput = row[\"output\"]\nif what == \"one bit of the return value\":\n    then = output[\"return value\"]\n    output[\"return value\"] = now = hex(int(then, 16) ^ 1)\nelif what == \"one byte of the buffer\":\n    then = output[\"word\"]\n    output[\"word\"] = now = f\"{int(then[:2], 16) ^ 1:02x}{then[2:]}\"\nelse:\n    then, now = row.pop(\"output\"), \"nothing\"\n(copy / \"counterexample.json\").write_text(json.dumps(saved, indent=1, ensure_ascii=False) + \"\\n\")\nmanifest = json.loads((copy / \"manifest.json\").read_text())\nmanifest[\"files\"][\"counterexample.json\"] = hashlib.sha256((copy / \"counterexample.json\").read_bytes()).hexdigest()\n(copy / \"manifest.json\").write_text(json.dumps(manifest))\nprint(f\"changed: {what} of the row of {engine} for the {side} function, from {then} to {now}. Its label is still {row['result']!r}\")\nPYTHON\n}\nexport CASE CONTROL=$WORK/control\none 1 '.venv/bin/python -m invexalign.cli verify tests/contradiction/next-number.toml --out \"$CONTROL\" --native'\nsha256sum \"$CASE\"\npython3 -S -c 'import json, sys; saved = json.load(open(sys.argv[1])); print(json.dumps({key: saved[key] for key in (\"left\", \"right\", \"inputs\", \"first difference\", \"replayed on\")}, indent=1))' \"$CONTROL/counterexample.json\"\necho\nfive \"The intact witness\" \"$CONTROL\" 0 0 0 0 2\nnumber=0\nwhile IFS='|' read -r engine side what; do\n  number=$((number + 1)); copy=$WORK/copy-$number\n  cp -r \"$CONTROL\" \"$copy\"\n  change \"$copy\" \"$engine\" \"$side\" \"$what\"\n  five \"Changed: $what, $engine, $side\" \"$copy\" 1 1 1 1 1\ndone <<'ROWS'\nnative|left|one bit of the return value\nnative|right|one bit of the return value\nunicorn|left|one bit of the return value\nnative|left|one byte of the buffer\nnative|right|the whole output\nROWS\ncp \"$CONTROL/counterexample.json\" \"$CONTROL/manifest.json\" \"$WORK/copy-1/\"\nfive \"The first copy with its original files back\" \"$WORK/copy-1\" 0 0 0 0 2\n[ \"$wrong\" = 0 ] && echo \"Every command ended as the review expects.\" || echo \"SOME COMMAND ENDED IN ANOTHER WAY.\"\nexit $wrong\n"
+   ],
+   [
+    "The script of the second review, unchanged",
+    "sha256sum tests/unaligned/check_empty_alignment.py\nPYTHONPATH=src python3 -S tests/unaligned/check_empty_alignment.py"
+   ]
+  ]
+ },
+ "follow-up": {
+  "keep": [],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "The script of the follow-up, unchanged, on this commit, with the helper that hands it two things from PR 2",
+    "sha256sum tests/witness/check_sibling_replay.py tests/witness/on_this_version.py\npython3 --version\npython3 -BS tests/witness/on_this_version.py tests/witness/check_sibling_replay.py\n"
+   ],
+   [
+    "The same on the PR 4 that came before the follow-up, and on the reviewed PR 2 with the helper and without it",
+    "HERE=$PWD/tests/witness\nwrong=0\nset +e\none() {  # one COMMIT COMMAND...: the command in an unpacked copy of that commit. Each of them has the fault.\n  WORK=$(mktemp -d)\n  git archive \"$1\" | tar -x -C \"$WORK\"\n  echo \"=== $1: python3 -BS ${*:2}\"\n  (cd \"$WORK\" && python3 -BS \"${@:2}\")\n  status=$?\n  echo \"exit status $status, expected 1\"\n  [ \"$status\" = 1 ] || wrong=1\n}\none 012ca5450bf35d83596b5d6ee3c166d81acaf98acfaf294ba92a34199c7fee8b \"$HERE/on_this_version.py\" \"$HERE/check_sibling_replay.py\"\none f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f \"$HERE/on_this_version.py\" \"$HERE/check_sibling_replay.py\"\none f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f \"$HERE/check_sibling_replay.py\"\n[ \"$wrong\" = 0 ]\n"
+   ],
+   [
+    "The replay commands of the follow-up on both commits",
+    "# The two replay commands of the follow-up, on every file of each history that it describes, once with the reviewed commit\n# and once with this one. Both read the same bundles. Each command is a process of its own, with its own output and exit\n# status. Run it in the root of a checkout, after `make setup`. OLD= names the reviewed commit.\nset +e\nOLD=${OLD:-012ca5450bf35d83596b5d6ee3c166d81acaf98acfaf294ba92a34199c7fee8b}\nCASE=tests/contradiction/next-number.toml\nWORK=$(mktemp -d)\nROOT=$PWD\nPYTHON=${PYTHON:-$ROOT/.venv/bin/python}\nexport PYTHONDONTWRITEBYTECODE=1 PATH=$WORK/bin:$PATH\nwrong=0\nmkdir -p \"$WORK/old\" \"$WORK/bin\"\ngit archive \"$OLD\" | tar -x -C \"$WORK/old\"\nprintf '#!/bin/sh\\nexec \"%s\" -m invexalign.cli \"$@\"\\n' \"$PYTHON\" > \"$WORK/bin/aligncheck\"\nchmod +x \"$WORK/bin/aligncheck\"\n\ncat > \"$WORK/history.py\" <<'PYTHON'\n\"\"\"Put a history together from genuine witnesses, list it in result.json as the tool would, and renew the manifest. It uses nothing of the tool.\"\"\"\nimport copy, hashlib, json, pathlib, shutil, sys\n\ntitle, genuine, other, target = sys.argv[1], *map(pathlib.Path, sys.argv[2:5])\nfirst, second = (json.loads((folder / \"counterexample.json\").read_text()) for folder in (genuine, other))\n\n\ndef row(saved, engine, side):\n    [found] = [r for r in saved[\"replayed on\"] if (r[\"engine\"], r[\"side\"]) == (engine, side)]\n    return found\n\n\ndef in_doubt(saved, because):\n    saved |= {\"confirmed\": False, \"not confirmed because\": because}\n    saved.pop(\"still open\", None)\n    return saved\n\n\ndef skipped(saved, *sides):\n    saved = copy.deepcopy(saved) | {\"test\": \"another-name\"}\n    for side in sides:\n        for engine in (\"unicorn\", \"native\"):\n            here = row(saved, engine, side)\n            kept = {name: here[name] for name in (\"engine\", \"side\", \"independent\")}\n            here.clear()\n            here |= kept | {\"result\": \"skipped\", \"detail\": \"it is not installed\"}\n    return in_doubt(saved, f\"no independent engine has run the {sides[0]} function (unicorn was skipped, it is not installed; native was skipped, it is not installed)\")\n\n\ndef conflict(saved):\n    saved = copy.deepcopy(saved)\n    here = row(saved, \"native\", \"left\")\n    then = here[\"output\"][\"return value\"]\n    now = here[\"output\"][\"return value\"] = hex(int(then, 16) ^ 1)\n    here |= {\"result\": \"disagrees\", \"detail\": f\"the return value is {then} when lifted and {now} here\"}\n    return in_doubt(saved, f\"the lifted code and native disagree about the left function: {here['detail']}\")\n\n\ndef flipped(saved):\n    output = row(saved, \"native\", \"left\")[\"output\"]\n    output[\"return value\"] = hex(int(output[\"return value\"], 16) ^ 1)\n    return saved\n\n\nfiles = {\n    \"A5a\": (conflict(first), skipped(first, \"left\", \"right\")),\n    \"A5a, control: another input\": (conflict(first), skipped(second, \"left\", \"right\")),\n    \"A5b, control: the bit as it was\": (first, skipped(first, \"right\")),\n    \"A5b\": (first, flipped(skipped(first, \"right\"))),\n    \"control: a conflict next to a claim on record\": (first, conflict(first) | {\"test\": \"another-name\"}),\n    \"control: every engine was skipped in the other file\": (first, skipped(first, \"left\", \"right\")),\n}[title]\nshutil.copytree(genuine, target)\nresult, listed = json.loads((target / \"result.json\").read_text()), []\nfor name, saved in zip((\"counterexample.json\", \"unconfirmed-1.json\"), files):\n    (target / name).write_text(json.dumps(saved | {\"replay\": f\"aligncheck replay {name}\"}, indent=1) + \"\\n\")\n    if not saved[\"confirmed\"]:\n        rows = saved[\"replayed on\"]\n        listed.append({\"file\": name, \"test\": saved[\"test\"], \"conflict\": any(r[\"result\"] == \"disagrees\" for r in rows), \"because\": saved[\"not confirmed because\"]})\n    told = [f\"{r['engine']} {r['side']} {r['result']}\" + (f\" {r['output']['return value']}\" if \"output\" in r else \"\") for r in saved[\"replayed on\"]]\n    print(f\"{name}: test {saved['test']}, P = {saved['inputs']['P']}, word {saved['contents']['word']}, confirmed {saved['confirmed']}\")\n    print(f\"    declared outputs: left {saved['left']['output']}, right {saved['right']['output']}\")\n    print(f\"    rows: {'; '.join(told)}\")\nresult[\"unconfirmed\"] = listed\nif not files[0][\"confirmed\"]:\n    result |= {\"verdict\": \"UNKNOWN\", \"kind\": \"replay\", \"reason\": f\"{result['reason']} when lifted, but {listed[0]['because']}\"}\n    for claim in result[\"claims\"]:\n        claim[\"status\"] = \"not proved\"\nprint(f\"result.json: verdict {result['verdict']}, unconfirmed {json.dumps(listed)}\")\n(target / \"result.json\").write_text(json.dumps(result, indent=1) + \"\\n\")\nmanifest = json.loads((target / \"manifest.json\").read_text())\nmanifest[\"files\"] = {p.relative_to(target).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(target.rglob(\"*\")) if p.is_file() and p.name != \"manifest.json\"}\n(target / \"manifest.json\").write_text(json.dumps(manifest))\nPYTHON\n\ncat > \"$WORK/starts.py\" <<'PYTHON'\n\"\"\"The manifest, and the state in which each function starts, for both files of a bundle. This part uses the reader of the tool.\"\"\"\nimport hashlib, json, pathlib, sys\nfrom invexalign.bundle import damaged, load_json, read\nfrom invexalign.replay import _sample\nfrom invexalign.traces import FLAGS, prepare, same_start\n\nfolder = pathlib.Path(sys.argv[1])\nbundle, samples = read(folder), {}\nprint(f\"files that the manifest does not describe: {damaged(folder)}\")\nfor name in bundle.examples:\n    samples[name] = _sample(bundle, load_json(folder / name))\n    for side, party in zip((\"left\", \"right\"), bundle.problem.parties):\n        state = prepare(bundle.problem, party, samples[name])\n        memory = [[place, first, bytes(state.memory[place][a] for a in range(first, end)).hex()] for place in sorted(state.layout) for first, end, _ in state.layout[place]]\n        registers = sorted([r, v] for r, v in state.registers.items() if r not in FLAGS)\n        whole = json.dumps([state.return_address, registers, memory]).encode()\n        print(f\"start of the {side} function in {name}: rdi {state.registers['rdi']:#x}, return address {state.return_address:#x}, all registers and bytes {hashlib.sha256(whole).hexdigest()}\")\nprint(f\"the same start for both functions: {same_start(bundle.problem, *samples.values())}\")\nPYTHON\n\none() {  # one REVISION FOLDER EXPECTED COMMAND: run a command with the code of one revision\n  echo \"[$1] \\$ $4\"\n  (cd \"$2\" && PYTHONPATH=$2/src bash -c \"$4\")\n  local status=$?\n  if [ \"$status\" = \"$3\" ]; then echo \"[$1] exit status $status\"; else echo \"[$1] exit status $status, and the review requires $3\"; fi\n  [ \"$1\" = this ] && [ \"$status\" != \"$3\" ] && wrong=1\n  [ \"$1\" = old ] && [ \"$status\" != \"$3\" ] && faults=$((faults + 1))\n  echo\n}\nhistory() {  # history TITLE STATUS_OF_THE_FIRST_FILE STATUS_OF_THE_SECOND_FILE FAULTS: how the review wants each to end, and how often the reviewed commit ends otherwise\n  number=$((number + 1)); faults=0\n  export BUNDLE=$WORK/history-$number\n  echo \"=== $1\"\n  \"$PYTHON\" -I \"$WORK/history.py\" \"$1\" \"$WORK/first\" \"$WORK/second\" \"$BUNDLE\"\n  PYTHONPATH=$ROOT/src \"$PYTHON\" \"$WORK/starts.py\" \"$BUNDLE\"\n  (cd \"$BUNDLE\" && sha256sum counterexample.json unconfirmed-1.json result.json manifest.json) | tee \"$WORK/before\"\n  echo\n  for FILE in counterexample.json unconfirmed-1.json; do\n    export FILE\n    [ \"$FILE\" = counterexample.json ] && expected=$2 || expected=$3\n    echo \"--- FILE=$FILE, required exit status: $expected\"\n    for mode in \"\" \" --native\"; do\n      one old \"$WORK/old\" \"$expected\" 'aligncheck replay \"$BUNDLE/$FILE\"'\"$mode\"\n      one this \"$ROOT\" \"$expected\" 'aligncheck replay \"$BUNDLE/$FILE\"'\"$mode\"\n    done\n  done\n  (cd \"$BUNDLE\" && sha256sum counterexample.json unconfirmed-1.json result.json manifest.json) > \"$WORK/after\"\n  cmp \"$WORK/before\" \"$WORK/after\" && echo \"all four files are as they were before these commands\" || wrong=1\n  echo \"the reviewed commit ends in another way $faults times, expected $4\"\n  [ \"$faults\" = \"$4\" ] || wrong=1\n  table=\"$table$1: counterexample.json $2, unconfirmed-1.json $3, on the reviewed commit $faults of 4 commands end otherwise\n\"\n  echo\n}\n\necho \"[old] is $OLD, the commit that was reviewed: $(cd \"$WORK/old\" && PYTHONPATH=$WORK/old/src \"$PYTHON\" -c 'import invexalign.replay as r; print(r.__file__)')\"\necho \"[this] is $(git rev-parse HEAD): $(PYTHONPATH=$ROOT/src \"$PYTHON\" -c 'import invexalign.replay as r; print(r.__file__)')\"\nsha256sum \"$CASE\" \"$WORK/old/src/invexalign/replay.py\" src/invexalign/replay.py\n\"$PYTHON\" --version\necho\necho '$ aligncheck verify \"$CASE\" --out \"$WORK/first\" --native'\nPYTHONPATH=$ROOT/src aligncheck verify \"$CASE\" --out \"$WORK/first\" --native\necho \"exit status $?, a genuine witness\"\necho\necho \"The same command, with a native engine that contradicts itself on the first input. So the witness that it writes is about the second one.\"\nPYTHONPATH=$ROOT/src:$ROOT/tests/contradiction INVEXALIGN_CONTRADICT=\"left first\" INVEXALIGN_CONTRADICT_LOG=$WORK/log aligncheck verify \"$CASE\" --out \"$WORK/second\" --native\necho \"exit status $?\"\necho\nnumber=0 table=\"\"\nhistory \"A5a\" 2 2 2\nhistory \"A5a, control: another input\" 2 0 0\nhistory \"A5b, control: the bit as it was\" 0 0 0\nhistory \"A5b\" 1 1 2\nhistory \"control: a conflict next to a claim on record\" 1 2 0\nhistory \"control: every engine was skipped in the other file\" 0 0 0\necho \"=== In short\"\nprintf '%s' \"$table\"\n[ \"$wrong\" = 0 ] && echo \"This commit ends every command as the review requires.\" || echo \"SOME COMMAND ENDED IN ANOTHER WAY.\"\nexit $wrong\n"
+   ]
+  ]
+ },
+ "import": {
+  "docker": true,
+  "keep": [],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "Make the import again, build the programs again with the old compilers, and run P01 to P06",
+    "make parity-prepare"
+   ],
+   [
+    "P01 to P06, test by test",
+    ".venv/bin/python -m pytest -o addopts= -v tests/test_parity_listing.py"
+   ],
+   [
+    "The 59 comparisons with the tool as it was before this work",
+    ".venv/bin/python parity/baseline.py --check"
+   ],
+   [
+    "The report agrees with the records",
+    ".venv/bin/python parity/report.py --check"
+   ],
+   [
+    "The reference runs that are still pending",
+    "python3 - <<'PYTHON'\nimport json\nfound = json.load(open('parity/attempts/ledger.json'))['summary']\nprint(found['attempted'], 'of 59 attempted:', ' '.join(found['main']))\nprint(len(found['pending']), 'pending:', ' '.join(found['pending']))\nassert found['attempted'] + len(found['pending']) == 59 and not set(found['main']) & set(found['pending'])\nPYTHON"
+   ]
+  ]
+ },
+ "original-40": {
+  "keep": [
+   "runs"
+  ],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "Run the project's own 40 cases",
+    "make report"
+   ],
+   [
+    "Compare their outcomes, name by name, with those from before this work",
+    ".venv/bin/python parity/suite.py"
+   ]
+  ]
+ }
+}

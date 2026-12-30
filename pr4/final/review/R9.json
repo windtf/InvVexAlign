@@ -1,0 +1,540 @@
+{
+ "finding": "R9",
+ "title": "A result in one byte gives up the whole register",
+ "commits with the fault": [
+  "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25"
+ ],
+ "commits with the repair": [
+  "89ceddc"
+ ],
+ "tested commit": "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34",
+ "changed files in the checkout": [],
+ "files of the tests": {
+  "fixtures/build.py": "3feff7d3174aef4454773ec67f2144fd372cfe620a6c10de3745af6cc90420ca",
+  "tests/evidence.py": "f4574c13915141c335745e8a187c5b6df4f84e5c1db4fd727b56f81c1e6f8964",
+  "tests/test_places.py": "49678322f451b9e15f5aa463f701eb4bfd93e4f432ea9d238862e048423e450f",
+  "tests/test_recheck.py": "9bde9b28d47b62d74d5fd827672cc6c032eb2002f73ac0cf4754baefc8f5f0c2"
+ },
+ "taken along to the old commits": [
+  "tests/test_places.py",
+  "tests/test_recheck.py",
+  "tests/evidence.py",
+  "tests/accepted_once",
+  "fixtures/build.py",
+  "fixtures/manifest.json",
+  "fixtures/build/*/order.*",
+  "fixtures/build/*/places.*"
+ ],
+ "added to the old commits": {
+  "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {}
+ },
+ "ran on": {
+  "python": "3.12.3",
+  "system": "Linux 6.18.44-fc-v5796 x86_64",
+  "solver": "050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33",
+  "requirements.lock": "17a5221b2fed21b9fe51f08b3d2ee7c31d86a5f6fc4bf0c5de025f84fa08d814",
+  "environment of the tests": {
+   "PYTHONPATH": "src of the folder that is tested",
+   "INVEXALIGN_BITWUZLA": "the solver above"
+  }
+ },
+ "folder": "the root of a checkout",
+ "command": "make review FINDING=R9",
+ "command on each side": "python -m pytest -q -o addopts= -p no:cacheprovider tests/test_places.py::test_a_byte_as_the_result_does_not_give_up_its_register tests/test_places.py::test_equal_functions_are_proved[a byte in rbx, and the rest as it was] tests/test_places.py::test_equal_functions_are_proved[a byte in rbx, which is given up] tests/test_places.py::test_equal_functions_are_proved[a word in x19, and the rest as it was] tests/test_places.py::test_equal_functions_are_proved[a word in v8, and the rest as it was] tests/test_places.py::test_what_the_contract_leaves_open_is_not_proved[the right byte in rbx, and the rest is lost] tests/test_places.py::test_what_the_contract_leaves_open_is_not_proved[the right word in x19, and the rest is lost] tests/test_places.py::test_what_the_contract_leaves_open_is_not_proved[the right word in v8, and the rest is lost] tests/test_places.py::test_a_result_as_wide_as_the_register_has_to_say_that_it_is_given_up tests/test_places.py::test_the_claim_says_what_a_function_may_change tests/test_places.py::test_a_replay_looks_at_the_bits_that_a_result_leaves_alone tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[waived-x86]",
+ "tests": [
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_places.py::test_a_byte_as_the_result_does_not_give_up_its_register",
+    "parameter": "al"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_places.py::test_a_byte_as_the_result_does_not_give_up_its_register[al]'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_places.py::test_a_byte_as_the_result_does_not_give_up_its_register",
+    "parameter": "bh"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_places.py::test_a_byte_as_the_result_does_not_give_up_its_register[bh]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: assert 'rbx' in ('rbp', 'r12', 'r13', 'r14', 'r15') + where ('rbp', 'r12', 'r13', 'r14', 'r15') = Abi(isa='x86_64', name='sysv', registers={'rax': 64, 'rbx': 64, 'rcx': 64, 'r"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_places.py::test_a_byte_as_the_result_does_not_give_up_its_register",
+    "parameter": "bl"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_places.py::test_a_byte_as_the_result_does_not_give_up_its_register[bl]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: assert 'rbx' in ('rbp', 'r12', 'r13', 'r14', 'r15') + where ('rbp', 'r12', 'r13', 'r14', 'r15') = Abi(isa='x86_64', name='sysv', registers={'rax': 64, 'rbx': 64, 'rcx': 64, 'r"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_places.py::test_a_replay_looks_at_the_bits_that_a_result_leaves_alone",
+    "parameter": "native"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_places.py::test_a_replay_looks_at_the_bits_that_a_result_leaves_alone[native]'",
+    "seconds": 0.29
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: assert ('agrees' == 'disagrees' - disagrees ? --- + agrees)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_places.py::test_a_replay_looks_at_the_bits_that_a_result_leaves_alone",
+    "parameter": "unicorn"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_places.py::test_a_replay_looks_at_the_bits_that_a_result_leaves_alone[unicorn]'",
+    "seconds": 0.23
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: assert ('agrees' == 'disagrees' - disagrees ? --- + agrees)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_places.py::test_a_result_as_wide_as_the_register_has_to_say_that_it_is_given_up",
+    "parameter": "d8-64-d8-on3"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_places.py::test_a_result_as_wide_as_the_register_has_to_say_that_it_is_given_up[d8-64-d8-on3]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: Failed: DID NOT RAISE CaseError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_places.py::test_a_result_as_wide_as_the_register_has_to_say_that_it_is_given_up",
+    "parameter": "q8-128-d8-on4"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_places.py::test_a_result_as_wide_as_the_register_has_to_say_that_it_is_given_up[q8-128-d8-on4]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: Failed: DID NOT RAISE CaseError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_places.py::test_a_result_as_wide_as_the_register_has_to_say_that_it_is_given_up",
+    "parameter": "r12-64-r12-on1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_places.py::test_a_result_as_wide_as_the_register_has_to_say_that_it_is_given_up[r12-64-r12-on1]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: Failed: DID NOT RAISE CaseError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_places.py::test_a_result_as_wide_as_the_register_has_to_say_that_it_is_given_up",
+    "parameter": "rbx-64-rbx-on0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_places.py::test_a_result_as_wide_as_the_register_has_to_say_that_it_is_given_up[rbx-64-rbx-on0]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: Failed: DID NOT RAISE CaseError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_places.py::test_a_result_as_wide_as_the_register_has_to_say_that_it_is_given_up",
+    "parameter": "x19-64-x19-on2"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_places.py::test_a_result_as_wide_as_the_register_has_to_say_that_it_is_given_up[x19-64-x19-on2]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: Failed: DID NOT RAISE CaseError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_places.py::test_equal_functions_are_proved",
+    "parameter": "a byte in rbx, and the rest as it was"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_places.py::test_equal_functions_are_proved[a byte in rbx, and the rest as it was]'",
+    "seconds": 0.27
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_places.py::test_equal_functions_are_proved",
+    "parameter": "a byte in rbx, which is given up"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_places.py::test_equal_functions_are_proved[a byte in rbx, which is given up]'",
+    "seconds": 0.4
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_places.py::test_equal_functions_are_proved",
+    "parameter": "a word in v8, and the rest as it was"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_places.py::test_equal_functions_are_proved[a word in v8, and the rest as it was]'",
+    "seconds": 0.31
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_places.py::test_equal_functions_are_proved",
+    "parameter": "a word in x19, and the rest as it was"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_places.py::test_equal_functions_are_proved[a word in x19, and the rest as it was]'",
+    "seconds": 0.31
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_places.py::test_the_claim_says_what_a_function_may_change",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_places.py::test_the_claim_says_what_a_function_may_change'",
+    "seconds": 1.18
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: assert {'a result in...was': [], ...} == {'a result in...serve.'], ...} Differing items: {'rbx given up': []} != {'rbx given up': ['L may change rbx, which its calling convent"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_places.py::test_what_the_contract_leaves_open_is_not_proved",
+    "parameter": "the right byte in rbx, and the rest is lost"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_places.py::test_what_the_contract_leaves_open_is_not_proved[the right byte in rbx, and the rest is lost]'",
+    "seconds": 0.35
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: all 11 obligations hold assert (('EQUIVALENT', 'proof') == ('UNKNOWN', 'output') At index 0 diff: 'EQUIVALENT' != 'UNKNOWN' Full diff: ( - 'UNKNOWN', - 'output', + 'EQUIVALENT"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_places.py::test_what_the_contract_leaves_open_is_not_proved",
+    "parameter": "the right word in v8, and the rest is lost"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_places.py::test_what_the_contract_leaves_open_is_not_proved[the right word in v8, and the rest is lost]'",
+    "seconds": 0.28
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: all 8 obligations hold assert (('EQUIVALENT', 'proof') == ('UNKNOWN', 'output') At index 0 diff: 'EQUIVALENT' != 'UNKNOWN' Full diff: ( - 'UNKNOWN', - 'output', + 'EQUIVALENT'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_places.py::test_what_the_contract_leaves_open_is_not_proved",
+    "parameter": "the right word in x19, and the rest is lost"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_places.py::test_what_the_contract_leaves_open_is_not_proved[the right word in x19, and the rest is lost]'",
+    "seconds": 0.29
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: all 8 obligations hold assert (('EQUIVALENT', 'proof') == ('UNKNOWN', 'output') At index 0 diff: 'EQUIVALENT' != 'UNKNOWN' Full diff: ( - 'UNKNOWN', - 'output', + 'EQUIVALENT'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason",
+    "parameter": "waived-x86"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[waived-x86]'",
+    "seconds": 0.13
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=11, confirmed=11, seconds=0.2073131610013661, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  }
+ ]
+}

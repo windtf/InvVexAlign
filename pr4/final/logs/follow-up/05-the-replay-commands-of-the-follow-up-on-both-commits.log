@@ -1,0 +1,712 @@
+[old] is 012ca5450bf35d83596b5d6ee3c166d81acaf98acfaf294ba92a34199c7fee8b, the commit that was reviewed: /tmp/tmp.CDpR7DbpqA/old/src/invexalign/replay.py
+[this] is 3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34: /home/runner/work/InvVexAlign/InvVexAlign/src/invexalign/replay.py
+fe72963f0a2805d991b465253339f4422408aaaa2e5830e20c2dc7bb19dbb2a0  tests/contradiction/next-number.toml
+7ec96834089b0ebe36e61993ca3fe227881fe0fd62aab0a5c5da59d63a22091f  /tmp/tmp.CDpR7DbpqA/old/src/invexalign/replay.py
+a37da0a1ea5a5068fd0a9ca09eceacc2dcd1158585f73184840e45a8e525bad4  src/invexalign/replay.py
+Python 3.12.3
+
+$ aligncheck verify "$CASE" --out "$WORK/first" --native
+  ran 16 tests on both functions
+DIFFERENT: with P = 0x50d503df48a0, return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+evidence: /tmp/tmp.CDpR7DbpqA/first (0.1 s)
+exit status 1, a genuine witness
+
+The same command, with a native engine that contradicts itself on the first input. So the witness that it writes is about the second one.
+  ran 16 tests on both functions
+DIFFERENT: with P = 0x3cac22c36290, return value is 0x0 on the left and 0x1 on the right
+still open: the functions differ on the input training-1-0-random as well, but native contradicts itself about the left function: rax was 0x8bb6b546 the first time and 0x8bb6b547 the second time (a run that nobody watched, and a watched one)
+evidence: /tmp/tmp.CDpR7DbpqA/second (0.1 s)
+exit status 1
+
+=== A5a
+counterexample.json: test training-1-0-random, P = 0x50d503df48a0, word 46b5b68b, confirmed False
+    declared outputs: left {'word': '46b5b68b', 'return value': '0x8bb6b546'}, right {'word': '46b5b68b', 'return value': '0x8bb6b547'}
+    rows: lifted left agrees 0x8bb6b546; unicorn left agrees 0x8bb6b546; native left disagrees 0x8bb6b547; lifted right agrees 0x8bb6b547; unicorn right agrees 0x8bb6b547; native right agrees 0x8bb6b547
+unconfirmed-1.json: test another-name, P = 0x50d503df48a0, word 46b5b68b, confirmed False
+    declared outputs: left {'word': '46b5b68b', 'return value': '0x8bb6b546'}, right {'word': '46b5b68b', 'return value': '0x8bb6b547'}
+    rows: lifted left agrees 0x8bb6b546; unicorn left skipped; native left skipped; lifted right agrees 0x8bb6b547; unicorn right skipped; native right skipped
+result.json: verdict UNKNOWN, unconfirmed [{"file": "counterexample.json", "test": "training-1-0-random", "conflict": true, "because": "the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here"}, {"file": "unconfirmed-1.json", "test": "another-name", "conflict": false, "because": "no independent engine has run the left function (unicorn was skipped, it is not installed; native was skipped, it is not installed)"}]
+files that the manifest does not describe: []
+start of the left function in counterexample.json: rdi 0x50d503df48a0, return address 0x7b781baa61bc, all registers and bytes 95485bdf653b24ad87c73955a9745e40fd3464bbfc7dec63db948a8b8f342862
+start of the right function in counterexample.json: rdi 0x50d503df48a0, return address 0x7d04ac7c770e, all registers and bytes c80ef6c44aa93e3929a30434bf5bf471367c19f1282049a836463e4252f0dd36
+start of the left function in unconfirmed-1.json: rdi 0x50d503df48a0, return address 0x7b781baa61bc, all registers and bytes 95485bdf653b24ad87c73955a9745e40fd3464bbfc7dec63db948a8b8f342862
+start of the right function in unconfirmed-1.json: rdi 0x50d503df48a0, return address 0x7d04ac7c770e, all registers and bytes c80ef6c44aa93e3929a30434bf5bf471367c19f1282049a836463e4252f0dd36
+the same start for both functions: True
+da54925341be8ee005024036f7d8d1886a1685084784866acb0cca06e636f586  counterexample.json
+f65a3d96a0d63bb0b294bb128f98ed46036c2c96206f0179829eb6b4e8002146  unconfirmed-1.json
+8a65dff036b1339f115edbab84d56353914b15fa82dd99ddeaf56beef96ff125  result.json
+0ea7aaf3fb955bd5f846e6a7d6b862fea50af75a816810c62ec69a8ab188af89  manifest.json
+
+--- FILE=counterexample.json, required exit status: 2
+[old] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+not confirmed: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right when lifted, but when this was recorded, the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here
+[old] exit status 2
+
+[this] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+not confirmed: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right when lifted, but when this was recorded, the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here
+[this] exit status 2
+
+[old] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+not confirmed: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right when lifted, but when this was recorded, the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here
+[old] exit status 2
+
+[this] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+not confirmed: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right when lifted, but when this was recorded, the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here
+[this] exit status 2
+
+--- FILE=unconfirmed-1.json, required exit status: 2
+[old] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[old] exit status 0, and the review requires 2
+
+[this] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+not confirmed: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right when lifted, but counterexample.json is about the same input, and there the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here
+[this] exit status 2
+
+[old] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[old] exit status 0, and the review requires 2
+
+[this] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+not confirmed: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right when lifted, but counterexample.json is about the same input, and there the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here
+[this] exit status 2
+
+all four files are as they were before these commands
+the reviewed commit ends in another way 2 times, expected 2
+
+=== A5a, control: another input
+counterexample.json: test training-1-0-random, P = 0x50d503df48a0, word 46b5b68b, confirmed False
+    declared outputs: left {'word': '46b5b68b', 'return value': '0x8bb6b546'}, right {'word': '46b5b68b', 'return value': '0x8bb6b547'}
+    rows: lifted left agrees 0x8bb6b546; unicorn left agrees 0x8bb6b546; native left disagrees 0x8bb6b547; lifted right agrees 0x8bb6b547; unicorn right agrees 0x8bb6b547; native right agrees 0x8bb6b547
+unconfirmed-1.json: test another-name, P = 0x3cac22c36290, word 00000000, confirmed False
+    declared outputs: left {'word': '00000000', 'return value': '0x0'}, right {'word': '00000000', 'return value': '0x1'}
+    rows: lifted left agrees 0x0; unicorn left skipped; native left skipped; lifted right agrees 0x1; unicorn right skipped; native right skipped
+result.json: verdict UNKNOWN, unconfirmed [{"file": "counterexample.json", "test": "training-1-0-random", "conflict": true, "because": "the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here"}, {"file": "unconfirmed-1.json", "test": "another-name", "conflict": false, "because": "no independent engine has run the left function (unicorn was skipped, it is not installed; native was skipped, it is not installed)"}]
+files that the manifest does not describe: []
+start of the left function in counterexample.json: rdi 0x50d503df48a0, return address 0x7b781baa61bc, all registers and bytes 95485bdf653b24ad87c73955a9745e40fd3464bbfc7dec63db948a8b8f342862
+start of the right function in counterexample.json: rdi 0x50d503df48a0, return address 0x7d04ac7c770e, all registers and bytes c80ef6c44aa93e3929a30434bf5bf471367c19f1282049a836463e4252f0dd36
+start of the left function in unconfirmed-1.json: rdi 0x3cac22c36290, return address 0x40720f213d17, all registers and bytes 36abb34fe557faa1260b395c1af47b26886da477cabacbf3bcd5899183cba931
+start of the right function in unconfirmed-1.json: rdi 0x3cac22c36290, return address 0x5218462e0b91, all registers and bytes f8a8f2e22efd702dd93912c988f9a2e3baaa65ce5ff91be126054122e6606161
+the same start for both functions: False
+da54925341be8ee005024036f7d8d1886a1685084784866acb0cca06e636f586  counterexample.json
+813cb0617d9ca9e8e0cdb0121f3a491f44e9e16afaa5609048effee9c89a7e29  unconfirmed-1.json
+8a65dff036b1339f115edbab84d56353914b15fa82dd99ddeaf56beef96ff125  result.json
+ad987cdf164732f04486f7e981296b067804028b80f5cfb1f5b7cac520c6a5ce  manifest.json
+
+--- FILE=counterexample.json, required exit status: 2
+[old] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+not confirmed: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right when lifted, but when this was recorded, the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here
+[old] exit status 2
+
+[this] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+not confirmed: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right when lifted, but when this was recorded, the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here
+[this] exit status 2
+
+[old] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+not confirmed: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right when lifted, but when this was recorded, the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here
+[old] exit status 2
+
+[this] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+not confirmed: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right when lifted, but when this was recorded, the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here
+[this] exit status 2
+
+--- FILE=unconfirmed-1.json, required exit status: 0
+[old] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x3cac22c36290
+word: 00000000
+  left  on lifted   {"word": "00000000", "return value": "0x0"}  as recorded
+  left  on unicorn  {"word": "00000000", "return value": "0x0"}  as recorded
+  right on lifted   {"word": "00000000", "return value": "0x1"}  as recorded
+  right on unicorn  {"word": "00000000", "return value": "0x1"}  as recorded
+reproduced: return value is 0x0 on the left and 0x1 on the right
+[old] exit status 0
+
+[this] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x3cac22c36290
+word: 00000000
+  left  on lifted   {"word": "00000000", "return value": "0x0"}  as recorded
+  left  on unicorn  {"word": "00000000", "return value": "0x0"}  as recorded
+  right on lifted   {"word": "00000000", "return value": "0x1"}  as recorded
+  right on unicorn  {"word": "00000000", "return value": "0x1"}  as recorded
+reproduced: return value is 0x0 on the left and 0x1 on the right
+[this] exit status 0
+
+[old] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x3cac22c36290
+word: 00000000
+  left  on lifted   {"word": "00000000", "return value": "0x0"}  as recorded
+  left  on unicorn  {"word": "00000000", "return value": "0x0"}  as recorded
+  left  on native   {"word": "00000000", "return value": "0x0"}  as recorded
+  right on lifted   {"word": "00000000", "return value": "0x1"}  as recorded
+  right on unicorn  {"word": "00000000", "return value": "0x1"}  as recorded
+  right on native   {"word": "00000000", "return value": "0x1"}  as recorded
+reproduced: return value is 0x0 on the left and 0x1 on the right
+[old] exit status 0
+
+[this] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x3cac22c36290
+word: 00000000
+  left  on lifted   {"word": "00000000", "return value": "0x0"}  as recorded
+  left  on unicorn  {"word": "00000000", "return value": "0x0"}  as recorded
+  left  on native   {"word": "00000000", "return value": "0x0"}  as recorded
+  right on lifted   {"word": "00000000", "return value": "0x1"}  as recorded
+  right on unicorn  {"word": "00000000", "return value": "0x1"}  as recorded
+  right on native   {"word": "00000000", "return value": "0x1"}  as recorded
+reproduced: return value is 0x0 on the left and 0x1 on the right
+[this] exit status 0
+
+all four files are as they were before these commands
+the reviewed commit ends in another way 0 times, expected 0
+
+=== A5b, control: the bit as it was
+counterexample.json: test training-1-0-random, P = 0x50d503df48a0, word 46b5b68b, confirmed True
+    declared outputs: left {'word': '46b5b68b', 'return value': '0x8bb6b546'}, right {'word': '46b5b68b', 'return value': '0x8bb6b547'}
+    rows: lifted left agrees 0x8bb6b546; unicorn left agrees 0x8bb6b546; native left agrees 0x8bb6b546; lifted right agrees 0x8bb6b547; unicorn right agrees 0x8bb6b547; native right agrees 0x8bb6b547
+unconfirmed-1.json: test another-name, P = 0x50d503df48a0, word 46b5b68b, confirmed False
+    declared outputs: left {'word': '46b5b68b', 'return value': '0x8bb6b546'}, right {'word': '46b5b68b', 'return value': '0x8bb6b547'}
+    rows: lifted left agrees 0x8bb6b546; unicorn left agrees 0x8bb6b546; native left agrees 0x8bb6b546; lifted right agrees 0x8bb6b547; unicorn right skipped; native right skipped
+result.json: verdict DIFFERENT, unconfirmed [{"file": "unconfirmed-1.json", "test": "another-name", "conflict": false, "because": "no independent engine has run the right function (unicorn was skipped, it is not installed; native was skipped, it is not installed)"}]
+files that the manifest does not describe: []
+start of the left function in counterexample.json: rdi 0x50d503df48a0, return address 0x7b781baa61bc, all registers and bytes 95485bdf653b24ad87c73955a9745e40fd3464bbfc7dec63db948a8b8f342862
+start of the right function in counterexample.json: rdi 0x50d503df48a0, return address 0x7d04ac7c770e, all registers and bytes c80ef6c44aa93e3929a30434bf5bf471367c19f1282049a836463e4252f0dd36
+start of the left function in unconfirmed-1.json: rdi 0x50d503df48a0, return address 0x7b781baa61bc, all registers and bytes 95485bdf653b24ad87c73955a9745e40fd3464bbfc7dec63db948a8b8f342862
+start of the right function in unconfirmed-1.json: rdi 0x50d503df48a0, return address 0x7d04ac7c770e, all registers and bytes c80ef6c44aa93e3929a30434bf5bf471367c19f1282049a836463e4252f0dd36
+the same start for both functions: True
+ad0563b1728a006e774ca08b061307b08a7673061bf576d817b2e138dc90fd74  counterexample.json
+4c377b9d59c50eeb0ad999947964901ea9c5d87e8f0e2f99a327945044e378c2  unconfirmed-1.json
+a31aab85ebb81c229c8f94b58d808eaae484a7275c40afea5954f769664c589c  result.json
+683b9e75280505c8794c89118ccc6961eec2772dde2c080da437cd6b4fc238f9  manifest.json
+
+--- FILE=counterexample.json, required exit status: 0
+[old] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[old] exit status 0
+
+[this] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[this] exit status 0
+
+[old] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[old] exit status 0
+
+[this] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[this] exit status 0
+
+--- FILE=unconfirmed-1.json, required exit status: 0
+[old] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[old] exit status 0
+
+[this] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[this] exit status 0
+
+[old] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[old] exit status 0
+
+[this] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[this] exit status 0
+
+all four files are as they were before these commands
+the reviewed commit ends in another way 0 times, expected 0
+
+=== A5b
+counterexample.json: test training-1-0-random, P = 0x50d503df48a0, word 46b5b68b, confirmed True
+    declared outputs: left {'word': '46b5b68b', 'return value': '0x8bb6b546'}, right {'word': '46b5b68b', 'return value': '0x8bb6b547'}
+    rows: lifted left agrees 0x8bb6b546; unicorn left agrees 0x8bb6b546; native left agrees 0x8bb6b546; lifted right agrees 0x8bb6b547; unicorn right agrees 0x8bb6b547; native right agrees 0x8bb6b547
+unconfirmed-1.json: test another-name, P = 0x50d503df48a0, word 46b5b68b, confirmed False
+    declared outputs: left {'word': '46b5b68b', 'return value': '0x8bb6b546'}, right {'word': '46b5b68b', 'return value': '0x8bb6b547'}
+    rows: lifted left agrees 0x8bb6b546; unicorn left agrees 0x8bb6b546; native left agrees 0x8bb6b547; lifted right agrees 0x8bb6b547; unicorn right skipped; native right skipped
+result.json: verdict DIFFERENT, unconfirmed [{"file": "unconfirmed-1.json", "test": "another-name", "conflict": false, "because": "no independent engine has run the right function (unicorn was skipped, it is not installed; native was skipped, it is not installed)"}]
+files that the manifest does not describe: []
+start of the left function in counterexample.json: rdi 0x50d503df48a0, return address 0x7b781baa61bc, all registers and bytes 95485bdf653b24ad87c73955a9745e40fd3464bbfc7dec63db948a8b8f342862
+start of the right function in counterexample.json: rdi 0x50d503df48a0, return address 0x7d04ac7c770e, all registers and bytes c80ef6c44aa93e3929a30434bf5bf471367c19f1282049a836463e4252f0dd36
+start of the left function in unconfirmed-1.json: rdi 0x50d503df48a0, return address 0x7b781baa61bc, all registers and bytes 95485bdf653b24ad87c73955a9745e40fd3464bbfc7dec63db948a8b8f342862
+start of the right function in unconfirmed-1.json: rdi 0x50d503df48a0, return address 0x7d04ac7c770e, all registers and bytes c80ef6c44aa93e3929a30434bf5bf471367c19f1282049a836463e4252f0dd36
+the same start for both functions: True
+ad0563b1728a006e774ca08b061307b08a7673061bf576d817b2e138dc90fd74  counterexample.json
+d6b8967041c93011f3220873a007034ccc70f27fc1adf014309a31fb2200aa3e  unconfirmed-1.json
+a31aab85ebb81c229c8f94b58d808eaae484a7275c40afea5954f769664c589c  result.json
+12bbfa24e234523c617d2089613d66b74fa7504f12e80586465757f2b89a5629  manifest.json
+
+--- FILE=counterexample.json, required exit status: 1
+[old] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[old] exit status 0, and the review requires 1
+
+[this] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  unconfirmed-1.json is about the same input, and something is wrong there: the record of native about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
+REJECTED: /tmp/tmp.CDpR7DbpqA/history-4/counterexample.json does not show this difference
+[this] exit status 1
+
+[old] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[old] exit status 0, and the review requires 1
+
+[this] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  unconfirmed-1.json is about the same input, and something is wrong there: the record of native about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
+REJECTED: /tmp/tmp.CDpR7DbpqA/history-4/counterexample.json does not show this difference
+[this] exit status 1
+
+--- FILE=unconfirmed-1.json, required exit status: 1
+[old] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  the record of native about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
+REJECTED: /tmp/tmp.CDpR7DbpqA/history-4/unconfirmed-1.json does not show this difference
+[old] exit status 1
+
+[this] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  the record of native about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
+REJECTED: /tmp/tmp.CDpR7DbpqA/history-4/unconfirmed-1.json does not show this difference
+[this] exit status 1
+
+[old] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  the record of native about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
+  the run of the left function on native has another entry for 'output' than was recorded
+REJECTED: /tmp/tmp.CDpR7DbpqA/history-4/unconfirmed-1.json does not show this difference
+[old] exit status 1
+
+[this] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  the record of native about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
+  the run of the left function on native has another entry for 'output' than was recorded
+REJECTED: /tmp/tmp.CDpR7DbpqA/history-4/unconfirmed-1.json does not show this difference
+[this] exit status 1
+
+all four files are as they were before these commands
+the reviewed commit ends in another way 2 times, expected 2
+
+=== control: a conflict next to a claim on record
+counterexample.json: test training-1-0-random, P = 0x50d503df48a0, word 46b5b68b, confirmed True
+    declared outputs: left {'word': '46b5b68b', 'return value': '0x8bb6b546'}, right {'word': '46b5b68b', 'return value': '0x8bb6b547'}
+    rows: lifted left agrees 0x8bb6b546; unicorn left agrees 0x8bb6b546; native left agrees 0x8bb6b546; lifted right agrees 0x8bb6b547; unicorn right agrees 0x8bb6b547; native right agrees 0x8bb6b547
+unconfirmed-1.json: test another-name, P = 0x50d503df48a0, word 46b5b68b, confirmed False
+    declared outputs: left {'word': '46b5b68b', 'return value': '0x8bb6b546'}, right {'word': '46b5b68b', 'return value': '0x8bb6b547'}
+    rows: lifted left agrees 0x8bb6b546; unicorn left agrees 0x8bb6b546; native left disagrees 0x8bb6b547; lifted right agrees 0x8bb6b547; unicorn right agrees 0x8bb6b547; native right agrees 0x8bb6b547
+result.json: verdict DIFFERENT, unconfirmed [{"file": "unconfirmed-1.json", "test": "another-name", "conflict": true, "because": "the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here"}]
+files that the manifest does not describe: []
+start of the left function in counterexample.json: rdi 0x50d503df48a0, return address 0x7b781baa61bc, all registers and bytes 95485bdf653b24ad87c73955a9745e40fd3464bbfc7dec63db948a8b8f342862
+start of the right function in counterexample.json: rdi 0x50d503df48a0, return address 0x7d04ac7c770e, all registers and bytes c80ef6c44aa93e3929a30434bf5bf471367c19f1282049a836463e4252f0dd36
+start of the left function in unconfirmed-1.json: rdi 0x50d503df48a0, return address 0x7b781baa61bc, all registers and bytes 95485bdf653b24ad87c73955a9745e40fd3464bbfc7dec63db948a8b8f342862
+start of the right function in unconfirmed-1.json: rdi 0x50d503df48a0, return address 0x7d04ac7c770e, all registers and bytes c80ef6c44aa93e3929a30434bf5bf471367c19f1282049a836463e4252f0dd36
+the same start for both functions: True
+ad0563b1728a006e774ca08b061307b08a7673061bf576d817b2e138dc90fd74  counterexample.json
+dc39c30fd2fb607780ae79e86280a2dbb10e66278141ffe483bf30a7d3a34aad  unconfirmed-1.json
+5401275989a4fbd254d1bbb1dd412b4df8addacd7c45d7fa35a6eb99abc405d0  result.json
+fb86a2fdc0ed89da024426110b2b91b06d3beb560e45dd0cda9e5a3c76283d36  manifest.json
+
+--- FILE=counterexample.json, required exit status: 1
+[old] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  it calls the difference confirmed, but unconfirmed-1.json is about the same input, and there the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here
+REJECTED: /tmp/tmp.CDpR7DbpqA/history-5/counterexample.json does not show this difference
+[old] exit status 1
+
+[this] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  it calls the difference confirmed, but unconfirmed-1.json is about the same input, and there the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here
+REJECTED: /tmp/tmp.CDpR7DbpqA/history-5/counterexample.json does not show this difference
+[this] exit status 1
+
+[old] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  it calls the difference confirmed, but unconfirmed-1.json is about the same input, and there the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here
+REJECTED: /tmp/tmp.CDpR7DbpqA/history-5/counterexample.json does not show this difference
+[old] exit status 1
+
+[this] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  it calls the difference confirmed, but unconfirmed-1.json is about the same input, and there the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here
+REJECTED: /tmp/tmp.CDpR7DbpqA/history-5/counterexample.json does not show this difference
+[this] exit status 1
+
+--- FILE=unconfirmed-1.json, required exit status: 2
+[old] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+not confirmed: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right when lifted, but when this was recorded, the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here
+[old] exit status 2
+
+[this] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+not confirmed: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right when lifted, but when this was recorded, the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here
+[this] exit status 2
+
+[old] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+not confirmed: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right when lifted, but when this was recorded, the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here
+[old] exit status 2
+
+[this] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+not confirmed: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right when lifted, but when this was recorded, the lifted code and native disagree about the left function: the return value is 0x8bb6b546 when lifted and 0x8bb6b547 here
+[this] exit status 2
+
+all four files are as they were before these commands
+the reviewed commit ends in another way 0 times, expected 0
+
+=== control: every engine was skipped in the other file
+counterexample.json: test training-1-0-random, P = 0x50d503df48a0, word 46b5b68b, confirmed True
+    declared outputs: left {'word': '46b5b68b', 'return value': '0x8bb6b546'}, right {'word': '46b5b68b', 'return value': '0x8bb6b547'}
+    rows: lifted left agrees 0x8bb6b546; unicorn left agrees 0x8bb6b546; native left agrees 0x8bb6b546; lifted right agrees 0x8bb6b547; unicorn right agrees 0x8bb6b547; native right agrees 0x8bb6b547
+unconfirmed-1.json: test another-name, P = 0x50d503df48a0, word 46b5b68b, confirmed False
+    declared outputs: left {'word': '46b5b68b', 'return value': '0x8bb6b546'}, right {'word': '46b5b68b', 'return value': '0x8bb6b547'}
+    rows: lifted left agrees 0x8bb6b546; unicorn left skipped; native left skipped; lifted right agrees 0x8bb6b547; unicorn right skipped; native right skipped
+result.json: verdict DIFFERENT, unconfirmed [{"file": "unconfirmed-1.json", "test": "another-name", "conflict": false, "because": "no independent engine has run the left function (unicorn was skipped, it is not installed; native was skipped, it is not installed)"}]
+files that the manifest does not describe: []
+start of the left function in counterexample.json: rdi 0x50d503df48a0, return address 0x7b781baa61bc, all registers and bytes 95485bdf653b24ad87c73955a9745e40fd3464bbfc7dec63db948a8b8f342862
+start of the right function in counterexample.json: rdi 0x50d503df48a0, return address 0x7d04ac7c770e, all registers and bytes c80ef6c44aa93e3929a30434bf5bf471367c19f1282049a836463e4252f0dd36
+start of the left function in unconfirmed-1.json: rdi 0x50d503df48a0, return address 0x7b781baa61bc, all registers and bytes 95485bdf653b24ad87c73955a9745e40fd3464bbfc7dec63db948a8b8f342862
+start of the right function in unconfirmed-1.json: rdi 0x50d503df48a0, return address 0x7d04ac7c770e, all registers and bytes c80ef6c44aa93e3929a30434bf5bf471367c19f1282049a836463e4252f0dd36
+the same start for both functions: True
+ad0563b1728a006e774ca08b061307b08a7673061bf576d817b2e138dc90fd74  counterexample.json
+f65a3d96a0d63bb0b294bb128f98ed46036c2c96206f0179829eb6b4e8002146  unconfirmed-1.json
+dfe460fc35ce17091f35dffe30e6e609a394c301f3e6ea3923a1848937ebfbd6  result.json
+b674dddd47bfeefe580164028f5e2bb85375d002b2bd9aaa99e57b7ad426f14f  manifest.json
+
+--- FILE=counterexample.json, required exit status: 0
+[old] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[old] exit status 0
+
+[this] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[this] exit status 0
+
+[old] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[old] exit status 0
+
+[this] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[this] exit status 0
+
+--- FILE=unconfirmed-1.json, required exit status: 0
+[old] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[old] exit status 0
+
+[this] $ aligncheck replay "$BUNDLE/$FILE"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[this] exit status 0
+
+[old] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[old] exit status 0
+
+[this] $ aligncheck replay "$BUNDLE/$FILE" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+[this] exit status 0
+
+all four files are as they were before these commands
+the reviewed commit ends in another way 0 times, expected 0
+
+=== In short
+A5a: counterexample.json 2, unconfirmed-1.json 2, on the reviewed commit 2 of 4 commands end otherwise
+A5a, control: another input: counterexample.json 2, unconfirmed-1.json 0, on the reviewed commit 0 of 4 commands end otherwise
+A5b, control: the bit as it was: counterexample.json 0, unconfirmed-1.json 0, on the reviewed commit 0 of 4 commands end otherwise
+A5b: counterexample.json 1, unconfirmed-1.json 1, on the reviewed commit 2 of 4 commands end otherwise
+control: a conflict next to a claim on record: counterexample.json 1, unconfirmed-1.json 2, on the reviewed commit 0 of 4 commands end otherwise
+control: every engine was skipped in the other file: counterexample.json 0, unconfirmed-1.json 0, on the reviewed commit 0 of 4 commands end otherwise
+This commit ends every command as the review requires.

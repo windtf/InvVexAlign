@@ -1,0 +1,111 @@
+Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python tools/review.py R1 R2 R3 R4 R5 R6 R7 R8 R8-AVX R9 MOVSS R10 R11 R12
+review: R1    on fe53001a 80 of 98 tests fail.
+    tests/test_recheck.py::test_a_label_that_is_there_twice_is_refused does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have[-1] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have[0] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have[1.0] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have[18446744073709551616] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have[1] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have[True] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_a_run_without_a_verdict_claims_nothing does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_about_something_else_does_not_spoil_a_proof[machine code] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_about_something_else_does_not_spoil_a_proof[toy] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-coverage-frame] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-coverage-rank] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-coverage-safety] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-entry-frame] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-entry-rank] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-entry-safety] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-exits-frame] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-exits-rank] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-exits-safety] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-fault-frame] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-fault-rank] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-fault-safety] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-output-frame] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-output-rank] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-output-safety] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-preservation-frame] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-preservation-rank] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-preservation-safety] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-stack-frame] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-stack-rank] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-stack-safety] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-coverage-rank] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-entry-rank] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-exits-rank] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-fault-rank] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-frame-rank] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-output-rank] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-preservation-rank] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-safety-rank] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_but_it_cannot_be_claimed[machine code] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_but_it_cannot_be_claimed[toy] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[about] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[expected] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[kind] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[layout] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[logic] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[note] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[purpose] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[sha256] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_no_label_may_be_missing[about] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_no_label_may_be_missing[expected] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_no_label_may_be_missing[kind] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_no_label_may_be_missing[logic] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_no_label_may_be_missing[purpose] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_no_label_may_be_missing[sha256] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[another order] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[equivalence is not claimed] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[less than was shown] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[no claims] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[one is left out] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[one is there twice] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[one that nobody knows] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[one that this contract does not have] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[refuted] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_real_proof_is_accepted[historical] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_real_proof_is_accepted[strict] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[a counterexample] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[a manifest for another case] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[a manifest for other programs] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[an assumption is left out] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[another case] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[another function] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[another memory mode] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[another program] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[more obligations] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[more that hold] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[no graph] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[no invariants] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+    tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[solvers that disagree] does not pass with the repair: error: failed on setup with "TypeError: batched() takes at most 2 arguments (3 given)"
+review: R2    on fe53001a 35 of 118 tests fail. On 722acaf6 all pass.
+review: R3    on fe53001a 19 of 22 tests fail.
+    tests/test_contract.py::test_a_length_that_can_be_0_is_fine_as_long_as_it_can_be_more does not pass with the repair: failure: TypeError: batched() takes at most 2 arguments (3 given)
+    tests/test_contract.py::test_a_result_is_enough_and_needs_no_question does not pass with the repair: failure: TypeError: batched() takes at most 2 arguments (3 given)
+review: R4    on 6715c34d 13 of 15 tests fail. On c267ee13 all pass.
+review: R5    on 74224ece 17 of 57 tests fail. On d3211a49 all pass.
+review: R6    on fe53001a 23 of 86 tests fail.
+    tests/test_constants.py::test_a_fault_counts_only_where_the_contract_allows_it[aligned_bytes_by_input-any_bytes_by_input-(or (= X #x0000000000000000) (= X #x0000000000000010))-EQUIVALENT] does not pass with the repair: failure: TypeError: batched() takes at most 2 arguments (3 given)
+    tests/test_constants.py::test_a_fault_counts_only_where_the_contract_allows_it[aligned_zeros_1_if-zero-(= X #x0000000000000000)-EQUIVALENT] does not pass with the repair: failure: TypeError: batched() takes at most 2 arguments (3 given)
+    tests/test_constants.py::test_an_aligned_constant_changes_nothing[aligned_bytes_16-any_bytes_16-historical] does not pass with the repair: failure: TypeError: batched() takes at most 2 arguments (3 given)
+    tests/test_constants.py::test_an_aligned_constant_changes_nothing[aligned_bytes_16-any_bytes_16-strict] does not pass with the repair: failure: TypeError: batched() takes at most 2 arguments (3 given)
+    tests/test_constants.py::test_an_aligned_constant_changes_nothing[aligned_zeros_0-any_zeros_0-historical] does not pass with the repair: failure: TypeError: batched() takes at most 2 arguments (3 given)
+    tests/test_constants.py::test_an_aligned_constant_changes_nothing[aligned_zeros_0-any_zeros_0-strict] does not pass with the repair: failure: TypeError: batched() takes at most 2 arguments (3 given)
+    tests/test_constants.py::test_an_aligned_constant_changes_nothing[aligned_zeros_by_register_0-any_zeros_by_register_0-strict] does not pass with the repair: failure: TypeError: batched() takes at most 2 arguments (3 given)
+    tests/test_constants.py::test_an_aligned_constant_changes_nothing[any_zeros_1-any_zeros_by_register_1-strict] does not pass with the repair: failure: TypeError: batched() takes at most 2 arguments (3 given)
+    tests/test_constants.py::test_the_other_processor_loads_from_anywhere[0-EQUIVALENT] does not pass with the repair: failure: TypeError: batched() takes at most 2 arguments (3 given)
+review: R7    on 6879945b 18 of 33 tests fail. On 58b73f43 all pass.
+review: R8    on fe53001a 10 of 16 tests fail. On b49470e3 all pass.
+review: R8-AVX on 93356de1 6 of 8 tests fail. Today all pass.
+review: R9    on 6879945b 14 of 19 tests fail. Today all pass.
+review: MOVSS on fe53001a 3 of 6 tests fail.
+    tests/test_encodings.py::test_movss_between_registers_keeps_the_upper_lanes[merge_like_a_load] does not pass with the repair: failure: TypeError: batched() takes at most 2 arguments (3 given)
+    tests/test_encodings.py::test_movss_between_registers_keeps_the_upper_lanes[merge_like_a_store] does not pass with the repair: failure: TypeError: batched() takes at most 2 arguments (3 given)
+review: R10   on b49470e3 31 of 65 tests fail. On b56f3b99 all pass.
+review: R10   on 61b8c05b 31 of 65 tests fail. On b56f3b99 all pass.
+review: R11   on b49470e3 50 of 56 tests fail. On b56f3b99 all pass.
+review: R11   on 61b8c05b 50 of 56 tests fail. On b56f3b99 all pass.
+review: R12   on 61b8c05b 31 of 49 tests fail. On b56f3b99 all pass.
+make: *** [Makefile:101: review] Error 1

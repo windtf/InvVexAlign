@@ -1,0 +1,13 @@
+470a692a261277855a5d837d73807ffdfcbed4a29e52b953c1889294c2cc421b Give eight tests the new form of an argument
+20261229T105418Z-s000-gcc-wrong-lane-m3.tar.xz
+20261229T105428Z-s000-gcc-m3.tar.xz
+20261229T123341Z-s000-gcc-wrong-lane-m3b.tar.xz
+20261229T123357Z-s000-gcc-m3b.tar.xz
+20261229T211708Z-s000-gcc-m3c.tar.xz
+20261229T211723Z-s000-gcc-wrong-lane-m3c.tar.xz
+m3.json
+m3b.json
+m3c.json
+m3c.launches
+m4.json
+no attempt, no check and no ledger of the series m4b

@@ -1,0 +1,2752 @@
+{
+ "finding": "R1",
+ "title": "A changed label can hide an open question of a proof",
+ "commits with the fault": [
+  "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
+ ],
+ "commits with the repair": [
+  "d8ce33280975a1e5ad47f334475c20d789712a99b0762f9fa994e6df2111b92b"
+ ],
+ "tested commit": "722acaf62d596bc5aea011aec7b0e2652861e7a61f58f4436e0dd102083f1142",
+ "changed files in the checkout": [],
+ "files of the tests": {
+  "fixtures/build.py": "c58f72a55d273e92d3983332472de7963a7534658396483eed45368b3e62ccff",
+  "tests/evidence.py": "f4574c13915141c335745e8a187c5b6df4f84e5c1db4fd727b56f81c1e6f8964",
+  "tests/test_recheck.py": "d52a4f81a08922dc97c9331219a8d522e7d4c04fb898ae28fe5d8da70542c329"
+ },
+ "taken along to the old commits": [
+  "tests/test_recheck.py",
+  "tests/evidence.py",
+  "tests/accepted_once",
+  "fixtures/build.py",
+  "fixtures/manifest.json",
+  "fixtures/build/*/order.*"
+ ],
+ "added to the old commits": {
+  "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+   "src/sitecustomize.py": "5bedc5cb3f7f0e3df236ec330bdae754ea1060fca7fb21c2b0e37110a74e5c49"
+  },
+  "722acaf62d596bc5aea011aec7b0e2652861e7a61f58f4436e0dd102083f1142": {}
+ },
+ "ran on": {
+  "python": "3.12.3",
+  "system": "Linux 6.18.44-fc-v5796 x86_64",
+  "solver": "050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33",
+  "requirements.lock": "17a5221b2fed21b9fe51f08b3d2ee7c31d86a5f6fc4bf0c5de025f84fa08d814",
+  "environment of the tests": {
+   "PYTHONPATH": "src of the folder that is tested",
+   "INVEXALIGN_BITWUZLA": "the solver above"
+  }
+ },
+ "folder": "the root of a checkout",
+ "command": "make review FINDING=R1",
+ "command on each side": "python -m pytest -q -o addopts= -p tests/test_recheck.py::test_no_label_makes_two_different_results_equal tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called tests/test_recheck.py::test_the_real_proof_is_accepted tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong tests/test_recheck.py::test_no_label_may_be_missing tests/test_recheck.py::test_a_label_that_is_there_twice_is_refused tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out tests/test_recheck.py::test_a_run_without_a_verdict_claims_nothing tests/test_recheck.py::test_an_open_question_about_something_else_does_not_spoil_a_proof tests/test_recheck.py::test_but_it_cannot_be_claimed tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have tests/test_recheck.py::test_two_places_with_one_name_for_their_questions tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[relabelled-toy] tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[relabelled-x86]",
+ "tests": [
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason",
+    "parameter": "relabelled-toy"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[relabelled-toy]'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=5, confirmed=5, seconds=0.03125887900023372, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason",
+    "parameter": "relabelled-x86"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[relabelled-x86]'",
+    "seconds": 0.07
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=11, confirmed=11, seconds=0.08736730099553824, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_label_that_is_there_twice_is_refused",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_label_that_is_there_twice_is_refused'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: ValueError: not enough values to unpack (expected 1, got 0)"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have",
+    "parameter": "-1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have[-1]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ('a rank has to fall by a positive number of 64 bits' in 'rank0-e2-floor is not the query that the graph and invariants call for' or 'a rank has to fall by a positive n"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have",
+    "parameter": "0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have[0]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ('a rank has to fall by a positive number of 64 bits' in 'rank0-e2-floor is not the query that the graph and invariants call for' or 'a rank has to fall by a positive n"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have",
+    "parameter": "1.0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have[1.0]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ('a rank has to fall by a positive number of 64 bits' in 'rank0-e2-floor is not the query that the graph and invariants call for' or 'a rank has to fall by a positive n"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have",
+    "parameter": "18446744073709551616"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have[18446744073709551616]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ('a rank has to fall by a positive number of 64 bits' in 'rank0-e2-floor is not the query that the graph and invariants call for' or 'a rank has to fall by a positive n"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have",
+    "parameter": "1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have[1]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ('a rank has to fall by a positive number of 64 bits' in 'rank0-e2-floor is not the query that the graph and invariants call for' or 'a rank has to fall by a positive n"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have",
+    "parameter": "True"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have[True]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ('a rank has to fall by a positive number of 64 bits' in 'rank0-e2-floor is not the query that the graph and invariants call for' or 'a rank has to fall by a positive n"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_run_without_a_verdict_claims_nothing",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_run_without_a_verdict_claims_nothing'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ([] == ['the claims ...in the index'] Right contains one more item: 'the claims in result.json are not the ones that follow from the answers in the index' Full diff: + "
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_about_something_else_does_not_spoil_a_proof",
+    "parameter": "machine code"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_about_something_else_does_not_spoil_a_proof[machine code]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_about_something_else_does_not_spoil_a_proof",
+    "parameter": "toy"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_about_something_else_does_not_spoil_a_proof[toy]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-coverage-frame"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-coverage-frame]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.999323803014704, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-coverage-rank"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-coverage-rank]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.999323803014704, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-coverage-safety"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-coverage-safety]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.999323803014704, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-entry-frame"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-entry-frame]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.9864665340137435, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-entry-rank"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-entry-rank]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.9864665340137435, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-entry-safety"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-entry-safety]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.9864665340137435, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-exits-frame"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-exits-frame]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.99931995501538, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-exits-rank"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-exits-rank]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.99931995501538, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-exits-safety"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-exits-safety]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.99931995501538, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-fault-frame"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-fault-frame]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.999274328012689, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-fault-rank"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-fault-rank]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.999274328012689, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-fault-safety"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-fault-safety]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.999274328012689, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-output-frame"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-output-frame]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.996429124013957, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-output-rank"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-output-rank]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.996429124013957, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-output-safety"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-output-safety]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.996429124013957, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-preservation-frame"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-preservation-frame]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.992184416012606, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-preservation-rank"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-preservation-rank]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.992184416012606, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-preservation-safety"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-preservation-safety]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.992184416012606, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-stack-frame"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-stack-frame]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.994347939013096, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-stack-rank"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-stack-rank]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.994347939013096, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "historical-stack-safety"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-stack-safety]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=5.994347939013096, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "strict-coverage-rank"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-coverage-rank]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.524714264021895, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "strict-entry-rank"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-entry-rank]'",
+    "seconds": 0.23
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.521427503019368, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "strict-exits-rank"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-exits-rank]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.519391164019908, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "strict-fault-rank"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-fault-rank]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.522622784021223, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "strict-frame-rank"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-frame-rank]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.481915522021154, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "strict-output-rank"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-output-rank]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.523898194020148, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "strict-preservation-rank"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-preservation-rank]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.52403932101879, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "parameter": "strict-safety-rank"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-safety-rank]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.518573012021079, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_but_it_cannot_be_claimed",
+    "parameter": "machine code"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_but_it_cannot_be_claimed[machine code]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ['rank0-e4-fl...n is claimed'] == ['rank0-e4-fl...in the index'] At index 0 diff: 'rank0-e4-floor is open, but termination is claimed' != 'rank0-e4-floor needs unsat an"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_but_it_cannot_be_claimed",
+    "parameter": "toy"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_but_it_cannot_be_claimed[toy]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ['rank0-e2-fl...n is claimed'] == ['rank0-e2-fl...in the index'] At index 0 diff: 'rank0-e2-floor is open, but termination is claimed' != 'rank0-e2-floor needs unsat an"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong",
+    "parameter": "about"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[about]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.531439067020983, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong",
+    "parameter": "expected"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[expected]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: ['output-e3-0 is not the query that the graph and invariants call for', 'output-e3-0 is open, but equivalence is claimed'] assert (not False and False) + where False = Report("
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong",
+    "parameter": "kind"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[kind]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.531439067020983, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong",
+    "parameter": "layout"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[layout]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong",
+    "parameter": "logic"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[logic]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: ['output-e3-0 declares QF_ABV, but the index says QF_BV'] assert (not False and False) + where False = Report(verdict='EQUIVALENT', problems=['output-e3-0 declares QF_ABV, but"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong",
+    "parameter": "note"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[note]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.531439067020983, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong",
+    "parameter": "purpose"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[purpose]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.531439067020983, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong",
+    "parameter": "sha256"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[sha256]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.531439067020983, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
+    "parameter": "machine code-a rank, and sat was wanted"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[machine code-a rank, and sat was wanted]'",
+    "seconds": 0.18
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
+    "parameter": "machine code-it is a rank"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[machine code-it is a rank]'",
+    "seconds": 0.17
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=11, confirmed=11, seconds=0.06992683200223837, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
+    "parameter": "machine code-it is of no kind"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[machine code-it is of no kind]'",
+    "seconds": 0.18
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
+    "parameter": "machine code-nobody claims that they terminate"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[machine code-nobody claims that they terminate]'",
+    "seconds": 0.19
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=11, confirmed=11, seconds=0.0721425760020793, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
+    "parameter": "machine code-nothing changed"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[machine code-nothing changed]'",
+    "seconds": 0.28
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
+    "parameter": "machine code-sat was wanted"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[machine code-sat was wanted]'",
+    "seconds": 0.2
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
+    "parameter": "machine code-the question is gone"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[machine code-the question is gone]'",
+    "seconds": 0.19
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
+    "parameter": "machine code-the solver said unsat"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[machine code-the solver said unsat]'",
+    "seconds": 0.22
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
+    "parameter": "toy-a rank, and sat was wanted"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[toy-a rank, and sat was wanted]'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
+    "parameter": "toy-it is a rank"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[toy-it is a rank]'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=5, confirmed=5, seconds=0.0310969939964707, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
+    "parameter": "toy-it is of no kind"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[toy-it is of no kind]'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
+    "parameter": "toy-nobody claims that they terminate"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[toy-nobody claims that they terminate]'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=5, confirmed=5, seconds=0.0241251529987494, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
+    "parameter": "toy-nothing changed"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[toy-nothing changed]'",
+    "seconds": 0.17
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
+    "parameter": "toy-sat was wanted"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[toy-sat was wanted]'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
+    "parameter": "toy-the question is gone"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[toy-the question is gone]'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
+    "parameter": "toy-the solver said unsat"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[toy-the solver said unsat]'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_may_be_missing",
+    "parameter": "about"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_may_be_missing[about]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.531439067020983, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_may_be_missing",
+    "parameter": "expected"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_may_be_missing[expected]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: KeyError: 'expected'"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_may_be_missing",
+    "parameter": "kind"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_may_be_missing[kind]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: KeyError: 'kind'"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_may_be_missing",
+    "parameter": "logic"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_may_be_missing[logic]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: KeyError: 'logic'"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_may_be_missing",
+    "parameter": "purpose"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_may_be_missing[purpose]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.531439067020983, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_label_may_be_missing",
+    "parameter": "sha256"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_may_be_missing[sha256]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.531439067020983, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out",
+    "parameter": "another order"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[another order]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert [] == ['the claims ...in the index'] Right contains one more item: 'the claims in result.json are not the ones that follow from the answers in the index' Full diff: + ["
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out",
+    "parameter": "equivalence is not claimed"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[equivalence is not claimed]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ['the verdict...ed as proved'] == ['the claims ...in the index'] At index 0 diff: 'the verdict is EQUIVALENT, but the claim is not marked as proved' != 'the claims in r"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out",
+    "parameter": "less than was shown"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[less than was shown]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert [] == ['the claims ...in the index'] Right contains one more item: 'the claims in result.json are not the ones that follow from the answers in the index' Full diff: + ["
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out",
+    "parameter": "no claims"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[no claims]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ['the verdict...ed as proved'] == ['the claims ...in the index'] At index 0 diff: 'the verdict is EQUIVALENT, but the claim is not marked as proved' != 'the claims in r"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out",
+    "parameter": "one is left out"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[one is left out]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert [] == ['the claims ...in the index'] Right contains one more item: 'the claims in result.json are not the ones that follow from the answers in the index' Full diff: + ["
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out",
+    "parameter": "one is there twice"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[one is there twice]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert [] == ['the claims ...in the index'] Right contains one more item: 'the claims in result.json are not the ones that follow from the answers in the index' Full diff: + ["
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out",
+    "parameter": "one that nobody knows"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[one that nobody knows]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert [] == ['the claims ...in the index'] Right contains one more item: 'the claims in result.json are not the ones that follow from the answers in the index' Full diff: + ["
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out",
+    "parameter": "one that this contract does not have"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[one that this contract does not have]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert [] == ['the claims ...in the index'] Right contains one more item: 'the claims in result.json are not the ones that follow from the answers in the index' Full diff: + ["
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out",
+    "parameter": "refuted"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[refuted]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ['the verdict...ed as proved'] == ['the claims ...in the index'] At index 0 diff: 'the verdict is EQUIVALENT, but the claim is not marked as proved' != 'the claims in r"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_real_proof_is_accepted",
+    "parameter": "historical"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_real_proof_is_accepted[historical]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_real_proof_is_accepted",
+    "parameter": "strict"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_real_proof_is_accepted[strict]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof",
+    "parameter": "a counterexample"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[a counterexample]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.531439067020983, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof",
+    "parameter": "a manifest for another case"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[a manifest for another case]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.531439067020983, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof",
+    "parameter": "a manifest for other programs"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[a manifest for other programs]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.531439067020983, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof",
+    "parameter": "an assumption is left out"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[an assumption is left out]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.531439067020983, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof",
+    "parameter": "another case"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[another case]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.531439067020983, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof",
+    "parameter": "another function"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[another function]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.531439067020983, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof",
+    "parameter": "another memory mode"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[another memory mode]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.531439067020983, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof",
+    "parameter": "another program"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[another program]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.531439067020983, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof",
+    "parameter": "more obligations"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[more obligations]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.531439067020983, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof",
+    "parameter": "more that hold"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[more that hold]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.531439067020983, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof",
+    "parameter": "no graph"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[no graph]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof",
+    "parameter": "no invariants"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[no invariants]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [\"a saved layout does not fit its query: ('+1', '+2')\"] assert (not False and False) + where False = Report(verdict='EQUIVALENT', problems=[\"a saved layout does not fit its qu"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof",
+    "parameter": "solvers that disagree"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[solvers that disagree]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=6.531439067020983, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    },
+    "status": "OPEN",
+    "gap": [
+     "it does not pass today: error: failed on setup with \"TypeError: batched() takes at most 2 arguments (3 given)\""
+    ],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_two_places_with_one_name_for_their_questions",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_two_places_with_one_name_for_their_questions'",
+    "seconds": 0.12
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=23, confirmed=23, seconds=0.12955663000320783, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  }
+ ]
+}

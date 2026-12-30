@@ -1,0 +1,14 @@
+Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python tools/review.py R10 R11 R12
+review: R10   on b49470e3 32 of 65 tests fail.
+    tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-historical-whole-a finished proof] does not pass with the repair: failure: AssertionError: assert False + where False = Report(verdict='EQUIVALENT', problems=['frame-e4-L needs unsat and got unknown (time limit of 20000 ms), so there is n... 78, 'discharged': 78}, '
+    the control tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-historical-whole-a finished proof] fails on the old code: failure: AssertionError: assert False + where False = Report(verdict='EQUIVALENT', problems=['frame-e4-L needs unsat and got unknown (time limit of 20000 ms), so there is n...000 ms)'], 'termination':
+    tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-historical-whole-a finished proof] ends in another way than recorded
+review: R10   on 61b8c05b 32 of 65 tests fail.
+    tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-historical-whole-a finished proof] does not pass with the repair: failure: AssertionError: assert False + where False = Report(verdict='EQUIVALENT', problems=['frame-e4-L needs unsat and got unknown (time limit of 20000 ms), so there is n... 78, 'discharged': 78}, '
+    the control tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-historical-whole-a finished proof] fails on the old code: failure: AssertionError: assert False + where False = Report(verdict='EQUIVALENT', problems=['frame-e4-L needs unsat and got unknown (time limit of 20000 ms), so there is n...termination': []}, added=
+    tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-historical-whole-a finished proof] ends in another way than recorded
+review: R11   on b49470e3 50 of 56 tests fail. On b56f3b99 all pass.
+review: R11   on 61b8c05b 50 of 56 tests fail. On b56f3b99 all pass.
+review: R12   on 61b8c05b 31 of 49 tests fail. On b56f3b99 all pass.
+make: *** [Makefile:101: review] Error 1

@@ -1,0 +1,6 @@
+afffdea44cca7e8e470fe61e83e4f7c4fd5c0e83a491cbdc33a6c862493f08d9  tests/unaligned/check_empty_alignment.py
+bitwuzla 0.11.1
+same=True empty=False structural_errors=[] queries=11 accepted=True claims=['equivalence', 'termination'] problems=[]
+same=False empty=False structural_errors=[] queries=11 accepted=False claims=[] problems=['output-e0-1 needs unsat and got sat, so there is no proof of equivalence', 'the claims in result.json are not the ones that follow from the answers in the index']
+same=False empty=True structural_errors=['the graph has no edge from the start'] queries=0 accepted=False claims=[] problems=['there is no alignment: the graph has no edge from the start']
+PASS. Controls worked and recheck rejected the empty alignment.

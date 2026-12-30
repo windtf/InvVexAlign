@@ -1,0 +1,904 @@
+{
+ "finding": "R7",
+ "title": "A fault on one side counts as a difference",
+ "commits with the fault": [
+  "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25"
+ ],
+ "commits with the repair": [
+  "2b9438b"
+ ],
+ "tested commit": "58b73f43c04eb061383610bb3a2730cb0db75b6f749d271cbda9a548db76b619",
+ "changed files in the checkout": [],
+ "files of the tests": {
+  "fixtures/build.py": "cb230619bd15107e22ee7cd71c9beb568b28f118e1e51f15e73b19c899c87d78",
+  "tests/evidence.py": "f4574c13915141c335745e8a187c5b6df4f84e5c1db4fd727b56f81c1e6f8964",
+  "tests/test_faults.py": "9c8e3eac8140bcf52c6013d17527975c2308e96c4670e42a35d9916ea86b55b9",
+  "tests/test_recheck.py": "47fe569dd5782c94412038a77a669f7aff458844684d2c70e69cb0d234b0f522"
+ },
+ "taken along to the old commits": [
+  "tests/test_faults.py",
+  "tests/test_recheck.py",
+  "tests/evidence.py",
+  "tests/accepted_once",
+  "fixtures/build.py",
+  "fixtures/manifest.json",
+  "fixtures/build/*/order.*"
+ ],
+ "added to the old commits": {
+  "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {},
+  "58b73f43c04eb061383610bb3a2730cb0db75b6f749d271cbda9a548db76b619": {}
+ },
+ "ran on": {
+  "python": "3.12.3",
+  "system": "Linux 6.18.44-fc-v5796 x86_64",
+  "solver": "050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33",
+  "requirements.lock": "17a5221b2fed21b9fe51f08b3d2ee7c31d86a5f6fc4bf0c5de025f84fa08d814",
+  "environment of the tests": {
+   "PYTHONPATH": "src of the folder that is tested",
+   "INVEXALIGN_BITWUZLA": "the solver above"
+  }
+ },
+ "folder": "the root of a checkout",
+ "command": "make review FINDING=R7",
+ "command on each side": "python -m pytest -q -o addopts= -p no:cacheprovider tests/test_faults.py::test_they_end_alike tests/test_faults.py::test_a_fault_on_one_side_decides_nothing tests/test_faults.py::test_but_it_is_kept_as_a_finding tests/test_faults.py::test_a_fault_hides_no_difference_on_another_input tests/test_faults.py::test_a_run_without_an_end_is_no_difference_to_a_fault tests/test_faults.py::test_a_fault_in_every_test_is_no_proof tests/test_faults.py::test_a_strict_contract_allows_no_fault tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[signal-x86]",
+ "tests": [
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_a_fault_hides_no_difference_on_another_input",
+    "parameter": "the bytes after those"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_a_fault_hides_no_difference_on_another_input[the bytes after those]'",
+    "seconds": 0.41
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_a_fault_hides_no_difference_on_another_input",
+    "parameter": "the remainder and a test for zero"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_a_fault_hides_no_difference_on_another_input[the remainder and a test for zero]'",
+    "seconds": 0.3
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_a_fault_hides_no_difference_on_another_input",
+    "parameter": "the remainder"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_a_fault_hides_no_difference_on_another_input[the remainder]'",
+    "seconds": 0.19
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_a_fault_in_every_test_is_no_proof",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_a_fault_in_every_test_is_no_proof'",
+    "seconds": 0.63
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_a_fault_on_one_side_decides_nothing",
+    "parameter": "only one divides by zero"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_a_fault_on_one_side_decides_nothing[only one divides by zero]'",
+    "seconds": 0.49
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: with X = 127, Y = 0, the left function is stopped by SIGFPE and the right one returns assert 'DIFFERENT' == 'UNKNOWN' - UNKNOWN + DIFFERENT"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_a_fault_on_one_side_decides_nothing",
+    "parameter": "only one of them in a loop"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_a_fault_on_one_side_decides_nothing[only one of them in a loop]'",
+    "seconds": 3.65
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: with P = 127, Q = 0, N = 3, the left function is stopped by SIGSEGV and the right one returns assert 'DIFFERENT' == 'UNKNOWN' - UNKNOWN + DIFFERENT"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_a_fault_on_one_side_decides_nothing",
+    "parameter": "only one of them looks first"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_a_fault_on_one_side_decides_nothing[only one of them looks first]'",
+    "seconds": 0.94
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: with P = 3, Q = 0xffffffffffffffff, the left function is stopped by SIGSEGV and the right one returns assert 'DIFFERENT' == 'UNKNOWN' - UNKNOWN + DIFFERENT"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_a_fault_on_one_side_decides_nothing",
+    "parameter": "only the left one needs an aligned source"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_a_fault_on_one_side_decides_nothing[only the left one needs an aligned source]'",
+    "seconds": 0.66
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: with P = 127, Q = 0, the left function is stopped by SIGSEGV and the right one returns assert 'DIFFERENT' == 'UNKNOWN' - UNKNOWN + DIFFERENT"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_a_fault_on_one_side_decides_nothing",
+    "parameter": "only the right one needs an aligned target"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_a_fault_on_one_side_decides_nothing[only the right one needs an aligned target]'",
+    "seconds": 0.7
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: with P = 0x80000000, Q = 3, the left function returns and the right one is stopped by SIGSEGV assert 'DIFFERENT' == 'UNKNOWN' - UNKNOWN + DIFFERENT"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_a_fault_on_one_side_decides_nothing",
+    "parameter": "the other fault comes first"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_a_fault_on_one_side_decides_nothing[the other fault comes first]'",
+    "seconds": 0.57
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: with P = 127, Y = 0, the left function is stopped by SIGSEGV and the right one is stopped by SIGFPE assert 'DIFFERENT' == 'UNKNOWN' - UNKNOWN + DIFFERENT"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_a_fault_on_one_side_decides_nothing",
+    "parameter": "the other processor never stops"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_a_fault_on_one_side_decides_nothing[the other processor never stops]'",
+    "seconds": 0.56
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: with P = 0x7fffffffffffffff, Q = 0x80000000, the left function is stopped by SIGSEGV and the right one returns assert 'DIFFERENT' == 'UNKNOWN' - UNKNOWN + DIFFERENT"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_a_fault_on_one_side_decides_nothing",
+    "parameter": "the smallest number divided by -1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_a_fault_on_one_side_decides_nothing[the smallest number divided by -1]'",
+    "seconds": 0.47
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: with X = 0x80000000, Y = 0xffffffff, the left function is stopped by SIGFPE and the right one returns assert 'DIFFERENT' == 'UNKNOWN' - UNKNOWN + DIFFERENT"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_a_run_without_an_end_is_no_difference_to_a_fault",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_a_run_without_an_end_is_no_difference_to_a_fault'",
+    "seconds": 0.75
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_a_strict_contract_allows_no_fault",
+    "parameter": "copy_again-a 16-byte access has to be aligned"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_a_strict_contract_allows_no_fault[copy_again-a 16-byte access has to be aligned]'",
+    "seconds": 0.14
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_a_strict_contract_allows_no_fault",
+    "parameter": "copy_anything-safety failure in copy with"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_a_strict_contract_allows_no_fault[copy_anything-safety failure in copy with]'",
+    "seconds": 0.18
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: with P = 0x504c9bb6b544, Q = 0x9611809c4a4, the left function is stopped by SIGSEGV and the right one returns assert ('DIFFERENT' == 'UNKNOWN' - UNKNOWN + DIFFERENT)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_but_it_is_kept_as_a_finding",
+    "parameter": "only one divides by zero"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_but_it_is_kept_as_a_finding[only one divides by zero]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: assert (Counterexample(pair=Pair(sample=Sample(id='training-6', split='training', inputs={'X': 127, 'Y': 0}, contents={}, seed... point': '0x10001621', 'machine code': '15cb8d"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_but_it_is_kept_as_a_finding",
+    "parameter": "only one of them in a loop"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_but_it_is_kept_as_a_finding[only one of them in a loop]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: assert (Counterexample(pair=Pair(sample=Sample(id='training-3', split='training', inputs={'P': 127, 'Q': 0, 'N': 3}, contents=...', result='skipped', detail='no process can us"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_but_it_is_kept_as_a_finding",
+    "parameter": "only one of them looks first"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_but_it_is_kept_as_a_finding[only one of them looks first]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: assert (Counterexample(pair=Pair(sample=Sample(id='training-0', split='training', inputs={'P': 3, 'Q': 18446744073709551615}, ... point': '0x100015b1', 'machine code': '0dea3d"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_but_it_is_kept_as_a_finding",
+    "parameter": "only the left one needs an aligned source"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_but_it_is_kept_as_a_finding[only the left one needs an aligned source]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: assert (Counterexample(pair=Pair(sample=Sample(id='training-6', split='training', inputs={'P': 127, 'Q': 0}, contents={}, seed...', result='skipped', detail='no process can us"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_but_it_is_kept_as_a_finding",
+    "parameter": "only the right one needs an aligned target"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_but_it_is_kept_as_a_finding[only the right one needs an aligned target]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: assert (Counterexample(pair=Pair(sample=Sample(id='training-4', split='training', inputs={'P': 2147483648, 'Q': 3}, contents={... point': '0x10001580', 'machine code': '4c051f"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_but_it_is_kept_as_a_finding",
+    "parameter": "the other fault comes first"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_but_it_is_kept_as_a_finding[the other fault comes first]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: assert (Counterexample(pair=Pair(sample=Sample(id='training-6', split='training', inputs={'P': 127, 'Y': 0}, contents={}, seed... point': '0x10001671', 'machine code': '580e68"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_but_it_is_kept_as_a_finding",
+    "parameter": "the other processor never stops"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_but_it_is_kept_as_a_finding[the other processor never stops]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: assert (Counterexample(pair=Pair(sample=Sample(id='training-1', split='training', inputs={'P': 9223372036854775807, 'Q': 21474...ped', detail='no process can use the address 0"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_but_it_is_kept_as_a_finding",
+    "parameter": "the smallest number divided by -1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_but_it_is_kept_as_a_finding[the smallest number divided by -1]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: assert (Counterexample(pair=Pair(sample=Sample(id='found-0-1-0', split='found by the solver', inputs={'X': 2147483648, 'Y': 42... point': '0x1000163d', 'machine code': '2f1677"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_they_end_alike",
+    "parameter": "a division by zero"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_they_end_alike[a division by zero]'",
+    "seconds": 0.39
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_they_end_alike",
+    "parameter": "a function that looks first"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_they_end_alike[a function that looks first]'",
+    "seconds": 0.7
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_they_end_alike",
+    "parameter": "a signed quotient that does not fit"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_they_end_alike[a signed quotient that does not fit]'",
+    "seconds": 0.46
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_they_end_alike",
+    "parameter": "a test for zero"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_they_end_alike[a test for zero]'",
+    "seconds": 0.46
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_they_end_alike",
+    "parameter": "aligned by contract on both processors"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_they_end_alike[aligned by contract on both processors]'",
+    "seconds": 1.7
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_they_end_alike",
+    "parameter": "aligned by contract"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_they_end_alike[aligned by contract]'",
+    "seconds": 1.88
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_they_end_alike",
+    "parameter": "one fault after the other"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_they_end_alike[one fault after the other]'",
+    "seconds": 0.64
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_they_end_alike",
+    "parameter": "the same in a loop"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_they_end_alike[the same in a loop]'",
+    "seconds": 3.44
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_they_end_alike",
+    "parameter": "two misaligned operands"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_they_end_alike[two misaligned operands]'",
+    "seconds": 0.85
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason",
+    "parameter": "signal-x86"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[signal-x86]'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='DIFFERENT', problems=[], queries=1, confirmed=1, seconds=0.026804159002495, regenerated=False, doubt='no independent engine has "
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  }
+ ]
+}

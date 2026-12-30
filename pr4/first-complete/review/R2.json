@@ -1,0 +1,3116 @@
+{
+ "finding": "R2",
+ "title": "A distance outside 64 bits makes a wrong shortcut about memory look proved",
+ "commits with the fault": [
+  "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
+ ],
+ "commits with the repair": [
+  "c3f6a697206b3ba9da837a7bff457bcd41c6d9f6477b829e5614f6cef5d7418b"
+ ],
+ "tested commit": "722acaf62d596bc5aea011aec7b0e2652861e7a61f58f4436e0dd102083f1142",
+ "changed files in the checkout": [],
+ "files of the tests": {
+  "fixtures/build.py": "c58f72a55d273e92d3983332472de7963a7534658396483eed45368b3e62ccff",
+  "tests/evidence.py": "f4574c13915141c335745e8a187c5b6df4f84e5c1db4fd727b56f81c1e6f8964",
+  "tests/test_layout.py": "d39310a90f6e2f2293a35877e01346669fd291d6e60657b5fa61975eb19a15d4",
+  "tests/test_recheck.py": "d52a4f81a08922dc97c9331219a8d522e7d4c04fb898ae28fe5d8da70542c329"
+ },
+ "taken along to the old commits": [
+  "tests/test_layout.py",
+  "tests/test_recheck.py",
+  "tests/evidence.py",
+  "tests/accepted_once",
+  "fixtures/build.py",
+  "fixtures/manifest.json",
+  "fixtures/build/*/order.*"
+ ],
+ "added to the old commits": {
+  "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+   "src/sitecustomize.py": "5bedc5cb3f7f0e3df236ec330bdae754ea1060fca7fb21c2b0e37110a74e5c49"
+  },
+  "722acaf62d596bc5aea011aec7b0e2652861e7a61f58f4436e0dd102083f1142": {}
+ },
+ "ran on": {
+  "python": "3.12.3",
+  "system": "Linux 6.18.44-fc-v5796 x86_64",
+  "solver": "050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33",
+  "requirements.lock": "17a5221b2fed21b9fe51f08b3d2ee7c31d86a5f6fc4bf0c5de025f84fa08d814",
+  "environment of the tests": {
+   "PYTHONPATH": "src of the folder that is tested",
+   "INVEXALIGN_BITWUZLA": "the solver above"
+  }
+ },
+ "folder": "the root of a checkout",
+ "command": "make review FINDING=R2",
+ "command on each side": "python -m pytest -q -o addopts= -p tests/test_layout.py tests/test_recheck.py::test_no_layout_makes_another_order_the_same tests/test_recheck.py::test_the_same_order_in_other_registers_is_a_proof tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[gap-toy] tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[gap-x86]",
+ "tests": [
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-1--1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-1--1]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-1-0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-1-0]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-1-1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-1-1]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-1-4"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-1-4]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-1-9223372036854775806"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-1-9223372036854775806]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-1-9223372036854775807"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-1-9223372036854775807]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-5--1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-5--1]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-5--5"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-5--5]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-5-0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-5-0]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-5-1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-5-1]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-5-4"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-5-4]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-5-9223372036854775806"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-5-9223372036854775806]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-5-9223372036854775807"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-5-9223372036854775807]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-9223372036854775807--1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-9223372036854775807--1]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-9223372036854775807--5"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-9223372036854775807--5]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-9223372036854775807--9223372036854775807"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-9223372036854775807--9223372036854775807]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-9223372036854775807-0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-9223372036854775807-0]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-9223372036854775807-1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-9223372036854775807-1]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-9223372036854775807-4"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-9223372036854775807-4]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-9223372036854775807-9223372036854775806"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-9223372036854775807-9223372036854775806]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-9223372036854775807-9223372036854775807"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-9223372036854775807-9223372036854775807]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-9223372036854775808--1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-9223372036854775808--1]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-9223372036854775808--5"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-9223372036854775808--5]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-9223372036854775808--9223372036854775807"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-9223372036854775808--9223372036854775807]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-9223372036854775808--9223372036854775808"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-9223372036854775808--9223372036854775808]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-9223372036854775808-0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-9223372036854775808-0]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-9223372036854775808-1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-9223372036854775808-1]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-9223372036854775808-4"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-9223372036854775808-4]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-9223372036854775808-9223372036854775806"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-9223372036854775808-9223372036854775806]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "-9223372036854775808-9223372036854775807"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-9223372036854775808-9223372036854775807]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "0-0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[0-0]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "0-1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[0-1]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "0-4"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[0-4]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "0-9223372036854775806"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[0-9223372036854775806]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "0-9223372036854775807"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[0-9223372036854775807]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "1-1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[1-1]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "1-4"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[1-4]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "1-9223372036854775806"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[1-9223372036854775806]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "1-9223372036854775807"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[1-9223372036854775807]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "4-4"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[4-4]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "4-9223372036854775806"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[4-9223372036854775806]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "4-9223372036854775807"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[4-9223372036854775807]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "9223372036854775806-9223372036854775806"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[9223372036854775806-9223372036854775806]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "9223372036854775806-9223372036854775807"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[9223372036854775806-9223372036854775807]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_gap_means_the_same_to_both",
+    "parameter": "9223372036854775807-9223372036854775807"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[9223372036854775807-9223372036854775807]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_layout_for_other_addresses_is_refused",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_layout_for_other_addresses_is_refused'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_layout_is_still_used_where_it_helps",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_layout_is_still_used_where_it_helps'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_layout_reads_back_as_it_was",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_layout_reads_back_as_it_was'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_question_that_needs_sat_is_never_asked_in_two_parts",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_question_that_needs_sat_is_never_asked_in_two_parts'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: ValueError: too many values to unpack (expected 1)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out",
+    "parameter": "every distance but that one"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out[every distance but that one]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out",
+    "parameter": "every distance"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out[every distance]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out",
+    "parameter": "from the first distance on"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out[from the first distance on]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out",
+    "parameter": "from there to the last distance"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out[from there to the last distance]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out",
+    "parameter": "none"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out[none]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out",
+    "parameter": "where the store is"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out[where the store is]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out",
+    "parameter": "where they are"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out[where they are]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_no_gap_can_hold_every_distance",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_no_gap_can_hold_every_distance'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "a boolean end"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[a boolean end]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "a boolean group"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[a boolean group]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "a fraction"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[a fraction]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "a gap that is a table"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[a gap that is a table]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: Regex pattern did not match. Expected regex: 'a gap is four' Actual message: 'not a layout'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "a gap with three numbers"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[a gap with three numbers]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: Regex pattern did not match. Expected regex: 'a gap is four' Actual message: 'not a layout'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "a group and itself"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[a group and itself]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "a group that is not there"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[a group that is not there]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "a group that starts elsewhere"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[a group that starts elsewhere]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "a group with a negative number"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[a group with a negative number]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "a list"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[a list]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: TypeError: list indices must be integers or slices, not str"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "a number in quotes"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[a number in quotes]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "a number left out"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[a number left out]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "a place with three numbers"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[a place with three numbers]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: Regex pattern did not match. Expected regex: 'a place is two numbers' Actual message: 'not a layout'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "a reversed gap"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[a reversed gap]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: Regex pattern did not match. Expected regex: 'the gap from 4 to 0 is empty' Actual message: 'not a layout'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "a whole number written as a fraction"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[a whole number written as a fraction]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "an offset in quotes"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[an offset in quotes]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "an offset that is too large"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[an offset that is too large]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "an offset that is too small"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[an offset that is too small]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "an unsigned distance"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[an unsigned distance]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "gaps out of order"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[gaps out of order]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "gaps that overlap"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[gaps that overlap]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "no first group"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[no first group]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "no gaps at all"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[no gaps at all]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: KeyError: 'gaps'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "nothing for an end"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[nothing for an end]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "nothing"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[nothing]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: TypeError: 'NoneType' object is not subscriptable"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "one before the first distance"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[one before the first distance]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "one past the last distance"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[one past the last distance]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "something else besides"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[something else besides]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "the end of the review"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[the end of the review]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "the later group first"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[the later group first]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "parameter": "the same gap twice"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_nothing_else_is_a_layout[the same gap twice]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_the_gap_of_the_review_is_no_layout_at_all",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_the_gap_of_the_review_is_no_layout_at_all'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE ValueError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_the_solver_reads_the_condition_in_the_same_way",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_the_solver_reads_the_condition_in_the_same_way'",
+    "seconds": 0.04
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_two_unsat_parts_never_stand_for_a_satisfiable_question",
+    "parameter": "0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_two_unsat_parts_never_stand_for_a_satisfiable_question[0]'",
+    "seconds": 0.51
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_two_unsat_parts_never_stand_for_a_satisfiable_question",
+    "parameter": "1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_two_unsat_parts_never_stand_for_a_satisfiable_question[1]'",
+    "seconds": 0.55
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_two_unsat_parts_never_stand_for_a_satisfiable_question",
+    "parameter": "2"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_two_unsat_parts_never_stand_for_a_satisfiable_question[2]'",
+    "seconds": 0.56
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_two_unsat_parts_never_stand_for_a_satisfiable_question",
+    "parameter": "3"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_two_unsat_parts_never_stand_for_a_satisfiable_question[3]'",
+    "seconds": 0.59
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_two_unsat_parts_never_stand_for_a_satisfiable_question",
+    "parameter": "4"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_two_unsat_parts_never_stand_for_a_satisfiable_question[4]'",
+    "seconds": 0.57
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_layout.py::test_two_unsat_parts_never_stand_for_a_satisfiable_question",
+    "parameter": "5"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_two_unsat_parts_never_stand_for_a_satisfiable_question[5]'",
+    "seconds": 0.48
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason",
+    "parameter": "gap-toy"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[gap-toy]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=12, confirmed=12, seconds=0.21128674500141642, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason",
+    "parameter": "gap-x86"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[gap-x86]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=18, confirmed=18, seconds=0.24392851099764812, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "parameter": "aarch64-None"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[aarch64-None]'",
+    "seconds": 0.52
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "parameter": "aarch64-[[0, 1, -9223372036854775808, 9223372036854775807]]"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[aarch64-[[0, 1, -9223372036854775808, 9223372036854775807]]]'",
+    "seconds": 0.45
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "parameter": "aarch64-[[0, 1, 0, 0]]"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[aarch64-[[0, 1, 0, 0]]]'",
+    "seconds": 0.47
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "parameter": "aarch64-[[0, 1, 1, 1]]"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[aarch64-[[0, 1, 1, 1]]]'",
+    "seconds": 0.45
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "parameter": "aarch64-[[0, 1, 1, 9223372036854775807]]"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[aarch64-[[0, 1, 1, 9223372036854775807]]]'",
+    "seconds": 0.48
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "parameter": "aarch64-[]"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[aarch64-[]]'",
+    "seconds": 0.5
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "parameter": "toy-None"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[toy-None]'",
+    "seconds": 0.23
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "parameter": "toy-[[0, 1, -9223372036854775808, 9223372036854775807]]"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[toy-[[0, 1, -9223372036854775808, 9223372036854775807]]]'",
+    "seconds": 0.28
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "parameter": "toy-[[0, 1, 0, 0]]"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[toy-[[0, 1, 0, 0]]]'",
+    "seconds": 0.28
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "parameter": "toy-[[0, 1, 1, 1]]"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[toy-[[0, 1, 1, 1]]]'",
+    "seconds": 0.28
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "parameter": "toy-[[0, 1, 1, 9223372036854775807]]"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[toy-[[0, 1, 1, 9223372036854775807]]]'",
+    "seconds": 0.27
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "parameter": "toy-[]"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[toy-[]]'",
+    "seconds": 0.29
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "parameter": "x86_64-None"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[x86_64-None]'",
+    "seconds": 0.58
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "parameter": "x86_64-[[0, 1, -9223372036854775808, 9223372036854775807]]"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[x86_64-[[0, 1, -9223372036854775808, 9223372036854775807]]]'",
+    "seconds": 0.64
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "parameter": "x86_64-[[0, 1, 0, 0]]"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[x86_64-[[0, 1, 0, 0]]]'",
+    "seconds": 0.61
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "parameter": "x86_64-[[0, 1, 1, 1]]"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[x86_64-[[0, 1, 1, 1]]]'",
+    "seconds": 0.61
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "parameter": "x86_64-[[0, 1, 1, 9223372036854775807]]"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[x86_64-[[0, 1, 1, 9223372036854775807]]]'",
+    "seconds": 0.6
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "parameter": "x86_64-[]"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[x86_64-[]]'",
+    "seconds": 0.58
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_same_order_in_other_registers_is_a_proof",
+    "parameter": "aarch64"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_same_order_in_other_registers_is_a_proof[aarch64]'",
+    "seconds": 0.36
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_the_same_order_in_other_registers_is_a_proof",
+    "parameter": "x86_64"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_same_order_in_other_registers_is_a_proof[x86_64]'",
+    "seconds": 0.44
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  }
+ ]
+}

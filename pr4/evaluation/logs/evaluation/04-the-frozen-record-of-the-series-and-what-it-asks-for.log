@@ -1,0 +1,77 @@
+series: m3 has 64 comparisons, for another version of the tool
+series: m3b has 64 comparisons, for another version of the tool
+series: m3c has 64 comparisons, for another version of the tool
+series: m3d has 64 comparisons, for another version of the tool
+series: m3e has 64 comparisons, for another version of the tool
+series: m4 has 64 comparisons, for another version of the tool
+series: m4b has 64 comparisons, for another version of the tool
+series: m4c has 64 comparisons, for this version of the tool
+cases: 64 files, 0 differ
+151c6a9aa03b2d2ce5418929f48b31640263811613e5ddead313a615567021f1  parity/series/m4c.json
+021df6e92728d3668b4a18fdb34f2392c5ef8ecb2b56eebd5654d0d924605c5a  parity/plan.toml
+1a4f1522e3d117435cc7b465835cb9ccd18a9f3cad9ab346098e0456360d18cf  parity/contracts.toml
+a7e4632bcd4692f2d573d1a65fda14c07aec0cc84720ac58e97f9ad1523865b4  parity/frozen.json
+candidate: paper_example would run
+candidate: strlen would run
+candidate: aplas17 would run
+candidate: s000-gcc would run
+candidate: s000-llvm would run
+candidate: s1112-gcc would run
+candidate: s1112-llvm would run
+candidate: s112-gcc would run
+candidate: s112-llvm would run
+candidate: s121-gcc would run
+candidate: s121-llvm would run
+candidate: s1221-gcc would run
+candidate: s1221-llvm would run
+candidate: s122-gcc would run
+candidate: s122-llvm would run
+candidate: s1251-gcc would run
+candidate: s1251-llvm would run
+candidate: s127-gcc would run
+candidate: s127-llvm would run
+candidate: s1281-gcc would run
+candidate: s1281-llvm would run
+candidate: s1351-gcc would run
+candidate: s1351-llvm would run
+candidate: s162-gcc would run
+candidate: s162-llvm would run
+candidate: s173-gcc would run
+candidate: s173-llvm would run
+candidate: s176-gcc would run
+candidate: s176-llvm would run
+candidate: s2244-gcc would run
+candidate: s2244-llvm would run
+candidate: s243-gcc would run
+candidate: s243-llvm would run
+candidate: s251-gcc would run
+candidate: s251-llvm would run
+candidate: s3251-gcc would run
+candidate: s3251-llvm would run
+candidate: s351-gcc would run
+candidate: s351-llvm would run
+candidate: s452-gcc would run
+candidate: s452-llvm would run
+candidate: s453-gcc would run
+candidate: s453-llvm would run
+candidate: sum1d-gcc would run
+candidate: sum1d-llvm would run
+candidate: vdotr-gcc would run
+candidate: vdotr-llvm would run
+candidate: vpvpv-gcc would run
+candidate: vpvpv-llvm would run
+candidate: vpv-gcc would run
+candidate: vpv-llvm would run
+candidate: vpvts-gcc would run
+candidate: vpvts-llvm would run
+candidate: vpvtv-gcc would run
+candidate: vpvtv-llvm would run
+candidate: vtv-gcc would run
+candidate: vtv-llvm would run
+candidate: vtvtv-gcc would run
+candidate: vtvtv-llvm would run
+candidate: s000-gcc-wrong-lane would run
+candidate: vdotr-gcc-sum would run
+candidate: vdotr-llvm-sum would run
+candidate: vdotr-gcc-wrong-sum would run
+candidate: vdotr-llvm-wrong-sum would run

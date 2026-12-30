@@ -1,0 +1,47 @@
+{
+ "evaluation": {
+  "go on with": [
+   ".tools/parity/candidate",
+   "parity/attempts/candidate"
+  ],
+  "keep": [
+   ".tools/parity/candidate",
+   "parity/attempts/candidate",
+   "parity/validated"
+  ],
+  "steps": [
+   [
+    "What is here before: a fresh clone and no attempt",
+    "git log -1 --format='%H %s'\nif test -e parity/attempts/candidate/m4c.launches; then\n  echo 'The machine went down during this job. Its runs so far are here, and the job goes on with them:'\n  cat parity/attempts/candidate/m4c.launches\nelse\n  git status --short\n  test ! -e .tools/parity\n  ls parity/attempts/candidate\n  test ! -e parity/attempts/candidate/m4c.json\n  echo 'no attempt, no check and no ledger of the series m4c'\nfi"
+   ],
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "The frozen record of the series, and what it asks for",
+    ".venv/bin/python parity/series.py check\n.venv/bin/python parity/cases.py --check\nsha256sum parity/series/m4c.json parity/plan.toml parity/contracts.toml parity/frozen.json\n.venv/bin/python parity/candidate.py run --requested --dry-run"
+   ],
+   [
+    "The 59 comparisons and the five variants, one after another",
+    "if test -e parity/attempts/candidate/m4c.launches; then\n  .venv/bin/python parity/candidate.py run --pending\nelse\n  .venv/bin/python parity/candidate.py run --requested\nfi"
+   ],
+   [
+    "Every launch",
+    "cat parity/attempts/candidate/m4c.launches"
+   ],
+   [
+    "Collect the runs",
+    "make parity-collect"
+   ],
+   [
+    "The ledger, the checks and the packed files",
+    "sha256sum parity/attempts/candidate/m4c.* parity/validated/m4c-*.json .tools/parity/candidate/packs/*"
+   ]
+  ]
+ }
+}

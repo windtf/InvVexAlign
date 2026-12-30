@@ -1,0 +1,4 @@
+Bitwuzla 0.11.1 is already at /tmp/work/review2/clean/m4b/work/evaluation/repo/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python parity/candidate.py collect  
+candidate: the ledger of the series m4b has 64 attempts, and 64 of them are new
+candidate: 64 of 64 comparisons that were asked for are settled

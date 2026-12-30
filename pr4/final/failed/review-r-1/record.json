@@ -1,0 +1,47 @@
+{
+ "job": "review-r",
+ "started": "2026-12-30T17:25:05.741Z",
+ "ended": "2026-12-30T18:15:34.123Z",
+ "passed": false,
+ "failed steps": [
+  "R10, R11 and R12 as in PRs 2 and 3, on the code that had the fault and on this revision"
+ ],
+ "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+ "checkout": {
+  "commit": "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34",
+  "changed files before the first step": [],
+  "changed files after the last step": []
+ },
+ "steps": [
+  {
+   "step": "Install the compiler and the AArch64 emulator",
+   "in the workflow": false,
+   "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+   "started": "2026-12-30T17:28:36.245Z",
+   "exit status": 0,
+   "seconds": 18.4,
+   "log": "logs/review-r/01-install-the-compiler-and-the-aarch64-emulator.log",
+   "sha256": "feb2fe1586eb9c4f4a310551eb8e40231178e9a6d17d15a8a649798c0e0fed76"
+  },
+  {
+   "step": "Install the pinned packages and Bitwuzla",
+   "in the workflow": false,
+   "script": "make setup",
+   "started": "2026-12-30T17:28:57.097Z",
+   "exit status": 0,
+   "seconds": 43.9,
+   "log": "logs/review-r/02-install-the-pinned-packages-and-bitwuzla.log",
+   "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+  },
+  {
+   "step": "R10, R11 and R12 as in PRs 2 and 3, on the code that had the fault and on this revision",
+   "in the workflow": false,
+   "script": "make review FINDING='R10 R11 R12'",
+   "started": "2026-12-30T17:29:43.317Z",
+   "exit status": 2,
+   "seconds": 2749.1,
+   "log": "logs/review-r/03-r10-r11-and-r12-as-in-prs-2-and-3-on-the-code-that-had-the-f.log",
+   "sha256": "ad6f568d0f9c290b03a2b24bb0133d929da1cab9790fd07b90ee714c4c3de263"
+  }
+ ]
+}

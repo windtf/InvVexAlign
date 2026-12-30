@@ -1,0 +1,252 @@
+{
+ "finding": "R8-AVX",
+ "title": "Nobody checks what code with AVX loads and stores",
+ "commits with the fault": [
+  "93356de190891d55b7e6f3c9eae679e24c8791e2d1488e8204bc8e4139c4f1ac"
+ ],
+ "commits with the repair": [
+  "5530e02",
+  "3551463"
+ ],
+ "tested commit": "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34",
+ "changed files in the checkout": [],
+ "files of the tests": {
+  "fixtures/build.py": "3feff7d3174aef4454773ec67f2144fd372cfe620a6c10de3745af6cc90420ca",
+  "tests/test_faults.py": "c8b46bcd5c2071713a039c41dded80b403a24899fbf6f21dd901259cea0dd551",
+  "tests/test_unseen.py": "52de186ad34afaeca36821b22bca55bdd03de39bd73c8a23cab6e90370acf849"
+ },
+ "taken along to the old commits": [
+  "tests/test_unseen.py",
+  "tests/test_faults.py",
+  "fixtures/build.py",
+  "fixtures/manifest.json",
+  "fixtures/build/*/unseen.*",
+  "fixtures/build/*/faults.*"
+ ],
+ "added to the old commits": {
+  "93356de190891d55b7e6f3c9eae679e24c8791e2d1488e8204bc8e4139c4f1ac": {}
+ },
+ "ran on": {
+  "python": "3.12.3",
+  "system": "Linux 6.18.44-fc-v5796 x86_64",
+  "solver": "050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33",
+  "requirements.lock": "17a5221b2fed21b9fe51f08b3d2ee7c31d86a5f6fc4bf0c5de025f84fa08d814",
+  "environment of the tests": {
+   "PYTHONPATH": "src of the folder that is tested",
+   "INVEXALIGN_BITWUZLA": "the solver above"
+  }
+ },
+ "folder": "the root of a checkout",
+ "command": "make review FINDING=R8-AVX",
+ "command on each side": "python -m pytest -q -o addopts= -p no:cacheprovider tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed tests/test_unseen.py::test_only_the_processor_confirms_a_difference_between_functions_with_avx tests/test_unseen.py::test_a_load_by_avx_that_the_lifter_overlooked_is_noticed tests/test_unseen.py::test_then_the_verdict_stays_open tests/test_unseen.py::test_unicorn_reads_the_code_itself_to_see_that_it_is_not_for_it tests/test_faults.py::test_the_evidence_lists_every_load_up_to_the_fault",
+ "tests": [
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_faults.py::test_the_evidence_lists_every_load_up_to_the_fault",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_faults.py::test_the_evidence_lists_every_load_up_to_the_fault'",
+    "seconds": 1.9
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "93356de190891d55b7e6f3c9eae679e24c8791e2d1488e8204bc8e4139c4f1ac": {
+      "ended": "failure: KeyError: 'accesses'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_a_load_by_avx_that_the_lifter_overlooked_is_noticed",
+    "parameter": "historical"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_a_load_by_avx_that_the_lifter_overlooked_is_noticed[historical]'",
+    "seconds": 0.18
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "93356de190891d55b7e6f3c9eae679e24c8791e2d1488e8204bc8e4139c4f1ac": {
+      "ended": "failure: AssertionError: assert ('agrees', 'agrees') == ('disagrees', 'agrees') At index 0 diff: 'agrees' != 'disagrees' Full diff: ( - 'disagrees', ? --- + 'agrees', 'agrees', )"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_a_load_by_avx_that_the_lifter_overlooked_is_noticed",
+    "parameter": "strict"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_a_load_by_avx_that_the_lifter_overlooked_is_noticed[strict]'",
+    "seconds": 0.13
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "93356de190891d55b7e6f3c9eae679e24c8791e2d1488e8204bc8e4139c4f1ac": {
+      "ended": "failure: AssertionError: assert ('agrees', 'agrees') == ('disagrees', 'agrees') At index 0 diff: 'agrees' != 'disagrees' Full diff: ( - 'disagrees', ? --- + 'agrees', 'agrees', )"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed",
+    "parameter": "native"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed[native]'",
+    "seconds": 0.14
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "93356de190891d55b7e6f3c9eae679e24c8791e2d1488e8204bc8e4139c4f1ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed",
+    "parameter": "unicorn"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed[unicorn]'",
+    "seconds": 0.09
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "93356de190891d55b7e6f3c9eae679e24c8791e2d1488e8204bc8e4139c4f1ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_only_the_processor_confirms_a_difference_between_functions_with_avx",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_only_the_processor_confirms_a_difference_between_functions_with_avx'",
+    "seconds": 0.67
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "93356de190891d55b7e6f3c9eae679e24c8791e2d1488e8204bc8e4139c4f1ac": {
+      "ended": "failure: KeyError: 'accesses'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_then_the_verdict_stays_open",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_then_the_verdict_stays_open'",
+    "seconds": 0.77
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "93356de190891d55b7e6f3c9eae679e24c8791e2d1488e8204bc8e4139c4f1ac": {
+      "ended": "failure: AssertionError: with P = 0x50d503df48a0, return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right assert ('DIFFERENT',...unterexample') == ('UNKNOWN', 'replay') At index 0 diff: 'DI"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_unicorn_reads_the_code_itself_to_see_that_it_is_not_for_it",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_unicorn_reads_the_code_itself_to_see_that_it_is_not_for_it'",
+    "seconds": 0.08
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "93356de190891d55b7e6f3c9eae679e24c8791e2d1488e8204bc8e4139c4f1ac": {
+      "ended": "failure: AssertionError: assert (('agrees', 'agrees') == ('skipped', 'agrees') At index 0 diff: 'agrees' != 'skipped' Full diff: ( - 'skipped', + 'agrees', 'agrees', ))"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  }
+ ]
+}

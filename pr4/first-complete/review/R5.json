@@ -1,0 +1,1521 @@
+{
+ "finding": "R5",
+ "title": "A record of the authors' checker can agree with itself and answer another question",
+ "commits with the fault": [
+  "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7"
+ ],
+ "commits with the repair": [
+  "8d7f66750995f41a0952f8ea128c50327379c63f44e7db0fa29f5ca0637cd0ad"
+ ],
+ "tested commit": "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa",
+ "changed files in the checkout": [],
+ "files of the tests": {
+  "parity/success.py": "39d1d223e048b7a194f7a3da4db7a3414a2d4561ec4ff3e2516631ab0a22cdb5",
+  "tests/test_parity_checker.py": "dcddea37195593c7cb84b08c85b74737352847b1df6b2b22c25359b43276fb48"
+ },
+ "taken along to the old commits": [
+  "tests/test_parity_checker.py",
+  "parity/success.py"
+ ],
+ "added to the old commits": {
+  "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {},
+  "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa": {}
+ },
+ "ran on": {
+  "python": "3.12.3",
+  "system": "Linux 6.18.44-fc-v5796 x86_64",
+  "solver": "050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33",
+  "requirements.lock": "17a5221b2fed21b9fe51f08b3d2ee7c31d86a5f6fc4bf0c5de025f84fa08d814",
+  "environment of the tests": {
+   "PYTHONPATH": "src of the folder that is tested",
+   "INVEXALIGN_BITWUZLA": "the solver above"
+  }
+ },
+ "folder": "the root of a checkout",
+ "command": "make review FINDING=R5",
+ "command on each side": "python -m pytest -q -o addopts= -p tests/test_parity_checker.py",
+ "tests": [
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_crash_next_to_the_memory_limit_is_a_crash_with_its_signal",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_crash_next_to_the_memory_limit_is_a_crash_with_its_signal'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "failure: AssertionError: assert 'out_of_memory' == 'crashed' - crashed + out_of_memory"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_launch_that_was_cut_off_stays_visible_and_has_no_answer",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_launch_that_was_cut_off_stays_visible_and_has_no_answer'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "failure: AttributeError: module 'checker' has no attribute 'lost'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer",
+    "parameter": "cut in half"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer[cut in half]'",
+    "seconds": 0.04
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer",
+    "parameter": "goes on after the answer"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer[goes on after the answer]'",
+    "seconds": 0.07
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer",
+    "parameter": "no answer"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer[no answer]'",
+    "seconds": 0.07
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer",
+    "parameter": "no listing"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer[no listing]'",
+    "seconds": 0.07
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer",
+    "parameter": "other code"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer[other code]'",
+    "seconds": 0.06
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer",
+    "parameter": "stale"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer[stale]'",
+    "seconds": 0.06
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer",
+    "parameter": "two answers"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer[two answers]'",
+    "seconds": 0.07
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer",
+    "parameter": "unknown answer"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer[unknown answer]'",
+    "seconds": 0.07
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_log_without_its_trace_shows_no_proof",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_log_without_its_trace_shows_no_proof'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "failure: AssertionError: {'state': 'finished', 'answer': 'equivalent', 'automaton': {'nodes': 0, 'edges': 0}, 'exit status': 0, ...} assert 'finished' == 'invalid_evidence' - invalid_evidence + finish"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_narrower_theorem_is_not_the_one_that_was_asked_for",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_narrower_theorem_is_not_the_one_that_was_asked_for'",
+    "seconds": 0.14
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "failure: AssertionError: {'state': 'finished', 'answer': 'equivalent', 'automaton': {'nodes': 3, 'edges': 6}, 'exit status': 0, ...} assert 'finished' == 'invalid_evidence' - invalid_evidence + finish"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
+    "parameter": "command"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run[command]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
+    "parameter": "cpus"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run[cpus]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
+    "parameter": "finished"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run[finished]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
+    "parameter": "group"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run[group]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
+    "parameter": "identity"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run[identity]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
+    "parameter": "inputs.after"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run[inputs.after]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
+    "parameter": "inputs.before"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run[inputs.before]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
+    "parameter": "inputs.sha256"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run[inputs.sha256]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
+    "parameter": "limits"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run[limits]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
+    "parameter": "memory"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run[memory]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
+    "parameter": "pid"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run[pid]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
+    "parameter": "request.json"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run[request.json]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
+    "parameter": "started"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run[started]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
+    "parameter": "status"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run[status]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
+    "parameter": "stderr.xz"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run[stderr.xz]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
+    "parameter": "stdout.xz"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run[stdout.xz]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run",
+    "parameter": "time"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_record_that_is_changed_later_or_missing_spoils_the_run[time]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_record_that_nobody_sealed_spoils_the_run",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_record_that_nobody_sealed_spoils_the_run'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_run_that_ends_early_is_a_result_without_an_answer",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_run_that_ends_early_is_a_result_without_an_answer'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_run_that_never_started_is_not_an_attempt",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_run_that_never_started_is_not_an_attempt'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_run_under_the_main_name_needs_the_main_budget",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_run_under_the_main_name_needs_the_main_budget'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_sealed_run_cannot_be_exchanged",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_sealed_run_cannot_be_exchanged'",
+    "seconds": 0.06
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_a_success_marker_does_not_outweigh_the_exit_status",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_success_marker_does_not_outweigh_the_exit_status'",
+    "seconds": 0.05
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_only_the_time_limit_makes_a_timeout",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_only_the_time_limit_makes_a_timeout'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_only_whole_runs_in_the_main_series_count",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_only_whole_runs_in_the_main_series_count'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_runs_from_before_the_limits_were_enforced_never_count",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_runs_from_before_the_limits_were_enforced_never_count'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "failure: AssertionError: assert {('aplas17', ...memory'), ...} >= {('strlen', '...', 'crashed')} Extra items in the right set: ('vpv-gcc', 'early-7GB', 'crashed')"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_the_copies_change_what_they_say_they_change",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_copies_change_what_they_say_they_change'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_the_first_run_that_counts_is_reported_and_later_ones_are_not_picked",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_first_run_that_counts_is_reported_and_later_ones_are_not_picked'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_the_ledger_follows_from_the_sealed_runs",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_ledger_follows_from_the_sealed_runs'",
+    "seconds": 5.59
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_the_real_run_counts",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_real_run_counts'",
+    "seconds": 0.07
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run",
+    "parameter": "budget"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run[budget]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "failure: AssertionError: {'state': 'finished', 'answer': 'equivalent', 'automaton': {'nodes': 3, 'edges': 6}, 'exit status': 0, ...} assert 'finished' == 'invalid_evidence' - invalid_evidence + finish"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run",
+    "parameter": "case"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run[case]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "failure: AssertionError: the run loaded other files than the ones that belong to the case assert 'about another contract' in 'the run loaded other files than the ones that belong to the case'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run",
+    "parameter": "contract"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run[contract]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "failure: AssertionError: {'state': 'finished', 'answer': 'equivalent', 'automaton': {'nodes': 3, 'edges': 6}, 'exit status': 0, ...} assert 'finished' == 'invalid_evidence' - invalid_evidence + finish"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run",
+    "parameter": "image"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run[image]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "failure: AssertionError: {'state': 'finished', 'answer': 'equivalent', 'automaton': {'nodes': 3, 'edges': 6}, 'exit status': 0, ...} assert 'finished' == 'invalid_evidence' - invalid_evidence + finish"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run",
+    "parameter": "name of the series"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run[name of the series]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "failure: AssertionError: {'state': 'finished', 'answer': 'equivalent', 'automaton': {'nodes': 3, 'edges': 6}, 'exit status': 0, ...} assert 'finished' == 'invalid_evidence' - invalid_evidence + finish"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run",
+    "parameter": "name"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run[name]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "failure: AssertionError: {'state': 'finished', 'answer': 'equivalent', 'automaton': {'nodes': 3, 'edges': 6}, 'exit status': 0, ...} assert 'finished' == 'invalid_evidence' - invalid_evidence + finish"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run",
+    "parameter": "seed"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run[seed]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "failure: AssertionError: {'state': 'finished', 'answer': 'equivalent', 'automaton': {'nodes': 3, 'edges': 6}, 'exit status': 0, ...} assert 'finished' == 'invalid_evidence' - invalid_evidence + finish"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run",
+    "parameter": "series"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run[series]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "failure: AssertionError: {'state': 'finished', 'answer': 'equivalent', 'automaton': {'nodes': 3, 'edges': 6}, 'exit status': 0, ...} assert 'finished' == 'invalid_evidence' - invalid_evidence + finish"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run",
+    "parameter": "unknown case"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run[unknown case]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run",
+    "parameter": "version"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run[version]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "failure: AssertionError: {'state': 'finished', 'answer': 'equivalent', 'automaton': {'nodes': 3, 'edges': 6}, 'exit status': 0, ...} assert 'finished' == 'invalid_evidence' - invalid_evidence + finish"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_the_run_must_be_of_the_right_files",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_run_must_be_of_the_right_files'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_the_run_must_be_what_the_request_says",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_run_must_be_what_the_request_says'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_the_seed_that_was_drawn_is_kept_beside_the_one_that_was_asked_for",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_seed_that_was_drawn_is_kept_beside_the_one_that_was_asked_for'",
+    "seconds": 0.09
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "failure: KeyError: 'seed'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_what_a_proof_shows_is_kept_with_its_answer",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_what_a_proof_shows_is_kept_with_its_answer'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "failure: KeyError: 'proof'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_parity_checker.py::test_what_was_measured_has_to_be_what_was_asked_for",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_what_was_measured_has_to_be_what_was_asked_for'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7": {
+      "ended": "failure: AssertionError: {'state': 'finished', 'answer': 'equivalent', 'automaton': {'nodes': 3, 'edges': 6}, 'exit status': 0, ...} assert 'finished' == 'invalid_evidence' - invalid_evidence + finish"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  }
+ ]
+}

@@ -8,6 +8,8 @@ title = "The second review of PRs 1 to 4: where things stand"
 introduction = """
 This page is for the reviewer. It answers *InvVexAlign-PR-Review-2-R10-R12.md*. A program made it from the logs and records on this branch and in the pull requests ([how](runner/handoff.py)). [handoff.json](handoff.json) has the same for another program: every test with its parameter, every run, and every number below.
 
+PRs 2 and 3 stand here at the commits that answered this review. The third review and its follow-up came after that, so both have newer commits, and [the page about those reviews](https://github.com/windtf/invexalign/blob/3b7094cf985a026558ea5f5943a707fc1e42eec58f3837af9b8bfbdfd9cef369/README.md) has their logs. PR 4 is the newest one, and has all of these repairs.
+
 This branch holds logs and nothing else, and shares no history with the code.
 """
 
@@ -24,7 +26,7 @@ The packed files are in Git. [handoff.json](handoff.json) has the command that b
 """
 
 # These series asked the same questions, the first one with the reviewed version and the second one with the repaired one.
-compared = [["m3b", "m3c"]]
+compared = [["m3b", "m3c"], ["m4", "m4c"]]
 
 commands = """
 ## How to repeat it
@@ -43,6 +45,9 @@ The runs of the comparisons, from the commit of PR 3 on:
 | --- | --- |
 | `make parity-recheck SERIES=m3b` | the two runs that the review names, unpacked and judged afresh. It prints the digests of the records first |
 | `make parity-recheck` | the same for every series, also those of earlier versions |
+| `make parity-fetch` | on PR 4, brings the packed files of `m4`, `m4b` and `m4c` from their branches, each by its commit and its digest. The recheck does it, too |
+| `make parity-recheck SERIES=m4` | the 64 runs that the review names, judged afresh (about 7 minutes) |
+| `make parity-paper` | on PR 4, the runs of the 59 comparisons that do not count yet. After the ones here there are none |
 | `.venv/bin/python parity/candidate.py check --series m3b --record --keep FOLDER` | the same for one series. It writes the record that names both versions, and keeps the reports and logs of all checks in a folder |
 | `make parity-case CASE=s000-gcc` and `make parity-case CASE=s000-gcc VARIANT=wrong-lane` | the new runs for M3: the proof by induction, and the wrong lane that a second engine confirms |
 | `make parity-report` | writes the report of the present version from the records |
@@ -73,14 +78,37 @@ name = "m3c"
 "ledger at" = "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5"
 old = false
 
+[[series]]
+name = "m4"
+"pull request" = 4
+"ledger at" = "68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65"
+old = true
+
+[series.digests]
+"parity/series/m4.json" = "1fc795b7074829d793c85ef4d773c9b99dfbcff40aacfb37029fcd0400f56a5e"
+"parity/attempts/candidate/m4.json" = "67624afba7a02215a1eff90d69faf0d742793b0a52d82bed22b23f895b264e7c"
+
+[[series]]
+name = "m4b"
+"pull request" = 4
+"ledger at" = "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34"
+old = true
+
+[[series]]
+name = "m4c"
+"pull request" = 4
+"ledger at" = "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34"
+old = false
+
 [[pull]]
 number = 1
 title = "the import"
 reviewed = "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa"
 commit = "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa"
 base = "3c0375c129e2c1b26c59370b9be8ffba927670d3afd52e1197de93f0f39c2ae8"
-"base is" = "`main`"
-decision = "READY"
+"base is" = "`main` as it was before"
+decision = "MERGED"
+merged = "815e4b4c47e70568e1c6949d9fc1fd23f56e01d12900d63223fd19750ce7ce0d"
 run = "pr1/complete"
 page = "pr1/README.md"
 
@@ -90,7 +118,7 @@ title = "the foundations"
 reviewed = "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f"
 commit = "15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42"
 base = "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa"
-"base is" = "the head of PR 1"
+"base is" = "the head of PR 1. The merge in `main` has the same files"
 decision = "READY"
 run = "pr2/final"
 review = ["pr2/final/review"]
@@ -112,73 +140,82 @@ page = "pr3/README.md"
 number = 4
 title = "the coverage"
 reviewed = "68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65"
-commit = "68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65"
-base = "61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56"
-"base is" = "the reviewed head of PR 3"
-decision = "OPEN"
-blocker = "The three repairs are not here yet"
+commit = "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34"
+base = "74a7285ac60d8b511af069b956f00ddb17b7229d02fce686f31b1cf753b53e69"
+"base is" = "the head of PR 3, with the third review and its follow-up"
+decision = "READY"
+run = "pr4/final"
+review = ["pr4/final/review"]
+page = "pr4/README.md"
 
 [[finding]]
 name = "R10"
 title = "a proof without an alignment is accepted"
 rows = 6
-"pull requests" = [2, 3]
-decision = "OPEN"
-blocker = "Repaired in PRs 2 and 3. PR 4 has to show it, too"
+"pull requests" = [2, 3, 4]
+decision = "CLOSED"
 
 [[finding]]
 name = "R11"
 title = "two runs on the processor that contradict each other confirm a difference"
 rows = 6
-"pull requests" = [2, 3]
-decision = "OPEN"
-blocker = "Repaired in PRs 2 and 3. PR 4 has to show it, too"
+"pull requests" = [2, 3, 4]
+decision = "CLOSED"
 
 [[finding]]
 name = "R12"
 title = "collecting can lose runs, and a check of nothing passes"
 rows = 9
-"pull requests" = [3]
-decision = "OPEN"
-blocker = "Repaired in PR 3. PR 4 has to show it, too"
+"pull requests" = [3, 4]
+decision = "CLOSED"
 
 [[gate]]
 name = "A"
 title = "existing behaviour"
 decision = "OPEN"
-blocker = "The program that decides the gates for a release is not written yet"
+blocker = "`make parity-release` does not exist yet, the program that joins the six decisions. All tests of this gate pass in the complete run of PR 4"
 
 [[gate]]
 name = "B"
 title = "the 20 public comparisons"
 decision = "OPEN"
-blocker = "The repaired version has not run them yet"
+blocker = "All 20 have a proof by the present version that counts, and `make parity-release`, which decides, does not exist yet"
 
 [[gate]]
 name = "C"
 title = "the 59 comparisons of the paper"
 decision = "OPEN"
-blocker = "The repaired version has not run them yet"
+blocker = "All 59 have a proof by the present version that counts, `s351-gcc` as well, and `make parity-release`, which decides, does not exist yet"
 
 [[gate]]
 name = "D"
 title = "everything that the original supports"
 decision = "OPEN"
-blocker = "The list of what the original supports is not in any of these pull requests"
+blocker = "10.1.1 to 10.1.5 have no test: the frozen list of what the original supports is not in any of these pull requests"
 
 [[gate]]
 name = "E"
 title = "wider coverage"
 decision = "OPEN"
-blocker = "The wider cases E01 to E04 are not in any of these pull requests"
+blocker = "E01 to E04 have no test: the wider cases are not in any of these pull requests"
 
 [[gate]]
 name = "R"
 title = "reliability and maintenance"
 decision = "OPEN"
-blocker = "Some conditions have no test yet, the first being that learning may use the validation runs"
+blocker = "18 of 134 conditions have no test. The first one that is due by M4 is 3.4.4: the ledger of the authors' checker has 44 of the 59 comparisons"
 
 # Tests that fail on the reviewed code for another reason than the fault.
-[remarks]
+[remarks.R12]
 "tests/test_r12.py::test_r12_5_publishing_is_cut_off" = "It fails on the reviewed code because that had no command for publishing. It shows no fault of it"
 "tests/test_r12.py::test_r12_7_a_new_check_does_not_make_old_runs_current" = "It fails on the reviewed code because that could not check the runs of an earlier version at all. The gap that it shows was opened by the repair itself, and closed in 5a27e04"
+
+[remarks.R12-M4]
+"tests/test_r12.py::test_r12_1_the_published_series_is_the_reviewed_one" = "It fails on the reviewed code because the ledger of PR 3 lacks a column that the reviewed PR 4 wanted. It shows no fault of R12"
+"tests/test_r12.py::test_r12_5_publishing_is_cut_off" = "It fails on the reviewed code because that had no command for publishing. It shows no fault of it"
+"tests/test_r12.py::test_r12_7_a_new_check_does_not_make_old_runs_current" = "It fails on the reviewed code because that could not check the runs of an earlier version at all. The gap that it shows was opened by the repair itself, and closed in 5a27e04"
+"tests/test_r12.py::test_r12_8_a_part_does_not_pass_for_the_whole[m3b]" = "It fails on the reviewed code because the ledger of PR 3 lacks a column that the reviewed PR 4 wanted. The same test for a series of this branch shows the fault"
+"tests/test_r12.py::test_r12_9_a_complete_series_holds_in_a_fresh_checkout[m3b]" = "It fails on the reviewed code because the ledger of PR 3 lacks a column that the reviewed PR 4 wanted. It is a control on the repaired code only, and the same test for a series of this branch is one on both sides"
+"tests/test_r12_elsewhere.py::test_r12_5_the_branch_brings_the_packed_files" = "It fails on the reviewed code because that had no option for a check without fetching. It shows no fault of it"
+"tests/test_r12_elsewhere.py::test_r12_5_other_bytes_on_the_branch_are_turned_down" = "It fails on the reviewed code because that had no inventory of the branch. It shows no fault of it"
+"tests/test_r12_elsewhere.py::test_r12_8_an_open_claim_stays_open" = "It fails on the reviewed code because that kept no record of its checks. It shows no fault of it"

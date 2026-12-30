@@ -1,0 +1,114 @@
+{
+ "revision": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+ "base": "74a7285ac60d8b511af069b956f00ddb17b7229d02fce686f31b1cf753b53e69",
+ "the base is an ancestor": true,
+ "runner": "e6d2677230b78976a3a52f84ed8bb119cd42165dfdcfb581dcfd26621f661382",
+ "started": "2026-12-30T12:48:16.082Z",
+ "left out": [
+  "recheck",
+  "verify"
+ ],
+ "jobs": [
+  {
+   "job": "evaluation",
+   "started": "2026-12-30T12:48:16.231Z",
+   "ended": "2026-12-30T13:20:20.734Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "1e2a22915f987027a359a0b5107b352471bfa2c12780a31d5de88f8012654346",
+    "changed files before the first step": [],
+    "changed files after the last step": [
+     "?? parity/attempts/candidate/m4c.json",
+     "?? parity/attempts/candidate/m4c.launches",
+     "?? parity/validated/m4c-43473aa1fbee.json"
+    ]
+   },
+   "steps": [
+    {
+     "step": "What is here before: a fresh clone and no attempt",
+     "in the workflow": false,
+     "script": "git log -1 --format='%H %s'\nif test -e parity/attempts/candidate/m4c.launches; then\n  echo 'The machine went down during this job. Its runs so far are here, and the job goes on with them:'\n  cat parity/attempts/candidate/m4c.launches\nelse\n  git status --short\n  test ! -e .tools/parity\n  ls parity/attempts/candidate\n  test ! -e parity/attempts/candidate/m4c.json\n  echo 'no attempt, no check and no ledger of the series m4c'\nfi",
+     "started": "2026-12-30T12:48:20.415Z",
+     "exit status": 0,
+     "seconds": 0.3,
+     "log": "logs/evaluation/01-what-is-here-before-a-fresh-clone-and-no-attempt.log",
+     "sha256": "8fb949e7086d503626e5b7d3d0b387527ea53b07227ea1004adf2ea463573f77"
+    },
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-30T12:48:20.770Z",
+     "exit status": 0,
+     "seconds": 10.8,
+     "log": "logs/evaluation/02-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "2589a3bacd03fbd92e51ee70205624c99608064a955473bc79ddcd8e8dd1a0b7"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-30T12:48:31.600Z",
+     "exit status": 0,
+     "seconds": 30.5,
+     "log": "logs/evaluation/03-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "de7f7f4626cbc6363a3081d16a4969fe6d13a0f07cacf1e9a37af62661bc25d8"
+    },
+    {
+     "step": "The frozen record of the series, and what it asks for",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/series.py check\n.venv/bin/python parity/cases.py --check\nsha256sum parity/series/m4c.json parity/plan.toml parity/contracts.toml parity/frozen.json\n.venv/bin/python parity/candidate.py run --requested --dry-run",
+     "started": "2026-12-30T12:49:02.192Z",
+     "exit status": 0,
+     "seconds": 0.9,
+     "log": "logs/evaluation/04-the-frozen-record-of-the-series-and-what-it-asks-for.log",
+     "sha256": "b87690611231aab874daad4ea5c230951acbde1cd1ce85027e70c02ec8eb8019"
+    },
+    {
+     "step": "The 59 comparisons and the five variants, one after another",
+     "in the workflow": false,
+     "script": "if test -e parity/attempts/candidate/m4c.launches; then\n  .venv/bin/python parity/candidate.py run --pending\nelse\n  .venv/bin/python parity/candidate.py run --requested\nfi",
+     "started": "2026-12-30T12:49:03.173Z",
+     "exit status": 0,
+     "seconds": 1252.9,
+     "log": "logs/evaluation/05-the-59-comparisons-and-the-five-variants-one-after-another.log",
+     "sha256": "f760f5e82275de344befc644bc737d2cbf690ea1765f164a44be26babbbf71d8"
+    },
+    {
+     "step": "Every launch",
+     "in the workflow": false,
+     "script": "cat parity/attempts/candidate/m4c.launches",
+     "started": "2026-12-30T13:09:56.237Z",
+     "exit status": 0,
+     "seconds": 0.1,
+     "log": "logs/evaluation/06-every-launch.log",
+     "sha256": "a18bf1588019807872031c70134801aa5ee9882348444b05732ce3a697e8207c"
+    },
+    {
+     "step": "Collect the runs",
+     "in the workflow": false,
+     "script": "make parity-collect",
+     "started": "2026-12-30T13:09:56.478Z",
+     "exit status": 0,
+     "seconds": 613.0,
+     "log": "logs/evaluation/07-collect-the-runs.log",
+     "sha256": "d68c2bf2c09a6c05419391b49c4d4bedc04d6902369682ce9729fce4a9426853"
+    },
+    {
+     "step": "The ledger, the checks and the packed files",
+     "in the workflow": false,
+     "script": "sha256sum parity/attempts/candidate/m4c.* parity/validated/m4c-*.json .tools/parity/candidate/packs/*",
+     "started": "2026-12-30T13:20:09.588Z",
+     "exit status": 0,
+     "seconds": 0.2,
+     "log": "logs/evaluation/08-the-ledger-the-checks-and-the-packed-files.log",
+     "sha256": "3058fb3920479e7217f12c0a00b5266ef5f2e7201f0da9b9d24ec3fdfd0c5941"
+    }
+   ]
+  }
+ ],
+ "ended": "2026-12-30T13:20:31.795Z",
+ "interrupted": []
+}

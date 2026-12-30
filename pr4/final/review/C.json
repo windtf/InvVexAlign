@@ -1,0 +1,2502 @@
+{
+ "finding": "C",
+ "title": "A check passes, and one comparison has nothing to show",
+ "commits with the fault": [
+  "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5"
+ ],
+ "commits with the repair": [
+  "2ffb47c9f579739f328d87e8306b5953a4068bb81694f588f5418497c8525e4b"
+ ],
+ "tested commit": "8a2a17baf8d86e0df0eac897007d53fbafe7e98216be2962cfe26514a245f6c1",
+ "changed files in the checkout": [],
+ "files of the tests": {
+  "tests/contrary.py": "99a5d55165289dfe1a6333e1949da288f4e81d8c2bbe9eba5a7c00d2b459ddbe",
+  "tests/disposable.py": "d3283a23f809f85526b0bf5949aca08f4578c068a6cae970cb6d8ff657f63792",
+  "tests/records.py": "6f7978e6a7ddeae91a4c57020d9ba145186364946ddb6a83f338a4f4d2b2a373",
+  "tests/telling.py": "5cc25ed61f76af91d16978c057cfca8e277ffbb179db097d4a0e6386d79b4f2a",
+  "tests/test_r12.py": "cfc6b6cba34acc53a76bcacccabdf806685b3d41a2e64da84058ceee17fd9692",
+  "tests/test_requested_scope.py": "d990b3f07ab3f8d00afaea4416f3fb6aa8f0d824f2b4308595631f2e100ebafc",
+  "tests/test_saved_answers.py": "6c2013e565c26f9e08f9dbdddd2a51fff3dcd628b9ef2e0134a82fa962a97dab"
+ },
+ "taken along to the old commits": [
+  "tests/test_requested_scope.py",
+  "tests/test_saved_answers.py",
+  "tests/witness",
+  "tests/test_r12.py",
+  "tests/disposable.py",
+  "tests/contrary.py",
+  "tests/records.py",
+  "tests/telling.py",
+  "tests/spying",
+  "tests/unaligned"
+ ],
+ "added to the old commits": {
+  "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {},
+  "8a2a17baf8d86e0df0eac897007d53fbafe7e98216be2962cfe26514a245f6c1": {}
+ },
+ "ran on": {
+  "python": "3.12.3",
+  "system": "Linux 6.18.44-fc-v5796 x86_64",
+  "solver": "050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33",
+  "requirements.lock": "17a5221b2fed21b9fe51f08b3d2ee7c31d86a5f6fc4bf0c5de025f84fa08d814",
+  "environment of the tests": {
+   "PYTHONPATH": "src of the folder that is tested",
+   "INVEXALIGN_BITWUZLA": "the solver above"
+  }
+ },
+ "folder": "the root of a checkout",
+ "command": "make review FINDING=C",
+ "command on each side": "python -m pytest -q -o addopts= -p no:cacheprovider tests/test_requested_scope.py",
+ "tests": [
+  {
+   "identity": {
+    "row": "C1",
+    "test": "tests/test_requested_scope.py::test_c1_a_complete_series_does_not_hide_the_gap",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_requested_scope.py::test_c1_a_complete_series_does_not_hide_the_gap'",
+    "seconds": 49.59,
+    "command": [
+     "python parity/candidate.py collect --series interrupted --lost 20261230T181548Z-vdotr-gcc-wrong-sum-interrupted",
+     "python parity/candidate.py check --series control",
+     "python parity/candidate.py check --every --no-fetch"
+    ],
+    "exit status": [
+     0,
+     0,
+     1
+    ]
+   },
+   "trigger": {
+    "changed": "the same, next to a complete series",
+    "fixed": "the frozen series and what it asks for, the comparisons, the programs, the solver, the limits, the packed files and the tool"
+   },
+   "control and decision": {
+    "expected": "exit status 0 for the complete series, and 1 for all of them, with the name of the other one",
+    "control": "the check of the other series alone",
+    "on the old code": {
+     "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {
+      "ended": "failure: AssertionError: candidate: 5 of 5 series are as they were published assert (0 == 1) + where 0 = Did(command='python parity/candidate.py check --every --no-fetch', status=0, said='candidate: t",
+      "command": [
+       "python parity/candidate.py collect --series interrupted --lost 20261230T181535Z-vdotr-gcc-wrong-sum-interrupted",
+       "python parity/candidate.py check --series control",
+       "python parity/candidate.py check --every --no-fetch"
+      ],
+      "exit status": [
+       0,
+       0,
+       0
+      ],
+      "said": [
+       [
+        "candidate: the ledger of the series interrupted has 1 attempts, and 1 of them are new",
+        "candidate: 0 of 1 comparisons that were asked for are settled"
+       ],
+       [
+        "candidate: the series control, published in commit e81eb1b220d4621f1aaf8df24315019cbe7bf1f9: 2 comparisons asked for, 4 attempts known",
+        "  0503a9f9446caf75d1c09f940fdf1e11fe92164461afe493389401a8ba27a42f  parity/series/control.json",
+        "  4a52ec0bca82804e9f5abaaa67eeb8c5fd82d1f8a7c2300fa3ad04e806b7b1df  parity/published/control.json",
+        "  5e6ecdd5a8fefb4fe89397cdba1f1c79368310722f9a349871775a531ff22875  parity/attempts/candidate/control.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181427Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+        "  20261230T181428Z-s000-gcc-control: finished, EQUIVALENT",
+        "  20261230T181501Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+        "  20261230T181502Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+        "candidate: 4 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 2 without an answer, 0 rejected",
+        "candidate: 2 of 2 comparisons are settled, and there are 0 problems"
+       ],
+       [
+        "candidate: the series control, published in commit e81eb1b220d4621f1aaf8df24315019cbe7bf1f9: 2 comparisons asked for, 4 attempts known",
+        "  0503a9f9446caf75d1c09f940fdf1e11fe92164461afe493389401a8ba27a42f  parity/series/control.json",
+        "  4a52ec0bca82804e9f5abaaa67eeb8c5fd82d1f8a7c2300fa3ad04e806b7b1df  parity/published/control.json",
+        "  5e6ecdd5a8fefb4fe89397cdba1f1c79368310722f9a349871775a531ff22875  parity/attempts/candidate/control.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181427Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+        "  20261230T181428Z-s000-gcc-control: finished, EQUIVALENT",
+        "  20261230T181501Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+        "  20261230T181502Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+        "candidate: 4 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 2 without an answer, 0 rejected",
+        "candidate: 2 of 2 comparisons are settled, and there are 0 problems",
+        "candidate: the series interrupted, not published yet: 1 comparisons asked for, 1 attempts known",
+        "  c7ac875f46b4c6cb6b8c35daab5405e75074bd28df64a06e0fdfe3962cd203c4  parity/series/interrupted.json",
+        "  a07a45bb68245521a197a5a6065c1acbfc8041fe7f1ac1f52e2fb7f5b290c3c6  parity/attempts/candidate/interrupted.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "candidate: 0 of 1 attempts of the series interrupted were judged afresh: 0 proofs, 0 differences, 0 without an answer, 0 rejected",
+        "candidate: 0 of 1 comparisons are settled, and there are 0 problems",
+        "candidate: the series m3, published in commit 61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56: 2 comparisons asked for, 2 attempts known",
+        "  d6c38386548f9c5d14a42c1f0592138787b22cc354b93383b37505c44b96efe1  parity/series/m3.json",
+        "  984d473585ee760e761bde6258f630c3c8a8d6f5c0a85c66e5a213dcd88d8645  parity/published/m3.json",
+        "  8c125c9777a5f017930b6a5b281456b3dfffbea0edd58b2f95fb8958be2bb7eb  parity/attempts/candidate/m3.json",
+        "  run by the tool with the source 35bbf1140b15, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261229T105418Z-s000-gcc-wrong-lane-m3: finished, DIFFERENT",
+        "  20261229T105428Z-s000-gcc-m3: finished, EQUIVALENT",
+        "candidate: 2 of 2 attempts of the series m3 were judged afresh: 1 proofs, 1 differences, 0 without an answer, 0 rejected",
+        "candidate: 2 of 2 comparisons are settled, and there are 0 problems",
+        "candidate: the series m3b, published in commit 61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56: 2 comparisons asked for, 2 attempts known",
+        "  6d4c0fdec69996692e5af825bfaaaa3935f53e36873b24afbc9bb02c76c5ab51  parity/series/m3b.json",
+        "  038f5c7dc2d7e982376817cbcc0cef60d40f746cbff9f5bd14e40e770b1671d3  parity/published/m3b.json",
+        "  7706e834c7ac41575964e3861584f242d83bf11d30e6eff31eae649d36c9e7a3  parity/attempts/candidate/m3b.json",
+        "  run by the tool with the source 394d90adf57f, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261229T123341Z-s000-gcc-wrong-lane-m3b: finished, DIFFERENT",
+        "  20261229T123357Z-s000-gcc-m3b: finished, EQUIVALENT",
+        "candidate: 2 of 2 attempts of the series m3b were judged afresh: 1 proofs, 1 differences, 0 without an answer, 0 rejected",
+        "candidate: 2 of 2 comparisons are settled, and there are 0 problems",
+        "candidate: the series m3c, published in commit 28a84674bb5d14f8faf54d65e4f6256b4591c166a4271c0312f7e195cb789068: 2 comparisons asked for, 2 attempts known",
+        "  3dbdc3fb07f1e76a777e22cf5c1f4d00c7d4e18e2fc510730cac00c01725d3d9  parity/series/m3c.json",
+        "  c826466d6d062ad117cb95392e947251894ae37a7fd45ba9c4064d5886e5a10c  parity/published/m3c.json",
+        "  d0b7ea6a56498756c316cbd54b37b747f428a786cb426f36ac4bfd4cb44b5936  parity/attempts/candidate/m3c.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261229T211708Z-s000-gcc-m3c: finished, EQUIVALENT",
+        "  20261229T211723Z-s000-gcc-wrong-lane-m3c: finished, DIFFERENT",
+        "candidate: 2 of 2 attempts of the series m3c were judged afresh: 1 proofs, 1 differences, 0 without an answer, 0 rejected",
+        "candidate: 2 of 2 comparisons are settled, and there are 0 problems",
+        "candidate: 5 of 5 series are as they were published"
+       ]
+      ],
+      "launches": [
+       "20261230T181535Z-vdotr-gcc-wrong-sum-interrupted"
+      ],
+      "judged": {
+       "the loss": {},
+       "the complete series": {
+        "20261230T181427Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+        "20261230T181428Z-s000-gcc-control": "finished, EQUIVALENT",
+        "20261230T181501Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+        "20261230T181502Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+       },
+       "every series": {
+        "20261230T181427Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+        "20261230T181428Z-s000-gcc-control": "finished, EQUIVALENT",
+        "20261230T181501Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+        "20261230T181502Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT",
+        "20261229T105418Z-s000-gcc-wrong-lane-m3": "finished, DIFFERENT",
+        "20261229T105428Z-s000-gcc-m3": "finished, EQUIVALENT",
+        "20261229T123341Z-s000-gcc-wrong-lane-m3b": "finished, DIFFERENT",
+        "20261229T123357Z-s000-gcc-m3b": "finished, EQUIVALENT",
+        "20261229T211708Z-s000-gcc-m3c": "finished, EQUIVALENT",
+        "20261229T211723Z-s000-gcc-wrong-lane-m3c": "finished, DIFFERENT"
+       }
+      },
+      "uncovered": {
+       "vdotr-gcc-wrong-sum": [
+        "20261230T181535Z-vdotr-gcc-wrong-sum-interrupted"
+       ]
+      }
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "candidate: the ledger of the series interrupted has 1 attempts, and 1 of them are new",
+       "candidate: 0 of 1 comparisons that were asked for are settled"
+      ],
+      [
+       "candidate: the series control, published in commit 4dc5af3c4cf7eee8f51d3b52c417888324cdee41: 2 comparisons asked for, 4 attempts known",
+       "  577d8273c70b11068b16e3d678313d71761cf7a963ea24f11fd26470e80f340e  parity/series/control.json",
+       "  43ebc5ba25774d935e5726350b1f00c2b5a42be0d862f54785c5136b4d267a62  parity/published/control.json",
+       "  dbd3738e7c2d2fa44214bc6b017202fafcbbfc2eaabd63b1f6b1159fb2e0672a  parity/attempts/candidate/control.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T181428Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+       "  20261230T181429Z-s000-gcc-control: finished, EQUIVALENT",
+       "  20261230T181501Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+       "  20261230T181502Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+       "candidate: 4 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 2 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 2 of 2 comparisons are settled, and there are 0 problems"
+      ],
+      [
+       "candidate: the series control, published in commit 4dc5af3c4cf7eee8f51d3b52c417888324cdee41: 2 comparisons asked for, 4 attempts known",
+       "  577d8273c70b11068b16e3d678313d71761cf7a963ea24f11fd26470e80f340e  parity/series/control.json",
+       "  43ebc5ba25774d935e5726350b1f00c2b5a42be0d862f54785c5136b4d267a62  parity/published/control.json",
+       "  dbd3738e7c2d2fa44214bc6b017202fafcbbfc2eaabd63b1f6b1159fb2e0672a  parity/attempts/candidate/control.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T181428Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+       "  20261230T181429Z-s000-gcc-control: finished, EQUIVALENT",
+       "  20261230T181501Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+       "  20261230T181502Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+       "candidate: 4 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 2 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 2 of 2 comparisons are settled, and there are 0 problems",
+       "candidate: the series interrupted, not published yet: 1 comparisons asked for, 1 attempts known",
+       "  9b072b2a4615cf9c092b25b95dddbb437fe2d9dcfd150752711ee2b5545b1cd1  parity/series/interrupted.json",
+       "  22c65a133e741e48bf8b1020fefadd484da1be00fd9c63500957531e33423adb  parity/attempts/candidate/interrupted.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T181548Z-vdotr-gcc-wrong-sum-interrupted: lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+       "candidate: the series interrupted has no outcome of vdotr-gcc-wrong-sum that this check could look at. 20261230T181548Z-vdotr-gcc-wrong-sum-interrupted is lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+       "candidate: 0 of 1 attempts of the series interrupted were judged afresh: 0 proofs, 0 differences, 0 without an answer, 0 rejected",
+       "candidate: of 1 comparisons that were asked for, 0 have an outcome that was checked just now",
+       "candidate: 0 of 1 comparisons are settled, and there are 1 problems",
+       "candidate: the series m3, published in commit 61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56: 2 comparisons asked for, 2 attempts known",
+       "  d6c38386548f9c5d14a42c1f0592138787b22cc354b93383b37505c44b96efe1  parity/series/m3.json",
+       "  984d473585ee760e761bde6258f630c3c8a8d6f5c0a85c66e5a213dcd88d8645  parity/published/m3.json",
+       "  8c125c9777a5f017930b6a5b281456b3dfffbea0edd58b2f95fb8958be2bb7eb  parity/attempts/candidate/m3.json",
+       "  run by the tool with the source 35bbf1140b15, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261229T105418Z-s000-gcc-wrong-lane-m3: finished, DIFFERENT",
+       "  20261229T105428Z-s000-gcc-m3: finished, EQUIVALENT",
+       "candidate: 2 of 2 attempts of the series m3 were judged afresh: 1 proofs, 1 differences, 0 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 2 of 2 comparisons are settled, and there are 0 problems",
+       "candidate: the series m3b, published in commit 61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56: 2 comparisons asked for, 2 attempts known",
+       "  6d4c0fdec69996692e5af825bfaaaa3935f53e36873b24afbc9bb02c76c5ab51  parity/series/m3b.json",
+       "  038f5c7dc2d7e982376817cbcc0cef60d40f746cbff9f5bd14e40e770b1671d3  parity/published/m3b.json",
+       "  7706e834c7ac41575964e3861584f242d83bf11d30e6eff31eae649d36c9e7a3  parity/attempts/candidate/m3b.json",
+       "  run by the tool with the source 394d90adf57f, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261229T123341Z-s000-gcc-wrong-lane-m3b: finished, DIFFERENT",
+       "  20261229T123357Z-s000-gcc-m3b: finished, EQUIVALENT",
+       "candidate: 2 of 2 attempts of the series m3b were judged afresh: 1 proofs, 1 differences, 0 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 2 of 2 comparisons are settled, and there are 0 problems",
+       "candidate: the series m3c, published in commit 28a84674bb5d14f8faf54d65e4f6256b4591c166a4271c0312f7e195cb789068: 2 comparisons asked for, 2 attempts known",
+       "  3dbdc3fb07f1e76a777e22cf5c1f4d00c7d4e18e2fc510730cac00c01725d3d9  parity/series/m3c.json",
+       "  c826466d6d062ad117cb95392e947251894ae37a7fd45ba9c4064d5886e5a10c  parity/published/m3c.json",
+       "  d0b7ea6a56498756c316cbd54b37b747f428a786cb426f36ac4bfd4cb44b5936  parity/attempts/candidate/m3c.json",
+       "  run by the tool with the source 8ad781552a02, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261229T211708Z-s000-gcc-m3c: finished, EQUIVALENT",
+       "  20261229T211723Z-s000-gcc-wrong-lane-m3c: finished, DIFFERENT",
+       "candidate: 2 of 2 attempts of the series m3c were judged afresh: 1 proofs, 1 differences, 0 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 2 of 2 comparisons are settled, and there are 0 problems",
+       "candidate: the series m3d, published in commit ba62ca39fafe3dbb3cb6a9c2bcd94b703f569c3ef516302ffe919a4581183856: 2 comparisons asked for, 2 attempts known",
+       "  feb5cdb95091539e44f3323fdc0ecc160a43364c917748a7ddde83531ccf792e  parity/series/m3d.json",
+       "  7ae44dda7b8a9fc912bf3900dc0364940fe1ed71d46430fc3c30400bd29813e4  parity/published/m3d.json",
+       "  69df154e373b99aae35e27c7fb03ba7345a8954ab37ce58cff91cd6794c85936  parity/attempts/candidate/m3d.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T081658Z-s000-gcc-m3d: finished, EQUIVALENT",
+       "  20261230T081710Z-s000-gcc-wrong-lane-m3d: finished, DIFFERENT",
+       "candidate: 2 of 2 attempts of the series m3d were judged afresh: 1 proofs, 1 differences, 0 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 2 of 2 comparisons are settled, and there are 0 problems",
+       "candidate: 5 of 6 series are as they were published, but not interrupted"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {},
+   "more": {
+    "requested": [
+     "vdotr-gcc-wrong-sum"
+    ],
+    "launches": [
+     "20261230T181548Z-vdotr-gcc-wrong-sum-interrupted"
+    ],
+    "judged": {
+     "the loss": {},
+     "the complete series": {
+      "20261230T181428Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+      "20261230T181429Z-s000-gcc-control": "finished, EQUIVALENT",
+      "20261230T181501Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+      "20261230T181502Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+     },
+     "every series": {
+      "20261230T181428Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+      "20261230T181429Z-s000-gcc-control": "finished, EQUIVALENT",
+      "20261230T181501Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+      "20261230T181502Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT",
+      "20261230T181548Z-vdotr-gcc-wrong-sum-interrupted": "lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+      "20261229T105418Z-s000-gcc-wrong-lane-m3": "finished, DIFFERENT",
+      "20261229T105428Z-s000-gcc-m3": "finished, EQUIVALENT",
+      "20261229T123341Z-s000-gcc-wrong-lane-m3b": "finished, DIFFERENT",
+      "20261229T123357Z-s000-gcc-m3b": "finished, EQUIVALENT",
+      "20261229T211708Z-s000-gcc-m3c": "finished, EQUIVALENT",
+      "20261229T211723Z-s000-gcc-wrong-lane-m3c": "finished, DIFFERENT",
+      "20261230T081658Z-s000-gcc-m3d": "finished, EQUIVALENT",
+      "20261230T081710Z-s000-gcc-wrong-lane-m3d": "finished, DIFFERENT"
+     }
+    },
+    "uncovered": {
+     "vdotr-gcc-wrong-sum": [
+      "20261230T181548Z-vdotr-gcc-wrong-sum-interrupted"
+     ]
+    }
+   }
+  },
+  {
+   "identity": {
+    "row": "C1",
+    "test": "tests/test_requested_scope.py::test_c1_a_launch_alone_is_no_outcome",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_requested_scope.py::test_c1_a_launch_alone_is_no_outcome'",
+    "seconds": 146.23,
+    "command": [
+     "python parity/candidate.py check --series interrupted",
+     "python parity/candidate.py collect --series interrupted --lost 20261230T181548Z-vdotr-gcc-wrong-sum-interrupted",
+     "python parity/candidate.py check --series interrupted",
+     "python parity/candidate.py check --series interrupted --record",
+     "make --silent parity-recheck VENV=/home/runner/work/InvVexAlign/InvVexAlign/.venv SERIES=interrupted",
+     "python parity/report.py",
+     "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run vdotr-gcc --variant wrong-sum --pending --series interrupted"
+    ],
+    "exit status": [
+     1,
+     0,
+     1,
+     1,
+     2,
+     0,
+     -9
+    ]
+   },
+   "trigger": {
+    "changed": "the runner was killed when 20261230T181548Z-vdotr-gcc-wrong-sum-interrupted started, and nothing is left of that run",
+    "fixed": "the frozen series and what it asks for, the comparisons, the programs, the solver, the limits, the packed files and the tool"
+   },
+   "control and decision": {
+    "expected": "exit status 1, 0, 1, 1 and another one than 0 from make. No credit, and the next run starts",
+    "control": "test_c6_a_complete_series_passes",
+    "on the old code": {
+     "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {
+      "ended": "failure: AssertionError: candidate: the series interrupted, not published yet: 1 comparisons asked for, 1 attempts known c7ac875f46b4c6cb6b8c35daab5405e75074bd28df64a06e0fdfe3962cd203c4 parity/series/",
+      "command": [
+       "python parity/candidate.py check --series interrupted",
+       "python parity/candidate.py collect --series interrupted --lost 20261230T181535Z-vdotr-gcc-wrong-sum-interrupted",
+       "python parity/candidate.py check --series interrupted",
+       "python parity/candidate.py check --series interrupted --record",
+       "make --silent parity-recheck VENV=/home/runner/work/InvVexAlign/InvVexAlign/.venv SERIES=interrupted",
+       "python parity/report.py",
+       "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run vdotr-gcc --variant wrong-sum --pending --series interrupted"
+      ],
+      "exit status": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       0,
+       -9
+      ],
+      "said": [
+       [
+        "candidate: the series interrupted, not published yet: 1 comparisons asked for, 1 attempts known",
+        "  c7ac875f46b4c6cb6b8c35daab5405e75074bd28df64a06e0fdfe3962cd203c4  parity/series/interrupted.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "candidate: the series interrupted has no ledger. `candidate.py collect` writes one",
+        "candidate: 20261230T181535Z-vdotr-gcc-wrong-sum-interrupted was started, and there is no evidence of it here",
+        "candidate: 0 of 1 attempts of the series interrupted were judged afresh: 0 proofs, 0 differences, 0 without an answer, 0 rejected",
+        "candidate: 0 of 1 comparisons are settled, and there are 2 problems"
+       ],
+       [
+        "candidate: the ledger of the series interrupted has 1 attempts, and 1 of them are new",
+        "candidate: 0 of 1 comparisons that were asked for are settled"
+       ],
+       [
+        "candidate: the series interrupted, not published yet: 1 comparisons asked for, 1 attempts known",
+        "  c7ac875f46b4c6cb6b8c35daab5405e75074bd28df64a06e0fdfe3962cd203c4  parity/series/interrupted.json",
+        "  a07a45bb68245521a197a5a6065c1acbfc8041fe7f1ac1f52e2fb7f5b290c3c6  parity/attempts/candidate/interrupted.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "candidate: 0 of 1 attempts of the series interrupted were judged afresh: 0 proofs, 0 differences, 0 without an answer, 0 rejected",
+        "candidate: 0 of 1 comparisons are settled, and there are 0 problems"
+       ],
+       [
+        "candidate: the series interrupted, not published yet: 1 comparisons asked for, 1 attempts known",
+        "  c7ac875f46b4c6cb6b8c35daab5405e75074bd28df64a06e0fdfe3962cd203c4  parity/series/interrupted.json",
+        "  a07a45bb68245521a197a5a6065c1acbfc8041fe7f1ac1f52e2fb7f5b290c3c6  parity/attempts/candidate/interrupted.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "candidate: 0 of 1 attempts of the series interrupted were judged afresh: 0 proofs, 0 differences, 0 without an answer, 0 rejected",
+        "candidate: 0 of 1 comparisons are settled, and there are 0 problems"
+       ],
+       [
+        "Bitwuzla 0.11.1 is already at .tools/bitwuzla/bin/bitwuzla",
+        "frozen: 4 inventories, 0 problems",
+        "series: control has 64 comparisons, for an earlier plan",
+        "series: interrupted has 64 comparisons, for this version of the tool",
+        "series: m3 has 64 comparisons, for another version of the tool",
+        "series: m3b has 64 comparisons, for another version of the tool",
+        "series: m3c has 64 comparisons, for an earlier plan",
+        "candidate: the series interrupted, not published yet: 1 comparisons asked for, 1 attempts known",
+        "  c7ac875f46b4c6cb6b8c35daab5405e75074bd28df64a06e0fdfe3962cd203c4  parity/series/interrupted.json",
+        "  a07a45bb68245521a197a5a6065c1acbfc8041fe7f1ac1f52e2fb7f5b290c3c6  parity/attempts/candidate/interrupted.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "candidate: 0 of 1 attempts of the series interrupted were judged afresh: 0 proofs, 0 differences, 0 without an answer, 0 rejected",
+        "candidate: 0 of 1 comparisons are settled, and there are 0 problems"
+       ],
+       [
+        "report: authors' checker 44 of 59 attempted, 3 proved",
+        "report: InvVexAlign 0 of 59 attempted, 0 proved",
+        "report: 20261230T181535Z-vdotr-gcc-wrong-sum-interrupted does not count. lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+        "report: of the 4 runs of the earlier series control, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+        "report: all six gates are open"
+       ],
+       [
+        "20261230T181553Z-vdotr-gcc-wrong-sum-interrupted",
+        "  $ aligncheck verify parity/cases/vdotr-gcc-wrong-sum.toml --out .tools/parity/candidate/attempts/20261230T181553Z-vdotr-gcc-wrong-sum-interrupted/bundle --timeout 60 --jobs 3"
+       ]
+      ],
+      "launches": [
+       "20261230T181535Z-vdotr-gcc-wrong-sum-interrupted"
+      ],
+      "judged": {
+       "before the loss is on record": {},
+       "the loss": {},
+       "after it": {},
+       "written down": {},
+       "make": {},
+       "the report": {},
+       "the next run": {}
+      },
+      "uncovered": {
+       "vdotr-gcc-wrong-sum": [
+        "20261230T181535Z-vdotr-gcc-wrong-sum-interrupted"
+       ]
+      },
+      "launched": [
+       [
+        "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+        "-m",
+        "invexalign.cli",
+        "verify",
+        "parity/cases/vdotr-gcc-wrong-sum.toml",
+        "--out",
+        "/tmp/pytest-of-runner/pytest-4/test_c1_a_launch_alone_is_no_o0/clone-0/.tools/parity/candidate/attempts/20261230T181553Z-vdotr-gcc-wrong-sum-interrupted/bundle",
+        "--timeout",
+        "60",
+        "--jobs",
+        "3"
+       ]
+      ]
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "candidate: the series interrupted, not published yet: 1 comparisons asked for, 1 attempts known",
+       "  9b072b2a4615cf9c092b25b95dddbb437fe2d9dcfd150752711ee2b5545b1cd1  parity/series/interrupted.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "candidate: the series interrupted has no ledger. `candidate.py collect` writes one",
+       "candidate: 20261230T181548Z-vdotr-gcc-wrong-sum-interrupted was started, and there is no evidence of it here",
+       "candidate: the series interrupted has no outcome of vdotr-gcc-wrong-sum that this check could look at. 20261230T181548Z-vdotr-gcc-wrong-sum-interrupted is missing: it is not in the ledger",
+       "candidate: 0 of 1 attempts of the series interrupted were judged afresh: 0 proofs, 0 differences, 0 without an answer, 0 rejected",
+       "candidate: of 1 comparisons that were asked for, 0 have an outcome that was checked just now",
+       "candidate: 0 of 1 comparisons are settled, and there are 3 problems"
+      ],
+      [
+       "candidate: the ledger of the series interrupted has 1 attempts, and 1 of them are new",
+       "candidate: 0 of 1 comparisons that were asked for are settled"
+      ],
+      [
+       "candidate: the series interrupted, not published yet: 1 comparisons asked for, 1 attempts known",
+       "  9b072b2a4615cf9c092b25b95dddbb437fe2d9dcfd150752711ee2b5545b1cd1  parity/series/interrupted.json",
+       "  22c65a133e741e48bf8b1020fefadd484da1be00fd9c63500957531e33423adb  parity/attempts/candidate/interrupted.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T181548Z-vdotr-gcc-wrong-sum-interrupted: lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+       "candidate: the series interrupted has no outcome of vdotr-gcc-wrong-sum that this check could look at. 20261230T181548Z-vdotr-gcc-wrong-sum-interrupted is lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+       "candidate: 0 of 1 attempts of the series interrupted were judged afresh: 0 proofs, 0 differences, 0 without an answer, 0 rejected",
+       "candidate: of 1 comparisons that were asked for, 0 have an outcome that was checked just now",
+       "candidate: 0 of 1 comparisons are settled, and there are 1 problems"
+      ],
+      [
+       "candidate: the series interrupted, not published yet: 1 comparisons asked for, 1 attempts known",
+       "  9b072b2a4615cf9c092b25b95dddbb437fe2d9dcfd150752711ee2b5545b1cd1  parity/series/interrupted.json",
+       "  22c65a133e741e48bf8b1020fefadd484da1be00fd9c63500957531e33423adb  parity/attempts/candidate/interrupted.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T181548Z-vdotr-gcc-wrong-sum-interrupted: lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+       "candidate: the series interrupted has no outcome of vdotr-gcc-wrong-sum that this check could look at. 20261230T181548Z-vdotr-gcc-wrong-sum-interrupted is lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+       "candidate: 0 of 1 attempts of the series interrupted were judged afresh: 0 proofs, 0 differences, 0 without an answer, 0 rejected",
+       "candidate: of 1 comparisons that were asked for, 0 have an outcome that was checked just now",
+       "candidate: 0 of 1 comparisons are settled, and there are 1 problems"
+      ],
+      [
+       "Bitwuzla 0.11.1 is already at .tools/bitwuzla/bin/bitwuzla",
+       "frozen: 5 inventories, 0 problems",
+       "series: control has 64 comparisons, for an earlier plan",
+       "series: interrupted has 64 comparisons, for this version of the tool",
+       "series: m3 has 64 comparisons, for another version of the tool",
+       "series: m3b has 64 comparisons, for another version of the tool",
+       "series: m3c has 64 comparisons, for another version of the tool",
+       "series: m3d has 64 comparisons, for an earlier plan",
+       "candidate: the series interrupted, not published yet: 1 comparisons asked for, 1 attempts known",
+       "  9b072b2a4615cf9c092b25b95dddbb437fe2d9dcfd150752711ee2b5545b1cd1  parity/series/interrupted.json",
+       "  22c65a133e741e48bf8b1020fefadd484da1be00fd9c63500957531e33423adb  parity/attempts/candidate/interrupted.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T181548Z-vdotr-gcc-wrong-sum-interrupted: lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+       "candidate: the series interrupted has no outcome of vdotr-gcc-wrong-sum that this check could look at. 20261230T181548Z-vdotr-gcc-wrong-sum-interrupted is lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+       "candidate: 0 of 1 attempts of the series interrupted were judged afresh: 0 proofs, 0 differences, 0 without an answer, 0 rejected",
+       "candidate: of 1 comparisons that were asked for, 0 have an outcome that was checked just now",
+       "candidate: 0 of 1 comparisons are settled, and there are 1 problems",
+       "make[1]: *** [Makefile:142: parity-recheck] Error 1"
+      ],
+      [
+       "report: authors' checker 44 of 59 attempted, 3 proved",
+       "report: InvVexAlign 0 of 59 attempted, 0 proved",
+       "report: 20261230T181548Z-vdotr-gcc-wrong-sum-interrupted does not count. lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+       "report: of the 4 runs of the earlier series control, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3d, 2 hold by today's rules. They do not count for this version",
+       "report: all six gates are open"
+      ],
+      [
+       "20261230T181649Z-vdotr-gcc-wrong-sum-interrupted",
+       "  $ aligncheck verify parity/cases/vdotr-gcc-wrong-sum.toml --out .tools/parity/candidate/attempts/20261230T181649Z-vdotr-gcc-wrong-sum-interrupted/bundle --timeout 60 --jobs 3"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {
+    "ledger row": {
+     "attempt": "20261230T181548Z-vdotr-gcc-wrong-sum-interrupted",
+     "comparison": "vdotr-gcc-wrong-sum",
+     "budget": "standard",
+     "state": "lost",
+     "reason": "it was started, and on 2026-12-30 somebody said that nothing is left of it",
+     "commit": "45e86062684097e05d382c8503e6a8d636d4300b"
+    },
+    "record of the check": [
+     {
+      "vdotr-gcc-wrong-sum": {
+       "20261230T181548Z-vdotr-gcc-wrong-sum-interrupted": "lost: it was started, and on 2026-12-30 somebody said that nothing is left of it"
+      }
+     }
+    ]
+   },
+   "more": {
+    "requested": [
+     "vdotr-gcc-wrong-sum"
+    ],
+    "launches": [
+     "20261230T181548Z-vdotr-gcc-wrong-sum-interrupted"
+    ],
+    "judged": {
+     "before the loss is on record": {},
+     "the loss": {},
+     "after it": {
+      "20261230T181548Z-vdotr-gcc-wrong-sum-interrupted": "lost: it was started, and on 2026-12-30 somebody said that nothing is left of it"
+     },
+     "written down": {
+      "20261230T181548Z-vdotr-gcc-wrong-sum-interrupted": "lost: it was started, and on 2026-12-30 somebody said that nothing is left of it"
+     },
+     "make": {
+      "20261230T181548Z-vdotr-gcc-wrong-sum-interrupted": "lost: it was started, and on 2026-12-30 somebody said that nothing is left of it"
+     },
+     "the report": {},
+     "the next run": {}
+    },
+    "uncovered": {
+     "vdotr-gcc-wrong-sum": [
+      "20261230T181548Z-vdotr-gcc-wrong-sum-interrupted"
+     ]
+    },
+    "selected": [],
+    "launched": [
+     [
+      "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+      "-m",
+      "invexalign.cli",
+      "verify",
+      "parity/cases/vdotr-gcc-wrong-sum.toml",
+      "--out",
+      "/tmp/pytest-of-runner/pytest-5/test_c1_a_launch_alone_is_no_o0/clone-0/.tools/parity/candidate/attempts/20261230T181649Z-vdotr-gcc-wrong-sum-interrupted/bundle",
+      "--timeout",
+      "60",
+      "--jobs",
+      "3"
+     ]
+    ]
+   }
+  },
+  {
+   "identity": {
+    "row": "C2",
+    "test": "tests/test_requested_scope.py::test_c2_a_proof_of_one_comparison_says_nothing_about_another",
+    "parameter": "once"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_requested_scope.py::test_c2_a_proof_of_one_comparison_says_nothing_about_another[once]'",
+    "seconds": 133.22,
+    "command": [
+     "python parity/candidate.py check --series partly",
+     "python parity/candidate.py check s000-gcc --series partly",
+     "python parity/report.py",
+     "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run vdotr-gcc --variant wrong-sum --pending --series partly"
+    ],
+    "exit status": [
+     1,
+     0,
+     0,
+     -9
+    ]
+   },
+   "trigger": {
+    "changed": "s000-gcc has 1 good runs, and the only run of vdotr-gcc-wrong-sum is lost",
+    "fixed": "the frozen series and what it asks for, the comparisons, the programs, the solver, the limits, the packed files and the tool"
+   },
+   "control and decision": {
+    "expected": "exit status 1 that names vdotr-gcc-wrong-sum, and 0 for s000-gcc alone",
+    "control": "the check of s000-gcc alone",
+    "on the old code": {
+     "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {
+      "ended": "failure: AssertionError: candidate: the series partly, not published yet: 2 comparisons asked for, 2 attempts known 8e41c4fdcc5bb1a22a4ccdd7aad560acb240a80201066f34f1a76aaafac0cc51 parity/series/partl",
+      "command": [
+       "python parity/candidate.py check --series partly",
+       "python parity/candidate.py check s000-gcc --series partly",
+       "python parity/report.py",
+       "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run vdotr-gcc --variant wrong-sum --pending --series partly"
+      ],
+      "exit status": [
+       0,
+       0,
+       0,
+       -9
+      ],
+      "said": [
+       [
+        "candidate: the series partly, not published yet: 2 comparisons asked for, 2 attempts known",
+        "  8e41c4fdcc5bb1a22a4ccdd7aad560acb240a80201066f34f1a76aaafac0cc51  parity/series/partly.json",
+        "  99843a6aa87ed3c385fd7ed5afbfd30dc8135d88f5ddbdf1093714121d1734de  parity/attempts/candidate/partly.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181644Z-s000-gcc-partly: finished, EQUIVALENT",
+        "candidate: 1 of 2 attempts of the series partly were judged afresh: 1 proofs, 0 differences, 0 without an answer, 0 rejected",
+        "candidate: 1 of 2 comparisons are settled, and there are 0 problems"
+       ],
+       [
+        "candidate: the series partly, not published yet: 1 comparisons asked for, 1 attempts known",
+        "  8e41c4fdcc5bb1a22a4ccdd7aad560acb240a80201066f34f1a76aaafac0cc51  parity/series/partly.json",
+        "  99843a6aa87ed3c385fd7ed5afbfd30dc8135d88f5ddbdf1093714121d1734de  parity/attempts/candidate/partly.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181644Z-s000-gcc-partly: finished, EQUIVALENT",
+        "candidate: 1 of 1 attempts of the series partly were judged afresh: 1 proofs, 0 differences, 0 without an answer, 0 rejected",
+        "candidate: 1 of 1 comparisons are settled, and there are 0 problems"
+       ],
+       [
+        "report: authors' checker 44 of 59 attempted, 3 proved",
+        "report: InvVexAlign 1 of 59 attempted, 1 proved",
+        "report: 20261230T181643Z-vdotr-gcc-wrong-sum-partly does not count. lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+        "report: 20261230T181644Z-s000-gcc-partly counts: EQUIVALENT",
+        "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+        "report: all six gates are open"
+       ],
+       [
+        "20261230T181753Z-vdotr-gcc-wrong-sum-partly",
+        "  $ aligncheck verify parity/cases/vdotr-gcc-wrong-sum.toml --out .tools/parity/candidate/attempts/20261230T181753Z-vdotr-gcc-wrong-sum-partly/bundle --timeout 60 --jobs 3"
+       ]
+      ],
+      "launches": [
+       "20261230T181643Z-vdotr-gcc-wrong-sum-partly",
+       "20261230T181644Z-s000-gcc-partly"
+      ],
+      "judged": {
+       "both": {
+        "20261230T181644Z-s000-gcc-partly": "finished, EQUIVALENT"
+       },
+       "the one with a proof": {
+        "20261230T181644Z-s000-gcc-partly": "finished, EQUIVALENT"
+       },
+       "the report": {},
+       "the next run": {}
+      },
+      "uncovered": {
+       "vdotr-gcc-wrong-sum": [
+        "20261230T181643Z-vdotr-gcc-wrong-sum-partly"
+       ]
+      },
+      "launched": [
+       [
+        "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+        "-m",
+        "invexalign.cli",
+        "verify",
+        "parity/cases/vdotr-gcc-wrong-sum.toml",
+        "--out",
+        "/tmp/pytest-of-runner/pytest-4/test_c2_a_proof_of_one_compari0/clone-0/.tools/parity/candidate/attempts/20261230T181753Z-vdotr-gcc-wrong-sum-partly/bundle",
+        "--timeout",
+        "60",
+        "--jobs",
+        "3"
+       ]
+      ]
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "candidate: the series partly, not published yet: 2 comparisons asked for, 2 attempts known",
+       "  d45cf149a5fd3c7f1689c32b90b62d21494c1dba9e35b2b68a1ed6d245d2555e  parity/series/partly.json",
+       "  93a9ecbc477f93b33c828476dd31dc90696ea788ae0b33c0811cdcb5d9d93977  parity/attempts/candidate/partly.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T181743Z-vdotr-gcc-wrong-sum-partly: lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+       "  20261230T181743Z-s000-gcc-partly: finished, EQUIVALENT",
+       "candidate: the series partly has no outcome of vdotr-gcc-wrong-sum that this check could look at. 20261230T181743Z-vdotr-gcc-wrong-sum-partly is lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+       "candidate: 1 of 2 attempts of the series partly were judged afresh: 1 proofs, 0 differences, 0 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 1 have an outcome that was checked just now",
+       "candidate: 1 of 2 comparisons are settled, and there are 1 problems"
+      ],
+      [
+       "candidate: the series partly, not published yet: 1 comparisons asked for, 1 attempts known",
+       "  d45cf149a5fd3c7f1689c32b90b62d21494c1dba9e35b2b68a1ed6d245d2555e  parity/series/partly.json",
+       "  93a9ecbc477f93b33c828476dd31dc90696ea788ae0b33c0811cdcb5d9d93977  parity/attempts/candidate/partly.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T181743Z-s000-gcc-partly: finished, EQUIVALENT",
+       "candidate: 1 of 1 attempts of the series partly were judged afresh: 1 proofs, 0 differences, 0 without an answer, 0 rejected",
+       "candidate: of 1 comparisons that were asked for, 1 have an outcome that was checked just now",
+       "candidate: 1 of 1 comparisons are settled, and there are 0 problems"
+      ],
+      [
+       "report: authors' checker 44 of 59 attempted, 3 proved",
+       "report: InvVexAlign 1 of 59 attempted, 1 proved",
+       "report: 20261230T181743Z-s000-gcc-partly counts: EQUIVALENT",
+       "report: 20261230T181743Z-vdotr-gcc-wrong-sum-partly does not count. lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+       "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3d, 2 hold by today's rules. They do not count for this version",
+       "report: all six gates are open"
+      ],
+      [
+       "20261230T181951Z-vdotr-gcc-wrong-sum-partly",
+       "  $ aligncheck verify parity/cases/vdotr-gcc-wrong-sum.toml --out .tools/parity/candidate/attempts/20261230T181951Z-vdotr-gcc-wrong-sum-partly/bundle --timeout 60 --jobs 3"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {},
+   "more": {
+    "requested": [
+     "s000-gcc",
+     "vdotr-gcc-wrong-sum"
+    ],
+    "launches": [
+     "20261230T181743Z-vdotr-gcc-wrong-sum-partly",
+     "20261230T181743Z-s000-gcc-partly"
+    ],
+    "judged": {
+     "both": {
+      "20261230T181743Z-vdotr-gcc-wrong-sum-partly": "lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+      "20261230T181743Z-s000-gcc-partly": "finished, EQUIVALENT"
+     },
+     "the one with a proof": {
+      "20261230T181743Z-s000-gcc-partly": "finished, EQUIVALENT"
+     },
+     "the report": {},
+     "the next run": {}
+    },
+    "uncovered": {
+     "vdotr-gcc-wrong-sum": [
+      "20261230T181743Z-vdotr-gcc-wrong-sum-partly"
+     ]
+    },
+    "selected": [
+     "s000-gcc"
+    ],
+    "launched": [
+     [
+      "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+      "-m",
+      "invexalign.cli",
+      "verify",
+      "parity/cases/vdotr-gcc-wrong-sum.toml",
+      "--out",
+      "/tmp/pytest-of-runner/pytest-5/test_c2_a_proof_of_one_compari0/clone-0/.tools/parity/candidate/attempts/20261230T181951Z-vdotr-gcc-wrong-sum-partly/bundle",
+      "--timeout",
+      "60",
+      "--jobs",
+      "3"
+     ]
+    ]
+   }
+  },
+  {
+   "identity": {
+    "row": "C2",
+    "test": "tests/test_requested_scope.py::test_c2_a_proof_of_one_comparison_says_nothing_about_another",
+    "parameter": "twice"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_requested_scope.py::test_c2_a_proof_of_one_comparison_says_nothing_about_another[twice]'",
+    "seconds": 88.47,
+    "command": [
+     "python parity/candidate.py check --series partly",
+     "python parity/candidate.py check s000-gcc --series partly",
+     "python parity/report.py",
+     "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run vdotr-gcc --variant wrong-sum --pending --series partly"
+    ],
+    "exit status": [
+     1,
+     0,
+     0,
+     -9
+    ]
+   },
+   "trigger": {
+    "changed": "s000-gcc has 2 good runs, and the only run of vdotr-gcc-wrong-sum is lost",
+    "fixed": "the frozen series and what it asks for, the comparisons, the programs, the solver, the limits, the packed files and the tool"
+   },
+   "control and decision": {
+    "expected": "exit status 1 that names vdotr-gcc-wrong-sum, and 0 for s000-gcc alone",
+    "control": "the check of s000-gcc alone",
+    "on the old code": {
+     "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {
+      "ended": "failure: AssertionError: candidate: the series partly, not published yet: 2 comparisons asked for, 3 attempts known 8e41c4fdcc5bb1a22a4ccdd7aad560acb240a80201066f34f1a76aaafac0cc51 parity/series/partl",
+      "command": [
+       "python parity/candidate.py check --series partly",
+       "python parity/candidate.py check s000-gcc --series partly",
+       "python parity/report.py",
+       "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run vdotr-gcc --variant wrong-sum --pending --series partly"
+      ],
+      "exit status": [
+       0,
+       0,
+       0,
+       -9
+      ],
+      "said": [
+       [
+        "candidate: the series partly, not published yet: 2 comparisons asked for, 3 attempts known",
+        "  8e41c4fdcc5bb1a22a4ccdd7aad560acb240a80201066f34f1a76aaafac0cc51  parity/series/partly.json",
+        "  0fd70fb95e5b5b77701ae3d84914571529af09dd3d5f542e0ae1061c6c2592ae  parity/attempts/candidate/partly.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181644Z-s000-gcc-partly: finished, EQUIVALENT",
+        "  20261230T181710Z-s000-gcc-partly: finished, EQUIVALENT",
+        "candidate: 2 of 3 attempts of the series partly were judged afresh: 2 proofs, 0 differences, 0 without an answer, 0 rejected",
+        "candidate: 1 of 2 comparisons are settled, and there are 0 problems"
+       ],
+       [
+        "candidate: the series partly, not published yet: 1 comparisons asked for, 2 attempts known",
+        "  8e41c4fdcc5bb1a22a4ccdd7aad560acb240a80201066f34f1a76aaafac0cc51  parity/series/partly.json",
+        "  0fd70fb95e5b5b77701ae3d84914571529af09dd3d5f542e0ae1061c6c2592ae  parity/attempts/candidate/partly.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181644Z-s000-gcc-partly: finished, EQUIVALENT",
+        "  20261230T181710Z-s000-gcc-partly: finished, EQUIVALENT",
+        "candidate: 2 of 2 attempts of the series partly were judged afresh: 2 proofs, 0 differences, 0 without an answer, 0 rejected",
+        "candidate: 1 of 1 comparisons are settled, and there are 0 problems"
+       ],
+       [
+        "report: authors' checker 44 of 59 attempted, 3 proved",
+        "report: InvVexAlign 1 of 59 attempted, 1 proved",
+        "report: 20261230T181643Z-vdotr-gcc-wrong-sum-partly does not count. lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+        "report: 20261230T181644Z-s000-gcc-partly counts: EQUIVALENT",
+        "report: 20261230T181710Z-s000-gcc-partly does not count. another run of this comparison counts already",
+        "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+        "report: all six gates are open"
+       ],
+       [
+        "20261230T181828Z-vdotr-gcc-wrong-sum-partly",
+        "  $ aligncheck verify parity/cases/vdotr-gcc-wrong-sum.toml --out .tools/parity/candidate/attempts/20261230T181828Z-vdotr-gcc-wrong-sum-partly/bundle --timeout 60 --jobs 3"
+       ]
+      ],
+      "launches": [
+       "20261230T181643Z-vdotr-gcc-wrong-sum-partly",
+       "20261230T181644Z-s000-gcc-partly",
+       "20261230T181710Z-s000-gcc-partly"
+      ],
+      "judged": {
+       "both": {
+        "20261230T181644Z-s000-gcc-partly": "finished, EQUIVALENT",
+        "20261230T181710Z-s000-gcc-partly": "finished, EQUIVALENT"
+       },
+       "the one with a proof": {
+        "20261230T181644Z-s000-gcc-partly": "finished, EQUIVALENT",
+        "20261230T181710Z-s000-gcc-partly": "finished, EQUIVALENT"
+       },
+       "the report": {},
+       "the next run": {}
+      },
+      "uncovered": {
+       "vdotr-gcc-wrong-sum": [
+        "20261230T181643Z-vdotr-gcc-wrong-sum-partly"
+       ]
+      },
+      "launched": [
+       [
+        "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+        "-m",
+        "invexalign.cli",
+        "verify",
+        "parity/cases/vdotr-gcc-wrong-sum.toml",
+        "--out",
+        "/tmp/pytest-of-runner/pytest-4/test_c2_a_proof_of_one_compari1/clone-0/.tools/parity/candidate/attempts/20261230T181828Z-vdotr-gcc-wrong-sum-partly/bundle",
+        "--timeout",
+        "60",
+        "--jobs",
+        "3"
+       ]
+      ]
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "candidate: the series partly, not published yet: 2 comparisons asked for, 3 attempts known",
+       "  d45cf149a5fd3c7f1689c32b90b62d21494c1dba9e35b2b68a1ed6d245d2555e  parity/series/partly.json",
+       "  609693788ed8c49f93b8c640d417e8b4337f33a32c172c10afb1752efe46ef49  parity/attempts/candidate/partly.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T181743Z-vdotr-gcc-wrong-sum-partly: lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+       "  20261230T181743Z-s000-gcc-partly: finished, EQUIVALENT",
+       "  20261230T181820Z-s000-gcc-partly: finished, EQUIVALENT",
+       "candidate: the series partly has no outcome of vdotr-gcc-wrong-sum that this check could look at. 20261230T181743Z-vdotr-gcc-wrong-sum-partly is lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+       "candidate: 2 of 3 attempts of the series partly were judged afresh: 2 proofs, 0 differences, 0 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 1 have an outcome that was checked just now",
+       "candidate: 1 of 2 comparisons are settled, and there are 1 problems"
+      ],
+      [
+       "candidate: the series partly, not published yet: 1 comparisons asked for, 2 attempts known",
+       "  d45cf149a5fd3c7f1689c32b90b62d21494c1dba9e35b2b68a1ed6d245d2555e  parity/series/partly.json",
+       "  609693788ed8c49f93b8c640d417e8b4337f33a32c172c10afb1752efe46ef49  parity/attempts/candidate/partly.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T181743Z-s000-gcc-partly: finished, EQUIVALENT",
+       "  20261230T181820Z-s000-gcc-partly: finished, EQUIVALENT",
+       "candidate: 2 of 2 attempts of the series partly were judged afresh: 2 proofs, 0 differences, 0 without an answer, 0 rejected",
+       "candidate: of 1 comparisons that were asked for, 1 have an outcome that was checked just now",
+       "candidate: 1 of 1 comparisons are settled, and there are 0 problems"
+      ],
+      [
+       "report: authors' checker 44 of 59 attempted, 3 proved",
+       "report: InvVexAlign 1 of 59 attempted, 1 proved",
+       "report: 20261230T181743Z-s000-gcc-partly counts: EQUIVALENT",
+       "report: 20261230T181743Z-vdotr-gcc-wrong-sum-partly does not count. lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+       "report: 20261230T181820Z-s000-gcc-partly does not count. another run of this comparison counts already",
+       "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3d, 2 hold by today's rules. They do not count for this version",
+       "report: all six gates are open"
+      ],
+      [
+       "20261230T182118Z-vdotr-gcc-wrong-sum-partly",
+       "  $ aligncheck verify parity/cases/vdotr-gcc-wrong-sum.toml --out .tools/parity/candidate/attempts/20261230T182118Z-vdotr-gcc-wrong-sum-partly/bundle --timeout 60 --jobs 3"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {},
+   "more": {
+    "requested": [
+     "s000-gcc",
+     "vdotr-gcc-wrong-sum"
+    ],
+    "launches": [
+     "20261230T181743Z-vdotr-gcc-wrong-sum-partly",
+     "20261230T181743Z-s000-gcc-partly",
+     "20261230T181820Z-s000-gcc-partly"
+    ],
+    "judged": {
+     "both": {
+      "20261230T181743Z-vdotr-gcc-wrong-sum-partly": "lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+      "20261230T181743Z-s000-gcc-partly": "finished, EQUIVALENT",
+      "20261230T181820Z-s000-gcc-partly": "finished, EQUIVALENT"
+     },
+     "the one with a proof": {
+      "20261230T181743Z-s000-gcc-partly": "finished, EQUIVALENT",
+      "20261230T181820Z-s000-gcc-partly": "finished, EQUIVALENT"
+     },
+     "the report": {},
+     "the next run": {}
+    },
+    "uncovered": {
+     "vdotr-gcc-wrong-sum": [
+      "20261230T181743Z-vdotr-gcc-wrong-sum-partly"
+     ]
+    },
+    "selected": [
+     "s000-gcc"
+    ],
+    "launched": [
+     [
+      "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+      "-m",
+      "invexalign.cli",
+      "verify",
+      "parity/cases/vdotr-gcc-wrong-sum.toml",
+      "--out",
+      "/tmp/pytest-of-runner/pytest-5/test_c2_a_proof_of_one_compari1/clone-0/.tools/parity/candidate/attempts/20261230T182118Z-vdotr-gcc-wrong-sum-partly/bundle",
+      "--timeout",
+      "60",
+      "--jobs",
+      "3"
+     ]
+    ]
+   }
+  },
+  {
+   "identity": {
+    "row": "C3",
+    "test": "tests/test_requested_scope.py::test_c3_a_good_run_after_a_lost_one_is_enough",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_requested_scope.py::test_c3_a_good_run_after_a_lost_one_is_enough'",
+    "seconds": 94.42,
+    "command": [
+     "python parity/candidate.py check --series retried",
+     "python parity/report.py",
+     "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run vdotr-gcc --variant wrong-sum --pending --series retried"
+    ],
+    "exit status": [
+     0,
+     0,
+     0
+    ]
+   },
+   "trigger": {
+    "changed": "20261230T182126Z-vdotr-gcc-wrong-sum-retried is lost, and 20261230T182129Z-vdotr-gcc-wrong-sum-retried came after it",
+    "fixed": "the frozen series and what it asks for, the comparisons, the programs, the solver, the limits, the packed files and the tool"
+   },
+   "control and decision": {
+    "expected": "exit status 0. Both runs are named, only the second one counts, and nothing runs again",
+    "control": "itself",
+    "on the old code": {
+     "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {
+      "ended": "failure: AssertionError: candidate: the series retried, not published yet: 1 comparisons asked for, 2 attempts known f41288ff2364d9d44fb026aca83bb563cbf82124d8ffc577f6c2ed62132cf45b parity/series/retr",
+      "command": [
+       "python parity/candidate.py check --series retried",
+       "python parity/report.py",
+       "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run vdotr-gcc --variant wrong-sum --pending --series retried"
+      ],
+      "exit status": [
+       0,
+       0,
+       0
+      ],
+      "said": [
+       [
+        "candidate: the series retried, not published yet: 1 comparisons asked for, 2 attempts known",
+        "  f41288ff2364d9d44fb026aca83bb563cbf82124d8ffc577f6c2ed62132cf45b  parity/series/retried.json",
+        "  50adaeeae0bfc0f5391439b9b6599c57c30ccde7584714babb7bbf0b954682a7  parity/attempts/candidate/retried.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181834Z-vdotr-gcc-wrong-sum-retried: finished, DIFFERENT",
+        "candidate: 1 of 2 attempts of the series retried were judged afresh: 0 proofs, 1 differences, 0 without an answer, 0 rejected",
+        "candidate: 1 of 1 comparisons are settled, and there are 0 problems"
+       ],
+       [
+        "report: authors' checker 44 of 59 attempted, 3 proved",
+        "report: InvVexAlign 0 of 59 attempted, 0 proved",
+        "report: 20261230T181833Z-vdotr-gcc-wrong-sum-retried does not count. lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+        "report: 20261230T181834Z-vdotr-gcc-wrong-sum-retried counts: DIFFERENT",
+        "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+        "report: all six gates are open"
+       ],
+       [
+        "candidate: vdotr-gcc-wrong-sum is settled by 20261230T181834Z-vdotr-gcc-wrong-sum-retried",
+        "candidate: 0 of 0 as expected"
+       ]
+      ],
+      "launches": [
+       "20261230T181833Z-vdotr-gcc-wrong-sum-retried",
+       "20261230T181834Z-vdotr-gcc-wrong-sum-retried"
+      ],
+      "judged": {
+       "the check": {
+        "20261230T181834Z-vdotr-gcc-wrong-sum-retried": "finished, DIFFERENT"
+       },
+       "the report": {},
+       "the next run": {}
+      }
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "candidate: the series retried, not published yet: 1 comparisons asked for, 2 attempts known",
+       "  ea5b86fa52e53f30c596ce55912005ec2be82964aaa7b7e075188092a385381b  parity/series/retried.json",
+       "  1939ad585060df8842d525d5c1f98b9e9523d88fb2a5ec46a827c6b2c7c7d24f  parity/attempts/candidate/retried.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T182126Z-vdotr-gcc-wrong-sum-retried: lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+       "  20261230T182129Z-vdotr-gcc-wrong-sum-retried: finished, DIFFERENT",
+       "candidate: 1 of 2 attempts of the series retried were judged afresh: 0 proofs, 1 differences, 0 without an answer, 0 rejected",
+       "candidate: of 1 comparisons that were asked for, 1 have an outcome that was checked just now",
+       "candidate: 1 of 1 comparisons are settled, and there are 0 problems"
+      ],
+      [
+       "report: authors' checker 44 of 59 attempted, 3 proved",
+       "report: InvVexAlign 0 of 59 attempted, 0 proved",
+       "report: 20261230T182126Z-vdotr-gcc-wrong-sum-retried does not count. lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+       "report: 20261230T182129Z-vdotr-gcc-wrong-sum-retried counts: DIFFERENT",
+       "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3d, 2 hold by today's rules. They do not count for this version",
+       "report: all six gates are open"
+      ],
+      [
+       "candidate: vdotr-gcc-wrong-sum is settled by 20261230T182129Z-vdotr-gcc-wrong-sum-retried",
+       "candidate: 0 of 0 as expected"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {},
+   "more": {
+    "requested": [
+     "vdotr-gcc-wrong-sum"
+    ],
+    "launches": [
+     "20261230T182126Z-vdotr-gcc-wrong-sum-retried",
+     "20261230T182129Z-vdotr-gcc-wrong-sum-retried"
+    ],
+    "judged": {
+     "the check": {
+      "20261230T182126Z-vdotr-gcc-wrong-sum-retried": "lost: it was started, and on 2026-12-30 somebody said that nothing is left of it",
+      "20261230T182129Z-vdotr-gcc-wrong-sum-retried": "finished, DIFFERENT"
+     },
+     "the report": {},
+     "the next run": {}
+    },
+    "uncovered": {},
+    "selected": [
+     "vdotr-gcc-wrong-sum"
+    ],
+    "launched": []
+   }
+  },
+  {
+   "identity": {
+    "row": "C4",
+    "test": "tests/test_requested_scope.py::test_c4_a_run_that_was_out_of_time_is_an_outcome",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_requested_scope.py::test_c4_a_run_that_was_out_of_time_is_an_outcome'",
+    "seconds": 55.25,
+    "command": [
+     "python parity/candidate.py check --series unanswered",
+     "python parity/report.py",
+     "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run s000-gcc --pending --series unanswered"
+    ],
+    "exit status": [
+     0,
+     0,
+     -9
+    ]
+   },
+   "trigger": {
+    "changed": "nothing. 20261230T182259Z-s000-gcc-unanswered is a genuine run that was stopped after its second",
+    "fixed": "the frozen series and what it asks for, the comparisons, the programs, the solver, the limits, the packed files and the tool"
+   },
+   "control and decision": {
+    "expected": "exit status 0 and zero proofs, no credit, and the next run starts",
+    "control": "itself",
+    "on the old code": {
+     "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {
+      "ended": "passed",
+      "command": [
+       "python parity/candidate.py check --series unanswered",
+       "python parity/report.py",
+       "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE INVEXALIGN_STOP=starting verify python parity/candidate.py run s000-gcc --pending --series unanswered"
+      ],
+      "exit status": [
+       0,
+       0,
+       -9
+      ],
+      "said": [
+       [
+        "candidate: the series unanswered, published in commit f3c7b5a3258c913d30516e15b4b078af17a1e637: 1 comparisons asked for, 1 attempts known",
+        "  cb620e0678f95f58fa58e7935a788a6c7d7823a22ac5528a8f593fa030b70d58  parity/series/unanswered.json",
+        "  ab1d5b4530c443e2c0dbd77f03051a0b698ac322a6777dcc671429f41ea396d2  parity/published/unanswered.json",
+        "  7730b9dca3e5540b216f8be0f105f8fabd812a56c61ce35a0489714d348c5040  parity/attempts/candidate/unanswered.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181902Z-s000-gcc-unanswered: timed_out: stopped after 1 seconds",
+        "candidate: 1 of 1 attempts of the series unanswered were judged afresh: 0 proofs, 0 differences, 1 without an answer, 0 rejected",
+        "candidate: 0 of 1 comparisons are settled, and there are 0 problems"
+       ],
+       [
+        "report: authors' checker 44 of 59 attempted, 3 proved",
+        "report: InvVexAlign 1 of 59 attempted, 0 proved",
+        "report: 20261230T181902Z-s000-gcc-unanswered does not count. timed_out: stopped after 1 seconds",
+        "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+        "report: all six gates are open"
+       ],
+       [
+        "20261230T181915Z-s000-gcc-unanswered",
+        "  $ aligncheck verify parity/cases/s000-gcc.toml --out .tools/parity/candidate/attempts/20261230T181915Z-s000-gcc-unanswered/bundle --timeout 60 --jobs 3"
+       ]
+      ],
+      "launches": [
+       "20261230T181902Z-s000-gcc-unanswered"
+      ],
+      "judged": {
+       "the check": {
+        "20261230T181902Z-s000-gcc-unanswered": "timed_out: stopped after 1 seconds"
+       },
+       "the report": {},
+       "the next run": {}
+      },
+      "launched": [
+       [
+        "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+        "-m",
+        "invexalign.cli",
+        "verify",
+        "parity/cases/s000-gcc.toml",
+        "--out",
+        "/tmp/pytest-of-runner/pytest-4/test_c4_a_run_that_was_out_of_0/clone-0/.tools/parity/candidate/attempts/20261230T181915Z-s000-gcc-unanswered/bundle",
+        "--timeout",
+        "60",
+        "--jobs",
+        "3"
+       ]
+      ]
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "candidate: the series unanswered, published in commit 2a959a227e97b9543932a59ed818b917b1944bfb: 1 comparisons asked for, 1 attempts known",
+       "  d5fa488ef5238d4c94ac969b3aabed551cff8cce7399f056bf57aaff7f609801  parity/series/unanswered.json",
+       "  94227c8b1c75602e2ad1174981984cdad4ef32c839bcda8739980a034e393f63  parity/published/unanswered.json",
+       "  eb62c86b3aeb6f5c79aee9c4dd2b52515a006952b1b4740d59fa28db1d1ac2bd  parity/attempts/candidate/unanswered.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T182259Z-s000-gcc-unanswered: timed_out: stopped after 1 seconds",
+       "candidate: 1 of 1 attempts of the series unanswered were judged afresh: 0 proofs, 0 differences, 1 without an answer, 0 rejected",
+       "candidate: of 1 comparisons that were asked for, 1 have an outcome that was checked just now",
+       "candidate: 0 of 1 comparisons are settled, and there are 0 problems"
+      ],
+      [
+       "report: authors' checker 44 of 59 attempted, 3 proved",
+       "report: InvVexAlign 1 of 59 attempted, 0 proved",
+       "report: 20261230T182259Z-s000-gcc-unanswered does not count. timed_out: stopped after 1 seconds",
+       "report: of the 2 runs of the earlier series m3, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3b, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3c, 2 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3d, 2 hold by today's rules. They do not count for this version",
+       "report: all six gates are open"
+      ],
+      [
+       "20261230T182350Z-s000-gcc-unanswered",
+       "  $ aligncheck verify parity/cases/s000-gcc.toml --out .tools/parity/candidate/attempts/20261230T182350Z-s000-gcc-unanswered/bundle --timeout 60 --jobs 3"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {},
+   "more": {
+    "requested": [
+     "s000-gcc"
+    ],
+    "launches": [
+     "20261230T182259Z-s000-gcc-unanswered"
+    ],
+    "judged": {
+     "the check": {
+      "20261230T182259Z-s000-gcc-unanswered": "timed_out: stopped after 1 seconds"
+     },
+     "the report": {},
+     "the next run": {}
+    },
+    "uncovered": {},
+    "selected": [],
+    "launched": [
+     [
+      "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+      "-m",
+      "invexalign.cli",
+      "verify",
+      "parity/cases/s000-gcc.toml",
+      "--out",
+      "/tmp/pytest-of-runner/pytest-5/test_c4_a_run_that_was_out_of_0/clone-0/.tools/parity/candidate/attempts/20261230T182350Z-s000-gcc-unanswered/bundle",
+      "--timeout",
+      "60",
+      "--jobs",
+      "3"
+     ]
+    ]
+   }
+  },
+  {
+   "identity": {
+    "row": "C5",
+    "test": "tests/test_requested_scope.py::test_c5_a_published_file_cannot_be_given_up",
+    "parameter": "absent-the failed run"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_requested_scope.py::test_c5_a_published_file_cannot_be_given_up[absent-the failed run]'",
+    "seconds": 79.68,
+    "command": [
+     "python parity/candidate.py check --series control --no-fetch",
+     "python parity/candidate.py collect --series control --lost 20261230T182354Z-s000-gcc-control",
+     "python parity/candidate.py check --series control --no-fetch",
+     "python parity/candidate.py check --series control --no-fetch"
+    ],
+    "exit status": [
+     1,
+     3,
+     1,
+     0
+    ]
+   },
+   "trigger": {
+    "changed": "the packed file of 20261230T182354Z-s000-gcc-control, the failed run, is absent. 20261230T182355Z-s000-gcc-control is in order",
+    "fixed": "the frozen series and what it asks for, the comparisons, the programs, the solver, the limits, the packed files and the tool"
+   },
+   "control and decision": {
+    "expected": "exit status 1 that names 20261230T182354Z-s000-gcc-control, a refusal of --lost that leaves the ledger alone, 1 again, and 0 with the file back",
+    "control": "the check of the restored clone",
+    "on the old code": {
+     "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {
+      "ended": "passed",
+      "command": [
+       "python parity/candidate.py check --series control --no-fetch",
+       "python parity/candidate.py collect --series control --lost 20261230T181918Z-s000-gcc-control",
+       "python parity/candidate.py check --series control --no-fetch",
+       "python parity/candidate.py check --series control --no-fetch"
+      ],
+      "exit status": [
+       1,
+       3,
+       1,
+       0
+      ],
+      "said": [
+       [
+        "candidate: the series control, published in commit 2daaabd2dd63b2a5768008afb66c557c3b374e0f: 2 comparisons asked for, 4 attempts known",
+        "  0503a9f9446caf75d1c09f940fdf1e11fe92164461afe493389401a8ba27a42f  parity/series/control.json",
+        "  9a7874cc51058cdebfc9a2f38011d46b8a6bee39855d84cf05e8b1915b8f85c4  parity/published/control.json",
+        "  fed31907cef7a3ad6daaca3124a1059440740ac017399554fc40b3ad688bb4e8  parity/attempts/candidate/control.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181919Z-s000-gcc-control: finished, EQUIVALENT",
+        "  20261230T181935Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+        "  20261230T181937Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+        "candidate: the packed file of 20261230T181918Z-s000-gcc-control is not here. Commit 2daaabd2dd63b2a5768008afb66c557c3b374e0f has it",
+        "candidate: validated/control-9631b40aecc7.json says that 20261230T181918Z-s000-gcc-control is timed_out, and now it is unavailable",
+        "candidate: 3 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 1 without an answer, 0 rejected",
+        "candidate: 2 of 2 comparisons are settled, and there are 2 problems"
+       ],
+       [
+        "candidate: nothing was written. 20261230T181918Z-s000-gcc-control is not an attempt that was started and left nothing here"
+       ],
+       [
+        "candidate: the series control, published in commit 2daaabd2dd63b2a5768008afb66c557c3b374e0f: 2 comparisons asked for, 4 attempts known",
+        "  0503a9f9446caf75d1c09f940fdf1e11fe92164461afe493389401a8ba27a42f  parity/series/control.json",
+        "  9a7874cc51058cdebfc9a2f38011d46b8a6bee39855d84cf05e8b1915b8f85c4  parity/published/control.json",
+        "  0027ac5398d071cb7833a7ba8f70713c66cf26dc50c695236f2f035782f5535f  parity/attempts/candidate/control.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181919Z-s000-gcc-control: finished, EQUIVALENT",
+        "  20261230T181935Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+        "  20261230T181937Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+        "candidate: 20261230T181918Z-s000-gcc-control is not in the ledger as it was published: commit, pack, state",
+        "candidate: validated/control-9631b40aecc7.json says that 20261230T181918Z-s000-gcc-control is timed_out, and now it is lost",
+        "candidate: 3 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 1 without an answer, 0 rejected",
+        "candidate: 2 of 2 comparisons are settled, and there are 2 problems"
+       ],
+       [
+        "candidate: the series control, published in commit 2daaabd2dd63b2a5768008afb66c557c3b374e0f: 2 comparisons asked for, 4 attempts known",
+        "  0503a9f9446caf75d1c09f940fdf1e11fe92164461afe493389401a8ba27a42f  parity/series/control.json",
+        "  9a7874cc51058cdebfc9a2f38011d46b8a6bee39855d84cf05e8b1915b8f85c4  parity/published/control.json",
+        "  fed31907cef7a3ad6daaca3124a1059440740ac017399554fc40b3ad688bb4e8  parity/attempts/candidate/control.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181918Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+        "  20261230T181919Z-s000-gcc-control: finished, EQUIVALENT",
+        "  20261230T181935Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+        "  20261230T181937Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+        "candidate: 4 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 2 without an answer, 0 rejected",
+        "candidate: 2 of 2 comparisons are settled, and there are 0 problems"
+       ]
+      ],
+      "launches": [
+       "20261230T181918Z-s000-gcc-control",
+       "20261230T181919Z-s000-gcc-control",
+       "20261230T181935Z-vdotr-gcc-wrong-sum-control",
+       "20261230T181937Z-vdotr-gcc-wrong-sum-control"
+      ],
+      "judged": {
+       "the check": {
+        "20261230T181919Z-s000-gcc-control": "finished, EQUIVALENT",
+        "20261230T181935Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+        "20261230T181937Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+       },
+       "giving it up": {},
+       "the check after that": {
+        "20261230T181919Z-s000-gcc-control": "finished, EQUIVALENT",
+        "20261230T181935Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+        "20261230T181937Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+       },
+       "restored": {
+        "20261230T181918Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+        "20261230T181919Z-s000-gcc-control": "finished, EQUIVALENT",
+        "20261230T181935Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+        "20261230T181937Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+       }
+      }
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "candidate: the series control, published in commit b2389ca1debc57e370b2e05dec8212a6d4ed30ce: 2 comparisons asked for, 4 attempts known",
+       "  577d8273c70b11068b16e3d678313d71761cf7a963ea24f11fd26470e80f340e  parity/series/control.json",
+       "  21e13c6026663284f38c617511d3df761e44611a46cde1deb6083a3eaa6297fd  parity/published/control.json",
+       "  7884975b102b3cb7afd786a34e500ee02aeab1080b12cff67a62b24b492bd5ac  parity/attempts/candidate/control.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T182355Z-s000-gcc-control: finished, EQUIVALENT",
+       "  20261230T182417Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+       "  20261230T182418Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+       "candidate: the packed file of 20261230T182354Z-s000-gcc-control is not here. Commit b2389ca1debc57e370b2e05dec8212a6d4ed30ce has it",
+       "candidate: validated/control-5da2b4a6ebf0.json says that 20261230T182354Z-s000-gcc-control is timed_out, and now it is unavailable",
+       "candidate: 3 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 1 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 2 of 2 comparisons are settled, and there are 2 problems"
+      ],
+      [
+       "candidate: nothing was written. 20261230T182354Z-s000-gcc-control is not an attempt that was started and left nothing here"
+      ],
+      [
+       "candidate: the series control, published in commit b2389ca1debc57e370b2e05dec8212a6d4ed30ce: 2 comparisons asked for, 4 attempts known",
+       "  577d8273c70b11068b16e3d678313d71761cf7a963ea24f11fd26470e80f340e  parity/series/control.json",
+       "  21e13c6026663284f38c617511d3df761e44611a46cde1deb6083a3eaa6297fd  parity/published/control.json",
+       "  402bae82a9550501bed66cdebb872745a0702555eae9cbf570eeca547e797c42  parity/attempts/candidate/control.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T182354Z-s000-gcc-control: lost: somebody said that nothing is left of it",
+       "  20261230T182355Z-s000-gcc-control: finished, EQUIVALENT",
+       "  20261230T182417Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+       "  20261230T182418Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+       "candidate: 20261230T182354Z-s000-gcc-control is not in the ledger as it was published: commit, pack, state",
+       "candidate: validated/control-5da2b4a6ebf0.json says that 20261230T182354Z-s000-gcc-control is timed_out, and now it is lost",
+       "candidate: 3 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 1 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 2 of 2 comparisons are settled, and there are 2 problems"
+      ],
+      [
+       "candidate: the series control, published in commit b2389ca1debc57e370b2e05dec8212a6d4ed30ce: 2 comparisons asked for, 4 attempts known",
+       "  577d8273c70b11068b16e3d678313d71761cf7a963ea24f11fd26470e80f340e  parity/series/control.json",
+       "  21e13c6026663284f38c617511d3df761e44611a46cde1deb6083a3eaa6297fd  parity/published/control.json",
+       "  7884975b102b3cb7afd786a34e500ee02aeab1080b12cff67a62b24b492bd5ac  parity/attempts/candidate/control.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T182354Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+       "  20261230T182355Z-s000-gcc-control: finished, EQUIVALENT",
+       "  20261230T182417Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+       "  20261230T182418Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+       "candidate: 4 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 2 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 2 of 2 comparisons are settled, and there are 0 problems"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {},
+   "more": {
+    "requested": [
+     "s000-gcc",
+     "vdotr-gcc-wrong-sum"
+    ],
+    "launches": [
+     "20261230T182354Z-s000-gcc-control",
+     "20261230T182355Z-s000-gcc-control",
+     "20261230T182417Z-vdotr-gcc-wrong-sum-control",
+     "20261230T182418Z-vdotr-gcc-wrong-sum-control"
+    ],
+    "judged": {
+     "the check": {
+      "20261230T182355Z-s000-gcc-control": "finished, EQUIVALENT",
+      "20261230T182417Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+      "20261230T182418Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+     },
+     "giving it up": {},
+     "the check after that": {
+      "20261230T182354Z-s000-gcc-control": "lost: somebody said that nothing is left of it",
+      "20261230T182355Z-s000-gcc-control": "finished, EQUIVALENT",
+      "20261230T182417Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+      "20261230T182418Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+     },
+     "restored": {
+      "20261230T182354Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+      "20261230T182355Z-s000-gcc-control": "finished, EQUIVALENT",
+      "20261230T182417Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+      "20261230T182418Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+     }
+    },
+    "uncovered": {}
+   }
+  },
+  {
+   "identity": {
+    "row": "C5",
+    "test": "tests/test_requested_scope.py::test_c5_a_published_file_cannot_be_given_up",
+    "parameter": "absent-the proof"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_requested_scope.py::test_c5_a_published_file_cannot_be_given_up[absent-the proof]'",
+    "seconds": 17.64,
+    "command": [
+     "python parity/candidate.py check --series control --no-fetch",
+     "python parity/candidate.py collect --series control --lost 20261230T182355Z-s000-gcc-control",
+     "python parity/candidate.py check --series control --no-fetch",
+     "python parity/candidate.py check --series control --no-fetch"
+    ],
+    "exit status": [
+     1,
+     3,
+     1,
+     0
+    ]
+   },
+   "trigger": {
+    "changed": "the packed file of 20261230T182355Z-s000-gcc-control, the proof, is absent. 20261230T182354Z-s000-gcc-control is in order",
+    "fixed": "the frozen series and what it asks for, the comparisons, the programs, the solver, the limits, the packed files and the tool"
+   },
+   "control and decision": {
+    "expected": "exit status 1 that names 20261230T182355Z-s000-gcc-control, a refusal of --lost that leaves the ledger alone, 1 again, and 0 with the file back",
+    "control": "the check of the restored clone",
+    "on the old code": {
+     "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {
+      "ended": "passed",
+      "command": [
+       "python parity/candidate.py check --series control --no-fetch",
+       "python parity/candidate.py collect --series control --lost 20261230T181919Z-s000-gcc-control",
+       "python parity/candidate.py check --series control --no-fetch",
+       "python parity/candidate.py check --series control --no-fetch"
+      ],
+      "exit status": [
+       1,
+       3,
+       1,
+       0
+      ],
+      "said": [
+       [
+        "candidate: the series control, published in commit 2daaabd2dd63b2a5768008afb66c557c3b374e0f: 2 comparisons asked for, 4 attempts known",
+        "  0503a9f9446caf75d1c09f940fdf1e11fe92164461afe493389401a8ba27a42f  parity/series/control.json",
+        "  9a7874cc51058cdebfc9a2f38011d46b8a6bee39855d84cf05e8b1915b8f85c4  parity/published/control.json",
+        "  fed31907cef7a3ad6daaca3124a1059440740ac017399554fc40b3ad688bb4e8  parity/attempts/candidate/control.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181935Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+        "  20261230T181918Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+        "  20261230T181937Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+        "candidate: the packed file of 20261230T181919Z-s000-gcc-control is not here. Commit 2daaabd2dd63b2a5768008afb66c557c3b374e0f has it",
+        "candidate: validated/control-9631b40aecc7.json says that 20261230T181919Z-s000-gcc-control is finished EQUIVALENT, and now it is unavailable",
+        "candidate: 3 of 4 attempts of the series control were judged afresh: 0 proofs, 1 differences, 2 without an answer, 0 rejected",
+        "candidate: 1 of 2 comparisons are settled, and there are 2 problems"
+       ],
+       [
+        "candidate: nothing was written. 20261230T181919Z-s000-gcc-control is not an attempt that was started and left nothing here"
+       ],
+       [
+        "candidate: the series control, published in commit 2daaabd2dd63b2a5768008afb66c557c3b374e0f: 2 comparisons asked for, 4 attempts known",
+        "  0503a9f9446caf75d1c09f940fdf1e11fe92164461afe493389401a8ba27a42f  parity/series/control.json",
+        "  9a7874cc51058cdebfc9a2f38011d46b8a6bee39855d84cf05e8b1915b8f85c4  parity/published/control.json",
+        "  cd5203ae133874c82c026c644f5f8932e1d9f0ce6f48fe878bd43a4cec891602  parity/attempts/candidate/control.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181935Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+        "  20261230T181918Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+        "  20261230T181937Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+        "candidate: 20261230T181919Z-s000-gcc-control is not in the ledger as it was published: commit, pack, state, verdict",
+        "candidate: validated/control-9631b40aecc7.json says that 20261230T181919Z-s000-gcc-control is finished EQUIVALENT, and now it is lost",
+        "candidate: 3 of 4 attempts of the series control were judged afresh: 0 proofs, 1 differences, 2 without an answer, 0 rejected",
+        "candidate: 1 of 2 comparisons are settled, and there are 2 problems"
+       ],
+       [
+        "candidate: the series control, published in commit 2daaabd2dd63b2a5768008afb66c557c3b374e0f: 2 comparisons asked for, 4 attempts known",
+        "  0503a9f9446caf75d1c09f940fdf1e11fe92164461afe493389401a8ba27a42f  parity/series/control.json",
+        "  9a7874cc51058cdebfc9a2f38011d46b8a6bee39855d84cf05e8b1915b8f85c4  parity/published/control.json",
+        "  fed31907cef7a3ad6daaca3124a1059440740ac017399554fc40b3ad688bb4e8  parity/attempts/candidate/control.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181918Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+        "  20261230T181919Z-s000-gcc-control: finished, EQUIVALENT",
+        "  20261230T181935Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+        "  20261230T181937Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+        "candidate: 4 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 2 without an answer, 0 rejected",
+        "candidate: 2 of 2 comparisons are settled, and there are 0 problems"
+       ]
+      ],
+      "launches": [
+       "20261230T181918Z-s000-gcc-control",
+       "20261230T181919Z-s000-gcc-control",
+       "20261230T181935Z-vdotr-gcc-wrong-sum-control",
+       "20261230T181937Z-vdotr-gcc-wrong-sum-control"
+      ],
+      "judged": {
+       "the check": {
+        "20261230T181935Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+        "20261230T181918Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+        "20261230T181937Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+       },
+       "giving it up": {},
+       "the check after that": {
+        "20261230T181935Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+        "20261230T181918Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+        "20261230T181937Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+       },
+       "restored": {
+        "20261230T181918Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+        "20261230T181919Z-s000-gcc-control": "finished, EQUIVALENT",
+        "20261230T181935Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+        "20261230T181937Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+       }
+      }
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "candidate: the series control, published in commit b2389ca1debc57e370b2e05dec8212a6d4ed30ce: 2 comparisons asked for, 4 attempts known",
+       "  577d8273c70b11068b16e3d678313d71761cf7a963ea24f11fd26470e80f340e  parity/series/control.json",
+       "  21e13c6026663284f38c617511d3df761e44611a46cde1deb6083a3eaa6297fd  parity/published/control.json",
+       "  7884975b102b3cb7afd786a34e500ee02aeab1080b12cff67a62b24b492bd5ac  parity/attempts/candidate/control.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T182417Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+       "  20261230T182354Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+       "  20261230T182418Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+       "candidate: the packed file of 20261230T182355Z-s000-gcc-control is not here. Commit b2389ca1debc57e370b2e05dec8212a6d4ed30ce has it",
+       "candidate: validated/control-5da2b4a6ebf0.json says that 20261230T182355Z-s000-gcc-control is finished EQUIVALENT, and now it is unavailable",
+       "candidate: 3 of 4 attempts of the series control were judged afresh: 0 proofs, 1 differences, 2 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 1 of 2 comparisons are settled, and there are 2 problems"
+      ],
+      [
+       "candidate: nothing was written. 20261230T182355Z-s000-gcc-control is not an attempt that was started and left nothing here"
+      ],
+      [
+       "candidate: the series control, published in commit b2389ca1debc57e370b2e05dec8212a6d4ed30ce: 2 comparisons asked for, 4 attempts known",
+       "  577d8273c70b11068b16e3d678313d71761cf7a963ea24f11fd26470e80f340e  parity/series/control.json",
+       "  21e13c6026663284f38c617511d3df761e44611a46cde1deb6083a3eaa6297fd  parity/published/control.json",
+       "  5d2f97cccb1d92b3f55d3e0254b1d782a1a4ddc1ab493aa802d9adb86f15cfa8  parity/attempts/candidate/control.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T182355Z-s000-gcc-control: lost: somebody said that nothing is left of it",
+       "  20261230T182354Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+       "  20261230T182417Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+       "  20261230T182418Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+       "candidate: 20261230T182355Z-s000-gcc-control is not in the ledger as it was published: commit, pack, state, verdict",
+       "candidate: validated/control-5da2b4a6ebf0.json says that 20261230T182355Z-s000-gcc-control is finished EQUIVALENT, and now it is lost",
+       "candidate: 3 of 4 attempts of the series control were judged afresh: 0 proofs, 1 differences, 2 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 1 of 2 comparisons are settled, and there are 2 problems"
+      ],
+      [
+       "candidate: the series control, published in commit b2389ca1debc57e370b2e05dec8212a6d4ed30ce: 2 comparisons asked for, 4 attempts known",
+       "  577d8273c70b11068b16e3d678313d71761cf7a963ea24f11fd26470e80f340e  parity/series/control.json",
+       "  21e13c6026663284f38c617511d3df761e44611a46cde1deb6083a3eaa6297fd  parity/published/control.json",
+       "  7884975b102b3cb7afd786a34e500ee02aeab1080b12cff67a62b24b492bd5ac  parity/attempts/candidate/control.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T182354Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+       "  20261230T182355Z-s000-gcc-control: finished, EQUIVALENT",
+       "  20261230T182417Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+       "  20261230T182418Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+       "candidate: 4 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 2 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 2 of 2 comparisons are settled, and there are 0 problems"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {},
+   "more": {
+    "requested": [
+     "s000-gcc",
+     "vdotr-gcc-wrong-sum"
+    ],
+    "launches": [
+     "20261230T182354Z-s000-gcc-control",
+     "20261230T182355Z-s000-gcc-control",
+     "20261230T182417Z-vdotr-gcc-wrong-sum-control",
+     "20261230T182418Z-vdotr-gcc-wrong-sum-control"
+    ],
+    "judged": {
+     "the check": {
+      "20261230T182417Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+      "20261230T182354Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+      "20261230T182418Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+     },
+     "giving it up": {},
+     "the check after that": {
+      "20261230T182355Z-s000-gcc-control": "lost: somebody said that nothing is left of it",
+      "20261230T182354Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+      "20261230T182417Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+      "20261230T182418Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+     },
+     "restored": {
+      "20261230T182354Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+      "20261230T182355Z-s000-gcc-control": "finished, EQUIVALENT",
+      "20261230T182417Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+      "20261230T182418Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+     }
+    },
+    "uncovered": {}
+   }
+  },
+  {
+   "identity": {
+    "row": "C5",
+    "test": "tests/test_requested_scope.py::test_c5_a_published_file_cannot_be_given_up",
+    "parameter": "corrupt-the failed run"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_requested_scope.py::test_c5_a_published_file_cannot_be_given_up[corrupt-the failed run]'",
+    "seconds": 28.89,
+    "command": [
+     "python parity/candidate.py check --series control --no-fetch",
+     "python parity/candidate.py collect --series control --lost 20261230T182354Z-s000-gcc-control",
+     "python parity/candidate.py check --series control --no-fetch",
+     "python parity/candidate.py check --series control --no-fetch"
+    ],
+    "exit status": [
+     1,
+     3,
+     1,
+     0
+    ]
+   },
+   "trigger": {
+    "changed": "the packed file of 20261230T182354Z-s000-gcc-control, the failed run, is corrupt. 20261230T182355Z-s000-gcc-control is in order",
+    "fixed": "the frozen series and what it asks for, the comparisons, the programs, the solver, the limits, the packed files and the tool"
+   },
+   "control and decision": {
+    "expected": "exit status 1 that names 20261230T182354Z-s000-gcc-control, a refusal of --lost that leaves the ledger alone, 1 again, and 0 with the file back",
+    "control": "the check of the restored clone",
+    "on the old code": {
+     "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {
+      "ended": "passed",
+      "command": [
+       "python parity/candidate.py check --series control --no-fetch",
+       "python parity/candidate.py collect --series control --lost 20261230T181918Z-s000-gcc-control",
+       "python parity/candidate.py check --series control --no-fetch",
+       "python parity/candidate.py check --series control --no-fetch"
+      ],
+      "exit status": [
+       1,
+       3,
+       1,
+       0
+      ],
+      "said": [
+       [
+        "candidate: the series control, published in commit 2daaabd2dd63b2a5768008afb66c557c3b374e0f: 2 comparisons asked for, 4 attempts known",
+        "  0503a9f9446caf75d1c09f940fdf1e11fe92164461afe493389401a8ba27a42f  parity/series/control.json",
+        "  9a7874cc51058cdebfc9a2f38011d46b8a6bee39855d84cf05e8b1915b8f85c4  parity/published/control.json",
+        "  fed31907cef7a3ad6daaca3124a1059440740ac017399554fc40b3ad688bb4e8  parity/attempts/candidate/control.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181919Z-s000-gcc-control: finished, EQUIVALENT",
+        "  20261230T181935Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+        "  20261230T181937Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+        "candidate: the packed file of 20261230T181918Z-s000-gcc-control in parity/attempts/candidate/20261230T181918Z-s000-gcc-control.tar.xz is not the one on record. It was published in commit 2daaabd2dd63b2a5768008afb66c557c3b374e0f",
+        "candidate: validated/control-9631b40aecc7.json says that 20261230T181918Z-s000-gcc-control is timed_out, and now it is invalid_evidence",
+        "candidate: 3 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 1 without an answer, 1 rejected",
+        "candidate: 2 of 2 comparisons are settled, and there are 2 problems"
+       ],
+       [
+        "candidate: nothing was written. 20261230T181918Z-s000-gcc-control is not an attempt that was started and left nothing here"
+       ],
+       [
+        "candidate: the series control, published in commit 2daaabd2dd63b2a5768008afb66c557c3b374e0f: 2 comparisons asked for, 4 attempts known",
+        "  0503a9f9446caf75d1c09f940fdf1e11fe92164461afe493389401a8ba27a42f  parity/series/control.json",
+        "  9a7874cc51058cdebfc9a2f38011d46b8a6bee39855d84cf05e8b1915b8f85c4  parity/published/control.json",
+        "  0027ac5398d071cb7833a7ba8f70713c66cf26dc50c695236f2f035782f5535f  parity/attempts/candidate/control.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181919Z-s000-gcc-control: finished, EQUIVALENT",
+        "  20261230T181935Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+        "  20261230T181937Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+        "candidate: 20261230T181918Z-s000-gcc-control is not in the ledger as it was published: commit, pack, state",
+        "candidate: validated/control-9631b40aecc7.json says that 20261230T181918Z-s000-gcc-control is timed_out, and now it is lost",
+        "candidate: 3 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 1 without an answer, 0 rejected",
+        "candidate: 2 of 2 comparisons are settled, and there are 2 problems"
+       ],
+       [
+        "candidate: the series control, published in commit 2daaabd2dd63b2a5768008afb66c557c3b374e0f: 2 comparisons asked for, 4 attempts known",
+        "  0503a9f9446caf75d1c09f940fdf1e11fe92164461afe493389401a8ba27a42f  parity/series/control.json",
+        "  9a7874cc51058cdebfc9a2f38011d46b8a6bee39855d84cf05e8b1915b8f85c4  parity/published/control.json",
+        "  fed31907cef7a3ad6daaca3124a1059440740ac017399554fc40b3ad688bb4e8  parity/attempts/candidate/control.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181918Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+        "  20261230T181919Z-s000-gcc-control: finished, EQUIVALENT",
+        "  20261230T181935Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+        "  20261230T181937Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+        "candidate: 4 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 2 without an answer, 0 rejected",
+        "candidate: 2 of 2 comparisons are settled, and there are 0 problems"
+       ]
+      ],
+      "launches": [
+       "20261230T181918Z-s000-gcc-control",
+       "20261230T181919Z-s000-gcc-control",
+       "20261230T181935Z-vdotr-gcc-wrong-sum-control",
+       "20261230T181937Z-vdotr-gcc-wrong-sum-control"
+      ],
+      "judged": {
+       "the check": {
+        "20261230T181919Z-s000-gcc-control": "finished, EQUIVALENT",
+        "20261230T181935Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+        "20261230T181937Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+       },
+       "giving it up": {},
+       "the check after that": {
+        "20261230T181919Z-s000-gcc-control": "finished, EQUIVALENT",
+        "20261230T181935Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+        "20261230T181937Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+       },
+       "restored": {
+        "20261230T181918Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+        "20261230T181919Z-s000-gcc-control": "finished, EQUIVALENT",
+        "20261230T181935Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+        "20261230T181937Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+       }
+      }
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "candidate: the series control, published in commit b2389ca1debc57e370b2e05dec8212a6d4ed30ce: 2 comparisons asked for, 4 attempts known",
+       "  577d8273c70b11068b16e3d678313d71761cf7a963ea24f11fd26470e80f340e  parity/series/control.json",
+       "  21e13c6026663284f38c617511d3df761e44611a46cde1deb6083a3eaa6297fd  parity/published/control.json",
+       "  7884975b102b3cb7afd786a34e500ee02aeab1080b12cff67a62b24b492bd5ac  parity/attempts/candidate/control.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T182355Z-s000-gcc-control: finished, EQUIVALENT",
+       "  20261230T182417Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+       "  20261230T182418Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+       "candidate: the packed file of 20261230T182354Z-s000-gcc-control in parity/attempts/candidate/20261230T182354Z-s000-gcc-control.tar.xz is not the one on record. It was published in commit b2389ca1debc57e370b2e05dec8212a6d4ed30ce",
+       "candidate: validated/control-5da2b4a6ebf0.json says that 20261230T182354Z-s000-gcc-control is timed_out, and now it is invalid_evidence",
+       "candidate: 3 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 1 without an answer, 1 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 2 of 2 comparisons are settled, and there are 2 problems"
+      ],
+      [
+       "candidate: nothing was written. 20261230T182354Z-s000-gcc-control is not an attempt that was started and left nothing here"
+      ],
+      [
+       "candidate: the series control, published in commit b2389ca1debc57e370b2e05dec8212a6d4ed30ce: 2 comparisons asked for, 4 attempts known",
+       "  577d8273c70b11068b16e3d678313d71761cf7a963ea24f11fd26470e80f340e  parity/series/control.json",
+       "  21e13c6026663284f38c617511d3df761e44611a46cde1deb6083a3eaa6297fd  parity/published/control.json",
+       "  402bae82a9550501bed66cdebb872745a0702555eae9cbf570eeca547e797c42  parity/attempts/candidate/control.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T182354Z-s000-gcc-control: lost: somebody said that nothing is left of it",
+       "  20261230T182355Z-s000-gcc-control: finished, EQUIVALENT",
+       "  20261230T182417Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+       "  20261230T182418Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+       "candidate: 20261230T182354Z-s000-gcc-control is not in the ledger as it was published: commit, pack, state",
+       "candidate: validated/control-5da2b4a6ebf0.json says that 20261230T182354Z-s000-gcc-control is timed_out, and now it is lost",
+       "candidate: 3 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 1 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 2 of 2 comparisons are settled, and there are 2 problems"
+      ],
+      [
+       "candidate: the series control, published in commit b2389ca1debc57e370b2e05dec8212a6d4ed30ce: 2 comparisons asked for, 4 attempts known",
+       "  577d8273c70b11068b16e3d678313d71761cf7a963ea24f11fd26470e80f340e  parity/series/control.json",
+       "  21e13c6026663284f38c617511d3df761e44611a46cde1deb6083a3eaa6297fd  parity/published/control.json",
+       "  7884975b102b3cb7afd786a34e500ee02aeab1080b12cff67a62b24b492bd5ac  parity/attempts/candidate/control.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T182354Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+       "  20261230T182355Z-s000-gcc-control: finished, EQUIVALENT",
+       "  20261230T182417Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+       "  20261230T182418Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+       "candidate: 4 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 2 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 2 of 2 comparisons are settled, and there are 0 problems"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {},
+   "more": {
+    "requested": [
+     "s000-gcc",
+     "vdotr-gcc-wrong-sum"
+    ],
+    "launches": [
+     "20261230T182354Z-s000-gcc-control",
+     "20261230T182355Z-s000-gcc-control",
+     "20261230T182417Z-vdotr-gcc-wrong-sum-control",
+     "20261230T182418Z-vdotr-gcc-wrong-sum-control"
+    ],
+    "judged": {
+     "the check": {
+      "20261230T182355Z-s000-gcc-control": "finished, EQUIVALENT",
+      "20261230T182417Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+      "20261230T182418Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+     },
+     "giving it up": {},
+     "the check after that": {
+      "20261230T182354Z-s000-gcc-control": "lost: somebody said that nothing is left of it",
+      "20261230T182355Z-s000-gcc-control": "finished, EQUIVALENT",
+      "20261230T182417Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+      "20261230T182418Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+     },
+     "restored": {
+      "20261230T182354Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+      "20261230T182355Z-s000-gcc-control": "finished, EQUIVALENT",
+      "20261230T182417Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+      "20261230T182418Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+     }
+    },
+    "uncovered": {}
+   }
+  },
+  {
+   "identity": {
+    "row": "C5",
+    "test": "tests/test_requested_scope.py::test_c5_a_published_file_cannot_be_given_up",
+    "parameter": "corrupt-the proof"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_requested_scope.py::test_c5_a_published_file_cannot_be_given_up[corrupt-the proof]'",
+    "seconds": 19.42,
+    "command": [
+     "python parity/candidate.py check --series control --no-fetch",
+     "python parity/candidate.py collect --series control --lost 20261230T182355Z-s000-gcc-control",
+     "python parity/candidate.py check --series control --no-fetch",
+     "python parity/candidate.py check --series control --no-fetch"
+    ],
+    "exit status": [
+     1,
+     3,
+     1,
+     0
+    ]
+   },
+   "trigger": {
+    "changed": "the packed file of 20261230T182355Z-s000-gcc-control, the proof, is corrupt. 20261230T182354Z-s000-gcc-control is in order",
+    "fixed": "the frozen series and what it asks for, the comparisons, the programs, the solver, the limits, the packed files and the tool"
+   },
+   "control and decision": {
+    "expected": "exit status 1 that names 20261230T182355Z-s000-gcc-control, a refusal of --lost that leaves the ledger alone, 1 again, and 0 with the file back",
+    "control": "the check of the restored clone",
+    "on the old code": {
+     "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {
+      "ended": "passed",
+      "command": [
+       "python parity/candidate.py check --series control --no-fetch",
+       "python parity/candidate.py collect --series control --lost 20261230T181919Z-s000-gcc-control",
+       "python parity/candidate.py check --series control --no-fetch",
+       "python parity/candidate.py check --series control --no-fetch"
+      ],
+      "exit status": [
+       1,
+       3,
+       1,
+       0
+      ],
+      "said": [
+       [
+        "candidate: the series control, published in commit 2daaabd2dd63b2a5768008afb66c557c3b374e0f: 2 comparisons asked for, 4 attempts known",
+        "  0503a9f9446caf75d1c09f940fdf1e11fe92164461afe493389401a8ba27a42f  parity/series/control.json",
+        "  9a7874cc51058cdebfc9a2f38011d46b8a6bee39855d84cf05e8b1915b8f85c4  parity/published/control.json",
+        "  fed31907cef7a3ad6daaca3124a1059440740ac017399554fc40b3ad688bb4e8  parity/attempts/candidate/control.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181918Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+        "  20261230T181935Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+        "  20261230T181937Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+        "candidate: the packed file of 20261230T181919Z-s000-gcc-control in parity/attempts/candidate/20261230T181919Z-s000-gcc-control.tar.xz is not the one on record. It was published in commit 2daaabd2dd63b2a5768008afb66c557c3b374e0f",
+        "candidate: validated/control-9631b40aecc7.json says that 20261230T181919Z-s000-gcc-control is finished EQUIVALENT, and now it is invalid_evidence",
+        "candidate: 3 of 4 attempts of the series control were judged afresh: 0 proofs, 1 differences, 2 without an answer, 1 rejected",
+        "candidate: 1 of 2 comparisons are settled, and there are 2 problems"
+       ],
+       [
+        "candidate: nothing was written. 20261230T181919Z-s000-gcc-control is not an attempt that was started and left nothing here"
+       ],
+       [
+        "candidate: the series control, published in commit 2daaabd2dd63b2a5768008afb66c557c3b374e0f: 2 comparisons asked for, 4 attempts known",
+        "  0503a9f9446caf75d1c09f940fdf1e11fe92164461afe493389401a8ba27a42f  parity/series/control.json",
+        "  9a7874cc51058cdebfc9a2f38011d46b8a6bee39855d84cf05e8b1915b8f85c4  parity/published/control.json",
+        "  cd5203ae133874c82c026c644f5f8932e1d9f0ce6f48fe878bd43a4cec891602  parity/attempts/candidate/control.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181918Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+        "  20261230T181935Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+        "  20261230T181937Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+        "candidate: 20261230T181919Z-s000-gcc-control is not in the ledger as it was published: commit, pack, state, verdict",
+        "candidate: validated/control-9631b40aecc7.json says that 20261230T181919Z-s000-gcc-control is finished EQUIVALENT, and now it is lost",
+        "candidate: 3 of 4 attempts of the series control were judged afresh: 0 proofs, 1 differences, 2 without an answer, 0 rejected",
+        "candidate: 1 of 2 comparisons are settled, and there are 2 problems"
+       ],
+       [
+        "candidate: the series control, published in commit 2daaabd2dd63b2a5768008afb66c557c3b374e0f: 2 comparisons asked for, 4 attempts known",
+        "  0503a9f9446caf75d1c09f940fdf1e11fe92164461afe493389401a8ba27a42f  parity/series/control.json",
+        "  9a7874cc51058cdebfc9a2f38011d46b8a6bee39855d84cf05e8b1915b8f85c4  parity/published/control.json",
+        "  fed31907cef7a3ad6daaca3124a1059440740ac017399554fc40b3ad688bb4e8  parity/attempts/candidate/control.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181918Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+        "  20261230T181919Z-s000-gcc-control: finished, EQUIVALENT",
+        "  20261230T181935Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+        "  20261230T181937Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+        "candidate: 4 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 2 without an answer, 0 rejected",
+        "candidate: 2 of 2 comparisons are settled, and there are 0 problems"
+       ]
+      ],
+      "launches": [
+       "20261230T181918Z-s000-gcc-control",
+       "20261230T181919Z-s000-gcc-control",
+       "20261230T181935Z-vdotr-gcc-wrong-sum-control",
+       "20261230T181937Z-vdotr-gcc-wrong-sum-control"
+      ],
+      "judged": {
+       "the check": {
+        "20261230T181918Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+        "20261230T181935Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+        "20261230T181937Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+       },
+       "giving it up": {},
+       "the check after that": {
+        "20261230T181918Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+        "20261230T181935Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+        "20261230T181937Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+       },
+       "restored": {
+        "20261230T181918Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+        "20261230T181919Z-s000-gcc-control": "finished, EQUIVALENT",
+        "20261230T181935Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+        "20261230T181937Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+       }
+      }
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "candidate: the series control, published in commit b2389ca1debc57e370b2e05dec8212a6d4ed30ce: 2 comparisons asked for, 4 attempts known",
+       "  577d8273c70b11068b16e3d678313d71761cf7a963ea24f11fd26470e80f340e  parity/series/control.json",
+       "  21e13c6026663284f38c617511d3df761e44611a46cde1deb6083a3eaa6297fd  parity/published/control.json",
+       "  7884975b102b3cb7afd786a34e500ee02aeab1080b12cff67a62b24b492bd5ac  parity/attempts/candidate/control.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T182354Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+       "  20261230T182417Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+       "  20261230T182418Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+       "candidate: the packed file of 20261230T182355Z-s000-gcc-control in parity/attempts/candidate/20261230T182355Z-s000-gcc-control.tar.xz is not the one on record. It was published in commit b2389ca1debc57e370b2e05dec8212a6d4ed30ce",
+       "candidate: validated/control-5da2b4a6ebf0.json says that 20261230T182355Z-s000-gcc-control is finished EQUIVALENT, and now it is invalid_evidence",
+       "candidate: 3 of 4 attempts of the series control were judged afresh: 0 proofs, 1 differences, 2 without an answer, 1 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 1 of 2 comparisons are settled, and there are 2 problems"
+      ],
+      [
+       "candidate: nothing was written. 20261230T182355Z-s000-gcc-control is not an attempt that was started and left nothing here"
+      ],
+      [
+       "candidate: the series control, published in commit b2389ca1debc57e370b2e05dec8212a6d4ed30ce: 2 comparisons asked for, 4 attempts known",
+       "  577d8273c70b11068b16e3d678313d71761cf7a963ea24f11fd26470e80f340e  parity/series/control.json",
+       "  21e13c6026663284f38c617511d3df761e44611a46cde1deb6083a3eaa6297fd  parity/published/control.json",
+       "  5d2f97cccb1d92b3f55d3e0254b1d782a1a4ddc1ab493aa802d9adb86f15cfa8  parity/attempts/candidate/control.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T182355Z-s000-gcc-control: lost: somebody said that nothing is left of it",
+       "  20261230T182354Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+       "  20261230T182417Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+       "  20261230T182418Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+       "candidate: 20261230T182355Z-s000-gcc-control is not in the ledger as it was published: commit, pack, state, verdict",
+       "candidate: validated/control-5da2b4a6ebf0.json says that 20261230T182355Z-s000-gcc-control is finished EQUIVALENT, and now it is lost",
+       "candidate: 3 of 4 attempts of the series control were judged afresh: 0 proofs, 1 differences, 2 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 1 of 2 comparisons are settled, and there are 2 problems"
+      ],
+      [
+       "candidate: the series control, published in commit b2389ca1debc57e370b2e05dec8212a6d4ed30ce: 2 comparisons asked for, 4 attempts known",
+       "  577d8273c70b11068b16e3d678313d71761cf7a963ea24f11fd26470e80f340e  parity/series/control.json",
+       "  21e13c6026663284f38c617511d3df761e44611a46cde1deb6083a3eaa6297fd  parity/published/control.json",
+       "  7884975b102b3cb7afd786a34e500ee02aeab1080b12cff67a62b24b492bd5ac  parity/attempts/candidate/control.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T182354Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+       "  20261230T182355Z-s000-gcc-control: finished, EQUIVALENT",
+       "  20261230T182417Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+       "  20261230T182418Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+       "candidate: 4 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 2 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 2 of 2 comparisons are settled, and there are 0 problems"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {},
+   "more": {
+    "requested": [
+     "s000-gcc",
+     "vdotr-gcc-wrong-sum"
+    ],
+    "launches": [
+     "20261230T182354Z-s000-gcc-control",
+     "20261230T182355Z-s000-gcc-control",
+     "20261230T182417Z-vdotr-gcc-wrong-sum-control",
+     "20261230T182418Z-vdotr-gcc-wrong-sum-control"
+    ],
+    "judged": {
+     "the check": {
+      "20261230T182354Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+      "20261230T182417Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+      "20261230T182418Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+     },
+     "giving it up": {},
+     "the check after that": {
+      "20261230T182355Z-s000-gcc-control": "lost: somebody said that nothing is left of it",
+      "20261230T182354Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+      "20261230T182417Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+      "20261230T182418Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+     },
+     "restored": {
+      "20261230T182354Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+      "20261230T182355Z-s000-gcc-control": "finished, EQUIVALENT",
+      "20261230T182417Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+      "20261230T182418Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+     }
+    },
+    "uncovered": {}
+   }
+  },
+  {
+   "identity": {
+    "row": "C6",
+    "test": "tests/test_requested_scope.py::test_c6_a_complete_series_passes",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_requested_scope.py::test_c6_a_complete_series_passes'",
+    "seconds": 8.3,
+    "command": [
+     "python parity/candidate.py check --series control"
+    ],
+    "exit status": [
+     0
+    ]
+   },
+   "trigger": {
+    "changed": "nothing",
+    "fixed": "the frozen series and what it asks for, the comparisons, the programs, the solver, the limits, the packed files and the tool"
+   },
+   "control and decision": {
+    "expected": "exit status 0, with all four runs judged",
+    "control": "itself",
+    "on the old code": {
+     "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {
+      "ended": "passed",
+      "command": [
+       "python parity/candidate.py check --series control"
+      ],
+      "exit status": [
+       0
+      ],
+      "said": [
+       [
+        "candidate: the series control, published in commit 2daaabd2dd63b2a5768008afb66c557c3b374e0f: 2 comparisons asked for, 4 attempts known",
+        "  0503a9f9446caf75d1c09f940fdf1e11fe92164461afe493389401a8ba27a42f  parity/series/control.json",
+        "  9a7874cc51058cdebfc9a2f38011d46b8a6bee39855d84cf05e8b1915b8f85c4  parity/published/control.json",
+        "  fed31907cef7a3ad6daaca3124a1059440740ac017399554fc40b3ad688bb4e8  parity/attempts/candidate/control.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181918Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+        "  20261230T181919Z-s000-gcc-control: finished, EQUIVALENT",
+        "  20261230T181935Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+        "  20261230T181937Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+        "candidate: 4 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 2 without an answer, 0 rejected",
+        "candidate: 2 of 2 comparisons are settled, and there are 0 problems"
+       ]
+      ],
+      "launches": [
+       "20261230T181918Z-s000-gcc-control",
+       "20261230T181919Z-s000-gcc-control",
+       "20261230T181935Z-vdotr-gcc-wrong-sum-control",
+       "20261230T181937Z-vdotr-gcc-wrong-sum-control"
+      ],
+      "judged": {
+       "the check": {
+        "20261230T181918Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+        "20261230T181919Z-s000-gcc-control": "finished, EQUIVALENT",
+        "20261230T181935Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+        "20261230T181937Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+       }
+      }
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "candidate: the series control, published in commit b2389ca1debc57e370b2e05dec8212a6d4ed30ce: 2 comparisons asked for, 4 attempts known",
+       "  577d8273c70b11068b16e3d678313d71761cf7a963ea24f11fd26470e80f340e  parity/series/control.json",
+       "  21e13c6026663284f38c617511d3df761e44611a46cde1deb6083a3eaa6297fd  parity/published/control.json",
+       "  7884975b102b3cb7afd786a34e500ee02aeab1080b12cff67a62b24b492bd5ac  parity/attempts/candidate/control.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T182354Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+       "  20261230T182355Z-s000-gcc-control: finished, EQUIVALENT",
+       "  20261230T182417Z-vdotr-gcc-wrong-sum-control: timed_out: stopped after 1 seconds",
+       "  20261230T182418Z-vdotr-gcc-wrong-sum-control: finished, DIFFERENT",
+       "candidate: 4 of 4 attempts of the series control were judged afresh: 1 proofs, 1 differences, 2 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 2 of 2 comparisons are settled, and there are 0 problems"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {},
+   "more": {
+    "requested": [
+     "s000-gcc",
+     "vdotr-gcc-wrong-sum"
+    ],
+    "launches": [
+     "20261230T182354Z-s000-gcc-control",
+     "20261230T182355Z-s000-gcc-control",
+     "20261230T182417Z-vdotr-gcc-wrong-sum-control",
+     "20261230T182418Z-vdotr-gcc-wrong-sum-control"
+    ],
+    "judged": {
+     "the check": {
+      "20261230T182354Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+      "20261230T182355Z-s000-gcc-control": "finished, EQUIVALENT",
+      "20261230T182417Z-vdotr-gcc-wrong-sum-control": "timed_out: stopped after 1 seconds",
+      "20261230T182418Z-vdotr-gcc-wrong-sum-control": "finished, DIFFERENT"
+     }
+    },
+    "uncovered": {}
+   }
+  },
+  {
+   "identity": {
+    "row": "C6",
+    "test": "tests/test_requested_scope.py::test_c6_a_larger_request_names_what_is_missing",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_requested_scope.py::test_c6_a_larger_request_names_what_is_missing'",
+    "seconds": 5.17,
+    "command": [
+     "python parity/candidate.py check s000-gcc sum1d-gcc sum1d-llvm vdotr-gcc --series control"
+    ],
+    "exit status": [
+     1
+    ]
+   },
+   "trigger": {
+    "changed": "the check is asked for sum1d-gcc, sum1d-llvm, vdotr-gcc as well",
+    "fixed": "the frozen series and what it asks for, the comparisons, the programs, the solver, the limits, the packed files and the tool"
+   },
+   "control and decision": {
+    "expected": "exit status 1 with exactly these names, and both runs of the other comparison are judged",
+    "control": "test_c6_a_complete_series_passes",
+    "on the old code": {
+     "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {
+      "ended": "passed",
+      "command": [
+       "python parity/candidate.py check s000-gcc sum1d-gcc sum1d-llvm vdotr-gcc --series control"
+      ],
+      "exit status": [
+       1
+      ],
+      "said": [
+       [
+        "candidate: the series control, published in commit 2daaabd2dd63b2a5768008afb66c557c3b374e0f: 4 comparisons asked for, 2 attempts known",
+        "  0503a9f9446caf75d1c09f940fdf1e11fe92164461afe493389401a8ba27a42f  parity/series/control.json",
+        "  9a7874cc51058cdebfc9a2f38011d46b8a6bee39855d84cf05e8b1915b8f85c4  parity/published/control.json",
+        "  fed31907cef7a3ad6daaca3124a1059440740ac017399554fc40b3ad688bb4e8  parity/attempts/candidate/control.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T181918Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+        "  20261230T181919Z-s000-gcc-control: finished, EQUIVALENT",
+        "candidate: sum1d-gcc has no attempt in the series control",
+        "candidate: sum1d-llvm has no attempt in the series control",
+        "candidate: vdotr-gcc has no attempt in the series control",
+        "candidate: 2 of 2 attempts of the series control were judged afresh: 1 proofs, 0 differences, 1 without an answer, 0 rejected",
+        "candidate: 1 of 4 comparisons are settled, and there are 3 problems"
+       ]
+      ],
+      "launches": [
+       "20261230T181918Z-s000-gcc-control",
+       "20261230T181919Z-s000-gcc-control",
+       "20261230T181935Z-vdotr-gcc-wrong-sum-control",
+       "20261230T181937Z-vdotr-gcc-wrong-sum-control"
+      ],
+      "judged": {
+       "the check": {
+        "20261230T181918Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+        "20261230T181919Z-s000-gcc-control": "finished, EQUIVALENT"
+       }
+      }
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "candidate: the series control, published in commit b2389ca1debc57e370b2e05dec8212a6d4ed30ce: 4 comparisons asked for, 2 attempts known",
+       "  577d8273c70b11068b16e3d678313d71761cf7a963ea24f11fd26470e80f340e  parity/series/control.json",
+       "  21e13c6026663284f38c617511d3df761e44611a46cde1deb6083a3eaa6297fd  parity/published/control.json",
+       "  7884975b102b3cb7afd786a34e500ee02aeab1080b12cff67a62b24b492bd5ac  parity/attempts/candidate/control.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T182354Z-s000-gcc-control: timed_out: stopped after 1 seconds",
+       "  20261230T182355Z-s000-gcc-control: finished, EQUIVALENT",
+       "candidate: sum1d-gcc has no attempt in the series control",
+       "candidate: sum1d-llvm has no attempt in the series control",
+       "candidate: vdotr-gcc has no attempt in the series control",
+       "candidate: 2 of 2 attempts of the series control were judged afresh: 1 proofs, 0 differences, 1 without an answer, 0 rejected",
+       "candidate: of 4 comparisons that were asked for, 1 have an outcome that was checked just now",
+       "candidate: 1 of 4 comparisons are settled, and there are 3 problems"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {},
+   "more": {
+    "requested": [
+     "s000-gcc",
+     "sum1d-gcc",
+     "sum1d-llvm",
+     "vdotr-gcc"
+    ],
+    "launches": [
+     "20261230T182354Z-s000-gcc-control",
+     "20261230T182355Z-s000-gcc-control",
+     "20261230T182417Z-vdotr-gcc-wrong-sum-control",
+     "20261230T182418Z-vdotr-gcc-wrong-sum-control"
+    ],
+    "judged": {
+     "the check": {
+      "20261230T182354Z-s000-gcc-control": "timed_out: stopped after 1 seconds",
+      "20261230T182355Z-s000-gcc-control": "finished, EQUIVALENT"
+     }
+    },
+    "uncovered": {
+     "sum1d-gcc": [],
+     "sum1d-llvm": [],
+     "vdotr-gcc": []
+    }
+   }
+  },
+  {
+   "identity": {
+    "row": "C6",
+    "test": "tests/test_requested_scope.py::test_c6_a_series_that_asks_for_nothing_is_not_complete",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_requested_scope.py::test_c6_a_series_that_asks_for_nothing_is_not_complete'",
+    "seconds": 23.43,
+    "command": [
+     "python parity/candidate.py check --series nothing",
+     "python parity/candidate.py check vdotr-gcc --variant wrong-sum --series nothing"
+    ],
+    "exit status": [
+     1,
+     0
+    ]
+   },
+   "trigger": {
+    "changed": "the frozen series asks for no comparison",
+    "fixed": "the frozen series and what it asks for, the comparisons, the programs, the solver, the limits, the packed files and the tool"
+   },
+   "control and decision": {
+    "expected": "exit status 1, because nobody asked for anything, and 0 for vdotr-gcc-wrong-sum",
+    "control": "the check that asks for vdotr-gcc-wrong-sum",
+    "on the old code": {
+     "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5": {
+      "ended": "passed",
+      "command": [
+       "python parity/candidate.py check --series nothing",
+       "python parity/candidate.py check vdotr-gcc --variant wrong-sum --series nothing"
+      ],
+      "exit status": [
+       1,
+       0
+      ],
+      "said": [
+       [
+        "candidate: the series nothing, not published yet: 0 comparisons asked for, 0 attempts known",
+        "  382312fce1823078c9821bbc1a86ce2b759607101da988e39f96cd466e93bf0a  parity/series/nothing.json",
+        "  dbfec207184ce746116c57022fa6b175423f447df344efb6945de466d3622bbc  parity/attempts/candidate/nothing.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "candidate: nobody asked for any comparison of the series nothing, so there is nothing to confirm",
+        "candidate: 0 of 0 attempts of the series nothing were judged afresh: 0 proofs, 0 differences, 0 without an answer, 0 rejected",
+        "candidate: 0 of 0 comparisons are settled, and there are 1 problems"
+       ],
+       [
+        "candidate: the series nothing, not published yet: 1 comparisons asked for, 1 attempts known",
+        "  382312fce1823078c9821bbc1a86ce2b759607101da988e39f96cd466e93bf0a  parity/series/nothing.json",
+        "  dbfec207184ce746116c57022fa6b175423f447df344efb6945de466d3622bbc  parity/attempts/candidate/nothing.json",
+        "  run by the tool with the source 8ad781552a02, checked by the one with 8ad781552a02 and the rules 9631b40aecc7",
+        "  20261230T182215Z-vdotr-gcc-wrong-sum-nothing: finished, DIFFERENT",
+        "candidate: 1 of 1 attempts of the series nothing were judged afresh: 0 proofs, 1 differences, 0 without an answer, 0 rejected",
+        "candidate: 1 of 1 comparisons are settled, and there are 0 problems"
+       ]
+      ],
+      "launches": [
+       "20261230T182215Z-vdotr-gcc-wrong-sum-nothing"
+      ],
+      "judged": {
+       "the check": {},
+       "asked for vdotr-gcc-wrong-sum": {
+        "20261230T182215Z-vdotr-gcc-wrong-sum-nothing": "finished, DIFFERENT"
+       }
+      }
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "candidate: the series nothing, not published yet: 0 comparisons asked for, 0 attempts known",
+       "  dca5d5f98653c0903ec809f784d0165fbb2554b242373816717ccb0bc6375651  parity/series/nothing.json",
+       "  500adb7f1db6af037d1dead10809cdc8411c2c31bd3e338ad8982aaeb3202377  parity/attempts/candidate/nothing.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "candidate: nobody asked for any comparison of the series nothing, so there is nothing to confirm",
+       "candidate: 0 of 0 attempts of the series nothing were judged afresh: 0 proofs, 0 differences, 0 without an answer, 0 rejected",
+       "candidate: of 0 comparisons that were asked for, 0 have an outcome that was checked just now",
+       "candidate: 0 of 0 comparisons are settled, and there are 1 problems"
+      ],
+      [
+       "candidate: the series nothing, not published yet: 1 comparisons asked for, 1 attempts known",
+       "  dca5d5f98653c0903ec809f784d0165fbb2554b242373816717ccb0bc6375651  parity/series/nothing.json",
+       "  500adb7f1db6af037d1dead10809cdc8411c2c31bd3e338ad8982aaeb3202377  parity/attempts/candidate/nothing.json",
+       "  run by the tool with the source 3134be55748c, checked by the one with 3134be55748c and the rules 5da2b4a6ebf0",
+       "  20261230T182628Z-vdotr-gcc-wrong-sum-nothing: finished, DIFFERENT",
+       "candidate: 1 of 1 attempts of the series nothing were judged afresh: 0 proofs, 1 differences, 0 without an answer, 0 rejected",
+       "candidate: of 1 comparisons that were asked for, 1 have an outcome that was checked just now",
+       "candidate: 1 of 1 comparisons are settled, and there are 0 problems"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {},
+   "more": {
+    "requested": [],
+    "launches": [
+     "20261230T182628Z-vdotr-gcc-wrong-sum-nothing"
+    ],
+    "judged": {
+     "the check": {},
+     "asked for vdotr-gcc-wrong-sum": {
+      "20261230T182628Z-vdotr-gcc-wrong-sum-nothing": "finished, DIFFERENT"
+     }
+    },
+    "uncovered": {}
+   }
+  }
+ ]
+}

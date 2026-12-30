@@ -12,7 +12,12 @@ times. When a step fails, the later ones still run, and the job counts as failed
 ``--extra`` names further jobs in a JSON file. They are not part of the workflow, and the summary says so.
 
 Each job leaves a record of its own when it ends. If the machine goes down, the same command does the jobs that have
-no record from their beginning, each in a new container, and the summary names what was interrupted.
+no record from their beginning, each in a new container, and the summary names what was interrupted. A job that says
+"go on with" some folders gets what its interrupted run had in them. So no run of a comparison is ever lost.
+
+``--again`` does a job that has failed once more, from a new clone, in a new container, and with every step and every
+test of it. GitHub does the jobs that need its results again, too, and they have to be named here. All that the first run
+left is kept under FOLDER/failed, and the summary says what failed in it.
 """
 
 from __future__ import annotations
@@ -117,10 +122,11 @@ class Job:
     """One job: its own clone, its own container, and a log of every step.
 
     The clone is copied into the container and goes away with it. A job that starts containers of its own gets the
-    clone as a mounted folder instead, because Docker has to find it under the same name outside.
+    clone as a mounted folder instead, because Docker has to find it under the same name outside. So does a job that has
+    to keep what it did when the machine goes down.
     """
 
-    def __init__(self, name: str, image: str, revision: str, folder: pathlib.Path, docker: bool = False) -> None:
+    def __init__(self, name: str, image: str, revision: str, folder: pathlib.Path, docker: bool = False, survives: bool = False) -> None:
         self.name, self.revision, self.folder = name, revision, folder
         self.tree, self.logs = folder / "work" / name / "repo", folder / "logs" / name
         self.steps: list[dict] = []
@@ -133,7 +139,11 @@ class Job:
             "commit": said(*GIT, "-C", str(self.tree), "rev-parse", "HEAD"),
             "changed files before the first step": said(*GIT, "-C", str(self.tree), "status", "--porcelain", "--ignored").splitlines(),
         }
-        self.place = str(self.tree) if docker else PLACE
+        mounted = docker or survives
+        for kept in sorted((folder / "interrupted").glob(f"{name}-*-kept")):
+            shutil.copytree(kept, self.tree, dirs_exist_ok=True)
+            self.checkout["taken over from an interrupted run"] = kept.relative_to(folder).as_posix()
+        self.place = str(self.tree) if mounted else PLACE
         self.container = f"clean-{folder.name}-{name}"
         around = {name: os.environ[name] for name in ("HTTPS_PROXY", "https_proxy", "NO_PROXY", "no_proxy") if name in os.environ}
         around |= dict.fromkeys(("SSL_CERT_FILE", "PIP_CERT", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE", "GIT_SSL_CAINFO"), BUNDLE)
@@ -142,19 +152,20 @@ class Job:
         command += ["--security-opt", "seccomp=unconfined", "--cap-add", "SYS_PTRACE", "--cpuset-cpus", CORES]
         for key, value in around.items():
             command += ["--env", f"{key}={value}"]
-        if docker:
+        if mounted:
             scratch = self.tree.parent / "tmp"
             scratch.mkdir()
             subprocess.run(["chown", "-R", "1001:1001", str(self.tree), str(scratch)], check=True)
-            socket = pathlib.Path("/var/run/docker.sock")
             command += ["--volume", f"{self.tree}:{self.tree}", "--volume", f"{scratch}:{scratch}"]
+        if docker:
+            socket = pathlib.Path("/var/run/docker.sock")
             command += ["--volume", f"{socket}:{socket}", "--volume", f"{shutil.which('docker')}:/usr/bin/docker:ro"]
             command += ["--group-add", str(socket.stat().st_gid), "--env", f"TMPDIR={scratch}"]
         self.image = said("docker", "image", "inspect", image, "--format", "{{.Id}}")
         subprocess.run([*command, image, "sleep", "infinity"], check=True, capture_output=True)
         # sudo drops the variables above, so the way to the network has to stand in a file for apt.
         self.inside("sh", "-c", f"""echo 'Acquire::https::Proxy "{os.environ["HTTPS_PROXY"]}";' > /etc/apt/apt.conf.d/90proxy""", user="root")
-        if not docker:
+        if not mounted:
             self.put(self.tree, PLACE)
 
     def inside(self, *command: str, user: str = "runner") -> subprocess.CompletedProcess:
@@ -215,12 +226,43 @@ def once(run, name: str, plan: dict, revision: str, folder: pathlib.Path) -> dic
     if (record := record_of(folder, name)).exists():
         return json.loads(record.read_text())
     subprocess.run(["docker", "rm", "--force", f"clean-{folder.name}-{name}"], check=False, capture_output=True)
-    shutil.rmtree(folder / "work" / name, ignore_errors=True)
     if (logs := folder / "logs" / name).exists():
-        number = len(list((folder / "interrupted").glob(f"{name}-*"))) + 1
+        number = len([p for p in (folder / "interrupted").glob(f"{name}-*") if not p.name.endswith("-kept")]) + 1
         (folder / "interrupted").mkdir(exist_ok=True)
         logs.rename(folder / "interrupted" / f"{name}-{number}")
+        for path in plan.get("go on with", []):
+            if (left := folder / "work" / name / "repo" / path).exists():
+                shutil.copytree(left, folder / "interrupted" / f"{name}-{number}-kept" / path)
+    shutil.rmtree(folder / "work" / name, ignore_errors=True)
     return run(name, plan, revision, folder)
+
+
+def set_aside(names: list[str], plan: dict, folder: pathlib.Path) -> None:
+    """Make room for jobs that are to be done again. Their records, logs and artifacts are kept, and one of them has to have failed."""
+    records = {name: json.loads(record_of(folder, name).read_text()) for name in names}
+    if all(record["passed"] for record in records.values()):
+        raise SystemExit(f"clean run: {', '.join(names)} passed, so there is no reason to do this again")
+    for name in names:
+        kept = folder / "failed" / f"{name}-{1 + len(list((folder / 'failed').glob(f'{name}-*')))}"
+        kept.mkdir(parents=True)
+        record_of(folder, name).rename(kept / "record.json")
+        (folder / "logs" / name).rename(kept / "logs")
+        for step in plan.get(name, {}).get("steps", []):
+            if isinstance(step, dict) and step.get("uses", "").startswith("actions/upload-artifact"):
+                (folder / "artifacts" / step["with"]["name"]).rename(kept / step["with"]["name"])
+
+
+def done_before(folder: pathlib.Path) -> list[dict]:
+    """The jobs that were done again, and what had failed in them."""
+    rows = []
+    for kept in sorted((folder / "failed").glob("*")):
+        record = json.loads((kept / "record.json").read_text())
+        row = {"job": record["job"], "kept": kept.relative_to(folder).as_posix()}
+        row |= {key: record[key] for key in ("started", "ended", "passed", "failed steps")}
+        if (report := kept / "evidence" / "tests.xml").exists():
+            row["tests"] = {key: value for key, value in tests(report).items() if key != "rows"}
+        rows.append(row)
+    return rows
 
 
 def tests(report: pathlib.Path) -> dict:
@@ -264,7 +306,7 @@ def of_the_workflow(name: str, plan: dict, revision: str, folder: pathlib.Path) 
 
 
 def beside_the_workflow(name: str, plan: dict, revision: str, folder: pathlib.Path) -> dict:
-    job = Job(name, IMAGES["verify"], revision, folder, docker=plan.get("docker", False))
+    job = Job(name, IMAGES["verify"], revision, folder, docker=plan.get("docker", False), survives="go on with" in plan)
     try:
         for title, script in plan["steps"]:
             job.step(title, script, False)
@@ -282,6 +324,7 @@ def main() -> int:
     parser.add_argument("folder", type=pathlib.Path)
     parser.add_argument("--extra", type=pathlib.Path)
     parser.add_argument("--only", nargs="+", metavar="JOB", help="run some of the jobs, and leave the others out")
+    parser.add_argument("--again", nargs="+", metavar="JOB", default=[], help="do a job that has failed, and the ones that need its results, once more")
     parser.add_argument("--artifacts", type=pathlib.Path, help="what an earlier run of the same revision handed on, for a job that needs it")
     options = parser.parse_args()
     folder = options.folder.resolve()
@@ -300,12 +343,14 @@ def main() -> int:
         "runner": digest(pathlib.Path(__file__)),
         "started": now(),
     }
-    plan = workflow(peek)
+    plan = workflow_plan = workflow(peek)
     extra = json.loads(options.extra.read_text()) if options.extra else {}
     if options.only:
         summary["left out"] = sorted((plan.keys() | extra.keys()) - set(options.only))
         plan, extra = ({name: job for name, job in jobs.items() if name in options.only} for jobs in (plan, extra))
     shutil.rmtree(peek, ignore_errors=True)
+    if options.again:
+        set_aside(options.again, workflow_plan, folder)
     done = [json.loads(record.read_text())["checkout"]["commit"] for record in (folder / "jobs").glob("*.json")]
     if set(done) - {revision}:
         raise SystemExit(f"clean run: {folder} has records of another revision")
@@ -318,7 +363,9 @@ def main() -> int:
     summary["interrupted"] = [
         {"job": logs.name.rpartition("-")[0], "logs": logs.relative_to(folder).as_posix(), "steps begun": len(list(logs.iterdir()))}
         for logs in sorted((folder / "interrupted").glob("*"))
+        if not logs.name.endswith("-kept")
     ]
+    summary["done again"] = done_before(folder)
     report = folder / "artifacts" / "evidence" / "tests.xml"
     if report.exists():
         found = tests(report)

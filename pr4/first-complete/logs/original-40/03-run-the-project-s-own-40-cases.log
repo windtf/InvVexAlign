@@ -1,0 +1,45 @@
+Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python tools/benchmark.py
+   1.6 s  minimal                      EQUIVALENT
+   1.5 s  mix-x86                      EQUIVALENT
+   1.5 s  mix-cross                    EQUIVALENT
+   1.4 s  mix-one-bit                  DIFFERENT
+   1.4 s  mix-one-bit-cross            DIFFERENT
+   1.5 s  mix-one-bit-rare             DIFFERENT
+   1.6 s  mix-one-bit-rare-cross       DIFFERENT
+   3.1 s  step-x86                     EQUIVALENT
+   2.6 s  step-cross                   EQUIVALENT
+   1.5 s  step-low-half                DIFFERENT
+   1.5 s  step-low-half-cross          DIFFERENT
+   2.7 s  overlap-x86                  EQUIVALENT
+   2.7 s  overlap-cross                EQUIVALENT
+   2.9 s  guarded-store-x86            EQUIVALENT
+   2.7 s  guarded-store-cross          EQUIVALENT
+   1.9 s  poke-257-x86                 EQUIVALENT
+   1.9 s  poke-257-cross               EQUIVALENT
+   3.6 s  poke-256-bounded             UNKNOWN
+   2.2 s  poke-257-bounded             UNKNOWN
+  22.8 s  bitflip-x86                  EQUIVALENT
+  12.6 s  bitflip-cross                EQUIVALENT
+  22.9 s  bitflip-small-x86            EQUIVALENT
+  12.6 s  bitflip-small-cross          EQUIVALENT
+  19.6 s  dead-syscall                 EQUIVALENT
+  10.5 s  dead-syscall-cross           EQUIVALENT
+   1.9 s  wrong-mask                   DIFFERENT
+   1.9 s  wrong-mask-cross             DIFFERENT
+   2.0 s  skip-odd                     DIFFERENT
+   2.1 s  skip-odd-cross               DIFFERENT
+  21.0 s  magic-value                  DIFFERENT
+  15.6 s  magic-value-cross            DIFFERENT
+  17.4 s  even-only                    UNKNOWN
+  12.7 s  even-only-cross              UNKNOWN
+  18.3 s  rare-syscall                 UNKNOWN
+   8.6 s  rare-syscall-cross           UNKNOWN
+   1.8 s  past-the-end                 UNKNOWN
+   1.8 s  past-the-end-cross           UNKNOWN
+   1.5 s  empty-contract               UNKNOWN
+  53.8 s  too-little-time              UNKNOWN
+   0.2 s  invalid                      refused
+275 passed, 1572 deselected in 592.93s (0:09:52) (AArch64 instructions)
+1572 passed, 275 deselected in 1293.74s (0:21:33) (x86-64 instructions)
+wrote docs/benchmark.md

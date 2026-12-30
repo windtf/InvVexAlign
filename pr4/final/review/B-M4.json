@@ -1,0 +1,1358 @@
+{
+ "finding": "B-M4",
+ "title": "A saved answer closes an open claim of a proof",
+ "commits with the fault": [
+  "d5bedb824545c95de61559ce25b6b85d572c57319997430318e99fd5f6b143fc"
+ ],
+ "commits with the repair": [
+  "b1b69a73aeaa1c1bef0b0c7a197e9bb2b8d76d3384f5aa209b5136b5de1e80a1"
+ ],
+ "tested commit": "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34",
+ "changed files in the checkout": [],
+ "files of the tests": {
+  "tests/contrary.py": "99a5d55165289dfe1a6333e1949da288f4e81d8c2bbe9eba5a7c00d2b459ddbe",
+  "tests/disposable.py": "53bed818a4d3275c787fe82d5ec007c240eca8c346ca7e30edc1930d23e49bdc",
+  "tests/records.py": "6f7978e6a7ddeae91a4c57020d9ba145186364946ddb6a83f338a4f4d2b2a373",
+  "tests/telling.py": "5cc25ed61f76af91d16978c057cfca8e277ffbb179db097d4a0e6386d79b4f2a",
+  "tests/test_r12.py": "8f5325bed15951d15dcab6c7ba20c3ab829fc2523e3b7bc57c4ee0a35db1a71e",
+  "tests/test_r12_elsewhere.py": "dad77ef8b5a39ef31238551996f991612b6103128e511e71f62ef4aa119ae092",
+  "tests/test_saved_answers_elsewhere.py": "1d1aee922d45ab6d79181deb462580fb1b0dcea575d98041cd3ab1fed8dcb003"
+ },
+ "taken along to the old commits": [
+  "tests/test_saved_answers_elsewhere.py",
+  "tests/test_r12_elsewhere.py",
+  "tests/test_r12.py",
+  "tests/disposable.py",
+  "tests/contrary.py",
+  "tests/records.py",
+  "tests/telling.py",
+  "tests/spying",
+  "tests/unaligned"
+ ],
+ "added to the old commits": {
+  "d5bedb824545c95de61559ce25b6b85d572c57319997430318e99fd5f6b143fc": {}
+ },
+ "ran on": {
+  "python": "3.12.3",
+  "system": "Linux 6.18.44-fc-v5796 x86_64",
+  "solver": "050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33",
+  "requirements.lock": "17a5221b2fed21b9fe51f08b3d2ee7c31d86a5f6fc4bf0c5de025f84fa08d814",
+  "environment of the tests": {
+   "PYTHONPATH": "src of the folder that is tested",
+   "INVEXALIGN_BITWUZLA": "the solver above"
+  }
+ },
+ "folder": "the root of a checkout",
+ "command": "make review FINDING=B-M4",
+ "command on each side": "python -m pytest -q -o addopts= -p no:cacheprovider tests/test_saved_answers_elsewhere.py",
+ "tests": [
+  {
+   "identity": {
+    "row": "B2",
+    "test": "tests/test_saved_answers_elsewhere.py::test_b2_no_record_closes_an_open_claim",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_saved_answers_elsewhere.py::test_b2_no_record_closes_an_open_claim'",
+    "seconds": 56.63,
+    "command": [
+     "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE python parity/candidate.py check s122-llvm --series m4 --record",
+     "python -c 'import sys; sys.path.insert(0, '\"'\"'parity'\"'\"'); import candidate, json; found = candidate.standing('\"'\"'m4'\"'\"', only=['\"'\"'s122-llvm'\"'\"']); print(json.dumps([found['\"'\"'decisions'\"'\"']['\"'\"'s122-llvm'\"'\"'], found['\"'\"'attempts'\"'\"']]))'",
+     "python parity/report.py"
+    ],
+    "exit status": [
+     0,
+     0,
+     1
+    ]
+   },
+   "trigger": {
+    "changed": {
+     "file": "m4-8a503105175d.json",
+     "about": "20261229T150115Z-s122-llvm-m4",
+     "was": {
+      "claims": [
+       "equivalence",
+       "termination"
+      ],
+      "open": {
+       "safety": 6
+      }
+     },
+     "is": {
+      "claims": [
+       "equivalence",
+       "safety",
+       "termination"
+      ],
+      "open": {}
+     },
+     "digests": [
+      "5ac5a6834f1b725d51f38ce01e739923f186346671885e6141c625905273a591",
+      "9db4e6a5c26acd38e582e6e999b5a3d4fbfd97454adc7aec23c5f563cb4c2e9e"
+     ]
+    },
+    "fixed": "the programs, the case files, the frozen record of the series, the genuine packed files, the solver, the packed file, the ledger, the inventory",
+    "reached": {
+     "the decision": [
+      {
+       "state": "finished",
+       "verdict": "EQUIVALENT",
+       "claims": [
+        "equivalence",
+        "termination"
+       ],
+       "open": {
+        "safety": 6
+       },
+       "obligations": 71
+      },
+      {
+       "state": "finished",
+       "verdict": "EQUIVALENT",
+       "claims": [
+        "equivalence",
+        "termination"
+       ],
+       "open": {
+        "safety": 6
+       },
+       "obligations": 71
+      },
+      {
+       "state": "finished",
+       "verdict": "EQUIVALENT",
+       "claims": [
+        "equivalence",
+        "termination"
+       ],
+       "open": {
+        "safety": 6
+       },
+       "obligations": 71
+      }
+     ],
+     "the report": [
+      {
+       "state": "finished",
+       "verdict": "EQUIVALENT",
+       "claims": [
+        "equivalence",
+        "termination"
+       ],
+       "open": {
+        "safety": 6
+       },
+       "obligations": 71
+      },
+      {
+       "state": "finished",
+       "verdict": "EQUIVALENT",
+       "claims": [
+        "equivalence",
+        "termination"
+       ],
+       "open": {
+        "safety": 6
+       },
+       "obligations": 71
+      },
+      {
+       "state": "finished",
+       "verdict": "EQUIVALENT",
+       "claims": [
+        "equivalence",
+        "termination"
+       ],
+       "open": {
+        "safety": 6
+       },
+       "obligations": 71
+      }
+     ]
+    }
+   },
+   "control and decision": {
+    "expected": "the run counts with what it shows: equivalence and termination, and six open questions about safety",
+    "control": "the same with the original record, before and after",
+    "on the old code": {
+     "d5bedb824545c95de61559ce25b6b85d572c57319997430318e99fd5f6b143fc": {
+      "ended": "failure: AssertionError: it repeats the changed record assert ('20261229T150...-s122-llvm-m4' == '20261229T150...-s122-llvm-m4' 20261229T150115Z-s122-llvm-m4 and {'state': 'fi...pen': {}, ...} == {'st",
+      "command": [
+       "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE python parity/candidate.py check s122-llvm --series m4 --record",
+       "python -c 'import sys; sys.path.insert(0, '\"'\"'parity'\"'\"'); import candidate, json; found = candidate.standing('\"'\"'m4'\"'\"', only=['\"'\"'s122-llvm'\"'\"']); print(json.dumps([found['\"'\"'decisions'\"'\"']['\"'\"'s122-llvm'\"'\"'], found['\"'\"'attempts'\"'\"']]))'",
+       "python parity/report.py"
+      ],
+      "exit status": [
+       0,
+       0,
+       0
+      ],
+      "said": [
+       [
+        "candidate: the series m4, published in commit 68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65: 1 comparisons asked for, 1 attempts known",
+        "  1fc795b7074829d793c85ef4d773c9b99dfbcff40aacfb37029fcd0400f56a5e  parity/series/m4.json",
+        "  d9508740fb6abec49f5bc691b7a0240bc48d6bf3414055b778f1d8f23e7f1977  parity/published/m4.json",
+        "  67624afba7a02215a1eff90d69faf0d742793b0a52d82bed22b23f895b264e7c  parity/attempts/candidate/m4.json",
+        "  run by the tool with the source e63bf2e7ea28, checked by the one with 9baafd71c422 and the rules c28f12d96205",
+        "  20261229T150115Z-s122-llvm-m4: finished, EQUIVALENT",
+        "candidate: 1 of 1 attempts of the series m4 were judged afresh: 1 proofs, 0 differences, 0 without an answer, 0 rejected",
+        "candidate: 1 of 1 comparisons are settled, and there are 0 problems"
+       ],
+       [
+        "[{\"counts\": \"20261229T150115Z-s122-llvm-m4\", \"why\": \"\", \"excluded\": {}}, [{\"attempt\": \"20261229T150115Z-s122-llvm-m4\", \"comparison\": \"s122-llvm\", \"budget\": \"standard\", \"on record\": true, \"its run said\": {\"state\": \"finished\", \"verdict\": \"EQUIVALENT\", \"reason\": \"all 51 obligations of the equivalence claim hold, but not 6 of the 20 for other claims\"}, \"commit\": \"80d92fc96523447e68bb5c34b186ce75f503a71429245c6042f60eb30c65a673\", \"used\": {\"started\": \"2026-12-29T15:01:15.406+00:00\", \"wall seconds\": 15.15, \"processor seconds\": 15.68, \"peak memory of the largest process kB\": 452720}, \"counters\": {\"tests\": {\"training\": 64, \"held-out\": 64, \"blind\": 64}, \"training states\": 3892, \"predicates tried\": 8, \"facts dropped\": 2, \"nodes\": 3, \"edges\": 4, \"facts kept\": 10, \"obligations\": {\"entry\": 3, \"exits\": 4, \"stack\": 4, \"safety\": 10, \"coverage\": 4, \"preservation\": 21, \"output\": 15, \"frame\": 8, \"rank\": 2}, \"obligations that hold\": 65, \"solver calls\": 153, \"solver seconds\": 1.236}, \"abstract operations\": [], \"kinds of facts\": {\"heap\": 1, \"linear\": 6, \"order\": 1, \"range\": 2}, \"never entered\": {\"left\": [], \"right\": []}, \"pack\": {\"sha256\": \"7c08f3bb772acc4f41170aca3bbeb0a82aa11ec0ebedd18c0106e82eae22afec\", \"bytes\": 852096}, \"state\": \"finished\", \"verdict\": \"EQUIVALENT\", \"reason\": \"all 51 obligations of the equivalence claim hold, but not 6 of the 20 for other claims\", \"claims\": [\"equivalence\", \"safety\", \"termination\"], \"open\": {}, \"obligations\": 71, \"assistance\": \"automatic\", \"checked\": \"2026-12-30T19:10:05+00:00\"}]]"
+       ],
+       [
+        "report: the packed files of 64 runs are not here, so they do not count. `candidate.py fetch` gets them",
+        "report: authors' checker 44 of 59 attempted, 3 proved",
+        "report: InvVexAlign 59 of 59 attempted, 0 proved",
+        "report: 20261230T020328Z-paper_example-m4b does not count. unavailable: the packed file of 20261230T020328Z-paper_example-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020356Z-strlen-m4b does not count. unavailable: the packed file of 20261230T020356Z-strlen-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020412Z-aplas17-m4b does not count. unavailable: the packed file of 20261230T020412Z-aplas17-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020440Z-s000-gcc-m4b does not count. unavailable: the packed file of 20261230T020440Z-s000-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020451Z-s000-llvm-m4b does not count. unavailable: the packed file of 20261230T020451Z-s000-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020502Z-s1112-gcc-m4b does not count. unavailable: the packed file of 20261230T020502Z-s1112-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020514Z-s1112-llvm-m4b does not count. unavailable: the packed file of 20261230T020514Z-s1112-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020525Z-s112-gcc-m4b does not count. unavailable: the packed file of 20261230T020525Z-s112-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020539Z-s112-llvm-m4b does not count. unavailable: the packed file of 20261230T020539Z-s112-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020558Z-s121-gcc-m4b does not count. unavailable: the packed file of 20261230T020558Z-s121-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020611Z-s121-llvm-m4b does not count. unavailable: the packed file of 20261230T020611Z-s121-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020625Z-s1221-gcc-m4b does not count. unavailable: the packed file of 20261230T020625Z-s1221-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020636Z-s1221-llvm-m4b does not count. unavailable: the packed file of 20261230T020636Z-s1221-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020648Z-s122-gcc-m4b does not count. unavailable: the packed file of 20261230T020648Z-s122-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020703Z-s122-llvm-m4b does not count. unavailable: the packed file of 20261230T020703Z-s122-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020720Z-s1251-gcc-m4b does not count. unavailable: the packed file of 20261230T020720Z-s1251-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020734Z-s1251-llvm-m4b does not count. unavailable: the packed file of 20261230T020734Z-s1251-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020749Z-s127-gcc-m4b does not count. unavailable: the packed file of 20261230T020749Z-s127-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020802Z-s127-llvm-m4b does not count. unavailable: the packed file of 20261230T020802Z-s127-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020815Z-s1281-gcc-m4b does not count. unavailable: the packed file of 20261230T020815Z-s1281-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020830Z-s1281-llvm-m4b does not count. unavailable: the packed file of 20261230T020830Z-s1281-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020847Z-s1351-gcc-m4b does not count. unavailable: the packed file of 20261230T020847Z-s1351-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020900Z-s1351-llvm-m4b does not count. unavailable: the packed file of 20261230T020900Z-s1351-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020912Z-s162-gcc-m4b does not count. unavailable: the packed file of 20261230T020912Z-s162-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020925Z-s162-llvm-m4b does not count. unavailable: the packed file of 20261230T020925Z-s162-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020940Z-s173-gcc-m4b does not count. unavailable: the packed file of 20261230T020940Z-s173-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020951Z-s173-llvm-m4b does not count. unavailable: the packed file of 20261230T020951Z-s173-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021003Z-s176-gcc-m4b does not count. unavailable: the packed file of 20261230T021003Z-s176-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021102Z-s176-llvm-m4b does not count. unavailable: the packed file of 20261230T021102Z-s176-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021129Z-s2244-gcc-m4b does not count. unavailable: the packed file of 20261230T021129Z-s2244-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021142Z-s2244-llvm-m4b does not count. unavailable: the packed file of 20261230T021142Z-s2244-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021157Z-s243-gcc-m4b does not count. unavailable: the packed file of 20261230T021157Z-s243-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021219Z-s243-llvm-m4b does not count. unavailable: the packed file of 20261230T021219Z-s243-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021235Z-s251-gcc-m4b does not count. unavailable: the packed file of 20261230T021235Z-s251-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021246Z-s251-llvm-m4b does not count. unavailable: the packed file of 20261230T021246Z-s251-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021257Z-s3251-gcc-m4b does not count. unavailable: the packed file of 20261230T021257Z-s3251-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021317Z-s3251-llvm-m4b does not count. unavailable: the packed file of 20261230T021317Z-s3251-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021341Z-s351-gcc-m4b does not count. unavailable: the packed file of 20261230T021341Z-s351-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021706Z-s351-llvm-m4b does not count. unavailable: the packed file of 20261230T021706Z-s351-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021717Z-s452-gcc-m4b does not count. unavailable: the packed file of 20261230T021717Z-s452-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021732Z-s452-llvm-m4b does not count. unavailable: the packed file of 20261230T021732Z-s452-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021754Z-s453-gcc-m4b does not count. unavailable: the packed file of 20261230T021754Z-s453-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021807Z-s453-llvm-m4b does not count. unavailable: the packed file of 20261230T021807Z-s453-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021826Z-sum1d-gcc-m4b does not count. unavailable: the packed file of 20261230T021826Z-sum1d-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021836Z-sum1d-llvm-m4b does not count. unavailable: the packed file of 20261230T021836Z-sum1d-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021846Z-vdotr-gcc-m4b does not count. unavailable: the packed file of 20261230T021846Z-vdotr-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021856Z-vdotr-llvm-m4b does not count. unavailable: the packed file of 20261230T021856Z-vdotr-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021906Z-vpvpv-gcc-m4b does not count. unavailable: the packed file of 20261230T021906Z-vpvpv-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021917Z-vpvpv-llvm-m4b does not count. unavailable: the packed file of 20261230T021917Z-vpvpv-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021928Z-vpv-gcc-m4b does not count. unavailable: the packed file of 20261230T021928Z-vpv-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021939Z-vpv-llvm-m4b does not count. unavailable: the packed file of 20261230T021939Z-vpv-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021950Z-vpvts-gcc-m4b does not count. unavailable: the packed file of 20261230T021950Z-vpvts-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022003Z-vpvts-llvm-m4b does not count. unavailable: the packed file of 20261230T022003Z-vpvts-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022015Z-vpvtv-gcc-m4b does not count. unavailable: the packed file of 20261230T022015Z-vpvtv-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022026Z-vpvtv-llvm-m4b does not count. unavailable: the packed file of 20261230T022026Z-vpvtv-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022038Z-vtv-gcc-m4b does not count. unavailable: the packed file of 20261230T022038Z-vtv-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022049Z-vtv-llvm-m4b does not count. unavailable: the packed file of 20261230T022049Z-vtv-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022100Z-vtvtv-gcc-m4b does not count. unavailable: the packed file of 20261230T022100Z-vtvtv-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022111Z-vtvtv-llvm-m4b does not count. unavailable: the packed file of 20261230T022111Z-vtvtv-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022123Z-s000-gcc-wrong-lane-m4b does not count. unavailable: the packed file of 20261230T022123Z-s000-gcc-wrong-lane-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022128Z-vdotr-gcc-sum-m4b does not count. unavailable: the packed file of 20261230T022128Z-vdotr-gcc-sum-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022138Z-vdotr-llvm-sum-m4b does not count. unavailable: the packed file of 20261230T022138Z-vdotr-llvm-sum-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022148Z-vdotr-gcc-wrong-sum-m4b does not count. unavailable: the packed file of 20261230T022148Z-vdotr-gcc-wrong-sum-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022153Z-vdotr-llvm-wrong-sum-m4b does not count. unavailable: the packed file of 20261230T022153Z-vdotr-llvm-wrong-sum-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: of the 2 runs of the earlier series m3, 0 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3b, 0 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3c, 0 hold by today's rules. They do not count for this version",
+        "report: of the 64 runs of the earlier series m4, 1 hold by today's rules. They do not count for this version",
+        "report: all six gates are open"
+       ]
+      ],
+      "reached": {
+       "the decision": [
+        {
+         "state": "finished",
+         "verdict": "EQUIVALENT",
+         "claims": [
+          "equivalence",
+          "termination"
+         ],
+         "open": {
+          "safety": 6
+         },
+         "obligations": 71
+        },
+        {
+         "state": "finished",
+         "verdict": "EQUIVALENT",
+         "claims": [
+          "equivalence",
+          "safety",
+          "termination"
+         ],
+         "open": {},
+         "obligations": 71
+        },
+        {
+         "state": "finished",
+         "verdict": "EQUIVALENT",
+         "claims": [
+          "equivalence",
+          "termination"
+         ],
+         "open": {
+          "safety": 6
+         },
+         "obligations": 71
+        }
+       ],
+       "the report": [
+        {
+         "state": "finished",
+         "verdict": "EQUIVALENT",
+         "claims": [
+          "equivalence",
+          "termination"
+         ],
+         "open": {
+          "safety": 6
+         },
+         "obligations": 71
+        },
+        {
+         "state": "finished",
+         "verdict": "EQUIVALENT",
+         "claims": [
+          "equivalence",
+          "safety",
+          "termination"
+         ],
+         "open": {},
+         "obligations": 71
+        },
+        {
+         "state": "finished",
+         "verdict": "EQUIVALENT",
+         "claims": [
+          "equivalence",
+          "termination"
+         ],
+         "open": {
+          "safety": 6
+         },
+         "obligations": 71
+        }
+       ]
+      }
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "candidate: the series m4, published in commit 68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65: 1 comparisons asked for, 1 attempts known",
+       "  1fc795b7074829d793c85ef4d773c9b99dfbcff40aacfb37029fcd0400f56a5e  parity/series/m4.json",
+       "  d9508740fb6abec49f5bc691b7a0240bc48d6bf3414055b778f1d8f23e7f1977  parity/published/m4.json",
+       "  67624afba7a02215a1eff90d69faf0d742793b0a52d82bed22b23f895b264e7c  parity/attempts/candidate/m4.json",
+       "  run by the tool with the source e63bf2e7ea28, checked by the one with 6211c42835b4 and the rules 8a503105175d",
+       "  20261229T150115Z-s122-llvm-m4: finished, EQUIVALENT",
+       "candidate: 1 of 1 attempts of the series m4 were judged afresh: 1 proofs, 0 differences, 0 without an answer, 0 rejected",
+       "candidate: of 1 comparisons that were asked for, 1 have an outcome that was checked just now",
+       "candidate: 1 of 1 comparisons are settled, and there are 0 problems"
+      ],
+      [
+       "[{\"counts\": \"20261229T150115Z-s122-llvm-m4\", \"why\": \"\", \"excluded\": {}, \"disputed\": [\"validated/m4-8a503105175d.json has something else about 20261229T150115Z-s122-llvm-m4 than this check. answer / claims was [\\\"equivalence\\\", \\\"safety\\\", \\\"termination\\\"], and now it is [\\\"equivalence\\\", \\\"termination\\\"]\", \"validated/m4-8a503105175d.json has something else about 20261229T150115Z-s122-llvm-m4 than this check. answer / open / safety was not there, and now it is 6\"]}, [{\"attempt\": \"20261229T150115Z-s122-llvm-m4\", \"comparison\": \"s122-llvm\", \"budget\": \"standard\", \"on record\": true, \"its run said\": {\"state\": \"finished\", \"verdict\": \"EQUIVALENT\", \"reason\": \"all 51 obligations of the equivalence claim hold, but not 6 of the 20 for other claims\"}, \"commit\": \"80d92fc96523447e68bb5c34b186ce75f503a71429245c6042f60eb30c65a673\", \"used\": {\"started\": \"2026-12-29T15:01:15.406+00:00\", \"wall seconds\": 15.15, \"processor seconds\": 15.68, \"peak memory of the largest process kB\": 452720}, \"counters\": {\"tests\": {\"training\": 64, \"held-out\": 64, \"blind\": 64}, \"training states\": 3892, \"predicates tried\": 8, \"facts dropped\": 2, \"nodes\": 3, \"edges\": 4, \"facts kept\": 10, \"obligations\": {\"entry\": 3, \"exits\": 4, \"stack\": 4, \"safety\": 10, \"coverage\": 4, \"preservation\": 21, \"output\": 15, \"frame\": 8, \"rank\": 2}, \"obligations that hold\": 65, \"solver calls\": 153, \"solver seconds\": 1.236}, \"abstract operations\": [], \"kinds of facts\": {\"heap\": 1, \"linear\": 6, \"order\": 1, \"range\": 2}, \"never entered\": {\"left\": [], \"right\": []}, \"pack\": {\"sha256\": \"7c08f3bb772acc4f41170aca3bbeb0a82aa11ec0ebedd18c0106e82eae22afec\", \"bytes\": 852096}, \"state\": \"finished\", \"verdict\": \"EQUIVALENT\", \"reason\": \"all 51 obligations of the equivalence claim hold, but not 6 of the 20 for other claims\", \"claims\": [\"equivalence\", \"termination\"], \"open\": {\"safety\": 6}, \"obligations\": 71, \"assistance\": \"automatic\", \"authors' claim\": \"follows\"}]]"
+      ],
+      [
+       "report: the packed files of 128 runs are not here, so they do not count. `candidate.py fetch` gets them",
+       "report: authors' checker 44 of 59 attempted, 3 proved",
+       "report: InvVexAlign 59 of 59 attempted, 0 proved",
+       "report: 20261230T124903Z-paper_example-m4c does not count. unavailable: the packed file of 20261230T124903Z-paper_example-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T124934Z-strlen-m4c does not count. unavailable: the packed file of 20261230T124934Z-strlen-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T124949Z-aplas17-m4c does not count. unavailable: the packed file of 20261230T124949Z-aplas17-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125017Z-s000-gcc-m4c does not count. unavailable: the packed file of 20261230T125017Z-s000-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125032Z-s000-llvm-m4c does not count. unavailable: the packed file of 20261230T125032Z-s000-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125043Z-s1112-gcc-m4c does not count. unavailable: the packed file of 20261230T125043Z-s1112-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125055Z-s1112-llvm-m4c does not count. unavailable: the packed file of 20261230T125055Z-s1112-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125108Z-s112-gcc-m4c does not count. unavailable: the packed file of 20261230T125108Z-s112-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125123Z-s112-llvm-m4c does not count. unavailable: the packed file of 20261230T125123Z-s112-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125142Z-s121-gcc-m4c does not count. unavailable: the packed file of 20261230T125142Z-s121-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125156Z-s121-llvm-m4c does not count. unavailable: the packed file of 20261230T125156Z-s121-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125212Z-s1221-gcc-m4c does not count. unavailable: the packed file of 20261230T125212Z-s1221-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125227Z-s1221-llvm-m4c does not count. unavailable: the packed file of 20261230T125227Z-s1221-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125240Z-s122-gcc-m4c does not count. unavailable: the packed file of 20261230T125240Z-s122-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125258Z-s122-llvm-m4c does not count. unavailable: the packed file of 20261230T125258Z-s122-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125318Z-s1251-gcc-m4c does not count. unavailable: the packed file of 20261230T125318Z-s1251-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125334Z-s1251-llvm-m4c does not count. unavailable: the packed file of 20261230T125334Z-s1251-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125353Z-s127-gcc-m4c does not count. unavailable: the packed file of 20261230T125353Z-s127-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125407Z-s127-llvm-m4c does not count. unavailable: the packed file of 20261230T125407Z-s127-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125423Z-s1281-gcc-m4c does not count. unavailable: the packed file of 20261230T125423Z-s1281-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125438Z-s1281-llvm-m4c does not count. unavailable: the packed file of 20261230T125438Z-s1281-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125455Z-s1351-gcc-m4c does not count. unavailable: the packed file of 20261230T125455Z-s1351-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125507Z-s1351-llvm-m4c does not count. unavailable: the packed file of 20261230T125507Z-s1351-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125521Z-s162-gcc-m4c does not count. unavailable: the packed file of 20261230T125521Z-s162-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125534Z-s162-llvm-m4c does not count. unavailable: the packed file of 20261230T125534Z-s162-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125550Z-s173-gcc-m4c does not count. unavailable: the packed file of 20261230T125550Z-s173-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125601Z-s173-llvm-m4c does not count. unavailable: the packed file of 20261230T125601Z-s173-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125615Z-s176-gcc-m4c does not count. unavailable: the packed file of 20261230T125615Z-s176-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125718Z-s176-llvm-m4c does not count. unavailable: the packed file of 20261230T125718Z-s176-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125749Z-s2244-gcc-m4c does not count. unavailable: the packed file of 20261230T125749Z-s2244-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125804Z-s2244-llvm-m4c does not count. unavailable: the packed file of 20261230T125804Z-s2244-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125820Z-s243-gcc-m4c does not count. unavailable: the packed file of 20261230T125820Z-s243-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125845Z-s243-llvm-m4c does not count. unavailable: the packed file of 20261230T125845Z-s243-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125904Z-s251-gcc-m4c does not count. unavailable: the packed file of 20261230T125904Z-s251-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125916Z-s251-llvm-m4c does not count. unavailable: the packed file of 20261230T125916Z-s251-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125929Z-s3251-gcc-m4c does not count. unavailable: the packed file of 20261230T125929Z-s3251-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125952Z-s3251-llvm-m4c does not count. unavailable: the packed file of 20261230T125952Z-s3251-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130019Z-s351-gcc-m4c does not count. unavailable: the packed file of 20261230T130019Z-s351-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130408Z-s351-llvm-m4c does not count. unavailable: the packed file of 20261230T130408Z-s351-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130418Z-s452-gcc-m4c does not count. unavailable: the packed file of 20261230T130418Z-s452-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130435Z-s452-llvm-m4c does not count. unavailable: the packed file of 20261230T130435Z-s452-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130458Z-s453-gcc-m4c does not count. unavailable: the packed file of 20261230T130458Z-s453-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130515Z-s453-llvm-m4c does not count. unavailable: the packed file of 20261230T130515Z-s453-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130538Z-sum1d-gcc-m4c does not count. unavailable: the packed file of 20261230T130538Z-sum1d-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130550Z-sum1d-llvm-m4c does not count. unavailable: the packed file of 20261230T130550Z-sum1d-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130602Z-vdotr-gcc-m4c does not count. unavailable: the packed file of 20261230T130602Z-vdotr-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130613Z-vdotr-llvm-m4c does not count. unavailable: the packed file of 20261230T130613Z-vdotr-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130624Z-vpvpv-gcc-m4c does not count. unavailable: the packed file of 20261230T130624Z-vpvpv-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130637Z-vpvpv-llvm-m4c does not count. unavailable: the packed file of 20261230T130637Z-vpvpv-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130650Z-vpv-gcc-m4c does not count. unavailable: the packed file of 20261230T130650Z-vpv-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130703Z-vpv-llvm-m4c does not count. unavailable: the packed file of 20261230T130703Z-vpv-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130716Z-vpvts-gcc-m4c does not count. unavailable: the packed file of 20261230T130716Z-vpvts-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130730Z-vpvts-llvm-m4c does not count. unavailable: the packed file of 20261230T130730Z-vpvts-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130743Z-vpvtv-gcc-m4c does not count. unavailable: the packed file of 20261230T130743Z-vpvtv-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130756Z-vpvtv-llvm-m4c does not count. unavailable: the packed file of 20261230T130756Z-vpvtv-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130809Z-vtv-gcc-m4c does not count. unavailable: the packed file of 20261230T130809Z-vtv-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130822Z-vtv-llvm-m4c does not count. unavailable: the packed file of 20261230T130822Z-vtv-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130834Z-vtvtv-gcc-m4c does not count. unavailable: the packed file of 20261230T130834Z-vtvtv-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130846Z-vtvtv-llvm-m4c does not count. unavailable: the packed file of 20261230T130846Z-vtvtv-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130900Z-s000-gcc-wrong-lane-m4c does not count. unavailable: the packed file of 20261230T130900Z-s000-gcc-wrong-lane-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130909Z-vdotr-gcc-sum-m4c does not count. unavailable: the packed file of 20261230T130909Z-vdotr-gcc-sum-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130926Z-vdotr-llvm-sum-m4c does not count. unavailable: the packed file of 20261230T130926Z-vdotr-llvm-sum-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130938Z-vdotr-gcc-wrong-sum-m4c does not count. unavailable: the packed file of 20261230T130938Z-vdotr-gcc-wrong-sum-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130944Z-vdotr-llvm-wrong-sum-m4c does not count. unavailable: the packed file of 20261230T130944Z-vdotr-llvm-wrong-sum-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: of the 2 runs of the earlier series m3, 0 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3b, 0 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3c, 0 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3d, 0 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3e, 0 hold by today's rules. They do not count for this version",
+       "report: of the 64 runs of the earlier series m4, 1 hold by today's rules. They do not count for this version",
+       "report: of the 64 runs of the earlier series m4b, 0 hold by today's rules. They do not count for this version",
+       "report: validated/m4-8a503105175d.json has something else about 20261229T150115Z-s122-llvm-m4 than this check. answer / claims was [\"equivalence\", \"safety\", \"termination\"], and now it is [\"equivalence\", \"termination\"]",
+       "report: validated/m4-8a503105175d.json has something else about 20261229T150115Z-s122-llvm-m4 than this check. answer / open / safety was not there, and now it is 6",
+       "report: all six gates are open"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "B5",
+    "test": "tests/test_saved_answers_elsewhere.py::test_b5_a_record_is_no_substitute_for_evidence_that_nobody_can_get",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_saved_answers_elsewhere.py::test_b5_a_record_is_no_substitute_for_evidence_that_nobody_can_get'",
+    "seconds": 20.25,
+    "command": [
+     "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE python parity/candidate.py check vdotr-gcc --variant wrong-sum --series m4 --record",
+     "python -c 'import sys; sys.path.insert(0, '\"'\"'parity'\"'\"'); import candidate, json; found = candidate.standing('\"'\"'m4'\"'\"', only=['\"'\"'vdotr-gcc-wrong-sum'\"'\"']); print(json.dumps([found['\"'\"'decisions'\"'\"']['\"'\"'vdotr-gcc-wrong-sum'\"'\"'], found['\"'\"'attempts'\"'\"']]))'",
+     "python -c 'import sys; sys.path.insert(0, '\"'\"'parity'\"'\"'); import candidate, json; found = candidate.standing('\"'\"'m4'\"'\"', only=['\"'\"'vdotr-gcc-wrong-sum'\"'\"']); print(json.dumps([found['\"'\"'decisions'\"'\"']['\"'\"'vdotr-gcc-wrong-sum'\"'\"'], found['\"'\"'attempts'\"'\"']]))'",
+     "python parity/report.py"
+    ],
+    "exit status": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "trigger": {
+    "changed": "the packed files cannot be had, because evidence/m4 is not there",
+    "fixed": "the programs, the case files, the frozen record of the series, the genuine packed files, the solver, and the genuine record of a check",
+    "reached": {
+     "the state of the run": [
+      "finished",
+      "unavailable",
+      "unavailable"
+     ]
+    }
+   },
+   "control and decision": {
+    "expected": "no credit, and the reason",
+    "control": "the same record where the branch is there",
+    "on the old code": {
+     "d5bedb824545c95de61559ce25b6b85d572c57319997430318e99fd5f6b143fc": {
+      "ended": "passed",
+      "command": [
+       "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE python parity/candidate.py check vdotr-gcc --variant wrong-sum --series m4 --record",
+       "python -c 'import sys; sys.path.insert(0, '\"'\"'parity'\"'\"'); import candidate, json; found = candidate.standing('\"'\"'m4'\"'\"', only=['\"'\"'vdotr-gcc-wrong-sum'\"'\"']); print(json.dumps([found['\"'\"'decisions'\"'\"']['\"'\"'vdotr-gcc-wrong-sum'\"'\"'], found['\"'\"'attempts'\"'\"']]))'",
+       "python -c 'import sys; sys.path.insert(0, '\"'\"'parity'\"'\"'); import candidate, json; found = candidate.standing('\"'\"'m4'\"'\"', only=['\"'\"'vdotr-gcc-wrong-sum'\"'\"']); print(json.dumps([found['\"'\"'decisions'\"'\"']['\"'\"'vdotr-gcc-wrong-sum'\"'\"'], found['\"'\"'attempts'\"'\"']]))'",
+       "python parity/report.py"
+      ],
+      "exit status": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "said": [
+       [
+        "candidate: the series m4, published in commit 68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65: 1 comparisons asked for, 1 attempts known",
+        "  1fc795b7074829d793c85ef4d773c9b99dfbcff40aacfb37029fcd0400f56a5e  parity/series/m4.json",
+        "  d9508740fb6abec49f5bc691b7a0240bc48d6bf3414055b778f1d8f23e7f1977  parity/published/m4.json",
+        "  67624afba7a02215a1eff90d69faf0d742793b0a52d82bed22b23f895b264e7c  parity/attempts/candidate/m4.json",
+        "  run by the tool with the source e63bf2e7ea28, checked by the one with 9baafd71c422 and the rules c28f12d96205",
+        "  20261229T151644Z-vdotr-gcc-wrong-sum-m4: finished, DIFFERENT",
+        "candidate: 1 of 1 attempts of the series m4 were judged afresh: 0 proofs, 1 differences, 0 without an answer, 0 rejected",
+        "candidate: 1 of 1 comparisons are settled, and there are 0 problems"
+       ],
+       [
+        "[{\"counts\": \"20261229T151644Z-vdotr-gcc-wrong-sum-m4\", \"why\": \"\", \"excluded\": {}}, [{\"attempt\": \"20261229T151644Z-vdotr-gcc-wrong-sum-m4\", \"comparison\": \"vdotr-gcc-wrong-sum\", \"budget\": \"standard\", \"on record\": true, \"its run said\": {\"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\"}, \"commit\": \"80d92fc96523447e68bb5c34b186ce75f503a71429245c6042f60eb30c65a673\", \"used\": {\"started\": \"2026-12-29T15:16:44.731+00:00\", \"wall seconds\": 2.85, \"processor seconds\": 2.86, \"peak memory of the largest process kB\": 255328}, \"counters\": {\"tests\": {\"training\": 64, \"held-out\": 64}, \"training states\": 0, \"predicates tried\": 0, \"facts dropped\": 0, \"nodes\": 0, \"edges\": 0, \"facts kept\": 0, \"obligations\": {\"entry\": 3, \"exits\": 4}, \"obligations that hold\": 7, \"solver calls\": 7, \"solver seconds\": 0.061}, \"abstract operations\": [], \"pack\": {\"sha256\": \"54d0a3ad37f877ad2c409e6411306819eafb36b6c13d2540b1d4c5c5e7fdbde6\", \"bytes\": 570188}, \"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\", \"claims\": [], \"open\": {}, \"obligations\": 7, \"assistance\": \"automatic\", \"checked\": \"2026-12-30T19:10:38+00:00\"}]]"
+       ],
+       [
+        "[{\"counts\": null, \"why\": \"unavailable: the packed file of 20261229T151644Z-vdotr-gcc-wrong-sum-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it\", \"excluded\": {\"20261229T151644Z-vdotr-gcc-wrong-sum-m4\": \"unavailable: the packed file of 20261229T151644Z-vdotr-gcc-wrong-sum-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it\"}}, [{\"attempt\": \"20261229T151644Z-vdotr-gcc-wrong-sum-m4\", \"comparison\": \"vdotr-gcc-wrong-sum\", \"budget\": \"standard\", \"on record\": true, \"its run said\": {\"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\"}, \"commit\": \"80d92fc96523447e68bb5c34b186ce75f503a71429245c6042f60eb30c65a673\", \"used\": {\"started\": \"2026-12-29T15:16:44.731+00:00\", \"wall seconds\": 2.85, \"processor seconds\": 2.86, \"peak memory of the largest process kB\": 255328}, \"counters\": {\"tests\": {\"training\": 64, \"held-out\": 64}, \"training states\": 0, \"predicates tried\": 0, \"facts dropped\": 0, \"nodes\": 0, \"edges\": 0, \"facts kept\": 0, \"obligations\": {\"entry\": 3, \"exits\": 4}, \"obligations that hold\": 7, \"solver calls\": 7, \"solver seconds\": 0.061}, \"abstract operations\": [], \"pack\": {\"sha256\": \"54d0a3ad37f877ad2c409e6411306819eafb36b6c13d2540b1d4c5c5e7fdbde6\", \"bytes\": 570188}, \"state\": \"unavailable\", \"reason\": \"the packed file of 20261229T151644Z-vdotr-gcc-wrong-sum-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it\", \"reported\": \"DIFFERENT\"}]]"
+       ],
+       [
+        "report: the packed files of 128 runs are not here, so they do not count. `candidate.py fetch` gets them",
+        "report: authors' checker 44 of 59 attempted, 3 proved",
+        "report: InvVexAlign 59 of 59 attempted, 0 proved",
+        "report: 20261230T020328Z-paper_example-m4b does not count. unavailable: the packed file of 20261230T020328Z-paper_example-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020356Z-strlen-m4b does not count. unavailable: the packed file of 20261230T020356Z-strlen-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020412Z-aplas17-m4b does not count. unavailable: the packed file of 20261230T020412Z-aplas17-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020440Z-s000-gcc-m4b does not count. unavailable: the packed file of 20261230T020440Z-s000-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020451Z-s000-llvm-m4b does not count. unavailable: the packed file of 20261230T020451Z-s000-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020502Z-s1112-gcc-m4b does not count. unavailable: the packed file of 20261230T020502Z-s1112-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020514Z-s1112-llvm-m4b does not count. unavailable: the packed file of 20261230T020514Z-s1112-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020525Z-s112-gcc-m4b does not count. unavailable: the packed file of 20261230T020525Z-s112-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020539Z-s112-llvm-m4b does not count. unavailable: the packed file of 20261230T020539Z-s112-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020558Z-s121-gcc-m4b does not count. unavailable: the packed file of 20261230T020558Z-s121-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020611Z-s121-llvm-m4b does not count. unavailable: the packed file of 20261230T020611Z-s121-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020625Z-s1221-gcc-m4b does not count. unavailable: the packed file of 20261230T020625Z-s1221-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020636Z-s1221-llvm-m4b does not count. unavailable: the packed file of 20261230T020636Z-s1221-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020648Z-s122-gcc-m4b does not count. unavailable: the packed file of 20261230T020648Z-s122-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020703Z-s122-llvm-m4b does not count. unavailable: the packed file of 20261230T020703Z-s122-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020720Z-s1251-gcc-m4b does not count. unavailable: the packed file of 20261230T020720Z-s1251-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020734Z-s1251-llvm-m4b does not count. unavailable: the packed file of 20261230T020734Z-s1251-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020749Z-s127-gcc-m4b does not count. unavailable: the packed file of 20261230T020749Z-s127-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020802Z-s127-llvm-m4b does not count. unavailable: the packed file of 20261230T020802Z-s127-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020815Z-s1281-gcc-m4b does not count. unavailable: the packed file of 20261230T020815Z-s1281-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020830Z-s1281-llvm-m4b does not count. unavailable: the packed file of 20261230T020830Z-s1281-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020847Z-s1351-gcc-m4b does not count. unavailable: the packed file of 20261230T020847Z-s1351-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020900Z-s1351-llvm-m4b does not count. unavailable: the packed file of 20261230T020900Z-s1351-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020912Z-s162-gcc-m4b does not count. unavailable: the packed file of 20261230T020912Z-s162-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020925Z-s162-llvm-m4b does not count. unavailable: the packed file of 20261230T020925Z-s162-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020940Z-s173-gcc-m4b does not count. unavailable: the packed file of 20261230T020940Z-s173-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T020951Z-s173-llvm-m4b does not count. unavailable: the packed file of 20261230T020951Z-s173-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021003Z-s176-gcc-m4b does not count. unavailable: the packed file of 20261230T021003Z-s176-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021102Z-s176-llvm-m4b does not count. unavailable: the packed file of 20261230T021102Z-s176-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021129Z-s2244-gcc-m4b does not count. unavailable: the packed file of 20261230T021129Z-s2244-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021142Z-s2244-llvm-m4b does not count. unavailable: the packed file of 20261230T021142Z-s2244-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021157Z-s243-gcc-m4b does not count. unavailable: the packed file of 20261230T021157Z-s243-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021219Z-s243-llvm-m4b does not count. unavailable: the packed file of 20261230T021219Z-s243-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021235Z-s251-gcc-m4b does not count. unavailable: the packed file of 20261230T021235Z-s251-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021246Z-s251-llvm-m4b does not count. unavailable: the packed file of 20261230T021246Z-s251-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021257Z-s3251-gcc-m4b does not count. unavailable: the packed file of 20261230T021257Z-s3251-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021317Z-s3251-llvm-m4b does not count. unavailable: the packed file of 20261230T021317Z-s3251-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021341Z-s351-gcc-m4b does not count. unavailable: the packed file of 20261230T021341Z-s351-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021706Z-s351-llvm-m4b does not count. unavailable: the packed file of 20261230T021706Z-s351-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021717Z-s452-gcc-m4b does not count. unavailable: the packed file of 20261230T021717Z-s452-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021732Z-s452-llvm-m4b does not count. unavailable: the packed file of 20261230T021732Z-s452-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021754Z-s453-gcc-m4b does not count. unavailable: the packed file of 20261230T021754Z-s453-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021807Z-s453-llvm-m4b does not count. unavailable: the packed file of 20261230T021807Z-s453-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021826Z-sum1d-gcc-m4b does not count. unavailable: the packed file of 20261230T021826Z-sum1d-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021836Z-sum1d-llvm-m4b does not count. unavailable: the packed file of 20261230T021836Z-sum1d-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021846Z-vdotr-gcc-m4b does not count. unavailable: the packed file of 20261230T021846Z-vdotr-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021856Z-vdotr-llvm-m4b does not count. unavailable: the packed file of 20261230T021856Z-vdotr-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021906Z-vpvpv-gcc-m4b does not count. unavailable: the packed file of 20261230T021906Z-vpvpv-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021917Z-vpvpv-llvm-m4b does not count. unavailable: the packed file of 20261230T021917Z-vpvpv-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021928Z-vpv-gcc-m4b does not count. unavailable: the packed file of 20261230T021928Z-vpv-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021939Z-vpv-llvm-m4b does not count. unavailable: the packed file of 20261230T021939Z-vpv-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T021950Z-vpvts-gcc-m4b does not count. unavailable: the packed file of 20261230T021950Z-vpvts-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022003Z-vpvts-llvm-m4b does not count. unavailable: the packed file of 20261230T022003Z-vpvts-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022015Z-vpvtv-gcc-m4b does not count. unavailable: the packed file of 20261230T022015Z-vpvtv-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022026Z-vpvtv-llvm-m4b does not count. unavailable: the packed file of 20261230T022026Z-vpvtv-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022038Z-vtv-gcc-m4b does not count. unavailable: the packed file of 20261230T022038Z-vtv-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022049Z-vtv-llvm-m4b does not count. unavailable: the packed file of 20261230T022049Z-vtv-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022100Z-vtvtv-gcc-m4b does not count. unavailable: the packed file of 20261230T022100Z-vtvtv-gcc-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022111Z-vtvtv-llvm-m4b does not count. unavailable: the packed file of 20261230T022111Z-vtvtv-llvm-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022123Z-s000-gcc-wrong-lane-m4b does not count. unavailable: the packed file of 20261230T022123Z-s000-gcc-wrong-lane-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022128Z-vdotr-gcc-sum-m4b does not count. unavailable: the packed file of 20261230T022128Z-vdotr-gcc-sum-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022138Z-vdotr-llvm-sum-m4b does not count. unavailable: the packed file of 20261230T022138Z-vdotr-llvm-sum-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022148Z-vdotr-gcc-wrong-sum-m4b does not count. unavailable: the packed file of 20261230T022148Z-vdotr-gcc-wrong-sum-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: 20261230T022153Z-vdotr-llvm-wrong-sum-m4b does not count. unavailable: the packed file of 20261230T022153Z-vdotr-llvm-wrong-sum-m4b is not here. Commit d42003b756134d85ad79fd6ea3891dfbad1b2d38ba8ab162305398796d8b678c has it",
+        "report: of the 2 runs of the earlier series m3, 0 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3b, 0 hold by today's rules. They do not count for this version",
+        "report: of the 2 runs of the earlier series m3c, 0 hold by today's rules. They do not count for this version",
+        "report: of the 64 runs of the earlier series m4, 0 hold by today's rules. They do not count for this version",
+        "report: all six gates are open"
+       ]
+      ],
+      "reached": {
+       "the state of the run": [
+        "finished",
+        "unavailable",
+        "unavailable"
+       ]
+      }
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "candidate: the series m4, published in commit 68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65: 1 comparisons asked for, 1 attempts known",
+       "  1fc795b7074829d793c85ef4d773c9b99dfbcff40aacfb37029fcd0400f56a5e  parity/series/m4.json",
+       "  d9508740fb6abec49f5bc691b7a0240bc48d6bf3414055b778f1d8f23e7f1977  parity/published/m4.json",
+       "  67624afba7a02215a1eff90d69faf0d742793b0a52d82bed22b23f895b264e7c  parity/attempts/candidate/m4.json",
+       "  run by the tool with the source e63bf2e7ea28, checked by the one with 6211c42835b4 and the rules 8a503105175d",
+       "  20261229T151644Z-vdotr-gcc-wrong-sum-m4: finished, DIFFERENT",
+       "candidate: 1 of 1 attempts of the series m4 were judged afresh: 0 proofs, 1 differences, 0 without an answer, 0 rejected",
+       "candidate: of 1 comparisons that were asked for, 1 have an outcome that was checked just now",
+       "candidate: 1 of 1 comparisons are settled, and there are 0 problems"
+      ],
+      [
+       "[{\"counts\": \"20261229T151644Z-vdotr-gcc-wrong-sum-m4\", \"why\": \"\", \"excluded\": {}}, [{\"attempt\": \"20261229T151644Z-vdotr-gcc-wrong-sum-m4\", \"comparison\": \"vdotr-gcc-wrong-sum\", \"budget\": \"standard\", \"on record\": true, \"its run said\": {\"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\"}, \"commit\": \"80d92fc96523447e68bb5c34b186ce75f503a71429245c6042f60eb30c65a673\", \"used\": {\"started\": \"2026-12-29T15:16:44.731+00:00\", \"wall seconds\": 2.85, \"processor seconds\": 2.86, \"peak memory of the largest process kB\": 255328}, \"counters\": {\"tests\": {\"training\": 64, \"held-out\": 64}, \"training states\": 0, \"predicates tried\": 0, \"facts dropped\": 0, \"nodes\": 0, \"edges\": 0, \"facts kept\": 0, \"obligations\": {\"entry\": 3, \"exits\": 4}, \"obligations that hold\": 7, \"solver calls\": 7, \"solver seconds\": 0.061}, \"abstract operations\": [], \"pack\": {\"sha256\": \"54d0a3ad37f877ad2c409e6411306819eafb36b6c13d2540b1d4c5c5e7fdbde6\", \"bytes\": 570188}, \"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\", \"claims\": [], \"open\": {}, \"obligations\": 7, \"assistance\": \"automatic\", \"checked\": \"2026-12-30T19:10:57+00:00\"}]]"
+      ],
+      [
+       "[{\"counts\": null, \"why\": \"unavailable: the packed file of 20261229T151644Z-vdotr-gcc-wrong-sum-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it\", \"excluded\": {\"20261229T151644Z-vdotr-gcc-wrong-sum-m4\": \"unavailable: the packed file of 20261229T151644Z-vdotr-gcc-wrong-sum-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it\"}}, [{\"attempt\": \"20261229T151644Z-vdotr-gcc-wrong-sum-m4\", \"comparison\": \"vdotr-gcc-wrong-sum\", \"budget\": \"standard\", \"on record\": true, \"its run said\": {\"state\": \"finished\", \"verdict\": \"DIFFERENT\", \"reason\": \"with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, return value is 0x90f104b6 on the left and 0xbfde360 on the right\"}, \"commit\": \"80d92fc96523447e68bb5c34b186ce75f503a71429245c6042f60eb30c65a673\", \"used\": {\"started\": \"2026-12-29T15:16:44.731+00:00\", \"wall seconds\": 2.85, \"processor seconds\": 2.86, \"peak memory of the largest process kB\": 255328}, \"counters\": {\"tests\": {\"training\": 64, \"held-out\": 64}, \"training states\": 0, \"predicates tried\": 0, \"facts dropped\": 0, \"nodes\": 0, \"edges\": 0, \"facts kept\": 0, \"obligations\": {\"entry\": 3, \"exits\": 4}, \"obligations that hold\": 7, \"solver calls\": 7, \"solver seconds\": 0.061}, \"abstract operations\": [], \"pack\": {\"sha256\": \"54d0a3ad37f877ad2c409e6411306819eafb36b6c13d2540b1d4c5c5e7fdbde6\", \"bytes\": 570188}, \"state\": \"unavailable\", \"reason\": \"the packed file of 20261229T151644Z-vdotr-gcc-wrong-sum-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it\", \"reported\": \"DIFFERENT\"}]]"
+      ],
+      [
+       "report: the packed files of 192 runs are not here, so they do not count. `candidate.py fetch` gets them",
+       "report: authors' checker 44 of 59 attempted, 3 proved",
+       "report: InvVexAlign 59 of 59 attempted, 0 proved",
+       "report: 20261230T124903Z-paper_example-m4c does not count. unavailable: the packed file of 20261230T124903Z-paper_example-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T124934Z-strlen-m4c does not count. unavailable: the packed file of 20261230T124934Z-strlen-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T124949Z-aplas17-m4c does not count. unavailable: the packed file of 20261230T124949Z-aplas17-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125017Z-s000-gcc-m4c does not count. unavailable: the packed file of 20261230T125017Z-s000-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125032Z-s000-llvm-m4c does not count. unavailable: the packed file of 20261230T125032Z-s000-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125043Z-s1112-gcc-m4c does not count. unavailable: the packed file of 20261230T125043Z-s1112-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125055Z-s1112-llvm-m4c does not count. unavailable: the packed file of 20261230T125055Z-s1112-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125108Z-s112-gcc-m4c does not count. unavailable: the packed file of 20261230T125108Z-s112-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125123Z-s112-llvm-m4c does not count. unavailable: the packed file of 20261230T125123Z-s112-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125142Z-s121-gcc-m4c does not count. unavailable: the packed file of 20261230T125142Z-s121-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125156Z-s121-llvm-m4c does not count. unavailable: the packed file of 20261230T125156Z-s121-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125212Z-s1221-gcc-m4c does not count. unavailable: the packed file of 20261230T125212Z-s1221-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125227Z-s1221-llvm-m4c does not count. unavailable: the packed file of 20261230T125227Z-s1221-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125240Z-s122-gcc-m4c does not count. unavailable: the packed file of 20261230T125240Z-s122-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125258Z-s122-llvm-m4c does not count. unavailable: the packed file of 20261230T125258Z-s122-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125318Z-s1251-gcc-m4c does not count. unavailable: the packed file of 20261230T125318Z-s1251-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125334Z-s1251-llvm-m4c does not count. unavailable: the packed file of 20261230T125334Z-s1251-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125353Z-s127-gcc-m4c does not count. unavailable: the packed file of 20261230T125353Z-s127-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125407Z-s127-llvm-m4c does not count. unavailable: the packed file of 20261230T125407Z-s127-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125423Z-s1281-gcc-m4c does not count. unavailable: the packed file of 20261230T125423Z-s1281-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125438Z-s1281-llvm-m4c does not count. unavailable: the packed file of 20261230T125438Z-s1281-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125455Z-s1351-gcc-m4c does not count. unavailable: the packed file of 20261230T125455Z-s1351-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125507Z-s1351-llvm-m4c does not count. unavailable: the packed file of 20261230T125507Z-s1351-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125521Z-s162-gcc-m4c does not count. unavailable: the packed file of 20261230T125521Z-s162-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125534Z-s162-llvm-m4c does not count. unavailable: the packed file of 20261230T125534Z-s162-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125550Z-s173-gcc-m4c does not count. unavailable: the packed file of 20261230T125550Z-s173-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125601Z-s173-llvm-m4c does not count. unavailable: the packed file of 20261230T125601Z-s173-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125615Z-s176-gcc-m4c does not count. unavailable: the packed file of 20261230T125615Z-s176-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125718Z-s176-llvm-m4c does not count. unavailable: the packed file of 20261230T125718Z-s176-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125749Z-s2244-gcc-m4c does not count. unavailable: the packed file of 20261230T125749Z-s2244-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125804Z-s2244-llvm-m4c does not count. unavailable: the packed file of 20261230T125804Z-s2244-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125820Z-s243-gcc-m4c does not count. unavailable: the packed file of 20261230T125820Z-s243-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125845Z-s243-llvm-m4c does not count. unavailable: the packed file of 20261230T125845Z-s243-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125904Z-s251-gcc-m4c does not count. unavailable: the packed file of 20261230T125904Z-s251-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125916Z-s251-llvm-m4c does not count. unavailable: the packed file of 20261230T125916Z-s251-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125929Z-s3251-gcc-m4c does not count. unavailable: the packed file of 20261230T125929Z-s3251-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T125952Z-s3251-llvm-m4c does not count. unavailable: the packed file of 20261230T125952Z-s3251-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130019Z-s351-gcc-m4c does not count. unavailable: the packed file of 20261230T130019Z-s351-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130408Z-s351-llvm-m4c does not count. unavailable: the packed file of 20261230T130408Z-s351-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130418Z-s452-gcc-m4c does not count. unavailable: the packed file of 20261230T130418Z-s452-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130435Z-s452-llvm-m4c does not count. unavailable: the packed file of 20261230T130435Z-s452-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130458Z-s453-gcc-m4c does not count. unavailable: the packed file of 20261230T130458Z-s453-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130515Z-s453-llvm-m4c does not count. unavailable: the packed file of 20261230T130515Z-s453-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130538Z-sum1d-gcc-m4c does not count. unavailable: the packed file of 20261230T130538Z-sum1d-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130550Z-sum1d-llvm-m4c does not count. unavailable: the packed file of 20261230T130550Z-sum1d-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130602Z-vdotr-gcc-m4c does not count. unavailable: the packed file of 20261230T130602Z-vdotr-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130613Z-vdotr-llvm-m4c does not count. unavailable: the packed file of 20261230T130613Z-vdotr-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130624Z-vpvpv-gcc-m4c does not count. unavailable: the packed file of 20261230T130624Z-vpvpv-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130637Z-vpvpv-llvm-m4c does not count. unavailable: the packed file of 20261230T130637Z-vpvpv-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130650Z-vpv-gcc-m4c does not count. unavailable: the packed file of 20261230T130650Z-vpv-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130703Z-vpv-llvm-m4c does not count. unavailable: the packed file of 20261230T130703Z-vpv-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130716Z-vpvts-gcc-m4c does not count. unavailable: the packed file of 20261230T130716Z-vpvts-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130730Z-vpvts-llvm-m4c does not count. unavailable: the packed file of 20261230T130730Z-vpvts-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130743Z-vpvtv-gcc-m4c does not count. unavailable: the packed file of 20261230T130743Z-vpvtv-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130756Z-vpvtv-llvm-m4c does not count. unavailable: the packed file of 20261230T130756Z-vpvtv-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130809Z-vtv-gcc-m4c does not count. unavailable: the packed file of 20261230T130809Z-vtv-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130822Z-vtv-llvm-m4c does not count. unavailable: the packed file of 20261230T130822Z-vtv-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130834Z-vtvtv-gcc-m4c does not count. unavailable: the packed file of 20261230T130834Z-vtvtv-gcc-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130846Z-vtvtv-llvm-m4c does not count. unavailable: the packed file of 20261230T130846Z-vtvtv-llvm-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130900Z-s000-gcc-wrong-lane-m4c does not count. unavailable: the packed file of 20261230T130900Z-s000-gcc-wrong-lane-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130909Z-vdotr-gcc-sum-m4c does not count. unavailable: the packed file of 20261230T130909Z-vdotr-gcc-sum-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130926Z-vdotr-llvm-sum-m4c does not count. unavailable: the packed file of 20261230T130926Z-vdotr-llvm-sum-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130938Z-vdotr-gcc-wrong-sum-m4c does not count. unavailable: the packed file of 20261230T130938Z-vdotr-gcc-wrong-sum-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: 20261230T130944Z-vdotr-llvm-wrong-sum-m4c does not count. unavailable: the packed file of 20261230T130944Z-vdotr-llvm-wrong-sum-m4c is not here. Commit 2d9cfecd2f27e51f82cd7dd8457cc1d8096b9fad5c28ce8c21f4c99fcd455143 has it",
+       "report: of the 2 runs of the earlier series m3, 0 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3b, 0 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3c, 0 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3d, 0 hold by today's rules. They do not count for this version",
+       "report: of the 2 runs of the earlier series m3e, 0 hold by today's rules. They do not count for this version",
+       "report: of the 64 runs of the earlier series m4, 0 hold by today's rules. They do not count for this version",
+       "report: of the 64 runs of the earlier series m4b, 0 hold by today's rules. They do not count for this version",
+       "report: all six gates are open"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {},
+   "more": {
+    "selected": [
+     "20261229T151644Z-vdotr-gcc-wrong-sum-m4",
+     null
+    ]
+   }
+  },
+  {
+   "identity": {
+    "row": "C1",
+    "test": "tests/test_saved_answers_elsewhere.py::test_c1_a_check_without_any_evidence_names_all_64_comparisons",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_saved_answers_elsewhere.py::test_c1_a_check_without_any_evidence_names_all_64_comparisons'",
+    "seconds": 2.3,
+    "command": [
+     "python parity/candidate.py check --series m4 --no-fetch --record"
+    ],
+    "exit status": [
+     1
+    ]
+   },
+   "trigger": {
+    "changed": "none of the 64 packed files is here",
+    "fixed": "the programs, the case files, the frozen record of the series, the genuine packed files, the solver, and the ledger with 64 finished runs",
+    "reached": {
+     "checked": []
+    }
+   },
+   "control and decision": {
+    "expected": "exit status 1, and each of the 64 comparisons is named",
+    "control": "the check of one comparison",
+    "on the old code": {
+     "d5bedb824545c95de61559ce25b6b85d572c57319997430318e99fd5f6b143fc": {
+      "ended": "passed",
+      "command": [
+       "python parity/candidate.py check --series m4 --no-fetch --record"
+      ],
+      "exit status": [
+       1
+      ],
+      "said": [
+       [
+        "candidate: the series m4, published in commit 68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65: 64 comparisons asked for, 64 attempts known",
+        "  1fc795b7074829d793c85ef4d773c9b99dfbcff40aacfb37029fcd0400f56a5e  parity/series/m4.json",
+        "  d9508740fb6abec49f5bc691b7a0240bc48d6bf3414055b778f1d8f23e7f1977  parity/published/m4.json",
+        "  67624afba7a02215a1eff90d69faf0d742793b0a52d82bed22b23f895b264e7c  parity/attempts/candidate/m4.json",
+        "  run by the tool with the source e63bf2e7ea28, checked by the one with 9baafd71c422 and the rules c28f12d96205",
+        "candidate: the packed file of 20261229T145727Z-s000-gcc-wrong-lane-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T145737Z-s000-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T145749Z-paper_example-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T145825Z-strlen-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T145839Z-aplas17-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T145904Z-s000-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T145915Z-s1112-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T145927Z-s1112-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T145938Z-s112-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T145953Z-s112-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150012Z-s121-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150025Z-s121-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150038Z-s1221-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150049Z-s1221-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150100Z-s122-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150115Z-s122-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150132Z-s1251-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150147Z-s1251-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150206Z-s127-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150221Z-s127-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150237Z-s1281-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150255Z-s1281-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150313Z-s1351-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150326Z-s1351-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150341Z-s162-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150353Z-s162-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150407Z-s173-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150418Z-s173-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150430Z-s176-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150535Z-s176-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150608Z-s2244-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150622Z-s2244-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150641Z-s243-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150707Z-s243-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150725Z-s251-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150739Z-s251-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150752Z-s3251-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150814Z-s3251-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T150842Z-s351-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151217Z-s351-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151228Z-s452-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151242Z-s452-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151303Z-s453-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151315Z-s453-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151334Z-sum1d-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151344Z-sum1d-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151354Z-vdotr-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151404Z-vdotr-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151414Z-vpvpv-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151426Z-vpvpv-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151437Z-vpv-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151447Z-vpv-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151458Z-vpvts-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151510Z-vpvts-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151522Z-vpvtv-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151533Z-vpvtv-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151545Z-vtv-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151557Z-vtv-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151607Z-vtvtv-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151618Z-vtvtv-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151633Z-vdotr-gcc-sum-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151644Z-vdotr-gcc-wrong-sum-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151649Z-vdotr-llvm-sum-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: the packed file of 20261229T151659Z-vdotr-llvm-wrong-sum-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+        "candidate: 0 of 64 attempts of the series m4 were judged afresh: 0 proofs, 0 differences, 0 without an answer, 0 rejected",
+        "candidate: 0 of 64 comparisons are settled, and there are 64 problems"
+       ]
+      ],
+      "reached": {
+       "checked": []
+      }
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "candidate: the series m4, published in commit 68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65: 64 comparisons asked for, 64 attempts known",
+       "  1fc795b7074829d793c85ef4d773c9b99dfbcff40aacfb37029fcd0400f56a5e  parity/series/m4.json",
+       "  d9508740fb6abec49f5bc691b7a0240bc48d6bf3414055b778f1d8f23e7f1977  parity/published/m4.json",
+       "  67624afba7a02215a1eff90d69faf0d742793b0a52d82bed22b23f895b264e7c  parity/attempts/candidate/m4.json",
+       "  run by the tool with the source e63bf2e7ea28, checked by the one with 6211c42835b4 and the rules 8a503105175d",
+       "candidate: the packed file of 20261229T145727Z-s000-gcc-wrong-lane-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T145737Z-s000-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T145749Z-paper_example-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T145825Z-strlen-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T145839Z-aplas17-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T145904Z-s000-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T145915Z-s1112-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T145927Z-s1112-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T145938Z-s112-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T145953Z-s112-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150012Z-s121-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150025Z-s121-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150038Z-s1221-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150049Z-s1221-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150100Z-s122-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150115Z-s122-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150132Z-s1251-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150147Z-s1251-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150206Z-s127-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150221Z-s127-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150237Z-s1281-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150255Z-s1281-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150313Z-s1351-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150326Z-s1351-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150341Z-s162-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150353Z-s162-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150407Z-s173-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150418Z-s173-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150430Z-s176-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150535Z-s176-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150608Z-s2244-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150622Z-s2244-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150641Z-s243-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150707Z-s243-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150725Z-s251-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150739Z-s251-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150752Z-s3251-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150814Z-s3251-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T150842Z-s351-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151217Z-s351-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151228Z-s452-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151242Z-s452-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151303Z-s453-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151315Z-s453-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151334Z-sum1d-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151344Z-sum1d-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151354Z-vdotr-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151404Z-vdotr-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151414Z-vpvpv-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151426Z-vpvpv-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151437Z-vpv-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151447Z-vpv-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151458Z-vpvts-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151510Z-vpvts-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151522Z-vpvtv-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151533Z-vpvtv-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151545Z-vtv-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151557Z-vtv-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151607Z-vtvtv-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151618Z-vtvtv-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151633Z-vdotr-gcc-sum-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151644Z-vdotr-gcc-wrong-sum-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151649Z-vdotr-llvm-sum-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the packed file of 20261229T151659Z-vdotr-llvm-wrong-sum-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of paper_example that this check could look at. 20261229T145749Z-paper_example-m4 is unavailable: the packed file of 20261229T145749Z-paper_example-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of strlen that this check could look at. 20261229T145825Z-strlen-m4 is unavailable: the packed file of 20261229T145825Z-strlen-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of aplas17 that this check could look at. 20261229T145839Z-aplas17-m4 is unavailable: the packed file of 20261229T145839Z-aplas17-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s000-gcc that this check could look at. 20261229T145737Z-s000-gcc-m4 is unavailable: the packed file of 20261229T145737Z-s000-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s000-llvm that this check could look at. 20261229T145904Z-s000-llvm-m4 is unavailable: the packed file of 20261229T145904Z-s000-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s1112-gcc that this check could look at. 20261229T145915Z-s1112-gcc-m4 is unavailable: the packed file of 20261229T145915Z-s1112-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s1112-llvm that this check could look at. 20261229T145927Z-s1112-llvm-m4 is unavailable: the packed file of 20261229T145927Z-s1112-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s112-gcc that this check could look at. 20261229T145938Z-s112-gcc-m4 is unavailable: the packed file of 20261229T145938Z-s112-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s112-llvm that this check could look at. 20261229T145953Z-s112-llvm-m4 is unavailable: the packed file of 20261229T145953Z-s112-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s121-gcc that this check could look at. 20261229T150012Z-s121-gcc-m4 is unavailable: the packed file of 20261229T150012Z-s121-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s121-llvm that this check could look at. 20261229T150025Z-s121-llvm-m4 is unavailable: the packed file of 20261229T150025Z-s121-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s1221-gcc that this check could look at. 20261229T150038Z-s1221-gcc-m4 is unavailable: the packed file of 20261229T150038Z-s1221-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s1221-llvm that this check could look at. 20261229T150049Z-s1221-llvm-m4 is unavailable: the packed file of 20261229T150049Z-s1221-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s122-gcc that this check could look at. 20261229T150100Z-s122-gcc-m4 is unavailable: the packed file of 20261229T150100Z-s122-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s122-llvm that this check could look at. 20261229T150115Z-s122-llvm-m4 is unavailable: the packed file of 20261229T150115Z-s122-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s1251-gcc that this check could look at. 20261229T150132Z-s1251-gcc-m4 is unavailable: the packed file of 20261229T150132Z-s1251-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s1251-llvm that this check could look at. 20261229T150147Z-s1251-llvm-m4 is unavailable: the packed file of 20261229T150147Z-s1251-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s127-gcc that this check could look at. 20261229T150206Z-s127-gcc-m4 is unavailable: the packed file of 20261229T150206Z-s127-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s127-llvm that this check could look at. 20261229T150221Z-s127-llvm-m4 is unavailable: the packed file of 20261229T150221Z-s127-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s1281-gcc that this check could look at. 20261229T150237Z-s1281-gcc-m4 is unavailable: the packed file of 20261229T150237Z-s1281-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s1281-llvm that this check could look at. 20261229T150255Z-s1281-llvm-m4 is unavailable: the packed file of 20261229T150255Z-s1281-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s1351-gcc that this check could look at. 20261229T150313Z-s1351-gcc-m4 is unavailable: the packed file of 20261229T150313Z-s1351-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s1351-llvm that this check could look at. 20261229T150326Z-s1351-llvm-m4 is unavailable: the packed file of 20261229T150326Z-s1351-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s162-gcc that this check could look at. 20261229T150341Z-s162-gcc-m4 is unavailable: the packed file of 20261229T150341Z-s162-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s162-llvm that this check could look at. 20261229T150353Z-s162-llvm-m4 is unavailable: the packed file of 20261229T150353Z-s162-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s173-gcc that this check could look at. 20261229T150407Z-s173-gcc-m4 is unavailable: the packed file of 20261229T150407Z-s173-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s173-llvm that this check could look at. 20261229T150418Z-s173-llvm-m4 is unavailable: the packed file of 20261229T150418Z-s173-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s176-gcc that this check could look at. 20261229T150430Z-s176-gcc-m4 is unavailable: the packed file of 20261229T150430Z-s176-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s176-llvm that this check could look at. 20261229T150535Z-s176-llvm-m4 is unavailable: the packed file of 20261229T150535Z-s176-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s2244-gcc that this check could look at. 20261229T150608Z-s2244-gcc-m4 is unavailable: the packed file of 20261229T150608Z-s2244-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s2244-llvm that this check could look at. 20261229T150622Z-s2244-llvm-m4 is unavailable: the packed file of 20261229T150622Z-s2244-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s243-gcc that this check could look at. 20261229T150641Z-s243-gcc-m4 is unavailable: the packed file of 20261229T150641Z-s243-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s243-llvm that this check could look at. 20261229T150707Z-s243-llvm-m4 is unavailable: the packed file of 20261229T150707Z-s243-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s251-gcc that this check could look at. 20261229T150725Z-s251-gcc-m4 is unavailable: the packed file of 20261229T150725Z-s251-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s251-llvm that this check could look at. 20261229T150739Z-s251-llvm-m4 is unavailable: the packed file of 20261229T150739Z-s251-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s3251-gcc that this check could look at. 20261229T150752Z-s3251-gcc-m4 is unavailable: the packed file of 20261229T150752Z-s3251-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s3251-llvm that this check could look at. 20261229T150814Z-s3251-llvm-m4 is unavailable: the packed file of 20261229T150814Z-s3251-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s351-gcc that this check could look at. 20261229T150842Z-s351-gcc-m4 is unavailable: the packed file of 20261229T150842Z-s351-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s351-llvm that this check could look at. 20261229T151217Z-s351-llvm-m4 is unavailable: the packed file of 20261229T151217Z-s351-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s452-gcc that this check could look at. 20261229T151228Z-s452-gcc-m4 is unavailable: the packed file of 20261229T151228Z-s452-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s452-llvm that this check could look at. 20261229T151242Z-s452-llvm-m4 is unavailable: the packed file of 20261229T151242Z-s452-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s453-gcc that this check could look at. 20261229T151303Z-s453-gcc-m4 is unavailable: the packed file of 20261229T151303Z-s453-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s453-llvm that this check could look at. 20261229T151315Z-s453-llvm-m4 is unavailable: the packed file of 20261229T151315Z-s453-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of sum1d-gcc that this check could look at. 20261229T151334Z-sum1d-gcc-m4 is unavailable: the packed file of 20261229T151334Z-sum1d-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of sum1d-llvm that this check could look at. 20261229T151344Z-sum1d-llvm-m4 is unavailable: the packed file of 20261229T151344Z-sum1d-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of vdotr-gcc that this check could look at. 20261229T151354Z-vdotr-gcc-m4 is unavailable: the packed file of 20261229T151354Z-vdotr-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of vdotr-llvm that this check could look at. 20261229T151404Z-vdotr-llvm-m4 is unavailable: the packed file of 20261229T151404Z-vdotr-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of vpvpv-gcc that this check could look at. 20261229T151414Z-vpvpv-gcc-m4 is unavailable: the packed file of 20261229T151414Z-vpvpv-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of vpvpv-llvm that this check could look at. 20261229T151426Z-vpvpv-llvm-m4 is unavailable: the packed file of 20261229T151426Z-vpvpv-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of vpv-gcc that this check could look at. 20261229T151437Z-vpv-gcc-m4 is unavailable: the packed file of 20261229T151437Z-vpv-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of vpv-llvm that this check could look at. 20261229T151447Z-vpv-llvm-m4 is unavailable: the packed file of 20261229T151447Z-vpv-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of vpvts-gcc that this check could look at. 20261229T151458Z-vpvts-gcc-m4 is unavailable: the packed file of 20261229T151458Z-vpvts-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of vpvts-llvm that this check could look at. 20261229T151510Z-vpvts-llvm-m4 is unavailable: the packed file of 20261229T151510Z-vpvts-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of vpvtv-gcc that this check could look at. 20261229T151522Z-vpvtv-gcc-m4 is unavailable: the packed file of 20261229T151522Z-vpvtv-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of vpvtv-llvm that this check could look at. 20261229T151533Z-vpvtv-llvm-m4 is unavailable: the packed file of 20261229T151533Z-vpvtv-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of vtv-gcc that this check could look at. 20261229T151545Z-vtv-gcc-m4 is unavailable: the packed file of 20261229T151545Z-vtv-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of vtv-llvm that this check could look at. 20261229T151557Z-vtv-llvm-m4 is unavailable: the packed file of 20261229T151557Z-vtv-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of vtvtv-gcc that this check could look at. 20261229T151607Z-vtvtv-gcc-m4 is unavailable: the packed file of 20261229T151607Z-vtvtv-gcc-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of vtvtv-llvm that this check could look at. 20261229T151618Z-vtvtv-llvm-m4 is unavailable: the packed file of 20261229T151618Z-vtvtv-llvm-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of s000-gcc-wrong-lane that this check could look at. 20261229T145727Z-s000-gcc-wrong-lane-m4 is unavailable: the packed file of 20261229T145727Z-s000-gcc-wrong-lane-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of vdotr-gcc-sum that this check could look at. 20261229T151633Z-vdotr-gcc-sum-m4 is unavailable: the packed file of 20261229T151633Z-vdotr-gcc-sum-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of vdotr-llvm-sum that this check could look at. 20261229T151649Z-vdotr-llvm-sum-m4 is unavailable: the packed file of 20261229T151649Z-vdotr-llvm-sum-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of vdotr-gcc-wrong-sum that this check could look at. 20261229T151644Z-vdotr-gcc-wrong-sum-m4 is unavailable: the packed file of 20261229T151644Z-vdotr-gcc-wrong-sum-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: the series m4 has no outcome of vdotr-llvm-wrong-sum that this check could look at. 20261229T151659Z-vdotr-llvm-wrong-sum-m4 is unavailable: the packed file of 20261229T151659Z-vdotr-llvm-wrong-sum-m4 is not here. Commit b5679c643c215b586fb3493ca1f65f14b6682d193a12e97f163cc44338c54b04 has it",
+       "candidate: 0 of 64 attempts of the series m4 were judged afresh: 0 proofs, 0 differences, 0 without an answer, 0 rejected",
+       "candidate: of 64 comparisons that were asked for, 0 have an outcome that was checked just now",
+       "candidate: 0 of 64 comparisons are settled, and there are 128 problems"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "C5",
+    "test": "tests/test_saved_answers_elsewhere.py::test_c5_a_check_names_the_comparison_whose_file_the_branch_lacks",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_saved_answers_elsewhere.py::test_c5_a_check_names_the_comparison_whose_file_the_branch_lacks'",
+    "seconds": 19.43,
+    "command": [
+     "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE python parity/candidate.py check sum1d-llvm s122-llvm --series m4",
+     "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE python parity/candidate.py check sum1d-llvm s122-llvm --series m4 --record",
+     "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE python parity/candidate.py check sum1d-llvm --series m4"
+    ],
+    "exit status": [
+     0,
+     1,
+     0
+    ]
+   },
+   "trigger": {
+    "changed": "the branch has 63 of the 64 packed files, and not 20261229T150115Z-s122-llvm-m4.tar.xz",
+    "fixed": "the programs, the case files, the frozen record of the series, the genuine packed files, the solver, and the packed file of 20261229T151344Z-sum1d-llvm-m4",
+    "reached": {
+     "without an outcome": {
+      "s122-llvm": {
+       "20261229T150115Z-s122-llvm-m4": "unavailable: the packed file of 20261229T150115Z-s122-llvm-m4 is not here. Commit 60e105b1e51e68b1bfb47f3c10e81376eff83660fee4907b2a153bd4e1243bfc has it"
+      }
+     },
+     "checked": [
+      "20261229T151344Z-sum1d-llvm-m4"
+     ],
+     "unavailable": [
+      "20261229T150115Z-s122-llvm-m4"
+     ]
+    }
+   },
+   "control and decision": {
+    "expected": "exit status 1 with the name of the comparison and of its run, and the other one is checked",
+    "control": "both files are there: exit status 0",
+    "on the old code": {
+     "d5bedb824545c95de61559ce25b6b85d572c57319997430318e99fd5f6b143fc": {
+      "ended": "failure: AssertionError: candidate: the series m4, published in commit 68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65: 1 comparisons asked for, 1 attempts known 1fc795b7074829d793c85",
+      "command": [
+       "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE python parity/candidate.py check sum1d-llvm s122-llvm --series m4",
+       "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE python parity/candidate.py check sum1d-llvm s122-llvm --series m4 --record",
+       "PYTHONPATH=src:tests/spying INVEXALIGN_SPY=FILE python parity/candidate.py check sum1d-llvm --series m4"
+      ],
+      "exit status": [
+       0,
+       1,
+       1
+      ],
+      "said": [
+       [
+        "candidate: the series m4, published in commit 68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65: 2 comparisons asked for, 2 attempts known",
+        "  1fc795b7074829d793c85ef4d773c9b99dfbcff40aacfb37029fcd0400f56a5e  parity/series/m4.json",
+        "  d9508740fb6abec49f5bc691b7a0240bc48d6bf3414055b778f1d8f23e7f1977  parity/published/m4.json",
+        "  67624afba7a02215a1eff90d69faf0d742793b0a52d82bed22b23f895b264e7c  parity/attempts/candidate/m4.json",
+        "  run by the tool with the source e63bf2e7ea28, checked by the one with 9baafd71c422 and the rules c28f12d96205",
+        "  20261229T150115Z-s122-llvm-m4: finished, EQUIVALENT",
+        "  20261229T151344Z-sum1d-llvm-m4: finished, EQUIVALENT",
+        "candidate: 2 of 2 attempts of the series m4 were judged afresh: 2 proofs, 0 differences, 0 without an answer, 0 rejected",
+        "candidate: 2 of 2 comparisons are settled, and there are 0 problems"
+       ],
+       [
+        "candidate: the series m4, published in commit 68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65: 2 comparisons asked for, 2 attempts known",
+        "  1fc795b7074829d793c85ef4d773c9b99dfbcff40aacfb37029fcd0400f56a5e  parity/series/m4.json",
+        "  0f4e55885fc254cf9abf6c8de6b90f644d134f9e3d4252d31ccdff425ccd083c  parity/published/m4.json",
+        "  67624afba7a02215a1eff90d69faf0d742793b0a52d82bed22b23f895b264e7c  parity/attempts/candidate/m4.json",
+        "  run by the tool with the source e63bf2e7ea28, checked by the one with 9baafd71c422 and the rules c28f12d96205",
+        "  20261229T151344Z-sum1d-llvm-m4: finished, EQUIVALENT",
+        "candidate: the packed file of 20261229T150115Z-s122-llvm-m4 cannot be had from evidence/m4",
+        "candidate: the packed file of 20261229T150115Z-s122-llvm-m4 is not here. Commit 7f5073f5ce32256e2fd7d28b80d30b368e217963e4d539cef0efc0180c3c4e6b has it",
+        "candidate: 1 of 2 attempts of the series m4 were judged afresh: 1 proofs, 0 differences, 0 without an answer, 0 rejected",
+        "candidate: 1 of 2 comparisons are settled, and there are 2 problems"
+       ],
+       [
+        "candidate: the series m4, published in commit 68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65: 1 comparisons asked for, 1 attempts known",
+        "  1fc795b7074829d793c85ef4d773c9b99dfbcff40aacfb37029fcd0400f56a5e  parity/series/m4.json",
+        "  0f4e55885fc254cf9abf6c8de6b90f644d134f9e3d4252d31ccdff425ccd083c  parity/published/m4.json",
+        "  67624afba7a02215a1eff90d69faf0d742793b0a52d82bed22b23f895b264e7c  parity/attempts/candidate/m4.json",
+        "  run by the tool with the source e63bf2e7ea28, checked by the one with 9baafd71c422 and the rules c28f12d96205",
+        "  20261229T151344Z-sum1d-llvm-m4: finished, EQUIVALENT",
+        "candidate: the packed file of 20261229T150115Z-s122-llvm-m4 cannot be had from evidence/m4",
+        "candidate: 1 of 1 attempts of the series m4 were judged afresh: 1 proofs, 0 differences, 0 without an answer, 0 rejected",
+        "candidate: 1 of 1 comparisons are settled, and there are 1 problems"
+       ]
+      ],
+      "reached": {
+       "without an outcome": null,
+       "checked": [
+        "20261229T151344Z-sum1d-llvm-m4"
+       ],
+       "unavailable": [
+        "20261229T150115Z-s122-llvm-m4"
+       ]
+      },
+      "started": [
+       [
+        [
+         "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+         "-I",
+         "-S",
+         "-c",
+         "import sys; sys.path.insert(0, sys.argv.pop(1)); from invexalign.cli import main; raise SystemExit(main())",
+         "/tmp/pytest-of-runner/pytest-5/test_c5_a_check_names_the_comp0/clone-0/src",
+         "recheck",
+         "/tmp/tmppywwbk0g/20261229T150115Z-s122-llvm-m4/attempts/20261229T150115Z-s122-llvm-m4/bundle",
+         "--case",
+         "/tmp/pytest-of-runner/pytest-5/test_c5_a_check_names_the_comp0/clone-0/parity/cases/s122-llvm.toml",
+         "--jobs",
+         "3",
+         "--report",
+         "/tmp/tmpn1yvdszw/check/without packages.json"
+        ],
+        [
+         "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+         "-m",
+         "invexalign.cli",
+         "recheck",
+         "/tmp/tmppywwbk0g/20261229T150115Z-s122-llvm-m4/attempts/20261229T150115Z-s122-llvm-m4/bundle",
+         "--regenerate",
+         "--case",
+         "/tmp/pytest-of-runner/pytest-5/test_c5_a_check_names_the_comp0/clone-0/parity/cases/s122-llvm.toml",
+         "--jobs",
+         "3",
+         "--report",
+         "/tmp/tmpn1yvdszw/check/from the programs.json"
+        ],
+        [
+         "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+         "-I",
+         "-S",
+         "-c",
+         "import sys; sys.path.insert(0, sys.argv.pop(1)); from invexalign.cli import main; raise SystemExit(main())",
+         "/tmp/pytest-of-runner/pytest-5/test_c5_a_check_names_the_comp0/clone-0/src",
+         "recheck",
+         "/tmp/tmppywwbk0g/20261229T151344Z-sum1d-llvm-m4/attempts/20261229T151344Z-sum1d-llvm-m4/bundle",
+         "--case",
+         "/tmp/pytest-of-runner/pytest-5/test_c5_a_check_names_the_comp0/clone-0/parity/cases/sum1d-llvm.toml",
+         "--jobs",
+         "3",
+         "--report",
+         "/tmp/tmpsi8zbalo/check/without packages.json"
+        ],
+        [
+         "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+         "-m",
+         "invexalign.cli",
+         "recheck",
+         "/tmp/tmppywwbk0g/20261229T151344Z-sum1d-llvm-m4/attempts/20261229T151344Z-sum1d-llvm-m4/bundle",
+         "--regenerate",
+         "--case",
+         "/tmp/pytest-of-runner/pytest-5/test_c5_a_check_names_the_comp0/clone-0/parity/cases/sum1d-llvm.toml",
+         "--jobs",
+         "3",
+         "--report",
+         "/tmp/tmpsi8zbalo/check/from the programs.json"
+        ]
+       ],
+       [
+        [
+         "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+         "-I",
+         "-S",
+         "-c",
+         "import sys; sys.path.insert(0, sys.argv.pop(1)); from invexalign.cli import main; raise SystemExit(main())",
+         "/tmp/pytest-of-runner/pytest-5/test_c5_a_check_names_the_comp0/clone-0/src",
+         "recheck",
+         "/tmp/tmpsrxdr5ho/20261229T151344Z-sum1d-llvm-m4/attempts/20261229T151344Z-sum1d-llvm-m4/bundle",
+         "--case",
+         "/tmp/pytest-of-runner/pytest-5/test_c5_a_check_names_the_comp0/clone-0/parity/cases/sum1d-llvm.toml",
+         "--jobs",
+         "3",
+         "--report",
+         "/tmp/tmpbz5pxm56/check/without packages.json"
+        ],
+        [
+         "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+         "-m",
+         "invexalign.cli",
+         "recheck",
+         "/tmp/tmpsrxdr5ho/20261229T151344Z-sum1d-llvm-m4/attempts/20261229T151344Z-sum1d-llvm-m4/bundle",
+         "--regenerate",
+         "--case",
+         "/tmp/pytest-of-runner/pytest-5/test_c5_a_check_names_the_comp0/clone-0/parity/cases/sum1d-llvm.toml",
+         "--jobs",
+         "3",
+         "--report",
+         "/tmp/tmpbz5pxm56/check/from the programs.json"
+        ]
+       ]
+      ]
+     }
+    },
+    "on this code": {
+     "ended": "passed",
+     "said": [
+      [
+       "candidate: the series m4, published in commit 68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65: 2 comparisons asked for, 2 attempts known",
+       "  1fc795b7074829d793c85ef4d773c9b99dfbcff40aacfb37029fcd0400f56a5e  parity/series/m4.json",
+       "  d9508740fb6abec49f5bc691b7a0240bc48d6bf3414055b778f1d8f23e7f1977  parity/published/m4.json",
+       "  67624afba7a02215a1eff90d69faf0d742793b0a52d82bed22b23f895b264e7c  parity/attempts/candidate/m4.json",
+       "  run by the tool with the source e63bf2e7ea28, checked by the one with 6211c42835b4 and the rules 8a503105175d",
+       "  20261229T150115Z-s122-llvm-m4: finished, EQUIVALENT",
+       "  20261229T151344Z-sum1d-llvm-m4: finished, EQUIVALENT",
+       "candidate: 2 of 2 attempts of the series m4 were judged afresh: 2 proofs, 0 differences, 0 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now",
+       "candidate: 2 of 2 comparisons are settled, and there are 0 problems"
+      ],
+      [
+       "candidate: the series m4, published in commit 68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65: 2 comparisons asked for, 2 attempts known",
+       "  1fc795b7074829d793c85ef4d773c9b99dfbcff40aacfb37029fcd0400f56a5e  parity/series/m4.json",
+       "  1d914b41ecc238fbfbaa24ea1c6eb90117b5b85d6daa404a46b8b46110cb5e3c  parity/published/m4.json",
+       "  67624afba7a02215a1eff90d69faf0d742793b0a52d82bed22b23f895b264e7c  parity/attempts/candidate/m4.json",
+       "  run by the tool with the source e63bf2e7ea28, checked by the one with 6211c42835b4 and the rules 8a503105175d",
+       "  20261229T151344Z-sum1d-llvm-m4: finished, EQUIVALENT",
+       "candidate: the packed file of 20261229T150115Z-s122-llvm-m4 cannot be had from evidence/m4",
+       "candidate: the packed file of 20261229T150115Z-s122-llvm-m4 is not here. Commit 60e105b1e51e68b1bfb47f3c10e81376eff83660fee4907b2a153bd4e1243bfc has it",
+       "candidate: the series m4 has no outcome of s122-llvm that this check could look at. 20261229T150115Z-s122-llvm-m4 is unavailable: the packed file of 20261229T150115Z-s122-llvm-m4 is not here. Commit 60e105b1e51e68b1bfb47f3c10e81376eff83660fee4907b2a153bd4e1243bfc has it",
+       "candidate: 1 of 2 attempts of the series m4 were judged afresh: 1 proofs, 0 differences, 0 without an answer, 0 rejected",
+       "candidate: of 2 comparisons that were asked for, 1 have an outcome that was checked just now",
+       "candidate: 1 of 2 comparisons are settled, and there are 3 problems"
+      ],
+      [
+       "candidate: the series m4, published in commit 68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65: 1 comparisons asked for, 1 attempts known",
+       "  1fc795b7074829d793c85ef4d773c9b99dfbcff40aacfb37029fcd0400f56a5e  parity/series/m4.json",
+       "  1d914b41ecc238fbfbaa24ea1c6eb90117b5b85d6daa404a46b8b46110cb5e3c  parity/published/m4.json",
+       "  67624afba7a02215a1eff90d69faf0d742793b0a52d82bed22b23f895b264e7c  parity/attempts/candidate/m4.json",
+       "  run by the tool with the source e63bf2e7ea28, checked by the one with 6211c42835b4 and the rules 8a503105175d",
+       "  20261229T151344Z-sum1d-llvm-m4: finished, EQUIVALENT",
+       "candidate: 1 of 1 attempts of the series m4 were judged afresh: 1 proofs, 0 differences, 0 without an answer, 0 rejected",
+       "candidate: of 1 comparisons that were asked for, 1 have an outcome that was checked just now",
+       "candidate: 1 of 1 comparisons are settled, and there are 0 problems"
+      ]
+     ]
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {},
+   "more": {
+    "started": [
+     [
+      [
+       "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+       "-I",
+       "-S",
+       "-c",
+       "import sys; sys.path.insert(0, sys.argv.pop(1)); from invexalign.cli import main; raise SystemExit(main())",
+       "/tmp/pytest-of-runner/pytest-4/test_c5_a_check_names_the_comp0/clone-0/src",
+       "recheck",
+       "/tmp/tmpyo7dpjxx/20261229T150115Z-s122-llvm-m4/attempts/20261229T150115Z-s122-llvm-m4/bundle",
+       "--case",
+       "/tmp/pytest-of-runner/pytest-4/test_c5_a_check_names_the_comp0/clone-0/parity/cases/s122-llvm.toml",
+       "--jobs",
+       "3",
+       "--report",
+       "/tmp/tmps995374r/check/without packages.json"
+      ],
+      [
+       "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+       "-m",
+       "invexalign.cli",
+       "recheck",
+       "/tmp/tmpyo7dpjxx/20261229T150115Z-s122-llvm-m4/attempts/20261229T150115Z-s122-llvm-m4/bundle",
+       "--regenerate",
+       "--case",
+       "/tmp/pytest-of-runner/pytest-4/test_c5_a_check_names_the_comp0/clone-0/parity/cases/s122-llvm.toml",
+       "--jobs",
+       "3",
+       "--report",
+       "/tmp/tmps995374r/check/from the programs.json"
+      ],
+      [
+       "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+       "-I",
+       "-S",
+       "-c",
+       "import sys; sys.path.insert(0, sys.argv.pop(1)); from invexalign.cli import main; raise SystemExit(main())",
+       "/tmp/pytest-of-runner/pytest-4/test_c5_a_check_names_the_comp0/clone-0/src",
+       "recheck",
+       "/tmp/tmpyo7dpjxx/20261229T151344Z-sum1d-llvm-m4/attempts/20261229T151344Z-sum1d-llvm-m4/bundle",
+       "--case",
+       "/tmp/pytest-of-runner/pytest-4/test_c5_a_check_names_the_comp0/clone-0/parity/cases/sum1d-llvm.toml",
+       "--jobs",
+       "3",
+       "--report",
+       "/tmp/tmpdagaeyud/check/without packages.json"
+      ],
+      [
+       "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+       "-m",
+       "invexalign.cli",
+       "recheck",
+       "/tmp/tmpyo7dpjxx/20261229T151344Z-sum1d-llvm-m4/attempts/20261229T151344Z-sum1d-llvm-m4/bundle",
+       "--regenerate",
+       "--case",
+       "/tmp/pytest-of-runner/pytest-4/test_c5_a_check_names_the_comp0/clone-0/parity/cases/sum1d-llvm.toml",
+       "--jobs",
+       "3",
+       "--report",
+       "/tmp/tmpdagaeyud/check/from the programs.json"
+      ]
+     ],
+     [
+      [
+       "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+       "-I",
+       "-S",
+       "-c",
+       "import sys; sys.path.insert(0, sys.argv.pop(1)); from invexalign.cli import main; raise SystemExit(main())",
+       "/tmp/pytest-of-runner/pytest-4/test_c5_a_check_names_the_comp0/clone-0/src",
+       "recheck",
+       "/tmp/tmpz2_1lnby/20261229T151344Z-sum1d-llvm-m4/attempts/20261229T151344Z-sum1d-llvm-m4/bundle",
+       "--case",
+       "/tmp/pytest-of-runner/pytest-4/test_c5_a_check_names_the_comp0/clone-0/parity/cases/sum1d-llvm.toml",
+       "--jobs",
+       "3",
+       "--report",
+       "/tmp/tmpdyfqqbrc/check/without packages.json"
+      ],
+      [
+       "/home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python",
+       "-m",
+       "invexalign.cli",
+       "recheck",
+       "/tmp/tmpz2_1lnby/20261229T151344Z-sum1d-llvm-m4/attempts/20261229T151344Z-sum1d-llvm-m4/bundle",
+       "--regenerate",
+       "--case",
+       "/tmp/pytest-of-runner/pytest-4/test_c5_a_check_names_the_comp0/clone-0/parity/cases/sum1d-llvm.toml",
+       "--jobs",
+       "3",
+       "--report",
+       "/tmp/tmpdyfqqbrc/check/from the programs.json"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_saved_answers_elsewhere.py::test_the_ledger_is_the_one_that_the_review_names",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_saved_answers_elsewhere.py::test_the_ledger_is_the_one_that_the_review_names'",
+    "seconds": 1.39
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "d5bedb824545c95de61559ce25b6b85d572c57319997430318e99fd5f6b143fc": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  }
+ ]
+}
