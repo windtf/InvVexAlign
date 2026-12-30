@@ -482,7 +482,7 @@ The controls are `test_a1_the_intact_witness_holds` and `test_a2_with_avx_one_bi
 
 The files of earlier versions know neither `fs` nor `gs`. They are about the same start as a newer file that names both, whichever of the two is replayed.
 
-**Evidence.** The merge `57e1a64`. On `012ca54`, 25 of 35 tests fail. In 23 of them the command says `reproduced` there, and in two, both with AVX, it says `not confirmed` where it has to reject the claim. The ten that pass are the controls: `test_a5a_a_conflict_about_a_signal_stands_against_a_claim`, `test_a5a_another_input_is_confirmed_next_to_the_conflict` and `test_a5b_a_partial_record_changes_nothing`.
+**Evidence.** The merge `57e1a64`. On `012ca545`, 25 of 35 tests fail. In 23 of them the command says `reproduced` there, and in two, both with AVX, it says `not confirmed` where it has to reject the claim. The ten that pass are the controls: `test_a5a_a_conflict_about_a_signal_stands_against_a_claim`, `test_a5a_another_input_is_confirmed_next_to_the_conflict` and `test_a5b_a_partial_record_changes_nothing`.
 
     make review FINDING=A5-M4
 
