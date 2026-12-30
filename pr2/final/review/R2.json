@@ -7,7 +7,7 @@
  "commits with the repair": [
   "c3f6a697206b3ba9da837a7bff457bcd41c6d9f6477b829e5614f6cef5d7418b"
  ],
- "tested commit": "f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f",
+ "tested commit": "372fc8d4c0c8bde56ce0efbbb5a63ccd33fe5067969d9546cb3536e1e3a0c802",
  "changed files in the checkout": [],
  "files of the tests": {
   "fixtures/build.py": "980d864e4e7e3b9daeebc3794e6c0899b33a9484dcaecdbe3ecc2ac84bdb91e7",
@@ -259,7 +259,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-5-0]'",
-    "seconds": 0.01
+    "seconds": 0.0
    },
    "trigger": {},
    "control and decision": {
@@ -337,7 +337,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-5-9223372036854775806]'",
-    "seconds": 0.01
+    "seconds": 0.0
    },
    "trigger": {},
    "control and decision": {
@@ -389,7 +389,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-9223372036854775807--1]'",
-    "seconds": 0.01
+    "seconds": 0.0
    },
    "trigger": {},
    "control and decision": {
@@ -519,7 +519,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_gap_means_the_same_to_both[-9223372036854775807-4]'",
-    "seconds": 0.01
+    "seconds": 0.0
    },
    "trigger": {},
    "control and decision": {
@@ -1325,7 +1325,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out[every distance but that one]'",
-    "seconds": 0.03
+    "seconds": 0.02
    },
    "trigger": {},
    "control and decision": {
@@ -1351,7 +1351,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out[every distance]'",
-    "seconds": 0.03
+    "seconds": 0.01
    },
    "trigger": {},
    "control and decision": {
@@ -1455,7 +1455,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out[where the store is]'",
-    "seconds": 0.02
+    "seconds": 0.01
    },
    "trigger": {},
    "control and decision": {
@@ -1481,7 +1481,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out[where they are]'",
-    "seconds": 0.03
+    "seconds": 0.02
    },
    "trigger": {},
    "control and decision": {
@@ -2365,7 +2365,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_the_solver_reads_the_condition_in_the_same_way'",
-    "seconds": 0.08
+    "seconds": 0.04
    },
    "trigger": {},
    "control and decision": {
@@ -2391,7 +2391,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_two_unsat_parts_never_stand_for_a_satisfiable_question[0]'",
-    "seconds": 0.9
+    "seconds": 0.61
    },
    "trigger": {},
    "control and decision": {
@@ -2417,7 +2417,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_two_unsat_parts_never_stand_for_a_satisfiable_question[1]'",
-    "seconds": 0.93
+    "seconds": 0.7
    },
    "trigger": {},
    "control and decision": {
@@ -2443,7 +2443,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_two_unsat_parts_never_stand_for_a_satisfiable_question[2]'",
-    "seconds": 0.96
+    "seconds": 0.64
    },
    "trigger": {},
    "control and decision": {
@@ -2469,7 +2469,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_two_unsat_parts_never_stand_for_a_satisfiable_question[3]'",
-    "seconds": 0.81
+    "seconds": 0.76
    },
    "trigger": {},
    "control and decision": {
@@ -2495,7 +2495,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_two_unsat_parts_never_stand_for_a_satisfiable_question[4]'",
-    "seconds": 0.65
+    "seconds": 0.68
    },
    "trigger": {},
    "control and decision": {
@@ -2521,7 +2521,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_layout.py::test_two_unsat_parts_never_stand_for_a_satisfiable_question[5]'",
-    "seconds": 0.53
+    "seconds": 0.58
    },
    "trigger": {},
    "control and decision": {
@@ -2553,7 +2553,7 @@
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=12, confirmed=12, seconds=0.39150505598809104, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=12, confirmed=12, seconds=0.31342860900622327, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -2579,7 +2579,7 @@
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=18, confirmed=18, seconds=0.4566282860105275, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=18, confirmed=18, seconds=0.34595278598862933, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -2599,7 +2599,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[aarch64-None]'",
-    "seconds": 0.7
+    "seconds": 0.63
    },
    "trigger": {},
    "control and decision": {
@@ -2625,7 +2625,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[aarch64-[[0, 1, -9223372036854775808, 9223372036854775807]]]'",
-    "seconds": 0.63
+    "seconds": 0.59
    },
    "trigger": {},
    "control and decision": {
@@ -2651,7 +2651,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[aarch64-[[0, 1, 0, 0]]]'",
-    "seconds": 0.65
+    "seconds": 0.63
    },
    "trigger": {},
    "control and decision": {
@@ -2677,7 +2677,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[aarch64-[[0, 1, 1, 1]]]'",
-    "seconds": 0.62
+    "seconds": 0.71
    },
    "trigger": {},
    "control and decision": {
@@ -2703,7 +2703,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[aarch64-[[0, 1, 1, 9223372036854775807]]]'",
-    "seconds": 0.62
+    "seconds": 0.7
    },
    "trigger": {},
    "control and decision": {
@@ -2729,7 +2729,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[aarch64-[]]'",
-    "seconds": 0.6
+    "seconds": 0.64
    },
    "trigger": {},
    "control and decision": {
@@ -2755,7 +2755,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[toy-None]'",
-    "seconds": 0.28
+    "seconds": 0.26
    },
    "trigger": {},
    "control and decision": {
@@ -2781,7 +2781,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[toy-[[0, 1, -9223372036854775808, 9223372036854775807]]]'",
-    "seconds": 0.38
+    "seconds": 0.34
    },
    "trigger": {},
    "control and decision": {
@@ -2807,7 +2807,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[toy-[[0, 1, 0, 0]]]'",
-    "seconds": 0.37
+    "seconds": 0.32
    },
    "trigger": {},
    "control and decision": {
@@ -2833,7 +2833,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[toy-[[0, 1, 1, 1]]]'",
-    "seconds": 0.36
+    "seconds": 0.34
    },
    "trigger": {},
    "control and decision": {
@@ -2859,7 +2859,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[toy-[[0, 1, 1, 9223372036854775807]]]'",
-    "seconds": 0.36
+    "seconds": 0.3
    },
    "trigger": {},
    "control and decision": {
@@ -2885,7 +2885,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[toy-[]]'",
-    "seconds": 0.34
+    "seconds": 0.33
    },
    "trigger": {},
    "control and decision": {
@@ -2911,7 +2911,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[x86_64-None]'",
-    "seconds": 0.95
+    "seconds": 0.83
    },
    "trigger": {},
    "control and decision": {
@@ -2937,7 +2937,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[x86_64-[[0, 1, -9223372036854775808, 9223372036854775807]]]'",
-    "seconds": 0.76
+    "seconds": 0.86
    },
    "trigger": {},
    "control and decision": {
@@ -3015,7 +3015,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[x86_64-[[0, 1, 1, 9223372036854775807]]]'",
-    "seconds": 0.84
+    "seconds": 0.83
    },
    "trigger": {},
    "control and decision": {
@@ -3041,7 +3041,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_layout_makes_another_order_the_same[x86_64-[]]'",
-    "seconds": 0.85
+    "seconds": 0.81
    },
    "trigger": {},
    "control and decision": {
@@ -3067,7 +3067,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_same_order_in_other_registers_is_a_proof[aarch64]'",
-    "seconds": 0.54
+    "seconds": 0.48
    },
    "trigger": {},
    "control and decision": {
@@ -3093,7 +3093,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_same_order_in_other_registers_is_a_proof[x86_64]'",
-    "seconds": 0.71
+    "seconds": 0.57
    },
    "trigger": {},
    "control and decision": {

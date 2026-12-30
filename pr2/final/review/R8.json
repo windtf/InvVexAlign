@@ -7,7 +7,7 @@
  "commits with the repair": [
   "6e378a22ce255603fa4f135b9b4f01b0b6ff918526e805bd31eb39410892cf33"
  ],
- "tested commit": "f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f",
+ "tested commit": "372fc8d4c0c8bde56ce0efbbb5a63ccd33fe5067969d9546cb3536e1e3a0c802",
  "changed files in the checkout": [],
  "files of the tests": {
   "fixtures/build.py": "980d864e4e7e3b9daeebc3794e6c0899b33a9484dcaecdbe3ecc2ac84bdb91e7",
@@ -73,7 +73,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_a_native_run_alone_does_not_confirm_such_a_difference[reads_beyond]'",
-    "seconds": 0.44
+    "seconds": 0.32
    },
    "trigger": {},
    "control and decision": {
@@ -99,7 +99,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_a_native_run_alone_does_not_confirm_such_a_difference[writes_and_restores]'",
-    "seconds": 0.31
+    "seconds": 0.27
    },
    "trigger": {},
    "control and decision": {
@@ -125,7 +125,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed[native]'",
-    "seconds": 0.13
+    "seconds": 0.08
    },
    "trigger": {},
    "control and decision": {
@@ -151,7 +151,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed[unicorn]'",
-    "seconds": 0.21
+    "seconds": 0.15
    },
    "trigger": {},
    "control and decision": {
@@ -177,7 +177,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_it_is_noticed_even_where_every_address_is_allowed[loads_twice_as_much]'",
-    "seconds": 0.12
+    "seconds": 0.06
    },
    "trigger": {},
    "control and decision": {
@@ -203,7 +203,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_it_is_noticed_even_where_every_address_is_allowed[reads_beyond]'",
-    "seconds": 0.12
+    "seconds": 0.06
    },
    "trigger": {},
    "control and decision": {
@@ -229,7 +229,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_it_is_noticed_even_where_every_address_is_allowed[writes_and_restores]'",
-    "seconds": 0.1
+    "seconds": 0.05
    },
    "trigger": {},
    "control and decision": {
@@ -261,7 +261,7 @@
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert None == ['load 4 0x50d503df48a0', 'load 8 0x7ff02c638138'] + where None = <built-in method get of dict object at 0x7fd4def55b80>('accesses') + where <built-in method ge"
+      "ended": "failure: AssertionError: assert None == ['load 4 0x50d503df48a0', 'load 8 0x7ff02c638138'] + where None = <built-in method get of dict object at 0x7f75b6e673c0>('accesses') + where <built-in method ge"
      }
     },
     "on this code": {
@@ -281,7 +281,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[loads_twice_as_much-native]'",
-    "seconds": 0.11
+    "seconds": 0.06
    },
    "trigger": {},
    "control and decision": {
@@ -307,7 +307,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[loads_twice_as_much-unicorn]'",
-    "seconds": 0.08
+    "seconds": 0.05
    },
    "trigger": {},
    "control and decision": {
@@ -333,7 +333,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[reads_beyond-native]'",
-    "seconds": 0.1
+    "seconds": 0.09
    },
    "trigger": {},
    "control and decision": {
@@ -359,7 +359,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[reads_beyond-unicorn]'",
-    "seconds": 0.09
+    "seconds": 0.08
    },
    "trigger": {},
    "control and decision": {
@@ -385,7 +385,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[writes_and_restores-native]'",
-    "seconds": 0.12
+    "seconds": 0.06
    },
    "trigger": {},
    "control and decision": {
@@ -411,7 +411,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[writes_and_restores-unicorn]'",
-    "seconds": 0.11
+    "seconds": 0.06
    },
    "trigger": {},
    "control and decision": {
@@ -437,7 +437,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_without_such_a_list_the_evidence_says_what_is_missing'",
-    "seconds": 0.18
+    "seconds": 0.19
    },
    "trigger": {},
    "control and decision": {

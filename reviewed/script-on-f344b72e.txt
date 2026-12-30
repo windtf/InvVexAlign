@@ -1,0 +1,64 @@
+$ git rev-parse HEAD
+f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f
+$ sha256sum check_sibling_replay.py
+797fdd82bbb1fb4aa6b1994389d272a8675612bf27316eb6c751112ca6c6391d  check_sibling_replay.py
+$ python3 --version
+Python 3.12.3
+$ python3 -BS check_sibling_replay.py
+
+Mode default
+PASS original explicit conflict expected 2, got 2
+PASS explicit conflict blocks saved claim expected 1, got 1
+PASS different input may confirm expected 0, got 0
+PASS consistent partial sibling expected 0, got 0
+PASS edited sibling rejected directly expected 1, got 1
+FAIL A5a fresh confirmation expected 2, got 0
+inputs: A = 0x4, B = 0x3
+  left  on lifted   {"return value": "0x7"}  as recorded
+  left  on unicorn  {"return value": "0x7"}  as recorded
+  right on lifted   {"return value": "0x20007"}  as recorded
+  right on unicorn  {"return value": "0x20007"}  as recorded
+reproduced: return value is 0x7 on the left and 0x20007 on the right
+still open: no independent engine has recorded what the left function loads and stores
+still open: no independent engine has recorded what the right function loads and stores
+FAIL A5b unlabelled conflict expected 1, got 0
+inputs: A = 0x4, B = 0x3
+  left  on lifted   {"return value": "0x7"}  as recorded
+  left  on unicorn  {"return value": "0x7"}  as recorded
+  right on lifted   {"return value": "0x20007"}  as recorded
+  right on unicorn  {"return value": "0x20007"}  as recorded
+reproduced: return value is 0x7 on the left and 0x20007 on the right
+still open: no independent engine has recorded what the left function loads and stores
+still open: no independent engine has recorded what the right function loads and stores
+
+Mode --native
+PASS original explicit conflict expected 2, got 2
+PASS explicit conflict blocks saved claim expected 1, got 1
+PASS different input may confirm expected 0, got 0
+PASS consistent partial sibling expected 0, got 0
+PASS edited sibling rejected directly expected 1, got 1
+FAIL A5a fresh confirmation expected 2, got 0
+inputs: A = 0x4, B = 0x3
+  left  on lifted   {"return value": "0x7"}  as recorded
+  left  on unicorn  {"return value": "0x7"}  as recorded
+  left  on native   {"return value": "0x7"}  as recorded
+  right on lifted   {"return value": "0x20007"}  as recorded
+  right on unicorn  {"return value": "0x20007"}  as recorded
+  right on native   {"return value": "0x20007"}  as recorded
+reproduced: return value is 0x7 on the left and 0x20007 on the right
+still open: no independent engine has recorded what the left function loads and stores
+still open: no independent engine has recorded what the right function loads and stores
+FAIL A5b unlabelled conflict expected 1, got 0
+inputs: A = 0x4, B = 0x3
+  left  on lifted   {"return value": "0x7"}  as recorded
+  left  on unicorn  {"return value": "0x7"}  as recorded
+  left  on native   {"return value": "0x7"}  as recorded
+  right on lifted   {"return value": "0x20007"}  as recorded
+  right on unicorn  {"return value": "0x20007"}  as recorded
+  right on native   {"return value": "0x20007"}  as recorded
+reproduced: return value is 0x7 on the left and 0x20007 on the right
+still open: no independent engine has recorded what the left function loads and stores
+still open: no independent engine has recorded what the right function loads and stores
+
+Failed decisions 4 of 4. All 10 controls passed.
+exit status 1

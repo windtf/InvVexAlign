@@ -7,7 +7,7 @@
  "commits with the repair": [
   "c2f69e027893e508876946d5b5cc959a2b67ea36eb035c6b2a3616d26f1858f0"
  ],
- "tested commit": "f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f",
+ "tested commit": "372fc8d4c0c8bde56ce0efbbb5a63ccd33fe5067969d9546cb3536e1e3a0c802",
  "changed files in the checkout": [],
  "files of the tests": {
   "tests/records.py": "6f7978e6a7ddeae91a4c57020d9ba145186364946ddb6a83f338a4f4d2b2a373",
@@ -89,7 +89,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_1_the_reviewers_script[equal]'",
-    "seconds": 0.99,
+    "seconds": 0.92,
     "command": "PYTHONPATH=src python -S tests/unaligned/check_empty_alignment.py",
     "exit status": 0
    },
@@ -173,7 +173,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_2_and_4_a_proof_without_a_graph_is_refused[first-loops-no-graph-clean]'",
-    "seconds": 0.26,
+    "seconds": 0.23,
     "command": "PYTHONPATH=src python -S -m invexalign.cli recheck tests/unaligned/first-loops-no-graph --case cases/bitflip-x86.toml",
     "exit status": 1
    },
@@ -254,7 +254,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_2_and_4_a_proof_without_a_graph_is_refused[first-loops-no-graph-full]'",
-    "seconds": 2.68,
+    "seconds": 2.93,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck tests/unaligned/first-loops-no-graph --case cases/bitflip-x86.toml --regenerate",
     "exit status": 1
    },
@@ -350,7 +350,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_2_and_4_a_proof_without_a_graph_is_refused[first-one-bit-no-graph-clean]'",
-    "seconds": 0.17,
+    "seconds": 0.36,
     "command": "PYTHONPATH=src python -S -m invexalign.cli recheck tests/unaligned/first-one-bit-no-graph --case cases/mix-one-bit.toml",
     "exit status": 1
    },
@@ -380,7 +380,7 @@
        "  1 of 1 obligations hold. All were worked out again from the block semantics, the graph and the invariants",
        "  equivalence: proved",
        "  termination: proved",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/mix-one-bit.toml"
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/mix-one-bit.toml"
       ],
       "reached": {
        "edges": 0,
@@ -429,7 +429,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_2_and_4_a_proof_without_a_graph_is_refused[first-one-bit-no-graph-full]'",
-    "seconds": 1.48,
+    "seconds": 2.28,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck tests/unaligned/first-one-bit-no-graph --case cases/mix-one-bit.toml --regenerate",
     "exit status": 1
    },
@@ -459,7 +459,7 @@
        "  1 of 1 obligations hold. All were worked out again from the block semantics, the graph and the invariants",
        "  equivalence: proved",
        "  termination: proved",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/mix-one-bit.toml"
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/mix-one-bit.toml"
       ],
       "reached": {
        "edges": 0,
@@ -523,7 +523,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_2_and_4_a_proof_without_a_graph_is_refused[first-same-no-graph-clean]'",
-    "seconds": 0.23,
+    "seconds": 0.2,
     "command": "PYTHONPATH=src python -S -m invexalign.cli recheck tests/unaligned/first-same-no-graph --case cases/mix-x86.toml",
     "exit status": 1
    },
@@ -553,7 +553,7 @@
        "  1 of 1 obligations hold. All were worked out again from the block semantics, the graph and the invariants",
        "  equivalence: proved",
        "  termination: proved",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/mix-x86.toml"
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/mix-x86.toml"
       ],
       "reached": {
        "edges": 0,
@@ -602,7 +602,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_2_and_4_a_proof_without_a_graph_is_refused[first-same-no-graph-full]'",
-    "seconds": 2.28,
+    "seconds": 2.51,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck tests/unaligned/first-same-no-graph --case cases/mix-x86.toml --regenerate",
     "exit status": 1
    },
@@ -632,7 +632,7 @@
        "  1 of 1 obligations hold. All were worked out again from the block semantics, the graph and the invariants",
        "  equivalence: proved",
        "  termination: proved",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/mix-x86.toml"
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/mix-x86.toml"
       ],
       "reached": {
        "edges": 0,
@@ -696,7 +696,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_2_and_4_a_proof_without_a_graph_is_refused[second-loops-historical-no-graph-clean]'",
-    "seconds": 0.31,
+    "seconds": 0.28,
     "command": "PYTHONPATH=src python -S -m invexalign.cli recheck tests/unaligned/second-loops-historical-no-graph --case tests/unaligned/cases/loops-historical.toml",
     "exit status": 1
    },
@@ -778,7 +778,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_2_and_4_a_proof_without_a_graph_is_refused[second-loops-historical-no-graph-full]'",
-    "seconds": 1.76,
+    "seconds": 2.37,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck tests/unaligned/second-loops-historical-no-graph --case tests/unaligned/cases/loops-historical.toml --regenerate",
     "exit status": 1
    },
@@ -875,7 +875,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_2_and_4_a_proof_without_a_graph_is_refused[second-loops-no-graph-clean]'",
-    "seconds": 0.17,
+    "seconds": 0.29,
     "command": "PYTHONPATH=src python -S -m invexalign.cli recheck tests/unaligned/second-loops-no-graph --case cases/bitflip-x86.toml",
     "exit status": 1
    },
@@ -906,7 +906,7 @@
        "  10 of 10 obligations hold. All were worked out again from the block semantics, the graph and the invariants",
        "  equivalence: proved",
        "  termination: proved",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/bitflip-x86.toml"
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/bitflip-x86.toml"
       ],
       "reached": {
        "edges": 0,
@@ -956,7 +956,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_2_and_4_a_proof_without_a_graph_is_refused[second-loops-no-graph-full]'",
-    "seconds": 1.76,
+    "seconds": 3.96,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck tests/unaligned/second-loops-no-graph --case cases/bitflip-x86.toml --regenerate",
     "exit status": 1
    },
@@ -987,7 +987,7 @@
        "  10 of 10 obligations hold. All were worked out again from the block semantics, the graph and the invariants",
        "  equivalence: proved",
        "  termination: proved",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/bitflip-x86.toml"
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/bitflip-x86.toml"
       ],
       "reached": {
        "edges": 0,
@@ -1227,7 +1227,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_2_and_4_a_proof_without_a_graph_is_refused[second-one-bit-no-graph-clean]'",
-    "seconds": 0.23,
+    "seconds": 0.26,
     "command": "PYTHONPATH=src python -S -m invexalign.cli recheck tests/unaligned/second-one-bit-no-graph --case cases/mix-one-bit.toml",
     "exit status": 1
    },
@@ -1257,7 +1257,7 @@
        "  1 of 1 obligations hold. All were worked out again from the block semantics, the graph and the invariants",
        "  equivalence: proved",
        "  termination: proved",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/mix-one-bit.toml"
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/mix-one-bit.toml"
       ],
       "reached": {
        "edges": 0,
@@ -1306,7 +1306,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_2_and_4_a_proof_without_a_graph_is_refused[second-one-bit-no-graph-full]'",
-    "seconds": 1.68,
+    "seconds": 1.61,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck tests/unaligned/second-one-bit-no-graph --case cases/mix-one-bit.toml --regenerate",
     "exit status": 1
    },
@@ -1336,7 +1336,7 @@
        "  1 of 1 obligations hold. All were worked out again from the block semantics, the graph and the invariants",
        "  equivalence: proved",
        "  termination: proved",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/mix-one-bit.toml"
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/mix-one-bit.toml"
       ],
       "reached": {
        "edges": 0,
@@ -1400,7 +1400,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_2_and_4_a_proof_without_a_graph_is_refused[second-same-historical-no-graph-clean]'",
-    "seconds": 0.18,
+    "seconds": 0.27,
     "command": "PYTHONPATH=src python -S -m invexalign.cli recheck tests/unaligned/second-same-historical-no-graph --case tests/unaligned/cases/same-historical.toml",
     "exit status": 1
    },
@@ -1480,7 +1480,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_2_and_4_a_proof_without_a_graph_is_refused[second-same-historical-no-graph-full]'",
-    "seconds": 1.57,
+    "seconds": 3.34,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck tests/unaligned/second-same-historical-no-graph --case tests/unaligned/cases/same-historical.toml --regenerate",
     "exit status": 1
    },
@@ -1605,7 +1605,7 @@
        "  1 of 1 obligations hold. All were worked out again from the block semantics, the graph and the invariants",
        "  equivalence: proved",
        "  termination: proved",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/mix-x86.toml"
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/mix-x86.toml"
       ],
       "reached": {
        "edges": 0,
@@ -1654,7 +1654,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_2_and_4_a_proof_without_a_graph_is_refused[second-same-no-graph-full]'",
-    "seconds": 1.49,
+    "seconds": 1.7,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck tests/unaligned/second-same-no-graph --case cases/mix-x86.toml --regenerate",
     "exit status": 1
    },
@@ -1684,7 +1684,7 @@
        "  1 of 1 obligations hold. All were worked out again from the block semantics, the graph and the invariants",
        "  equivalence: proved",
        "  termination: proved",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/mix-x86.toml"
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/mix-x86.toml"
       ],
       "reached": {
        "edges": 0,
@@ -1748,7 +1748,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_3_a_graph_that_no_run_enters_is_refused[second-loops-historical-no-beginning-clean]'",
-    "seconds": 0.19,
+    "seconds": 0.22,
     "command": "PYTHONPATH=src python -S -m invexalign.cli recheck tests/unaligned/second-loops-historical-no-beginning --case tests/unaligned/cases/loops-historical.toml",
     "exit status": 1
    },
@@ -1770,7 +1770,7 @@
       "exit status": 1,
       "said": [
        "  the graph has no edge from the start",
-       "REJECTED: /tmp/tmpoxkuuwmm/b49470e3/tests/unaligned/second-loops-historical-no-beginning does not support its verdict"
+       "REJECTED: /tmp/tmpu99ohjhp/b49470e3/tests/unaligned/second-loops-historical-no-beginning does not support its verdict"
       ],
       "reached": {
        "edges": 2,
@@ -1809,7 +1809,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_3_a_graph_that_no_run_enters_is_refused[second-loops-historical-no-beginning-full]'",
-    "seconds": 1.69,
+    "seconds": 3.23,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck tests/unaligned/second-loops-historical-no-beginning --case tests/unaligned/cases/loops-historical.toml --regenerate",
     "exit status": 1
    },
@@ -1831,7 +1831,7 @@
       "exit status": 1,
       "said": [
        "  the graph has no edge from the start",
-       "REJECTED: /tmp/tmpoxkuuwmm/b49470e3/tests/unaligned/second-loops-historical-no-beginning does not support its verdict"
+       "REJECTED: /tmp/tmpu99ohjhp/b49470e3/tests/unaligned/second-loops-historical-no-beginning does not support its verdict"
       ],
       "reached": {
        "edges": 2,
@@ -1885,7 +1885,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_3_a_graph_that_no_run_enters_is_refused[second-loops-no-beginning-clean]'",
-    "seconds": 0.3,
+    "seconds": 0.44,
     "command": "PYTHONPATH=src python -S -m invexalign.cli recheck tests/unaligned/second-loops-no-beginning --case cases/bitflip-x86.toml",
     "exit status": 1
    },
@@ -1907,7 +1907,7 @@
       "exit status": 1,
       "said": [
        "  the graph has no edge from the start",
-       "REJECTED: /tmp/tmpoxkuuwmm/b49470e3/tests/unaligned/second-loops-no-beginning does not support its verdict"
+       "REJECTED: /tmp/tmpu99ohjhp/b49470e3/tests/unaligned/second-loops-no-beginning does not support its verdict"
       ],
       "reached": {
        "edges": 2,
@@ -1946,7 +1946,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_3_a_graph_that_no_run_enters_is_refused[second-loops-no-beginning-full]'",
-    "seconds": 1.94,
+    "seconds": 2.59,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck tests/unaligned/second-loops-no-beginning --case cases/bitflip-x86.toml --regenerate",
     "exit status": 1
    },
@@ -1968,7 +1968,7 @@
       "exit status": 1,
       "said": [
        "  the graph has no edge from the start",
-       "REJECTED: /tmp/tmpoxkuuwmm/b49470e3/tests/unaligned/second-loops-no-beginning does not support its verdict"
+       "REJECTED: /tmp/tmpu99ohjhp/b49470e3/tests/unaligned/second-loops-no-beginning does not support its verdict"
       ],
       "reached": {
        "edges": 2,
@@ -2022,7 +2022,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_3_a_name_a_target_or_an_island_is_no_beginning'",
-    "seconds": 0.01
+    "seconds": 0.03
    },
    "trigger": {
     "changed": "three graphs that no edge enters from the start",
@@ -2072,7 +2072,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_3_a_way_on_that_the_graph_leaves_out_is_found[second-loops-historical-path-left-out-clean]'",
-    "seconds": 19.38,
+    "seconds": 38.93,
     "command": "PYTHONPATH=src python -S -m invexalign.cli recheck tests/unaligned/second-loops-historical-path-left-out --case tests/unaligned/cases/loops-historical.toml",
     "exit status": 1
    },
@@ -2113,7 +2113,7 @@
       "said": [
        "  coverage-n1-1 needs unsat and got sat, so there is no proof of equivalence",
        "  the claims in result.json are not the ones that follow from the answers in the index",
-       "REJECTED: /tmp/tmpoxkuuwmm/b49470e3/tests/unaligned/second-loops-historical-path-left-out does not support its verdict"
+       "REJECTED: /tmp/tmpu99ohjhp/b49470e3/tests/unaligned/second-loops-historical-path-left-out does not support its verdict"
       ],
       "reached": {
        "coverage-n1-1": "sat",
@@ -2158,7 +2158,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_3_a_way_on_that_the_graph_leaves_out_is_found[second-loops-historical-path-left-out-full]'",
-    "seconds": 22.82,
+    "seconds": 53.77,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck tests/unaligned/second-loops-historical-path-left-out --case tests/unaligned/cases/loops-historical.toml --regenerate",
     "exit status": 1
    },
@@ -2199,7 +2199,7 @@
       "said": [
        "  coverage-n1-1 needs unsat and got sat, so there is no proof of equivalence",
        "  the claims in result.json are not the ones that follow from the answers in the index",
-       "REJECTED: /tmp/tmpoxkuuwmm/b49470e3/tests/unaligned/second-loops-historical-path-left-out does not support its verdict"
+       "REJECTED: /tmp/tmpu99ohjhp/b49470e3/tests/unaligned/second-loops-historical-path-left-out does not support its verdict"
       ],
       "reached": {
        "coverage-n1-1": "sat",
@@ -2259,7 +2259,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_3_a_way_on_that_the_graph_leaves_out_is_found[second-loops-path-left-out-clean]'",
-    "seconds": 16.67,
+    "seconds": 30.31,
     "command": "PYTHONPATH=src python -S -m invexalign.cli recheck tests/unaligned/second-loops-path-left-out --case cases/bitflip-x86.toml",
     "exit status": 1
    },
@@ -2300,7 +2300,7 @@
       "said": [
        "  coverage-n1-1 needs unsat and got sat, so there is no proof of equivalence",
        "  the claims in result.json are not the ones that follow from the answers in the index",
-       "REJECTED: /tmp/tmpoxkuuwmm/b49470e3/tests/unaligned/second-loops-path-left-out does not support its verdict"
+       "REJECTED: /tmp/tmpu99ohjhp/b49470e3/tests/unaligned/second-loops-path-left-out does not support its verdict"
       ],
       "reached": {
        "coverage-n1-1": "sat",
@@ -2345,7 +2345,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_3_a_way_on_that_the_graph_leaves_out_is_found[second-loops-path-left-out-full]'",
-    "seconds": 19.43,
+    "seconds": 34.57,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck tests/unaligned/second-loops-path-left-out --case cases/bitflip-x86.toml --regenerate",
     "exit status": 1
    },
@@ -2386,7 +2386,7 @@
       "said": [
        "  coverage-n1-1 needs unsat and got sat, so there is no proof of equivalence",
        "  the claims in result.json are not the ones that follow from the answers in the index",
-       "REJECTED: /tmp/tmpoxkuuwmm/b49470e3/tests/unaligned/second-loops-path-left-out does not support its verdict"
+       "REJECTED: /tmp/tmpu99ohjhp/b49470e3/tests/unaligned/second-loops-path-left-out does not support its verdict"
       ],
       "reached": {
        "coverage-n1-1": "sat",
@@ -2446,7 +2446,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-historical-whole-a finished proof]'",
-    "seconds": 23.59
+    "seconds": 39.23
    },
    "trigger": {
     "changed": "a finished proof",
@@ -2499,7 +2499,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-historical-whole-a graph that nobody has checked]'",
-    "seconds": 0.06
+    "seconds": 0.04
    },
    "trigger": {
     "changed": "a graph that nobody has checked",
@@ -2552,7 +2552,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-historical-whole-a graph without a beginning]'",
-    "seconds": 0.03
+    "seconds": 0.02
    },
    "trigger": {
     "changed": "a graph without a beginning",
@@ -2658,7 +2658,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-historical-whole-no graph]'",
-    "seconds": 0.0
+    "seconds": 0.01
    },
    "trigger": {
     "changed": "no graph",
@@ -2711,7 +2711,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-whole-a finished proof]'",
-    "seconds": 24.92
+    "seconds": 48.26
    },
    "trigger": {
     "changed": "a finished proof",
@@ -2762,7 +2762,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-whole-a graph that nobody has checked]'",
-    "seconds": 0.04
+    "seconds": 0.07
    },
    "trigger": {
     "changed": "a graph that nobody has checked",
@@ -2813,7 +2813,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-whole-a graph without a beginning]'",
-    "seconds": 0.02
+    "seconds": 0.04
    },
    "trigger": {
     "changed": "a graph without a beginning",
@@ -2966,7 +2966,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-same-whole-a finished proof]'",
-    "seconds": 0.2
+    "seconds": 0.47
    },
    "trigger": {
     "changed": "a finished proof",
@@ -3170,8 +3170,8 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_a_run_without_a_graph_keeps_its_verdict[empty-contract-clean]'",
-    "seconds": 2.24,
-    "command": "PYTHONPATH=src python -S -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-10/graphless0/empty-contract --case cases/empty-contract.toml",
+    "seconds": 2.87,
+    "command": "PYTHONPATH=src python -S -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-11/graphless0/empty-contract --case cases/empty-contract.toml",
     "exit status": 0
    },
    "trigger": {
@@ -3196,13 +3196,13 @@
     "on the old code": {
      "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f": {
       "ended": "passed",
-      "command": "PYTHONPATH=src python -S -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-11/graphless0/empty-contract --case cases/empty-contract.toml",
+      "command": "PYTHONPATH=src python -S -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-10/graphless0/empty-contract --case cases/empty-contract.toml",
       "exit status": 0,
       "said": [
        "UNKNOWN: the contract is vacuous or too narrow, no input shows that some input satisfies the contract",
        "ACCEPTED: UNKNOWN",
        "  10 of 10 questions got the recorded answer from bitwuzla 0.11.1",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/empty-contract.toml",
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/empty-contract.toml",
        "  the binaries were not lifted again (use --regenerate for that)"
       ],
       "reached": {
@@ -3245,8 +3245,8 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_a_run_without_a_graph_keeps_its_verdict[empty-contract-full]'",
-    "seconds": 2.04,
-    "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-10/graphless0/empty-contract --case cases/empty-contract.toml --regenerate",
+    "seconds": 2.14,
+    "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-11/graphless0/empty-contract --case cases/empty-contract.toml --regenerate",
     "exit status": 0
    },
    "trigger": {
@@ -3271,13 +3271,13 @@
     "on the old code": {
      "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f": {
       "ended": "passed",
-      "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-11/graphless0/empty-contract --case cases/empty-contract.toml --regenerate",
+      "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-10/graphless0/empty-contract --case cases/empty-contract.toml --regenerate",
       "exit status": 0,
       "said": [
        "UNKNOWN: the contract is vacuous or too narrow, no input shows that some input satisfies the contract",
        "ACCEPTED: UNKNOWN",
        "  10 of 10 questions got the recorded answer from bitwuzla 0.11.1",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/empty-contract.toml",
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/empty-contract.toml",
        "  the binaries were lifted again and gave the same semantics"
       ],
       "reached": {
@@ -3320,8 +3320,8 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_a_run_without_a_graph_keeps_its_verdict[mix-one-bit-clean]'",
-    "seconds": 2.04,
-    "command": "PYTHONPATH=src python -S -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-10/graphless2/mix-one-bit --case cases/mix-one-bit.toml",
+    "seconds": 2.52,
+    "command": "PYTHONPATH=src python -S -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-11/graphless2/mix-one-bit --case cases/mix-one-bit.toml",
     "exit status": 2
    },
    "trigger": {
@@ -3346,13 +3346,13 @@
     "on the old code": {
      "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f": {
       "ended": "passed",
-      "command": "PYTHONPATH=src python -S -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-11/graphless2/mix-one-bit --case cases/mix-one-bit.toml",
+      "command": "PYTHONPATH=src python -S -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-10/graphless2/mix-one-bit --case cases/mix-one-bit.toml",
       "exit status": 2,
       "said": [
        "DIFFERENT: with X = 3, Y = 0xffffffff, return value is 0xfffffffc on the left and 0xfffdfffc on the right",
        "ACCEPTED: DIFFERENT",
        "  1 of 1 questions got the recorded answer from bitwuzla 0.11.1",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/mix-one-bit.toml",
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/mix-one-bit.toml",
        "  the binaries were not lifted again (use --regenerate for that)",
        "  UNCONFIRMED: the lifted functions differ as recorded, but no independent engine has run the left function (there is no engine for it)"
       ],
@@ -3397,8 +3397,8 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_a_run_without_a_graph_keeps_its_verdict[mix-one-bit-full]'",
-    "seconds": 1.76,
-    "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-10/graphless2/mix-one-bit --case cases/mix-one-bit.toml --regenerate",
+    "seconds": 1.77,
+    "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-11/graphless2/mix-one-bit --case cases/mix-one-bit.toml --regenerate",
     "exit status": 0
    },
    "trigger": {
@@ -3423,13 +3423,13 @@
     "on the old code": {
      "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f": {
       "ended": "passed",
-      "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-11/graphless2/mix-one-bit --case cases/mix-one-bit.toml --regenerate",
+      "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-10/graphless2/mix-one-bit --case cases/mix-one-bit.toml --regenerate",
       "exit status": 0,
       "said": [
        "DIFFERENT: with X = 3, Y = 0xffffffff, return value is 0xfffffffc on the left and 0xfffdfffc on the right",
        "ACCEPTED: DIFFERENT",
        "  1 of 1 questions got the recorded answer from bitwuzla 0.11.1",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/mix-one-bit.toml",
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/mix-one-bit.toml",
        "  the binaries were lifted again and gave the same semantics",
        "  the difference was run again and confirmed on both sides"
       ],
@@ -3474,8 +3474,8 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_a_run_without_a_graph_keeps_its_verdict[past-the-end-clean]'",
-    "seconds": 2.7,
-    "command": "PYTHONPATH=src python -S -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-10/graphless1/past-the-end --case cases/past-the-end.toml",
+    "seconds": 3.14,
+    "command": "PYTHONPATH=src python -S -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-11/graphless1/past-the-end --case cases/past-the-end.toml",
     "exit status": 0
    },
    "trigger": {
@@ -3500,13 +3500,13 @@
     "on the old code": {
      "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f": {
       "ended": "passed",
-      "command": "PYTHONPATH=src python -S -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-11/graphless1/past-the-end --case cases/past-the-end.toml",
+      "command": "PYTHONPATH=src python -S -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-10/graphless1/past-the-end --case cases/past-the-end.toml",
       "exit status": 0,
       "said": [
        "UNKNOWN: safety failure in flip_pairs_past_end with B = 0x45dbb1a8fff0, N = 0: store of 4 bytes at +0x2c touches 0x45dbb1a8fff0, outside the public region",
        "ACCEPTED: UNKNOWN",
        "  10 of 10 questions got the recorded answer from bitwuzla 0.11.1",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/past-the-end.toml",
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/past-the-end.toml",
        "  the binaries were not lifted again (use --regenerate for that)"
       ],
       "reached": {
@@ -3549,8 +3549,8 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_a_run_without_a_graph_keeps_its_verdict[past-the-end-full]'",
-    "seconds": 1.88,
-    "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-10/graphless1/past-the-end --case cases/past-the-end.toml --regenerate",
+    "seconds": 2.02,
+    "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-11/graphless1/past-the-end --case cases/past-the-end.toml --regenerate",
     "exit status": 0
    },
    "trigger": {
@@ -3575,13 +3575,13 @@
     "on the old code": {
      "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f": {
       "ended": "passed",
-      "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-11/graphless1/past-the-end --case cases/past-the-end.toml --regenerate",
+      "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-10/graphless1/past-the-end --case cases/past-the-end.toml --regenerate",
       "exit status": 0,
       "said": [
        "UNKNOWN: safety failure in flip_pairs_past_end with B = 0x45dbb1a8fff0, N = 0: store of 4 bytes at +0x2c touches 0x45dbb1a8fff0, outside the public region",
        "ACCEPTED: UNKNOWN",
        "  10 of 10 questions got the recorded answer from bitwuzla 0.11.1",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/past-the-end.toml",
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/past-the-end.toml",
        "  the binaries were lifted again and gave the same semantics"
       ],
       "reached": {
@@ -3624,7 +3624,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_an_intact_proof_is_accepted[second-loops-historical-whole-clean]'",
-    "seconds": 26.74,
+    "seconds": 37.34,
     "command": "PYTHONPATH=src python -S -m invexalign.cli recheck tests/unaligned/second-loops-historical-whole --case tests/unaligned/cases/loops-historical.toml",
     "exit status": 0
    },
@@ -3693,7 +3693,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_an_intact_proof_is_accepted[second-loops-historical-whole-full]'",
-    "seconds": 27.05,
+    "seconds": 47.4,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck tests/unaligned/second-loops-historical-whole --case tests/unaligned/cases/loops-historical.toml --regenerate",
     "exit status": 0
    },
@@ -3777,7 +3777,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_an_intact_proof_is_accepted[second-loops-whole-clean]'",
-    "seconds": 22.45,
+    "seconds": 32.28,
     "command": "PYTHONPATH=src python -S -m invexalign.cli recheck tests/unaligned/second-loops-whole --case cases/bitflip-x86.toml",
     "exit status": 0
    },
@@ -3801,7 +3801,7 @@
        "  113 of 113 obligations hold. All were worked out again from the block semantics, the graph and the invariants",
        "  equivalence: proved",
        "  termination: proved",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/bitflip-x86.toml"
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/bitflip-x86.toml"
       ],
       "reached": {
        "edges": 6,
@@ -3845,7 +3845,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_an_intact_proof_is_accepted[second-loops-whole-full]'",
-    "seconds": 24.37,
+    "seconds": 25.16,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck tests/unaligned/second-loops-whole --case cases/bitflip-x86.toml --regenerate",
     "exit status": 0
    },
@@ -3869,7 +3869,7 @@
        "  113 of 113 obligations hold. All were worked out again from the block semantics, the graph and the invariants",
        "  equivalence: proved",
        "  termination: proved",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/bitflip-x86.toml"
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/bitflip-x86.toml"
       ],
       "reached": {
        "edges": 6,
@@ -3928,7 +3928,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_an_intact_proof_is_accepted[second-same-historical-whole-clean]'",
-    "seconds": 0.39,
+    "seconds": 1.02,
     "command": "PYTHONPATH=src python -S -m invexalign.cli recheck tests/unaligned/second-same-historical-whole --case tests/unaligned/cases/same-historical.toml",
     "exit status": 0
    },
@@ -3997,7 +3997,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_an_intact_proof_is_accepted[second-same-historical-whole-full]'",
-    "seconds": 1.94,
+    "seconds": 2.38,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck tests/unaligned/second-same-historical-whole --case tests/unaligned/cases/same-historical.toml --regenerate",
     "exit status": 0
    },
@@ -4081,7 +4081,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_an_intact_proof_is_accepted[second-same-whole-clean]'",
-    "seconds": 0.37,
+    "seconds": 0.55,
     "command": "PYTHONPATH=src python -S -m invexalign.cli recheck tests/unaligned/second-same-whole --case cases/mix-x86.toml",
     "exit status": 0
    },
@@ -4105,7 +4105,7 @@
        "  11 of 11 obligations hold. All were worked out again from the block semantics, the graph and the invariants",
        "  equivalence: proved",
        "  termination: proved",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/mix-x86.toml"
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/mix-x86.toml"
       ],
       "reached": {
        "edges": 1,
@@ -4149,7 +4149,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_an_intact_proof_is_accepted[second-same-whole-full]'",
-    "seconds": 1.87,
+    "seconds": 2.31,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck tests/unaligned/second-same-whole --case cases/mix-x86.toml --regenerate",
     "exit status": 0
    },
@@ -4173,7 +4173,7 @@
        "  11 of 11 obligations hold. All were worked out again from the block semantics, the graph and the invariants",
        "  equivalence: proved",
        "  termination: proved",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/mix-x86.toml"
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/mix-x86.toml"
       ],
       "reached": {
        "edges": 1,
@@ -4232,7 +4232,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_an_open_claim_about_termination_stays_open[clean]'",
-    "seconds": 20.78,
+    "seconds": 23.28,
     "command": "PYTHONPATH=src python -S -m invexalign.cli recheck tests/unaligned/second-loops-open-termination --case cases/bitflip-x86.toml",
     "exit status": 0
    },
@@ -4252,7 +4252,7 @@
        "  111 of 111 obligations hold. All were worked out again from the block semantics, the graph and the invariants",
        "  equivalence: proved",
        "  termination: not proved, because no number falls along e4",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/bitflip-x86.toml"
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/bitflip-x86.toml"
       ]
      }
     },
@@ -4291,7 +4291,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_an_open_claim_about_termination_stays_open[full]'",
-    "seconds": 20.93,
+    "seconds": 31.35,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck tests/unaligned/second-loops-open-termination --case cases/bitflip-x86.toml --regenerate",
     "exit status": 0
    },
@@ -4311,7 +4311,7 @@
        "  111 of 111 obligations hold. All were worked out again from the block semantics, the graph and the invariants",
        "  equivalence: proved",
        "  termination: not proved, because no number falls along e4",
-       "  the question is the one of /tmp/tmpoxkuuwmm/b49470e3/cases/bitflip-x86.toml"
+       "  the question is the one of /tmp/tmpu99ohjhp/b49470e3/cases/bitflip-x86.toml"
       ]
      }
     },
@@ -4365,7 +4365,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_the_first_two_proofs_still_hold[bitflip-cross-clean]'",
-    "seconds": 6.93,
+    "seconds": 7.02,
     "command": "PYTHONPATH=src python -S -m invexalign.cli recheck proofs/bitflip-cross --case cases/bitflip-cross.toml",
     "exit status": 0
    },
@@ -4414,7 +4414,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_the_first_two_proofs_still_hold[bitflip-cross-full]'",
-    "seconds": 9.41,
+    "seconds": 12.49,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck proofs/bitflip-cross --case cases/bitflip-cross.toml --regenerate",
     "exit status": 0
    },
@@ -4463,7 +4463,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_the_first_two_proofs_still_hold[bitflip-x86-clean]'",
-    "seconds": 14.07,
+    "seconds": 14.32,
     "command": "PYTHONPATH=src python -S -m invexalign.cli recheck proofs/bitflip-x86 --case cases/bitflip-x86.toml",
     "exit status": 0
    },
@@ -4512,7 +4512,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_r10_6_the_first_two_proofs_still_hold[bitflip-x86-full]'",
-    "seconds": 16.6,
+    "seconds": 18.74,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck proofs/bitflip-x86 --case cases/bitflip-x86.toml --regenerate",
     "exit status": 0
    },
@@ -4561,7 +4561,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r10.py::test_the_stored_bundles_are_all_used'",
-    "seconds": 0.0
+    "seconds": 0.01
    },
    "trigger": {},
    "control and decision": {

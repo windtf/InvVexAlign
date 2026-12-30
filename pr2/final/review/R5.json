@@ -7,7 +7,7 @@
  "commits with the repair": [
   "8d7f66750995f41a0952f8ea128c50327379c63f44e7db0fa29f5ca0637cd0ad"
  ],
- "tested commit": "f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f",
+ "tested commit": "372fc8d4c0c8bde56ce0efbbb5a63ccd33fe5067969d9546cb3536e1e3a0c802",
  "changed files in the checkout": [],
  "files of the tests": {
   "parity/success.py": "39d1d223e048b7a194f7a3da4db7a3414a2d4561ec4ff3e2516631ab0a22cdb5",
@@ -94,7 +94,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer[cut in half]'",
-    "seconds": 0.06
+    "seconds": 0.04
    },
    "trigger": {},
    "control and decision": {
@@ -120,7 +120,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer[goes on after the answer]'",
-    "seconds": 0.12
+    "seconds": 0.09
    },
    "trigger": {},
    "control and decision": {
@@ -146,7 +146,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer[no answer]'",
-    "seconds": 0.11
+    "seconds": 0.09
    },
    "trigger": {},
    "control and decision": {
@@ -172,7 +172,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer[no listing]'",
-    "seconds": 0.11
+    "seconds": 0.08
    },
    "trigger": {},
    "control and decision": {
@@ -198,7 +198,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer[other code]'",
-    "seconds": 0.1
+    "seconds": 0.07
    },
    "trigger": {},
    "control and decision": {
@@ -224,7 +224,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer[stale]'",
-    "seconds": 0.1
+    "seconds": 0.07
    },
    "trigger": {},
    "control and decision": {
@@ -250,7 +250,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer[two answers]'",
-    "seconds": 0.14
+    "seconds": 0.07
    },
    "trigger": {},
    "control and decision": {
@@ -276,7 +276,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_log_that_is_cut_stale_or_contradictory_gives_no_answer[unknown answer]'",
-    "seconds": 0.13
+    "seconds": 0.07
    },
    "trigger": {},
    "control and decision": {
@@ -328,7 +328,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_narrower_theorem_is_not_the_one_that_was_asked_for'",
-    "seconds": 0.23
+    "seconds": 0.16
    },
    "trigger": {},
    "control and decision": {
@@ -926,7 +926,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_a_success_marker_does_not_outweigh_the_exit_status'",
-    "seconds": 0.07
+    "seconds": 0.05
    },
    "trigger": {},
    "control and decision": {
@@ -1082,7 +1082,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_ledger_follows_from_the_sealed_runs'",
-    "seconds": 6.4
+    "seconds": 7.02
    },
    "trigger": {},
    "control and decision": {
@@ -1108,7 +1108,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_real_run_counts'",
-    "seconds": 0.11
+    "seconds": 0.08
    },
    "trigger": {},
    "control and decision": {
@@ -1160,7 +1160,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_the_request_is_held_against_what_is_known_outside_the_run[case]'",
-    "seconds": 0.01
+    "seconds": 0.0
    },
    "trigger": {},
    "control and decision": {
@@ -1472,7 +1472,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_parity_checker.py::test_what_a_proof_shows_is_kept_with_its_answer'",
-    "seconds": 0.04
+    "seconds": 0.05
    },
    "trigger": {},
    "control and decision": {

@@ -7,7 +7,7 @@
  "commits with the repair": [
   "d8ce33280975a1e5ad47f334475c20d789712a99b0762f9fa994e6df2111b92b"
  ],
- "tested commit": "f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f",
+ "tested commit": "372fc8d4c0c8bde56ce0efbbb5a63ccd33fe5067969d9546cb3536e1e3a0c802",
  "changed files in the checkout": [],
  "files of the tests": {
   "fixtures/build.py": "980d864e4e7e3b9daeebc3794e6c0899b33a9484dcaecdbe3ecc2ac84bdb91e7",
@@ -55,7 +55,7 @@
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=5, confirmed=5, seconds=0.036427899001864716, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=5, confirmed=5, seconds=0.03829398200468859, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -75,13 +75,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[relabelled-x86]'",
-    "seconds": 0.12
+    "seconds": 0.08
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=11, confirmed=11, seconds=0.10668397799963714, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=11, confirmed=11, seconds=0.08622689799813088, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -101,7 +101,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_label_that_is_there_twice_is_refused'",
-    "seconds": 0.02
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -205,7 +205,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_rank_falls_by_a_number_that_the_solver_can_have[18446744073709551616]'",
-    "seconds": 0.02
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -283,7 +283,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_run_without_a_verdict_claims_nothing'",
-    "seconds": 0.11
+    "seconds": 0.13
    },
    "trigger": {},
    "control and decision": {
@@ -309,7 +309,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_about_something_else_does_not_spoil_a_proof[machine code]'",
-    "seconds": 30.88
+    "seconds": 21.02
    },
    "trigger": {},
    "control and decision": {
@@ -335,7 +335,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_about_something_else_does_not_spoil_a_proof[toy]'",
-    "seconds": 0.12
+    "seconds": 0.16
    },
    "trigger": {},
    "control and decision": {
@@ -361,13 +361,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-coverage-frame]'",
-    "seconds": 0.15
+    "seconds": 0.2
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.74736838798708, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.216600325999025, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -387,13 +387,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-coverage-rank]'",
-    "seconds": 0.17
+    "seconds": 0.16
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.74736838798708, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.216600325999025, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -413,13 +413,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-coverage-safety]'",
-    "seconds": 0.13
+    "seconds": 0.18
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.74736838798708, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.216600325999025, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -445,7 +445,7 @@
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.744013759984227, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.190153678006027, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -465,13 +465,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-entry-rank]'",
-    "seconds": 0.12
+    "seconds": 0.13
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.744013759984227, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.190153678006027, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -491,13 +491,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-entry-safety]'",
-    "seconds": 0.11
+    "seconds": 0.12
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.744013759984227, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.190153678006027, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -523,7 +523,7 @@
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.745710011986375, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.205721140002424, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -543,13 +543,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-exits-rank]'",
-    "seconds": 0.13
+    "seconds": 0.22
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.745710011986375, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.205721140002424, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -569,13 +569,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-exits-safety]'",
-    "seconds": 0.12
+    "seconds": 0.13
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.745710011986375, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.205721140002424, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -595,13 +595,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-fault-frame]'",
-    "seconds": 0.11
+    "seconds": 0.14
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.749605211985909, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.209184489998734, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -621,13 +621,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-fault-rank]'",
-    "seconds": 0.11
+    "seconds": 0.17
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.749605211985909, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.209184489998734, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -647,13 +647,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-fault-safety]'",
-    "seconds": 0.12
+    "seconds": 0.13
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.749605211985909, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.209184489998734, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -673,13 +673,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-output-frame]'",
-    "seconds": 0.12
+    "seconds": 0.22
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.73859300098411, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.21708049299923, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -699,13 +699,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-output-rank]'",
-    "seconds": 0.13
+    "seconds": 0.12
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.73859300098411, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.21708049299923, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -725,13 +725,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-output-safety]'",
-    "seconds": 0.15
+    "seconds": 0.17
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.73859300098411, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.21708049299923, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -751,13 +751,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-preservation-frame]'",
-    "seconds": 0.2
+    "seconds": 0.24
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.74871640598576, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.225722028000746, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -777,13 +777,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-preservation-rank]'",
-    "seconds": 0.19
+    "seconds": 0.23
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.74871640598576, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.225722028000746, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -803,13 +803,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-preservation-safety]'",
-    "seconds": 0.11
+    "seconds": 0.12
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.74871640598576, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.225722028000746, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -829,13 +829,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-stack-frame]'",
-    "seconds": 0.11
+    "seconds": 0.14
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.745605944986892, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.213164070999483, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -855,13 +855,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-stack-rank]'",
-    "seconds": 0.11
+    "seconds": 0.19
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.745605944986892, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.213164070999483, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -881,13 +881,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[historical-stack-safety]'",
-    "seconds": 0.11
+    "seconds": 0.19
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=14.745605944986892, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=64, confirmed=64, seconds=13.213164070999483, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -907,13 +907,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-coverage-rank]'",
-    "seconds": 0.13
+    "seconds": 0.16
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.577937052999914, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.609610302970395, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -933,13 +933,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-entry-rank]'",
-    "seconds": 18.44
+    "seconds": 28.05
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.621367373001704, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.536924781976268, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -959,13 +959,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-exits-rank]'",
-    "seconds": 0.13
+    "seconds": 0.14
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.625013885000953, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.60202914797992, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -985,13 +985,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-fault-rank]'",
-    "seconds": 0.13
+    "seconds": 0.15
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.621662415003811, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.58573418297601, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -1011,13 +1011,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-frame-rank]'",
-    "seconds": 0.13
+    "seconds": 0.14
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.400311403001979, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.573994522972498, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -1037,13 +1037,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-output-rank]'",
-    "seconds": 0.13
+    "seconds": 0.14
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.623395647002326, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.595718653974473, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -1063,13 +1063,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-preservation-rank]'",
-    "seconds": 0.13
+    "seconds": 0.15
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.627495143002307, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.609965659976297, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -1089,13 +1089,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called[strict-safety-rank]'",
-    "seconds": 0.13
+    "seconds": 0.16
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.608805376999953, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.535980047978228, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -1115,7 +1115,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_but_it_cannot_be_claimed[machine code]'",
-    "seconds": 0.31
+    "seconds": 0.48
    },
    "trigger": {},
    "control and decision": {
@@ -1141,7 +1141,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_but_it_cannot_be_claimed[toy]'",
-    "seconds": 0.09
+    "seconds": 0.18
    },
    "trigger": {},
    "control and decision": {
@@ -1167,13 +1167,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[about]'",
-    "seconds": 0.09
+    "seconds": 0.1
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.639380338001502, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.62145775497629, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -1219,13 +1219,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[kind]'",
-    "seconds": 0.15
+    "seconds": 0.1
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.639380338001502, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.62145775497629, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -1245,7 +1245,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[layout]'",
-    "seconds": 0.04
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -1271,7 +1271,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[logic]'",
-    "seconds": 0.09
+    "seconds": 0.14
    },
    "trigger": {},
    "control and decision": {
@@ -1303,7 +1303,7 @@
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.639380338001502, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.62145775497629, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -1323,13 +1323,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[purpose]'",
-    "seconds": 0.09
+    "seconds": 0.1
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.639380338001502, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.62145775497629, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -1349,13 +1349,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong[sha256]'",
-    "seconds": 0.11
+    "seconds": 0.12
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.639380338001502, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.62145775497629, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -1375,7 +1375,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[machine code-a rank, and sat was wanted]'",
-    "seconds": 0.23
+    "seconds": 0.35
    },
    "trigger": {},
    "control and decision": {
@@ -1401,13 +1401,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[machine code-it is a rank]'",
-    "seconds": 0.22
+    "seconds": 0.53
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=11, confirmed=11, seconds=0.1217729380041419, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=11, confirmed=11, seconds=0.1806638429989107, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -1427,7 +1427,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[machine code-it is of no kind]'",
-    "seconds": 0.22
+    "seconds": 0.53
    },
    "trigger": {},
    "control and decision": {
@@ -1453,13 +1453,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[machine code-nobody claims that they terminate]'",
-    "seconds": 0.34
+    "seconds": 0.37
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=11, confirmed=11, seconds=0.16341584100518958, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=11, confirmed=11, seconds=0.17042936199140968, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -1479,7 +1479,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[machine code-nothing changed]'",
-    "seconds": 0.37
+    "seconds": 0.6
    },
    "trigger": {},
    "control and decision": {
@@ -1505,7 +1505,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[machine code-sat was wanted]'",
-    "seconds": 0.24
+    "seconds": 0.43
    },
    "trigger": {},
    "control and decision": {
@@ -1531,7 +1531,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[machine code-the question is gone]'",
-    "seconds": 0.22
+    "seconds": 0.27
    },
    "trigger": {},
    "control and decision": {
@@ -1557,7 +1557,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[machine code-the solver said unsat]'",
-    "seconds": 0.21
+    "seconds": 0.46
    },
    "trigger": {},
    "control and decision": {
@@ -1583,7 +1583,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[toy-a rank, and sat was wanted]'",
-    "seconds": 0.02
+    "seconds": 0.06
    },
    "trigger": {},
    "control and decision": {
@@ -1609,13 +1609,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[toy-it is a rank]'",
-    "seconds": 0.02
+    "seconds": 0.07
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=5, confirmed=5, seconds=0.044445898001868045, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=5, confirmed=5, seconds=0.08739840201451443, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -1635,7 +1635,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[toy-it is of no kind]'",
-    "seconds": 0.02
+    "seconds": 0.06
    },
    "trigger": {},
    "control and decision": {
@@ -1661,13 +1661,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[toy-nobody claims that they terminate]'",
-    "seconds": 0.03
+    "seconds": 0.04
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=5, confirmed=5, seconds=0.029591905993584078, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=5, confirmed=5, seconds=0.04206388300372055, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -1687,7 +1687,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[toy-nothing changed]'",
-    "seconds": 0.14
+    "seconds": 0.09
    },
    "trigger": {},
    "control and decision": {
@@ -1713,7 +1713,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[toy-sat was wanted]'",
-    "seconds": 0.03
+    "seconds": 0.05
    },
    "trigger": {},
    "control and decision": {
@@ -1739,7 +1739,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[toy-the question is gone]'",
-    "seconds": 0.02
+    "seconds": 0.07
    },
    "trigger": {},
    "control and decision": {
@@ -1765,7 +1765,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_makes_two_different_results_equal[toy-the solver said unsat]'",
-    "seconds": 0.02
+    "seconds": 0.04
    },
    "trigger": {},
    "control and decision": {
@@ -1797,7 +1797,7 @@
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.639380338001502, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.62145775497629, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -1843,7 +1843,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_may_be_missing[kind]'",
-    "seconds": 0.09
+    "seconds": 0.11
    },
    "trigger": {},
    "control and decision": {
@@ -1869,7 +1869,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_may_be_missing[logic]'",
-    "seconds": 0.09
+    "seconds": 0.17
    },
    "trigger": {},
    "control and decision": {
@@ -1895,13 +1895,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_may_be_missing[purpose]'",
-    "seconds": 0.1
+    "seconds": 0.16
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.639380338001502, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.62145775497629, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -1921,13 +1921,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_no_label_may_be_missing[sha256]'",
-    "seconds": 0.15
+    "seconds": 0.17
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.639380338001502, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.62145775497629, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -1947,7 +1947,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[another order]'",
-    "seconds": 0.1
+    "seconds": 0.09
    },
    "trigger": {},
    "control and decision": {
@@ -1999,7 +1999,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[less than was shown]'",
-    "seconds": 0.09
+    "seconds": 0.1
    },
    "trigger": {},
    "control and decision": {
@@ -2025,7 +2025,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[no claims]'",
-    "seconds": 0.18
+    "seconds": 0.16
    },
    "trigger": {},
    "control and decision": {
@@ -2051,7 +2051,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[one is left out]'",
-    "seconds": 0.16
+    "seconds": 0.13
    },
    "trigger": {},
    "control and decision": {
@@ -2077,7 +2077,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[one is there twice]'",
-    "seconds": 0.1
+    "seconds": 0.09
    },
    "trigger": {},
    "control and decision": {
@@ -2103,7 +2103,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[one that nobody knows]'",
-    "seconds": 0.09
+    "seconds": 0.13
    },
    "trigger": {},
    "control and decision": {
@@ -2129,7 +2129,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[one that this contract does not have]'",
-    "seconds": 0.09
+    "seconds": 0.1
    },
    "trigger": {},
    "control and decision": {
@@ -2155,7 +2155,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out[refuted]'",
-    "seconds": 0.09
+    "seconds": 0.16
    },
    "trigger": {},
    "control and decision": {
@@ -2207,7 +2207,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_real_proof_is_accepted[strict]'",
-    "seconds": 0.17
+    "seconds": 0.18
    },
    "trigger": {},
    "control and decision": {
@@ -2233,13 +2233,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[a counterexample]'",
-    "seconds": 0.03
+    "seconds": 0.02
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.639380338001502, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.62145775497629, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -2259,13 +2259,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[a manifest for another case]'",
-    "seconds": 0.03
+    "seconds": 0.02
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.639380338001502, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.62145775497629, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -2285,13 +2285,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[a manifest for other programs]'",
-    "seconds": 0.03
+    "seconds": 0.02
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.639380338001502, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.62145775497629, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -2311,13 +2311,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[an assumption is left out]'",
-    "seconds": 0.17
+    "seconds": 0.33
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.639380338001502, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.62145775497629, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -2337,13 +2337,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[another case]'",
-    "seconds": 0.1
+    "seconds": 0.34
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.639380338001502, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.62145775497629, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -2363,13 +2363,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[another function]'",
-    "seconds": 0.16
+    "seconds": 0.32
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.639380338001502, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.62145775497629, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -2389,13 +2389,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[another memory mode]'",
-    "seconds": 0.12
+    "seconds": 0.32
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.639380338001502, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.62145775497629, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -2415,13 +2415,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[another program]'",
-    "seconds": 0.15
+    "seconds": 0.18
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.639380338001502, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.62145775497629, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -2441,13 +2441,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[more obligations]'",
-    "seconds": 0.16
+    "seconds": 0.2
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.639380338001502, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.62145775497629, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -2467,13 +2467,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[more that hold]'",
-    "seconds": 0.14
+    "seconds": 0.15
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.639380338001502, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.62145775497629, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -2545,13 +2545,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof[solvers that disagree]'",
-    "seconds": 0.11
+    "seconds": 0.09
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=15.639380338001502, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: [] assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=60, confirmed=60, seconds=21.62145775497629, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -2571,13 +2571,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_two_places_with_one_name_for_their_questions'",
-    "seconds": 0.26
+    "seconds": 0.16
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=23, confirmed=23, seconds=0.16085078400647035, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert (not True) + where True = Report(verdict='EQUIVALENT', problems=[], queries=23, confirmed=23, seconds=0.16781808600353543, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {

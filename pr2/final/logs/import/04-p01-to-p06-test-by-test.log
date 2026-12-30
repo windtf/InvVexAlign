@@ -39,4 +39,4 @@ tests/test_parity_listing.py::test_a_row_outside_the_notation_is_refused[jne 0x4
 tests/test_parity_listing.py::test_the_image_reader_refuses_what_it_cannot_vouch_for PASSED [ 96%]
 tests/test_parity_listing.py::test_the_manifest_names_what_it_found PASSED [100%]
 
-============================== 32 passed in 2.50s ==============================
+============================== 32 passed in 2.65s ==============================

@@ -1,7 +1,7 @@
 $ .venv/bin/python -m invexalign.cli verify tests/contradiction/next-number.toml --out "$CONTROL" --native
   ran 16 tests on both functions
 DIFFERENT: with P = 0x50d503df48a0, return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
-evidence: /tmp/tmp.yRXGJFUnlu/control (0.2 s)
+evidence: /tmp/tmp.xERK1oTv51/control (0.1 s)
 exit status 1, expected 1
 
 51aa6ae89fe061d618f8d09a5e281351f0f709b9146414bc077c459c840b3a26  tests/contradiction/next-number.toml
@@ -275,7 +275,7 @@ exit status 1, expected 1
 
 === The intact witness
 7638df16dc9aa66992fb4f8fc401d39f3a1b1e23c7220fb400a53aa08537df6f  counterexample.json
-f12d44d5522b307993724703a8ae492e4d69ef478a85a5b260797dda13d56fd1  manifest.json
+acc0b7a2b7cd032b83d9bf6b72a18ab8d040d22036f43c9d738edf2aaf016c11  manifest.json
 $ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate
 ACCEPTED: DIFFERENT
   1 of 1 questions got the recorded answer from bitwuzla 0.11.1
@@ -325,16 +325,16 @@ exit status 2, expected 2
 changed: one bit of the return value of the row of native for the left function, from 0x8bb6b546 to 0x8bb6b547. Its label is still 'agrees'
 === Changed: one bit of the return value, native, left
 91a2ae8d9f85ea86a8e2226999323e74d36ec5a8bc98e6ebfad497cbed0a970e  counterexample.json
-ee9ab73b802fb4d3d0c0e2a77da50294ef28da3a3cd2eac6990a26ac2b0234f2  manifest.json
+e4d0dcb4ba566770eb7a34e38580fbd0e3dddabc30323dc36b0b0f7ad138be2d  manifest.json
 $ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate
   the record of native about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-1 does not support its verdict
+REJECTED: /tmp/tmp.xERK1oTv51/copy-1 does not support its verdict
 exit status 1, expected 1
 
 $ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate --native
   the record of native about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
   the run of the left function on native has another entry for 'output' than was recorded
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-1 does not support its verdict
+REJECTED: /tmp/tmp.xERK1oTv51/copy-1 does not support its verdict
 exit status 1, expected 1
 
 $ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json"
@@ -345,7 +345,7 @@ word: 46b5b68b
   right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
   right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
   the record of native about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-1/counterexample.json does not show this difference
+REJECTED: /tmp/tmp.xERK1oTv51/copy-1/counterexample.json does not show this difference
 exit status 1, expected 1
 
 $ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json" --native
@@ -359,27 +359,27 @@ word: 46b5b68b
   right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
   the record of native about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
   the run of the left function on native has another entry for 'output' than was recorded
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-1/counterexample.json does not show this difference
+REJECTED: /tmp/tmp.xERK1oTv51/copy-1/counterexample.json does not show this difference
 exit status 1, expected 1
 
 $ PYTHONPATH=src python3 -S -m invexalign.cli recheck "$BUNDLE" --case "$CASE"
   the record of native about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-1 does not support its verdict
+REJECTED: /tmp/tmp.xERK1oTv51/copy-1 does not support its verdict
 exit status 1, expected 1
 
 changed: one bit of the return value of the row of native for the right function, from 0x8bb6b547 to 0x8bb6b546. Its label is still 'agrees'
 === Changed: one bit of the return value, native, right
 36d7faa3a599b773fa4432cc88bc4eeffb4791938d71129f44c98f066e82b651  counterexample.json
-2188716aedcebb9f43f5a805cbb35cbaa3fcb622074d77bc6f4c8dc0b22baed8  manifest.json
+61d2c45485d46a1d0f2b55b7af552ffb9f34b20b0ade489d67e6925cb8dd3be4  manifest.json
 $ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate
   the record of native about the right function says that it agrees, but return value is 0x8bb6b546 in its output, and 0x8bb6b547 in the output of the function
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-2 does not support its verdict
+REJECTED: /tmp/tmp.xERK1oTv51/copy-2 does not support its verdict
 exit status 1, expected 1
 
 $ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate --native
   the record of native about the right function says that it agrees, but return value is 0x8bb6b546 in its output, and 0x8bb6b547 in the output of the function
   the run of the right function on native has another entry for 'output' than was recorded
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-2 does not support its verdict
+REJECTED: /tmp/tmp.xERK1oTv51/copy-2 does not support its verdict
 exit status 1, expected 1
 
 $ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json"
@@ -390,7 +390,7 @@ word: 46b5b68b
   right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
   right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
   the record of native about the right function says that it agrees, but return value is 0x8bb6b546 in its output, and 0x8bb6b547 in the output of the function
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-2/counterexample.json does not show this difference
+REJECTED: /tmp/tmp.xERK1oTv51/copy-2/counterexample.json does not show this difference
 exit status 1, expected 1
 
 $ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json" --native
@@ -404,28 +404,28 @@ word: 46b5b68b
   right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
   the record of native about the right function says that it agrees, but return value is 0x8bb6b546 in its output, and 0x8bb6b547 in the output of the function
   the run of the right function on native has another entry for 'output' than was recorded
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-2/counterexample.json does not show this difference
+REJECTED: /tmp/tmp.xERK1oTv51/copy-2/counterexample.json does not show this difference
 exit status 1, expected 1
 
 $ PYTHONPATH=src python3 -S -m invexalign.cli recheck "$BUNDLE" --case "$CASE"
   the record of native about the right function says that it agrees, but return value is 0x8bb6b546 in its output, and 0x8bb6b547 in the output of the function
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-2 does not support its verdict
+REJECTED: /tmp/tmp.xERK1oTv51/copy-2 does not support its verdict
 exit status 1, expected 1
 
 changed: one bit of the return value of the row of unicorn for the left function, from 0x8bb6b546 to 0x8bb6b547. Its label is still 'agrees'
 === Changed: one bit of the return value, unicorn, left
 a178c669be8cc75148eb5c16658c639807b87884c1a70f01121e6646aa898c0f  counterexample.json
-2e1bff032b875fec7036f26bdedf7c9a269a219db8c9491943bd37e81a419479  manifest.json
+0ee5703d64ad5d154d9f7d68a8d7121b4a4eee0ef3532a225c45709f9c04a933  manifest.json
 $ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate
   the record of unicorn about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
   the run of the left function on unicorn has another entry for 'output' than was recorded
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-3 does not support its verdict
+REJECTED: /tmp/tmp.xERK1oTv51/copy-3 does not support its verdict
 exit status 1, expected 1
 
 $ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate --native
   the record of unicorn about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
   the run of the left function on unicorn has another entry for 'output' than was recorded
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-3 does not support its verdict
+REJECTED: /tmp/tmp.xERK1oTv51/copy-3 does not support its verdict
 exit status 1, expected 1
 
 $ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json"
@@ -437,7 +437,7 @@ word: 46b5b68b
   right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
   the record of unicorn about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
   the run of the left function on unicorn has another entry for 'output' than was recorded
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-3/counterexample.json does not show this difference
+REJECTED: /tmp/tmp.xERK1oTv51/copy-3/counterexample.json does not show this difference
 exit status 1, expected 1
 
 $ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json" --native
@@ -451,27 +451,27 @@ word: 46b5b68b
   right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
   the record of unicorn about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
   the run of the left function on unicorn has another entry for 'output' than was recorded
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-3/counterexample.json does not show this difference
+REJECTED: /tmp/tmp.xERK1oTv51/copy-3/counterexample.json does not show this difference
 exit status 1, expected 1
 
 $ PYTHONPATH=src python3 -S -m invexalign.cli recheck "$BUNDLE" --case "$CASE"
   the record of unicorn about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-3 does not support its verdict
+REJECTED: /tmp/tmp.xERK1oTv51/copy-3 does not support its verdict
 exit status 1, expected 1
 
 changed: one byte of the buffer of the row of native for the left function, from 46b5b68b to 47b5b68b. Its label is still 'agrees'
 === Changed: one byte of the buffer, native, left
 f2f444c1d6a52b8ff93bf71e83b8a2efa9a5c8cf419f98096da82a19a790628f  counterexample.json
-d486be89652221b1e9e5b3d992321e061c8b6829379d810ab3c552798d93839b  manifest.json
+e54db11d95a4b42938c19816d8abf3a98470f96bf904fbbde9d80b0cbcc1329a  manifest.json
 $ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate
   the record of native about the left function says that it agrees, but byte 0 of word is 0x47 in its output, and 0x46 in the output of the function
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-4 does not support its verdict
+REJECTED: /tmp/tmp.xERK1oTv51/copy-4 does not support its verdict
 exit status 1, expected 1
 
 $ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate --native
   the record of native about the left function says that it agrees, but byte 0 of word is 0x47 in its output, and 0x46 in the output of the function
   the run of the left function on native has another entry for 'output' than was recorded
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-4 does not support its verdict
+REJECTED: /tmp/tmp.xERK1oTv51/copy-4 does not support its verdict
 exit status 1, expected 1
 
 $ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json"
@@ -482,7 +482,7 @@ word: 46b5b68b
   right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
   right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
   the record of native about the left function says that it agrees, but byte 0 of word is 0x47 in its output, and 0x46 in the output of the function
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-4/counterexample.json does not show this difference
+REJECTED: /tmp/tmp.xERK1oTv51/copy-4/counterexample.json does not show this difference
 exit status 1, expected 1
 
 $ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json" --native
@@ -496,26 +496,26 @@ word: 46b5b68b
   right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
   the record of native about the left function says that it agrees, but byte 0 of word is 0x47 in its output, and 0x46 in the output of the function
   the run of the left function on native has another entry for 'output' than was recorded
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-4/counterexample.json does not show this difference
+REJECTED: /tmp/tmp.xERK1oTv51/copy-4/counterexample.json does not show this difference
 exit status 1, expected 1
 
 $ PYTHONPATH=src python3 -S -m invexalign.cli recheck "$BUNDLE" --case "$CASE"
   the record of native about the left function says that it agrees, but byte 0 of word is 0x47 in its output, and 0x46 in the output of the function
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-4 does not support its verdict
+REJECTED: /tmp/tmp.xERK1oTv51/copy-4 does not support its verdict
 exit status 1, expected 1
 
 changed: the whole output of the row of native for the right function, from {'word': '46b5b68b', 'return value': '0x8bb6b547'} to nothing. Its label is still 'agrees'
 === Changed: the whole output, native, right
 8e8317399420192464de93ca812315812efb0c722adfa5c351e96e3e7861db03  counterexample.json
-c79bcdfccc54e582d1461473a8bcfaad5b1e47782fd4b39c192a7057a26f9c91  manifest.json
+4e2417dbab1d5e43191062cd785189101fe4e92567018c426e98dbc62431db5f  manifest.json
 $ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate
   the record of native about the right function says that it agrees, but it has no output
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-5 does not support its verdict
+REJECTED: /tmp/tmp.xERK1oTv51/copy-5 does not support its verdict
 exit status 1, expected 1
 
 $ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate --native
   the record of native about the right function says that it agrees, but it has no output
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-5 does not support its verdict
+REJECTED: /tmp/tmp.xERK1oTv51/copy-5 does not support its verdict
 exit status 1, expected 1
 
 $ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json"
@@ -526,7 +526,7 @@ word: 46b5b68b
   right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
   right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
   the record of native about the right function says that it agrees, but it has no output
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-5/counterexample.json does not show this difference
+REJECTED: /tmp/tmp.xERK1oTv51/copy-5/counterexample.json does not show this difference
 exit status 1, expected 1
 
 $ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json" --native
@@ -539,17 +539,17 @@ word: 46b5b68b
   right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
   right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
   the record of native about the right function says that it agrees, but it has no output
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-5/counterexample.json does not show this difference
+REJECTED: /tmp/tmp.xERK1oTv51/copy-5/counterexample.json does not show this difference
 exit status 1, expected 1
 
 $ PYTHONPATH=src python3 -S -m invexalign.cli recheck "$BUNDLE" --case "$CASE"
   the record of native about the right function says that it agrees, but it has no output
-REJECTED: /tmp/tmp.yRXGJFUnlu/copy-5 does not support its verdict
+REJECTED: /tmp/tmp.xERK1oTv51/copy-5 does not support its verdict
 exit status 1, expected 1
 
 === The first copy with its original files back
 7638df16dc9aa66992fb4f8fc401d39f3a1b1e23c7220fb400a53aa08537df6f  counterexample.json
-f12d44d5522b307993724703a8ae492e4d69ef478a85a5b260797dda13d56fd1  manifest.json
+acc0b7a2b7cd032b83d9bf6b72a18ab8d040d22036f43c9d738edf2aaf016c11  manifest.json
 $ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate
 ACCEPTED: DIFFERENT
   1 of 1 questions got the recorded answer from bitwuzla 0.11.1

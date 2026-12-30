@@ -7,7 +7,7 @@
  "commits with the repair": [
   "723783eaa03023f8ff5e9dd49c8993986eef2cf170353e868bb7c20f666dfa1f"
  ],
- "tested commit": "f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f",
+ "tested commit": "372fc8d4c0c8bde56ce0efbbb5a63ccd33fe5067969d9546cb3536e1e3a0c802",
  "changed files in the checkout": [],
  "files of the tests": {
   "fixtures/build.py": "980d864e4e7e3b9daeebc3794e6c0899b33a9484dcaecdbe3ecc2ac84bdb91e7",
@@ -52,7 +52,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[aligned_bytes_0]'",
-    "seconds": 0.05
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -78,7 +78,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[aligned_bytes_16]'",
-    "seconds": 0.07
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -104,7 +104,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[aligned_bytes_1]'",
-    "seconds": 0.04
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -156,7 +156,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[aligned_bytes_by_register_1]'",
-    "seconds": 0.03
+    "seconds": 0.06
    },
    "trigger": {},
    "control and decision": {
@@ -182,7 +182,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[aligned_zeros_0]'",
-    "seconds": 0.05
+    "seconds": 0.08
    },
    "trigger": {},
    "control and decision": {
@@ -286,7 +286,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[aligned_zeros_by_register_1]'",
-    "seconds": 0.05
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -312,7 +312,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_bytes_0]'",
-    "seconds": 0.05
+    "seconds": 0.04
    },
    "trigger": {},
    "control and decision": {
@@ -338,7 +338,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_bytes_16]'",
-    "seconds": 0.06
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -364,7 +364,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_bytes_1]'",
-    "seconds": 0.06
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -390,7 +390,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_bytes_by_register_0]'",
-    "seconds": 0.06
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -416,7 +416,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_bytes_by_register_1]'",
-    "seconds": 0.04
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -442,7 +442,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_zeros_0]'",
-    "seconds": 0.04
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -468,7 +468,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_zeros_16]'",
-    "seconds": 0.07
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -494,7 +494,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_zeros_1]'",
-    "seconds": 0.06
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -520,7 +520,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_zeros_by_register_0]'",
-    "seconds": 0.07
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -546,7 +546,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_zeros_by_register_1]'",
-    "seconds": 0.06
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -572,7 +572,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_fault_counts_only_where_the_contract_allows_it[aligned_bytes_by_input-any_bytes_by_input-(bvult X #x0000000000000020)-UNKNOWN]'",
-    "seconds": 0.29
+    "seconds": 0.21
    },
    "trigger": {},
    "control and decision": {
@@ -598,7 +598,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_fault_counts_only_where_the_contract_allows_it[aligned_bytes_by_input-any_bytes_by_input-(or (= X #x0000000000000000) (= X #x0000000000000010))-EQUIVALENT]'",
-    "seconds": 0.54
+    "seconds": 0.48
    },
    "trigger": {},
    "control and decision": {
@@ -624,7 +624,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_fault_counts_only_where_the_contract_allows_it[aligned_zeros_1_if-zero-(= X #x0000000000000000)-EQUIVALENT]'",
-    "seconds": 0.17
+    "seconds": 0.19
    },
    "trigger": {},
    "control and decision": {
@@ -676,7 +676,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_fault_that_only_vex_knows_of_is_refused[aligned_bytes_by_register_0]'",
-    "seconds": 0.03
+    "seconds": 0.04
    },
    "trigger": {},
    "control and decision": {
@@ -702,7 +702,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_fault_that_only_vex_knows_of_is_refused[aligned_zeros_0]'",
-    "seconds": 0.02
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -728,7 +728,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_fault_that_only_vex_knows_of_is_refused[aligned_zeros_by_input]'",
-    "seconds": 0.02
+    "seconds": 0.04
    },
    "trigger": {},
    "control and decision": {
@@ -754,7 +754,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[add_zeros_1-zero-historical]'",
-    "seconds": 0.07
+    "seconds": 0.1
    },
    "trigger": {},
    "control and decision": {
@@ -780,7 +780,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[add_zeros_1-zero-strict]'",
-    "seconds": 0.07
+    "seconds": 0.1
    },
    "trigger": {},
    "control and decision": {
@@ -806,7 +806,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[aligned_bytes_1-any_bytes_1-historical]'",
-    "seconds": 0.07
+    "seconds": 0.09
    },
    "trigger": {},
    "control and decision": {
@@ -832,7 +832,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[aligned_bytes_1-any_bytes_1-strict]'",
-    "seconds": 0.08
+    "seconds": 0.1
    },
    "trigger": {},
    "control and decision": {
@@ -858,7 +858,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[aligned_zeros_1-aligned_zeros_1-historical]'",
-    "seconds": 0.07
+    "seconds": 0.11
    },
    "trigger": {},
    "control and decision": {
@@ -884,7 +884,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[aligned_zeros_1-aligned_zeros_1-strict]'",
-    "seconds": 0.07
+    "seconds": 0.09
    },
    "trigger": {},
    "control and decision": {
@@ -910,7 +910,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[aligned_zeros_1-any_zeros_1-historical]'",
-    "seconds": 0.09
+    "seconds": 0.1
    },
    "trigger": {},
    "control and decision": {
@@ -936,7 +936,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[aligned_zeros_1-any_zeros_1-strict]'",
-    "seconds": 0.18
+    "seconds": 0.25
    },
    "trigger": {},
    "control and decision": {
@@ -962,7 +962,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[aligned_zeros_by_register_1-any_zeros_by_register_1-historical]'",
-    "seconds": 0.08
+    "seconds": 0.11
    },
    "trigger": {},
    "control and decision": {
@@ -988,7 +988,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[aligned_zeros_by_register_1-any_zeros_by_register_1-strict]'",
-    "seconds": 0.09
+    "seconds": 0.14
    },
    "trigger": {},
    "control and decision": {
@@ -1014,7 +1014,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[any_zeros_1-aligned_zeros_1-historical]'",
-    "seconds": 0.08
+    "seconds": 0.09
    },
    "trigger": {},
    "control and decision": {
@@ -1040,7 +1040,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[any_zeros_1-aligned_zeros_1-strict]'",
-    "seconds": 0.07
+    "seconds": 0.08
    },
    "trigger": {},
    "control and decision": {
@@ -1066,7 +1066,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_load_behind_a_test_stops_only_who_gets_there[0]'",
-    "seconds": 0.05
+    "seconds": 0.06
    },
    "trigger": {},
    "control and decision": {
@@ -1118,7 +1118,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault[None-reached0-when0]'",
-    "seconds": 0.03
+    "seconds": 0.05
    },
    "trigger": {},
    "control and decision": {
@@ -1144,7 +1144,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault[guard1-reached1-when1]'",
-    "seconds": 0.03
+    "seconds": 0.05
    },
    "trigger": {},
    "control and decision": {
@@ -1170,7 +1170,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault[guard2-reached2-None]'",
-    "seconds": 0.03
+    "seconds": 0.05
    },
    "trigger": {},
    "control and decision": {
@@ -1196,7 +1196,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault[guard3-reached3-None]'",
-    "seconds": 0.03
+    "seconds": 0.05
    },
    "trigger": {},
    "control and decision": {
@@ -1222,7 +1222,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault[guard4-reached4-when4]'",
-    "seconds": 0.03
+    "seconds": 0.04
    },
    "trigger": {},
    "control and decision": {
@@ -1248,7 +1248,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault[guard5-reached5-when5]'",
-    "seconds": 0.03
+    "seconds": 0.05
    },
    "trigger": {},
    "control and decision": {
@@ -1274,7 +1274,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault[guard6-reached6-None]'",
-    "seconds": 0.03
+    "seconds": 0.05
    },
    "trigger": {},
    "control and decision": {
@@ -1300,7 +1300,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_an_aligned_constant_changes_nothing[aligned_bytes_16-any_bytes_16-historical]'",
-    "seconds": 0.14
+    "seconds": 0.15
    },
    "trigger": {},
    "control and decision": {
@@ -1352,7 +1352,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_an_aligned_constant_changes_nothing[aligned_zeros_0-any_zeros_0-historical]'",
-    "seconds": 0.17
+    "seconds": 0.16
    },
    "trigger": {},
    "control and decision": {
@@ -1378,7 +1378,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_an_aligned_constant_changes_nothing[aligned_zeros_0-any_zeros_0-strict]'",
-    "seconds": 0.17
+    "seconds": 0.18
    },
    "trigger": {},
    "control and decision": {
@@ -1430,7 +1430,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_an_aligned_constant_changes_nothing[any_zeros_1-any_zeros_by_register_1-strict]'",
-    "seconds": 0.16
+    "seconds": 0.14
    },
    "trigger": {},
    "control and decision": {
@@ -1456,7 +1456,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_an_operand_in_memory_counts_like_a_load'",
-    "seconds": 0.03
+    "seconds": 0.05
    },
    "trigger": {},
    "control and decision": {
@@ -1482,7 +1482,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[0-aligned-bytes]'",
-    "seconds": 0.06
+    "seconds": 0.04
    },
    "trigger": {},
    "control and decision": {
@@ -1508,7 +1508,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[0-aligned-zeros]'",
-    "seconds": 0.08
+    "seconds": 0.04
    },
    "trigger": {},
    "control and decision": {
@@ -1560,7 +1560,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[0-any-zeros]'",
-    "seconds": 0.05
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -1638,7 +1638,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[1-any-bytes]'",
-    "seconds": 0.02
+    "seconds": 0.01
    },
    "trigger": {},
    "control and decision": {
@@ -1664,7 +1664,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[1-any-zeros]'",
-    "seconds": 0.02
+    "seconds": 0.01
    },
    "trigger": {},
    "control and decision": {
@@ -1690,7 +1690,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[16-aligned-bytes]'",
-    "seconds": 0.01
+    "seconds": 0.02
    },
    "trigger": {},
    "control and decision": {
@@ -1716,7 +1716,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[16-aligned-zeros]'",
-    "seconds": 0.02
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -1768,7 +1768,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[16-any-zeros]'",
-    "seconds": 0.02
+    "seconds": 0.01
    },
    "trigger": {},
    "control and decision": {
@@ -1872,7 +1872,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[17-any-zeros]'",
-    "seconds": 0.02
+    "seconds": 0.01
    },
    "trigger": {},
    "control and decision": {
@@ -1898,7 +1898,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[32-aligned-bytes]'",
-    "seconds": 0.02
+    "seconds": 0.01
    },
    "trigger": {},
    "control and decision": {
@@ -1924,7 +1924,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[32-aligned-zeros]'",
-    "seconds": 0.02
+    "seconds": 0.01
    },
    "trigger": {},
    "control and decision": {
@@ -2054,7 +2054,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[7-any-bytes]'",
-    "seconds": 0.01
+    "seconds": 0.02
    },
    "trigger": {},
    "control and decision": {
@@ -2106,7 +2106,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_other_processor_loads_from_anywhere[0-EQUIVALENT]'",
-    "seconds": 0.12
+    "seconds": 0.18
    },
    "trigger": {},
    "control and decision": {
@@ -2184,7 +2184,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_processor_stops_at_the_very_instruction[aligned_bytes_by_register_1]'",
-    "seconds": 0.04
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -2210,7 +2210,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_processor_stops_at_the_very_instruction[aligned_zeros_1]'",
-    "seconds": 0.05
+    "seconds": 0.02
    },
    "trigger": {},
    "control and decision": {
@@ -2236,7 +2236,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_processor_stops_at_the_very_instruction[aligned_zeros_by_register_1]'",
-    "seconds": 0.05
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -2262,13 +2262,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again[fault-x86]'",
-    "seconds": 0.28
+    "seconds": 0.21
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert 0 == 1 + where 0 = main(['recheck', '/tmp/tmpj_yjsk21/fe53001a/tests/accepted_once/fault-x86', '--regenerate'])"
+      "ended": "failure: AssertionError: assert 0 == 1 + where 0 = main(['recheck', '/tmp/tmpersjixla/fe53001a/tests/accepted_once/fault-x86', '--regenerate'])"
      }
     },
     "on this code": {

@@ -1,7 +1,7 @@
 # MOVSS: A move between two registers changes more than the processor does
 
 On `fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac`, which has the fault, 3 of 6 tests fail.  
-On `f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f`, which has the repair, 6 of 6 pass.
+On `372fc8d4c0c8bde56ce0efbbb5a63ccd33fe5067969d9546cb3536e1e3a0c802`, which has the repair, 6 of 6 pass.
 
 To repeat all of it: `make review FINDING=MOVSS`. [MOVSS.json](MOVSS.json) has the full record of each test.
 

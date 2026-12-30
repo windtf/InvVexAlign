@@ -38,6 +38,9 @@ PASS, OPEN = "PASS", "OPEN"
 #: The jobs that the project itself has in its workflow. The others were added for the reviews.
 WORKFLOW = ("verify", "recheck")
 GROUPS = {group["id"]: group for group in PLAN["group"]}
+FINDINGS = {finding["name"]: finding for finding in PLAN["finding"]}
+#: The finding that the tests in a record of ``make review`` belong to.
+BELONGS = {group["record"]: group["finding"] for group in PLAN["group"]}
 #: What a test says about the reviewed commit. The words after them come from the plan.
 SHOWS, REFUSED = "It shows the defect", "The reviewed code already refused this"
 CONTROL, UNAFFECTED = "A control, which passed before, too", "It passed before, too, so it shows no defect"
@@ -142,6 +145,11 @@ def workflow(pull: Mapping) -> dict:
 # ------------------------------------------------------------- the tests
 
 
+def reviewed(pull: Mapping, name: str) -> str:
+    """The commit that a finding is about. A follow-up can be about a later one than the review before it."""
+    return FINDINGS[name].get("reviewed", pull["reviewed"])
+
+
 def records(pull: Mapping) -> Iterator[tuple[dict, pathlib.Path, str]]:
     """What ``make review`` left behind for each finding, with the log of the step that ran it."""
     steps = [step for job in summary(pull["run"])["jobs"] for step in job["steps"] if "make review" in step["script"]]
@@ -158,11 +166,12 @@ def records(pull: Mapping) -> Iterator[tuple[dict, pathlib.Path, str]]:
 def tests(pull: Mapping) -> Iterator[dict]:
     """The record of each test and each parameter of this review, in its words. On the reviewed commit of this pull request, and on the proposed one."""
     for found, path, log in records(pull):
-        if found["finding"].partition("-")[0] not in {finding["name"] for finding in PLAN["finding"]} | {"A6"}:
+        if found["finding"].partition("-")[0] not in BELONGS:
             continue
-        need(pull["reviewed"] in found["commits with the fault"], f"{path.name} did not run on {pull['reviewed'][:8]}, which was reviewed")
+        commit = reviewed(pull, BELONGS[found["finding"].partition("-")[0]])
+        need(commit in found["commits with the fault"], f"{path.name} did not run on {commit[:8]}, which was reviewed")
         for index, row in enumerate(found["tests"]):
-            yield flat(pull, found, row) | {
+            yield flat(pull, found, row, commit) | {
                 "evidence": {
                     "record": f"{path.relative_to(ROOT).as_posix()}, tests[{index}]",
                     "sha256": digest(path.read_bytes()),
@@ -194,9 +203,9 @@ def commands(facts: Mapping, invocation: Mapping) -> list[dict]:
     return [{"command": line, "exit status": status, "said": words} for line, status, words in zip(lines, statuses, said, strict=False)]
 
 
-def flat(pull: Mapping, found: Mapping, row: Mapping) -> dict:
+def flat(pull: Mapping, found: Mapping, row: Mapping, commit: str) -> dict:
     decision, trigger, more = row["control and decision"], row["trigger"], row.get("more", {})
-    then, now = decision["on the old code"][pull["reviewed"]], decision["on this code"]
+    then, now = decision["on the old code"][commit], decision["on this code"]
     test = row["identity"]["test"] + (f"[{row['identity']['parameter']}]" if row["identity"]["parameter"] else "")
     name = row["identity"]["row"].split(" ")[0]
     # A fact that is not repeated for the old side came out the same there.
@@ -205,8 +214,8 @@ def flat(pull: Mapping, found: Mapping, row: Mapping) -> dict:
     remark = next((one for one in PLAN["remark"] if is_about(one, row["identity"])), {})
     kind, why = remark.get("kind"), f". {remark['why']}" if remark else ""
     passed_before = then["ended"] == "passed"
-    need(passed_before or not control, f"{test} is a control, and it fails on {pull['reviewed'][:8]}")
-    need(not remark or passed_before == (kind != "smaller"), f"the remark about {test} does not fit how it ended on {pull['reviewed'][:8]}")
+    need(passed_before or not control, f"{test} is a control, and it fails on {commit[:8]}")
+    need(not remark or passed_before == (kind != "smaller"), f"the remark about {test} does not fit how it ended on {commit[:8]}")
     if not passed_before:
         disposition = SHOWS + why
     elif kind == "refused":
@@ -218,7 +227,7 @@ def flat(pull: Mapping, found: Mapping, row: Mapping) -> dict:
         "finding": GROUPS[name]["finding"] if name in GROUPS else found["finding"],
         "requirement": GROUPS[name]["requirement"] if name in GROUPS else "Appendix",
         "pull request": pull["number"],
-        "reviewed commit": pull["reviewed"],
+        "reviewed commit": commit,
         "proposed commit": pull["commit"],
         "base": pull["base"],
         "test": row["identity"]["test"],
@@ -394,10 +403,11 @@ def entry(found: dict) -> str:
     for pull in PLAN["pull"]:
         page = f"[PR {pull['number']}]({REPOSITORY}/pull/{pull['number']}), {pull['title']}"
         logs = f"[all steps]({pull['page']})" if "run" in pull else pull["blocker"]
-        commit = f"`{pull['commit']}`" if "run" in pull else ""
-        base = f"`{pull['base']}`, {pull['base is']}" if "run" in pull else ""
-        lines.append(f"| {page} | `{pull['reviewed']}` | {commit} | {base} | {logs} |")
-    lines += ["", "## The seventeen groups of tests", "", *PLAN["groups"].strip().splitlines(), ""]
+        commit = f"`{pull['commit']}`" if "run" in pull else "not proposed yet"
+        base = f"`{pull['base']}`, {pull['base is']}" if "run" in pull else "not proposed yet"
+        before = ", then ".join(f"`{one}`" for one in dict.fromkeys((pull["reviewed"], *(FINDINGS[name]["reviewed"] for name in pull.get("reviewed again for", ())))))
+        lines.append(f"| {page} | {before} | {commit} | {base} | {logs} |")
+    lines += ["", "## The groups of tests", "", *PLAN["groups"].strip().splitlines(), ""]
     lines += [f"| Group | What changes | {' | '.join(f'PR {number}' for number in pulls)} |", f"| --- | --- |{' --- |' * len(pulls)}"]
     for name, plan in GROUPS.items():
         cells = []
@@ -405,7 +415,7 @@ def entry(found: dict) -> str:
             there = found["groups"][name].get(number)
             record = f"{pull['run']}/review/{plan['record']}.md" if "run" in pull else ""
             wanted = number in plan["pull requests"]
-            cells.append("" if not wanted else f"**{there['status']}**. [{told(there)}]({record})" if there and there["tests"] else f"**{OPEN}**")
+            cells.append("not here" if not wanted else f"**{there['status']}**. [{told(there)}]({record})" if there and there["tests"] else f"**{OPEN}**")
         lines.append(f"| **{name}**, {plan['requirement']} | {plan['title']} | {' | '.join(cells)} |")
     lines += ["", *PLAN["closing"].strip().splitlines()]
     if found["accounts"]:
@@ -460,24 +470,24 @@ def verdict(check: Mapping, witness: Mapping | None) -> str:
 # ----------------------------------------------------------------- together
 
 
-def script(pulls: Mapping[int, Mapping], runs: Mapping[int, dict]) -> list[dict]:
-    """The reviewer's own program: its digest, and what it said on each commit."""
-    path = ROOT / "reviewed" / PLAN["review"]["script"]
-    need(digest(path.read_bytes()) == PLAN["review"]["script sha256"], f"{path.name} is not the file that the review sent")
-    found = []
-    for number, pull in pulls.items():
-        log = ROOT / pull["script on the reviewed commit"]
-        text = log.read_text()
-        need(pull["reviewed"] in text and PLAN["review"]["script sha256"] in text and text.rstrip().endswith("exit status 1"), f"{log.name} does not show the faults")
-        found.append({"pull request": number, "commit": pull["reviewed"], "exit status": 1, "log": pull["script on the reviewed commit"], "sha256": digest(log.read_bytes())})
-        if number not in runs:
-            continue
-        [step] = [step for steps in runs[number]["jobs"].values() for step in steps if "check_saved_evidence.py" in step["script"]]
-        said = (ROOT / step["log"]).read_text()
-        need(PLAN["review"]["script sha256"] in said, f"{step['log']} is about another program")
-        need(step["exit status"] == 0 and "FAIL" not in said, f"the program of the review still finds a fault: {step['log']}")
-        found.append({"pull request": number, "commit": pull["commit"], "exit status": 0, "log": step["log"], "sha256": step["sha256"], "command": step["script"]})
-    return found
+def scripts(pulls: Mapping[int, Mapping], runs: Mapping[int, dict]) -> Iterator[dict]:
+    """The reviewer's own programs: the digest of each, and what it said on each commit."""
+    for review in PLAN["review"]:
+        name, sha256 = review["script"], review["script sha256"]
+        need(digest((ROOT / "reviewed" / name).read_bytes()) == sha256, f"{name} is not the file that the review sent")
+        for number, commit, log in ((int(number), *there) for number, there in review["on the reviewed commit"].items()):
+            text = (ROOT / log).read_text()
+            need(commit in text and sha256 in text and text.rstrip().endswith("exit status 1"), f"{log} does not show the faults")
+            yield {"script": name, "pull request": number, "commit": commit, "exit status": 1, "log": log, "sha256": digest((ROOT / log).read_bytes())}
+            if number not in runs:
+                continue
+            # A step that runs the program on an old commit names that commit first.
+            [step] = [step for steps in runs[number]["jobs"].values() for step in steps if name in step["script"] and "OLD=" not in step["script"]]
+            said = (ROOT / step["log"]).read_text()
+            need(sha256 in said, f"{step['log']} is about another program")
+            need(step["exit status"] == 0 and "FAIL" not in said, f"the program of the review still finds a fault: {step['log']}")
+            commit, there = pulls[number]["commit"], {key: step[key] for key in ("log", "sha256")}
+            yield {"script": name, "pull request": number, "commit": commit, "exit status": 0, **there, "command": step["script"]}
 
 
 def gather(code: Code) -> dict:
@@ -487,7 +497,8 @@ def gather(code: Code) -> dict:
         if "run" not in pull:
             need(pull.get("blocker"), f"PR {number} has no complete run, and nobody says why")
             continue
-        need(code.is_before(pull["base"], pull["commit"]) and code.is_before(pull["reviewed"], pull["commit"]), f"PR {number} does not follow from its base")
+        for one in (pull["base"], pull["reviewed"], *(FINDINGS[name]["reviewed"] for name in pull.get("reviewed again for", ()))):
+            need(code.is_before(one, pull["commit"]), f"PR {number} does not follow from {one[:8]}")
         runs[number] = workflow(pull)
         rows += tests(pull)
     unknown = [one["test"] for one in PLAN["remark"] if not any(is_about(one, row) for row in rows)]
@@ -505,19 +516,19 @@ def gather(code: Code) -> dict:
             need(decision in (PASS, OPEN), f"{name} on PR {number} is called {decision}")
             need(decision == OPEN or not gaps, f"{name} is called {decision} on PR {number}, but {', '.join(gaps[:3])}")
             need(decision == PASS or plan.get("blocker", {}).get(str(number)), f"{name} is open on PR {number}, and nobody says why")
-        findings[name] = {key: plan[key] for key in ("title", "decision")} | {"blocker": plan.get("blocker", {})}
+        findings[name] = {key: plan[key] for key in ("title", "decision", "reviewed") if key in plan} | {"blocker": plan.get("blocker", {})}
     every, accounts = [], {}
     for series in PLAN.get("series", []):
         found, account = attempts(code, series, pulls[series["pull request"]]["commit"])
         every += found
         accounts[series["name"]] = account
     return {
-        "schema": 1,
-        "review": PLAN["review"],
+        "schema": 2,
+        "reviews": PLAN["review"],
         "findings": findings,
         "pull requests": [{**pull, "clean run": runs.get(number)} for number, pull in pulls.items()],
         "groups": groups,
-        "script of the review": script(pulls, runs),
+        "scripts of the reviews": list(scripts(pulls, runs)),
         "accounts": accounts,
         "attempts": every,
         "tests": rows,

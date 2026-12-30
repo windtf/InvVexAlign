@@ -2,22 +2,24 @@
 # The program holds each decision against the records and stops if they do not bear it out.
 
 repository = "https://github.com/windtf/invexalign"
-title = "The third review: saved evidence"
+title = "The third review and its follow-up: saved evidence"
 
 introduction = """
-This page answers *InvVexAlign-PR-Review-3-Saved-Evidence.md*. A program made it from the logs and records on this branch and in the pull requests ([how](runner/handoff.py)), and it stops if a decision does not follow from them. [handoff.json](handoff.json) has the same for another program: one row for every test and every parameter, with the commits, the change, what stayed as it was, the commands, both exit statuses, both decisions, the control, and the place of the raw evidence.
+This page answers *InvVexAlign-PR2-A5-Follow-up.md* and the review before it, *InvVexAlign-PR-Review-3-Saved-Evidence.md*. The follow-up is about PR 2, and [the page about PR 2](pr2/README.md) has all of its logs: your program on the old commit and on the new one, [every replay command on both](pr2/replays.md), and the whole workflow on exactly that commit.
+
+A program made this page from the logs and records on this branch and in the pull requests ([how](runner/handoff.py)), and it stops if a decision does not follow from them. [handoff.json](handoff.json) has the same for another program: one row for every test and every parameter, with the commits, the change, what stayed as it was, the commands, both exit statuses, both decisions, the control, and the place of the raw evidence.
 
 This branch holds logs and nothing else, and shares no history with the code.
 """
 
 groups = """
-*Fail on the reviewed commit* means that the same test ran there and noticed the defect. A *control* has to pass on both commits. It shows that the others do not fail because something is broken. Each link leads to a page with a line for every parameter.
+*Fail on the reviewed commit* means that the same test ran there and noticed the defect. A *control* has to pass on both commits. It shows that the others do not fail because something is broken. Each link leads to a page with a line for every parameter. The reviewed commit of A5a and A5b is `f344b72e`. For the others it is the first one in the table above.
 """
 
 closing = """
-The page about [every finding of the reviews](https://github.com/windtf/invexalign/blob/f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f/docs/review.md) says in words what was wrong and what holds now.
+The page about [every finding of the reviews](https://github.com/windtf/invexalign/blob/372fc8d4c0c8bde56ce0efbbb5a63ccd33fe5067969d9546cb3536e1e3a0c802/docs/review.md) says in words what was wrong and what holds now.
 
-**Your own program.** `check_saved_evidence.py` ran unchanged on both reviewed commits before anything was repaired, and ended with status 1 there: [its answer about PR 2](reviewed/script-on-15078a08.txt), and [about PR 3](reviewed/script-on-b56f3b99.txt). It is also a test of the project now, byte for byte, and a step of each clean run.
+**Your own programs.** Both ran unchanged on the reviewed commits before anything was repaired, and ended with status 1 there: `check_sibling_replay.py` [about PR 2](reviewed/script-on-f344b72e.txt), and `check_saved_evidence.py` [about PR 2](reviewed/script-on-15078a08.txt) and [about PR 3](reviewed/script-on-b56f3b99.txt). They are also tests of the project now, byte for byte, and steps of each clean run.
 """
 
 commands = """
@@ -28,38 +30,52 @@ From a clean checkout of a commit above, on Ubuntu 24.04 with `clang-18`, `lld-1
 | Command | What it does |
 | --- | --- |
 | `make setup` | installs the pinned packages and Bitwuzla into the checkout |
-| `python3 -BS tests/witness/check_saved_evidence.py --replay-only` | your program for PR 2. Without the option it is the one for PR 3 |
-| `make review FINDING=A` | the tests for a finding, on the commit that you reviewed and on this one. It needs the history of the branch |
+| `python3 -BS tests/witness/check_sibling_replay.py` | your program of the follow-up |
+| `python3 -BS tests/witness/check_saved_evidence.py --replay-only` | your program of the third review for PR 2. Without the option it is the one for PR 3 |
+| `make review FINDING="A A5"` | the tests for a finding, on the commit that you reviewed and on this one. It needs the history of the branch |
 | `make test` | all tests |
 
-[runner/five_commands.sh](runner/five_commands.sh) runs the five commands of finding A, on a real witness, on five changed copies and on a restored one. [runner/clean_run.py](runner/clean_run.py) makes a run like the ones here: a new container for each job, a fresh clone from GitHub, and then the steps of the workflow file of that commit.
+[runner/sibling_commands.sh](runner/sibling_commands.sh) builds the two histories of the follow-up and four controls from genuine witnesses, and runs both replay commands on every file, with the old code and with the new. [runner/five_commands.sh](runner/five_commands.sh) runs the five commands of finding A, on a real witness, on five changed copies and on a restored one. [runner/clean_run.py](runner/clean_run.py) makes a run like the ones here: a new container for each job, a fresh clone from GitHub, and then the steps of the workflow file of that commit.
 """
 
-[review]
+[[review]]
 name = "InvVexAlign-PR-Review-3-Saved-Evidence.md"
 sha256 = "9ac23c33c0dd4bafe7560c1842227e10b4a5c194ca4481e92c7ae467fa0d1ae5"
 date = "2026-12-30"
 script = "check_saved_evidence.py"
 "script sha256" = "9607bc737942a0b16cbee0c649203dabdda405c62783e6b50877f65dd744f7f3"
 
+[review."on the reviewed commit"]
+2 = ["15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42", "reviewed/script-on-15078a08.txt"]
+3 = ["b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5", "reviewed/script-on-b56f3b99.txt"]
+
+[[review]]
+name = "InvVexAlign-PR2-A5-Follow-up.md"
+sha256 = "b0e269b94cca45e3426970c2bb3ff86a197756a60f0999710171e0637bc02f5e"
+date = "2026-12-30"
+script = "check_sibling_replay.py"
+"script sha256" = "797fdd82bbb1fb4aa6b1994389d272a8675612bf27316eb6c751112ca6c6391d"
+
+[review."on the reviewed commit"]
+2 = ["f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f", "reviewed/script-on-f344b72e.txt"]
+
 [[pull]]
 number = 2
 title = "the foundations"
 reviewed = "15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42"
-commit = "f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f"
+"reviewed again for" = ["A5"]
+commit = "372fc8d4c0c8bde56ce0efbbb5a63ccd33fe5067969d9546cb3536e1e3a0c802"
 base = "815e4b4c47e70568e1c6949d9fc1fd23f56e01d12900d63223fd19750ce7ce0d"
 "base is" = "`main` with PR 1"
 run = "pr2/final"
 page = "pr2/README.md"
-jobs = ["review", "original-40", "import", "third-review"]
-"script on the reviewed commit" = "reviewed/script-on-15078a08.txt"
+jobs = ["review", "original-40", "import", "third-review", "follow-up"]
 
 [[pull]]
 number = 3
 title = "the verifier"
 reviewed = "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5"
 blocker = "It comes back after PR 2"
-"script on the reviewed commit" = "reviewed/script-on-b56f3b99.txt"
 
 [[finding]]
 name = "A"
@@ -67,6 +83,14 @@ title = "a saved output contradicts its own witness"
 elsewhere = ""
 decision = { 2 = "PASS", 3 = "OPEN" }
 blocker = { 3 = "The repair is carried over, and its logs follow, with A6" }
+
+[[finding]]
+name = "A5"
+title = "follow-up: another file about the same input is forgotten when one file is replayed"
+elsewhere = ""
+reviewed = "f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f"
+decision = { 2 = "PASS", 3 = "OPEN" }
+blocker = { 3 = "The repair is carried over, and its logs follow" }
 
 [[finding]]
 name = "B"
@@ -121,6 +145,22 @@ requirement = "R11.5"
 record = "A"
 "pull requests" = [2, 3]
 title = "A conflict is on record for the same input under another name, or for another input"
+
+[[group]]
+id = "A5a"
+finding = "A5"
+requirement = "R11.5"
+record = "A5"
+"pull requests" = [2, 3]
+title = "The chosen file gains its first independent run today, and another file about the same input has a conflict on record"
+
+[[group]]
+id = "A5b"
+finding = "A5"
+requirement = "R11.5"
+record = "A5"
+"pull requests" = [2, 3]
+title = "Another file about the same input is not in order: a row says that it agrees next to another output, or no run can leave it behind, or the two files tell different stories"
 
 [[group]]
 id = "A6"

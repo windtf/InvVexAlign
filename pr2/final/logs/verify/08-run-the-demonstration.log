@@ -14,14 +14,14 @@ $ aligncheck verify cases/bitflip-x86.toml --out runs/bitflip-x86
   trying L.rdi + 4*L.rcx = R.rdi + 4*R.rcx and public memory is equal
 EQUIVALENT: all 113 obligations hold
 termination: proved
-evidence: runs/bitflip-x86 (12.5 s)
+evidence: runs/bitflip-x86 (26.5 s)
 
 $ aligncheck verify cases/bitflip-cross.toml --solver bitwuzla --out runs/bitflip-cross
   ran 112 tests on both functions
   trying L.rdi + 4*L.rcx = R.x0 and public memory is equal
 EQUIVALENT: all 89 obligations hold
 termination: proved
-evidence: runs/bitflip-cross (6.3 s)
+evidence: runs/bitflip-cross (17.4 s)
 
 
 2. Explain the loop edge it learned
@@ -70,7 +70,7 @@ runs that input again, also in an emulator that knows nothing of the lifter.
 $ aligncheck verify cases/wrong-mask.toml --out runs/wrong-mask
   ran 112 tests on both functions
 DIFFERENT: with B = 0x59ce41795e20, N = 2, byte 4 of buffer is 0xda on the left and 0x25 on the right
-evidence: runs/wrong-mask (0.3 s)
+evidence: runs/wrong-mask (0.5 s)
 
 $ aligncheck replay runs/wrong-mask/counterexample.json
 inputs: B = 0x59ce41795e20, N = 0x2
@@ -93,7 +93,7 @@ $ aligncheck verify cases/even-only.toml --out runs/even-only
   ran 48 tests on both functions
   trying L.rcx = R.rcx and public memory is equal
 UNKNOWN: incomplete coverage, cannot show that no state at start makes L take entry -> +0x0 -> +0x4 -> +0x10 while R takes entry -> +0x0 -> +0x6 (for example with B = 0x100000000000, N = 1)
-evidence: runs/even-only (8.1 s)
+evidence: runs/even-only (19.9 s)
 
 
 5. Recheck a proof without angr or Z3

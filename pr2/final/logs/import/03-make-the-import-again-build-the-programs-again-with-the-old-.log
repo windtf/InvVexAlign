@@ -23,4 +23,4 @@ erratum: version 2e7707b on the wrong pair: Equivalent: no
 .venv/bin/python -m pytest tests/test_parity_listing.py tests/test_parity_contracts.py tests/test_parity.py
 ........................................................................ [ 94%]
 ....                                                                     [100%]
-76 passed in 11.32s
+76 passed in 13.96s

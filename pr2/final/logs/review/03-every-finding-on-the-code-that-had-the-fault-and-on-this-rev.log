@@ -10,3 +10,4 @@ review: MOVSS on fe53001a 3 of 6 tests fail. Today all pass.
 review: R10   on b49470e3 31 of 65 tests fail. Today all pass.
 review: R11   on b49470e3 50 of 56 tests fail. Today all pass.
 review: A     on 15078a08 69 of 81 tests fail. Today all pass.
+review: A5    on f344b72e 66 of 92 tests fail. Today all pass.

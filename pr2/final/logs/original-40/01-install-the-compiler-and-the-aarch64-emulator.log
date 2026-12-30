@@ -1,11 +1,11 @@
 Hit:1 https://archive.ubuntu.com/ubuntu noble InRelease
-Get:2 https://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
-Get:3 https://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+Get:2 https://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+Get:3 https://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
 Hit:4 https://archive.ubuntu.com/ubuntu noble-backports InRelease
-Get:5 https://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1646 kB]
-Get:6 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1973 kB]
+Get:5 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1973 kB]
+Get:6 https://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1646 kB]
 Get:7 https://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [2241 kB]
-Fetched 6112 kB in 1s (7338 kB/s)
+Fetched 6112 kB in 2s (3300 kB/s)
 Reading package lists...
 Reading package lists...
 Building dependency tree...
@@ -46,7 +46,7 @@ Get:16 https://archive.ubuntu.com/ubuntu noble-updates/universe amd64 libpfm4 am
 Get:17 https://archive.ubuntu.com/ubuntu noble-updates/universe amd64 llvm-18 amd64 1:18.1.3-1ubuntu1 [25.3 MB]
 Get:18 https://archive.ubuntu.com/ubuntu noble-updates/universe amd64 qemu-user amd64 1:8.2.2+ds-0ubuntu1.20 [9652 kB]
 debconf: delaying package configuration, since apt-utils is not installed
-Fetched 104 MB in 8s (12.7 MB/s)
+Fetched 104 MB in 6s (18.4 MB/s)
 Selecting previously unselected package libglib2.0-0t64:amd64.
 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 14838 files and directories currently installed.)
 Preparing to unpack .../00-libglib2.0-0t64_2.80.0-6ubuntu3.10_amd64.deb ...

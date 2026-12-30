@@ -1,7 +1,7 @@
 # A: A saved run can contradict the difference that it should confirm
 
 On `15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42`, which has the fault, 69 of 81 tests fail.  
-On `f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f`, which has the repair, 81 of 81 pass.
+On `372fc8d4c0c8bde56ce0efbbb5a63ccd33fe5067969d9546cb3536e1e3a0c802`, which has the repair, 81 of 81 pass.
 
 To repeat all of it: `make review FINDING=A`. [A.json](A.json) has the full record of each test.
 
@@ -68,8 +68,8 @@ To repeat all of it: `make review FINDING=A`. [A.json](A.json) has the full reco
 | A5 | `test_a5_an_input_in_words_that_the_tool_never_writes`<br>a register with one bit too many | the same input is there under another name, with a conflict, and one part of it is written in a way that the tool never uses | fails: ACCEPTED: DIFFERENT 1 of 1 questions got the recorded answer from bitwuzla 0.11.1 the question is the one of next-number.toml the | passes | PASS |
 | A5 | `test_a5_an_input_in_words_that_the_tool_never_writes`<br>a truth value for a number | the same input is there under another name, with a conflict, and one part of it is written in a way that the tool never uses | fails: ACCEPTED: DIFFERENT 1 of 1 questions got the recorded answer from bitwuzla 0.11.1 the question is the one of next-number.toml the | passes | PASS |
 | A5 | `test_a5_an_input_in_words_that_the_tool_never_writes`<br>an address in two ways | the same input is there under another name, with a conflict, and one part of it is written in a way that the tool never uses | fails: ACCEPTED: DIFFERENT 1 of 1 questions got the recorded answer from bitwuzla 0.11.1 the question is the one of next-number.toml the | passes | PASS |
-| A5 | `test_a5_another_input_still_decides`<br>left | {"process": 22984, "side": "left", "input": {"rdi": "0x50d503df48a0", "rsi": "0x2268f2fcd7bb96d8"}, "returned": "0x8bb6b546", "changed to": "0x8bb6b5… | passes | passes | PASS (a control) |
-| A5 | `test_a5_another_input_still_decides`<br>right | {"process": 23115, "side": "right", "input": {"rdi": "0x50d503df48a0", "rsi": "0xe83e7504e9d9dcc"}, "returned": "0x8bb6b547", "changed to": "0x8bb6b5… | passes | passes | PASS (a control) |
+| A5 | `test_a5_another_input_still_decides`<br>left | {"process": 23179, "side": "left", "input": {"rdi": "0x50d503df48a0", "rsi": "0x2268f2fcd7bb96d8"}, "returned": "0x8bb6b546", "changed to": "0x8bb6b5… | passes | passes | PASS (a control) |
+| A5 | `test_a5_another_input_still_decides`<br>right | {"process": 23287, "side": "right", "input": {"rdi": "0x50d503df48a0", "rsi": "0xe83e7504e9d9dcc"}, "returned": "0x8bb6b547", "changed to": "0x8bb6b5… | passes | passes | PASS (a control) |
 | A5 | `test_a5_another_name_does_not_make_another_input`<br>left-another number for the same bytes | the same input is there under another name, with a conflict about the left function | fails: ACCEPTED: DIFFERENT 1 of 1 questions got the recorded answer from bitwuzla 0.11.1 the question is the one of next-number-anywhere… | passes | PASS |
 | A5 | `test_a5_another_name_does_not_make_another_input`<br>left-another rule outside | the same input is there under another name, with a conflict about the left function | fails: ACCEPTED: DIFFERENT 1 of 1 questions got the recorded answer from bitwuzla 0.11.1 the question is the one of next-number.toml the | passes | PASS |
 | A5 | `test_a5_another_name_does_not_make_another_input`<br>left-one byte twice | the same input is there under another name, with a conflict about the left function | fails: ACCEPTED: DIFFERENT 1 of 1 questions got the recorded answer from bitwuzla 0.11.1 the question is the one of next-number.toml the | passes | PASS |

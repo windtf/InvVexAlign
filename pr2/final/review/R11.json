@@ -7,7 +7,7 @@
  "commits with the repair": [
   "b5beefb952670c04743d1aca87451d8461bb802181e65feb6e88195bf51386ad"
  ],
- "tested commit": "f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f",
+ "tested commit": "372fc8d4c0c8bde56ce0efbbb5a63ccd33fe5067969d9546cb3536e1e3a0c802",
  "changed files in the checkout": [],
  "files of the tests": {
   "tests/records.py": "6f7978e6a7ddeae91a4c57020d9ba145186364946ddb6a83f338a4f4d2b2a373",
@@ -140,7 +140,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_1_functions_that_are_equal_show_no_difference'",
-    "seconds": 1.97,
+    "seconds": 2.21,
     "command": "PYTHONPATH=src python -m invexalign.cli verify tests/contradiction/same-word.toml --out /tmp/pytest-of-runner/pytest-12/test_r11_1_functions_that_are_0/bundle --quiet --native",
     "exit status": 0
    },
@@ -267,7 +267,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_1_the_command_calls_it_different'",
-    "seconds": 1.87,
+    "seconds": 2.31,
     "command": "PYTHONPATH=src python -m invexalign.cli verify tests/contradiction/next-number.toml --out /tmp/pytest-of-runner/pytest-12/accepted0/bundle --quiet --native",
     "exit status": 1
    },
@@ -392,13 +392,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_2_another_result_while_it_is_watched_blocks_the_input[left-Unicorn first]'",
-    "seconds": 0.09
+    "seconds": 0.13
    },
    "trigger": {
     "changed": [
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -628,13 +628,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_2_another_result_while_it_is_watched_blocks_the_input[left-lifted code first]'",
-    "seconds": 0.09
+    "seconds": 0.11
    },
    "trigger": {
     "changed": [
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -902,13 +902,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_2_another_result_while_it_is_watched_blocks_the_input[left-lifted code last]'",
-    "seconds": 0.19
+    "seconds": 0.22
    },
    "trigger": {
     "changed": [
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -1176,13 +1176,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_2_another_result_while_it_is_watched_blocks_the_input[left-native alone]'",
-    "seconds": 0.08
+    "seconds": 0.09
    },
    "trigger": {
     "changed": [
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -1374,13 +1374,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_2_another_result_while_it_is_watched_blocks_the_input[left-native first]'",
-    "seconds": 0.11
+    "seconds": 0.08
    },
    "trigger": {
     "changed": [
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -1616,7 +1616,7 @@
     "changed": [
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -1846,13 +1846,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_2_another_result_while_it_is_watched_blocks_the_input[right-lifted code first]'",
-    "seconds": 0.09
+    "seconds": 0.15
    },
    "trigger": {
     "changed": [
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -2120,13 +2120,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_2_another_result_while_it_is_watched_blocks_the_input[right-lifted code last]'",
-    "seconds": 0.08
+    "seconds": 0.11
    },
    "trigger": {
     "changed": [
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -2394,13 +2394,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_2_another_result_while_it_is_watched_blocks_the_input[right-native alone]'",
-    "seconds": 0.06
+    "seconds": 0.07
    },
    "trigger": {
     "changed": [
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -2592,13 +2592,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_2_another_result_while_it_is_watched_blocks_the_input[right-native first]'",
-    "seconds": 0.08
+    "seconds": 0.25
    },
    "trigger": {
     "changed": [
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -2828,14 +2828,14 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_2_the_command_ends_with_unknown[left]'",
-    "seconds": 2.47,
+    "seconds": 3.0,
     "command": "PYTHONPATH=src:tests/contradiction INVEXALIGN_CONTRADICT='left' INVEXALIGN_CONTRADICT_LOG='/tmp/pytest-of-runner/pytest-12/test_r11_2_the_command_ends_wi0/log' python -m invexalign.cli verify tests/contradiction/next-number.toml --out /tmp/pytest-of-runner/pytest-12/test_r11_2_the_command_ends_wi0/bundle --quiet --native",
     "exit status": 2
    },
    "trigger": {
     "changed": [
      {
-      "process": 16296,
+      "process": 16375,
       "side": "left",
       "input": {
        "rdi": "0x50d503df48a0",
@@ -2845,7 +2845,7 @@
       "changed to": "0x8bb6b547"
      },
      {
-      "process": 16296,
+      "process": 16375,
       "side": "left",
       "input": {
        "rdi": "0x3cac22c36290",
@@ -2855,7 +2855,7 @@
       "changed to": "0x1"
      },
      {
-      "process": 16296,
+      "process": 16375,
       "side": "left",
       "input": {
        "rdi": "0x1d0b923f2530",
@@ -2865,7 +2865,7 @@
       "changed to": "0xfffffffe"
      },
      {
-      "process": 16296,
+      "process": 16375,
       "side": "left",
       "input": {
        "rdi": "0x28eb1cf04840",
@@ -2875,7 +2875,7 @@
       "changed to": "0x55555554"
      },
      {
-      "process": 16296,
+      "process": 16375,
       "side": "left",
       "input": {
        "rdi": "0x4fb680e3dde4",
@@ -2885,7 +2885,7 @@
       "changed to": "0x73b9c4c4"
      },
      {
-      "process": 16296,
+      "process": 16375,
       "side": "left",
       "input": {
        "rdi": "0x6ab822f327d4",
@@ -2895,7 +2895,7 @@
       "changed to": "0x1"
      },
      {
-      "process": 16296,
+      "process": 16375,
       "side": "left",
       "input": {
        "rdi": "0x3d97847fee94",
@@ -2905,7 +2905,7 @@
       "changed to": "0xfffffffe"
      },
      {
-      "process": 16296,
+      "process": 16375,
       "side": "left",
       "input": {
        "rdi": "0x560271e731d4",
@@ -2917,7 +2917,7 @@
     ],
     "fixed": "both programs, the case file, the input, the lifted functions, what the processor really did, the code that compares and decides",
     "reached": {
-     "process that came to the verdict": 16296,
+     "process that came to the verdict": 16375,
      "inputs with the fault": 8
     }
    },
@@ -2933,7 +2933,7 @@
        "DIFFERENT: with P = 0x50d503df48a0, return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right"
       ],
       "reached": {
-       "process that came to the verdict": 16146,
+       "process that came to the verdict": 16108,
        "inputs with the fault": 0
       }
      }
@@ -2962,14 +2962,14 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_2_the_command_ends_with_unknown[right]'",
-    "seconds": 2.33,
+    "seconds": 2.98,
     "command": "PYTHONPATH=src:tests/contradiction INVEXALIGN_CONTRADICT='right' INVEXALIGN_CONTRADICT_LOG='/tmp/pytest-of-runner/pytest-12/test_r11_2_the_command_ends_wi1/log' python -m invexalign.cli verify tests/contradiction/next-number.toml --out /tmp/pytest-of-runner/pytest-12/test_r11_2_the_command_ends_wi1/bundle --quiet --native",
     "exit status": 2
    },
    "trigger": {
     "changed": [
      {
-      "process": 16375,
+      "process": 16471,
       "side": "right",
       "input": {
        "rdi": "0x50d503df48a0",
@@ -2979,7 +2979,7 @@
       "changed to": "0x8bb6b546"
      },
      {
-      "process": 16375,
+      "process": 16471,
       "side": "right",
       "input": {
        "rdi": "0x3cac22c36290",
@@ -2989,7 +2989,7 @@
       "changed to": "0x0"
      },
      {
-      "process": 16375,
+      "process": 16471,
       "side": "right",
       "input": {
        "rdi": "0x1d0b923f2530",
@@ -2999,7 +2999,7 @@
       "changed to": "0x1"
      },
      {
-      "process": 16375,
+      "process": 16471,
       "side": "right",
       "input": {
        "rdi": "0x28eb1cf04840",
@@ -3009,7 +3009,7 @@
       "changed to": "0x55555557"
      },
      {
-      "process": 16375,
+      "process": 16471,
       "side": "right",
       "input": {
        "rdi": "0x4fb680e3dde4",
@@ -3019,7 +3019,7 @@
       "changed to": "0x73b9c4c7"
      },
      {
-      "process": 16375,
+      "process": 16471,
       "side": "right",
       "input": {
        "rdi": "0x6ab822f327d4",
@@ -3029,7 +3029,7 @@
       "changed to": "0x0"
      },
      {
-      "process": 16375,
+      "process": 16471,
       "side": "right",
       "input": {
        "rdi": "0x3d97847fee94",
@@ -3039,7 +3039,7 @@
       "changed to": "0x1"
      },
      {
-      "process": 16375,
+      "process": 16471,
       "side": "right",
       "input": {
        "rdi": "0x560271e731d4",
@@ -3051,7 +3051,7 @@
     ],
     "fixed": "both programs, the case file, the input, the lifted functions, what the processor really did, the code that compares and decides",
     "reached": {
-     "process that came to the verdict": 16375,
+     "process that came to the verdict": 16471,
      "inputs with the fault": 8
     }
    },
@@ -3067,7 +3067,7 @@
        "DIFFERENT: with P = 0x50d503df48a0, return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right"
       ],
       "reached": {
-       "process that came to the verdict": 16306,
+       "process that came to the verdict": 16376,
        "inputs with the fault": 0
       }
      }
@@ -3096,13 +3096,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_2_with_no_other_input_the_verdict_is_unknown[left-lifted-native]'",
-    "seconds": 0.43
+    "seconds": 0.64
    },
    "trigger": {
     "changed": [
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3120,7 +3120,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3138,7 +3138,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3156,7 +3156,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3174,7 +3174,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3192,7 +3192,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3210,7 +3210,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3228,7 +3228,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3298,13 +3298,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_2_with_no_other_input_the_verdict_is_unknown[left-lifted-unicorn-native]'",
-    "seconds": 0.59
+    "seconds": 0.7
    },
    "trigger": {
     "changed": [
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3322,7 +3322,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3340,7 +3340,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3358,7 +3358,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3376,7 +3376,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3394,7 +3394,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3412,7 +3412,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3430,7 +3430,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3502,13 +3502,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_2_with_no_other_input_the_verdict_is_unknown[left-native-unicorn-lifted]'",
-    "seconds": 0.56
+    "seconds": 0.7
    },
    "trigger": {
     "changed": [
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3526,7 +3526,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3544,7 +3544,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3562,7 +3562,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3580,7 +3580,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3598,7 +3598,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3616,7 +3616,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3634,7 +3634,7 @@
      },
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3706,13 +3706,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_2_with_no_other_input_the_verdict_is_unknown[right-lifted-native]'",
-    "seconds": 0.33
+    "seconds": 0.46
    },
    "trigger": {
     "changed": [
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3730,7 +3730,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3748,7 +3748,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3766,7 +3766,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3784,7 +3784,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3802,7 +3802,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3820,7 +3820,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3838,7 +3838,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3908,13 +3908,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_2_with_no_other_input_the_verdict_is_unknown[right-lifted-unicorn-native]'",
-    "seconds": 0.49
+    "seconds": 0.55
    },
    "trigger": {
     "changed": [
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3932,7 +3932,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3950,7 +3950,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3968,7 +3968,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -3986,7 +3986,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -4004,7 +4004,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -4022,7 +4022,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -4040,7 +4040,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -4112,13 +4112,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_2_with_no_other_input_the_verdict_is_unknown[right-native-unicorn-lifted]'",
-    "seconds": 0.48
+    "seconds": 0.59
    },
    "trigger": {
     "changed": [
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -4136,7 +4136,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -4154,7 +4154,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -4172,7 +4172,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -4190,7 +4190,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -4208,7 +4208,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -4226,7 +4226,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -4244,7 +4244,7 @@
      },
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {
@@ -4316,13 +4316,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_3_another_byte_in_memory[left-a byte that it left alone]'",
-    "seconds": 0.14
+    "seconds": 0.16
    },
    "trigger": {
     "changed": [
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {},
@@ -4555,13 +4555,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_3_another_byte_in_memory[left-a byte that it stored]'",
-    "seconds": 0.29
+    "seconds": 0.39
    },
    "trigger": {
     "changed": [
      {
       "side": "left",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {},
@@ -4795,13 +4795,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_3_another_byte_in_memory[right-a byte that it left alone]'",
-    "seconds": 0.16
+    "seconds": 0.15
    },
    "trigger": {
     "changed": [
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {},
@@ -5030,13 +5030,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_3_another_byte_in_memory[right-a byte that it stored]'",
-    "seconds": 0.16
+    "seconds": 0.17
    },
    "trigger": {
     "changed": [
      {
       "side": "right",
-      "process": 15423,
+      "process": 15493,
       "was": {
        "signal": 0,
        "registers": {},
@@ -5272,7 +5272,7 @@
     "changed": [
      {
       "side": "left",
-      "process": 16790,
+      "process": 16933,
       "signal": 11,
       "before instruction": 2
      }
@@ -5443,13 +5443,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_3_it_returned_and_then_a_signal_ends_it[right]'",
-    "seconds": 0.11
+    "seconds": 0.15
    },
    "trigger": {
     "changed": [
      {
       "side": "right",
-      "process": 16824,
+      "process": 16958,
       "signal": 11,
       "before instruction": 2
      }
@@ -5620,7 +5620,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_3_the_processor_contradicts_the_account_of_an_instruction[left-a load of the byte after]'",
-    "seconds": 0.12
+    "seconds": 0.07
    },
    "trigger": {
     "changed": [
@@ -5765,7 +5765,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_3_the_processor_contradicts_the_account_of_an_instruction[left-a load of the byte before]'",
-    "seconds": 0.1
+    "seconds": 0.09
    },
    "trigger": {
     "changed": [
@@ -5910,7 +5910,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_3_the_processor_contradicts_the_account_of_an_instruction[left-a load that it did not see]'",
-    "seconds": 0.08
+    "seconds": 0.07
    },
    "trigger": {
     "changed": [
@@ -6055,7 +6055,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_3_the_processor_contradicts_the_account_of_an_instruction[left-a store that nobody makes]'",
-    "seconds": 0.08
+    "seconds": 0.1
    },
    "trigger": {
     "changed": [
@@ -6345,7 +6345,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_3_the_processor_contradicts_the_account_of_an_instruction[right-a load of the byte before]'",
-    "seconds": 0.12
+    "seconds": 0.08
    },
    "trigger": {
     "changed": [
@@ -6490,7 +6490,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_3_the_processor_contradicts_the_account_of_an_instruction[right-a load that it did not see]'",
-    "seconds": 0.09
+    "seconds": 0.1
    },
    "trigger": {
     "changed": [
@@ -6635,7 +6635,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_3_the_processor_contradicts_the_account_of_an_instruction[right-a store that nobody makes]'",
-    "seconds": 0.08
+    "seconds": 0.09
    },
    "trigger": {
     "changed": [
@@ -6780,7 +6780,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_3_two_watched_runs_do_not_agree[left-another access]'",
-    "seconds": 0.07
+    "seconds": 0.11
    },
    "trigger": {
     "changed": [
@@ -6966,7 +6966,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_3_two_watched_runs_do_not_agree[left-another result]'",
-    "seconds": 0.07
+    "seconds": 0.15
    },
    "trigger": {
     "changed": [
@@ -7218,7 +7218,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_3_two_watched_runs_do_not_agree[left-one more instruction]'",
-    "seconds": 0.09
+    "seconds": 0.11
    },
    "trigger": {
     "changed": [
@@ -7405,7 +7405,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_3_two_watched_runs_do_not_agree[right-another access]'",
-    "seconds": 0.08
+    "seconds": 0.09
    },
    "trigger": {
     "changed": [
@@ -7593,7 +7593,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_3_two_watched_runs_do_not_agree[right-another result]'",
-    "seconds": 0.1
+    "seconds": 0.08
    },
    "trigger": {
     "changed": [
@@ -7845,7 +7845,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_3_two_watched_runs_do_not_agree[right-one more instruction]'",
-    "seconds": 0.08
+    "seconds": 0.07
    },
    "trigger": {
     "changed": [
@@ -8034,7 +8034,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_4_without_a_trace_the_evidence_stays_open[no debug registers]'",
-    "seconds": 0.15
+    "seconds": 0.14
    },
    "trigger": {
     "changed": "this machine does not let anybody watch an address, so there is no watched run at all",
@@ -8167,7 +8167,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_4_without_a_trace_the_evidence_stays_open[no tracing]'",
-    "seconds": 0.16
+    "seconds": 0.19
    },
    "trigger": {
     "changed": "the kernel lets nobody trace a process here, so there is no watched run at all",
@@ -8300,14 +8300,14 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_5_a_conflict_that_the_writer_recorded_stays'",
-    "seconds": 4.86,
+    "seconds": 5.54,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-12/test_r11_5_a_conflict_that_the0/bundle --case tests/contradiction/next-number.toml --regenerate --native",
     "exit status": 0
    },
    "trigger": {
     "changed": [
      {
-      "process": 17498,
+      "process": 17582,
       "side": "right",
       "input": {
        "rdi": "0x50d503df48a0",
@@ -8317,7 +8317,7 @@
       "changed to": "0x8bb6b546"
      },
      {
-      "process": 17498,
+      "process": 17582,
       "side": "right",
       "input": {
        "rdi": "0x3cac22c36290",
@@ -8327,7 +8327,7 @@
       "changed to": "0x0"
      },
      {
-      "process": 17498,
+      "process": 17582,
       "side": "right",
       "input": {
        "rdi": "0x1d0b923f2530",
@@ -8337,7 +8337,7 @@
       "changed to": "0x1"
      },
      {
-      "process": 17498,
+      "process": 17582,
       "side": "right",
       "input": {
        "rdi": "0x28eb1cf04840",
@@ -8347,7 +8347,7 @@
       "changed to": "0x55555557"
      },
      {
-      "process": 17498,
+      "process": 17582,
       "side": "right",
       "input": {
        "rdi": "0x4fb680e3dde4",
@@ -8357,7 +8357,7 @@
       "changed to": "0x73b9c4c7"
      },
      {
-      "process": 17498,
+      "process": 17582,
       "side": "right",
       "input": {
        "rdi": "0x6ab822f327d4",
@@ -8367,7 +8367,7 @@
       "changed to": "0x0"
      },
      {
-      "process": 17498,
+      "process": 17582,
       "side": "right",
       "input": {
        "rdi": "0x3d97847fee94",
@@ -8377,7 +8377,7 @@
       "changed to": "0x1"
      },
      {
-      "process": 17498,
+      "process": 17582,
       "side": "right",
       "input": {
        "rdi": "0x560271e731d4",
@@ -8394,13 +8394,13 @@
     "control": "test_r11_5_the_genuine_evidence_is_confirmed_again",
     "on the old code": {
      "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f": {
-      "ended": "failure: AssertionError: ACCEPTED: DIFFERENT 1 of 1 questions got the recorded answer from bitwuzla 0.11.1 the question is the one of /tmp/tmp8sgjjzla/b49470e3/tests/contradiction/next-number.toml the",
+      "ended": "failure: AssertionError: ACCEPTED: DIFFERENT 1 of 1 questions got the recorded answer from bitwuzla 0.11.1 the question is the one of /tmp/tmpyj4k0f_p/b49470e3/tests/contradiction/next-number.toml the",
       "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-13/test_r11_5_a_conflict_that_the0/bundle --case tests/contradiction/next-number.toml --regenerate --native",
       "exit status": 0,
       "said": [
        "ACCEPTED: DIFFERENT",
        "  1 of 1 questions got the recorded answer from bitwuzla 0.11.1",
-       "  the question is the one of /tmp/tmp8sgjjzla/b49470e3/tests/contradiction/next-number.toml",
+       "  the question is the one of /tmp/tmpyj4k0f_p/b49470e3/tests/contradiction/next-number.toml",
        "  the binaries were lifted again and gave the same semantics",
        "  the difference was run again and confirmed on both sides"
       ],
@@ -8449,8 +8449,8 @@
     "bundle/alignment.json": "242cfb770107f0b39aee428bf20bc3c822cfa59838492d9d32039c894a778c45",
     "bundle/case.json": "796b4fa920e4f59652b261d798677a28ab66e22a307b0c6cbcb54af8b9cf6628",
     "bundle/counterexample.json": "b9744ea103320e21ca0d33e265e492ef887fb5573122e8668c0bae528b9f80ee",
-    "bundle/manifest.json": "fd366af0c5710f07f273be952096efb4357faaa346458b5d9276b30b3685bfa3",
-    "bundle/result.json": "b6e088d4a1f7296846b5d7d76a3c4ee1fced65431b40bbae399a4d2c5a4b81e4",
+    "bundle/manifest.json": "25fc22d6f864b0e018a1068e2a6ef37994cbe7f5b17c586e5a12918dfdc6647b",
+    "bundle/result.json": "1d66de50d15cfdaf0ce7fd4c46e4514f34006b8ee5e282c9ebeb7fb9aa16f4e3",
     "bundle/unconfirmed-1.json": "56de323411170d8d664703de091a37ca9c30244cca77d98b5e7ce1d4edb03841",
     "bundle/unconfirmed-2.json": "1c5adbf7fbe8797f5c69b5edd1bd6048eb396dde75e8fdb6869138e1bcfb6447",
     "bundle/unconfirmed-3.json": "3582fb3cddcc16e8a109f2b1351b5363036ed8b08241f9a3c537e7e6f06bd620",
@@ -8485,14 +8485,14 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_5_a_fresh_contradiction_withdraws_the_confirmation[left]'",
-    "seconds": 5.97,
+    "seconds": 6.76,
     "command": "PYTHONPATH=src:tests/contradiction INVEXALIGN_CONTRADICT='left' INVEXALIGN_CONTRADICT_LOG='/tmp/pytest-of-runner/pytest-12/test_r11_5_a_fresh_contradicti0/check' python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-12/accepted0/bundle --case tests/contradiction/next-number.toml --regenerate --native",
     "exit status": 2
    },
    "trigger": {
     "changed": [
      {
-      "process": 17186,
+      "process": 17255,
       "side": "left",
       "input": {
        "rdi": "0x50d503df48a0",
@@ -8504,11 +8504,11 @@
     ],
     "fixed": "the evidence, and both programs, the case file, the input, the lifted functions, what the processor really did, the code that compares and decides",
     "reached": {
-     "process of the check": 17186,
-     "process of the replay": 17216,
+     "process of the check": 17255,
+     "process of the replay": 17287,
      "changed in the replay": [
       {
-       "process": 17216,
+       "process": 17287,
        "side": "left",
        "input": {
         "rdi": "0x50d503df48a0",
@@ -8525,19 +8525,19 @@
     "control": "test_r11_5_the_genuine_evidence_is_confirmed_again",
     "on the old code": {
      "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f": {
-      "ended": "failure: AssertionError: assert [] == [(17172, 'left')] Right contains one more item: (17172, 'left') Full diff: + [] - [ - ( - 17172, - 'left', - ), - ]",
+      "ended": "failure: AssertionError: assert [] == [(17252, 'left')] Right contains one more item: (17252, 'left') Full diff: + [] - [ - ( - 17252, - 'left', - ), - ]",
       "command": "PYTHONPATH=src:tests/contradiction INVEXALIGN_CONTRADICT='left' INVEXALIGN_CONTRADICT_LOG='/tmp/pytest-of-runner/pytest-13/test_r11_5_a_fresh_contradicti0/check' python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-13/accepted0/bundle --case tests/contradiction/next-number.toml --regenerate --native",
       "exit status": 0,
       "said": [
        "ACCEPTED: DIFFERENT",
        "  1 of 1 questions got the recorded answer from bitwuzla 0.11.1",
-       "  the question is the one of /tmp/tmp8sgjjzla/b49470e3/tests/contradiction/next-number.toml",
+       "  the question is the one of /tmp/tmpyj4k0f_p/b49470e3/tests/contradiction/next-number.toml",
        "  the binaries were lifted again and gave the same semantics",
        "  the difference was run again and confirmed on both sides"
       ],
       "reached": {
-       "process of the check": 17172,
-       "process of the replay": 17196,
+       "process of the check": 17252,
+       "process of the replay": 17266,
        "changed in the replay": []
       },
       "replay": {
@@ -8578,8 +8578,8 @@
     "bundle/alignment.json": "242cfb770107f0b39aee428bf20bc3c822cfa59838492d9d32039c894a778c45",
     "bundle/case.json": "796b4fa920e4f59652b261d798677a28ab66e22a307b0c6cbcb54af8b9cf6628",
     "bundle/counterexample.json": "7638df16dc9aa66992fb4f8fc401d39f3a1b1e23c7220fb400a53aa08537df6f",
-    "bundle/manifest.json": "9c3373f1c3ee738c592b0678462d0eece6dd9a27e8414a9dcb3db36bd8e23243",
-    "bundle/result.json": "46113648447512a66d5d46128940c03e7ef4df08bcb841d5cb277d36e271b80f"
+    "bundle/manifest.json": "ba5fe9b454f5c1f5e8bc5f4f9f73d0b6bc8184c9f4a851ab98cda553737502b5",
+    "bundle/result.json": "5e20a71161a5a17ed766b44687743e60b66a65c729d29817b08608f27dc9dd11"
    },
    "more": {
     "replay": {
@@ -8607,14 +8607,14 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_5_a_fresh_contradiction_withdraws_the_confirmation[right]'",
-    "seconds": 5.51,
+    "seconds": 6.84,
     "command": "PYTHONPATH=src:tests/contradiction INVEXALIGN_CONTRADICT='right' INVEXALIGN_CONTRADICT_LOG='/tmp/pytest-of-runner/pytest-12/test_r11_5_a_fresh_contradicti1/check' python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-12/accepted0/bundle --case tests/contradiction/next-number.toml --regenerate --native",
     "exit status": 2
    },
    "trigger": {
     "changed": [
      {
-      "process": 17274,
+      "process": 17345,
       "side": "right",
       "input": {
        "rdi": "0x50d503df48a0",
@@ -8626,11 +8626,11 @@
     ],
     "fixed": "the evidence, and both programs, the case file, the input, the lifted functions, what the processor really did, the code that compares and decides",
     "reached": {
-     "process of the check": 17274,
-     "process of the replay": 17297,
+     "process of the check": 17345,
+     "process of the replay": 17367,
      "changed in the replay": [
       {
-       "process": 17297,
+       "process": 17367,
        "side": "right",
        "input": {
         "rdi": "0x50d503df48a0",
@@ -8647,19 +8647,19 @@
     "control": "test_r11_5_the_genuine_evidence_is_confirmed_again",
     "on the old code": {
      "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f": {
-      "ended": "failure: AssertionError: assert [] == [(17215, 'right')] Right contains one more item: (17215, 'right') Full diff: + [] - [ - ( - 17215, - 'right', - ), - ]",
+      "ended": "failure: AssertionError: assert [] == [(17285, 'right')] Right contains one more item: (17285, 'right') Full diff: + [] - [ - ( - 17285, - 'right', - ), - ]",
       "command": "PYTHONPATH=src:tests/contradiction INVEXALIGN_CONTRADICT='right' INVEXALIGN_CONTRADICT_LOG='/tmp/pytest-of-runner/pytest-13/test_r11_5_a_fresh_contradicti1/check' python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-13/accepted0/bundle --case tests/contradiction/next-number.toml --regenerate --native",
       "exit status": 0,
       "said": [
        "ACCEPTED: DIFFERENT",
        "  1 of 1 questions got the recorded answer from bitwuzla 0.11.1",
-       "  the question is the one of /tmp/tmp8sgjjzla/b49470e3/tests/contradiction/next-number.toml",
+       "  the question is the one of /tmp/tmpyj4k0f_p/b49470e3/tests/contradiction/next-number.toml",
        "  the binaries were lifted again and gave the same semantics",
        "  the difference was run again and confirmed on both sides"
       ],
       "reached": {
-       "process of the check": 17215,
-       "process of the replay": 17235,
+       "process of the check": 17285,
+       "process of the replay": 17306,
        "changed in the replay": []
       },
       "replay": {
@@ -8700,8 +8700,8 @@
     "bundle/alignment.json": "242cfb770107f0b39aee428bf20bc3c822cfa59838492d9d32039c894a778c45",
     "bundle/case.json": "796b4fa920e4f59652b261d798677a28ab66e22a307b0c6cbcb54af8b9cf6628",
     "bundle/counterexample.json": "7638df16dc9aa66992fb4f8fc401d39f3a1b1e23c7220fb400a53aa08537df6f",
-    "bundle/manifest.json": "9c3373f1c3ee738c592b0678462d0eece6dd9a27e8414a9dcb3db36bd8e23243",
-    "bundle/result.json": "46113648447512a66d5d46128940c03e7ef4df08bcb841d5cb277d36e271b80f"
+    "bundle/manifest.json": "ba5fe9b454f5c1f5e8bc5f4f9f73d0b6bc8184c9f4a851ab98cda553737502b5",
+    "bundle/result.json": "5e20a71161a5a17ed766b44687743e60b66a65c729d29817b08608f27dc9dd11"
    },
    "more": {
     "replay": {
@@ -8729,7 +8729,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_5_a_saved_conflict_does_not_support_the_verdict[it is confirmed-left]'",
-    "seconds": 2.36,
+    "seconds": 2.31,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-12/test_r11_5_a_saved_conflict_do0/bundle --case tests/contradiction/next-number.toml --regenerate --native",
     "exit status": 1
    },
@@ -8742,13 +8742,13 @@
     "control": "test_r11_5_the_genuine_evidence_is_confirmed_again",
     "on the old code": {
      "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f": {
-      "ended": "failure: AssertionError: ACCEPTED: DIFFERENT 1 of 1 questions got the recorded answer from bitwuzla 0.11.1 the question is the one of /tmp/tmp8sgjjzla/b49470e3/tests/contradiction/next-number.toml the",
+      "ended": "failure: AssertionError: ACCEPTED: DIFFERENT 1 of 1 questions got the recorded answer from bitwuzla 0.11.1 the question is the one of /tmp/tmpyj4k0f_p/b49470e3/tests/contradiction/next-number.toml the",
       "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-13/test_r11_5_a_saved_conflict_do0/bundle --case tests/contradiction/next-number.toml --regenerate --native",
       "exit status": 0,
       "said": [
        "ACCEPTED: DIFFERENT",
        "  1 of 1 questions got the recorded answer from bitwuzla 0.11.1",
-       "  the question is the one of /tmp/tmp8sgjjzla/b49470e3/tests/contradiction/next-number.toml",
+       "  the question is the one of /tmp/tmpyj4k0f_p/b49470e3/tests/contradiction/next-number.toml",
        "  the binaries were lifted again and gave the same semantics",
        "  the difference was run again and confirmed on both sides"
       ],
@@ -8787,8 +8787,8 @@
     "bundle/alignment.json": "242cfb770107f0b39aee428bf20bc3c822cfa59838492d9d32039c894a778c45",
     "bundle/case.json": "796b4fa920e4f59652b261d798677a28ab66e22a307b0c6cbcb54af8b9cf6628",
     "bundle/counterexample.json": "06bcaca34a6df7d3792371a1bd1ded14672a45dd923d9f76b84e318e8d139c76",
-    "bundle/manifest.json": "f86e15a73d3e93b9c94e9dd629706feb1664e270784a50c759817ea37dd1b9bf",
-    "bundle/result.json": "46113648447512a66d5d46128940c03e7ef4df08bcb841d5cb277d36e271b80f"
+    "bundle/manifest.json": "21b6cb372c303864ec589ef4bb2a3315ad701bad37aa5954bf73218a26f355ba",
+    "bundle/result.json": "5e20a71161a5a17ed766b44687743e60b66a65c729d29817b08608f27dc9dd11"
    },
    "more": {
     "replay": {
@@ -8817,7 +8817,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_5_a_saved_conflict_does_not_support_the_verdict[it is confirmed-right]'",
-    "seconds": 2.25,
+    "seconds": 3.12,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-12/test_r11_5_a_saved_conflict_do1/bundle --case tests/contradiction/next-number.toml --regenerate --native",
     "exit status": 1
    },
@@ -8830,13 +8830,13 @@
     "control": "test_r11_5_the_genuine_evidence_is_confirmed_again",
     "on the old code": {
      "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f": {
-      "ended": "failure: AssertionError: ACCEPTED: DIFFERENT 1 of 1 questions got the recorded answer from bitwuzla 0.11.1 the question is the one of /tmp/tmp8sgjjzla/b49470e3/tests/contradiction/next-number.toml the",
+      "ended": "failure: AssertionError: ACCEPTED: DIFFERENT 1 of 1 questions got the recorded answer from bitwuzla 0.11.1 the question is the one of /tmp/tmpyj4k0f_p/b49470e3/tests/contradiction/next-number.toml the",
       "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-13/test_r11_5_a_saved_conflict_do1/bundle --case tests/contradiction/next-number.toml --regenerate --native",
       "exit status": 0,
       "said": [
        "ACCEPTED: DIFFERENT",
        "  1 of 1 questions got the recorded answer from bitwuzla 0.11.1",
-       "  the question is the one of /tmp/tmp8sgjjzla/b49470e3/tests/contradiction/next-number.toml",
+       "  the question is the one of /tmp/tmpyj4k0f_p/b49470e3/tests/contradiction/next-number.toml",
        "  the binaries were lifted again and gave the same semantics",
        "  the difference was run again and confirmed on both sides"
       ],
@@ -8875,8 +8875,8 @@
     "bundle/alignment.json": "242cfb770107f0b39aee428bf20bc3c822cfa59838492d9d32039c894a778c45",
     "bundle/case.json": "796b4fa920e4f59652b261d798677a28ab66e22a307b0c6cbcb54af8b9cf6628",
     "bundle/counterexample.json": "6c408313f7ce8f49b6c813115910f99cd66342013d59d678c2eeba465b525abc",
-    "bundle/manifest.json": "144407daa05784be39f28033bbc8a4a44258a6e9e94861769fe4897879d50f18",
-    "bundle/result.json": "46113648447512a66d5d46128940c03e7ef4df08bcb841d5cb277d36e271b80f"
+    "bundle/manifest.json": "40a5aa3d6701c1e2fb94dc28b86b708d1a12c0bbb1e2e275480835e4d3d6eff5",
+    "bundle/result.json": "5e20a71161a5a17ed766b44687743e60b66a65c729d29817b08608f27dc9dd11"
    },
    "more": {
     "replay": {
@@ -8905,7 +8905,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_5_a_saved_conflict_does_not_support_the_verdict[it is not confirmed-left]'",
-    "seconds": 2.36,
+    "seconds": 2.63,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-12/test_r11_5_a_saved_conflict_do2/bundle --case tests/contradiction/next-number.toml --regenerate --native",
     "exit status": 1
    },
@@ -8918,13 +8918,13 @@
     "control": "test_r11_5_the_genuine_evidence_is_confirmed_again",
     "on the old code": {
      "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f": {
-      "ended": "failure: AssertionError: ACCEPTED: DIFFERENT 1 of 1 questions got the recorded answer from bitwuzla 0.11.1 the question is the one of /tmp/tmp8sgjjzla/b49470e3/tests/contradiction/next-number.toml the",
+      "ended": "failure: AssertionError: ACCEPTED: DIFFERENT 1 of 1 questions got the recorded answer from bitwuzla 0.11.1 the question is the one of /tmp/tmpyj4k0f_p/b49470e3/tests/contradiction/next-number.toml the",
       "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-13/test_r11_5_a_saved_conflict_do2/bundle --case tests/contradiction/next-number.toml --regenerate --native",
       "exit status": 0,
       "said": [
        "ACCEPTED: DIFFERENT",
        "  1 of 1 questions got the recorded answer from bitwuzla 0.11.1",
-       "  the question is the one of /tmp/tmp8sgjjzla/b49470e3/tests/contradiction/next-number.toml",
+       "  the question is the one of /tmp/tmpyj4k0f_p/b49470e3/tests/contradiction/next-number.toml",
        "  the binaries were lifted again and gave the same semantics",
        "  the difference was run again and confirmed on both sides"
       ],
@@ -8963,8 +8963,8 @@
     "bundle/alignment.json": "242cfb770107f0b39aee428bf20bc3c822cfa59838492d9d32039c894a778c45",
     "bundle/case.json": "796b4fa920e4f59652b261d798677a28ab66e22a307b0c6cbcb54af8b9cf6628",
     "bundle/counterexample.json": "4c3ffef421509c7ca19ca9b521edaa07adab3337fdbf54f35b5ba05e819d0e35",
-    "bundle/manifest.json": "b7c2caa4420bbf157e36820d17d9215997e51ab24b1a770875dbf4ddaa33d50e",
-    "bundle/result.json": "46113648447512a66d5d46128940c03e7ef4df08bcb841d5cb277d36e271b80f"
+    "bundle/manifest.json": "c5df47c3dbee2b48c05a6e4f3aa5c551eb6d360eb21aff8df156e84b9ea78599",
+    "bundle/result.json": "5e20a71161a5a17ed766b44687743e60b66a65c729d29817b08608f27dc9dd11"
    },
    "more": {
     "replay": {
@@ -8993,7 +8993,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_5_a_saved_conflict_does_not_support_the_verdict[it is not confirmed-right]'",
-    "seconds": 2.22,
+    "seconds": 3.41,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-12/test_r11_5_a_saved_conflict_do3/bundle --case tests/contradiction/next-number.toml --regenerate --native",
     "exit status": 1
    },
@@ -9006,13 +9006,13 @@
     "control": "test_r11_5_the_genuine_evidence_is_confirmed_again",
     "on the old code": {
      "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f": {
-      "ended": "failure: AssertionError: ACCEPTED: DIFFERENT 1 of 1 questions got the recorded answer from bitwuzla 0.11.1 the question is the one of /tmp/tmp8sgjjzla/b49470e3/tests/contradiction/next-number.toml the",
+      "ended": "failure: AssertionError: ACCEPTED: DIFFERENT 1 of 1 questions got the recorded answer from bitwuzla 0.11.1 the question is the one of /tmp/tmpyj4k0f_p/b49470e3/tests/contradiction/next-number.toml the",
       "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-13/test_r11_5_a_saved_conflict_do3/bundle --case tests/contradiction/next-number.toml --regenerate --native",
       "exit status": 0,
       "said": [
        "ACCEPTED: DIFFERENT",
        "  1 of 1 questions got the recorded answer from bitwuzla 0.11.1",
-       "  the question is the one of /tmp/tmp8sgjjzla/b49470e3/tests/contradiction/next-number.toml",
+       "  the question is the one of /tmp/tmpyj4k0f_p/b49470e3/tests/contradiction/next-number.toml",
        "  the binaries were lifted again and gave the same semantics",
        "  the difference was run again and confirmed on both sides"
       ],
@@ -9051,8 +9051,8 @@
     "bundle/alignment.json": "242cfb770107f0b39aee428bf20bc3c822cfa59838492d9d32039c894a778c45",
     "bundle/case.json": "796b4fa920e4f59652b261d798677a28ab66e22a307b0c6cbcb54af8b9cf6628",
     "bundle/counterexample.json": "08f7a3a3110a4ff86ebc2cd93a169753e4b58a78ea95f04651576c9941f0125e",
-    "bundle/manifest.json": "2ecb3a38587b2f028150b0d825d1bc2486f1d609708593ed41bb92ae19a2f3a0",
-    "bundle/result.json": "46113648447512a66d5d46128940c03e7ef4df08bcb841d5cb277d36e271b80f"
+    "bundle/manifest.json": "11f6628ba1238e0f9933e5754845670f9210bdeb0ca1231d3f851f3b1751ac69",
+    "bundle/result.json": "5e20a71161a5a17ed766b44687743e60b66a65c729d29817b08608f27dc9dd11"
    },
    "more": {
     "replay": {
@@ -9081,7 +9081,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_5_the_genuine_evidence_is_confirmed_again'",
-    "seconds": 2.49,
+    "seconds": 2.64,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-12/accepted0/bundle --case tests/contradiction/next-number.toml --regenerate --native",
     "exit status": 0
    },
@@ -9113,7 +9113,7 @@
       "said": [
        "ACCEPTED: DIFFERENT",
        "  1 of 1 questions got the recorded answer from bitwuzla 0.11.1",
-       "  the question is the one of /tmp/tmp8sgjjzla/b49470e3/tests/contradiction/next-number.toml",
+       "  the question is the one of /tmp/tmpyj4k0f_p/b49470e3/tests/contradiction/next-number.toml",
        "  the binaries were lifted again and gave the same semantics",
        "  the difference was run again and confirmed on both sides"
       ],
@@ -9124,7 +9124,7 @@
         "said": [
          "ACCEPTED: DIFFERENT",
          "  1 of 1 questions got the recorded answer from bitwuzla 0.11.1",
-         "  the question is the one of /tmp/tmp8sgjjzla/b49470e3/tests/contradiction/next-number.toml",
+         "  the question is the one of /tmp/tmpyj4k0f_p/b49470e3/tests/contradiction/next-number.toml",
          "  the binaries were not lifted again (use --regenerate for that)",
          "  UNCONFIRMED: the lifted functions differ as recorded, but no independent engine has run the left function (there is no engine for it)"
         ]
@@ -9168,8 +9168,8 @@
     "bundle/alignment.json": "242cfb770107f0b39aee428bf20bc3c822cfa59838492d9d32039c894a778c45",
     "bundle/case.json": "796b4fa920e4f59652b261d798677a28ab66e22a307b0c6cbcb54af8b9cf6628",
     "bundle/counterexample.json": "7638df16dc9aa66992fb4f8fc401d39f3a1b1e23c7220fb400a53aa08537df6f",
-    "bundle/manifest.json": "9c3373f1c3ee738c592b0678462d0eece6dd9a27e8414a9dcb3db36bd8e23243",
-    "bundle/result.json": "46113648447512a66d5d46128940c03e7ef4df08bcb841d5cb277d36e271b80f"
+    "bundle/manifest.json": "ba5fe9b454f5c1f5e8bc5f4f9f73d0b6bc8184c9f4a851ab98cda553737502b5",
+    "bundle/result.json": "5e20a71161a5a17ed766b44687743e60b66a65c729d29817b08608f27dc9dd11"
    },
    "more": {
     "replay": {
@@ -9197,14 +9197,14 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_6_another_input_decides_and_the_first_one_stays_on_record[left]'",
-    "seconds": 4.78,
+    "seconds": 6.5,
     "command": "PYTHONPATH=src:tests/contradiction INVEXALIGN_CONTRADICT='left first' INVEXALIGN_CONTRADICT_LOG='/tmp/pytest-of-runner/pytest-12/test_r11_6_another_input_decid0/log' python -m invexalign.cli verify tests/contradiction/next-number.toml --out /tmp/pytest-of-runner/pytest-12/test_r11_6_another_input_decid0/bundle --native",
     "exit status": 1
    },
    "trigger": {
     "changed": [
      {
-      "process": 17672,
+      "process": 17748,
       "side": "left",
       "input": {
        "rdi": "0x50d503df48a0",
@@ -9258,8 +9258,8 @@
     "bundle/alignment.json": "242cfb770107f0b39aee428bf20bc3c822cfa59838492d9d32039c894a778c45",
     "bundle/case.json": "796b4fa920e4f59652b261d798677a28ab66e22a307b0c6cbcb54af8b9cf6628",
     "bundle/counterexample.json": "ee053324d73066b45e0795b57130fac9d1ec123bc73b0c61b7bbd23e87d91e9c",
-    "bundle/manifest.json": "d24088dc92508b06140601a48052ad294003e4138ec37939a6e29007375570c1",
-    "bundle/result.json": "9f36c8c8029faa481590a438616c3bf70c7f6e6838b1fd5b054d3bb3cc6464ab",
+    "bundle/manifest.json": "2510b8d5796279f866a2a5d54921412a1ff7c033478f9045692f376c83ffb37d",
+    "bundle/result.json": "a499a27b78f20404d22b85e5ea658b76f832064f0e2947bdf2c33c9f2386964b",
     "bundle/unconfirmed-1.json": "5f695a0f63dc8db52224b909a80c67fa952b79b7587fd5a663a8c525eb4edbb8"
    },
    "more": {
@@ -9289,14 +9289,14 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_6_another_input_decides_and_the_first_one_stays_on_record[right]'",
-    "seconds": 4.1,
+    "seconds": 4.13,
     "command": "PYTHONPATH=src:tests/contradiction INVEXALIGN_CONTRADICT='right first' INVEXALIGN_CONTRADICT_LOG='/tmp/pytest-of-runner/pytest-12/test_r11_6_another_input_decid1/log' python -m invexalign.cli verify tests/contradiction/next-number.toml --out /tmp/pytest-of-runner/pytest-12/test_r11_6_another_input_decid1/bundle --native",
     "exit status": 1
    },
    "trigger": {
     "changed": [
      {
-      "process": 17749,
+      "process": 17834,
       "side": "right",
       "input": {
        "rdi": "0x50d503df48a0",
@@ -9350,8 +9350,8 @@
     "bundle/alignment.json": "242cfb770107f0b39aee428bf20bc3c822cfa59838492d9d32039c894a778c45",
     "bundle/case.json": "796b4fa920e4f59652b261d798677a28ab66e22a307b0c6cbcb54af8b9cf6628",
     "bundle/counterexample.json": "ee053324d73066b45e0795b57130fac9d1ec123bc73b0c61b7bbd23e87d91e9c",
-    "bundle/manifest.json": "b8576a052dd593a5792f31d72b7b87f0d9d3579c90513c0dc08ff18e92f6c673",
-    "bundle/result.json": "d45bf02f5ea480338f9d25765955229c76ad8f513794a745f6b3df9764f2f7e0",
+    "bundle/manifest.json": "35ea78f0d2268bfba503acef6a912cf97b0a12192e3cadd4758dd28fd70944c9",
+    "bundle/result.json": "783b154f16698772505d355982fba02f34ee6330e522dda59d8632c01ba26093",
     "bundle/unconfirmed-1.json": "72c849bb13afd3d2ced794dab30123b6a446f3320bc59694ee38b727c08de064"
    },
    "more": {
@@ -9381,7 +9381,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_6_the_input_in_doubt_cannot_be_dropped_from_the_evidence[both]'",
-    "seconds": 4.94,
+    "seconds": 5.89,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-12/test_r11_6_the_input_in_doubt_2/bundle --case tests/contradiction/next-number.toml --regenerate --native",
     "exit status": 0
    },
@@ -9429,7 +9429,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_6_the_input_in_doubt_cannot_be_dropped_from_the_evidence[the entry]'",
-    "seconds": 4.77,
+    "seconds": 5.27,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-12/test_r11_6_the_input_in_doubt_1/bundle --case tests/contradiction/next-number.toml --regenerate --native",
     "exit status": 1
    },
@@ -9473,7 +9473,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_r11.py::test_r11_6_the_input_in_doubt_cannot_be_dropped_from_the_evidence[the file]'",
-    "seconds": 4.95,
+    "seconds": 4.63,
     "command": "PYTHONPATH=src python -m invexalign.cli recheck /tmp/pytest-of-runner/pytest-12/test_r11_6_the_input_in_doubt_0/bundle --case tests/contradiction/next-number.toml --regenerate --native",
     "exit status": 1
    },

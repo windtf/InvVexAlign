@@ -7,7 +7,7 @@
  "commits with the repair": [
   "5482b81a46ee324b5deb16c6bb31cedcfa2c403a8fbc0c079d6db897bf39bb7b"
  ],
- "tested commit": "f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f",
+ "tested commit": "372fc8d4c0c8bde56ce0efbbb5a63ccd33fe5067969d9546cb3536e1e3a0c802",
  "changed files in the checkout": [],
  "files of the tests": {
   "fixtures/build.py": "980d864e4e7e3b9daeebc3794e6c0899b33a9484dcaecdbe3ecc2ac84bdb91e7",
@@ -105,7 +105,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_case.py::test_a_wrong_case_is_refused_with_a_useful_message[no output at all]'",
-    "seconds": 0.01
+    "seconds": 0.0
    },
    "trigger": {},
    "control and decision": {
@@ -131,7 +131,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_a_buffer_that_is_always_empty_shows_nothing'",
-    "seconds": 0.04
+    "seconds": 0.03
    },
    "trigger": {},
    "control and decision": {
@@ -157,7 +157,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_a_length_that_can_be_0_is_fine_as_long_as_it_can_be_more'",
-    "seconds": 11.78
+    "seconds": 6.14
    },
    "trigger": {},
    "control and decision": {
@@ -183,7 +183,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_a_result_is_enough_and_needs_no_question'",
-    "seconds": 0.07
+    "seconds": 0.05
    },
    "trigger": {},
    "control and decision": {
@@ -209,7 +209,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_an_empty_buffer_stays_part_of_the_proof'",
-    "seconds": 0.33
+    "seconds": 0.15
    },
    "trigger": {},
    "control and decision": {
@@ -417,7 +417,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_without_an_output_nothing_is_proved[hidden, and another one read-only]'",
-    "seconds": 0.03
+    "seconds": 0.02
    },
    "trigger": {},
    "control and decision": {
@@ -443,7 +443,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_without_an_output_nothing_is_proved[hidden]'",
-    "seconds": 0.03
+    "seconds": 0.04
    },
    "trigger": {},
    "control and decision": {
@@ -495,7 +495,7 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_without_an_output_nothing_is_proved[read-only]'",
-    "seconds": 0.03
+    "seconds": 0.02
    },
    "trigger": {},
    "control and decision": {
@@ -521,13 +521,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[empty-toy]'",
-    "seconds": 0.01
+    "seconds": 0.0
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=9, confirmed=9, seconds=0.16093890699994517, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=9, confirmed=9, seconds=0.134788388000743, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -547,13 +547,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[empty-x86]'",
-    "seconds": 0.01
+    "seconds": 0.0
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=19, confirmed=19, seconds=0.5764343779956107, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=19, confirmed=19, seconds=0.3863124300041818, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -573,13 +573,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[zero-toy]'",
-    "seconds": 0.09
+    "seconds": 0.06
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=10, confirmed=10, seconds=0.09999283199067577, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=10, confirmed=10, seconds=0.07111190099385567, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
@@ -599,13 +599,13 @@
    },
    "invocation": {
     "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[zero-x86]'",
-    "seconds": 0.19
+    "seconds": 0.11
    },
    "trigger": {},
    "control and decision": {
     "on the old code": {
      "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
-      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=16, confirmed=16, seconds=0.1885870930054807, regenerated=False, doubt='').accepted"
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=16, confirmed=16, seconds=0.11533479799254565, regenerated=False, doubt='').accepted"
      }
     },
     "on this code": {
