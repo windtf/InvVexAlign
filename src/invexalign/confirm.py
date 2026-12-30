@@ -112,9 +112,9 @@ def recorded(saved: Mapping) -> str:
 def disorder(saved: Mapping) -> Iterator[str]:
     """What is wrong with the rows of a saved counterexample, one line for each row that has something wrong.
 
-    An engine that agrees has left behind all that its side has on record: every byte of each buffer, every other byte that
-    counts, and the return value. One row that says something else is enough, whatever the other rows say, and whether or
-    not its engine runs again today.
+    An engine that agrees has nothing to complain about, and has left behind all that its side has on record: every byte of
+    each buffer, every other byte that counts, and the return value. One row that says something else is enough, whatever the
+    other rows say, and whether or not its engine runs again today.
     """
     for row in saved["replayed on"]:
         engine, side, result = row["engine"], row["side"], row["result"]
@@ -127,8 +127,8 @@ def disorder(saved: Mapping) -> Iterator[str]:
         elif result == SKIPPED:
             if more := sorted(row.keys() - _NOTHING_RAN):
                 yield f"{where} says that it was skipped, and still has {more[0]!r}"
-        elif result == AGREES and "conflict" not in row and (difference := unlike(row.get("output"), saved[side]["output"])):
-            yield f"{where} says that it agrees, but {difference}"
+        elif result == AGREES and "conflict" not in row and (wrong := unlike(row.get("output"), saved[side]["output"]) or row["detail"]):
+            yield f"{where} says that it agrees, but {wrong}"
 
 
 def unlike(output: object, wanted: Mapping) -> str:

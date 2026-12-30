@@ -1036,6 +1036,9 @@ checks = [
     "tests/test_saved_witness.py::test_a3_what_every_row_lacks_is_missing_all_the_same",
     "tests/test_saved_witness.py::test_a4_a_row_that_no_run_can_leave_behind",
     "tests/test_saved_witness.py::test_a5_another_name_does_not_make_another_input",
+    "tests/test_saved_witness.py::test_a5_an_input_in_words_that_the_tool_never_writes",
+    "tests/test_saved_witness.py::test_a5_the_witness_itself_in_such_words",
+    "tests/test_saved_witness.py::test_a5_the_rule_for_the_stack_is_the_one_on_record",
     "tests/test_saved_witness.py::test_a5_another_input_still_decides",
     "tests/test_saved_witness.py::test_the_script_of_the_review_finds_no_fault",
 ]

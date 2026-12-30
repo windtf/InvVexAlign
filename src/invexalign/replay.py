@@ -33,6 +33,7 @@ from .traces import (
     compare,
     extent,
     memory_from_json,
+    number_from_json,
     observe,
     output_of,
     prepare,
@@ -123,8 +124,13 @@ def _conflicts_elsewhere(bundle: Bundle, name: str, sample: Sample) -> Iterator[
     for other in bundle.examples:
         if other != name:
             saved = load_json(bundle.folder / other)
-            if (against := conflict(replays_in(saved))) and same_start(bundle.problem, sample, _sample(bundle, saved)):
-                yield f"it calls the difference confirmed, but {other} is about the same input, and there {against}"
+            if against := conflict(replays_in(saved)):
+                try:
+                    there = _sample(bundle, saved)
+                except (ValueError, KeyError, TypeError, AttributeError) as problem:
+                    raise ValueError(f"nobody can say whether {other} is about the same input: {problem}") from problem
+                if same_start(bundle.problem, sample, there):
+                    yield f"it calls the difference confirmed, but {other} is about the same input, and there {against}"
 
 
 def _sample(bundle: Bundle, saved: Mapping) -> Sample:
@@ -133,19 +139,31 @@ def _sample(bundle: Bundle, saved: Mapping) -> Sample:
     registers: dict[str, int] = {}
     stacks = {}
     for side, party in zip(SIDES, problem.parties, strict=True):
-        state = saved[side]
-        if complete and (missing := sorted(party.abi.registers.keys() - state["registers at entry"].keys())):
+        state, there = saved[side], party.abi.registers
+        values = state["registers at entry"]
+        if complete and (missing := sorted(there.keys() - values.keys())):
             raise ValueError(f"it has no value for {', '.join(missing)} of the {side} function")
-        registers |= {f"{party.label}.{name}": int(value, 16) for name, value in state["registers at entry"].items()}
-        registers[str(party.return_address.param)] = int(state["return address"], 16)
+        if unknown := sorted(values.keys() - there.keys()):
+            raise ValueError(f"it has a value for {', '.join(unknown)} of the {side} function, and there is no such register")
+        registers |= {f"{party.label}.{name}": _number(value, there[name], f"{name} of the {side} function") for name, value in values.items()}
+        registers[str(party.return_address.param)] = _number(state["return address"], 64, f"the return address of the {side} function")
         if complete:
             stacks[party.label] = rule_from_json(state["every other stack byte"])
-    inputs = {i.name: int(saved["inputs"][i.name], 16) for i in problem.contract.inputs}
+    inputs = {i.name: _number(saved["inputs"][i.name], i.bits, i.name) for i in problem.contract.inputs}
+    if unknown := sorted(saved["inputs"].keys() - inputs.keys()):
+        raise ValueError(f"it has a value for {', '.join(unknown)}, and the contract has no such input")
     # A bundle of version 1 can lack registers that the function does not use and the contents of unused stack.
     sample = Sample(saved["test"], FOUND, inputs, seed="replay", registers=registers, stacks=stacks, **memory_from_json(problem, saved))
     if complete:
         _all_there(problem, sample, saved.get("regions not shown", {}))
     return sample
+
+
+def _number(text: str, bits: int, what: str) -> int:
+    try:
+        return number_from_json(text, bits)
+    except ValueError as problem:
+        raise ValueError(f"{what}: {problem}") from problem
 
 
 def _all_there(problem: Problem, sample: Sample, unseen: Mapping[str, Mapping]) -> None:

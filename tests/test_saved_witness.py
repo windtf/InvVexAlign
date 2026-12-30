@@ -7,6 +7,7 @@ manifest fit. The programs, the case and the solver stay as they are. A1 to A5 a
 """
 
 import dataclasses
+import functools
 import json
 import os
 import shutil
@@ -20,18 +21,23 @@ from records import ROOT, digest, ran
 from test_r11 import one as an_input
 from test_r11 import pair
 
+from invexalign import bundle as bundles
+from invexalign import replay as replaying
 from invexalign import tracing
 from invexalign.bundle import damaged
 from invexalign.confirm import AGREES, DISAGREES, SIDES, SKIPPED
 from invexalign.engines import replay_on
+from invexalign.machine import STACK
 from invexalign.outcome import Outcome, Settings
-from invexalign.traces import observe
+from invexalign.traces import observe, prepare, rule_to_json
 from invexalign.verify import DIFFERENT, UNDECIDED, judge
 
 pytest_plugins = ["telling"]
 pytestmark = pytest.mark.skipif(oracle.runner("x86_64") != [], reason="this needs an x86-64 processor")
 HERE = ROOT / "tests" / "witness"
 CASE = ROOT / "tests" / "contradiction" / "next-number.toml"
+#: The same functions under a contract that lets them look at all of memory.
+ANYWHERE = HERE / "next-number-anywhere.toml"
 #: The reviewer's own script, byte for byte.
 SCRIPT, SHA256 = HERE / "check_saved_evidence.py", "9607bc737942a0b16cbee0c649203dabdda405c62783e6b50877f65dd744f7f3"
 WITNESS = "counterexample.json"
@@ -47,6 +53,9 @@ COMMANDS = {
     "replay, on this processor": 0,
     "recheck without any engine": 2,
 }
+#: How they end for a copy that is wrong. ``replay`` speaks of that one file alone, and has a status of its own for one that it cannot read.
+REFUSED = dict.fromkeys(COMMANDS, 1)
+UNREAD = REFUSED | {"replay": 3, "replay, on this processor": 3}
 
 
 def commands(folder, case=CASE):
@@ -89,12 +98,22 @@ def row_of(saved, engine, side):
 
 
 @pytest.fixture(scope="module")
-def genuine(tmp_path_factory):
-    """A real difference with its evidence, from the command itself."""
-    folder = tmp_path_factory.mktemp("genuine") / "bundle"
-    made = ran("verify", CASE, "--out", folder, "--native")
-    assert made.status == 1 and made.said.count(DIFFERENT) == 1, made.said
-    return folder
+def witness(tmp_path_factory):
+    """Real differences with their evidence, from the command itself."""
+
+    @functools.cache
+    def give(case):
+        folder = tmp_path_factory.mktemp("genuine") / "bundle"
+        made = ran("verify", case, "--out", folder, "--native")
+        assert made.status == 1 and made.said.count(DIFFERENT) == 1, made.said
+        return folder
+
+    return give
+
+
+@pytest.fixture(scope="module")
+def genuine(witness):
+    return witness(CASE)
 
 
 @pytest.fixture
@@ -113,17 +132,17 @@ def edited(genuine, tmp_path):
     return make
 
 
-def refused(tell, genuine, folder, words, **facts):
+def refused(tell, genuine, folder, words, statuses=REFUSED, **facts):
     """All five commands turn the copy down, and say why. With the original file back in it, they accept it as before."""
     done = commands(folder)
-    tell(fixed=FIXED, control=CONTROL, about=about(genuine), expected="exit status 1 from all five commands, with the reason", **facts)
+    tell(fixed=FIXED, control=CONTROL, about=about(genuine), expected=f"exit status {', '.join(map(str, statuses.values()))}, with the reason", **facts)
     first = done["recheck, lifted again"]
     tell(command=first.command, exit_status=first.status, said=first.said.splitlines(), commands=told(done))
     for name in (WITNESS, "manifest.json"):
         shutil.copyfile(genuine / name, folder / name)
     restored = ran("recheck", folder, "--case", CASE, "--regenerate")
     tell(evidence={"manifest of the changed copy": digest(folder / "manifest.json")}, restored={"exit status": restored.status})
-    assert {name: one.status for name, one in done.items()} == dict.fromkeys(COMMANDS, 1), first.said
+    assert {name: one.status for name, one in done.items()} == statuses, first.said
     for name, one in done.items():
         assert all(word in one.said for word in words), f"{name}: {one.said}"
     assert restored.status == COMMANDS["recheck, lifted again"], restored.said
@@ -272,8 +291,9 @@ STRANGE = {
     "another program": (lambda row: row.update(program="0" * 64), ["another program"]),
     "no word about the program": (lambda row: row.pop("program"), ["nothing for 'program'"]),
     "other machine code": (lambda row: row.update({"machine code": "0" * 64}), ["another machine code"]),
+    "a complaint next to the word that it agrees": (lambda row: row.update(detail="it did not return in time"), ["it did not return in time"]),
 }
-PARTS = ("engine", "side", "result", "independent", "output", "conflict", "program", "machine code")
+PARTS = ("engine", "side", "result", "detail", "independent", "output", "conflict", "program", "machine code")
 
 
 @pytest.mark.parametrize(("change", "words"), STRANGE.values(), ids=STRANGE)
@@ -317,22 +337,111 @@ def another_rule(saved):
     saved["every other byte"] = {"rule": "7", "number": 7}
 
 
-@pytest.mark.parametrize("written", [lambda saved: None, said_twice, another_rule], ids=["the same words", "one byte twice", "another rule outside"])
+def another_number(saved):
+    """Here the contract lets the functions look anywhere. But the rule uses only eight bits of its number, and this is not one of them."""
+    number = saved["every other byte"]["number"] ^ 1
+    saved["every other byte"] = {"rule": f"((address * 2654435761) ^ {number}) >> 13 & 255", "number": number}
+
+
+def other_flags(saved):
+    """VEX keeps the flags in variables of its own. No processor has them, and no function here reads flags that it has not set."""
+    for side in SIDES:
+        saved[side]["registers at entry"] |= {"cc_op": "0x0", "cc_dep1": "0x1", "cc_dep2": "0x2", "cc_ndep": "0x3"}
+
+
+#: How the same input can be written down once more, and the case of each.
+WRITTEN = {
+    "the same words": (CASE, lambda saved: None),
+    "one byte twice": (CASE, said_twice),
+    "another rule outside": (CASE, another_rule),
+    "another number for the same bytes": (ANYWHERE, another_number),
+    "other variables for the flags": (CASE, other_flags),
+}
+COPY = "unconfirmed-1.json"
+
+
+def second(folder, case, words, tell, genuine, statuses=REFUSED, **facts):
+    """All five commands turn a witness down because of the other file about its input."""
+    assert damaged(folder) == []
+    done = commands(folder, case)
+    first = done["recheck, lifted again"]
+    same = {name: [read(folder, file)[name] for file in (WITNESS, COPY)] for name in ("test", "inputs", "contents", "every other byte")}
+    tell(row="A5", fixed=f"the witness itself, {FIXED}", control="test_a5_another_input_still_decides", about=about(genuine, case), **facts)
+    tell(reached=same, command=first.command, exit_status=first.status, said=first.said.splitlines(), commands=told(done))
+    tell(expected=f"exit status {', '.join(map(str, statuses.values()))}, and {COPY} is named as the reason, with {' and '.join(words)}")
+    assert {name: one.status for name, one in done.items()} == statuses, first.said
+    for one in done.values():
+        assert COPY in one.said and all(word in one.said for word in words), one.said
+
+
+@pytest.mark.parametrize(("case", "written"), WRITTEN.values(), ids=WRITTEN)
 @SIDE
-def test_a5_another_name_does_not_make_another_input(tell, genuine, tmp_path, side, written):
-    folder = tmp_path / "bundle"
+def test_a5_another_name_does_not_make_another_input(tell, witness, tmp_path, side, case, written):
+    folder, genuine = tmp_path / "bundle", witness(case)
     shutil.copytree(genuine, folder)
     doubled(folder, side, written)
-    assert damaged(folder) == []
-    done = commands(folder)
-    first = done["recheck, lifted again"]
-    same = {name: [read(folder, file)[name] for file in (WITNESS, "unconfirmed-1.json")] for name in ("test", "inputs", "contents")}
-    tell(row="A5", changed=f"the same input is there under another name, with a conflict about the {side} function", fixed=f"the witness itself, {FIXED}")
-    tell(expected="exit status 1 from all five commands, and the conflict is named", control="test_a5_another_input_still_decides", about=about(genuine))
-    tell(reached=same, command=first.command, exit_status=first.status, said=first.said.splitlines(), commands=told(done))
-    assert {name: one.status for name, one in done.items()} == dict.fromkeys(COMMANDS, 1), first.said
-    for one in done.values():
-        assert "unconfirmed-1.json" in one.said and f"native contradicts itself about the {side} function" in one.said, one.said
+    changed = f"the same input is there under another name, with a conflict about the {side} function"
+    second(folder, case, [f"native contradicts itself about the {side} function"], tell, genuine, changed=changed)
+
+
+def one_bit_too_many(saved):
+    """A processor drops it, so this is still the same number in the register."""
+    values = saved["left"]["registers at entry"]
+    values["r13"] = hex(int(values["r13"], 16) | 1 << 64)
+
+
+def a_leading_zero(saved):
+    saved["right"]["registers at entry"]["r13"] = saved["right"]["registers at entry"]["r13"].replace("0x", "0x0")
+
+
+def two_words_for_an_address(saved):
+    """The word itself stands there, and once more with another byte."""
+    place = int(saved["inputs"]["P"], 16) + 64
+    saved["further bytes"] = {"public": {hex(place): "00", hex(place).replace("0x", "0x0"): "01"}}
+
+
+def a_register_of_its_own(saved):
+    saved["left"]["registers at entry"]["r16"] = "0x0"
+
+
+def truth_for_a_number(saved):
+    saved["every other byte"] = {"rule": "True", "number": True}
+
+
+#: Words that a careless reader takes for another input, or for one of several, and what the reason has to name.
+UNREADABLE = {
+    "a register with one bit too many": (one_bit_too_many, "r13"),
+    "a number with a leading zero": (a_leading_zero, "r13"),
+    "an address in two ways": (two_words_for_an_address, "'0x0"),
+    "a register that does not exist": (a_register_of_its_own, "r16"),
+    "a truth value for a number": (truth_for_a_number, "True"),
+}
+
+
+@pytest.mark.parametrize(("written", "word"), UNREADABLE.values(), ids=UNREADABLE)
+def test_a5_an_input_in_words_that_the_tool_never_writes(tell, genuine, tmp_path, written, word):
+    """Nobody can say then that this is another input. So the conflict that comes with it still stands against the witness."""
+    folder = tmp_path / "bundle"
+    shutil.copytree(genuine, folder)
+    doubled(folder, "right", written)
+    changed = "the same input is there under another name, with a conflict, and one part of it is written in a way that the tool never uses"
+    second(folder, CASE, [word], tell, genuine, UNREAD, changed=changed)
+
+
+@pytest.mark.parametrize(("written", "word"), UNREADABLE.values(), ids=UNREADABLE)
+def test_a5_the_witness_itself_in_such_words(tell, genuine, edited, written, word):
+    refused(tell, genuine, edited(written), [word], UNREAD, row="A5", changed=f"one part of the input is written in a way that the tool never uses: {word}")
+
+
+def test_a5_the_rule_for_the_stack_is_the_one_on_record(tell, genuine, edited):
+    """Zero is a rule like any other. The reader used to take a rule of its own in its place."""
+    folder = edited(lambda saved: saved["left"].update({"every other stack byte": {"rule": "0", "number": 0}}))
+    bundle = bundles.read(folder)
+    sample = replaying._sample(bundle, read(folder))
+    left, right = (prepare(bundle.problem, party, sample).memory[STACK].background for party in bundle.problem.parties)
+    tell(row="A5", changed="the rule for the stack of the left function says that every byte is 0", fixed=FIXED, about=about(genuine), control="this test")
+    tell(reached={"left": rule_to_json(left), "right": rule_to_json(right)}, expected="the function starts with the stack that the file describes")
+    assert left == 0 and rule_to_json(right) == read(genuine)["right"]["every other stack byte"]
 
 
 @SIDE
