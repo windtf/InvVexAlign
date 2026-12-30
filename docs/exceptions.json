@@ -1156,6 +1156,7 @@
     "Sub64Fx4"
    ],
    "in": [
+    "floats.py",
     "operations.py"
    ]
   },
@@ -1171,6 +1172,7 @@
     "F64toI64S"
    ],
    "in": [
+    "floats.py",
     "operations.py"
    ]
   },
@@ -1339,7 +1341,9 @@
    "for": [
     "bextr"
    ],
-   "in": []
+   "in": [
+    "engines.py"
+   ]
   },
   "X59": {
    "example": "phaddw %xmm0, %xmm0",
@@ -1354,12 +1358,14 @@
     "phsubsw",
     "phsubw"
    ],
-   "in": []
+   "in": [
+    "engines.py"
+   ]
   },
   "X60": {
    "example": "pshufb %xmm1, %xmm0",
-   "library": "0x801000007fdd7b003ac0",
-   "judge": "0x7",
+   "library": "no",
+   "judge": "yes",
    "ours": "does not ask it",
    "for": [
     "pshufb"

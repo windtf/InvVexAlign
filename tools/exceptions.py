@@ -209,6 +209,11 @@ def register(name: str, bits: int = 64, first: int = 0) -> Callable[[After], str
     return lambda after: hex(after[name] >> first & (1 << bits) - 1)
 
 
+def still(value: int, name: str, bits: int = 64, first: int = 0) -> Callable[[After], str]:
+    """Whether a part of a register has a value. This is for an example that leaves another number there each time."""
+    return lambda after: "yes" if register(name, bits, first)(after) == hex(value) else "no"
+
+
 def used(symbol: str, start: Start = PLAIN, at: int = 0) -> Answers:
     """How much memory an instruction uses: according to VEX, on the processor, and as we read it."""
     ours, real = by_us(symbol, start, at).accesses, by_processor(symbol, start, at).accesses
@@ -910,9 +915,9 @@ ROWS: dict[str, Row] = {
         lambda: names(lambda line: line.mnemonic.startswith(("phadd", "phsub")) and len({operand.reg for operand in line.operands if operand.type == 1}) == 1),
     ),
     "X60": Row(
-        EMULATOR, "It changes the upper half of the register.",
-        "pshufb", "What is in the upper half of ymm0 if it was 7?", PROCESSOR,
-        lambda: _replayed("pshufb", BUFFER, register("ymm0", 128, 128), Start({"ymm0": 7 << 128}), {"ymm0": 7 << 128}, ("ymm0", 256)),
+        EMULATOR, "It changes the upper half of the register, and leaves another number there each time.",
+        "pshufb", "Is the upper half of ymm0 still 7?", PROCESSOR,
+        lambda: _replayed("pshufb", BUFFER, still(7, "ymm0", 128, 128), Start({"ymm0": 7 << 128}), {"ymm0": 7 << 128}, ("ymm0", 256)),
         "Unicorn has no say about a run that has such an instruction if a result is wider than 128 bits.",
         "Unicorn is built from a newer QEMU.", lambda: names(lambda line: line.mnemonic == "pshufb"),
     ),
@@ -1042,7 +1047,9 @@ so does every load and store (`tests/test_tracing.py`).
 
 
 def marks(file: pathlib.Path) -> set[str]:
-    return set(re.findall(r"\bX\d\d\b", file.read_text()))
+    """The numbers of the rows that a file names, one by one or as in ``X01 to X03``."""
+    found = re.findall(r"\bX(\d\d)(?: to X(\d\d))?\b", file.read_text())
+    return {f"X{number:02}" for first, last in found for number in range(int(first), int(last or first) + 1)}
 
 
 def places(name: str) -> list[str]:

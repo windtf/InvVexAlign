@@ -217,10 +217,10 @@ angr executes VEX's statements, with symbols in place of numbers.
   * For `Add32F0x4`, `Add32Fx4`, `Add32Fx8`, `Add64F0x2`, `Add64Fx2`, `Add64Fx4`, `CmpEQ32F0x4`, `CmpEQ32Fx4` and 73 more, in `floats.py`, `operations.py`.
   * It can go when angr gets X43 to X46 right, and its answers have the bits of every NaN.
 * **X44.** It turns the sign of a NaN around in a subtraction. As for X43.
-  * For `Sub32F0x4`, `Sub32Fx4`, `Sub32Fx8`, `Sub64F0x2`, `Sub64Fx2`, `Sub64Fx4`, in `operations.py`.
+  * For `Sub32F0x4`, `Sub32Fx4`, `Sub32Fx8`, `Sub64F0x2`, `Sub64Fx2`, `Sub64Fx4`, in `floats.py`, `operations.py`.
   * It can go when X43 can.
 * **X45.** A number that is too large for an integer becomes 0. As for X43.
-  * For `F32toI32Sx4`, `F32toI32Sx8`, `F64toI32S`, `F64toI64S`, in `operations.py`.
+  * For `F32toI32Sx4`, `F32toI32Sx8`, `F64toI32S`, `F64toI64S`, in `floats.py`, `operations.py`.
   * It can go when X43 can.
 * **X46.** It has no meaning for these operations on floating-point numbers. As for X43.
   * For `CmpUN32F0x4`, `CmpUN32Fx4`, `CmpUN64F0x2`, `CmpUN64Fx2`, `RecipEst32F0x4`, `RecipEst32Fx4`, `RecipEst32Fx8`, `Sqrt32Fx4` and 3 more, in `floats.py`, `operations.py`.
@@ -264,7 +264,7 @@ Unicorn runs both functions again when the lifted code has found a difference. I
 | X57 | `blsil %esi, %ecx` | Is the carry flag set if esi is 5? | 0x0 | 0x1 (the processor) | does not ask it |
 | X58 | `bextrl %esi, %edi, %eax` | Which four bits from bit 30 on does it take out of rdi = 2^32 + 2^30? | 0x5 | 0x1 (the processor) | does not ask it |
 | X59 | `phaddw %xmm0, %xmm0` | What is in xmm0 if its eight numbers were 1, 2, 4, 8, 16, 32, 64 and 128? | 0x17f00ff00f0000f00c00030000c0003 | 0xc00030000c000300c00030000c0003 (the processor) | does not ask it |
-| X60 | `pshufb %xmm1, %xmm0` | What is in the upper half of ymm0 if it was 7? | 0x801000007fdd7b003ac0 | 0x7 (the processor) | does not ask it |
+| X60 | `pshufb %xmm1, %xmm0` | Is the upper half of ymm0 still 7? | no | yes (the processor) | does not ask it |
 
 * **X52.** It does not know AVX, and takes some instructions for older ones that do something else. A replay decodes every block that ran, and Unicorn has no say if one has such an instruction. The processor has one, with `--native`.
   * For every instruction with a VEX prefix, in `engines.py`.
@@ -282,12 +282,12 @@ Unicorn runs both functions again when the lifted code has found a difference. I
   * For `blsi`, in `engines.py`.
   * It can go when Unicorn is built from a newer QEMU.
 * **X58.** It looks at the upper half of an operand of 32 bits. As for X57.
-  * For `bextr`, in .
+  * For `bextr`, in `engines.py`.
   * It can go when Unicorn is built from a newer QEMU.
 * **X59.** It takes the wrong numbers if both operands are one register. As for X57.
-  * For `phaddd`, `phaddsw`, `phaddw`, `phsubd`, `phsubsw`, `phsubw`, in .
+  * For `phaddd`, `phaddsw`, `phaddw`, `phsubd`, `phsubsw`, `phsubw`, in `engines.py`.
   * It can go when Unicorn is built from a newer QEMU.
-* **X60.** It changes the upper half of the register. Unicorn has no say about a run that has such an instruction if a result is wider than 128 bits.
+* **X60.** It changes the upper half of the register, and leaves another number there each time. Unicorn has no say about a run that has such an instruction if a result is wider than 128 bits.
   * For `pshufb`, in `engines.py`.
   * It can go when Unicorn is built from a newer QEMU.
 
