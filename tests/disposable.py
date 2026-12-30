@@ -128,6 +128,11 @@ class Clone:
             assert json.loads(lines[-1])["attempt"] == attempt
             log.write_text("".join(f"{line}\n" for line in lines[:-1]))
 
+    def start_over(self, commit="HEAD"):
+        """Go back to a commit, and forget every run of this clone since then."""
+        self.git("reset", "--quiet", "--hard", commit)
+        shutil.rmtree(self.root / LOCAL, ignore_errors=True)
+
     def understands(self, option):
         """Whether the version of the tool in this clone has an option. The old one lacks some of them."""
         return option in self.candidate("--help").said
