@@ -226,7 +226,7 @@ def _replay(options: argparse.Namespace) -> int:
     else:
         what = saved["contrast"]
     if again.problems:
-        print(f"the recorded {'difference' if difference else 'finding'} was not reproduced")
+        print(f"REJECTED: {options.file} does not show this {'difference' if difference else 'finding'}")
         return 1
     if again.doubt:
         print(f"not confirmed: {what} when lifted, but {again.doubt}")

@@ -20,7 +20,7 @@ from dataclasses import dataclass, field, replace
 from itertools import zip_longest
 
 from . import native as process
-from .confirm import AGREES, DISAGREES, SIDES, SKIPPED, Replay, Replayer
+from .confirm import AGREES, DISAGREES, EXCEPTIONS, INDEPENDENT, SIDES, SKIPPED, Replay, Replayer
 from .contract import HISTORICAL, Party, Problem
 from .isa import FLAG_WORD
 from .machine import EXIT, PUBLIC, RETURNED, STACK, Fault, Trace
@@ -250,7 +250,7 @@ def unicorn(job: Job) -> Observed:
     stopped: list[Fault] = []
 
     def exception(_: object, number: int, *__: object) -> None:
-        if abi.isa == "x86_64" and number == _DIVISION_ERROR:
+        if abi.isa == "x86_64" and number == EXCEPTIONS[signal.SIGFPE]:
             stopped.append(Fault(signal.SIGFPE, _within(job.party, machine.reg_read(names.UC_X86_REG_RIP))))
         machine.emu_stop()
 
@@ -285,10 +285,6 @@ def unicorn(job: Job) -> Observed:
     if abi.flags_out:
         registers[FLAG_WORD] = machine.reg_read(flags)
     return Observed(True, Output(changed, results_in(job.problem, job.party, registers)), registers, record=record, accesses=watched.accesses)
-
-
-#: The numbers that x86-64 has for a division without a result, and for a protection fault, such as one by a misaligned operand.
-_DIVISION_ERROR, _PROTECTION = 0, 13
 
 
 def _within(party: Party, address: int) -> str:
@@ -398,7 +394,7 @@ def native(job: Job) -> Observed:
     if end.signal:
         found = Observed(False, detail=f"it was ended by signal {end.signal}{end.where}", record=record)
         # A missing page is no fault that the lifted code speaks about. So the reason has to be the right one, too.
-        if (end.signal, end.trap) not in ((signal.SIGFPE, _DIVISION_ERROR), (signal.SIGSEGV, _PROTECTION)):
+        if EXCEPTIONS.get(end.signal) != end.trap:
             return found
         found = replace(found, output=Fault(signal.Signals(end.signal), _within(job.party, end.at)))
     else:
@@ -488,7 +484,7 @@ class Engine:
     independent: bool
 
 
-ENGINES = {"lifted": Engine(lifted, False), "unicorn": Engine(unicorn, True), "native": Engine(native, True)}
+ENGINES = {name: Engine(way, INDEPENDENT[name]) for name, way in (("lifted", lifted), ("unicorn", unicorn), ("native", native))}
 
 
 def replay_on(engines: Sequence[str], binaries: Sequence[pathlib.Path]) -> Replayer:

@@ -36,6 +36,7 @@ import tarfile
 import tempfile
 import tomllib
 import xml.etree.ElementTree as ElementTree
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PLAN = ROOT / "docs" / "review.toml"
@@ -155,7 +156,7 @@ def run(commit: str, folder: pathlib.Path, tests: list[str], report: pathlib.Pat
     found = cases(report)
     return Side(
         commit,
-        " ".join(["python", *command[1:7], *tests]),
+        " ".join(["python", *command[1:8], *tests]),
         {test: said(case) for test, case in sorted(found.items())},
         {test: told(case) for test, case in found.items()},
         {test: float(case.get("time", 0)) for test, case in found.items()},
@@ -171,15 +172,16 @@ def place(commit: str, folder: pathlib.Path) -> pathlib.Path:
 
 
 def sides(finding: dict) -> tuple[list[Side], Side]:
-    """How the tests of a finding end on each commit that had the fault, and on the code with the repair."""
+    """How the tests of a finding end on each commit that had the fault, and on the code with the repair. All of them run at the same time."""
     with tempfile.TemporaryDirectory() as scratch:
         new = place(finding["at"], pathlib.Path(scratch) / "new") if "at" in finding else ROOT
-        olds = []
-        for commit in (finding["before"], *finding.get("also", [])):
-            old = place(commit, pathlib.Path(scratch) / commit[:8])
+        places = {commit: place(commit, pathlib.Path(scratch) / commit[:8]) for commit in (finding["before"], *finding.get("also", []))}
+        for old in places.values():
             bring(finding["take"], new, old)
-            olds.append(run(commit, old, finding["tests"], pathlib.Path(scratch) / f"{commit[:8]}.xml"))
-        return olds, run(finding.get("at") or git("rev-parse", "HEAD"), new, finding["tests"], pathlib.Path(scratch) / "after.xml")
+        with ThreadPoolExecutor() as at_once:
+            olds = [at_once.submit(run, commit, old, finding["tests"], old.with_suffix(".xml")) for commit, old in places.items()]
+            now = at_once.submit(run, finding.get("at") or git("rev-parse", "HEAD"), new, finding["tests"], pathlib.Path(scratch) / "after.xml")
+            return [side.result() for side in olds], now.result()
 
 
 def is_control(finding: dict, test: str) -> bool:
@@ -248,13 +250,15 @@ def rows(finding: dict, olds: list[Side], now: Side) -> list[dict]:
         gaps += [f"the control does not pass on {old.commit[:8]}" for old in failed if control]
         note = "a control, which passes on both sides" if control else "" if failed else "it passes on the old code as well, so it shows no old failure"
         known = {fact for part in PARTS.values() for fact in part} | {"row"}
-        before = {
-            old.commit: {
+        before = {}
+        for old in olds:
+            then = old.facts.get(test, {})
+            before[old.commit] = {
                 "ended": old.ends.get(test, "did not run"),
-                **{fact: old.facts[test][fact] for fact in ("command", "exit status", "said", "reached") if fact in old.facts.get(test, {})},
+                **{fact: then[fact] for fact in ("command", "exit status", "said", "reached") if fact in then},
+                # Whatever else came out in another way there.
+                **{fact: value for fact, value in then.items() if fact not in known and value != facts.get(fact)},
             }
-            for old in olds
-        }
         found.append(
             {
                 "identity": {"row": facts.get("row", ""), "test": name, "parameter": parameter.removesuffix("]")},

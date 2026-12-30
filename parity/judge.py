@@ -14,8 +14,10 @@ The answer has a state. ``finished`` means that there is a verdict, and that bot
 could not run or did not end, which says nothing about the attempt. The other states tell how a run
 ended without a verdict.
 
-A check can be used again, but only for the same files, judged by the same rules, and only from the
-folder where this program keeps its own. A check that comes with an attempt is never used.
+Every check that ran is kept with its logs, but it is only used again by the process that made it, for
+the same files and the same rules. Such a process remembers the digest of what it wrote. Whatever else
+lies in that folder, or comes with an attempt, could have been written by anybody, whatever its own
+checksums say. So a later process checks the evidence again.
 """
 
 from __future__ import annotations
@@ -32,12 +34,13 @@ import sys
 import tempfile
 import threading
 import tomllib
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 
 import series
 from series import ROOT, SOURCES, sha256
 
 from invexalign.bundle import SCHEMA, load_json
+from invexalign.solver import SolverMissing
 
 HERE = pathlib.Path(__file__).resolve().parent
 #: For each comparison, whether a proof for its case file is a proof of the authors' claim.
@@ -57,6 +60,8 @@ ALONE = "import sys; sys.path.insert(0, sys.argv.pop(1)); from invexalign.cli im
 CHECKS = ("without packages", "from the programs")
 #: Seconds that starting and stopping a process may take on top of its limit.
 GRACE = 60
+#: The seals of the checks that this process has made. They are nowhere but in its memory, so no file can add one.
+_MADE_HERE: set[str] = set()
 
 
 class Contradiction(ValueError):
@@ -292,11 +297,10 @@ def _stamp() -> str:
 
 
 def _earlier(place: pathlib.Path, identity: Mapping) -> pathlib.Path | None:
-    """The newest check of exactly these files under exactly these rules, if its own files are as it left them."""
+    """The newest check that this process has made of exactly these files under exactly these rules, if its own files are as it left them."""
     for folder in sorted(place.glob("*"), reverse=True):
         try:
-            sealed(folder)
-            if load_json(folder / "check.json")["identity"] == identity:
+            if sealed(folder) in _MADE_HERE and load_json(folder / "check.json")["identity"] == identity:
                 return folder
         except (Contradiction, OSError, ValueError, KeyError, TypeError):
             continue
@@ -319,6 +323,7 @@ def checked(folder: pathlib.Path, seal: str, frozen: Mapping, solver: pathlib.Pa
         found = ask(folder / "bundle", case, out, str(solver), limits["jobs"], limits["seconds"])
         (out / "check.json").write_text(json.dumps({"identity": identity, "checks": found}, indent=1) + "\n")
         write_seal(out)
+        _MADE_HERE.add(sealed(out))
         place.mkdir(parents=True, exist_ok=True)
         shutil.copytree(out, kept)
     return kept
@@ -370,8 +375,8 @@ def objections(checks: Mapping, evidence: Mapping, entry: Mapping, solver: Mappi
 # --------------------------------------------------------------- the judgement
 
 
-def judge(folder: pathlib.Path, frozen: Mapping, solver: pathlib.Path, store: pathlib.Path, fresh: bool = False) -> dict:
-    """What an attempt shows, held against the record of its series."""
+def judge(folder: pathlib.Path, frozen: Mapping, solver: Callable[[], pathlib.Path], store: pathlib.Path, fresh: bool = False) -> dict:
+    """What an attempt shows, held against the record of its series. Nobody looks for the solver before there is evidence to check with it."""
     if not (folder / SEAL).is_file():
         return unsealed(folder)
     try:
@@ -380,8 +385,8 @@ def judge(folder: pathlib.Path, frozen: Mapping, solver: pathlib.Path, store: pa
         if ended := ending(folder, record["run"]):
             return ended
         evidence = evidence_of(folder, record, frozen)
-        check = checked(folder, seal, frozen, solver, store, fresh)
-    except Unfinished as problem:
+        check = checked(folder, seal, frozen, solver(), store, fresh)
+    except (Unfinished, SolverMissing) as problem:
         return {"state": UNCHECKED, "reason": str(problem)}
     except (Contradiction, OSError, ValueError, KeyError, TypeError, AttributeError) as problem:
         return {"state": INVALID, "reason": f"there is no {problem}" if isinstance(problem, KeyError) else str(problem)}
