@@ -37,7 +37,7 @@ from collections.abc import Iterator, Mapping
 import series
 from series import ROOT, SOURCES, sha256
 
-from invexalign.bundle import load_json
+from invexalign.bundle import SCHEMA, load_json
 
 HERE = pathlib.Path(__file__).resolve().parent
 #: For each comparison, whether a proof for its case file is a proof of the authors' claim.
@@ -105,6 +105,11 @@ def finish(folder: pathlib.Path) -> None:
     write_seal(folder)
 
 
+def busy(folder: pathlib.Path) -> bool:
+    """Whether somebody still works on an attempt."""
+    return not (folder / SEAL).is_file() and unsealed(folder)["state"] == RUNNING
+
+
 def unsealed(folder: pathlib.Path) -> dict:
     """What can be said about an attempt without a seal: somebody still works on it, or something cut it off."""
     try:
@@ -116,9 +121,13 @@ def unsealed(folder: pathlib.Path) -> dict:
     return {"state": CRASHED, "reason": "something cut the attempt off, and it has no complete record"}
 
 
+#: Whatever decides which attempts there are, what each one shows, and which one counts. The last one has the authors' claims.
+RULES = ("judge.py", "series.py", "history.py", "candidate.py", "transfer.json")
+
+
 def policy() -> str:
-    """Identifies the rules by which an attempt is judged: this file, the one about frozen records, the authors' claims, and the checker."""
-    files = [HERE / name for name in ("judge.py", "series.py", "transfer.json")]
+    """Identifies the rules by which an attempt is judged: the files that decide it, the authors' claims, and the checker."""
+    files = [HERE / name for name in RULES]
     return sha256("".join([series.source_digest(), *(sha256(p.read_bytes()) for p in files)]).encode())
 
 
@@ -213,6 +222,8 @@ def evidence_of(folder: pathlib.Path, record: Mapping, frozen: Mapping) -> dict:
     if other := series.differences(load_json(bundle / "case.json"), case):
         need(False, f"the evidence is about another case, or about one with other settings: {', '.join(other)}")
     result, index = load_json(bundle / "result.json"), load_json(bundle / "obligations" / "index.json")
+    if series.of_this_tool(frozen):  # An older format may leave out what this version always says, such as an input in doubt.
+        need(result["schema"] == SCHEMA, f"the evidence has format {result['schema']}, and this version of the tool writes {SCHEMA}")
     verdict = result["verdict"]
     need(STATUS.get(verdict) == run["exit status"], f"the verdict {verdict} does not go with exit status {run['exit status']}")
     log = (folder / "verify.log").read_text(errors="replace")
@@ -351,6 +362,9 @@ def objections(checks: Mapping, evidence: Mapping, entry: Mapping, solver: Mappi
         if again["exit status"] or again["doubt"] or agree != {"left", "right"}:
             yield "no independent engine confirms the difference on both programs"
         yield from again["open"]
+        # A fault that stops one function on another input is no part of the verdict. But nobody may settle a doubt about it by looking away.
+        if (fault := again.get("signal contrast")) and fault["doubt"]:
+            yield f"on another input {fault['what']}, but {fault['doubt']}"
 
 
 # --------------------------------------------------------------- the judgement

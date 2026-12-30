@@ -16,13 +16,18 @@ that it does not complete.
 
 The order is that of the instructions. One that loads and stores is said to load first.
 
-If the processor contradicts the account, or cannot be asked, there is no trace. A program
-for another processor has none either: QEMU does not let anybody watch it like this.
+Watching a run must not change it. So each watched run is held against the one that nobody
+watched, and against the first watched one. If they differ, or if the processor contradicts
+the account, that is a :class:`Contradiction`. It is something that was seen, and it counts
+against the whole run. Only if nobody could look is there an :class:`Untraceable`, and then
+the trace is merely missing. A program for another processor never has one: QEMU does not
+let anybody watch it like this.
 """
 
 from __future__ import annotations
 
 import ctypes
+import errno
 import functools
 import itertools
 import os
@@ -37,7 +42,7 @@ from typing import Any
 
 from .instructions import NO_INDEX, x86_bit_number, x86_places
 from .isa import place, whole
-from .native import Area, Finished, Unavailable, call, runner
+from .native import Area, Contradiction, Finished, Garbled, Unavailable, call, runner
 
 #: As many instructions as anybody waits for.
 INSTRUCTIONS = 100_000
@@ -65,8 +70,16 @@ _LONGEST = 15
 _WORD = (1 << 64) - 1
 
 
+#: The three pairs of observations that have to agree.
+UNWATCHED_AND_WATCHED, TWICE_WATCHED, SAID_AND_SEEN = (
+    "a run that nobody watched, and a watched one",
+    "two watched runs",
+    "what an instruction says that it touches, and what the processor saw",
+)
+
+
 class Untraceable(Exception):
-    """There is no trace of this run, and this is why."""
+    """Nobody could look at this run, and this is why."""
 
 
 #: Whether it is a store, the first address, and the size.
@@ -95,24 +108,52 @@ def follow(
     flags: int = 0,
     control: int | None = None,
     seconds: float = 20,
+    first: Finished | None = None,
 ) -> tuple[Finished, tuple[Step, ...]]:
-    """Run a function as :func:`invexalign.native.call` does, and list its instructions with what each one loads and stores."""
+    """Run a function as :func:`invexalign.native.call` does, and list its instructions with what each one loads and stores.
+
+    ``first`` is how it ended when nobody watched. Every watched run has to end like that.
+    """
     if runner(isa) or (platform.system(), platform.machine()) != ("Linux", "x86_64"):
         raise Untraceable(f"nothing here watches {isa} code while it runs")
     end = time.monotonic() + seconds
-    runs = []
+    runs: list[tuple[Finished, tuple[Step, ...]]] = []
     for number in itertools.count():
         tracer = _Tracer(start, before or {stop}, number, end)
         try:
-            found = call(isa, areas, registers, start, stop, before=before, flags=flags, control=control, seconds=seconds, tracer=tracer)
+            seen = call(isa, areas, registers, start, stop, before=before, flags=flags, control=control, seconds=seconds, tracer=tracer)
+        except Garbled as problem:
+            if first is None:
+                raise Untraceable(str(problem)) from problem
+            raise Contradiction(UNWATCHED_AND_WATCHED, first, str(problem), f"it {first.ended} the first time, and the second time {problem}") from problem
         except Unavailable as problem:
             raise Untraceable(str(problem)) from problem
-        runs.append((found, tuple(tracer.steps)))
-        if runs[-1] != runs[0]:
-            raise Untraceable("the function took another way the second time")
+        if seen.signal < 0:
+            raise Untraceable("it did not come back in time while it was watched")
+        runs.append((seen, tuple(tracer.steps)))
+        (end_before, steps_before), (end_now, steps_now) = runs[0], runs[-1]
+        if difference := end_before.differs(end_now) or _apart(steps_before, steps_now):
+            raise Contradiction(TWICE_WATCHED, *((end_before, end_now) if end_before != end_now else (steps_before, steps_now)), difference)
+        if first is not None and (difference := first.differs(seen)):
+            raise Contradiction(UNWATCHED_AND_WATCHED, first, seen, difference)
         if number + 1 >= tracer.rounds:
             return runs[0]
     raise AssertionError
+
+
+def _apart(before: Sequence[Step], now: Sequence[Step]) -> str:
+    """The first instruction in which two runs went different ways."""
+    for number, (a, b) in enumerate(itertools.zip_longest(before, now), start=1):
+        if a != b:
+            return f"instruction {number} was {_told(a)} the first time and {_told(b)} the second time"
+    return ""
+
+
+def _told(step: Step | None) -> str:
+    if step is None:
+        return "not there"
+    touched = ", ".join(f"{'a store' if writes else 'a load'} of {size} bytes at {address:#x}" for writes, address, size in step.accesses)
+    return f"the one at {step.address:#x} with {touched or 'no loads and stores'}{'' if step.confirmed else ', which the processor did not complete'}"
 
 
 class _Tracer:
@@ -129,6 +170,11 @@ class _Tracer:
         try:
             self._follow(process)
         except OSError as problem:
+            if problem.errno == errno.ESRCH and process.returncode is None:  # somebody has killed it, and that is how it ended
+                gone, status = os.waitpid(process.pid, os.WNOHANG)
+                if gone and not os.WIFSTOPPED(status):
+                    process.returncode = os.waitstatus_to_exitcode(status)
+                    return
             raise Untraceable(f"the kernel does not let anybody follow it: {problem.strerror}") from problem
 
     def _follow(self, process: subprocess.Popen[bytes]) -> None:
@@ -137,8 +183,16 @@ class _Tracer:
         _ptrace(_OPTIONS, process.pid, 0, _END_WITH_US)
         self._watch(process.pid, [(self.start, _EXECUTION)])
         _ptrace(_CONTINUE, process.pid)
-        if self._wait(process) != signal.SIGTRAP or _registers(process.pid)["rip"] != self.start:
-            raise Untraceable("the function never started")
+        if (stopped_by := self._wait(process)) != signal.SIGTRAP:
+            if process.returncode == 0:
+                raise Untraceable("a breakpoint at its start did not stop it")
+            if stopped_by:
+                _ptrace(_DETACH, process.pid, 0, stopped_by)
+            return  # it has ended before it began, and its status says how
+        if (at := _registers(process.pid)["rip"]) != self.start:
+            raise Contradiction(
+                SAID_AND_SEEN, {"breakpoint": hex(self.start)}, {"stopped at": hex(at)}, f"a breakpoint at {self.start:#x} stopped it at {at:#x}"
+            )
         with open(f"/proc/{process.pid}/mem", "rb", buffering=0) as memory:
             while (registers := _registers(process.pid))["rip"] not in self.stops:
                 if len(self.steps) == INSTRUCTIONS or (len(self.steps) % 256 == 0 and time.monotonic() > self.end):
@@ -152,7 +206,7 @@ class _Tracer:
                 self._watch(process.pid, [(address, kind) for address, kind, _ in asked])
                 _ptrace(_STEP, process.pid)
                 if not (stopped_by := self._wait(process)):
-                    raise Untraceable("it ended while it was watched")
+                    return
                 if stopped_by != signal.SIGTRAP:
                     # A division loads its operand before it finds out that there is no result. The rest stops before any access.
                     loaded = tuple(access for access in step.accesses if not access[0]) if stopped_by == signal.SIGFPE else ()
@@ -160,18 +214,30 @@ class _Tracer:
                     self._watch(process.pid, [])
                     _ptrace(_DETACH, process.pid, 0, stopped_by)
                     return
-                seen = _ptrace(_PEEK, process.pid, _DEBUG + 8 * 6)
-                for n, (address, kind, expected) in enumerate(asked):
-                    if (seen >> n & 1) != expected:
-                        said = f"{instruction.mnemonic} {instruction.op_str}".strip()
-                        what = "stores to" if kind == _STORE else "touches"
-                        told = f"{said!r} at {at:#x} {what if expected else f'never {what}'} {address:#x}"
-                        raise Untraceable(f"the processor does not agree that {told}")
+                self._ask(instruction, at, asked, _ptrace(_PEEK, process.pid, _DEBUG + 8 * 6))
                 self.steps.append(step)
         self._watch(process.pid, [])
         if registers["eflags"] & _TRAP:  # after a popf, the kernel no longer knows that this flag is its own
             _ptrace(_POKE, process.pid, 8 * _NAMES.index("eflags"), registers["eflags"] & ~_TRAP)
         _ptrace(_DETACH, process.pid)
+
+    def _ask(self, instruction: Any, at: int, asked: Sequence[tuple[int, int, bool]], status: int) -> None:
+        """Hold what the processor saw against what the instruction says. ``status`` is the register that has a bit for each watchpoint."""
+        for n, (address, kind, expected) in enumerate(asked):
+            if (seen := bool(status >> n & 1)) == expected:
+                continue
+            said, what = f"{instruction.mnemonic} {instruction.op_str}".strip(), "stores to" if kind == _STORE else "touches"
+            first = {
+                "instruction": said,
+                "address": hex(at),
+                "instructions before it": len(self.steps),
+                "byte": hex(address),
+                "question": f"{what} it",
+                "expected": expected,
+            }
+            second = {"seen": seen, "watchpoint": n, "status register": hex(status), "watched run": self.number + 1}
+            told = f"{said!r} at {at:#x} {what if expected else f'never {what}'} {address:#x}"
+            raise Contradiction(SAID_AND_SEEN, first, second, f"the processor does not agree that {told}")
 
     def _wait(self, process: subprocess.Popen[bytes]) -> int:
         """The signal that has stopped it. If it has ended, ``process`` knows how, and the answer is 0."""
@@ -303,4 +369,4 @@ def _registers(pid: int) -> dict[str, int]:
     return dict(zip(_NAMES, struct.unpack(f"<{len(_NAMES)}Q", space.raw), strict=True))
 
 
-__all__ = ["INSTRUCTIONS", "Access", "Step", "Untraceable", "accesses", "follow"]
+__all__ = ["INSTRUCTIONS", "SAID_AND_SEEN", "TWICE_WATCHED", "UNWATCHED_AND_WATCHED", "Access", "Step", "Untraceable", "accesses", "follow"]

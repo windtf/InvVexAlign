@@ -1,0 +1,88 @@
+{
+ "isa": "x86_64",
+ "symbol": "the_next_number_with_avx",
+ "address": 268440493,
+ "image": [
+  268435456,
+  268447744
+ ],
+ "code": "c5f96e07c5f176c9c5f9fac1c5f97ec0c3",
+ "processor features": [
+  "AVX"
+ ],
+ "notes": [],
+ "blocks": {
+  "entry": {
+   "instructions": [],
+   "define": [],
+   "events": [],
+   "exits": [
+    {
+     "target": "+0x0",
+     "guard": "true",
+     "after": 0,
+     "registers": {}
+    }
+   ]
+  },
+  "+0x0": {
+   "instructions": [
+    [
+     "+0x0",
+     "vmovd xmm0, dword ptr [rdi]"
+    ],
+    [
+     "+0x4",
+     "vpcmpeqd xmm1, xmm1, xmm1"
+    ],
+    [
+     "+0x8",
+     "vpsubd xmm0, xmm0, xmm1"
+    ],
+    [
+     "+0xc",
+     "vmovd eax, xmm0"
+    ],
+    [
+     "+0x10",
+     "ret"
+    ]
+   ],
+   "define": [
+    "(define-fun $0 () (_ BitVec 32) (bvsub load0 #xffffffff))"
+   ],
+   "events": [
+    {
+     "kind": "load",
+     "at": "+0x0",
+     "region": "public",
+     "address": "rdi",
+     "size": 4,
+     "result": "load0"
+    },
+    {
+     "kind": "load",
+     "at": "+0x10",
+     "region": "stack",
+     "address": "rsp",
+     "size": 8,
+     "result": "load1"
+    }
+   ],
+   "exits": [
+    {
+     "target": "exit",
+     "guard": "true",
+     "after": 2,
+     "registers": {
+      "rax": "((_ zero_extend 32) $0)",
+      "rsp": "(bvadd rsp #x0000000000000008)",
+      "ymm0": "(concat #x00000000000000000000000000000000000000010000000100000001 $0)",
+      "ymm1": "#x00000000000000000000000000000000ffffffffffffffffffffffffffffffff",
+      "pc": "load1"
+     }
+    }
+   ]
+  }
+ }
+}

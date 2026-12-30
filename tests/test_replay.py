@@ -386,7 +386,7 @@ OTHER_ENTRY = "the run of the left function on {} has another entry for {!r} tha
 OTHER_GAP = "what it calls still open is not what its own replays leave open"
 DIGEST = "sha256 of all accesses"
 #: What a forger may try, and the words that turn it down. Exit status 1 means that the evidence does not hold, 3 that it is no evidence.
-UNREADABLE = "cannot read the input"
+UNREADABLE = "cannot read the counterexample"
 ALTERED = {
     "the far byte": (without_far_word, 1, "the lifted functions do not differ on this input"),
     "all contents after 24 elements": (lambda d: d.update(contents=d["contents"][:48]), 3, UNREADABLE),
@@ -618,8 +618,8 @@ def test_what_is_still_open_after_a_difference_is_confirmed():
     assert unwatched([]) == [missing("left"), missing("right")]
 
 
-def test_a_function_that_goes_another_way_while_it_is_watched_has_no_list(wrong_lane, monkeypatch):
-    """Its results count as before. The difference says what is missing."""
+def test_a_function_that_goes_another_way_while_it_is_watched_confirms_nothing(wrong_lane, monkeypatch):
+    """Two runs of one function from one state that do not agree. One of them is wrong, and nobody knows which."""
     if oracle.runner("x86_64") != []:
         pytest.skip("this needs an x86-64 processor")
 
@@ -631,11 +631,10 @@ def test_a_function_that_goes_another_way_while_it_is_watched_has_no_list(wrong_
     case, problem = wrong_lane
     assert unwatched(concluded(case, problem, control(), wanted=("native",)).counterexample.replays) == []
     monkeypatch.setattr(tracing, "follow", noticing)
-    outcome = concluded(case, problem, control(), wanted=("native",))
-    assert outcome.verdict == DIFFERENT
-    left, right = unwatched(outcome.counterexample.replays)
-    assert left == "no independent engine has recorded what the left function loads and stores, because the function took another way while it was watched"
-    assert right.startswith("no independent engine has recorded what the right function")
+    outcome = concluded(case, problem, control(), wanted=("unicorn", "native"))
+    assert (outcome.verdict, outcome.kind) == (UNDECIDED, "replay")
+    assert [r.result for r in outcome.counterexample.replays] == [AGREES, DISAGREES] * 2
+    assert "native contradicts itself about the left function: the flags were" in outcome.reason
 
 
 def test_a_second_input_can_be_confirmed_after_the_first_was_not(wrong_lane, monkeypatch):

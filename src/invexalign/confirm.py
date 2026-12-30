@@ -4,7 +4,12 @@ Two lifted functions that end differently may only show a mistake in the lifter.
 difference is a verdict only if engines that read the machine code by themselves have run
 both functions, each came back to its caller and left behind exactly what the lifted code
 did, and the two results differ in the place where the lifted ones do. An engine that is
-missing, gives up or sees something else leaves the question open.
+missing or gives up leaves the question open.
+
+An engine that sees something else than the lifted code, or that contradicts itself, is
+more than that. It is a conflict, and it blocks this input for good. No other engine can
+make up for it, and neither can another try that goes better. A different input can still
+show the difference, but then the conflict stays on record next to it.
 
 A fault that stops only one function is worth knowing, but there are no two results then.
 So it is a finding of its own. It is confirmed in the same way, by the same signal at the
@@ -44,20 +49,27 @@ class Replay:
         """Whether the engine saw every load and store."""
         return self.record.get("accesses") is not None
 
+    @property
+    def conflict(self) -> str:
+        """What this engine saw that does not go together with the lifted code or with itself."""
+        if "conflict" in self.record:
+            return f"{self.engine} contradicts itself about the {self.side} function: {self.detail}"
+        return f"the lifted code and {self.engine} disagree about the {self.side} function: {self.detail}" if self.result == DISAGREES else ""
+
 
 #: Runs a sample again on every engine, one function after the other.
 Replayer = Callable[[Problem, Sample], list[Replay]]
 
 
-def conflict(replays: Sequence[Replay]) -> Replay | None:
-    """An engine that saw something else than the lifted code."""
-    return next((r for r in replays if r.result == DISAGREES), None)
+def conflict(replays: Sequence[Replay]) -> str:
+    """The first engine that saw something else than the lifted code, or that contradicts itself."""
+    return next((r.conflict for r in replays if r.conflict), "")
 
 
 def doubt(problem: Problem, sample: Sample, found: Mismatch | Contrast, replays: Sequence[Replay]) -> str:
     """Why a difference between two results, or between a fault and another ending, is not confirmed. Nothing if it is."""
     if against := conflict(replays):
-        return f"the lifted code and {against.engine} disagree about the {against.side} function: {against.detail}"
+        return against
     endings: list[Ending] = []
     for side in SIDES:
         others = [r for r in replays if r.side == side and r.independent]
@@ -73,6 +85,21 @@ def doubt(problem: Problem, sample: Sample, found: Mismatch | Contrast, replays:
         return "a fault stops one of the independent runs, so there are no two results"
     if first_difference(problem, sample.inputs, public_memory(problem, sample), left, right) != found:
         return "the independent runs of both functions do not differ in the same place"
+    return ""
+
+
+def recorded(saved: Mapping) -> str:
+    """What the replays in a saved counterexample leave in doubt, or nothing if they bear the difference out.
+
+    This goes by what each engine did, and not by the words "confirmed" and "agrees" that somebody wrote next to it.
+    """
+    replays = [Replay(r["engine"], r["side"], r["result"], r["detail"], r["independent"], record=r) for r in saved["replayed on"]]
+    if against := conflict(replays):
+        return against
+    for side in SIDES:
+        good = (r for r in replays if r.side == side and r.independent and r.result == AGREES)
+        if not any(r.record.get("output") == saved[side]["output"] for r in good):
+            return f"no independent engine has left the {side} function's output on record"
     return ""
 
 
@@ -106,8 +133,8 @@ def shown(problem: Problem, sample: Sample, output: Ending) -> dict:
     return found | {name: hex(value) for name, value in output.values.items()}
 
 
-#: What can be different on another machine, or with another version of an engine.
-_OF_THE_MACHINE = ("version", "detail", "no accesses because")
+#: What can be different on another machine, or with another version of an engine. An engine that contradicts itself may do that in many ways.
+_OF_THE_MACHINE = ("version", "detail", "no accesses because", "conflict")
 #: An emulator may split a load or store into others, and the next version may do it in another way.
 _OF_THE_VERSION = ("loads", "stores", "accesses", "accesses left out", "sha256 of all accesses")
 
@@ -130,4 +157,7 @@ def replay_to_json(problem: Problem, sample: Sample, replay: Replay) -> dict:
     return {**found, **replay.record}
 
 
-__all__ = ["AGREES", "DISAGREES", "SIDES", "SKIPPED", "Replay", "Replayer", "conflict", "doubt", "replay_to_json", "retold", "shown", "unwatched"]
+__all__ = [
+    "AGREES", "DISAGREES", "SIDES", "SKIPPED", "Replay", "Replayer", "conflict", "doubt", "recorded", "replay_to_json", "retold", "shown",
+    "unwatched",
+]  # fmt: skip

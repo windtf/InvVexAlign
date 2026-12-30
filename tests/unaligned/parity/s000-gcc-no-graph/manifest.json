@@ -1,0 +1,26 @@
+{
+ "schema": 2,
+ "tool": "invexalign 0.1.0",
+ "case": "s000-gcc",
+ "binaries": {
+  "left": "0e1c7c388405d08afbcbf7faf26b505bceda4d02695967d22ca39f8f7e73dac4",
+  "right": "c85d9aa7fbeb4b1ce547aea26cdb4e88bd9aa56f3bcaeb5cafb875ebfb3da6cf"
+ },
+ "files": {
+  "alignment.json": "242cfb770107f0b39aee428bf20bc3c822cfa59838492d9d32039c894a778c45",
+  "case.json": "f33771cd76dab2afaf737d86057dc2c105f8791f9ffa2946f005edd84b2e002b",
+  "functions/left.bin": "0e1c7c388405d08afbcbf7faf26b505bceda4d02695967d22ca39f8f7e73dac4",
+  "functions/left.json": "51e781f3666626b136473e0212044caf0b42e6679993986082f8aab0b070017a",
+  "functions/right.bin": "c85d9aa7fbeb4b1ce547aea26cdb4e88bd9aa56f3bcaeb5cafb875ebfb3da6cf",
+  "functions/right.json": "23528bcd924902183a6e12609733fc879eb15cbfbc46722ed54784af0b50379d",
+  "obligations/entry-admits-0.smt2": "ea5b0a720cd78a90fd80b5f22c6d6d3f43093a72163c8e95f3e89483d2d22075",
+  "obligations/entry-admits-1.smt2": "e34bd86dae22b6d843132adad94b1c3f71ea74a3360f59de8380780e9ad830f6",
+  "obligations/entry-contract.smt2": "b701b4bf5c1beea2a95672359a18c89eb778acb26a9405e5d308656daff8e554",
+  "obligations/exits-L-0x0.smt2": "125f9a3090c187e024721e3ac8b7c7dd20a4ff6753761dd7e24e9db7d41a82d4",
+  "obligations/exits-L-0x1b.smt2": "d09f101c2c76f9d19a070978bedcade264f95d6d16c792a00a173ba852482c2d",
+  "obligations/exits-R-0x0.smt2": "5003e23798d6925549ed4ff4ace6b00c991273f7f8bf9df684a064b84ef757a1",
+  "obligations/exits-R-0x33.smt2": "bb4a9b6c0b7923dffa1aed00fbeb8fb29ae5ed8ffaa340df427d0a1a97ec7a2a",
+  "obligations/index.json": "f8231be22c9c4959f49334ef2612107a3f8059a763b1677b026d851f5f4908c1",
+  "result.json": "55c5e2a35bc98ea2dc680d4773ea664a7cc93fb5c505f5b2485e79e495e6160b"
+ }
+}

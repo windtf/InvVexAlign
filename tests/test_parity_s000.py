@@ -172,16 +172,16 @@ def work(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def proof(work):
-    return candidate.attempt(CASE, "standard", FROZEN, work)
+    return candidate.attempt(CASE, "standard", FROZEN, candidate.Places(work=work))
 
 
 @pytest.fixture(scope="module")
 def difference(work):
-    return candidate.attempt(MUTANT, "standard", FROZEN, work)
+    return candidate.attempt(MUTANT, "standard", FROZEN, candidate.Places(work=work))
 
 
 def judged(folder):
-    return candidate.judged(folder, FROZEN, folder.parents[1])
+    return candidate.judged(folder, FROZEN, candidate.Places(work=folder.parents[1]))
 
 
 def reports(folder):

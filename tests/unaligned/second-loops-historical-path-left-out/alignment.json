@@ -1,0 +1,170 @@
+{
+ "predicate": "match only the two entries and the two exits",
+ "nodes": {
+  "start": [
+   "entry",
+   "entry"
+  ],
+  "n1": [
+   "+0x10",
+   "+0x20"
+  ],
+  "end": [
+   "exit",
+   "exit"
+  ]
+ },
+ "edges": [
+  {
+   "name": "e0",
+   "from": "start",
+   "to": "n1",
+   "left": [
+    "entry",
+    "+0x0",
+    "+0x4",
+    "+0x10"
+   ],
+   "right": [
+    "entry",
+    "+0x0",
+    "+0xe",
+    "+0x12",
+    "+0x20"
+   ],
+   "conditions": {
+    "left": [
+     "L.rsi[31:0] != 0"
+    ],
+    "right": [
+     "R.rsi[0:0] = 0",
+     "R.rsi[31:0] != 0"
+    ]
+   },
+   "times seen": 0,
+   "examples": []
+  },
+  {
+   "name": "e1",
+   "from": "start",
+   "to": "n1",
+   "left": [
+    "entry",
+    "+0x0",
+    "+0x4",
+    "+0x10",
+    "+0x10"
+   ],
+   "right": [
+    "entry",
+    "+0x0",
+    "+0x6",
+    "+0xe",
+    "+0x12",
+    "+0x20"
+   ],
+   "conditions": {
+    "left": [
+     "L.rsi[31:0] != 0",
+     "L.rsi[31:0] != 1"
+    ],
+    "right": [
+     "R.rsi[0:0] != 0",
+     "R.rsi[31:0] != 1"
+    ]
+   },
+   "times seen": 0,
+   "examples": []
+  },
+  {
+   "name": "e2",
+   "from": "start",
+   "to": "end",
+   "left": [
+    "entry",
+    "+0x0",
+    "+0x1b",
+    "exit"
+   ],
+   "right": [
+    "entry",
+    "+0x0",
+    "+0xe",
+    "+0x2c",
+    "exit"
+   ],
+   "conditions": {
+    "left": [
+     "L.rsi[31:0] = 0"
+    ],
+    "right": [
+     "R.rsi[0:0] = 0",
+     "R.rsi[31:0] = 0"
+    ]
+   },
+   "times seen": 0,
+   "examples": []
+  },
+  {
+   "name": "e3",
+   "from": "start",
+   "to": "end",
+   "left": [
+    "entry",
+    "+0x0",
+    "+0x4",
+    "+0x10",
+    "+0x1b",
+    "exit"
+   ],
+   "right": [
+    "entry",
+    "+0x0",
+    "+0x6",
+    "+0xe",
+    "+0x2c",
+    "exit"
+   ],
+   "conditions": {
+    "left": [
+     "L.rsi[31:0] != 0",
+     "L.rsi[31:0] = 1"
+    ],
+    "right": [
+     "R.rsi[0:0] != 0",
+     "R.rsi[31:0] = 1"
+    ]
+   },
+   "times seen": 0,
+   "examples": []
+  },
+  {
+   "name": "e4",
+   "from": "n1",
+   "to": "n1",
+   "left": [
+    "+0x10",
+    "+0x10",
+    "+0x10"
+   ],
+   "right": [
+    "+0x20",
+    "+0x20"
+   ],
+   "conditions": {
+    "left": [
+     "L.rax != L.rcx + 1",
+     "L.rax != L.rcx + 2"
+    ],
+    "right": [
+     "R.rax[31:0] != R.rcx[31:0] + 2"
+    ]
+   },
+   "times seen": 0,
+   "examples": []
+  }
+ ],
+ "walks": {},
+ "simplification": [],
+ "tried": []
+}

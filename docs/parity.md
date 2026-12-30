@@ -2,12 +2,7 @@
 
 This page is written by `parity/report.py` from recorded runs. Do not edit it. The same records are in [report.json](../parity/report.json).
 
-- **InvVexAlign now:** 59 of 59 attempted, 59 proved, 0 pending.
-  In 57 of these proofs, both functions also stay in the memory of their contract. This is open for `strlen` and `s122-llvm`.
-  In 58 of these proofs, both functions also always return. This is open for `strlen`.
-  In 57 of these proofs, every operation has its exact meaning.
-  `s452-gcc` and `s452-llvm` compute with floating-point numbers. There a proof only knows that equal operands give equal results,
-  as in the authors' tool.
+- **InvVexAlign now:** 1 of 59 attempted, 1 proved, 58 pending.
 - **InvVexAlign before this work:** proved 0 of these theorems. It proved `paper_example` under its old contract,
   which keeps the buffer away from the image of the program. The theorem has no such condition: B = 0x601038 and N = 1 is one of its inputs,
   and the old proof leaves it out. Its contracts could not state the other 58 at all.
@@ -20,11 +15,11 @@ Every gate is open. The program that decides them does not exist yet, and this p
 | Gate | What is missing |
 | --- | --- |
 | A, existing behaviour | its tests have to pass on the release |
-| B, the 20 public comparisons | its tests have to pass on the release |
-| C, the 59 comparisons of the paper | its tests have to pass on the release |
+| B, the 20 public comparisons | 19 of 20 comparisons have not been run, 4 of 4 conditions have no test yet |
+| C, the 59 comparisons of the paper | 58 of 59 comparisons have not been run, 4 of 6 conditions have no test yet |
 | D, everything that the original supports | 5 of 5 conditions have no test yet |
 | E, wider coverage | 4 of 4 conditions have no test yet |
-| R, reliability and maintenance | 18 of 134 conditions have no test yet |
+| R, reliability and maintenance | 42 of 133 conditions have no test yet |
 
 The conditions are in [acceptance.toml](../parity/acceptance.toml), each with the tests that show it.
 
@@ -36,150 +31,105 @@ The conditions are in [acceptance.toml](../parity/acceptance.toml), each with th
 at fixed addresses, and *reads anywhere* that they only allowed reads from a buffer.
 *Now* is the present version. A proof counts if it is automatic, and if two fresh checks accept it.
 
-The last two columns are claims of our own, and no theorem of the paper makes them. *Memory* says that every access stays in the memory
-that the contract names, and that nothing faults. *Return* says that both functions return. *Open* is the number of obligations without
-a proof. Such a gap is a gap in that claim. It says nothing against the theorem, which compares the results of runs that return.
-
-| Comparison | Paper | Authors' checker | Before | Now | Memory | Return |
-| --- | --- | --- | --- | --- | --- | --- |
-| paper_example \* | proved | proved, 9 s | proved under the old contract | proved, 12 s | yes | yes |
-| strlen \* | proved | proved, 5 min | cannot state it: reads anywhere | proved, 10 s | open: 27 | open: 2 |
-| aplas17 \* | proved | proved, 8 min | cannot state it: fixed arrays | proved, 21 s | yes | yes |
-| s000-gcc \* | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
-| s000-llvm \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| s1112-gcc \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
-| s1112-llvm | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| s112-gcc | proved | crashed close to its memory limit, 20 min | cannot state it: fixed arrays | proved, 11 s | yes | yes |
-| s112-llvm | proved | crashed close to its memory limit, 4 min | cannot state it: fixed arrays | proved, 17 s | yes | yes |
-| s121-gcc \* | proved | out of memory, 6 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
-| s121-llvm \* | proved | crashed close to its memory limit, 41 min | cannot state it: fixed arrays | proved, 10 s | yes | yes |
-| s1221-gcc \* | proved | crashed close to its memory limit, 8 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| s1221-llvm \* | proved | crashed close to its memory limit, 10 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| s122-gcc | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | proved, 11 s | yes | yes |
-| s122-llvm | proved | crashed close to its memory limit, 13 min | cannot state it: fixed arrays | proved, 15 s | open: 6 | yes |
-| s1251-gcc \* | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 12 s | yes | yes |
-| s1251-llvm | proved | out of memory, 15 min | cannot state it: fixed arrays | proved, 15 s | yes | yes |
-| s127-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 11 s | yes | yes |
-| s127-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 13 s | yes | yes |
-| s1281-gcc | proved | crashed close to its memory limit, 15 min | cannot state it: fixed arrays | proved, 14 s | yes | yes |
-| s1281-llvm | proved | crashed close to its memory limit, 18 min | cannot state it: fixed arrays | proved, 14 s | yes | yes |
-| s1351-gcc \* | proved | crashed close to its memory limit, 8 min | cannot state it: fixed arrays | proved, 10 s | yes | yes |
-| s1351-llvm \* | proved | crashed close to its memory limit, 34 min | cannot state it: fixed arrays | proved, 11 s | yes | yes |
-| s162-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
-| s162-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 10 s | yes | yes |
-| s173-gcc \* | proved | crashed close to its memory limit, 8 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| s173-llvm | proved | crashed close to its memory limit, 10 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| s176-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 47 s | yes | yes |
-| s176-llvm | proved | out of memory, 10 min | cannot state it: fixed arrays | proved, 30 s | yes | yes |
-| s2244-gcc \* | proved | crashed close to its memory limit, 10 min | cannot state it: fixed arrays | proved, 10 s | yes | yes |
-| s2244-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 15 s | yes | yes |
-| s243-gcc | proved | crashed close to its memory limit, 5 min | cannot state it: fixed arrays | proved, 23 s | yes | yes |
-| s243-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 14 s | yes | yes |
-| s251-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 11 s | yes | yes |
-| s251-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
-| s3251-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 18 s | yes | yes |
-| s3251-llvm | proved | crashed close to its memory limit, 15 min | cannot state it: fixed arrays | proved, 25 s | yes | yes |
-| s351-gcc | timed out | crashed, 28 min | cannot state it: fixed arrays | proved, 3 min | yes | yes |
-| s351-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| s452-gcc | proved | not run yet | cannot state it: fixed arrays | proved, 11 s | yes | yes |
-| s452-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 18 s | yes | yes |
-| s453-gcc | proved | not run yet | cannot state it: fixed arrays | proved, 9 s | yes | yes |
-| s453-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 16 s | yes | yes |
-| sum1d-gcc | proved | not run yet | cannot state it: fixed arrays | proved, 7 s | yes | yes |
-| sum1d-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 7 s | yes | yes |
-| vdotr-gcc | proved | not run yet | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| vdotr-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 7 s | yes | yes |
-| vpvpv-gcc \* | proved | out of memory, 9 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
-| vpvpv-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| vpv-gcc \* | proved | crashed close to its memory limit, 6 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| vpv-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 7 s | yes | yes |
-| vpvts-gcc | proved | not run yet | cannot state it: fixed arrays | proved, 10 s | yes | yes |
-| vpvts-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| vpvtv-gcc \* | proved | crashed close to its memory limit, 7 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| vpvtv-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| vtv-gcc \* | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| vtv-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| vtvtv-gcc \* | proved | crashed close to its memory limit, 6 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| vtvtv-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| Comparison | Paper | Authors' checker | Before | Now |
+| --- | --- | --- | --- | --- |
+| paper_example \* | proved | proved, 9 s | proved under the old contract | not run yet |
+| strlen \* | proved | proved, 5 min | cannot state it: reads anywhere | not run yet |
+| aplas17 \* | proved | proved, 8 min | cannot state it: fixed arrays | not run yet |
+| s000-gcc \* | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | proved, 11 s |
+| s000-llvm \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | not run yet |
+| s1112-gcc \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | not run yet |
+| s1112-llvm | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | not run yet |
+| s112-gcc | proved | crashed close to its memory limit, 20 min | cannot state it: fixed arrays | not run yet |
+| s112-llvm | proved | crashed close to its memory limit, 4 min | cannot state it: fixed arrays | not run yet |
+| s121-gcc \* | proved | out of memory, 6 min | cannot state it: fixed arrays | not run yet |
+| s121-llvm \* | proved | crashed close to its memory limit, 41 min | cannot state it: fixed arrays | not run yet |
+| s1221-gcc \* | proved | crashed close to its memory limit, 8 min | cannot state it: fixed arrays | not run yet |
+| s1221-llvm \* | proved | crashed close to its memory limit, 10 min | cannot state it: fixed arrays | not run yet |
+| s122-gcc | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | not run yet |
+| s122-llvm | proved | crashed close to its memory limit, 13 min | cannot state it: fixed arrays | not run yet |
+| s1251-gcc \* | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s1251-llvm | proved | out of memory, 15 min | cannot state it: fixed arrays | not run yet |
+| s127-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s127-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s1281-gcc | proved | crashed close to its memory limit, 15 min | cannot state it: fixed arrays | not run yet |
+| s1281-llvm | proved | crashed close to its memory limit, 18 min | cannot state it: fixed arrays | not run yet |
+| s1351-gcc \* | proved | crashed close to its memory limit, 8 min | cannot state it: fixed arrays | not run yet |
+| s1351-llvm \* | proved | crashed close to its memory limit, 34 min | cannot state it: fixed arrays | not run yet |
+| s162-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s162-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s173-gcc \* | proved | crashed close to its memory limit, 8 min | cannot state it: fixed arrays | not run yet |
+| s173-llvm | proved | crashed close to its memory limit, 10 min | cannot state it: fixed arrays | not run yet |
+| s176-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s176-llvm | proved | out of memory, 10 min | cannot state it: fixed arrays | not run yet |
+| s2244-gcc \* | proved | crashed close to its memory limit, 10 min | cannot state it: fixed arrays | not run yet |
+| s2244-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s243-gcc | proved | crashed close to its memory limit, 5 min | cannot state it: fixed arrays | not run yet |
+| s243-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s251-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s251-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s3251-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s3251-llvm | proved | crashed close to its memory limit, 15 min | cannot state it: fixed arrays | not run yet |
+| s351-gcc | timed out | crashed, 28 min | cannot state it: fixed arrays | not run yet |
+| s351-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| s452-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s452-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s453-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| s453-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| sum1d-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| sum1d-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vdotr-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vdotr-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vpvpv-gcc \* | proved | out of memory, 9 min | cannot state it: fixed arrays | not run yet |
+| vpvpv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vpv-gcc \* | proved | crashed close to its memory limit, 6 min | cannot state it: fixed arrays | not run yet |
+| vpv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vpvts-gcc | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vpvts-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vpvtv-gcc \* | proved | crashed close to its memory limit, 7 min | cannot state it: fixed arrays | not run yet |
+| vpvtv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vtv-gcc \* | proved | no answer in time, 60 min | cannot state it: fixed arrays | not run yet |
+| vtv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
+| vtvtv-gcc \* | proved | crashed close to its memory limit, 6 min | cannot state it: fixed arrays | not run yet |
+| vtvtv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
 
 \* one of the authors' 20 public comparisons.
 
 ## Every run of InvVexAlign
 
-The series is `m4`. Before its first run, a file in `parity/series` said what each run has to be: the comparison and its
+The series is `m3c`. Before its first run, a file in `parity/series` said what each run has to be: the comparison and its
 contract, the two programs, the source of the tool, the solver, the limits and the whole command. `parity/judge.py` holds every run against that
 file, and lets two new processes check the evidence, one without any installed package and one from the programs themselves.
 It believes nothing that a run says about itself. `make parity-recheck` repeats all of this from the packed files.
+`parity/history.py` knows every run that was started or published, so none of them can disappear from this list.
 
 | Run | Answer | Obligations | Time | Counts |
 | --- | --- | ---: | ---: | --- |
-| `20261229T145727Z-s000-gcc-wrong-lane-m4` | DIFFERENT | 7 | 8 s | yes |
-| `20261229T145737Z-s000-gcc-m4` | EQUIVALENT | 86 | 9 s | yes |
-| `20261229T145749Z-paper_example-m4` | EQUIVALENT | 108 | 12 s | yes |
-| `20261229T145825Z-strlen-m4` | EQUIVALENT | 284 | 10 s | yes |
-| `20261229T145839Z-aplas17-m4` | EQUIVALENT | 152 | 21 s | yes |
-| `20261229T145904Z-s000-llvm-m4` | EQUIVALENT | 111 | 8 s | yes |
-| `20261229T145915Z-s1112-gcc-m4` | EQUIVALENT | 86 | 9 s | yes |
-| `20261229T145927Z-s1112-llvm-m4` | EQUIVALENT | 109 | 8 s | yes |
-| `20261229T145938Z-s112-gcc-m4` | EQUIVALENT | 121 | 11 s | yes |
-| `20261229T145953Z-s112-llvm-m4` | EQUIVALENT | 69 | 17 s | yes |
-| `20261229T150012Z-s121-gcc-m4` | EQUIVALENT | 115 | 9 s | yes |
-| `20261229T150025Z-s121-llvm-m4` | EQUIVALENT | 162 | 10 s | yes |
-| `20261229T150038Z-s1221-gcc-m4` | EQUIVALENT | 93 | 8 s | yes |
-| `20261229T150049Z-s1221-llvm-m4` | EQUIVALENT | 97 | 8 s | yes |
-| `20261229T150100Z-s122-gcc-m4` | EQUIVALENT | 152 | 11 s | yes |
-| `20261229T150115Z-s122-llvm-m4` | EQUIVALENT | 71 | 15 s | yes |
-| `20261229T150132Z-s1251-gcc-m4` | EQUIVALENT | 108 | 12 s | yes |
-| `20261229T150147Z-s1251-llvm-m4` | EQUIVALENT | 121 | 15 s | yes |
-| `20261229T150206Z-s127-gcc-m4` | EQUIVALENT | 208 | 11 s | yes |
-| `20261229T150221Z-s127-llvm-m4` | EQUIVALENT | 75 | 13 s | yes |
-| `20261229T150237Z-s1281-gcc-m4` | EQUIVALENT | 116 | 14 s | yes |
-| `20261229T150255Z-s1281-llvm-m4` | EQUIVALENT | 129 | 14 s | yes |
-| `20261229T150313Z-s1351-gcc-m4` | EQUIVALENT | 84 | 10 s | yes |
-| `20261229T150326Z-s1351-llvm-m4` | EQUIVALENT | 119 | 11 s | yes |
-| `20261229T150341Z-s162-gcc-m4` | EQUIVALENT | 127 | 9 s | yes |
-| `20261229T150353Z-s162-llvm-m4` | EQUIVALENT | 176 | 10 s | yes |
-| `20261229T150407Z-s173-gcc-m4` | EQUIVALENT | 143 | 8 s | yes |
-| `20261229T150418Z-s173-llvm-m4` | EQUIVALENT | 123 | 8 s | yes |
-| `20261229T150430Z-s176-gcc-m4` | EQUIVALENT | 677 | 47 s | yes |
-| `20261229T150535Z-s176-llvm-m4` | EQUIVALENT | 116 | 30 s | yes |
-| `20261229T150608Z-s2244-gcc-m4` | EQUIVALENT | 139 | 10 s | yes |
-| `20261229T150622Z-s2244-llvm-m4` | EQUIVALENT | 192 | 15 s | yes |
-| `20261229T150641Z-s243-gcc-m4` | EQUIVALENT | 77 | 23 s | yes |
-| `20261229T150707Z-s243-llvm-m4` | EQUIVALENT | 165 | 14 s | yes |
-| `20261229T150725Z-s251-gcc-m4` | EQUIVALENT | 90 | 11 s | yes |
-| `20261229T150739Z-s251-llvm-m4` | EQUIVALENT | 127 | 9 s | yes |
-| `20261229T150752Z-s3251-gcc-m4` | EQUIVALENT | 184 | 18 s | yes |
-| `20261229T150814Z-s3251-llvm-m4` | EQUIVALENT | 79 | 25 s | yes |
-| `20261229T150842Z-s351-gcc-m4` | EQUIVALENT | 1146 | 191 s | yes |
-| `20261229T151217Z-s351-llvm-m4` | EQUIVALENT | 100 | 8 s | yes |
-| `20261229T151228Z-s452-gcc-m4` | EQUIVALENT | 108 | 11 s | yes |
-| `20261229T151242Z-s452-llvm-m4` | EQUIVALENT | 65 | 18 s | yes |
-| `20261229T151303Z-s453-gcc-m4` | EQUIVALENT | 104 | 9 s | yes |
-| `20261229T151315Z-s453-llvm-m4` | EQUIVALENT | 69 | 16 s | yes |
-| `20261229T151334Z-sum1d-gcc-m4` | EQUIVALENT | 62 | 7 s | yes |
-| `20261229T151344Z-sum1d-llvm-m4` | EQUIVALENT | 83 | 7 s | yes |
-| `20261229T151354Z-vdotr-gcc-m4` | EQUIVALENT | 66 | 8 s | yes |
-| `20261229T151404Z-vdotr-llvm-m4` | EQUIVALENT | 91 | 7 s | yes |
-| `20261229T151414Z-vpvpv-gcc-m4` | EQUIVALENT | 90 | 9 s | yes |
-| `20261229T151426Z-vpvpv-llvm-m4` | EQUIVALENT | 127 | 8 s | yes |
-| `20261229T151437Z-vpv-gcc-m4` | EQUIVALENT | 84 | 8 s | yes |
-| `20261229T151447Z-vpv-llvm-m4` | EQUIVALENT | 115 | 7 s | yes |
-| `20261229T151458Z-vpvts-gcc-m4` | EQUIVALENT | 100 | 10 s | yes |
-| `20261229T151510Z-vpvts-llvm-m4` | EQUIVALENT | 123 | 8 s | yes |
-| `20261229T151522Z-vpvtv-gcc-m4` | EQUIVALENT | 90 | 8 s | yes |
-| `20261229T151533Z-vpvtv-llvm-m4` | EQUIVALENT | 127 | 8 s | yes |
-| `20261229T151545Z-vtv-gcc-m4` | EQUIVALENT | 84 | 8 s | yes |
-| `20261229T151557Z-vtv-llvm-m4` | EQUIVALENT | 115 | 8 s | yes |
-| `20261229T151607Z-vtvtv-gcc-m4` | EQUIVALENT | 90 | 8 s | yes |
-| `20261229T151618Z-vtvtv-llvm-m4` | EQUIVALENT | 127 | 8 s | yes |
-| `20261229T151633Z-vdotr-gcc-sum-m4` | EQUIVALENT | 72 | 8 s | yes |
-| `20261229T151644Z-vdotr-gcc-wrong-sum-m4` | DIFFERENT | 7 | 3 s | yes |
-| `20261229T151649Z-vdotr-llvm-sum-m4` | EQUIVALENT | 97 | 6 s | yes |
-| `20261229T151659Z-vdotr-llvm-wrong-sum-m4` | DIFFERENT | 10 | 3 s | yes |
+| `20261229T211708Z-s000-gcc-m3c` | EQUIVALENT | 86 | 11 s | yes |
+| `20261229T211723Z-s000-gcc-wrong-lane-m3c` | DIFFERENT | 7 | 5 s | yes |
 
-Proofs that count: `paper_example`, `strlen`, `aplas17`, `s000-gcc`, `s000-llvm`, `s1112-gcc`, `s1112-llvm`, `s112-gcc`, `s112-llvm`, `s121-gcc`, `s121-llvm`, `s1221-gcc`, `s1221-llvm`, `s122-gcc`, `s122-llvm`, `s1251-gcc`, `s1251-llvm`, `s127-gcc`, `s127-llvm`, `s1281-gcc`, `s1281-llvm`, `s1351-gcc`, `s1351-llvm`, `s162-gcc`, `s162-llvm`, `s173-gcc`, `s173-llvm`, `s176-gcc`, `s176-llvm`, `s2244-gcc`, `s2244-llvm`, `s243-gcc`, `s243-llvm`, `s251-gcc`, `s251-llvm`, `s3251-gcc`, `s3251-llvm`, `s351-gcc`, `s351-llvm`, `s452-gcc`, `s452-llvm`, `s453-gcc`, `s453-llvm`, `sum1d-gcc`, `sum1d-llvm`, `vdotr-gcc`, `vdotr-llvm`, `vpvpv-gcc`, `vpvpv-llvm`, `vpv-gcc`, `vpv-llvm`, `vpvts-gcc`, `vpvts-llvm`, `vpvtv-gcc`, `vpvtv-llvm`, `vtv-gcc`, `vtv-llvm`, `vtvtv-gcc`, `vtvtv-llvm`, `vdotr-gcc-sum`, `vdotr-llvm-sum`.
-Mistakes that were found and confirmed on both programs: `s000-gcc-wrong-lane`, `vdotr-gcc-wrong-sum`, `vdotr-llvm-wrong-sum`.
+Proofs that count: `s000-gcc`.
+Mistakes that were found and confirmed on both programs: `s000-gcc-wrong-lane`.
+
+## Runs of earlier versions
+
+These runs belong to earlier series. Since then the tool or its plan has changed. They stay as they were, and none counts in the tables above. *It
+said* is only what the run itself put on record on that day. *Today's check* comes from two new processes with today's rules, which start from the
+packed file.
+
+**`m3`**, run by commit d9bf3bb2a977, published in 61b8c05b7389. Checked again on 2026-12-29 by commit 21b1531d4a3d, with the rules 9631b40aecc7.
+
+| Run | It said | Today's check |
+| --- | --- | --- |
+| `20261229T105418Z-s000-gcc-wrong-lane-m3` | DIFFERENT | holds, DIFFERENT |
+| `20261229T105428Z-s000-gcc-m3` | EQUIVALENT | holds, EQUIVALENT |
+
+**`m3b`**, run by commit e786493ff5f2, published in 61b8c05b7389. Checked again on 2026-12-29 by commit 21b1531d4a3d, with the rules 9631b40aecc7.
+
+| Run | It said | Today's check |
+| --- | --- | --- |
+| `20261229T123341Z-s000-gcc-wrong-lane-m3b` | DIFFERENT | holds, DIFFERENT |
+| `20261229T123357Z-s000-gcc-m3b` | EQUIVALENT | holds, EQUIVALENT |
 
 ## What the archived logs show
 
@@ -208,11 +158,6 @@ every step. The tool goes on without a yes in two cases, after an error of its s
 
 Only the series `main` counts. The *early* launches came before the limits were enforced and recorded,
 and the *trial* ones tested the recording itself.
-
-Of these launches, 58 name version 1 of the contracts. Today's is version 2. The two differ in what they say
-about addresses. The rule about addresses was wrong. It said that no load is restricted. In their tool every access is. These are words about that tool, and they do not steer it.
-The programs, the lists of registers, the conditions, the settings and so the command are the same in both versions.
-`parity/checker.py` compares each of them with what the run was asked, so these runs answer today's question.
 
 | Launch | How it ended | Peak resident memory |
 | --- | --- | ---: |

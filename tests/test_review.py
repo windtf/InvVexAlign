@@ -2,6 +2,7 @@
 
 import re
 import subprocess
+import sys
 
 import pytest
 import review
@@ -24,10 +25,16 @@ def test_the_section_says_what_the_record_says(name):
     section = " ".join(SECTIONS[name].split())
     assert section.startswith(f"{name}: {finding['title']}")
     assert f"On `{finding['before'][:8]}`, {len(failed)} of {len(ends)} tests fail." in section
+    # A later branch can have had the same fault when it was reviewed.
+    others = RECORD[name].get("also", {})
+    assert list(others) == finding.get("also", [])
+    for commit, there in others.items():
+        assert review.complaints(finding, there, dict.fromkeys(there, review.PASSED)) == []
+        assert f"On `{commit[:8]}`, {sum(end != review.PASSED for end in there.values())} of {len(there)} tests fail" in section
     assert f"make review FINDING={name}" in section
     assert "at" not in finding or f"On `{finding['at'][:8]}` all pass." in section
     for commit in finding["repaired"]:
-        assert f"`{commit}`" in section
+        assert f"`{commit[:7]}`" in section
     for control in finding["control"]:
         assert control.partition("::")[2] in section
 
@@ -35,7 +42,7 @@ def test_the_section_says_what_the_record_says(name):
 @pytest.mark.parametrize("name", PLAN)
 def test_the_commits_are_in_the_history(name):
     finding = PLAN[name]
-    for commit in (finding["before"], *finding["repaired"], *([finding["at"]] if "at" in finding else [])):
+    for commit in (finding["before"], *finding.get("also", []), *finding["repaired"], *([finding["at"]] if "at" in finding else [])):
         known = subprocess.run(["git", "-C", str(review.ROOT), "merge-base", "--is-ancestor", commit, "HEAD"], check=False)
         assert known.returncode == 0, f"{commit} is not in the history of this branch"
 
@@ -79,3 +86,19 @@ def test_only_the_end_of_a_test_is_compared_with_the_record():
     assert review.differences({"t.py::a": "failure: in /tmp/2", "t.py::b": "passed"}, saved) == []
     assert review.differences({"t.py::a": "passed", "t.py::b": "passed"}, saved) == ["t.py::a ends in another way than recorded"]
     assert review.differences({"t.py::a": "failure: in /tmp/2"}, saved) == ["t.py::b ends in another way than recorded"]
+
+
+def test_the_old_commits_get_what_they_need_of_a_newer_python(tmp_path, monkeypatch):
+    """Without it their search would stop with a TypeError, and the tests would fail for that and not for the finding."""
+    needy = review.NEED_BATCHED
+    for commit in needy:
+        old = subprocess.run(["git", "-C", str(review.ROOT), "grep", "-c", "strict=False", commit, "--", "src/invexalign/search.py"], check=False)
+        assert old.returncode == 0
+    monkeypatch.setattr(review.sys, "version_info", (3, 12, 3))
+    assert [review.added(commit) for commit in needy] == [{review.ADDED: review.BATCHED}] * 2 and review.added("0" * 64) == {}
+    monkeypatch.setattr(review.sys, "version_info", (3, 13, 0))
+    assert [review.added(commit) for commit in needy] == [{}, {}]
+    (tmp_path / "sitecustomize.py").write_text(review.BATCHED)
+    asked = "from itertools import batched; print(list(batched('abc', 2, strict=False)), list(batched('ab', 2, strict=True)))"
+    done = subprocess.run([sys.executable, "-c", asked], env={"PYTHONPATH": str(tmp_path)}, capture_output=True, text=True, check=True)
+    assert done.stdout.strip() == "[('a', 'b'), ('c',)] [('a', 'b')]"

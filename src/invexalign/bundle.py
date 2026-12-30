@@ -9,6 +9,7 @@ alignment.svg        a picture of the graph
 invariants.json      facts kept and dropped at each node, and the ranks
 obligations/         one .smt2 file per query, and index.json
 counterexample.json  an input on which the functions leave different results, and who confirms it
+unconfirmed-1.json   another input of this kind that nobody has confirmed, and why
 fault.json           an input on which a fault stops only one of them, or both with different signals
 manifest.json        a SHA-256 for every file above
 """
@@ -29,7 +30,7 @@ from typing import Any
 
 from . import __version__
 from .case import Case, from_mapping
-from .confirm import SIDES, replay_to_json, shown, unwatched
+from .confirm import SIDES, conflict, replay_to_json, shown, unwatched
 from .contract import ASSUMED, HISTORICAL, STRICT, Contract, Fact, Problem
 from .graph import END, START, Edge, Graph, Node, explore, make_graph
 from .machine import STACK, Check, Function, Open
@@ -41,12 +42,13 @@ from .solver import peak_memory
 from .terms import HeapValue, Term, show, var
 from .traces import BLIND, HELD_OUT, Contrast, Mismatch, ending_of, extent, memory_to_json, pair_to_json, public_memory, rule_to_json
 
-SCHEMA = 3
+SCHEMA = 4
 #: Older bundles can be read, too. Those of version 1 may lack the machine code of the functions, the contract's
 #: profile, and some of what a counterexample starts from. Those of version 2 do not say whether the search had help.
-SCHEMAS = (1, 2, 3)
+#: Only since version 4 does a verdict other than EQUIVALENT say which inputs were left in doubt, also if there is none.
+SCHEMAS = (1, 2, 3, 4)
 
-#: Where an input is kept that shows two different results, and one that a fault ends on one side only.
+#: The input that the verdict rests on, if the two functions leave different results, and one that a fault ends on one side only.
 COUNTEREXAMPLE, FAULT = "counterexample.json", "fault.json"
 
 #: What each claim says. Under a strict contract, the safety of all accesses is part of the first.
@@ -140,9 +142,9 @@ def write(outcome: Outcome, case: Case, folder: pathlib.Path, versions: Mapping[
         (scratch / "alignment.svg").write_text(draw(attempt.graph, problem, attempt.refined.invariants))
         _save(scratch / "invariants.json", _invariants(problem, attempt))
     _obligations(scratch / "obligations", attempt.checked if attempt else outcome.preliminary, outcome)
-    for name, example in ((COUNTEREXAMPLE, outcome.counterexample), (FAULT, outcome.contrast)):
-        if example is not None:
-            _save(scratch / name, _example(name, example, problem, case))
+    faults = {FAULT: outcome.contrast} if outcome.contrast else {}
+    for name, example in {**_examples(outcome), **faults}.items():
+        _save(scratch / name, _example(name, example, problem, case))
     _save(scratch / "result.json", _result(outcome, case, versions or {}))
     _save(scratch / "manifest.json", manifest(scratch, case))
     if folder.exists():
@@ -298,6 +300,12 @@ def _obligations(folder: pathlib.Path, checked: list[Checked], outcome: Outcome)
     _save(folder / "index.json", index)
 
 
+def _examples(outcome: Outcome) -> dict[str, Counterexample]:
+    """The files about inputs on which the lifted functions leave different results."""
+    first = {COUNTEREXAMPLE: outcome.counterexample} if outcome.counterexample else {}
+    return first | {f"unconfirmed-{number}.json": example for number, example in enumerate(outcome.unconfirmed, start=1)}
+
+
 def _example(name: str, example: Counterexample, problem: Problem, case: Case) -> dict:
     """Everything that it takes to run an input again, and what came out."""
     sample, what = example.pair.sample, example.mismatch
@@ -343,6 +351,12 @@ def difference_to_json(mismatch: Mismatch) -> dict:
 def findings(contrast: str, confirmed: bool) -> list[dict]:
     """What a run has shown besides its verdict: how two runs on one input ended differently because of a fault."""
     return [{"kind": "signal contrast", "file": FAULT, "what": contrast, "confirmed": confirmed}]
+
+
+def aside(test: str, contrast: str, doubt: str) -> str:
+    """What to say about an input that is in doubt and that no verdict rests on. ``contrast`` is how a fault ended its runs, if one did."""
+    what = f"on the input {test} {contrast}" if contrast else f"the functions differ on the input {test} as well"
+    return f"{what}, but {doubt}"
 
 
 def claimed(verdict: str, proof: Proof, contract: Contract) -> list[dict]:
@@ -398,12 +412,22 @@ def sizes(proof: Proof, invariants: Invariants) -> dict[str, Any]:
 
 
 def proof_of(outcome: Outcome) -> Proof:
-    """The attempt that a run ended with. Without one, there are only the questions that need no graph."""
-    return outcome.attempt or Proof(Graph(()), [], {}, outcome.preliminary, outcome.problem.contract.profile)
+    """The attempt that a run ended with. Without one, there are only the questions that need no graph.
+
+    What an attempt has to answer follows from its graph, and not from the list of its answers.
+    """
+    attempt, profile = outcome.attempt, outcome.problem.contract.profile
+    if attempt is None:
+        return Proof(Graph(()), [], {}, outcome.preliminary, profile)
+    asked = {c.obligation.id for c in attempt.checked}
+    needed = {o.id for o in Rules(outcome.problem, attempt.graph, attempt.refined.invariants).all(attempt.ranks)}
+    needed |= {f"{c.obligation.id}-layout" for c in attempt.checked if c.layout is not None}
+    return Proof(attempt.graph, attempt.ranks, attempt.checks, attempt.checked, profile, unasked=sorted(needed - asked))
 
 
 def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
     attempt, settings, problem, proof = outcome.attempt, outcome.settings, outcome.problem, proof_of(outcome)
+    unconfirmed = [_unconfirmed(name, example) for name, example in _examples(outcome).items() if example.doubt]
     counters: dict[str, Any] = {
         "tests": dict(Counter(p.sample.split for p in outcome.pairs)),
         **({"tests without an end": outcome.endless} if outcome.endless else {}),
@@ -420,6 +444,7 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
         "kind": outcome.kind,
         "reason": outcome.reason,
         "claims": claimed(outcome.verdict, proof, problem.contract),
+        "unconfirmed": unconfirmed,
         **({"findings": findings(str(found.mismatch), not found.doubt)} if (found := outcome.contrast) else {}),
         **subject(case, problem),
         **({"bounded listing": outcome.diagnosis} if outcome.diagnosis else {}),
@@ -438,6 +463,11 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
     }
 
 
+def _unconfirmed(name: str, example: Counterexample) -> dict:
+    """An input that is still open. A conflict stays open, even if another input shows the difference."""
+    return {"file": name, "test": example.pair.sample.id, "conflict": bool(conflict(example.replays)), "because": example.doubt}
+
+
 # ------------------------------------------------------------------- reading
 
 
@@ -454,21 +484,38 @@ class Bundle:
     ranks: list[Rank]
     index: dict
 
+    @property
+    def examples(self) -> list[str]:
+        """The files about inputs on which the lifted functions differ, the one that the verdict rests on first."""
+        return [name for name in (COUNTEREXAMPLE, *_others(self.folder)) if (self.folder / name).is_file()]
+
+
+def _others(folder: pathlib.Path) -> list[str]:
+    return sorted((p.name for p in folder.glob("unconfirmed-*.json")), key=lambda name: (len(name), name))
+
 
 def load_json(path: pathlib.Path) -> Any:
     """Read one file of a bundle. Two entries with one name are an error, because a reader may see the other one."""
+    return read_json(path.read_text(), path.name)
+
+
+def read_json(text: str, name: str) -> Any:
+    """The same for a text that somebody has read already."""
 
     def table(pairs: list[tuple[str, Any]]) -> dict:
         found = dict(pairs)
         if len(found) < len(pairs):
             twice = next(name for name, times in Counter(name for name, _ in pairs).items() if times > 1)
-            raise ValueError(f"{path.name} has two entries called {twice}")
+            raise ValueError(f"{name} has two entries called {twice}")
         return found
 
     def number(text: str) -> None:
-        raise ValueError(f"{path.name} contains {text}")
+        raise ValueError(f"{name} contains {text}")
 
-    return json.loads(path.read_text(), object_pairs_hook=table, parse_constant=number)
+    try:
+        return json.loads(text, object_pairs_hook=table, parse_constant=number)
+    except json.JSONDecodeError as problem:
+        raise ValueError(f"{name} is not JSON: {problem}") from problem
 
 
 def damaged(folder: pathlib.Path) -> list[str]:
@@ -515,10 +562,19 @@ def _read(folder: pathlib.Path) -> Bundle:
     told = data(FAULT) if (folder / FAULT).is_file() else None
     if result.get("findings", []) != (findings(told["contrast"], told["confirmed"]) if told else []):
         raise ValueError(f"the findings in result.json are not what {FAULT} says")
+    # A proof leaves no input in doubt. Since version 4, any other verdict has to say whether there is one.
+    silent = result["schema"] < 4 or result["verdict"] == EQUIVALENT
+    unconfirmed = result.get("unconfirmed", []) if silent else result["unconfirmed"]
+    if sorted({row["file"] for row in unconfirmed} - {COUNTEREXAMPLE}) != sorted(_others(folder)):
+        raise ValueError("result.json does not list the unconfirmed inputs that are there")
     alignment = data("alignment.json")
     graph = make_graph(Edge(tuple(e["left"]), tuple(e["right"])) for e in alignment["edges"])
     if [e["name"] for e in alignment["edges"]] != [graph.edge_name(e) for e in graph.edges]:
         raise ValueError("the edges in alignment.json are not named in order")
+    # The graph is made of the paths of its edges. Whatever else the file says about nodes has to follow from them.
+    ends = [(graph.node_name(e.source), graph.node_name(e.target)) for e in graph.edges]
+    if alignment["nodes"] != {graph.node_name(n): list(n) for n in graph.nodes} or [(e["from"], e["to"]) for e in alignment["edges"]] != ends:
+        raise ValueError("the nodes in alignment.json are not the ones where the paths of its edges begin and end")
     invariants: dict[Node, tuple[Fact, ...]] = {}
     ranks: list[Rank] = []
     if (folder / "invariants.json").is_file():

@@ -1,0 +1,30 @@
+# Both return the word at P, the first one by way of an AVX register.
+schema = 2
+name = "avx-same"
+
+[left]
+binary = "../../../fixtures/build/x86_64/unseen.so"
+sha256 = "c20dda75d6c9ed7cef723e999d60d2376ad8c89f7cd4f4ba49e73574b559ec2c"
+symbol = "one_word_with_avx"
+isa = "x86_64"
+abi = "sysv"
+arguments = { P = "rdi" }
+
+[right]
+binary = "../../../fixtures/build/x86_64/unseen.so"
+sha256 = "c20dda75d6c9ed7cef723e999d60d2376ad8c89f7cd4f4ba49e73574b559ec2c"
+symbol = "one_word"
+isa = "x86_64"
+abi = "sysv"
+arguments = { P = "rdi" }
+
+[contract]
+inputs = { P = 64 }
+returns = 32
+
+[[contract.regions]]
+name = "word"
+base = "P"
+count = 1
+stride = 4
+align = 4

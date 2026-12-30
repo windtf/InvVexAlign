@@ -1,0 +1,69 @@
+{
+ "isa": "x86_64",
+ "symbol": "one_word",
+ "address": 268440440,
+ "image": [
+  268435456,
+  268447744
+ ],
+ "code": "8b07c3",
+ "notes": [],
+ "blocks": {
+  "entry": {
+   "instructions": [],
+   "define": [],
+   "events": [],
+   "exits": [
+    {
+     "target": "+0x0",
+     "guard": "true",
+     "after": 0,
+     "registers": {}
+    }
+   ]
+  },
+  "+0x0": {
+   "instructions": [
+    [
+     "+0x0",
+     "mov eax, dword ptr [rdi]"
+    ],
+    [
+     "+0x2",
+     "ret"
+    ]
+   ],
+   "define": [],
+   "events": [
+    {
+     "kind": "load",
+     "at": "+0x0",
+     "region": "public",
+     "address": "rdi",
+     "size": 4,
+     "result": "load0"
+    },
+    {
+     "kind": "load",
+     "at": "+0x2",
+     "region": "stack",
+     "address": "rsp",
+     "size": 8,
+     "result": "load1"
+    }
+   ],
+   "exits": [
+    {
+     "target": "exit",
+     "guard": "true",
+     "after": 2,
+     "registers": {
+      "rax": "((_ zero_extend 32) load0)",
+      "rsp": "(bvadd rsp #x0000000000000008)",
+      "pc": "load1"
+     }
+    }
+   ]
+  }
+ }
+}

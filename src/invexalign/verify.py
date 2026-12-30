@@ -342,12 +342,17 @@ def _differ(outcome: Outcome, pairs: Sequence[Pair], replay: Replayer | None) ->
     """Whether some run shows two different results. That decides the matter if engines of their own confirm it.
 
     On the way, the first run that a fault ends on one side only is kept as well, if there is one. It decides nothing.
+    Every other run that was tried and is still in doubt stays on record next to these two.
     """
     if outcome.contrast is None or outcome.contrast.doubt:
-        outcome.contrast = _example(outcome.problem, pairs, replay, contrast) or outcome.contrast
-    if (example := _example(outcome.problem, pairs, replay, compare)) is None:
+        tried = [*([outcome.contrast] if outcome.contrast else []), *_examples(outcome, pairs, replay, contrast)]
+        outcome.contrast = _first(tried)
+        outcome.unconfirmed += [e for e in tried if e is not outcome.contrast]
+    examples = _examples(outcome, pairs, replay, compare)
+    if (example := _first(examples)) is None:
         return False
     outcome.counterexample = example
+    outcome.unconfirmed += [e for e in examples if e is not example]
     outcome.verdict, outcome.kind = DIFFERENT, "counterexample"
     outcome.reason = f"{_inputs(example.pair.sample.inputs)}, {example.mismatch}"
     if example.doubt:
@@ -356,20 +361,32 @@ def _differ(outcome: Outcome, pairs: Sequence[Pair], replay: Replayer | None) ->
     return True
 
 
-def _example(
-    problem: Problem, pairs: Sequence[Pair], replay: Replayer | None, look: Callable[[Problem, Pair], Mismatch | Contrast | None]
-) -> Counterexample | None:
-    """The first run that shows something and that other engines confirm. Without one, the first that shows it at all."""
-    found: list[Counterexample] = []
+def _first(examples: Sequence[Counterexample]) -> Counterexample | None:
+    """The first one that other engines confirm. Without one, the first of all."""
+    return next((e for e in examples if not e.doubt), examples[0] if examples else None)
+
+
+def _examples(
+    outcome: Outcome, pairs: Sequence[Pair], replay: Replayer | None, look: Callable[[Problem, Pair], Mismatch | Contrast | None]
+) -> list[Counterexample]:
+    """Runs that show something, up to the first one that other engines confirm.
+
+    An input that is in doubt is not tried a second time, because a try that goes well would not explain the first one.
+    """
+    problem, found = outcome.problem, list[Counterexample]()
+    before = [_state(e.pair.sample) for e in (outcome.contrast, *outcome.unconfirmed) if e is not None]
     for pair in pairs:
-        if len(found) == REPLAYS:
+        if len(found) == REPLAYS or (found and not found[-1].doubt):
             break
-        if shows := look(problem, pair):
+        if (shows := look(problem, pair)) and _state(pair.sample) not in before:
             replays = replay(problem, pair.sample) if replay else []
             found.append(Counterexample(pair, shows, replays, doubt(problem, pair.sample, shows, replays)))
-            if not found[-1].doubt:
-                return found[-1]
-    return found[0] if found else None
+    return found
+
+
+def _state(sample: Sample) -> tuple:
+    """Everything that both runs start from, whatever the sample is called."""
+    return tuple(getattr(sample, part) for part in ("seed", "inputs", "contents", "registers", "cells", "background", "stacks"))
 
 
 def _on_the_fault(example: Counterexample, besides: str = "") -> tuple[str, str]:

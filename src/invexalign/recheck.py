@@ -28,7 +28,7 @@ from dataclasses import dataclass, field, replace
 from itertools import zip_longest
 
 from .aliasing import Layout, split
-from .bundle import ANSWERS, COUNTEREXAMPLE, FAULT, Bundle, BundleError, claimed, claims, damaged, described, digest, load_json, read, sizes, subject
+from .bundle import ANSWERS, COUNTEREXAMPLE, FAULT, Bundle, BundleError, aside, claimed, claims, damaged, described, digest, load_json, read, sizes, subject
 from .case import Case, CaseError
 from .confirm import SIDES, Replay
 from .contract import HISTORICAL
@@ -36,7 +36,7 @@ from .graph import graph_checks
 from .machine import Function
 from .outcome import DIFFERENT, EQUIVALENT, UNDECIDED, Checked, Proof
 from .replay import rerun
-from .rules import EQUIVALENCE, Obligation, Rules
+from .rules import EQUIVALENCE, Obligation, Rules, claim_of
 from .smtlib import SyntaxProblem, read_script
 from .solver import SAT, UNSAT, Answer, Budget, Solver, in_parallel
 
@@ -72,6 +72,10 @@ class Report:
     contrast_doubt: str = ""
     contrast_open: list[str] = field(default_factory=list)
     contrast_replays: list[Replay] = field(default_factory=list)
+    #: The size of the graph that a proof rests on, and what is wrong with it.
+    structure: dict = field(default_factory=dict)
+    #: How many obligations each claim has of its own, and how many of them hold.
+    tally: dict[str, dict[str, int]] = field(default_factory=dict)
 
     @property
     def accepted(self) -> bool:
@@ -93,6 +97,8 @@ class Report:
             "reproduced": self.reproduced,
             "discharged": self.discharged,
             "lacking": self.lacking,
+            "structure": self.structure,
+            "obligations": self.tally,
             "asked now": self.added,
             "held against a case": self.pinned,
             "lifted again": self.regenerated,
@@ -107,7 +113,7 @@ class Report:
 
 
 def _told(replays: Sequence[Replay]) -> list[dict]:
-    return [{"engine": r.engine, "side": r.side, "result": r.result, "independent": r.independent, "detail": r.detail} for r in replays]
+    return [{"engine": r.engine, "side": r.side, "result": r.result, "independent": r.independent, "detail": r.detail, "conflict": r.conflict} for r in replays]
 
 
 #: Lifts one side of the case again: ``"left"`` or ``"right"``.
@@ -160,24 +166,42 @@ def recheck(
         _proof(bundle, ask, report)
     else:
         _listing(bundle, ask, report)
-    if report.verdict == DIFFERENT:
-        try:
-            again = rerun(bundle, engines)
-        except BundleError as problem:
-            report.problems.append(f"the verdict is DIFFERENT, but {problem}")
-        else:
-            report.problems += again.problems
-            report.doubt, report.open, report.replays = again.doubt, again.open, again.replays
+    if report.verdict == DIFFERENT and COUNTEREXAMPLE not in bundle.examples:
+        report.problems.append("the verdict is DIFFERENT, but there is no counterexample")
+    for name in bundle.examples:
+        _example(bundle, name, engines, report)
     if (bundle.folder / FAULT).is_file():
-        try:
-            again = rerun(bundle, engines, FAULT)
-        except BundleError as problem:
-            report.problems.append(str(problem))
-        else:
-            report.problems += (f"{FAULT}: {problem}" for problem in again.problems)
-            report.contrast, report.contrast_doubt = again.saved["contrast"], again.doubt
-            report.contrast_open, report.contrast_replays = again.open, again.replays
+        _contrast(bundle, engines, report)
     return report
+
+
+def _example(bundle: Bundle, name: str, engines: Sequence[str], report: Report) -> None:
+    """Run an input again on which the lifted functions differ. The verdict rests on one at most, and all the others stay open."""
+    decides = (report.verdict, name) == (DIFFERENT, COUNTEREXAMPLE)
+    try:
+        again = rerun(bundle, engines, name)
+    except BundleError as problem:
+        report.problems.append(f"the verdict is DIFFERENT, but {problem}" if decides else str(problem))
+        return
+    report.problems += again.problems if decides else [f"{name}: {problem}" for problem in again.problems]
+    if decides:
+        report.doubt, report.replays = again.doubt, again.replays
+        report.open = [*again.open, *report.open]
+    else:
+        doubt = again.doubt or "nobody had confirmed it then"
+        report.open.append(f"{aside(again.saved['test'], again.saved.get('contrast', ''), doubt)} ({name})")
+
+
+def _contrast(bundle: Bundle, engines: Sequence[str], report: Report) -> None:
+    """Run the input again on which a fault stops only one function. No verdict rests on it."""
+    try:
+        again = rerun(bundle, engines, FAULT)
+    except BundleError as problem:
+        report.problems.append(str(problem))
+        return
+    report.problems += (f"{FAULT}: {problem}" for problem in again.problems)
+    report.contrast, report.contrast_doubt = again.saved["contrast"], again.doubt
+    report.contrast_open, report.contrast_replays = again.open, again.replays
 
 
 def _identity(bundle: Bundle) -> Iterator[str]:
@@ -191,7 +215,8 @@ def _identity(bundle: Bundle) -> Iterator[str]:
         if binary.is_file() and digest(binary) != named[side]:
             yield f"functions/{side}.bin is not the binary that case.json names"
     if bundle.result["verdict"] == EQUIVALENT:
-        yield from (f"the verdict is EQUIVALENT, but there is a {name}" for name in (COUNTEREXAMPLE, FAULT) if (bundle.folder / name).is_file())
+        there = [*bundle.examples, *([FAULT] if (bundle.folder / FAULT).is_file() else [])]
+        yield from (f"the verdict is EQUIVALENT, but there is a {name}" for name in there)
 
 
 def _misfiled(bundle: Bundle) -> list[str]:
@@ -302,12 +327,18 @@ def _proof(bundle: Bundle, ask: _Questions, report: Report) -> None:
     """Work the obligations out afresh, hold the bundle against them, and see what the answers show."""
     problem, graph = bundle.problem, bundle.graph
     rows = {row["id"]: row for row in bundle.index["obligations"]}
-    checks = graph_checks(graph, *(p.function for p in problem.parties)) if graph.edges else {}
-    if bundle.index.get("graph checks") != checks:
+    checks = graph_checks(graph, *(p.function for p in problem.parties))
+    # A run can end without a graph: it found a difference first, or nothing that fits. Then nobody had anything to check.
+    if bundle.index.get("graph checks") != (checks if graph.edges else {}):
         report.problems.append("the graph checks in the index are not the ones that this graph passes")
-    if report.verdict == EQUIVALENT and (faults := [fault for faults in checks.values() for fault in faults]):
-        report.problems += faults
-        return
+    # But a proof needs a graph that leads from the start through both functions, whatever the index says about it.
+    if report.verdict == EQUIVALENT:
+        faults = Proof(graph, bundle.ranks, checks, [], problem.contract.profile).structure
+        report.structure = {"nodes": len(graph.nodes), "edges": len(graph.edges), "faults": faults}
+        if faults:
+            report.problems += faults
+            report.lacking = {name: faults for name in claims(problem.contract)}
+            return
     try:
         needed = list(_needed(bundle, rows))
     except (ValueError, KeyError, TypeError) as wrong:
@@ -330,6 +361,10 @@ def _proof(bundle: Bundle, ask: _Questions, report: Report) -> None:
     reported = proof({name: _reported(row) for name, row in rows.items() if name in texts})
     report.discharged = sum(c.holds for c in fresh.checked)
     report.lacking = {name: fresh.lacks(name) for name in claims(problem.contract)}
+    for one in fresh.checked:
+        tally = report.tally.setdefault(claim_of(one.obligation.kind, problem.contract.profile), {"required": 0, "discharged": 0})
+        tally["required"] += 1
+        tally["discharged"] += one.holds
     report.problems += _result(bundle, reported, report)
 
 

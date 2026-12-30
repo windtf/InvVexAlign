@@ -1,0 +1,94 @@
+{
+ "schema": 3,
+ "verdict": "EQUIVALENT",
+ "kind": "proof",
+ "reason": "every obligation holds",
+ "claims": [
+  {
+   "claim": "if either function returns, the other returns too, with the same observable result",
+   "status": "proved"
+  },
+  {
+   "claim": "both functions access only the memory that the contract names, and nothing faults",
+   "status": "proved"
+  },
+  {
+   "claim": "both functions return",
+   "status": "proved"
+  }
+ ],
+ "case": "signals-historical",
+ "title": "signals-historical",
+ "contract profile": "historical",
+ "assistance": "none",
+ "assumptions": [
+  "The lifted semantics in functions/ describe what the processor does for these instructions.",
+  "Code is immutable, and the image is loaded at the address recorded in functions/.",
+  "No access faults because of where it goes. Whether both functions stay in the named memory is a separate claim.",
+  "A misaligned operand or a division without a result stops a function. That has to happen to both or to neither, with the same signal.",
+  "The stack frame of each function is an array of its own, apart from public memory, whatever the stack pointer is.",
+  "Nothing else runs: no other thread, signal or device touches the memory or the registers.",
+  "Timing, what memory holds after a fault, and other side channels are not compared."
+ ],
+ "further assumptions of the claims about memory": [
+  "L: stack pointer is 8 modulo 16 at entry",
+  "L: 4096 bytes of private stack below the stack pointer do not wrap",
+  "L: private stack is disjoint from the code image",
+  "R: stack pointer is 8 modulo 16 at entry",
+  "R: 4096 bytes of private stack below the stack pointer do not wrap",
+  "R: private stack is disjoint from the code image"
+ ],
+ "functions": {
+  "left": {
+   "symbol": "remainder",
+   "isa": "x86_64",
+   "abi": "sysv",
+   "sha256": "996e0d58108c18f18be1bbf24b9a01e460ba0ce6b5c0c9ff621d46bdd92dd507",
+   "unsupported": [],
+   "notes": []
+  },
+  "right": {
+   "symbol": "divide_or_zero",
+   "isa": "x86_64",
+   "abi": "sysv",
+   "sha256": "996e0d58108c18f18be1bbf24b9a01e460ba0ce6b5c0c9ff621d46bdd92dd507",
+   "unsupported": [],
+   "notes": []
+  }
+ },
+ "memory mode": "symbolic",
+ "seed": 20190622,
+ "versions": {
+  "invexalign": "0.1.0",
+  "python": "3.12.3",
+  "bitwuzla": "0.11.1",
+  "angr": "10.0.10",
+  "pyvex": "10.0.10",
+  "archinfo": "10.0.10",
+  "cle": "10.0.10",
+  "capstone": "5.0.9"
+ },
+ "started on": "Linux x86_64",
+ "finished": "2026-12-29T21:37:46+00:00",
+ "seconds": {},
+ "peak memory MB": {
+  "verifier": 194,
+  "largest solver process": 27
+ },
+ "counters": {
+  "tests": {},
+  "training states": 0,
+  "predicates tried": 0,
+  "facts dropped": 0,
+  "nodes": 0,
+  "edges": 0,
+  "facts kept": 0,
+  "obligations": {
+   "entry": 1,
+   "exits": 1
+  },
+  "obligations that hold": 2,
+  "solver calls": 853,
+  "solver seconds": 336.501
+ }
+}

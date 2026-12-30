@@ -9,11 +9,14 @@ An attempt says what it ran: which comparison, which programs, which tool, which
 budget and with which command. All of that is only worth something next to a list that was there
 before, so judge.py compares each part with the frozen record of the series. The record comes from
 contracts.toml, the case files, the images, plan.toml and the source of the tool. It never comes from
-an attempt.
+an attempt. It also says which comparisons are asked for. So nobody can call a series complete that
+lacks one of them, and nobody can choose them after seeing the answers.
 
-A series belongs to one version of the tool. After a change of the source a new series begins, and
-the old attempts stay where they are, as answers of the old version. The series ``trial`` is never
-frozen. Its record is whatever holds today, and nothing reports it.
+plan.toml names the current series. That one has to agree with this checkout in everything: the
+source of the tool, the plan, the contracts and the programs. After a change of any of them a new
+series begins. The old one stays as it is, as the answers of an earlier version, and counts for
+nothing else. The series ``trial`` is never frozen. Its record is whatever holds today, and nothing
+reports it. An attempt only goes there if somebody asks for it by name.
 """
 
 from __future__ import annotations
@@ -25,11 +28,12 @@ import pathlib
 import re
 import sys
 import tomllib
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 
 import contracts
 
 import cases
+from invexalign.bundle import load_json
 from invexalign.case import Case, load
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -79,11 +83,34 @@ def exceptions(case: Case) -> dict[str, list[str]]:
     return {side: found for side in ("left", "right") if (found := getattr(case, side).abi.exceptions)}
 
 
+#: Names for several comparisons at once.
+GROUPS = {
+    "public": lambda: [*contracts.SEED["examples"], *contracts.SEED["public"]],
+    "paper": contracts.names,
+    "variants": contracts.variants,
+}
+
+
+def members(wanted: Iterable[str]) -> list[str]:
+    """The comparisons that some names stand for, each one once. A name that nobody has defined is an error."""
+    found = [name for one in wanted for name in (GROUPS[one]() if one in GROUPS else [one])]
+    if unknown := [name for name in found if name not in {*contracts.names(), *contracts.variants()}]:
+        raise SeriesError(f"there is no comparison {unknown[0]!r}")
+    return list(dict.fromkeys(found))
+
+
+def _program(image: str, path: pathlib.Path, said: Mapping) -> dict:
+    """One of the two programs, as it is here. The case names its digest, too, and they have to be the same."""
+    if (here := sha256(path.read_bytes())) != said["sha256"]:
+        here = f"{here}, and the case says {said['sha256']}"
+    return {"image": image, "sha256": here, "symbol": said["symbol"]}
+
+
 def comparison(name: str) -> dict:
     """What one comparison is about, from the records and not from any run."""
     contract, path = contracts.contract(name), cases.CASES / f"{name}.toml"
     case = tomllib.loads(path.read_text())
-    sides = {side: {"image": getattr(contract, side).image, "sha256": case[side]["sha256"], "symbol": case[side]["symbol"]} for side in ("left", "right")}
+    sides = {side: _program(getattr(contract, side).image, path.parent / case[side]["binary"], case[side]) for side in ("left", "right")}
     parent = contracts.parent(name)
     return {
         "case": parent,
@@ -104,8 +131,9 @@ def comparison(name: str) -> dict:
 def now(name: str) -> dict:
     """The record that this checkout would freeze for a series of this name."""
     return {
-        "schema": 1,
+        "schema": 2,
         "series": name,
+        "requested": members(PLAN["requested"]),
         "plan": {"version": PLAN["version"], "order": PLAN["order"], "budgets": PLAN["profiles"], "retry": PLAN["retry"]},
         "tool": {
             "source sha256": source_digest(),
@@ -125,10 +153,11 @@ def path_of(name: str) -> pathlib.Path:
 def frozen(name: str) -> dict:
     """The record of a series as it was frozen."""
     try:
-        record = json.loads(path_of(name).read_text())
+        record = load_json(path_of(name))
     except OSError:
         raise SeriesError(f"there is no series {name!r}. Freeze it with series.py freeze {name}") from None
-    if record["schema"] != 1 or record["series"] != name:
+    # The records of the first kind do not say which comparisons were asked for. For these the published inventory does.
+    if record["schema"] not in (1, 2) or record["series"] != name:
         raise SeriesError(f"series/{name}.json is not the record of the series {name}")
     return record
 
@@ -154,10 +183,21 @@ def of_this_tool(record: Mapping) -> bool:
     return record["tool"]["source sha256"] == source_digest()
 
 
+def current(name: str) -> bool:
+    """Whether the plan names this series. Only its attempts can speak for the version that is here."""
+    return name == PLAN["series"]
+
+
+def closed(record: Mapping) -> bool:
+    """Whether a series is a record of the past. It is if the tool has changed, and also if the plan has gone on to another one that is not the same."""
+    name = record["series"]
+    return not of_this_tool(record) or (not current(name) and bool(differences(record, now(name))))
+
+
 def problems(name: str) -> list[str]:
-    """Where a frozen series is at odds with this checkout. One for another version of the tool is a record of the past."""
+    """Where a frozen series is at odds with this checkout. A record of the past may be."""
     record = frozen(name)
-    return [f"{name}: {path}" for path in differences(record, now(name))] if of_this_tool(record) else []
+    return [] if closed(record) else [f"{name}: {path}" for path in differences(record, now(name))]
 
 
 def main() -> int:
@@ -169,7 +209,8 @@ def main() -> int:
         found = [problem for name in names() for problem in problems(name)]
         for name in names():
             record = frozen(name)
-            print(f"series: {name} has {len(record['comparisons'])} comparisons, for {'this' if of_this_tool(record) else 'another'} version of the tool")
+            version = "another version of the tool" if not of_this_tool(record) else "an earlier plan" if closed(record) else "this version of the tool"
+            print(f"series: {name} has {len(record['comparisons'])} comparisons, for {version}")
         for problem in found:
             print(f"series: differs from the records: {problem}")
         return 1 if found else 0

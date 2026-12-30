@@ -2,12 +2,17 @@
 """The state that was reviewed, kept as it was.
 
     python3 parity/frozen.py             check every pinned file (needs the repository's history)
+    python3 parity/frozen.py --inventories
+                                         only the inventories of the published series
     python3 parity/frozen.py --write     make reviewed/pull-request.tar.xz again from the history
 
 Two revisions matter. ``before`` is the tool as it was before this work: its source, its 40
 cases, their expected outcomes and its reports. ``reviewed`` is the import that the contract
 in contracts.toml was written against. The history identifies both by hash. A copy of the
 reviewed import lies in reviewed/, so that it survives when a branch goes away.
+
+The pins under ``published`` are the digests of the inventories of all published series.
+With them history.py notices an attempt that is gone from a ledger.
 """
 
 from __future__ import annotations
@@ -71,6 +76,13 @@ def problems() -> list[str]:
     return found
 
 
+def inventories() -> list[str]:
+    """What is wrong with the inventories: each file has a pin, and each pin has its file."""
+    there = {path.stem: hashlib.sha256(path.read_bytes()).hexdigest() for path in (HERE / "published").glob("*.json")}
+    pinned = PINS.get("published", {})
+    return [f"published/{name}.json is not the pinned file" for name in sorted({*there, *pinned}) if there.get(name) != pinned.get(name)]
+
+
 def write() -> None:
     reviewed = PINS["revisions"]["reviewed"]
     packed = io.BytesIO()
@@ -86,12 +98,15 @@ def write() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--write", action="store_true")
-    if parser.parse_args().write:
+    parser.add_argument("--inventories", action="store_true")
+    options = parser.parse_args()
+    if options.write:
         write()
-    found = problems()
+    found = [*([] if options.inventories else problems()), *inventories()]
     for problem in found:
         print(f"frozen: {problem}")
-    print(f"frozen: {len(PINS['files'])} pinned files, {len(PINS['revisions'])} revisions, {len(found)} problems")
+    others = "" if options.inventories else f"{len(PINS['files'])} pinned files, {len(PINS['revisions'])} revisions, "
+    print(f"frozen: {others}{len(PINS.get('published', {}))} inventories, {len(found)} problems")
     return 1 if found else 0
 
 

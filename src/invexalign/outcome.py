@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 from .aliasing import Layout
 from .confirm import Replay
 from .contract import Problem
-from .graph import Graph
+from .graph import NO_BEGINNING, START, STRUCTURE, Graph
 from .rules import EQUIVALENCE, SAFETY, TERMINATION, Obligation, Rank, claim_of, loops_without_rank
 from .solver import SAT, UNSAT, Answer, Budget, Solver
 from .terms import Term
@@ -102,10 +102,22 @@ class Proof:
     checks: dict[str, list[str]]
     checked: list[Checked]
     profile: str
+    #: Obligations of this graph that nobody has asked about. Whoever puts a proof together from saved parts has to fill this in.
+    unasked: list[str] = field(default_factory=list, kw_only=True)
 
     @property
     def structure(self) -> list[str]:
-        return [problem for problems in self.checks.values() for problem in problems]
+        """What is wrong with the graph itself. All claims rest on it.
+
+        Without an edge from the start there is no question about any run. So this looks at the graph and does not
+        wait for somebody to check it. And a check that nobody has made is no better than one that failed.
+        """
+        if not self.graph.edges:
+            return [f"there is no alignment: {NO_BEGINNING}"]
+        found = [] if self.graph.out(START) else [NO_BEGINNING]
+        found += [problem for problems in self.checks.values() for problem in problems]
+        found += [f"nobody has checked that {check}" for check in STRUCTURE if check not in self.checks]
+        return list(dict.fromkeys(found))
 
     def open(self, claim: str) -> list[Checked]:
         """The obligations of a claim that are refuted or have no answer."""
@@ -113,7 +125,7 @@ class Proof:
 
     def lacks(self, claim: str) -> list[str]:
         """What is missing for a claim, or nothing if it is shown. The other two rest on the one about equivalence."""
-        found = [*self.structure, *map(str, self.open(EQUIVALENCE))]
+        found = [*self.structure, *(f"nobody has asked {name}" for name in self.unasked), *map(str, self.open(EQUIVALENCE))]
         if claim != EQUIVALENCE:
             found += map(str, self.open(claim))
         if claim == TERMINATION:
@@ -177,6 +189,8 @@ class Outcome:
     counterexample: Counterexample | None = None
     #: A fault that stops only one of the functions, or two with different signals. A finding of its own, whatever the verdict.
     contrast: Counterexample | None = None
+    #: Other inputs on which the lifted functions differ, and what speaks against each. None of them is confirmed.
+    unconfirmed: list[Counterexample] = field(default_factory=list)
     #: Obligations that do not depend on a graph, when nothing later was reached.
     preliminary: list[Checked] = field(default_factory=list)
     #: What the bounded memory mode listed, if that is what ran.

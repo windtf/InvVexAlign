@@ -105,19 +105,30 @@ def make_graph(edges: Iterable[Edge]) -> Graph:
 
 # ---------------------------------------------------------- structural checks
 
+#: What a proof needs from its graph that no solver query covers. Every one of these has to be checked.
+BEGINS, ADVANCES, FOLLOWS, LEFT_MOVES, RIGHT_MOVES = STRUCTURE = (
+    "the graph has an edge from the start",
+    "every edge advances a function",
+    "every path is in the control flow",
+    "every cycle advances the left function",
+    "every cycle advances the right function",
+)
+#: The rules go through the nodes and the edges of a graph. If none leaves the start, they ask nothing about any run.
+NO_BEGINNING = "the graph has no edge from the start"
+
 
 def graph_checks(graph: Graph, left: Function, right: Function) -> dict[str, list[str]]:
-    """What a proof needs from its graph that no solver query covers.
+    """All of :data:`STRUCTURE`, each with the problems that it found.
 
-    Each check comes with the problems it found, and one problem is enough to
-    void the proof. The last two matter for the induction: a walk that leaves one
-    function standing still could go on for ever while that function is stuck.
+    One problem is enough to void a proof. The last two matter for the induction: a walk
+    that leaves one function standing still could go on for ever while that function is stuck.
     """
     sides = (("left", left), ("right", right))
     checks = {
-        "the graph has an edge from the start": [] if START in graph.nodes else ["the graph has no edge from the start"],
-        "every edge advances a function": [f"{graph.edge_name(e)} takes no step on either side" for e in graph.edges if e.steps == (0, 0)],
-        "every path is in the control flow": [
+        # The start can also be the target of an edge, and then it is a node of the graph. But that says nothing about how a run begins.
+        BEGINS: [] if graph.out(START) else [NO_BEGINNING],
+        ADVANCES: [f"{graph.edge_name(e)} takes no step on either side" for e in graph.edges if e.steps == (0, 0)],
+        FOLLOWS: [
             f"{graph.edge_name(edge)}: {here} does not lead to {there} in the {side} function"
             for edge in graph.edges
             for (side, function), path in zip(sides, (edge.left, edge.right), strict=True)
@@ -125,10 +136,10 @@ def graph_checks(graph: Graph, left: Function, right: Function) -> dict[str, lis
             if there not in function.successors(here)
         ],
     }
-    for index, (side, _) in enumerate(sides):
+    for index, (check, (side, _)) in enumerate(zip((LEFT_MOVES, RIGHT_MOVES), sides, strict=True)):
         cycle = find_cycle([e for e in graph.edges if e.steps[index] == 0])
         names = " -> ".join(graph.node_name(n) for n in cycle or ())
-        checks[f"every cycle advances the {side} function"] = [f"the cycle {names} never advances the {side} function"] if cycle else []
+        checks[check] = [f"the cycle {names} never advances the {side} function"] if cycle else []
     return checks
 
 

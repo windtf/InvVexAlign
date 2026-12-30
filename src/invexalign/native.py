@@ -36,6 +36,23 @@ class Unavailable(Exception):
     """This machine cannot run this code, or not at these addresses."""
 
 
+class Garbled(Unavailable):
+    """The process did start. But it ended in a way, or sent something, that our own code never would."""
+
+
+class Contradiction(Exception):
+    """Two observations of the same run do not agree. One of them is wrong, and nobody knows which.
+
+    This is something that was seen, and not a lack of sight. So whoever gets it may not go on with either of the two.
+    """
+
+    def __init__(self, stage: str, first: object, second: object, difference: str):
+        super().__init__(f"{difference} ({stage})")
+        #: Which two observations these are.
+        self.stage = stage
+        self.first, self.second, self.difference = first, second, difference
+
+
 @dataclass(frozen=True)
 class Area:
     """A stretch of memory with its contents. Where two overlap, the later one counts."""
@@ -65,6 +82,26 @@ class Finished:
         if self.trap < 0:
             return ""
         return f" at {self.at:#x}, exception {self.trap}{f' for the address {self.missing:#x}' if self.trap == _PAGE_FAULT else ''}"
+
+    @property
+    def ended(self) -> str:
+        if self.signal < 0:
+            return "did not come back in time"
+        return f"was ended by signal {self.signal}{self.where}" if self.signal else "returned"
+
+    def differs(self, other: Finished) -> str:
+        """The first thing in which another run of the same code from the same state ended differently, or nothing."""
+        if (self.signal, self.where) != (other.signal, other.where):
+            return f"it {self.ended} the first time, and it {other.ended} the second time"
+        for name in (name for name in self.registers if self.registers[name] != other.registers.get(name)):
+            return f"{name} was {self.registers[name]:#x} the first time and {other.registers.get(name, 0):#x} the second time"
+        if self.flags != other.flags:
+            return f"the flags were {self.flags:#x} the first time and {other.flags:#x} the second time"
+        for address in sorted(self.changed.keys() | other.changed.keys()):
+            a, b = (f"{run.changed[address]:#04x}" if address in run.changed else "as before" for run in (self, other))
+            if a != b:
+                return f"the byte at {address:#x} was {a} the first time and {b} the second time"
+        return "" if self == other else "the two runs left different registers behind"
 
 
 def runner(isa: str) -> tuple[str, ...]:
@@ -269,7 +306,7 @@ class _Stub:
     def read(self, output: bytes, pages: _Pages, watched: Sequence[tuple[int, int]]) -> Finished:
         """The state that the code has written to the pipe."""
         if len(output) != self.size + sum(size for _, size in watched):
-            raise Unavailable(f"the new process wrote only {len(output)} bytes")
+            raise Garbled(f"the new process wrote only {len(output)} bytes")
         registers = {name: int.from_bytes(output[8 * n : 8 * n + 8], "little") for n, name in enumerate(self.general)}
         for n, name in enumerate(self.vectors):
             first = self.at_vectors + self.vector_size * n
@@ -534,7 +571,7 @@ def _execute(command: Sequence[str], image: bytes, seconds: float, tracer: Trace
     if done.returncode > 128 and command:  # how `setarch` and QEMU pass on a signal
         return Finished(signal=done.returncode - 128)
     if done.returncode > 0:
-        raise Unavailable(f"the new process ended with status {done.returncode} {done.stderr.decode(errors='replace').strip()[:200]}".rstrip())
+        raise Garbled(f"the new process ended with status {done.returncode} {done.stderr.decode(errors='replace').strip()[:200]}".rstrip())
     return done.stdout if done.returncode == 0 else Finished(signal=-done.returncode)
 
 
