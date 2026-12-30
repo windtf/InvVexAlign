@@ -15,24 +15,32 @@ counter that runs down can match one that runs up.
 from __future__ import annotations
 
 from bisect import bisect_left
-from collections.abc import Iterable, Iterator, Sequence
+from collections import defaultdict
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
+from itertools import batched, chain, product
 
-from .contract import Problem
+from .contract import Party, Problem
 from .graph import Edge, Exploration, Graph, Position, align, explore, simplify
-from .learn import Value, live_registers, loop_addresses, loop_locations
-from .machine import PUBLIC
+from .learn import Value, live_registers, loop_addresses, loose_bits
+from .loops import loop_locations
+from .machine import PUBLIC, Store
+from .outcome import Limits
 from .terms import evaluate, low, signed, sub, var, zext
 from .traces import Pair
 
 COEFFICIENTS = ((1, 1), (1, 2), (2, 1), (1, 4), (4, 1), (1, 8), (8, 1), (1, 16), (16, 1))
 WORD = 1 << 64
+#: How many graphs to build before choosing the one to try first.
+BATCH = 12
 
 
 @dataclass(frozen=True)
 class Predicate:
-    left: Value
-    right: Value
+    """``a*left - b*right = offset``, or nothing about registers at all if there is no quantity."""
+
+    left: Value | None
+    right: Value | None
     a: int
     b: int
     offset: int
@@ -40,6 +48,9 @@ class Predicate:
 
     @property
     def text(self) -> str:
+        if self.left is None or self.right is None:
+            return "public memory is equal"
+
         def side(times: int, quantity: Value) -> str:
             compound = " " in quantity.text
             return quantity.text if times == 1 else f"{times}*({quantity.text})" if compound else f"{times}*{quantity.text}"
@@ -62,19 +73,12 @@ class Candidate:
     outcome: str = "not tried"
 
     @property
+    def usable(self) -> bool:
+        return self.graph is not None and not self.outcome.startswith("rejected")
+
+    @property
     def text(self) -> str:
         return self.predicate.text if self.predicate else "match only the two entries and the two exits"
-
-
-@dataclass(frozen=True)
-class Limits:
-    """Bounds on the search. They can lose a candidate, never a behaviour."""
-
-    #: Different graphs to attempt a proof for, and predicates to turn into graphs.
-    candidates: int = 8
-    predicates: int = 200
-    edges: int = 60
-    path: int = 400
 
 
 # ---------------------------------------------------------------- quantities
@@ -86,15 +90,14 @@ def quantities(problem: Problem, index: int) -> list[Value]:
     contract = problem.contract
     loops = loop_locations(party)
     live = live_registers(party, contract.returns is not None)
-    names = [r for r in party.abi.registers if any(r in live[at] for at in loops)]
+    names = [r for r, bits in party.abi.registers.items() if bits == 64 and any(r in live[at] for at in loops)]
     found = [Value(f"{party.label}.{r}", var(f"{party.label}.{r}", 64)) for r in names]
     found += loop_addresses(problem, index)
-    counts = [i for i in contract.inputs if contract.region is not None and var(i.name, i.bits) is contract.region.count]
+    counts = [i for i in contract.inputs if any(var(i.name, i.bits) is r.count for r in contract.regions)]
     extra = []
     for quantity in found:
         text = f"({quantity.text})" if " " in quantity.text else quantity.text
-        if contract.region is not None:
-            base = contract.region.base
+        for base in dict.fromkeys(r.base for r in contract.regions if not r.base.is_const):
             extra.append(Value(f"{text} - {base.param}", sub(quantity.term, base)))
         extra.append(Value(f"low({quantity.text})", zext(low(quantity.term, 32), 64)))
         for item in counts:
@@ -132,20 +135,6 @@ def _tabulate(problem: Problem, index: int, items: Sequence[Value], pair: Pair, 
     return _Table(columns, [i for i, s in enumerate(trace.snapshots) if s.location in loops], len(set(visits)) < len(visits))
 
 
-def _memory_ids(pair: Pair) -> tuple[list[int], list[int]]:
-    """Number the public heaps of a pair so that equal heaps get equal numbers."""
-    numbers: dict[tuple, int] = {}
-    result = []
-    for trace in (pair.left, pair.right):
-        ids = []
-        for here in trace.snapshots:
-            heap = here.memory[PUBLIC]
-            key = tuple(sorted((a, b) for a, b in heap.contents().items() if b != heap.background))
-            ids.append(numbers.setdefault(key, len(numbers)))
-        result.append(ids)
-    return result[0], result[1]
-
-
 def _representatives(pairs: Sequence[Pair], limit: int = 24) -> list[Pair]:
     """A few pairs for each combination of paths. Other data adds little here."""
     chosen: dict[tuple, int] = {}
@@ -158,76 +147,119 @@ def _representatives(pairs: Sequence[Pair], limit: int = 24) -> list[Pair]:
     return kept[-limit:]
 
 
-def predicates(problem: Problem, pairs: Sequence[Pair]) -> list[tuple[float, Predicate]]:
+def predicates(problem: Problem, pairs: Sequence[Pair], memory: bool) -> list[tuple[float, Predicate]]:
     """All predicates that match something in every pair that goes round both loops, best first.
 
-    If no pair does, one that comes past both loops will do.
+    If no pair does, one that comes past both loops will do. ``memory`` says whether
+    public memory has to be equal too.
 
     The score rewards a long chain of matches that moves forward on both sides,
-    covers much of both loops, and leaves few stray matches beside it.
+    covers much of both loops, and leaves few stray matches beside it. Matches that
+    use up one run while the other is still halfway have the wrong ratio.
     """
     loops = [loop_locations(p) for p in problem.parties]
     if not loops[0] or not loops[1]:
         return []
     items = [quantities(problem, 0), quantities(problem, 1)]
-    chosen = _representatives(pairs)
+    chosen = _representatives(_lessons(problem, pairs) if memory else pairs)
     tables = [(p, *(_tabulate(problem, n, items[n], p, loops[n]) for n in (0, 1))) for p in chosen]
     tables = [t for t in tables if t[1].round and t[2].round] or [t for t in tables if t[1].looping and t[2].looping]
-    memory = {id(p): _memory_ids(p) for p, _, _ in tables}
-    found = []
-    for x in _useful(items[0], [t[1] for t in tables]):
-        for y in _useful(items[1], [t[2] for t in tables]):
-            for a, b in COEFFICIENTS:
-                offsets: set[int] | None = None
-                for _, left, right in tables:
-                    ours = [a * left.columns[x][i] for i in left.looping]
-                    theirs = [b * right.columns[y][j] for j in right.looping]
-                    here = {(u - v) % WORD for u in ours for v in theirs}
-                    offsets = here if offsets is None else offsets & here
-                    if not offsets:
-                        break
-                for offset in offsets or ():
-                    for heap in (True, False):
-                        predicate = Predicate(items[0][x], items[1][y], a, b, offset, heap)
-                        score = _score(predicate, x, y, tables, memory)
-                        if score > 0:
-                            found.append((score, predicate))
+    # Short runs leave the fewest offsets to look for in the long ones.
+    tables.sort(key=lambda t: len(t[1].looping) * len(t[2].looping))
     order = {q.text: n for side in items for n, q in enumerate(side)}
 
     def key(entry: tuple[float, Predicate]) -> tuple:
         score, p = entry
         distance = abs(signed(p.offset, 64))
-        return -round(score, 6), not p.heap, distance, p.a * p.b, order[p.left.text] + order[p.right.text], p.text
+        assert p.left is not None and p.right is not None
+        return -round(score, 6), distance, p.a * p.b, order[p.left.text] + order[p.right.text], p.text
 
+    left, right = _useful(items[0], [t[1] for t in tables]), _useful(items[1], [t[2] for t in tables])
+    moments = [_moments(*p.memories, ours, theirs) if memory else None for p, ours, theirs in tables]
+    found = []
+    for x, y, (a, b) in product(left, right, COEFFICIENTS):
+        for offset, hits in _hits(tables, moments, x, y, a, b).items():
+            found.append((_score(hits, tables), Predicate(items[0][x], items[1][y], a, b, offset, memory)))
     return sorted(found, key=key)
 
 
+#: For some positions of the left trace, the positions of the right trace that each may go with.
+Moments = list[tuple[int, Sequence[int]]]
+
+
+def _moments(ours: Sequence[int], theirs: Sequence[int], left: _Table, right: _Table) -> Moments:
+    """The pairs of positions inside loops where memory is equal."""
+    where: dict[int, list[int]] = defaultdict(list)
+    for j in right.looping:
+        where[theirs[j]].append(j)
+    return [(i, where[ours[i]]) for i in left.looping if ours[i] in where]
+
+
+def _hits(tables: Sequence[tuple[Pair, _Table, _Table]], moments: Sequence[Moments | None], x: int, y: int, a: int, b: int) -> dict[int, list[list[Position]]]:
+    """The values of ``a*x - b*y`` that occur in every trace with any moments to compare.
+
+    Each comes with the pairs of positions where it does, trace by trace, in the order of the left ones.
+    If there are no moments, all pairs of positions inside loops count.
+    """
+    common: dict[int, list[list[Position]]] | None = None
+    skipped = 0
+    for (_, left, right), here in zip(tables, moments, strict=True):
+        if here == []:
+            if common is not None:
+                common = {offset: [*before, []] for offset, before in common.items()}
+            else:
+                skipped += 1
+            continue
+        ours, theirs = [a * v for v in left.columns[x]], [b * v for v in right.columns[y]]
+        found: dict[int, list[Position]] = defaultdict(list)
+        if here is None and common is not None and len(common) < len(right.looping):
+            where: dict[int, list[int]] = defaultdict(list)
+            for j in right.looping:
+                where[theirs[j] % WORD].append(j)
+            for offset in common:
+                if rows := [(i, j) for i in left.looping for j in where.get((ours[i] - offset) % WORD, ())]:
+                    found[offset] = rows
+        else:
+            for i, those in here if here is not None else ((i, right.looping) for i in left.looping):
+                value = ours[i]
+                for j in those:
+                    found[(value - theirs[j]) % WORD].append((i, j))
+        if common is None:
+            common = {offset: [[]] * skipped + [rows] for offset, rows in found.items()}
+        else:
+            common = {offset: [*before, found[offset]] for offset, before in common.items() if offset in found}
+        if not common:
+            break
+    return common or {}
+
+
 def _useful(items: Sequence[Value], tables: Sequence[_Table]) -> list[int]:
-    """Quantities that change during a loop, without exact duplicates."""
+    """Quantities that change during a loop. One that is always a fixed distance from another adds nothing."""
     seen: set[tuple] = set()
     kept = []
     for n in range(len(items)):
-        values = [tuple(t.columns[n][i] for i in t.looping) for t in tables]
-        if any(len(set(v)) > 1 for v in values) and tuple(values) not in seen:
-            seen.add(tuple(values))
+        values = [[t.columns[n][i] for i in t.looping] for t in tables]
+        first = values[0][0]
+        shape = tuple(tuple((v - first) % WORD for v in here) for here in values)
+        if any(len(set(here)) > 1 for here in values) and shape not in seen:
+            seen.add(shape)
             kept.append(n)
     return kept
 
 
-def _score(predicate: Predicate, x: int, y: int, tables: Sequence[tuple[Pair, _Table, _Table]], memory: dict) -> float:
-    matched = chained = lefts = rights = 0
-    for pair, left, right in tables:
-        ours, theirs = memory[id(pair)]
-        where: dict[tuple, list[int]] = {}
-        for j in right.looping:
-            value = (predicate.b * right.columns[y][j] + predicate.offset) % WORD
-            where.setdefault((value, theirs[j] if predicate.heap else 0), []).append(j)
-        hits = [j for i in left.looping for j in where.get((predicate.a * left.columns[x][i] % WORD, ours[i] if predicate.heap else 0), ())]
-        matched += len(hits)
-        chained += _longest_chain(hits)
-        lefts += len(left.looping)
-        rights += len(right.looping)
-    return chained / matched * (chained / lefts + chained / rights) / 2 if matched else 0.0
+def _score(hits: Sequence[Sequence[Position]], tables: Sequence[tuple[Pair, _Table, _Table]]) -> float:
+    matched, chained = sum(map(len, hits)), sum(_longest_chain(j for _, j in rows) for rows in hits)
+    parts = []
+    for side in (0, 1):
+        loops = [t[side + 1].looping for t in tables]
+        reached = sum(_reach([p[side] for p in rows], looping) for rows, looping in zip(hits, loops, strict=True))
+        parts.append((chained / sum(map(len, loops)), reached / len(loops)))
+    return chained / matched * (parts[0][0] + parts[1][0]) / 2 * min(parts[0][1], parts[1][1])
+
+
+def _reach(rows: Sequence[int], looping: Sequence[int]) -> float:
+    """How much of a run's time in loops lies between the first and the last of these positions."""
+    return (max(rows) - min(rows) + 1) / (looping[-1] - looping[0] + 1) if rows else 1.0
 
 
 def _longest_chain(rows: Iterable[int]) -> int:
@@ -245,9 +277,11 @@ def _longest_chain(rows: Iterable[int]) -> int:
 def matches(problem: Problem, predicate: Predicate, pair: Pair) -> Iterator[Position]:
     """Every pair of positions where a predicate holds."""
     whole: frozenset[str] = frozenset()
-    left = _tabulate(problem, 0, [predicate.left], pair, whole).columns[0]
-    right = _tabulate(problem, 1, [predicate.right], pair, whole).columns[0]
-    ours, theirs = _memory_ids(pair) if predicate.heap else ([0] * len(left), [0] * len(right))
+    left, right = [0] * len(pair.left.snapshots), [0] * len(pair.right.snapshots)
+    if predicate.left is not None and predicate.right is not None:
+        left = _tabulate(problem, 0, [predicate.left], pair, whole).columns[0]
+        right = _tabulate(problem, 1, [predicate.right], pair, whole).columns[0]
+    ours, theirs = pair.memories if predicate.heap else ([0] * len(left), [0] * len(right))
     where: dict[tuple, list[int]] = {}
     for j, value in enumerate(right):
         where.setdefault(((predicate.b * value + predicate.offset) % WORD, theirs[j]), []).append(j)
@@ -256,25 +290,61 @@ def matches(problem: Problem, predicate: Predicate, pair: Pair) -> Iterator[Posi
             yield i, j
 
 
-def build(problem: Problem, predicate: Predicate | None, pairs: Sequence[Pair], limits: Limits) -> Candidate:
-    """Turn one predicate into a simplified graph that accepts the training pairs."""
-    candidate = Candidate(predicate, 0.0)
+def _lessons(problem: Problem, pairs: Sequence[Pair]) -> list[Pair]:
+    """The pairs from which a predicate about memory can learn.
+
+    A run over nothing but zeros may never change its memory, and then equal memory
+    does not mean that two moments belong together. Such a run is left out if
+    another one takes the same paths and does better.
+    """
+    telling = {p.paths for p in pairs if _telling(problem, p)}
+    return [p for p in pairs if p.paths not in telling or _telling(problem, p)]
+
+
+def _telling(problem: Problem, pair: Pair) -> bool:
+    """Whether memory is different after every round of a loop."""
+    for party, trace, memory in zip(problem.parties, (pair.left, pair.right), pair.memories, strict=True):
+        loops, before = loop_locations(party), {}
+        for here, number in zip(trace.snapshots, memory, strict=True):
+            if here.location in loops:
+                if before.get(here.location) == number:
+                    return False
+                before[here.location] = number
+    return True
+
+
+def build(candidate: Candidate, problem: Problem, pairs: Sequence[Pair], limits: Limits, loose: Sequence[Mapping[str, int]]) -> Candidate:
+    """Turn a predicate into a simplified graph that accepts the training pairs.
+
+    ``loose`` says for each side how much there is at each location that a proof
+    would find hard to describe. Such locations are the first to go.
+    """
+    predicate = candidate.predicate
     edges: set[Edge] = set()
-    for pair in pairs:
+    for pair in _lessons(problem, pairs) if predicate is not None and predicate.heap else pairs:
         points = matches(problem, predicate, pair) if predicate else ()
         for edge, _, _ in align(*pair.paths, points):
             edges.add(edge)
         if len(edges) > 20 * limits.edges:
             candidate.outcome = f"rejected: more than {20 * limits.edges} different edges"
             return candidate
-    simplified = simplify(edges, [p.paths for p in pairs])
-    candidate.graph, candidate.history = simplified.graph, simplified.history
+    runs = list(dict.fromkeys(p.paths for p in pairs))
+    while True:
+        simplified = simplify(edges, runs, weight=lambda node: sum(side.get(at, 0) for at, side in zip(node, loose, strict=True)))
+        candidate.graph = simplified.graph
+        candidate.history += simplified.history
+        found = {paths: explore(simplified.graph, *paths) for paths in runs}
+        # Joining two edges that no run takes one after the other can leave an edge that no run takes.
+        edges = {edge for exploration in found.values() for edge, _, _ in exploration.moves}
+        if len(edges) == len(simplified.graph.edges):
+            break
+        candidate.history.append({"step": "drop edges that no run takes", "edges": len(simplified.graph.edges) - len(edges)})
     if len(simplified.graph.edges) > limits.edges:
         candidate.outcome = f"rejected: {len(simplified.graph.edges)} edges after simplification, limit {limits.edges}"
     elif any(max(e.steps) > limits.path for e in simplified.graph.edges):
         candidate.outcome = f"rejected: a path longer than {limits.path} blocks"
     else:
-        candidate.explored = [(p, explore(simplified.graph, *p.paths)) for p in pairs]
+        candidate.explored = [(p, found[p.paths]) for p in pairs]
         problem_found = rejection(simplified.graph, candidate.explored)
         candidate.outcome = f"rejected: {problem_found}" if problem_found else "accepts the training runs"
     return candidate
@@ -291,14 +361,37 @@ def rejection(graph: Graph, explored: Iterable[tuple[Pair, Exploration]]) -> str
     return None
 
 
+def _loops_store(party: Party) -> bool:
+    """Whether some loop writes to public memory."""
+    blocks = (party.function.blocks[at] for at in loop_locations(party))
+    return any(isinstance(e, Store) and e.region == PUBLIC for block in blocks for e in block.events)
+
+
+def _proposals(problem: Problem, training: Sequence[Pair], limits: Limits) -> Iterator[Candidate]:
+    """A graph for every predicate worth trying.
+
+    If both functions write to memory in their loops, equal memory alone already says
+    much about which moments belong together, whichever registers the loops use.
+    """
+    plain = [Candidate(Predicate(None, None, 1, 1, 0, True), 0.0)] if all(_loops_store(p) for p in problem.parties) else []
+    loose = [loose_bits(problem, index, training) for index in (0, 1)]
+    for number, batch in enumerate(batched(chain(_ranked(problem, training, limits), [Candidate(None, 0.0)]), BATCH)):
+        built = [build(c, problem, training, limits, loose) for c in (*batch, *(plain if number == 0 else ()))]
+        # The graph that takes the least to write down is the one that found the most in common.
+        yield from sorted(built, key=lambda c: c.graph.size if c.usable and c.graph else 0)
+
+
+def _ranked(problem: Problem, training: Sequence[Pair], limits: Limits) -> Iterator[Candidate]:
+    """Predicates with a claim about memory, then those without. There are many of those, so they wait until they are needed."""
+    for memory in (True, False):
+        yield from (Candidate(predicate, score) for score, predicate in predicates(problem, training, memory)[: limits.predicates])
+
+
 def candidates(problem: Problem, training: Sequence[Pair], held_out: Sequence[Pair], limits: Limits) -> Iterator[Candidate]:
     """Graphs in the order they should be tried, including the rejected ones."""
     seen: dict[tuple[Edge, ...], str] = {}
-    ranked: list[tuple[float, Predicate | None]] = [*predicates(problem, training)[: limits.predicates], (0.0, None)]
-    for score, predicate in ranked:
-        candidate = build(problem, predicate, training, limits)
-        candidate.score = score
-        if candidate.graph is not None and not candidate.outcome.startswith("rejected"):
+    for candidate in _proposals(problem, training, limits):
+        if candidate.graph is not None and candidate.usable:
             if candidate.graph.edges in seen:
                 candidate.outcome = f"rejected: same graph as {seen[candidate.graph.edges]}"
             else:

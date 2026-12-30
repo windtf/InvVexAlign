@@ -30,8 +30,8 @@ sys.path.insert(0, str(ROOT / "fixtures"))
 
 from samples import SAMPLES  # noqa: E402
 
-from invexalign import instructions  # noqa: E402
 from invexalign.cli import ERROR_STATUS  # noqa: E402
+from invexalign.forms import FORMS  # noqa: E402
 from invexalign.solver import Budget, Solver, find_bitwuzla  # noqa: E402
 
 RUNS = ROOT / "runs"
@@ -275,7 +275,8 @@ def samples(agree: dict[str, bool]) -> str:
         return sum(bool(s.refused) == refused for s in SAMPLES[isa])
 
     rows = [
-        ["Instruction names that the lifter accepts", *(len(instructions.accepted(i)) for i in ISA)],
+        ["Instruction names that the lifter accepts", *(len(FORMS[i]) for i in ISA)],
+        ["Their forms, by the kinds of the operands", *(sum(map(len, FORMS[i].values())) for i in ISA)],
         ["Sample functions made of them", *(count(i, False) for i in ISA)],
         ["… that gave the same registers and memory in Unicorn", *(count(i, False) if agree[i] else "NOT ALL" for i in ISA)],
         ["Sample functions with something it must refuse", *(count(i, True) for i in ISA)],

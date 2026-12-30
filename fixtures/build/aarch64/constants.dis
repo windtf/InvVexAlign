@@ -1,0 +1,39 @@
+constants.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000010340 <any_zeros_0>:
+   10340:      	nop
+   10344:      	adr	x1, 0x2c0 <zeros>
+   10348:      	add	x1, x1, #0x0
+   1034c:      	ldr	q0, [x1]
+   10350:      	fmov	w0, s0
+   10354:      	ret
+
+0000000000010358 <any_zeros_1>:
+   10358:      	nop
+   1035c:      	adr	x1, 0x2c0 <zeros>
+   10360:      	add	x1, x1, #0x1
+   10364:      	ldr	q0, [x1]
+   10368:      	fmov	w0, s0
+   1036c:      	ret
+
+0000000000010370 <any_bytes_0>:
+   10370:      	adrp	x1, 0x0
+   10374:      	add	x1, x1, #0x300
+   10378:      	add	x1, x1, #0x0
+   1037c:      	ldr	q0, [x1]
+   10380:      	fmov	w0, s0
+   10384:      	ret
+
+0000000000010388 <any_bytes_1>:
+   10388:      	adrp	x1, 0x0
+   1038c:      	add	x1, x1, #0x300
+   10390:      	add	x1, x1, #0x1
+   10394:      	ldr	q0, [x1]
+   10398:      	fmov	w0, s0
+   1039c:      	ret
+
+00000000000103a0 <zero>:
+   103a0:      	mov	w0, wzr
+   103a4:      	ret

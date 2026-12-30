@@ -1,0 +1,34 @@
+{
+ "everywhere": [
+  {
+   "kind": "heap",
+   "text": "both functions start from the same public memory",
+   "term": "(= L.public R.public)"
+  }
+ ],
+ "at entry": [],
+ "at exit": [
+  {
+   "kind": "heap",
+   "text": "public memory is equal",
+   "term": "(= L.public R.public)"
+  },
+  {
+   "kind": "return value",
+   "text": "the 64-bit return values are equal",
+   "term": "(= L.r R.r)"
+  },
+  {
+   "kind": "return",
+   "text": "L returns to its caller",
+   "term": "(= L.pc L.ra)"
+  },
+  {
+   "kind": "return",
+   "text": "R returns to its caller",
+   "term": "(= R.pc R.ra)"
+  }
+ ],
+ "nodes": {},
+ "ranks": []
+}

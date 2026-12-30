@@ -1,0 +1,44 @@
+{
+ "schema": 2,
+ "name": "flip-words-x86-flip-pairs-skip-odd-x86",
+ "left": {
+  "binary": "fixtures/build/x86_64/bitflip.so",
+  "sha256": "0bb662e48e3666fb98db1416eb422a5d6bd50dce46c97bb4a75cff04e44450b5",
+  "symbol": "flip_words",
+  "isa": "x86_64",
+  "abi": "sysv",
+  "arguments": {
+   "B": "rdi",
+   "N": "esi"
+  }
+ },
+ "right": {
+  "binary": "fixtures/build/x86_64/bitflip_mutants.so",
+  "sha256": "aac7269bb7e716a08e1ba27bde998cdc7d77822fa6cf78072734e5ed8b09dc18",
+  "symbol": "flip_pairs_skip_odd",
+  "isa": "x86_64",
+  "abi": "sysv",
+  "arguments": {
+   "B": "rdi",
+   "N": "esi"
+  }
+ },
+ "contract": {
+  "inputs": {
+   "B": 64,
+   "N": 32
+  },
+  "regions": [
+   {
+    "name": "buffer",
+    "base": "B",
+    "count": "N",
+    "stride": 4,
+    "align": 4
+   }
+  ],
+  "assume": {
+   "there are no words": "(= N #x00000000)"
+  }
+ }
+}

@@ -50,11 +50,14 @@ class Program:
 
 @dataclass(frozen=True)
 class Array:
-    """A global array: where it starts, how many elements it has, and how wide they are in bytes."""
+    """An array: where it starts, how many elements it has, and how wide they are in bytes.
+
+    An array whose place or size is not fixed names the registers that hold them.
+    """
 
     name: str
-    address: int
-    count: int
+    address: int | str
+    count: int | str
     stride: int
 
 
@@ -91,6 +94,11 @@ class Contract:
     unobserved_result: str | None
     #: Rules of the authors' tool that no option names.
     semantics: Mapping[str, str]
+
+    @property
+    def compared_result(self) -> int | None:
+        """How many bits of the returned value are compared, if any."""
+        return next((bits for register, bits in (("rax", 64), ("eax", 32)) if register in self.exit), None)
 
     @property
     def digest(self) -> str:
@@ -140,8 +148,23 @@ def names() -> list[str]:
     return [*SEED["examples"], *(f"{kernel}-{target}" for kernel in SEED["kernels"] for target in SEED["targets"])]
 
 
+def variants() -> list[str]:
+    """Comparisons of our own. None of them counts as one of the 59."""
+    return list(_data()["variant"])
+
+
+def parent(name: str) -> str:
+    """The comparison that a variant changes, or the comparison itself."""
+    return _data()["variant"][name]["of"] if name in _data()["variant"] else name
+
+
+def expected(name: str) -> str:
+    """The verdict that a comparison should get."""
+    return _data()["variant"][name]["expected"] if name in _data()["variant"] else "EQUIVALENT"
+
+
 def family(name: str) -> str:
-    return name if name in SEED["examples"] else "tsvc"
+    return parent(name) if parent(name) in SEED["examples"] else "tsvc"
 
 
 def _programs(name: str) -> tuple[Program, Program]:
@@ -154,7 +177,11 @@ def _programs(name: str) -> tuple[Program, Program]:
 
 
 def contract(name: str) -> Contract:
-    """The record of one comparison."""
+    """The record of one comparison, or of a variant."""
+    if name in _data()["variant"]:
+        changed = _data()["variant"][name]
+        sides = {side: Program(*changed[side]) for side in ("left", "right") if side in changed}
+        return dataclasses.replace(contract(changed["of"]), id=name, exit=tuple(changed.get("exit", contract(changed["of"]).exit)), **sides)
     if name not in names():
         raise ContractError(f"there is no comparison {name!r}")
     data = _data()
@@ -189,10 +216,25 @@ def contract(name: str) -> Contract:
     )
 
 
+def inputs(contract: Contract) -> tuple[str, ...]:
+    """The argument registers among those that are equal at the entry."""
+    return tuple(r for r in contract.entry if r in ("rdi", "rsi", "rdx", "rcx", "r8", "r9"))
+
+
 def search(name: str) -> Search:
     """The settings of the authors' own run of one comparison."""
     found = dict(_data()["search"][family(name)]) | _data()["search"].get(name.rpartition("-")[0], {})
     return Search(tuple(found["options"]), found["target_bound"], found.get("rewrite_bound"), found["tests"])
+
+
+def tests(name: str) -> dict:
+    """What InvVexAlign runs both programs on before it looks for a proof."""
+    return _data()["tests"][family(name)]
+
+
+def regions(name: str) -> tuple[Array, ...]:
+    """The public memory that our own claims about safety speak of."""
+    return (*contract(name).arrays, *(Array(n, *place) for n, place in tests(name).get("regions", {}).items()))
 
 
 def _registers() -> set[str]:

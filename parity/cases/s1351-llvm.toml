@@ -1,0 +1,78 @@
+# Written by parity/cases.py from contracts.toml. Change that file, not this one.
+schema = 2
+name = "s1351-llvm"
+title = "s1351 in tsvc-gcc-O1 and s1351 in tsvc-clang-O3"
+
+[left]
+binary = "../binaries/tsvc-gcc-O1"
+sha256 = "0e1c7c388405d08afbcbf7faf26b505bceda4d02695967d22ca39f8f7e73dac4"
+symbol = "s1351"
+isa = "x86_64"
+abi = "sysv"
+arguments = { Rdi = "rdi", Rsi = "rsi", Rdx = "rdx", Rcx = "rcx" }
+
+[right]
+binary = "../binaries/tsvc-clang-O3"
+sha256 = "d1cde74b51d64660ad005801f2882d3eec8790f75a513f5709f30aac2fe0736f"
+symbol = "s1351"
+isa = "x86_64"
+abi = "sysv"
+arguments = { Rdi = "rdi", Rsi = "rsi", Rdx = "rdx", Rcx = "rcx" }
+
+[contract]
+profile = "historical"
+inputs = { Rdi = 64, Rsi = 64, Rdx = 64, Rcx = 64 }
+
+[contract.assume]
+"count is at most 15" = "(bvule Rdi #x000000000000000f)"
+
+[contract.must_admit]
+"a count of zero" = "(= Rdi #x0000000000000000)"
+"a count of 15" = "(= Rdi #x000000000000000f)"
+
+[[contract.regions]]
+name = "a"
+address = 0x601080
+count = 128
+stride = 4
+align = 4
+
+[[contract.regions]]
+name = "b"
+address = 0x601280
+count = 128
+stride = 4
+align = 4
+
+[[contract.regions]]
+name = "c"
+address = 0x601480
+count = 128
+stride = 4
+align = 4
+
+[[contract.regions]]
+name = "d"
+address = 0x601680
+count = 128
+stride = 4
+align = 4
+
+[[contract.regions]]
+name = "e"
+address = 0x601880
+count = 128
+stride = 4
+align = 4
+
+[[contract.regions]]
+name = "aa"
+address = 0x602000
+count = 256
+stride = 4
+align = 4
+
+[tests]
+states = { file = "../states/tsvc.json", sha256 = "057e2b0d8a63689ccbee87175b83ff250f4e3433db29e28f46b8fea335fd040f" }
+samples = 32
+values = { Rdi = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] }

@@ -48,7 +48,7 @@ def corners(width: int) -> list[int]:
 
 def agree(expression, values: dict[str, int], width: int) -> None:
     """Our reading of an expression against angr's own evaluation of it."""
-    translate = Translator(())
+    translate = Translator({})
     ours = expression
     for name, value in values.items():
         translate.variables[name] = var(name, width)
@@ -78,7 +78,7 @@ def test_operators_with_one_operand(name, width):
 
 
 def test_what_the_translator_does_not_know_is_an_error():
-    translate = Translator(["rax"])
+    translate = Translator({"rax": 64})
     rax = claripy.BVS("rax", 64, explicit_name=True)
     assert translate(rax) is var("rax", 64)
     for stranger in (
@@ -95,14 +95,14 @@ def test_shared_parts_stay_shared():
     total = x
     for _ in range(200):  # written out in full, this would have 2**200 leaves
         total = total * total + 1
-    term = Translator(["x"])(total)
+    term = Translator({"x": 64})(total)
     assert evaluate(term, {"x": 3}) == evaluate(term, {"x": 3 + 2**64 * 5})
 
 
 def test_a_contract_condition_survives_the_way_to_angr_and_back():
     x, y = var("x", 32), var("y", 32)
     names = {n: claripy.BVS(n, 32, explicit_name=True) for n in "xy"}
-    translate = Translator(())
+    translate = Translator({})
     translate.variables |= {"x": x, "y": y}
     condition = or_(and_(ule(x, y), ne(low(x, 3), bv(5, 3))), eq(zext(add(x, y), 40), concat(bv(1, 8), y)))
     draw = random.Random(12)

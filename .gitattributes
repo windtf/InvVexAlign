@@ -2,3 +2,4 @@
 fixtures/build/*/harness binary
 *.dis linguist-generated
 fixtures/manifest.json linguist-generated
+tests/accepted_once/*/** linguist-generated

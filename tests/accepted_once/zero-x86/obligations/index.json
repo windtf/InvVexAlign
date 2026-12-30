@@ -1,0 +1,321 @@
+{
+ "solver": {
+  "name": "bitwuzla",
+  "version": "0.11.1",
+  "options": []
+ },
+ "second solver": null,
+ "budget": {
+  "timeout_ms": 20000,
+  "memory_mb": 4096
+ },
+ "graph checks": {
+  "the graph has an edge from the start": [],
+  "every edge advances a function": [],
+  "every path is in the control flow": [],
+  "every cycle advances the left function": [],
+  "every cycle advances the right function": []
+ },
+ "obligations": [
+  {
+   "id": "entry-contract",
+   "file": "entry-contract.smt2",
+   "sha256": "bdf71af6511fe4e2c49308ad5c22ca10f936d7e7347145b0d2a6843c3be5509b",
+   "logic": "QF_ABV",
+   "kind": "entry",
+   "purpose": "some input satisfies the contract",
+   "about": {},
+   "expected": "sat",
+   "actual": "sat",
+   "detail": "",
+   "seconds": 0.0111
+  },
+  {
+   "id": "exits-L-0x0",
+   "file": "exits-L-0x0.smt2",
+   "sha256": "b5f4acdc9fb026f9ea50f59f4b6eead92055765f0dad2c274cdfe5d68afaa5df",
+   "logic": "QF_BV",
+   "kind": "exits",
+   "purpose": "L's block +0x0 always takes an exit that is known",
+   "about": {
+    "side": "L",
+    "location": "+0x0"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0106
+  },
+  {
+   "id": "exits-L-0x10",
+   "file": "exits-L-0x10.smt2",
+   "sha256": "1b83870f20ced5d3a8fb0b60779e258c1c3fd596417115e780b81cf5921a2b7b",
+   "logic": "QF_BV",
+   "kind": "exits",
+   "purpose": "L's block +0x10 always takes an exit that is known",
+   "about": {
+    "side": "L",
+    "location": "+0x10"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0059
+  },
+  {
+   "id": "exits-R-0x0",
+   "file": "exits-R-0x0.smt2",
+   "sha256": "6519bed5e2d7faaf551a89aaf555cf039e0c894a9bf61b38ae09430d4f2f6b57",
+   "logic": "QF_BV",
+   "kind": "exits",
+   "purpose": "R's block +0x0 always takes an exit that is known",
+   "about": {
+    "side": "R",
+    "location": "+0x0"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0055
+  },
+  {
+   "id": "exits-R-0x20",
+   "file": "exits-R-0x20.smt2",
+   "sha256": "30289aaea486126f4c280721dce1f760347943fc4f9f5d87abb9cd7063aea403",
+   "logic": "QF_BV",
+   "kind": "exits",
+   "purpose": "R's block +0x20 always takes an exit that is known",
+   "about": {
+    "side": "R",
+    "location": "+0x20"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0064
+  },
+  {
+   "id": "safety-start-L2-0",
+   "file": "safety-start-L2-0.smt2",
+   "sha256": "a0fcd4009b6e6187a0a9176a994854d7b31c572c8c15c9e6ce1402d8918b4efc",
+   "logic": "QF_ABV",
+   "kind": "safety",
+   "purpose": "L's 8-byte load at +0x1b stays in the stack region on the way from start",
+   "about": {
+    "node": "start",
+    "side": "L",
+    "path": [
+     "entry",
+     "+0x0",
+     "+0x1b"
+    ],
+    "block": "+0x1b",
+    "instruction": "+0x1b",
+    "event": 0
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0135
+  },
+  {
+   "id": "safety-start-R2-0",
+   "file": "safety-start-R2-0.smt2",
+   "sha256": "7621f990b7a9a9c9354b1c729fbddee4be7bb3dab46194c257251e43f7b6c5e5",
+   "logic": "QF_ABV",
+   "kind": "safety",
+   "purpose": "R's 8-byte load at +0x2c stays in the stack region on the way from start",
+   "about": {
+    "node": "start",
+    "side": "R",
+    "path": [
+     "entry",
+     "+0x0",
+     "+0x2c"
+    ],
+    "block": "+0x2c",
+    "instruction": "+0x2c",
+    "event": 0
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0116
+  },
+  {
+   "id": "coverage-start-0",
+   "file": "coverage-start-0.smt2",
+   "sha256": "654aa1db9be0955d6f8ffcd4e996a92659567cbf9c2bcc93f59bf7ea7bb88286",
+   "logic": "QF_ABV",
+   "kind": "coverage",
+   "purpose": "no state at start makes L take entry -> +0x0 -> +0x4 while R takes no step",
+   "about": {
+    "node": "start",
+    "left": [
+     "entry",
+     "+0x0",
+     "+0x4"
+    ],
+    "right": [
+     "entry"
+    ]
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0131
+  },
+  {
+   "id": "coverage-start-1",
+   "file": "coverage-start-1.smt2",
+   "sha256": "835dbaaff37bc297774e7145ebb64df584ca3517458b8c5db4675b601eeb4dfe",
+   "logic": "QF_ABV",
+   "kind": "coverage",
+   "purpose": "no state at start makes L take entry -> +0x0 -> +0x1b -> exit while R takes entry -> +0x0 -> +0x8",
+   "about": {
+    "node": "start",
+    "left": [
+     "entry",
+     "+0x0",
+     "+0x1b",
+     "exit"
+    ],
+    "right": [
+     "entry",
+     "+0x0",
+     "+0x8"
+    ]
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0126
+  },
+  {
+   "id": "output-e0-0",
+   "file": "output-e0-0.smt2",
+   "sha256": "47e46821fd690cf342f782fdf14b17a3a445a8f4688b8c3fb3496241964cfcda",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e0, at end: every byte of buffer is equal",
+   "about": {
+    "edge": "e0",
+    "node": "end",
+    "fact": "every byte of buffer is equal",
+    "about": "output memory"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0074
+  },
+  {
+   "id": "output-e0-1",
+   "file": "output-e0-1.smt2",
+   "sha256": "39c79a543eb32770b61a289e519c968e0afea8c09df1e5e2032023adbf8245fb",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e0, at end: L returns to its caller",
+   "about": {
+    "edge": "e0",
+    "node": "end",
+    "fact": "L returns to its caller",
+    "about": "return"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0064
+  },
+  {
+   "id": "output-e0-2",
+   "file": "output-e0-2.smt2",
+   "sha256": "cdf9d676432596c3b8be2e5dc7cd88f386331206ceb1c99166194aacfb0aeb97",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e0, at end: L restores the stack pointer",
+   "about": {
+    "edge": "e0",
+    "node": "end",
+    "fact": "L restores the stack pointer",
+    "about": "stack"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0064
+  },
+  {
+   "id": "output-e0-3",
+   "file": "output-e0-3.smt2",
+   "sha256": "95e2e11654254899ab615731bec7a6966d378979f70a25cb8987d6686226ebc7",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e0, at end: L leaves d = 1",
+   "about": {
+    "edge": "e0",
+    "node": "end",
+    "fact": "L leaves d = 1",
+    "about": "callee-saved"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0086
+  },
+  {
+   "id": "output-e0-4",
+   "file": "output-e0-4.smt2",
+   "sha256": "7d873fce917f3f50649d57162bfeae877e88a9c141c21b350c2cc46217a8f335",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e0, at end: R returns to its caller",
+   "about": {
+    "edge": "e0",
+    "node": "end",
+    "fact": "R returns to its caller",
+    "about": "return"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0066
+  },
+  {
+   "id": "output-e0-5",
+   "file": "output-e0-5.smt2",
+   "sha256": "4327dd02056e23478681e6651fb0a573fa6995c8a864cf8c8d024dbd9ee73ef4",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e0, at end: R restores the stack pointer",
+   "about": {
+    "edge": "e0",
+    "node": "end",
+    "fact": "R restores the stack pointer",
+    "about": "stack"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0068
+  },
+  {
+   "id": "output-e0-6",
+   "file": "output-e0-6.smt2",
+   "sha256": "f12507052d9c0fc72bd5bc6928c3f2967eda19a853ca898dce1bc60c1ba44f0b",
+   "logic": "QF_ABV",
+   "kind": "output",
+   "purpose": "after e0, at end: R leaves d = 1",
+   "about": {
+    "edge": "e0",
+    "node": "end",
+    "fact": "R leaves d = 1",
+    "about": "callee-saved"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0052
+  }
+ ]
+}

@@ -16,7 +16,7 @@ import pytest
 import rebuild
 from elftools.elf.elffile import ELFFile
 
-from invexalign import image
+from invexalign import decoding, image
 
 PARITY = pathlib.Path(manifest.__file__).parent
 BASELINE, GCC = "tsvc-gcc-O1", "tsvc-gcc-O3"
@@ -26,10 +26,10 @@ def read(name: str) -> bytes:
     return (PARITY / "binaries" / name).read_bytes()
 
 
-def body(data: bytes, function: str) -> list[image.Instruction]:
+def body(data: bytes, function: str) -> list[decoding.Instruction]:
     found = image.load(data)
     symbol = found.symbol(function)
-    return list(image.decode(found.code(symbol), symbol.address))
+    return list(decoding.decode(found.code(symbol), symbol.address))
 
 
 def listed(name: str, side: str) -> list[str]:
@@ -121,7 +121,7 @@ def with_size(name: str, function: str, size: int) -> bytes:
 def test_p03_an_extra_instruction_inside_the_symbol_is_noticed():
     """In this image the next function follows at once, so a longer symbol takes in its first instruction."""
     symbol = image.load(read(BASELINE)).symbol("s000")
-    following = next(image.decode(image.load(read(BASELINE)).read(symbol.address + symbol.size, 15), symbol.address + symbol.size))
+    following = next(decoding.decode(image.load(read(BASELINE)).read(symbol.address + symbol.size, 15), symbol.address + symbol.size))
     assert not following.padding
     ours = body(with_size(BASELINE, "s000", symbol.size + len(following.encoding)), "s000")
     found = listing.compare("s000", ours, listed("s000-gcc", "left")).divergence

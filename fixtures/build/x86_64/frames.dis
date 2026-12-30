@@ -1,0 +1,66 @@
+frames.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000000001300 <twice>:
+    1300:      	pushq	%rbp
+    1301:      	movq	%rsp, %rbp
+    1304:      	leaq	(%rdi,%rdi), %rax
+    1308:      	popq	%rbp
+    1309:      	retq
+    130a:      	nopw	(%rax,%rax)
+
+0000000000001310 <add_up_in_the_frame>:
+    1310:      	pushq	%rbp
+    1311:      	movq	%rsp, %rbp
+    1314:      	movq	%rdi, -0x10(%rbp)
+    1318:      	movq	%rsi, -0x18(%rbp)
+    131c:      	movl	%edx, -0x8(%rbp)
+    131f:      	movq	-0x10(%rbp), %rax
+    1323:      	movl	$0x0, (%rax)
+    1329:      	movl	$0x0, -0x4(%rbp)
+    1330:      	movl	-0x4(%rbp), %eax
+    1333:      	cmpl	-0x8(%rbp), %eax
+    1336:      	jb	0x133a <add_up_in_the_frame+0x2a>
+    1338:      	jmp	0x1357 <add_up_in_the_frame+0x47>
+    133a:      	movq	-0x18(%rbp), %rax
+    133e:      	movl	-0x4(%rbp), %ecx
+    1341:      	movl	(%rax,%rcx,4), %eax
+    1344:      	movq	-0x10(%rbp), %rcx
+    1348:      	addl	(%rcx), %eax
+    134a:      	movl	%eax, (%rcx)
+    134c:      	movl	-0x4(%rbp), %eax
+    134f:      	addl	$0x1, %eax
+    1352:      	movl	%eax, -0x4(%rbp)
+    1355:      	jmp	0x1330 <add_up_in_the_frame+0x20>
+    1357:      	popq	%rbp
+    1358:      	retq
+    1359:      	nopl	(%rax)
+
+0000000000001360 <twice_and_a_lost_register>:
+    1360:      	pushq	%rbp
+    1361:      	movq	%rsp, %rbp
+    1364:      	xorl	%ebx, %ebx
+    1366:      	leaq	(%rdi,%rdi), %rax
+    136a:      	popq	%rbp
+    136b:      	retq
+    136c:      	nopl	(%rax)
+
+0000000000001370 <twice_with_another_register>:
+    1370:      	pushq	%rbp
+    1371:      	movq	%rsp, %rbp
+    1374:      	pxor	%xmm8, %xmm8
+    1379:      	leaq	(%rdi,%rdi), %rax
+    137d:      	popq	%rbp
+    137e:      	retq
+    137f:      	nop
+
+0000000000001380 <twice_and_a_saved_register>:
+    1380:      	pushq	%rbp
+    1381:      	movq	%rsp, %rbp
+    1384:      	pushq	%rbx
+    1385:      	movq	%rdi, %rbx
+    1388:      	leaq	(%rbx,%rbx), %rax
+    138c:      	popq	%rbx
+    138d:      	popq	%rbp
+    138e:      	retq

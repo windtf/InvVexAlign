@@ -19,13 +19,17 @@ Within a block, a register's name is its value at the start of the block, and
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field
+from functools import cached_property
+from typing import NamedTuple
 
 from .smtlib import Printer, Reader, parse
-from .terms import BOOL, FALSE, HEAP, TRUE, HeapValue, Term, and_, evaluate, ite, or_, read, substitute, var, write
+from .terms import BOOL, FALSE, HEAP, OPERATIONS, TRUE, HeapValue, Term, and_, evaluate, ite, not_, or_, read, substitute, var, variables, write
 
 ENTRY, EXIT = "entry", "exit"
 PUBLIC, STACK = "public", "stack"
+#: The tables that a function has in its own image. Nothing writes there, and each side has its own.
+CONSTANTS = "constants"
 
 #: Two of the ``!`` locations stand for a condition that has to be ruled out.
 #: The others name something that the lifter does not support.
@@ -62,6 +66,11 @@ class Load:
         if self.guard is not TRUE and self.otherwise is None:
             raise ValueError(f"the guarded load at {self.at} has no value for when it is skipped")
 
+    @property
+    def terms(self) -> tuple[Term, ...]:
+        """Everything that the event is computed from."""
+        return self.address, self.guard, self.reached, *(() if self.otherwise is None else (self.otherwise,))
+
 
 @dataclass(frozen=True)
 class Store:
@@ -76,6 +85,30 @@ class Store:
     def size(self) -> int:
         assert isinstance(self.value.sort, int)
         return self.value.sort // 8
+
+    @property
+    def terms(self) -> tuple[Term, ...]:
+        """Everything that the event is computed from."""
+        return self.address, self.guard, self.reached, self.value
+
+
+@dataclass(frozen=True)
+class Check:
+    """A condition without which the processor faults instead of going on."""
+
+    at: str
+    condition: Term
+    #: What is wrong otherwise, such as "a misaligned address".
+    fault: str
+    reached: Term = TRUE
+
+    @property
+    def terms(self) -> tuple[Term, ...]:
+        """Everything that the event is computed from."""
+        return self.condition, self.reached
+
+
+Event = Load | Store | Check
 
 
 @dataclass(frozen=True)
@@ -92,7 +125,7 @@ class Exit:
 class Block:
     location: str
     instructions: tuple[tuple[str, str], ...] = ()
-    events: tuple[Load | Store, ...] = ()
+    events: tuple[Event, ...] = ()
     exits: tuple[Exit, ...] = ()
 
     def __post_init__(self) -> None:
@@ -112,12 +145,38 @@ def merge_exits(exits: Iterable[Exit]) -> tuple[Exit, ...]:
         if first.after != leave.after:
             raise Unsupported(f"two exits to {leave.target} with different memory accesses")
         registers = {}
-        for name in {**first.registers, **leave.registers}:
-            unchanged = var(name, 64)
+        for name, value in {**first.registers, **leave.registers}.items():
+            unchanged = var(name, value.sort)
             here = first.registers.get(name, unchanged), leave.registers.get(name, unchanged)
             registers[name] = ite(first.guard, *here)
         merged[leave.target] = Exit(or_(first.guard, leave.guard), leave.target, registers, leave.after)
     return tuple(merged.values())
+
+
+@dataclass(frozen=True)
+class Refusal:
+    """An instruction that the lifter could not take in, and why."""
+
+    at: str
+    #: Where the loader put it.
+    address: int
+    encoding: bytes
+    text: str
+    reason: str
+    #: More about it, such as the statement of the lifter's own code that stopped it.
+    detail: str = ""
+    #: What the instruction is in the lifter's own code, line by line. Nothing if it cannot decode it.
+    lifted: tuple[str, ...] = ()
+
+    def to_json(self) -> dict:
+        found = {"at": self.at, "address": hex(self.address), "bytes": self.encoding.hex(), "text": self.text, "reason": self.reason}
+        return {**found, **({"detail": self.detail} if self.detail else {}), "lifted": list(self.lifted)}
+
+    @staticmethod
+    def from_json(data: Mapping) -> Refusal:
+        code = bytes.fromhex(data["bytes"])
+        about = data["at"], int(data["address"], 16), code, data["text"], data["reason"]
+        return Refusal(*about, data.get("detail", ""), tuple(data["lifted"]))
 
 
 @dataclass(frozen=True)
@@ -129,6 +188,16 @@ class Function:
     image: tuple[int, int] = (0, 0)
     address: int = 0
     notes: tuple[str, ...] = ()
+    #: The parts of the image that nothing may write: code and constants. They are
+    #: only listed if the contract names memory at fixed addresses.
+    fixed: tuple[tuple[int, int], ...] = ()
+    #: Reads that got their value from the image, because nothing may write there: each address with its bytes.
+    constants: tuple[tuple[int, bytes], ...] = ()
+    #: Parts of the image that nothing may write and that the function looks things up in: each address with its bytes.
+    tables: tuple[tuple[int, bytes], ...] = ()
+    #: The machine code, as it lies in memory.
+    code: bytes = b""
+    refusals: tuple[Refusal, ...] = ()
 
     def successors(self, location: str) -> tuple[str, ...]:
         block = self.blocks.get(location)
@@ -140,20 +209,46 @@ class Function:
         targets = dict.fromkeys(leave.target for block in self.blocks.values() for leave in block.exits)
         return tuple(in_words(t) for t in targets if t.startswith("!") and not t.startswith(CONDITIONS))
 
+    def refused(self) -> list[dict]:
+        """What is known about each refused instruction, with the last decisions on the way there."""
+        found = []
+        for refusal in self.refusals:
+            ways, places = [], [refusal.at]
+            for place in places:  # grows on the way back through blocks that have nothing to decide
+                for name, block in self.blocks.items():
+                    for guard in (leave.guard for leave in block.exits if leave.target == place):
+                        if guard is TRUE and name != ENTRY:
+                            places += [name] if name not in places else []
+                            continue
+                        printer = Printer([guard])
+                        when = printer.text(guard)
+                        ways.append({"block": name, **({"define": printer.definitions} if printer.definitions else {}), "when": when})
+            found.append({**refusal.to_json(), "reached from": ways})
+        return found
+
+    @property
+    def memories(self) -> tuple[str, ...]:
+        """The names of the memories that its accesses are modelled in."""
+        return (PUBLIC, STACK, CONSTANTS) if self.tables else (PUBLIC, STACK)
+
+    @cached_property
+    def terms(self) -> tuple[Term, ...]:
+        """Every term in every block."""
+        blocks = self.blocks.values()
+        events = (term for block in blocks for event in block.events for term in event.terms)
+        return *events, *(term for block in blocks for leave in block.exits for term in (leave.guard, *leave.registers.values()))
+
+    @cached_property
+    def used(self) -> frozenset[str]:
+        """Registers that some block reads or changes."""
+        changed = {name for block in self.blocks.values() for leave in block.exits for name in leave.registers}
+        return frozenset(changed | variables(*self.terms).keys())
+
     def written(self) -> set[str]:
         """Registers that some block changes, plus the regions stored to."""
         registers = {name for b in self.blocks.values() for leave in b.exits for name in leave.registers}
         regions = {e.region for b in self.blocks.values() for e in b.events if isinstance(e, Store)}
         return registers | regions
-
-    def with_regions(self, regions: Mapping[str, str]) -> Function:
-        """The same function with some instructions' memory region reassigned.
-
-        A region only says which heap an access is modelled in. The safety
-        obligations prove that the address really lies there.
-        """
-        blocks = {name: replace(b, events=tuple(replace(e, region=regions.get(e.at, e.region)) for e in b.events)) for name, b in self.blocks.items()}
-        return replace(self, blocks=blocks)
 
     # ............................................................ saved form
 
@@ -163,43 +258,54 @@ class Function:
             "symbol": self.symbol,
             "address": self.address,
             "image": list(self.image),
+            **({"code": self.code.hex()} if self.code else {}),
             "notes": list(self.notes),
+            **({"never written": [list(place) for place in self.fixed]} if self.fixed else {}),
+            **({"read from the image": [[first, data.hex()] for first, data in self.constants]} if self.constants else {}),
+            **({"tables": [[first, data.hex()] for first, data in self.tables]} if self.tables else {}),
+            **({"refused": self.refused()} if self.refusals else {}),
             "blocks": {name: _block_to_json(b) for name, b in self.blocks.items()},
         }
 
     @staticmethod
-    def from_json(data: Mapping, registers: Iterable[str]) -> Function:
-        names = tuple(registers)
+    def from_json(data: Mapping, registers: Mapping[str, int]) -> Function:
         return Function(
             isa=data["isa"],
             symbol=data["symbol"],
-            blocks={name: _block_from_json(name, b, names) for name, b in data["blocks"].items()},
+            blocks={name: _block_from_json(name, b, registers) for name, b in data["blocks"].items()},
             image=(data["image"][0], data["image"][1]),
             address=data["address"],
             notes=tuple(data["notes"]),
+            fixed=tuple((first, end) for first, end in data.get("never written", ())),
+            constants=tuple((first, bytes.fromhex(contents)) for first, contents in data.get("read from the image", ())),
+            tables=tuple((first, bytes.fromhex(contents)) for first, contents in data.get("tables", ())),
+            code=bytes.fromhex(data.get("code", "")),
+            refusals=tuple(map(Refusal.from_json, data.get("refused", ()))),
         )
 
 
 def _block_to_json(block: Block) -> dict:
-    roots: list[Term] = []
-    for event in block.events:
-        roots += [event.address, event.guard, event.reached]
-        roots += [event.value] if isinstance(event, Store) else [event.otherwise] if event.otherwise else []
+    roots = [term for event in block.events for term in event.terms]
     for leave in block.exits:
         roots += [leave.guard, *leave.registers.values()]
     printer = Printer(roots)
     events = []
     for event in block.events:
-        line = {"at": event.at, "region": event.region, "address": printer.text(event.address), "size": event.size}
-        if isinstance(event, Store):
-            line = {"kind": "store", **line, "value": printer.text(event.value)}
+        line: dict[str, object]
+        if isinstance(event, Check):
+            line = {"kind": "check", "at": event.at, "fault": event.fault, "condition": printer.text(event.condition)}
         else:
-            line = {"kind": "load", **line, "result": event.result.param}
-            if event.otherwise is not None:
-                line["otherwise"] = printer.text(event.otherwise)
-        for name in ("guard", "reached"):
-            if getattr(event, name) is not TRUE:
-                line[name] = printer.text(getattr(event, name))
+            line = {"at": event.at, "region": event.region, "address": printer.text(event.address), "size": event.size}
+            if isinstance(event, Store):
+                line = {"kind": "store", **line, "value": printer.text(event.value)}
+            else:
+                line = {"kind": "load", **line, "result": event.result.param}
+                if event.otherwise is not None:
+                    line["otherwise"] = printer.text(event.otherwise)
+            if event.guard is not TRUE:
+                line["guard"] = printer.text(event.guard)
+        if event.reached is not TRUE:
+            line["reached"] = printer.text(event.reached)
         events.append(line)
     exits = [
         {
@@ -218,20 +324,24 @@ def _block_to_json(block: Block) -> dict:
     }
 
 
-def _block_from_json(location: str, data: Mapping, registers: tuple[str, ...]) -> Block:
-    symbols = {name: var(name, 64) for name in registers}
+def _block_from_json(location: str, data: Mapping, registers: Mapping[str, int]) -> Block:
+    symbols = {name: var(name, bits) for name, bits in registers.items()}
     symbols |= {e["result"]: var(e["result"], 8 * e["size"]) for e in data["events"] if e["kind"] == "load"}
-    reader = Reader(symbols)
+    reader = Reader(symbols, OPERATIONS)
     for line in data["define"]:
         reader.define(parse(line)[0])
-    events: list[Load | Store] = []
+    events: list[Event] = []
     for e in data["events"]:
+        reached = reader.read(e.get("reached", "true"))
+        if e["kind"] == "check":
+            events.append(Check(e["at"], reader.read(e["condition"]), e["fault"], reached))
+            continue
         common = {
             "at": e["at"],
             "address": reader.read(e["address"]),
             "region": e["region"],
             "guard": reader.read(e.get("guard", "true")),
-            "reached": reader.read(e.get("reached", "true")),
+            "reached": reached,
         }
         if e["kind"] == "store":
             events.append(Store(value=reader.read(e["value"]), **common))
@@ -268,6 +378,8 @@ class State:
 class Access:
     """A load or store on some path, in terms of the state the path began in."""
 
+    #: Its position among the events of the block. One instruction can have several.
+    event: int
     at: str
     kind: str
     region: str
@@ -278,10 +390,22 @@ class Access:
 
 
 @dataclass(frozen=True)
+class Hazard:
+    """A place on some path where the processor may fault, in terms of the state the path began in."""
+
+    event: int
+    at: str
+    fault: str
+    #: When it does, given that its block is reached.
+    condition: Term
+
+
+@dataclass(frozen=True)
 class Visit:
     """One execution of a block, with every way out of it."""
 
     accesses: tuple[Access, ...]
+    hazards: tuple[Hazard, ...]
     exits: Mapping[str, tuple[Term, State]]
 
 
@@ -291,8 +415,14 @@ def visit(block: Block, state: State) -> Visit:
     memory = dict(state.memory)
     versions = [dict(memory)]
     accesses = []
-    for event in block.events:
-        address, guard, reached = (substitute(x, environment) for x in (event.address, event.guard, event.reached))
+    hazards = []
+    for number, event in enumerate(block.events):
+        reached = substitute(event.reached, environment)
+        if isinstance(event, Check):
+            hazards.append(Hazard(number, event.at, event.fault, and_(reached, not_(substitute(event.condition, environment)))))
+            versions.append(versions[-1])
+            continue
+        address, guard = (substitute(x, environment) for x in (event.address, event.guard))
         if isinstance(event, Load):
             value = read(memory[event.region], address, event.size)
             if event.otherwise is not None:
@@ -303,13 +433,13 @@ def visit(block: Block, state: State) -> Visit:
             memory[event.region] = write(memory[event.region], address, value, guard)
         versions.append(dict(memory))
         kind = "load" if isinstance(event, Load) else "store"
-        accesses.append(Access(event.at, kind, event.region, address, event.size, and_(reached, guard)))
+        accesses.append(Access(number, event.at, kind, event.region, address, event.size, and_(reached, guard)))
     exits = {}
     for leave in block.exits:
         changed = {name: substitute(value, environment) for name, value in leave.registers.items()}
         after = State({**state.registers, **changed}, versions[leave.after])
         exits[leave.target] = substitute(leave.guard, environment), after
-    return Visit(tuple(accesses), exits)
+    return Visit(tuple(accesses), tuple(hazards), exits)
 
 
 Path = tuple[str, ...]
@@ -323,12 +453,12 @@ class Runner:
     business. Results are cached by path, so shared prefixes cost nothing.
     """
 
-    def __init__(self, function: Function, label: str, registers: Iterable[str]):
+    def __init__(self, function: Function, label: str, registers: Mapping[str, int]):
         self.function = function
         self.label = label
         start = State(
-            {name: self.symbol(name) for name in registers},
-            {name: self.symbol(name, HEAP) for name in (PUBLIC, STACK)},
+            {name: self.symbol(name, bits) for name, bits in registers.items()},
+            {name: self.symbol(name, HEAP) for name in function.memories},
         )
         self._after: dict[Path, tuple[tuple[Term, ...], State]] = {}
         self._visits: dict[Path, Visit] = {}
@@ -376,6 +506,16 @@ class Snapshot:
     memory: Mapping[str, HeapValue]
 
 
+class Touch(NamedTuple):
+    """One load or store of a run."""
+
+    at: str
+    region: str
+    writes: bool
+    address: int
+    size: int
+
+
 @dataclass
 class Trace:
     """One concrete run: a snapshot at every location visited, and how it ended."""
@@ -383,10 +523,22 @@ class Trace:
     snapshots: list[Snapshot]
     status: str
     detail: str = ""
+    #: Every access that it made, in order. One instruction can make several.
+    touches: list[Touch] = field(default_factory=list)
 
     @property
     def last(self) -> Snapshot:
         return self.snapshots[-1]
+
+    @cached_property
+    def pages(self) -> dict[int, bool]:
+        """The pages of public memory that it read from or wrote to, by number, and whether it wrote there."""
+        found: dict[int, bool] = {}
+        for touch in self.touches:
+            if touch.region == PUBLIC:
+                for page in {touch.address >> 12, (touch.address + touch.size - 1) % 2**64 >> 12}:
+                    found[page] = found.get(page, False) or touch.writes
+        return found
 
 
 #: For each region, the ranges ``(first, end, writable)`` that may be accessed.
@@ -416,6 +568,12 @@ def run(
         for event in block.events:
             if not evaluate(event.reached, environment, known):
                 break
+            if isinstance(event, Check):
+                if not evaluate(event.condition, environment, known):
+                    trace.status, trace.detail = UNSAFE, f"the processor faults at {event.at}: {event.fault}"
+                    return trace
+                versions.append(versions[-1])
+                continue
             address = evaluate(event.address, environment, known)
             active = evaluate(event.guard, environment, known)
             assert isinstance(address, int)
@@ -424,6 +582,8 @@ def run(
                 trace.status = UNSAFE
                 trace.detail = f"{kind} of {event.size} bytes at {event.at} touches {address:#x}, outside the {event.region} region"
                 return trace
+            if active:
+                trace.touches.append(Touch(event.at, event.region, isinstance(event, Store), address, event.size))
             heap = heaps[event.region]
             if isinstance(event, Load):
                 if active or event.otherwise is None:
@@ -460,7 +620,7 @@ def _permitted(layout: Layout, event: Load | Store, address: int) -> bool:
 
 
 __all__ = [
-    "BOOL", "ENTRY", "EXIT", "FALSE", "PUBLIC", "RETURNED", "STACK", "UNFINISHED", "UNSAFE", "UNSUPPORTED",
-    "Access", "Block", "Exit", "Function", "Layout", "Load", "Path", "Runner", "Snapshot", "State", "Store",
-    "Trace", "Unsupported", "Visit", "entry_block", "merge_exits", "run", "visit",
+    "BOOL", "CONSTANTS", "ENTRY", "EXIT", "FALSE", "PUBLIC", "RETURNED", "STACK", "UNFINISHED", "UNSAFE", "UNSUPPORTED",
+    "Access", "Block", "Check", "Event", "Exit", "Function", "Hazard", "Layout", "Load", "Path", "Refusal", "Runner", "Snapshot",
+    "State", "Store", "Touch", "Trace", "Unsupported", "Visit", "entry_block", "merge_exits", "run", "visit",
 ]  # fmt: skip

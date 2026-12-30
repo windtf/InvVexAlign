@@ -167,3 +167,60 @@ alias_strategy = "flat"
 obligation_checker = "smt"
 process_count = 1
 seed = 0
+
+# ------------------------------------------------------------------ our tests
+
+# What InvVexAlign runs both programs on before it tries to prove anything. This
+# is no part of a theorem either. states/ has the authors' tests. On top of them
+# come as many random ones, where the values listed here take turns.
+[tests.tsvc]
+samples = 32
+values = { Rdi = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] }
+
+# Where the array of this comparison is. The contract leaves it open.
+[tests.paper_example]
+regions = { array = ["rdi", "rsi", 4] }
+
+[tests.strlen]
+samples = 48
+
+[tests.aplas17]
+samples = 32
+values = { Rdi = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 17, 63, 100, 143, 144] }
+
+# ------------------------------------------------------------------- variants
+
+# Comparisons of our own, next to the 59 and never counted among them. Each one
+# says what it changes. The images with a mistake come from mutants.toml.
+
+[variant.s000-gcc-wrong-lane]
+of = "s000-gcc"
+right = ["mutants/s000-gcc-wrong-lane", "s000"]
+expected = "DIFFERENT"
+why = "The vector loop leaves the last of its four words as it was, instead of adding 1."
+
+[variant.vdotr-gcc-sum]
+of = "vdotr-gcc"
+exit = ["eax", "rbx", "rsp", "rbp", "r12", "r13", "r14", "r15"]
+expected = "EQUIVALENT"
+why = "The authors' run does not compare the sum that vdotr returns. This one does."
+
+[variant.vdotr-llvm-sum]
+of = "vdotr-llvm"
+exit = ["eax", "rbx", "rsp", "rbp", "r12", "r13", "r14", "r15"]
+expected = "EQUIVALENT"
+why = "The authors' run does not compare the sum that vdotr returns. This one does."
+
+[variant.vdotr-gcc-wrong-sum]
+of = "vdotr-gcc"
+right = ["mutants/vdotr-gcc-wrong-sum", "vdotr"]
+exit = ["eax", "rbx", "rsp", "rbp", "r12", "r13", "r14", "r15"]
+expected = "DIFFERENT"
+why = "Only the sum is wrong, so this difference is invisible to the authors' contract."
+
+[variant.vdotr-llvm-wrong-sum]
+of = "vdotr-llvm"
+right = ["mutants/vdotr-llvm-wrong-sum", "vdotr"]
+exit = ["eax", "rbx", "rsp", "rbp", "r12", "r13", "r14", "r15"]
+expected = "DIFFERENT"
+why = "Only the sum is wrong, so this difference is invisible to the authors' contract."

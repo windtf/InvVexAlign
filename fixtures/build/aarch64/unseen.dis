@@ -1,0 +1,28 @@
+unseen.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+00000000000102d8 <one_word>:
+   102d8:      	ldr	w0, [x0]
+   102dc:      	ret
+
+00000000000102e0 <reads_beyond>:
+   102e0:      	ldr	w1, [x0, #0x4]
+   102e4:      	ldr	w0, [x0]
+   102e8:      	ret
+
+00000000000102ec <writes_and_restores>:
+   102ec:      	ldr	w1, [x0, #0x4]
+   102f0:      	str	wzr, [x0, #0x4]
+   102f4:      	str	w1, [x0, #0x4]
+   102f8:      	ldr	w0, [x0]
+   102fc:      	ret
+
+0000000000010300 <loads_twice_as_much>:
+   10300:      	ldr	x0, [x0]
+   10304:      	ret
+
+0000000000010308 <the_next_number>:
+   10308:      	ldr	w0, [x0]
+   1030c:      	add	w0, w0, #0x1
+   10310:      	ret

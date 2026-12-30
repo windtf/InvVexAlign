@@ -1,0 +1,44 @@
+{
+ "schema": 2,
+ "name": "store-then-load-x86-load-then-store-x86",
+ "left": {
+  "binary": "fixtures/build/x86_64/order.so",
+  "sha256": "3593126597b0fa8310cf9316ab6eeb376d1d6d20501ce8f526774c1014cfb21d",
+  "symbol": "store_then_load",
+  "isa": "x86_64",
+  "abi": "sysv",
+  "arguments": {
+   "B": "rdi",
+   "Q": "rsi"
+  }
+ },
+ "right": {
+  "binary": "fixtures/build/x86_64/order.so",
+  "sha256": "3593126597b0fa8310cf9316ab6eeb376d1d6d20501ce8f526774c1014cfb21d",
+  "symbol": "load_then_store",
+  "isa": "x86_64",
+  "abi": "sysv",
+  "arguments": {
+   "B": "rdi",
+   "Q": "rsi"
+  }
+ },
+ "contract": {
+  "inputs": {
+   "B": 64,
+   "Q": 64
+  },
+  "regions": [
+   {
+    "name": "buffer",
+    "base": "B",
+    "count": 2,
+    "stride": 1
+   }
+  ],
+  "returns": 64,
+  "assume": {
+   "Q is the second byte": "(= Q (bvadd B #x0000000000000001))"
+  }
+ }
+}

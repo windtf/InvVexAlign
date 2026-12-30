@@ -1,0 +1,33 @@
+# Written by parity/cases.py from contracts.toml. Change that file, not this one.
+schema = 2
+name = "strlen"
+title = "func_2 in strlen-gcc-O1 and func_1 in strlen-gcc-O1"
+
+[left]
+binary = "../binaries/strlen-gcc-O1"
+sha256 = "3f9b6cf2142c03ae8e40fb0cbf0767efc4532fcefdc66fe247795ba2173f1bda"
+symbol = "func_2"
+isa = "x86_64"
+abi = "sysv"
+arguments = { Rdi = "rdi" }
+
+[right]
+binary = "../binaries/strlen-gcc-O1"
+sha256 = "3f9b6cf2142c03ae8e40fb0cbf0767efc4532fcefdc66fe247795ba2173f1bda"
+symbol = "func_1"
+isa = "x86_64"
+abi = "sysv"
+arguments = { Rdi = "rdi" }
+
+[contract]
+profile = "historical"
+inputs = { Rdi = 64 }
+returns = 64
+
+[contract.must_admit]
+"an aligned string" = "(= ((_ extract 2 0) Rdi) #b000)"
+"a misaligned string" = "(= ((_ extract 2 0) Rdi) #b111)"
+
+[tests]
+states = { file = "../states/strlen.json", sha256 = "013f9313fe2b75ee91be508b8aef95e7e7119e2a1f5f3b7da0f80b07d2f1192b" }
+samples = 48

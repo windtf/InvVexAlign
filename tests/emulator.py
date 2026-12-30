@@ -12,7 +12,7 @@ from dataclasses import dataclass
 import unicorn as uc
 from unicorn import arm64_const, x86_const
 
-from invexalign.engines import segments
+from invexalign.image import load
 
 PAGE = 4096
 
@@ -25,6 +25,8 @@ class After:
     pc: int
     memory: dict[int, bytes]
     problem: str = ""
+    #: Every byte that it loaded or stored, in order. None if nobody watched.
+    touched: list[tuple[bool, int]] | None = None
 
 
 class Emulator:
@@ -36,10 +38,15 @@ class Emulator:
             self.machine, constants, prefix = uc.Uc(uc.UC_ARCH_ARM64, uc.UC_MODE_ARM), arm64_const, "UC_ARM64_REG_"
             self.pc, self.flags, self.free_flags = arm64_const.UC_ARM64_REG_PC, arm64_const.UC_ARM64_REG_NZCV, 0xF0000000
         self.numbers = {name: getattr(constants, prefix + name.upper()) for name in names}
+        self.touched: list[tuple[bool, int]] = []
+        self.machine.hook_add(uc.UC_HOOK_MEM_READ | uc.UC_HOOK_MEM_WRITE, self._saw)
         self.mapped: set[int] = set()
-        for address, data, size in segments(image):
-            self.map(base + address, size)
-            self.machine.mem_write(base + address, data)
+        for segment in load(image).segments:
+            self.map(base + segment.address, segment.size)
+            self.machine.mem_write(base + segment.address, segment.contents)
+
+    def _saw(self, _: object, kind: int, address: int, size: int, *__: object) -> None:
+        self.touched += [(kind == uc.UC_MEM_WRITE, address + i) for i in range(size)]
 
     def map(self, address: int, size: int) -> None:
         for page in range(address // PAGE, (address + size - 1) // PAGE + 1):
@@ -57,7 +64,7 @@ class Emulator:
         for name, number in self.numbers.items():
             self.machine.reg_write(number, registers[name])
         self.machine.reg_write(self.flags, flags & self.free_flags)
-        problem = ""
+        problem, self.touched = "", []
         try:
             self.machine.emu_start(start, stop, timeout=5_000_000, count=limit)
         except uc.UcError as error:
@@ -67,4 +74,5 @@ class Emulator:
             self.machine.reg_read(self.pc),
             {address: bytes(self.machine.mem_read(address, len(data))) for address, data in memory.items()},
             problem,
+            self.touched,
         )

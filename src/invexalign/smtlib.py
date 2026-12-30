@@ -1,10 +1,10 @@
 """SMT-LIB 2: printing terms and queries, and reading them back.
 
 A query is one self-contained script with one ``check-sat``. Its logic is
-``QF_BV``, or ``QF_ABV`` if it mentions a heap. The reader is as strict as the
-printer: it rebuilds every term with the typed constructors, so a saved file
-that uses integers, reals, quantifiers, unknown operators or mismatched widths
-does not read at all.
+``QF_BV``, with an ``A`` if it mentions a heap and ``UF`` if it mentions an
+operation that is left open. The reader is as strict as the printer: it rebuilds
+every term with the typed constructors, so a saved file that uses integers,
+reals, quantifiers, unknown operators or mismatched widths does not read at all.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from . import terms as t
-from .terms import BOOL, HEAP, Sort, SortError, Term, postorder, variables
+from .terms import BOOL, HEAP, Sort, SortError, Term, in_pieces, postorder, variables
 
 HEAP_SORT = "(Array (_ BitVec 64) (_ BitVec 8))"
 
@@ -69,7 +69,19 @@ def _head(term: Term) -> str:
             return f"(_ extract {high} {low})"
         case "zero_extend" | "sign_extend":
             return f"(_ {term.op} {term.param})"
+        case "apply":
+            return symbol_text(term.param)  # type: ignore[arg-type]
     return term.op
+
+
+def operations(*roots: Term) -> list[t.Operation]:
+    """The operations that some terms mention, by name."""
+    return [t.OPERATIONS[name] for name in sorted({term.param for term in postorder(*roots) if term.op == "apply"})]  # type: ignore[type-var, index]
+
+
+def _signature(operation: t.Operation) -> str:
+    arguments = " ".join(map(sort_text, operation.arguments))
+    return f"(declare-fun {symbol_text(operation.name)} ({arguments}) {sort_text(operation.result)})"
 
 
 class Printer:
@@ -105,30 +117,34 @@ class Printer:
         return self._text[id(root)]
 
 
+LOGICS = ("QF_BV", "QF_ABV", "QF_UFBV", "QF_AUFBV")
+
+
 def logic_of(*roots: Term) -> str:
     uses_heap = any(term.sort == HEAP or term.op == "select" for term in postorder(*roots))
-    return "QF_ABV" if uses_heap else "QF_BV"
+    return f"QF_{'A' if uses_heap else ''}{'UF' if operations(*roots) else ''}BV"
 
 
 def script(assertions: Sequence[Assertion], *, comments: Iterable[str] = (), want: Sequence[Term] = ()) -> str:
     """Print a query. ``want`` asks for the values of some terms if it is sat."""
-    roots = [a.term for a in assertions] + list(want)
+    roots = in_pieces([a.term for a in assertions] + list(want))
     lines = [f"; {line}".rstrip() for line in comments]
     if want:
         lines.append("(set-option :produce-models true)")
     lines.append(f"(set-logic {logic_of(*roots)})")
+    lines += map(_signature, operations(*roots))
     for name, term in variables(*roots).items():
         lines.append(f"(declare-const {symbol_text(name)} {sort_text(term.sort)})")
     printer = Printer(roots)
     shown = 0
-    for assertion in assertions:
-        body = printer.text(assertion.term)
+    for assertion, root in zip(assertions, roots, strict=False):
+        body = printer.text(root)
         lines += printer.definitions[shown:]
         shown = len(printer.definitions)
         if assertion.note:
             lines.append(f"; {assertion.note}")
         lines.append(f"(assert {body})")
-    wanted = [printer.text(term) for term in want]
+    wanted = [printer.text(term) for term in roots[len(assertions) :]]
     lines += printer.definitions[shown:]
     lines.append("(check-sat)")
     if wanted:
@@ -217,11 +233,19 @@ def read_sort(expression: object) -> Sort:
 class Reader:
     """Reads terms over a table of known symbols."""
 
-    def __init__(self, symbols: Mapping[str, Term] | None = None):
+    def __init__(self, symbols: Mapping[str, Term] | None = None, operations: Iterable[str] = ()):
         self.symbols = dict(symbols or {})
+        self.operations = set(operations)
 
     def declare(self, name: str, sort: Sort) -> Term:
         return self._add(name, t.var(name, sort))
+
+    def operation(self, line: list) -> None:
+        """Read ``(declare-fun name (sorts) sort)``, which has to be an operation that this tool knows."""
+        known = t.OPERATIONS.get(line[1]) if len(line) == 4 and isinstance(line[1], str) else None
+        if known is None or parse(_signature(known))[0] != line or known.name in self.operations:
+            raise SyntaxProblem(f"not an operation of this tool, or declared again: {line}")
+        self.operations.add(known.name)
 
     def _add(self, name: object, term: Term) -> Term:
         if not isinstance(name, str) or name in self.symbols:
@@ -269,8 +293,7 @@ class Reader:
                 results.append(self._apply(item[0], arguments))
         return results[0]
 
-    @staticmethod
-    def _apply(head: object, arguments: list[Term]) -> Term:
+    def _apply(self, head: object, arguments: list[Term]) -> Term:
         try:
             if isinstance(head, list):
                 match head:
@@ -284,6 +307,8 @@ class Reader:
                         return extend(arguments[0], width + int(extra))
             elif isinstance(head, str) and head in _OPERATORS:
                 return _OPERATORS[head](*arguments)
+            elif isinstance(head, str) and head in self.operations:
+                return t.apply(head, *arguments)
         except SortError as problem:
             raise SyntaxProblem(f"ill-typed term: {problem}") from problem
         except TypeError as problem:
@@ -311,11 +336,11 @@ def read_script(text: str) -> Script:
         name, *rest = command
         if name == "set-option" and rest == [":produce-models", "true"] and result is None:
             continue
-        if name == "set-logic" and result is None and rest in (["QF_BV"], ["QF_ABV"]):
+        if name == "set-logic" and result is None and len(rest) == 1 and rest[0] in LOGICS:
             result = Script(rest[0])
             continue
         if result is None:
-            raise SyntaxProblem(f"expected (set-logic QF_BV) or (set-logic QF_ABV), found {command}")
+            raise SyntaxProblem(f"expected (set-logic ...) with one of {', '.join(LOGICS)}, found {command}")
         if checked:
             if name == "get-value" and len(rest) == 1 and isinstance(rest[0], list) and not result.want:
                 result.want = [reader.term(item) for item in rest[0]]
@@ -323,6 +348,8 @@ def read_script(text: str) -> Script:
             raise SyntaxProblem(f"unexpected {name} after check-sat")
         if name == "declare-const" and len(rest) == 2:
             reader.declare(rest[0], read_sort(rest[1]))
+        elif name == "declare-fun":
+            reader.operation(command)
         elif name == "define-fun":
             reader.define(command)
         elif name == "assert" and len(rest) == 1:
@@ -336,6 +363,8 @@ def read_script(text: str) -> Script:
             raise SyntaxProblem(f"command outside the query language: {command}")
     if result is None or not checked:
         raise SyntaxProblem("a query needs one set-logic and one check-sat")
-    if result.logic == "QF_BV" and any(term.sort == HEAP for term in reader.symbols.values()):
-        raise SyntaxProblem("the query uses a heap but declares QF_BV")
+    if "A" not in result.logic and any(term.sort == HEAP for term in reader.symbols.values()):
+        raise SyntaxProblem(f"the query uses a heap but declares {result.logic}")
+    if "UF" not in result.logic and reader.operations:
+        raise SyntaxProblem(f"the query uses open operations but declares {result.logic}")
     return result

@@ -1,0 +1,1752 @@
+{
+ "schema": 1,
+ "from": {
+  "file": "pldi19/strlen/testcases.good",
+  "sha256": "80f37f800233773a6c1d3e25517b4170001be95bc4b186237476cb2e6584421a",
+  "tests": 16824
+ },
+ "states": [
+  {
+   "name": "test-0",
+   "inputs": {
+    "Rdi": "0x8000c20003fffff4"
+   },
+   "memory": {
+    "0x8000c20003fffff4": "01011001018001028001040840018080014080800102020101000000"
+   }
+  },
+  {
+   "name": "test-87",
+   "inputs": {
+    "Rdi": "0x80803fffff4"
+   },
+   "memory": {
+    "0x80803fffff4": "400110800180808010808000"
+   }
+  },
+  {
+   "name": "test-175",
+   "inputs": {
+    "Rdi": "0x44efc883c984bff7"
+   },
+   "memory": {
+    "0x44efc883c984bff7": "010280800840402000"
+   }
+  },
+  {
+   "name": "test-262",
+   "inputs": {
+    "Rdi": "0x5c40000003ffffe8"
+   },
+   "memory": {
+    "0x5c40000003ffffe8": "400120104001108080018001800180408000000000000000"
+   }
+  },
+  {
+   "name": "test-350",
+   "inputs": {
+    "Rdi": "0xffffffffffffffed"
+   },
+   "memory": {
+    "0x0": "400140018001807d0000000000000000",
+    "0xffffffffffffffed": "10010120800140018080404001800140808039"
+   }
+  },
+  {
+   "name": "test-438",
+   "inputs": {
+    "Rdi": "0x7fffffffffffffee"
+   },
+   "memory": {
+    "0x7fffffffffffffee": "010104802040081080800280808080010080"
+   }
+  },
+  {
+   "name": "test-525",
+   "inputs": {
+    "Rdi": "0x3ff01ffffffffff5"
+   },
+   "memory": {
+    "0x3ff01ffffffffff5": "0801200480018080104000"
+   }
+  },
+  {
+   "name": "test-613",
+   "inputs": {
+    "Rdi": "0x1fec"
+   },
+   "memory": {
+    "0x1fec": "01011002408080100801404020a010040480808040800180018001208080808080800000"
+   }
+  },
+  {
+   "name": "test-701",
+   "inputs": {
+    "Rdi": "0x4ff8000ffffffff5"
+   },
+   "memory": {
+    "0x4ff8000ffffffff5": "0102010280808040010000"
+   }
+  },
+  {
+   "name": "test-788",
+   "inputs": {
+    "Rdi": "0x25c000000000fff6"
+   },
+   "memory": {
+    "0x25c000000000fff6": "018080a081a0848880808080808080800000"
+   }
+  },
+  {
+   "name": "test-876",
+   "inputs": {
+    "Rdi": "0x403fffffffffffc"
+   },
+   "memory": {
+    "0x403fffffffffffc": "04100404800110028002082004048040800480040401808001000240"
+   }
+  },
+  {
+   "name": "test-963",
+   "inputs": {
+    "Rdi": "0xefffc000000007f8"
+   },
+   "memory": {
+    "0xefffc000000007f8": "0201018001800000"
+   }
+  },
+  {
+   "name": "test-1051",
+   "inputs": {
+    "Rdi": "0x793ffffffffffff4"
+   },
+   "memory": {
+    "0x793ffffffffffff4": "018001010201800000000000"
+   }
+  },
+  {
+   "name": "test-1139",
+   "inputs": {
+    "Rdi": "0x2a98200003ffffe0"
+   },
+   "memory": {
+    "0x2a98200003ffffe0": "4040e02020404008802001400180014040800140018080390104040000000000"
+   }
+  },
+  {
+   "name": "test-1226",
+   "inputs": {
+    "Rdi": "0x6d40000ffe5"
+   },
+   "memory": {
+    "0x6d40000ffe5": "080101088001200140018040018001802004010202010101010000"
+   }
+  },
+  {
+   "name": "test-1314",
+   "inputs": {
+    "Rdi": "0x75645e913ad2439e"
+   },
+   "memory": {
+    "0x75645e913ad2439e": "0104808040044002408080018001080180040180808000000000"
+   }
+  },
+  {
+   "name": "test-1402",
+   "inputs": {
+    "Rdi": "0xa8ffffffffffffed"
+   },
+   "memory": {
+    "0xa8ffffffffffffed": "01800120800880084080408080808080000000"
+   }
+  },
+  {
+   "name": "test-1489",
+   "inputs": {
+    "Rdi": "0xe9a718001ffffff8"
+   },
+   "memory": {
+    "0xe9a718001ffffff8": "0180802000000000"
+   }
+  },
+  {
+   "name": "test-1577",
+   "inputs": {
+    "Rdi": "0x9"
+   },
+   "memory": {
+    "0x9": "8000"
+   }
+  },
+  {
+   "name": "test-1664",
+   "inputs": {
+    "Rdi": "0xfffffffffff5"
+   },
+   "memory": {
+    "0xfffffffffff5": "01010140108080104080800801028000000000"
+   }
+  },
+  {
+   "name": "test-1752",
+   "inputs": {
+    "Rdi": "0x8ffffffffffffff6"
+   },
+   "memory": {
+    "0x8ffffffffffffff6": "8001800140014010404001400102401004080201010101010000"
+   }
+  },
+  {
+   "name": "test-1840",
+   "inputs": {
+    "Rdi": "0xba00000000001ff8"
+   },
+   "memory": {
+    "0xba00000000001ff8": "202020800102014040400180012001408008010202020000"
+   }
+  },
+  {
+   "name": "test-1927",
+   "inputs": {
+    "Rdi": "0x7ffffffffffffff6"
+   },
+   "memory": {
+    "0x7ffffffffffffff6": "01018080808080000000"
+   }
+  },
+  {
+   "name": "test-2015",
+   "inputs": {
+    "Rdi": "0x3ffffffffffffff6"
+   },
+   "memory": {
+    "0x3ffffffffffffff6": "010440800480408010010180808080000000"
+   }
+  },
+  {
+   "name": "test-2103",
+   "inputs": {
+    "Rdi": "0x3d7ffffffffffffd"
+   },
+   "memory": {
+    "0x3d7ffffffffffffd": "010401800140014001018040800140010440020101010200000000"
+   }
+  },
+  {
+   "name": "test-2190",
+   "inputs": {
+    "Rdi": "0x1fffffffffffff6"
+   },
+   "memory": {
+    "0x1fffffffffffff6": "010180401080200210080201028080808000"
+   }
+  },
+  {
+   "name": "test-2278",
+   "inputs": {
+    "Rdi": "0x7fffffffffffffff"
+   },
+   "memory": {
+    "0x7fffffffffffffe0": "bbf15965f9d94e21e256da9fd30eac25270dc2a8e5885598a1ef38176aba211e287347c71ccc006b"
+   }
+  },
+  {
+   "name": "test-2365",
+   "inputs": {
+    "Rdi": "0x5ffffffffffffff6"
+   },
+   "memory": {
+    "0x5fffffffffffffe0": "440a7ecb441601a9bd4710cf773eceb183d926d2298a97bb38c195614dabc8e2d2d8e4876d1a38b200ae3f76dafa0299"
+   }
+  },
+  {
+   "name": "test-2453",
+   "inputs": {
+    "Rdi": "0xf77c0000ffffffe"
+   },
+   "memory": {
+    "0xf77c0000fffffe0": "ed36e68a07f0305469801e5a2df3d0dccb3628ed03abf5a0f7b860adbbab3554591d64cfae672722faab9923010f00f7"
+   }
+  },
+  {
+   "name": "test-2541",
+   "inputs": {
+    "Rdi": "0x10a381ffffffe5"
+   },
+   "memory": {
+    "0x10a381ffffffe5": "020801100102208040802004808001028004010402010101010000"
+   }
+  },
+  {
+   "name": "test-2628",
+   "inputs": {
+    "Rdi": "0x9ffffffffffffffc"
+   },
+   "memory": {
+    "0x9fffffffffffffe0": "9e2870f851fa086ab9b0ad5259d915c85360f304b77c16cb7edd54dbefa2668191fcb1cb021500b1"
+   }
+  },
+  {
+   "name": "test-2716",
+   "inputs": {
+    "Rdi": "0xfffffffffffffff6"
+   },
+   "memory": {
+    "0x0": "d5431b7f55d99d33abef2b0210e3e3002d850e59167c7078",
+    "0xffffffffffffffe0": "d526c4a3b6becd367652cf0e9b9596745e84993005d3828110da27fae24bd1a8"
+   }
+  },
+  {
+   "name": "test-2804",
+   "inputs": {
+    "Rdi": "0x80000ffffffffe0"
+   },
+   "memory": {
+    "0x80000ffffffffe0": "e102729251337f20d79b82f2092bd29904bc339a4453f92d6718eedbc63a00b6"
+   }
+  },
+  {
+   "name": "test-2891",
+   "inputs": {
+    "Rdi": "0x8c0042a0fffffffe"
+   },
+   "memory": {
+    "0x8c0042a0fffffffe": "01010000000000000000"
+   }
+  },
+  {
+   "name": "test-2979",
+   "inputs": {
+    "Rdi": "0xf9de4849ffffffe5"
+   },
+   "memory": {
+    "0xf9de4849ffffffc0": "f8a7414b70a1331222432f672e9ec3be32f316f59e4db6839a0191d21ea4ac0f0c51cf772da345bc545ab073ed4de90db5b711b17031039f351ab90686eb5200"
+   }
+  },
+  {
+   "name": "test-3066",
+   "inputs": {
+    "Rdi": "0x710000001ffffffc"
+   },
+   "memory": {
+    "0x710000001ffffffc": "010101010180800000000000"
+   }
+  },
+  {
+   "name": "test-3154",
+   "inputs": {
+    "Rdi": "0xc60894001fffffde"
+   },
+   "memory": {
+    "0xc60894001fffffc0": "652842b7cc33521227339da357944b14bf25e3419ab9787c2ebc1538ebdc81d602c1f01cff15061e22b2e492cad1d27398015a53d8b4b358a5bf98863800bd11"
+   }
+  },
+  {
+   "name": "test-3242",
+   "inputs": {
+    "Rdi": "0x3fe07fffffffffe6"
+   },
+   "memory": {
+    "0x3fe07fffffffffe0": "bf1f6741c5929b2e4b76f4026a60d7aca1efde2c83f3e470daa17240d0ffa10004a1a369c923c96b"
+   }
+  },
+  {
+   "name": "test-3329",
+   "inputs": {
+    "Rdi": "0xfffffffffffffffc"
+   },
+   "memory": {
+    "0x0": "055935f746a4d4360c04bcccb9c65e52cdf444a80080beef768154b4f11e568e",
+    "0xffffffffffffffe0": "bbe55c522fb33ea096c1018985076d183673ead7704d0b0a1b5d7fa23e6bb92a"
+   }
+  },
+  {
+   "name": "test-3417",
+   "inputs": {
+    "Rdi": "0x447ffffffffffffd"
+   },
+   "memory": {
+    "0x447fffffffffffe0": "3e0543db2dbe1df2ea936b2f07e426549fef312e76cabeb11d8902ee6f15c5f5715cb0476732001d"
+   }
+  },
+  {
+   "name": "test-3505",
+   "inputs": {
+    "Rdi": "0xffffffffffffffdc"
+   },
+   "memory": {
+    "0xffffffffffffffc0": "f1a61de41c1141a64d48eb03cb491fa94224073c258e3598a6c557ed9bf8031f489e2dbc019f6535166c894c428f2b2091b90054e5716f06cea0cb5c4b2d306b"
+   }
+  },
+  {
+   "name": "test-3592",
+   "inputs": {
+    "Rdi": "0xfffffffffffffff8"
+   },
+   "memory": {
+    "0x0": "707271207e352a96abc2781e314e7c53",
+    "0xffffffffffffffe0": "059682c0379780a4374564bae44b0dd3335da0b76c15ea6ca31ea200083a781d"
+   }
+  },
+  {
+   "name": "test-3680",
+   "inputs": {
+    "Rdi": "0xa7904a2004000416"
+   },
+   "memory": {
+    "0xa7904a2004000400": "95912786f28f33f65cecd2b17da525b3fd45246825cb0064edc2b733220db884ca7617f4412a6bd6b62794fe68e2975d"
+   }
+  },
+  {
+   "name": "test-3767",
+   "inputs": {
+    "Rdi": "0x280701ffffffffe0"
+   },
+   "memory": {
+    "0x280701ffffffffe0": "16000a3f6b0ab6e51b156b7a03eefa076f069711c4b8037ec5ad14b56e0114f0"
+   }
+  },
+  {
+   "name": "test-3855",
+   "inputs": {
+    "Rdi": "0xa6800000fffffff4"
+   },
+   "memory": {
+    "0xa6800000fffffff4": "010101010201018001801000"
+   }
+  },
+  {
+   "name": "test-3943",
+   "inputs": {
+    "Rdi": "0x7fffffffffffffec"
+   },
+   "memory": {
+    "0x7fffffffffffffe0": "991b85a87f5d7ee3a91eb6d82c2eaf2fc855ed3ea53108c6b88ba7f5985f6c00"
+   }
+  },
+  {
+   "name": "test-4030",
+   "inputs": {
+    "Rdi": "0x7ffffffffffffff4"
+   },
+   "memory": {
+    "0x7fffffffffffffe0": "eb36c161a6394b4fc99d2f7a704992e8d925dbb3f8e2a403a853998b801ebf00"
+   }
+  },
+  {
+   "name": "test-4118",
+   "inputs": {
+    "Rdi": "0x3df0400007ffffde"
+   },
+   "memory": {
+    "0x3df0400007ffffc0": "2512af33d30cf003d8ba4062092d52a71420d45f6b05b402a9cb454ff699a1cb458b9a2832e73c562db7f33c202d6e9bf77b33eea22366db83000e6433265f97"
+   }
+  },
+  {
+   "name": "test-4206",
+   "inputs": {
+    "Rdi": "0x2101000200fffff8"
+   },
+   "memory": {
+    "0x2101000200ffffe0": "686977de007219310daa3ab43bc1e3eea08a51fa7b7269e3f0e388ce447121e6b52400b2668c5073"
+   }
+  },
+  {
+   "name": "test-4293",
+   "inputs": {
+    "Rdi": "0xdffffffffffffffc"
+   },
+   "memory": {
+    "0xdfffffffffffffe0": "e4af619a0306007c4aebcb9724e605a9aa8d24efb993ee078b9a93ef6f4519617421dc0a98bb6900"
+   }
+  },
+  {
+   "name": "test-4381",
+   "inputs": {
+    "Rdi": "0x93ffda05ee001fed"
+   },
+   "memory": {
+    "0x93ffda05ee001fe0": "1aa408f263bf77d254ea55c43deefe5ef7c815b49a2632edb77f9078641b883c65d2ce00e6e585b0"
+   }
+  },
+  {
+   "name": "test-4468",
+   "inputs": {
+    "Rdi": "0x3400000003fffffd"
+   },
+   "memory": {
+    "0x3400000003fffffd": "0101014080018020000000"
+   }
+  },
+  {
+   "name": "test-4556",
+   "inputs": {
+    "Rdi": "0x68040002000000fd"
+   },
+   "memory": {
+    "0x68040002000000fd": "0404014001021080800140800840044004804040800180018001400102040000000000"
+   }
+  },
+  {
+   "name": "test-4644",
+   "inputs": {
+    "Rdi": "0xb2ffffffffffffe4"
+   },
+   "memory": {
+    "0xb2ffffffffffffe4": "02014002048001041040803780018080040280100201018080010100"
+   }
+  },
+  {
+   "name": "test-4731",
+   "inputs": {
+    "Rdi": "0xb2bddd66a00001f3"
+   },
+   "memory": {
+    "0xb2bddd66a00001e0": "1866466305a0254d6cd867181a03df3f2ca538d0ab90e1cfe1e8c54bf990ee2a7d03d05db84400e4"
+   }
+  },
+  {
+   "name": "test-4819",
+   "inputs": {
+    "Rdi": "0x841000fffffffffe"
+   },
+   "memory": {
+    "0x841000ffffffffe0": "0ab749b213e77652c892bb13a6d693717f2b373cfe8b62d3d3eb289b6e4e08c518b1fd8444006698"
+   }
+  },
+  {
+   "name": "test-4907",
+   "inputs": {
+    "Rdi": "0x190000001fffffe8"
+   },
+   "memory": {
+    "0x190000001fffffe0": "2145d06030ccb352837dda7899fbf900d255644a5b313a2ec2c5af583af3dab6"
+   }
+  },
+  {
+   "name": "test-4994",
+   "inputs": {
+    "Rdi": "0xff80f68863ffffe8"
+   },
+   "memory": {
+    "0xff80f68863ffffe0": "626730e438eb4f4eea58bb63681a79c04b250ea28eeaea908dcd629bd17f11a56414803f12fdb7357c5bf570874400c2"
+   }
+  },
+  {
+   "name": "test-5082",
+   "inputs": {
+    "Rdi": "0xdffffffffffffff4"
+   },
+   "memory": {
+    "0xdfffffffffffffe0": "2b12e8075daaafbf156f2244efe18b8da6dd2d268a83417a7683bdef3a7d84117b8d23c2386fed30bd68d37c9643001c"
+   }
+  },
+  {
+   "name": "test-5169",
+   "inputs": {
+    "Rdi": "0x3ff803fffffffff6"
+   },
+   "memory": {
+    "0x3ff803ffffffffe0": "2f42f79421dac02d1279a7a176083f6eb077b25577543ddd2cc1055bfc090018"
+   }
+  },
+  {
+   "name": "test-5257",
+   "inputs": {
+    "Rdi": "0xfffffffffffffffe"
+   },
+   "memory": {
+    "0x0": "0201800220808000",
+    "0xfffffffffffffffe": "0102"
+   }
+  },
+  {
+   "name": "test-5345",
+   "inputs": {
+    "Rdi": "0x3fffffffffffff6"
+   },
+   "memory": {
+    "0x3ffffffffffffe0": "b1e7e7d79adc5596136271c07843e33eebd621de1099b5f997d2a000abd235bc"
+   }
+  },
+  {
+   "name": "test-5432",
+   "inputs": {
+    "Rdi": "0x108e00fffffffffe"
+   },
+   "memory": {
+    "0x108e00ffffffffe0": "a99723fe67fc27ad7990751a754b98a30567a725b226eb5e894df50ecc90309d41ff8ca7109659be815c178e07e37175ba002d0d94c3bb63"
+   }
+  },
+  {
+   "name": "test-5520",
+   "inputs": {
+    "Rdi": "0xfffffffffffffffe"
+   },
+   "memory": {
+    "0x0": "083fdc4f1f3aea00",
+    "0xffffffffffffffe0": "1b417d2a74a1a207907d209db7a50c976955ec515c7aee969f2b92351b244248"
+   }
+  },
+  {
+   "name": "test-5608",
+   "inputs": {
+    "Rdi": "0xd43ffffffffffff5"
+   },
+   "memory": {
+    "0xd43ffffffffffff5": "0101010180808000000000"
+   }
+  },
+  {
+   "name": "test-5695",
+   "inputs": {
+    "Rdi": "0x7ffffffffffffffc"
+   },
+   "memory": {
+    "0x7fffffffffffffe0": "bb1912bb84e824ca1a69ea4530c9b9dd02159324731cf3f17786d6bbcd033388bb6625872fef8d268eba00df20f43d99"
+   }
+  },
+  {
+   "name": "test-5783",
+   "inputs": {
+    "Rdi": "0xc000bffffffffffb"
+   },
+   "memory": {
+    "0xc000bfffffffffe0": "c8affd9b8a23faabf4c172ded1290044fd2cf90527297ba6665ec18435b51967c1338e3e034866f1bc20e6f577d9fcef4a3bf75a54550268dd563cdeb5ce00e7"
+   }
+  },
+  {
+   "name": "test-5870",
+   "inputs": {
+    "Rdi": "0x6307ffffffffffef"
+   },
+   "memory": {
+    "0x6307ffffffffffe0": "692a050185a50b8dd598e7dd71843d07a423a5d15fb18dd7a200988cad78b436"
+   }
+  },
+  {
+   "name": "test-5958",
+   "inputs": {
+    "Rdi": "0xffffffffffffffec"
+   },
+   "memory": {
+    "0x0": "f599c51eae3100f2",
+    "0xffffffffffffffe0": "b070d3a11755855571929f7f2a5c054ffc23a23e517bf3f3b4f72815957f08d9"
+   }
+  },
+  {
+   "name": "test-6046",
+   "inputs": {
+    "Rdi": "0x11904003fffffff7"
+   },
+   "memory": {
+    "0x11904003ffffffe0": "06ff0197b9f41409bc9065814ae65f75388771ef5db384b5849e73f32f768d34abc9ba9cf5baef3135262ef042f79281a484c4d6dca7258c2911e83c787a5f00"
+   }
+  },
+  {
+   "name": "test-6133",
+   "inputs": {
+    "Rdi": "0x200000000000001f"
+   },
+   "memory": {
+    "0x2000000000000000": "013cf48b97a46f5bea0b84686a06c7332f324f35df548f8c35a8a2b9f06fb36569671b5e1c265b00"
+   }
+  },
+  {
+   "name": "test-6221",
+   "inputs": {
+    "Rdi": "0x188fffffffffffee"
+   },
+   "memory": {
+    "0x188fffffffffffe0": "22b5ef7f8cfd773d816b4f966e102ff4f0fb702bdb6ca091060035e445f803374cad63cec79c39d9"
+   }
+  },
+  {
+   "name": "test-6309",
+   "inputs": {
+    "Rdi": "0x4800000000c2102f"
+   },
+   "memory": {
+    "0x4800000000c2102f": "0102408080014080800200000000000000"
+   }
+  },
+  {
+   "name": "test-6396",
+   "inputs": {
+    "Rdi": "0xba7ffffffffffffa"
+   },
+   "memory": {
+    "0xba7fffffffffffe0": "449f470d3fa7c9203c4d8e166c2167a306ea02c0d9b459e095a991c94576eec20ba3001f98f68715a6069cf1642c260fe0af9ae5771f251d"
+   }
+  },
+  {
+   "name": "test-6484",
+   "inputs": {
+    "Rdi": "0x3fffffffffffffe1"
+   },
+   "memory": {
+    "0x3fffffffffffffe0": "8b67036823154446e506a8ce20565c5047a79c1b1ea3c25dc41e994b5b125b444b9b94d900d27e3e"
+   }
+  },
+  {
+   "name": "test-6571",
+   "inputs": {
+    "Rdi": "0x2c00008400001ffe"
+   },
+   "memory": {
+    "0x2c00008400001fe0": "48894704d97dba41c91fb3684ff6fad542add882ddeefc2c9e812636bc67bb056c0727b3de26ac300023172498cbefb620080bad168129ac1c22c1f6acb9f874"
+   }
+  },
+  {
+   "name": "test-6659",
+   "inputs": {
+    "Rdi": "0x1fffffed"
+   },
+   "memory": {
+    "0x1fffffe0": "83f9eb45906e1fb2ff1a6cf8b746fb6c170adf913e008a552fc0eeebffc62764a8e74c95e665e06dd7f51c32973be4cc"
+   }
+  },
+  {
+   "name": "test-6747",
+   "inputs": {
+    "Rdi": "0x7ffffffffffffff4"
+   },
+   "memory": {
+    "0x7fffffffffffffe0": "dc84f6479401b34afb651a1c90dc6e46c3f469f7501a888b4ae0c214591efdb7d9bb80f1979270af6800d8fa20418028"
+   }
+  },
+  {
+   "name": "test-6834",
+   "inputs": {
+    "Rdi": "0xfffffffffffffff5"
+   },
+   "memory": {
+    "0xffffffffffffffe0": "aac759da27d5b78891def266b4d946145e8fcef9441d93a9fd8fff04f2ea00c5"
+   }
+  },
+  {
+   "name": "test-6922",
+   "inputs": {
+    "Rdi": "0x2b03fffffffffe0"
+   },
+   "memory": {
+    "0x2b03fffffffffe0": "ea8149cebbe0a17a5cf6b97017b93576028e3fca625dfda76ca378bc14298b00"
+   }
+  },
+  {
+   "name": "test-7010",
+   "inputs": {
+    "Rdi": "0x200000000000001f"
+   },
+   "memory": {
+    "0x200000000000001f": "018080000000000000"
+   }
+  },
+  {
+   "name": "test-7097",
+   "inputs": {
+    "Rdi": "0xbf82ffffffffffef"
+   },
+   "memory": {
+    "0xbf82ffffffffffef": "0401408080010243800202808000000000"
+   }
+  },
+  {
+   "name": "test-7185",
+   "inputs": {
+    "Rdi": "0x9f7f00ffffffffd7"
+   },
+   "memory": {
+    "0x9f7f00ffffffffc0": "b5a4201361cb92ccc14cf57a678d38d16ebf7aa04b951c7694b248b364ae3c811a20c8922cdc1b3535a9042741e6f6e319376f237534ea49665870b488b48400"
+   }
+  },
+  {
+   "name": "test-7272",
+   "inputs": {
+    "Rdi": "0x1bffffffffffffe6"
+   },
+   "memory": {
+    "0x1bffffffffffffe0": "af9569b8f26feaee2b3966ac0a4886ff007a10d3eb09c5f1c0271519b3b25741fbc9d81e9a0d7b3e"
+   }
+  },
+  {
+   "name": "test-7360",
+   "inputs": {
+    "Rdi": "0xffffffffffffffee"
+   },
+   "memory": {
+    "0x0": "692cc815d4fa2c1d",
+    "0xffffffffffffffe0": "bbc16015edaa81d9c29070a8a342005cd387d0233f978db38168eecb1fd63269"
+   }
+  },
+  {
+   "name": "test-7448",
+   "inputs": {
+    "Rdi": "0x47fffffffffffff4"
+   },
+   "memory": {
+    "0x47ffffffffffffe0": "d2738244aace0ba33288344052916095c822479fe2b2ba0d452d830f8b7c652e85470a27d1030035"
+   }
+  },
+  {
+   "name": "test-7535",
+   "inputs": {
+    "Rdi": "0xffffffffffffffe5"
+   },
+   "memory": {
+    "0xffffffffffffffe0": "39ba70f8a3cd1ff975a201c945164a358b9ad8aff86b0ebf3c53484dca6a3600"
+   }
+  },
+  {
+   "name": "test-7623",
+   "inputs": {
+    "Rdi": "0x7984b0001fffffe7"
+   },
+   "memory": {
+    "0x7984b0001fffffe0": "4e4cd0ae7dc0fa1d67b27db2185747d0b7008dc2c79026ff3d7de54d942b206f"
+   }
+  },
+  {
+   "name": "test-7711",
+   "inputs": {
+    "Rdi": "0x903fffffffffffff"
+   },
+   "memory": {
+    "0x903fffffffffffff": "100480804080048000"
+   }
+  },
+  {
+   "name": "test-7798",
+   "inputs": {
+    "Rdi": "0xfe4fffffffffffe4"
+   },
+   "memory": {
+    "0xfe4fffffffffffe0": "95bad3d99993b2916004f135615e9cb2501cc7a228419acecf761771efb8436fec510af7f847ae00"
+   }
+  },
+  {
+   "name": "test-7886",
+   "inputs": {
+    "Rdi": "0xbfffffffffffffff"
+   },
+   "memory": {
+    "0xbfffffffffffffe0": "486c4e7d7814b108abb0a94a04e720c90d117fedf07cc87e8d35e04d0df133249a8a2f3143832639724b779218e1009e"
+   }
+  },
+  {
+   "name": "test-7973",
+   "inputs": {
+    "Rdi": "0xf8ffffffffffffed"
+   },
+   "memory": {
+    "0xf8ffffffffffffe0": "4b305f777f1908b4920b0f6c3321b0ea72a8518ccf437566bbffe1982cf66ddfbfeb73ba00e13689"
+   }
+  },
+  {
+   "name": "test-8061",
+   "inputs": {
+    "Rdi": "0xfffffffffffffff5"
+   },
+   "memory": {
+    "0xffffffffffffffe0": "c1df64eaa4cb9063d9dd1b411e4890e54c11d8fe30f60f440045e168dc6ae576"
+   }
+  },
+  {
+   "name": "test-8149",
+   "inputs": {
+    "Rdi": "0x9ff00007fffffff0"
+   },
+   "memory": {
+    "0x9ff00007ffffffe0": "64e49143359f10bc651b23e8745eff90b10a620e9354c39057a6e6e1f62e5e00"
+   }
+  },
+  {
+   "name": "test-8236",
+   "inputs": {
+    "Rdi": "0x5a00000003fffffc"
+   },
+   "memory": {
+    "0x5a00000003ffffe0": "87b26eba4714f73c5b4fcf81d4e6b0cc3a7abd5b7b3ad611546501c19d5f356774ded028256700e2"
+   }
+  },
+  {
+   "name": "test-8324",
+   "inputs": {
+    "Rdi": "0xa6180040487fffee"
+   },
+   "memory": {
+    "0xa6180040487fffe0": "1b376b5092e7e2f1cd4b747066ac8ab4683e008b929e9bd2809261aa37e0f959"
+   }
+  },
+  {
+   "name": "test-8412",
+   "inputs": {
+    "Rdi": "0x9023020088040ffa"
+   },
+   "memory": {
+    "0x9023020088040fe0": "f196355d336225dd6150f7843142602ebdc639f2826e931c2ba82f6b18d400aa"
+   }
+  },
+  {
+   "name": "test-8499",
+   "inputs": {
+    "Rdi": "0x3fa43fffffffffed"
+   },
+   "memory": {
+    "0x3fa43fffffffffe0": "03eb6db19a46c489ac41d990daae3a6b19a68186d3c67d200f8348f223df0047"
+   }
+  },
+  {
+   "name": "test-8587",
+   "inputs": {
+    "Rdi": "0x23d8800411fe0"
+   },
+   "memory": {
+    "0x23d8800411fe0": "dd05c1fe3070cb13c7c89543c7e15d00db808173af93d65a26c03054dd001beb"
+   }
+  },
+  {
+   "name": "test-8674",
+   "inputs": {
+    "Rdi": "0x58203fffffffffed"
+   },
+   "memory": {
+    "0x58203fffffffffe0": "fa121d9b04a6c57761563329ecad9076d972bc09f2bb960f8a9e80d689df3500"
+   }
+  },
+  {
+   "name": "test-8762",
+   "inputs": {
+    "Rdi": "0x7ef4023ffffe6"
+   },
+   "memory": {
+    "0x7ef4023ffffe0": "bd70717d0345c315835df4551412ad5a6f814a499bb205b74336b006e6104a84902a62487f1c6100"
+   }
+  },
+  {
+   "name": "test-8850",
+   "inputs": {
+    "Rdi": "0xbfffffffffffffff"
+   },
+   "memory": {
+    "0xbfffffffffffffe0": "eac36ef478705a6adf0e8b0e86a90cfbecdebc3da35b54b989b55a7bcb4f972d7177c89700a48442addfe4c7a8659832"
+   }
+  },
+  {
+   "name": "test-8937",
+   "inputs": {
+    "Rdi": "0x80003ffffffffdf"
+   },
+   "memory": {
+    "0x80003ffffffffc0": "e927109ce2edd066da9782b8e7ebe805b6d4286fe2d8a51bd059dcf1f0abc4d115cb9400c4a29d9e33735a25aceb70ae59daba1af464b2d8b1de777d73e56806"
+   }
+  },
+  {
+   "name": "test-9025",
+   "inputs": {
+    "Rdi": "0xfffffffffffffff7"
+   },
+   "memory": {
+    "0x0": "9cb5f3c0758c14fae1df82e73ac000fc",
+    "0xffffffffffffffe0": "8f51698041b5b88253c986b483b85c1f7f584e4a9d86be4972a17c0afd2fbe3e"
+   }
+  },
+  {
+   "name": "test-9113",
+   "inputs": {
+    "Rdi": "0x9800000900ffffe5"
+   },
+   "memory": {
+    "0x9800000900ffffc0": "bfe017980f65f98422cdb4bf87ad6e8fb215d5bb103eac6cef70b69d57fa06f0558ecd832ef6eb04bd1170630e02a57e9308bf5d3a6456ad6fa909218800be1f"
+   }
+  },
+  {
+   "name": "test-9200",
+   "inputs": {
+    "Rdi": "0x5ffffffffffffff6"
+   },
+   "memory": {
+    "0x5fffffffffffffe0": "2b3c4471041cb2cd2f34f5485260dd76d2316ce45e3e96009542ac88804e907f0739dfd7e35be181"
+   }
+  },
+  {
+   "name": "test-9288",
+   "inputs": {
+    "Rdi": "0x3ff007ffffffffdd"
+   },
+   "memory": {
+    "0x3ff007ffffffffc0": "3693be6631fa60cd9edbcfaf75b472c220a6d8207be47ba8e274ba5918001251e148d19a9997d938d80876535f5c7b5b08a4703efad56568ddcc9ce03f426b90"
+   }
+  },
+  {
+   "name": "test-9375",
+   "inputs": {
+    "Rdi": "0x1f83cfffffffe7"
+   },
+   "memory": {
+    "0x1f83cfffffffe0": "f33b028cdc1b1ab10d88d3fedb2f4d4437079b59cd25f9145b3b5d7edd229700"
+   }
+  },
+  {
+   "name": "test-9463",
+   "inputs": {
+    "Rdi": "0xdf8787ffffffffe4"
+   },
+   "memory": {
+    "0xdf8787ffffffffe0": "3b8efda87b28374153423ec97b7b4704bf432cef47a50166db6f729d28c5e6a2a7eb55180023a12b"
+   }
+  },
+  {
+   "name": "test-9551",
+   "inputs": {
+    "Rdi": "0x907ffffffffffffe"
+   },
+   "memory": {
+    "0x907fffffffffffe0": "3625d5b2a7748ed036c6177c44083960e15d27449e91222f2aa3c4c78dc80d888feb38aa4300233c"
+   }
+  },
+  {
+   "name": "test-9638",
+   "inputs": {
+    "Rdi": "0x80003ffffffffdf"
+   },
+   "memory": {
+    "0x80003ffffffffdf": "200180808080400240c080c08188408080808010e080808080800000c080020280"
+   }
+  },
+  {
+   "name": "test-9726",
+   "inputs": {
+    "Rdi": "0x2be8000000000018"
+   },
+   "memory": {
+    "0x2be8000000000000": "6cb22ef3eddee70e2e39322f38b7744a07accf4b41564bca0e1b51eded053c00"
+   }
+  },
+  {
+   "name": "test-9814",
+   "inputs": {
+    "Rdi": "0xffffffffffffffff"
+   },
+   "memory": {
+    "0x0": "0280804080804000",
+    "0xffffffffffffffff": "01"
+   }
+  },
+  {
+   "name": "test-9901",
+   "inputs": {
+    "Rdi": "0x91ffffffffffffdd"
+   },
+   "memory": {
+    "0x91ffffffffffffc0": "7147e380814a2b60fa545ebb38b66e9e4190cfaf6ef141a6c54d11fa74a9d1b71ab092fb7260003eeadd3af2ab71ada4e62e59dee3582cf86b1524f3681917ee"
+   }
+  },
+  {
+   "name": "test-9989",
+   "inputs": {
+    "Rdi": "0xfffffffffffffff7"
+   },
+   "memory": {
+    "0xffffffffffffffe0": "976bad1d89200c458348abbe9886b5f897193cee2baff323cef4fa008c44dc8c"
+   }
+  },
+  {
+   "name": "test-10076",
+   "inputs": {
+    "Rdi": "0xbffffffffffffff7"
+   },
+   "memory": {
+    "0xbfffffffffffffe0": "6e7b9660dbf3bd97a389109b665d40575409ef0540cc58d4241c003b9a10d228"
+   }
+  },
+  {
+   "name": "test-10164",
+   "inputs": {
+    "Rdi": "0x5ffffffffffffff6"
+   },
+   "memory": {
+    "0x5ffffffffffffff6": "010440048002808008018080808080000201"
+   }
+  },
+  {
+   "name": "test-10252",
+   "inputs": {
+    "Rdi": "0xbf13fffffffffff6"
+   },
+   "memory": {
+    "0xbf13ffffffffffe0": "84adec715757eb3faedcce3192a94e8c7f0dc1ed685fbe1a05b0617f9136c600"
+   }
+  },
+  {
+   "name": "test-10339",
+   "inputs": {
+    "Rdi": "0xa44180a40206500e"
+   },
+   "memory": {
+    "0xa44180a402065000": "242362195159c06bbc4c4eda99adc1e9a5844ea1fe9534feba9197410094f30c"
+   }
+  },
+  {
+   "name": "test-10427",
+   "inputs": {
+    "Rdi": "0x7ffffffffffffff9"
+   },
+   "memory": {
+    "0x7fffffffffffffe0": "584103a428ff3c6b4fb7daf8c5c121fdf792b2e798bcc2f7657c81941b61d8d5a9000084c428af06"
+   }
+  },
+  {
+   "name": "test-10515",
+   "inputs": {
+    "Rdi": "0xfffffffffffffff6"
+   },
+   "memory": {
+    "0xffffffffffffffe0": "f85e2e86b3e86d4ed77d4813e41e5725e66bc9c6d850f6a8367b1d4222009bb0"
+   }
+  },
+  {
+   "name": "test-10602",
+   "inputs": {
+    "Rdi": "0x7ffffffffffffff4"
+   },
+   "memory": {
+    "0x7fffffffffffffe0": "ec3fd0fa49b9e1e2354c2de183044c91206c9c3f524523673d0f295023bfb9dbbd73d9007ab409bc"
+   }
+  },
+  {
+   "name": "test-10690",
+   "inputs": {
+    "Rdi": "0x3e5ffffffffffff4"
+   },
+   "memory": {
+    "0x3e5fffffffffffe0": "618db26c9e3b542d35453915fbb65a6469676555c4fc542ade009732d446a446"
+   }
+  },
+  {
+   "name": "test-10777",
+   "inputs": {
+    "Rdi": "0x9"
+   },
+   "memory": {
+    "0x0": "d0ed26291dbdd0cde5dc002c5f60ca91"
+   }
+  },
+  {
+   "name": "test-10865",
+   "inputs": {
+    "Rdi": "0x284a9fffffffffe4"
+   },
+   "memory": {
+    "0x284a9fffffffffe4": "010101018080e0808980808080808080808080900104020201010100"
+   }
+  },
+  {
+   "name": "test-10953",
+   "inputs": {
+    "Rdi": "0x2000000008000ff4"
+   },
+   "memory": {
+    "0x2000000008000fe0": "e6259c7c56669d6e8a98eb7ea2c3e02b888535ecb071fcc360c0b5513ac298fbb824ee5474b33270b7895de3d69aac00"
+   }
+  },
+  {
+   "name": "test-11040",
+   "inputs": {
+    "Rdi": "0x9ffffffffffffffe"
+   },
+   "memory": {
+    "0x9fffffffffffffe0": "810f87690357af8f694935153de056c0656a65acc592b4ff63eae9b0f1eff7af7a7eee003a827904"
+   }
+  },
+  {
+   "name": "test-11128",
+   "inputs": {
+    "Rdi": "0xffffffffffffffee"
+   },
+   "memory": {
+    "0xffffffffffffffe0": "53b5ff0ebb022e7aff05a813299c7418bae98ba6b3ce4961c58476337ceb005d"
+   }
+  },
+  {
+   "name": "test-11216",
+   "inputs": {
+    "Rdi": "0xffffffffffffffeb"
+   },
+   "memory": {
+    "0x0": "039a608f00645220",
+    "0xffffffffffffffe0": "1d6dc0f06ba9480c9943fdfb2466d75e4613cda8a1db3f84a3b88d82ffa7f936"
+   }
+  },
+  {
+   "name": "test-11303",
+   "inputs": {
+    "Rdi": "0x97de08000fffffff"
+   },
+   "memory": {
+    "0x97de08000fffffe0": "ab9c57fad736a8866437b2e15c2ec23bbfd4d2e87468fc125516f797249946b9c456003a67df80ef"
+   }
+  },
+  {
+   "name": "test-11391",
+   "inputs": {
+    "Rdi": "0x3f02080007fffff0"
+   },
+   "memory": {
+    "0x3f02080007ffffe0": "a828528479e5958ae650fba7abb3b1f7dea1b334eaee5caaeae0fe1de1351fc6ece97db1003f695e95b3db80da9d6338"
+   }
+  },
+  {
+   "name": "test-11478",
+   "inputs": {
+    "Rdi": "0xb15ffffffffffff4"
+   },
+   "memory": {
+    "0xb15fffffffffffe0": "a88bd91cad0871b2c2f8326b5f09deef1e852583f6a17734e9ffff2bef065c2ac39f1bff21b695f55b8200ff279d8198"
+   }
+  },
+  {
+   "name": "test-11566",
+   "inputs": {
+    "Rdi": "0xffffffffffffffec"
+   },
+   "memory": {
+    "0xffffffffffffffe0": "df989e50c5d52c667432cdc3eefa81e95f82e0615e44bc012311aed008a0ea00"
+   }
+  },
+  {
+   "name": "test-11654",
+   "inputs": {
+    "Rdi": "0xa003fffffffffff4"
+   },
+   "memory": {
+    "0xa003ffffffffffe0": "6ec57fda7d1405f8c2c512e4f02066c52d017c984c1854bb56c3913ebc6ee5a4bd5e5b0038c550f5"
+   }
+  },
+  {
+   "name": "test-11741",
+   "inputs": {
+    "Rdi": "0xd3c21000dc2003ee"
+   },
+   "memory": {
+    "0xd3c21000dc2003c0": "0afcd9a59515367652071aa733e08fd39a052329b32a9bcfeb54007af77c81beaa031063cb8da94281218bf1cccfc4139d55e904d7db93ba0cbe999bb2008444"
+   }
+  },
+  {
+   "name": "test-11829",
+   "inputs": {
+    "Rdi": "0xc800000000098078"
+   },
+   "memory": {
+    "0xc800000000098078": "0180018080800000"
+   }
+  },
+  {
+   "name": "test-11917",
+   "inputs": {
+    "Rdi": "0x39"
+   },
+   "memory": {
+    "0x39": "010100"
+   }
+  },
+  {
+   "name": "test-12004",
+   "inputs": {
+    "Rdi": "0xcb14201fffffffdd"
+   },
+   "memory": {
+    "0xcb14201fffffffc0": "688b807e436b2f9cbc050334dfb13dca2d1f87283c141675c7bed1cbff3303ed085ff523014d8f09ed919ce63a42f0733122e6b08d8fb2083d5826f11de00092"
+   }
+  },
+  {
+   "name": "test-12092",
+   "inputs": {
+    "Rdi": "0x808009224004fff5"
+   },
+   "memory": {
+    "0x808009224004fff5": "01010102018000c0c0c0c0"
+   }
+  },
+  {
+   "name": "test-12179",
+   "inputs": {
+    "Rdi": "0xffffffffffffffdd"
+   },
+   "memory": {
+    "0xffffffffffffffc0": "4ab0dabf08c5f9b64aa7f2eff02fdfa41eca83b6518f520cc6653accd438ad26c328944dc35afa4bc8510482538dd01bfc0200713f1700aab0ec0dfe44c435a6"
+   }
+  },
+  {
+   "name": "test-12267",
+   "inputs": {
+    "Rdi": "0x20200000ffffff0"
+   },
+   "memory": {
+    "0x20200000fffffe0": "add0d3afb3f4975fa5b1c2557d2169702a19499a0e5ab536acfc1eaf0056e0a2"
+   }
+  },
+  {
+   "name": "test-12355",
+   "inputs": {
+    "Rdi": "0xb44980fffffffffc"
+   },
+   "memory": {
+    "0xb44980ffffffffe0": "aa3a0a6832fb37a7c2d7ac04ede3a532b2c530c475ce9c35e6e3e87f3cef3f332622370b67705700"
+   }
+  },
+  {
+   "name": "test-12442",
+   "inputs": {
+    "Rdi": "0x4068000000000074"
+   },
+   "memory": {
+    "0x4068000000000060": "341678cc0adc3c8a77192d15b4af2c86b2ff1791faccd30f274c2436fad7004f"
+   }
+  },
+  {
+   "name": "test-12530",
+   "inputs": {
+    "Rdi": "0xb942200001ffffea"
+   },
+   "memory": {
+    "0xb942200001ffffe0": "2d405af8dacb1450476e836df0a17488eaae74fe3510cd0e19789a5300037f54"
+   }
+  },
+  {
+   "name": "test-12618",
+   "inputs": {
+    "Rdi": "0x13bffffffffffff7"
+   },
+   "memory": {
+    "0x13bffffffffffff7": "018080800202000000"
+   }
+  },
+  {
+   "name": "test-12705",
+   "inputs": {
+    "Rdi": "0xffffffffffffffe6"
+   },
+   "memory": {
+    "0xffffffffffffffe0": "25710f086460c9f5d06287ae1b86d8cc7bf1aaaa96004a9503f719a51b059f6c"
+   }
+  },
+  {
+   "name": "test-12793",
+   "inputs": {
+    "Rdi": "0xafc04001ffffe"
+   },
+   "memory": {
+    "0xafc04001ffffe": "01400202028000000000"
+   }
+  },
+  {
+   "name": "test-12880",
+   "inputs": {
+    "Rdi": "0x93b800081ffffff5"
+   },
+   "memory": {
+    "0x93b800081ffffff5": "0101040402808000000000"
+   }
+  },
+  {
+   "name": "test-12968",
+   "inputs": {
+    "Rdi": "0x7ffffffffffffffd"
+   },
+   "memory": {
+    "0x7ffffffffffffffd": "0101010180000000000000"
+   }
+  },
+  {
+   "name": "test-13056",
+   "inputs": {
+    "Rdi": "0xf3ffffffffffffff"
+   },
+   "memory": {
+    "0xf3ffffffffffffe0": "74048b70912429ebe6a5f4c7911bf2d3e4c9dbb7384342598c58aa8af25a71b850c0fa368143d1dca0b2648f5c2d2709626e0c047908ee00d49573309e7286b0"
+   }
+  },
+  {
+   "name": "test-13143",
+   "inputs": {
+    "Rdi": "0xd204980000001fe7"
+   },
+   "memory": {
+    "0xd204980000001fe0": "f734fd998b3980b71c84c3754ff3ae94430d57140018e4d5b813785315d06ac76aec11f048898a78"
+   }
+  },
+  {
+   "name": "test-13231",
+   "inputs": {
+    "Rdi": "0xdffc000000000008"
+   },
+   "memory": {
+    "0xdffc000000000000": "5b0130b0c1ff35ec22c67c91a6b0e800"
+   }
+  },
+  {
+   "name": "test-13319",
+   "inputs": {
+    "Rdi": "0x7fffffffffffffef"
+   },
+   "memory": {
+    "0x7fffffffffffffef": "1040800280044004800280028080800000"
+   }
+  },
+  {
+   "name": "test-13406",
+   "inputs": {
+    "Rdi": "0xba00000000001fe4"
+   },
+   "memory": {
+    "0xba00000000001fc0": "8f6251c469ff532c5ee313cbfaa751997fdd1a504476a9db14375168394ae018a1c7977e4b02304c74f2d24b1b9f87df12b032008c6d3e589a4708741cc198db"
+   }
+  },
+  {
+   "name": "test-13494",
+   "inputs": {
+    "Rdi": "0xfffffffffffffffe"
+   },
+   "memory": {
+    "0x0": "747bed57feee055ff1506fa9fb941ce10436dd69420cbb00",
+    "0xffffffffffffffe0": "b8274c84a172eba6681f35e18c5614d2a46249e727a3a5a2cfa788b9c4bebb82"
+   }
+  },
+  {
+   "name": "test-13581",
+   "inputs": {
+    "Rdi": "0xd204980000001fe7"
+   },
+   "memory": {
+    "0xd204980000001fe0": "9c27c5fa1b4d395e562eaa8e3e2d0023c831bb0e4387b7e50405e9450170d7f8259f5bd3b0722f80"
+   }
+  },
+  {
+   "name": "test-13669",
+   "inputs": {
+    "Rdi": "0x7fff00001fffffea"
+   },
+   "memory": {
+    "0x7fff00001fffffe0": "2eca78ffc7cf92b014106543890330d249c68616e0d6697066198363ae88b5d8d1ad39f307708c00b4b37f5b3d351014"
+   }
+  },
+  {
+   "name": "test-13757",
+   "inputs": {
+    "Rdi": "0x494ac8b40423ffe7"
+   },
+   "memory": {
+    "0x494ac8b40423ffe0": "c7a1646a9399c676ecc27685347e78fbffe198e26a848fb05ea22cde34a03d38ca43b4865937c100"
+   }
+  },
+  {
+   "name": "test-13844",
+   "inputs": {
+    "Rdi": "0x230100000ffffff0"
+   },
+   "memory": {
+    "0x230100000fffffe0": "782942f6c2b1fcfb2f01aab9495f4815f098a90965a121db06675b00d37bdae8"
+   }
+  },
+  {
+   "name": "test-13932",
+   "inputs": {
+    "Rdi": "0xfffffffffffffffd"
+   },
+   "memory": {
+    "0x0": "771e56b6003e5b0d",
+    "0xffffffffffffffe0": "5f8f2ec37a1f01d8764b69e958ea7164b56c29be16c54caff274ed6c06287803"
+   }
+  },
+  {
+   "name": "test-14020",
+   "inputs": {
+    "Rdi": "0xeeffffffffffffed"
+   },
+   "memory": {
+    "0xeeffffffffffffed": "020101801080c0408080808080808080808000"
+   }
+  },
+  {
+   "name": "test-14107",
+   "inputs": {
+    "Rdi": "0x7fffffffffffffee"
+   },
+   "memory": {
+    "0x7fffffffffffffe0": "f4eca2d57b1552cfed433d1738babe1a5b22e082a2a351e91b6918ae88dc24a0b3e4552e882cad00"
+   }
+  },
+  {
+   "name": "test-14195",
+   "inputs": {
+    "Rdi": "0x7fffffffffffffff"
+   },
+   "memory": {
+    "0x7fffffffffffffe0": "2d578131d0b7d279c38ca45bd0afcebfe411e495ce09e4945d9413c1356f7400b89021f56b954125"
+   }
+  },
+  {
+   "name": "test-14282",
+   "inputs": {
+    "Rdi": "0x7fffffffffffffff"
+   },
+   "memory": {
+    "0x7fffffffffffffe0": "a472366429160ac343156a1a022de3bf30eab60b322de9b36906afa6337b4bebe5899600e6d9ff7c"
+   }
+  },
+  {
+   "name": "test-14370",
+   "inputs": {
+    "Rdi": "0x7fffffffffffffe3"
+   },
+   "memory": {
+    "0x7fffffffffffffe0": "da61356f84009b506b12d751304e13b3cc92a1ae562f7dcd0dd0e5ba57df8289"
+   }
+  },
+  {
+   "name": "test-14458",
+   "inputs": {
+    "Rdi": "0x31ffffffffffffef"
+   },
+   "memory": {
+    "0x31ffffffffffffe0": "72b34631f9b07037efe7d3b5d3d66a5a397769f328fd64e2dc6808f03c00e305"
+   }
+  },
+  {
+   "name": "test-14545",
+   "inputs": {
+    "Rdi": "0xb1003ffffffffff5"
+   },
+   "memory": {
+    "0xb1003fffffffffe0": "8635bb70924c67704d8e2eea65a40aad17cfe0e91c2b72cf003bfc3299d5768e"
+   }
+  },
+  {
+   "name": "test-14633",
+   "inputs": {
+    "Rdi": "0xc7fffffffffffffa"
+   },
+   "memory": {
+    "0xc7ffffffffffffe0": "2f054fbc02dc036a3994344bec3ff8444509ee6b0e6eb70d33a1c7d1005c77ba00f0b872ef6ee1aa"
+   }
+  },
+  {
+   "name": "test-14721",
+   "inputs": {
+    "Rdi": "0x2014003fff8"
+   },
+   "memory": {
+    "0x2014003ffe0": "111ef38a94c60c74cef20718b4065fcfc7839a260d3bd91e00850a7138934e9b"
+   }
+  },
+  {
+   "name": "test-14808",
+   "inputs": {
+    "Rdi": "0x3ff00ffffffffff8"
+   },
+   "memory": {
+    "0x3ff00fffffffffe0": "34d83778aada89b12b64d5af160f4450ba3bad5d0cc35048c4c03872f7e04484667a5000217da8a615b4f5b14040b971"
+   }
+  },
+  {
+   "name": "test-14896",
+   "inputs": {
+    "Rdi": "0x39"
+   },
+   "memory": {
+    "0x20": "6d44fce3fd581c7488c6b4ee72bd9269da2e69116cd93bf04bb0b30c000ae8c7"
+   }
+  },
+  {
+   "name": "test-14983",
+   "inputs": {
+    "Rdi": "0x851f2804401e41f6"
+   },
+   "memory": {
+    "0x851f2804401e41e0": "ada00733ce5ab5fd560c3a0689a2173a2a16f436ac3e3a03032a18dd3d65e600"
+   }
+  },
+  {
+   "name": "test-15071",
+   "inputs": {
+    "Rdi": "0x7ffffffffffffffe"
+   },
+   "memory": {
+    "0x7ffffffffffffffe": "01018080800000000000"
+   }
+  },
+  {
+   "name": "test-15159",
+   "inputs": {
+    "Rdi": "0x13000008007ffff8"
+   },
+   "memory": {
+    "0x13000008007ffff8": "0202000000000000"
+   }
+  },
+  {
+   "name": "test-15246",
+   "inputs": {
+    "Rdi": "0x3203ffffffffffef"
+   },
+   "memory": {
+    "0x3203ffffffffffe0": "961502d73ed553c462ed3f3a833121840b204a452f3509f14084d000b97af08d"
+   }
+  },
+  {
+   "name": "test-15334",
+   "inputs": {
+    "Rdi": "0x88958ffffffffff7"
+   },
+   "memory": {
+    "0x88958fffffffffe0": "4279c372adc510aaeec1b7c9a5eb15108cbb7477199ccd1381c632338f2951f0265259e78a935900"
+   }
+  },
+  {
+   "name": "test-15422",
+   "inputs": {
+    "Rdi": "0xffffffffffffffff"
+   },
+   "memory": {
+    "0x0": "3da5cb1acf150022",
+    "0xffffffffffffffe0": "d71376669b88a18e78b16b58eea310e6ac51130b50ed6df145cd6fc3631995b5"
+   }
+  },
+  {
+   "name": "test-15509",
+   "inputs": {
+    "Rdi": "0x9a64000000003ffe"
+   },
+   "memory": {
+    "0x9a64000000003ffe": "01040201000000000000"
+   }
+  },
+  {
+   "name": "test-15597",
+   "inputs": {
+    "Rdi": "0xc3ffffffffffffff"
+   },
+   "memory": {
+    "0xc3ffffffffffffe0": "d46e308387ddf0c2c6c726698847d30422c0db84aff6048652a09b665aabf4877bd498ea9611008d"
+   }
+  },
+  {
+   "name": "test-15684",
+   "inputs": {
+    "Rdi": "0x2e42fffffffffff0"
+   },
+   "memory": {
+    "0x2e42ffffffffffe0": "1c020d6efc729d4c9ce21dec2dae2e6bed1fd63f37c8d44faf725020bc94ae00"
+   }
+  },
+  {
+   "name": "test-15772",
+   "inputs": {
+    "Rdi": "0x7ffffffffffffff0"
+   },
+   "memory": {
+    "0x7fffffffffffffe0": "3160ac97df8af43a050cee11546bda64f6def2049b28b4f3b2527800a0c87567"
+   }
+  },
+  {
+   "name": "test-15860",
+   "inputs": {
+    "Rdi": "0xa0fc1b8007fffff7"
+   },
+   "memory": {
+    "0xa0fc1b8007ffffe0": "70102f02e79befd58263d09b4ee0d8e05fce39ec2f13bc599a19ece100ff7ba1"
+   }
+  },
+  {
+   "name": "test-15947",
+   "inputs": {
+    "Rdi": "0x9"
+   },
+   "memory": {
+    "0x0": "bef94b47ae5693039d0300cbe1bb102b"
+   }
+  },
+  {
+   "name": "test-16035",
+   "inputs": {
+    "Rdi": "0x7ffffffffffffffd"
+   },
+   "memory": {
+    "0x7fffffffffffffe0": "7b038d2518ee8f308ff3e9ce3c75644ffbece75b2dce16b98dbe1948494c70904166b900facd7c11"
+   }
+  },
+  {
+   "name": "test-16123",
+   "inputs": {
+    "Rdi": "0xa030680000001fe6"
+   },
+   "memory": {
+    "0xa030680000001fe0": "22bc758451750021b8a3a301925063ece4b50e0de09e2405094f8b6650accc2d"
+   }
+  },
+  {
+   "name": "test-16210",
+   "inputs": {
+    "Rdi": "0x2180203fffffe5"
+   },
+   "memory": {
+    "0x2180203fffffe0": "115df35f48ed256b3b863eed2efc72823651bb941a00216ea2e562678be80902"
+   }
+  },
+  {
+   "name": "test-16298",
+   "inputs": {
+    "Rdi": "0x7fffffffffffffed"
+   },
+   "memory": {
+    "0x7fffffffffffffe0": "c69ebe91576157d3bba0a830f3ebbe034758374aa6d56c0004b33dabd93a8696"
+   }
+  },
+  {
+   "name": "test-16385",
+   "inputs": {
+    "Rdi": "0x7fffffffffffffed"
+   },
+   "memory": {
+    "0x7fffffffffffffe0": "77b5c67343ad11a6f93bff22fca08e3bb3991974fc7c7f36ff1c4249572469a7f2cde188e09cbec0d2c9643776d9d8283b84209cf7d300bb"
+   }
+  },
+  {
+   "name": "test-16473",
+   "inputs": {
+    "Rdi": "0x3cbffffffffffff0"
+   },
+   "memory": {
+    "0x3cbfffffffffffe0": "5fdaf7de88e6446d98a52e7459f7a1d54b35cd728f1c454da7526b76470100e0"
+   }
+  },
+  {
+   "name": "test-16561",
+   "inputs": {
+    "Rdi": "0x9f45c4c4079ffff8"
+   },
+   "memory": {
+    "0x9f45c4c4079fffe0": "d71cd0b08ba9e3c0e12c428ed67fcaa526e9500393aef5c2205fe75ec1ddb8e1763249ce00499800"
+   }
+  },
+  {
+   "name": "test-16648",
+   "inputs": {
+    "Rdi": "0x7fffffffffffffee"
+   },
+   "memory": {
+    "0x7fffffffffffffee": "010102048080804002010180800000000000"
+   }
+  },
+  {
+   "name": "test-16736",
+   "inputs": {
+    "Rdi": "0x4ffffffffffffff7"
+   },
+   "memory": {
+    "0x4ffffffffffffff7": "010480208004000000"
+   }
+  }
+ ]
+}

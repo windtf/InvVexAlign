@@ -58,7 +58,16 @@ LIBRARIES = {
     "step": ["step.c"],
     "mix": ["mix.c"],
     "alias": ["alias.c"],
+    "arrays": ["arrays.c"],
+    "edges": ["edges.c"],
+    "order": ["order.c"],
+    "constants": ["constants.c"],
+    "encodings": ["encodings.c"],
+    "unseen": ["unseen.c"],
+    "frames": ["frames.c", "-fno-omit-frame-pointer", "-mno-omit-leaf-frame-pointer"],
 }
+#: Programs that lie where a linker script puts them.
+FIXED = {"fixed": ("fixed.c", "fixed.ld")}
 HARNESS = ["harness.c", "bitflip.c", "bitflip_mutants.c", "mix.c"]
 
 
@@ -78,8 +87,21 @@ def sha256(path: pathlib.Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def describe(program: pathlib.Path, source: str) -> dict:
+    """Write the disassembly next to a program, and return what the manifest says about it."""
+    listing = run([tool("llvm-objdump"), "-d", "--no-show-raw-insn", str(program)])
+    listing = re.sub(r"^.*:\s+file format", f"{program.name}:\tfile format", listing, flags=re.M)
+    program.with_name(f"{program.stem}.dis").write_text(listing.strip() + "\n")
+    symbols = {}
+    for line in run([tool("llvm-nm"), "--defined-only", "--print-size", str(program)]).splitlines():
+        parts = line.split()
+        if len(parts) == 4 and parts[2] == "T":
+            symbols[parts[3]] = {"address": int(parts[0], 16), "size": int(parts[1], 16)}
+    return {"sha256": sha256(program), "source": source, "source_sha256": sha256(SOURCES / source), "symbols": symbols}
+
+
 def build(output: pathlib.Path) -> dict:
-    clang, objdump, nm = tool("clang"), tool("llvm-objdump"), tool("llvm-nm")
+    clang = tool("clang")
     versions = {
         "clang": run([clang, "--version"]).splitlines()[0],
         "lld": run([tool("ld.lld"), "--version"]).strip(),
@@ -93,21 +115,11 @@ def build(output: pathlib.Path) -> dict:
             library = folder / f"{name}.so"
             # Relative source paths keep the build folder out of the output.
             run([*base, *flags, *LINK, "-shared", source, "-o", str(library)])
-            listing = run([objdump, "-d", "--no-show-raw-insn", str(library)])
-            listing = re.sub(r"^.*:\s+file format", f"{name}.so:\tfile format", listing, flags=re.M)
-            (folder / f"{name}.dis").write_text(listing.strip() + "\n")
-            symbols = {}
-            for line in run([nm, "--defined-only", "--print-size", str(library)]).splitlines():
-                parts = line.split()
-                if len(parts) == 4 and parts[2] == "T":
-                    symbols[parts[3]] = {"address": int(parts[0], 16), "size": int(parts[1], 16)}
-            files[f"{isa}/{name}.so"] = {
-                "sha256": sha256(library),
-                "source": source,
-                "source_sha256": sha256(SOURCES / source),
-                "symbols": symbols,
-                **({"further cflags": flags} if flags else {}),
-            }
+            files[f"{isa}/{name}.so"] = describe(library, source) | ({"further cflags": flags} if flags else {})
+        for name, (source, script) in FIXED.items():
+            program = folder / name
+            run([*base, "-fno-PIC", *LINK, "-static", "-Wl,--no-dynamic-linker", "-Wl,-e,0", f"-Wl,-T,{script}", source, "-o", str(program)])
+            files[f"{isa}/{name}"] = describe(program, source) | {"linker script": script, "linker_script_sha256": sha256(SOURCES / script)}
         library = folder / "samples.so"
         run([clang, f"--target={triple}", *LINK, "-shared", "-x", "assembler", "-", "-o", str(library)], samples.source(isa))
         files[f"{isa}/samples.so"] = {"sha256": sha256(library), "source": "../samples.py", "source_sha256": sha256(HERE / "samples.py")}

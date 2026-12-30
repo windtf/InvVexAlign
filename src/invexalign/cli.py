@@ -2,6 +2,9 @@
 
 Exit status of ``verify``: 0 for EQUIVALENT, 1 for DIFFERENT, 2 for UNKNOWN, and
 3 if there is no verdict at all because the case or the setup is wrong.
+
+Exit status of ``recheck`` and ``replay``: 0 if the saved result holds, 1 if it does
+not, 2 for a difference that nothing here can confirm, and 3 if there was nothing to check.
 """
 
 from __future__ import annotations
@@ -11,17 +14,20 @@ import json
 import os
 import pathlib
 import sys
+import traceback
 from collections.abc import Sequence
 
 from . import __version__
-from .bundle import BundleError, damaged, read, write
+from .bundle import CLAIMS, BundleError, damaged, read, write
 from .case import CaseError, load
+from .confirm import AGREES, DISAGREES, shown, unwatched
 from .engines import ENGINES
 from .graph import START
+from .outcome import DIFFERENT, EQUIVALENT
 from .recheck import recheck
 from .replay import replay
+from .rules import TERMINATION
 from .solver import Solver, SolverMissing, find_bitwuzla, find_z3
-from .verify import DIFFERENT, EQUIVALENT
 
 STATUS = {EQUIVALENT: 0, DIFFERENT: 1}
 UNDECIDED_STATUS, ERROR_STATUS = 2, 3
@@ -36,6 +42,10 @@ def main(arguments: Sequence[str] | None = None) -> int:
         return ERROR_STATUS
     except BrokenPipeError:  # whoever read the output has seen enough
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return ERROR_STATUS
+    except Exception:  # Python would end with status 1, and that means DIFFERENT
+        traceback.print_exc()
+        print("aligncheck: this is a fault in the tool or in a library, and no verdict", file=sys.stderr)
         return ERROR_STATUS
 
 
@@ -65,7 +75,9 @@ def _parser() -> argparse.ArgumentParser:
 
     two = commands.add_parser("recheck", parents=[solving], help="check a saved result again, without angr")
     two.add_argument("folder", type=pathlib.Path)
-    two.add_argument("--regenerate", action="store_true", help="also lift the binaries again and compare (needs angr)")
+    two.add_argument("--case", type=pathlib.Path, metavar="FILE", help="the case that the bundle has to be about, because a bundle can only name its own")
+    two.add_argument("--regenerate", action="store_true", help="also lift the binaries again and run a difference again (needs angr and unicorn)")
+    two.add_argument("--native", action="store_true", help="also run a difference on this processor (only for binaries you trust)")
     two.set_defaults(run=_recheck)
 
     three = commands.add_parser("replay", help="run a saved counterexample again")
@@ -112,6 +124,11 @@ def _verify(options: argparse.Namespace) -> int:
     folder = options.out or pathlib.Path("runs") / case.name
     write(outcome, case, folder, versions())
     print(f"{outcome.verdict}: {outcome.reason}")
+    if outcome.verdict == DIFFERENT:
+        for line in unwatched(outcome.counterexample.replays):
+            print(f"still open: {line}")
+    for example in outcome.unconfirmed:
+        print(f"still open: the functions differ on the input {example.pair.sample.id} as well, but {example.doubt}")
     if not options.quiet:
         if outcome.attempt and outcome.verdict == EQUIVALENT:
             print(f"termination: {'proved' if outcome.attempt.terminates else 'not proved'}")
@@ -127,25 +144,39 @@ def _recheck(options: argparse.Namespace) -> int:
     lifter = None
     if options.regenerate:
         try:
-            from .lift import lift
+            from .lift import IMAGE_BASES, lift
         except ImportError as problem:
             raise LiftMissing(f"--regenerate needs angr ({problem})") from problem
 
         def lifter(bundle, side):  # type: ignore[no-untyped-def]
-            entry = getattr(bundle.case, side)
-            base = bundle.problem.parties[side == "right"].function.image[0]
-            return lift(bundle.folder / "functions" / f"{side}.bin", entry.symbol, entry.abi, base)
+            entry, base = getattr(bundle.case, side), IMAGE_BASES[side == "right"]
+            return lift(bundle.folder / "functions" / f"{side}.bin", entry.symbol, entry.abi, base, bundle.case.contract)
 
-    report = recheck(options.folder, solver, second=second, jobs=options.jobs, lifter=lifter)
+    engines = _engines(options) if options.regenerate or options.native else ["lifted"]
+    asked = load(options.case) if options.case else None
+    report = recheck(options.folder, solver, case=asked, second=second, jobs=options.jobs, lifter=lifter, engines=engines)
     for problem in report.problems:
         print(f"  {problem}")
     if not report.accepted:
         print(f"REJECTED: {options.folder} does not support its verdict")
         return 1
-    print(f"ACCEPTED: {report.verdict}, {report.confirmed} of {report.queries} saved queries gave the recorded answer under {solver.name} {solver.version}")
+    print(f"ACCEPTED: {report.verdict}")
+    print(f"  {report.reproduced} of {report.queries} questions got the recorded answer from {solver.name} {solver.version}")
     if report.verdict == EQUIVALENT:
-        print("  every query was regenerated from the saved semantics, graph and invariants, and the graph checks were redone")
+        print(f"  {report.discharged} of {report.queries} obligations hold. All were worked out again from the block semantics, the graph and the invariants")
+        for claim, lacks in report.lacking.items():
+            print(f"  {claim}: {'proved' if not lacks else f'not proved, because {lacks[0]}'}")
+    for name in report.added:
+        print(f"  {name} was not asked when this bundle was written, and holds")
+    print(f"  the question is {f'the one of {options.case}' if report.pinned else 'the one that the bundle names (use --case to name it yourself)'}")
     print(f"  the binaries were {'lifted again and gave the same semantics' if report.regenerated else 'not lifted again (use --regenerate for that)'}")
+    for line in report.open:
+        print(f"  STILL OPEN: {line}")
+    if report.doubt:
+        print(f"  UNCONFIRMED: the lifted functions differ as recorded, but {report.doubt}")
+        return UNDECIDED_STATUS
+    if report.verdict == DIFFERENT:
+        print("  the difference was run again and confirmed on both sides")
     return 0
 
 
@@ -155,18 +186,31 @@ def _recheck(options: argparse.Namespace) -> int:
 def _replay(options: argparse.Namespace) -> int:
     if not options.file.is_file():
         raise BundleError(f"cannot read {options.file}")
-    saved, lines = replay(options.file, _engines(options))
+    bundle, again = replay(options.file, _engines(options))
+    saved = again.saved
     print("inputs: " + ", ".join(f"{name} = {value}" for name, value in saved["inputs"].items()))
-    if saved["contents"]:
-        print(f"buffer: {saved['contents']}")
-    for line in lines:
-        mark = {True: "as recorded", False: "NOT AS RECORDED", None: ""}[line.matches]
-        print(f"  {line.side:5} on {line.engine:8} {line.outcome}  {mark}".rstrip())
+    contents = saved["contents"] if isinstance(saved["contents"], dict) else {"buffer": saved["contents"]}
+    for name, data in contents.items():
+        if data:
+            print(f"{name}: {data}")
+    for line in again.replays:
+        output = shown(bundle.problem, again.sample, line.output) if line.output and not line.conflict else None
+        mark = "" if output is None else "  as recorded" if output == saved[line.side]["output"] else "  NOT AS RECORDED"
+        result = {AGREES: json.dumps(output), DISAGREES: line.conflict}.get(line.result, f"skipped: {line.detail}")
+        print(f"  {line.side:5} on {line.engine:8} {result}{mark}")
+    for problem in again.problems:
+        print(f"  {problem}")
     difference = saved["first difference"]
-    if any(line.matches is False for line in lines):
-        print("the recorded difference was not reproduced")
+    what = f"{difference['what']} is {difference['left']} on the left and {difference['right']} on the right"
+    if again.problems:
+        print(f"REJECTED: {options.file} does not show this difference")
         return 1
-    print(f"reproduced: {difference['what']} is {difference['left']} on the left and {difference['right']} on the right")
+    if again.doubt:
+        print(f"not confirmed: {what} when lifted, but {again.doubt}")
+        return UNDECIDED_STATUS
+    print(f"reproduced: {what}")
+    for line in again.open:
+        print(f"still open: {line}")
     return 0
 
 
@@ -183,6 +227,7 @@ def _explain(options: argparse.Namespace) -> int:
         traces |= {t["test"]: t for t in map(json.loads, path.read_text().splitlines())}
     left, right = (p.function.symbol for p in bundle.problem.parties)
     print(f"{bundle.result['verdict']}: {bundle.result['reason']}")
+    print("(this shows what the bundle says, and `aligncheck recheck` finds out whether it is right)")
     print(f"L is {left}, R is {right}")
     print(f"aligned where {alignment['predicate']}")
     names = [e["name"] for e in alignment["edges"]]
@@ -198,7 +243,7 @@ def _explain(options: argparse.Namespace) -> int:
     for entry in alignment["edges"]:
         if options.edge in (None, entry["name"]):
             _show_edge(entry, traces)
-    if not options.edge and bundle.result["claims"][1]["status"] == "proved":
+    if not options.edge and {"claim": CLAIMS[TERMINATION], "status": "proved"} in bundle.result["claims"]:
         print("\nboth functions return, because every loop runs out:")
         for rank in bundle.ranks:
             for edge, amount in rank.falls.items():

@@ -5,23 +5,31 @@ of a loop, in a state no real run ever reaches. So the question is asked again
 from function entry: walk the graph from the start to the failing node a few
 times round, then require the failure. A model of *that* is an actual input. It
 still counts for nothing until both functions have been run on it.
+
+One query gives the whole input: the arguments, the registers, and every byte of
+memory at entry that the question depends on. What the other bytes hold makes no
+difference to the model, so they follow a rule that is saved with the input.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+import random
+from collections.abc import Iterable, Iterator, Sequence
+from dataclasses import dataclass, replace
 
 from .contract import Problem, Region
 from .graph import START, Edge, Graph, Node
-from .machine import PUBLIC
+from .machine import CONSTANTS, PUBLIC, STACK
 from .rules import Obligation, Rules
 from .smtlib import Assertion, script
 from .solver import SAT, Budget, Solver, in_parallel
-from .terms import Term, add, and_, bv, mask, select, substitute, ule, ult, var, variables
-from .traces import FOUND, Sample
+from .terms import HEAP, Term, add, and_, bv, mask, or_, postorder, select, substitute, ule, ult, var, variables
+from .traces import FOUND, Noise, Sample, extent, prepare, public_memory, return_slot
 
-#: How far to look. A longer walk or a longer buffer may exist and be missed.
+#: How far to look. A longer walk or a longer region may exist and be missed.
 EDGES, WALKS, ITEMS, LARGEST = 5, 40, 24, 1 << 20
+#: Regions up to this many bytes are written out in full, for people to read.
+SHOWN = 1 << 12
 
 
 def walks(graph: Graph, node: Node) -> Iterator[Edge | None]:
@@ -37,84 +45,117 @@ def walks(graph: Graph, node: Node) -> Iterator[Edge | None]:
         queue += [(e.target, joined.then(e) if joined else e, length + 1) for e in graph.out(here)]
 
 
+@dataclass(frozen=True)
+class _Question:
+    """One way to reach the failure, and what to ask the solver about it."""
+
+    assertions: tuple[Assertion, ...]
+    #: The inputs, and every register that it mentions.
+    names: tuple[Term, ...]
+    #: Every byte at entry that it depends on: which memory it is in, its address and its value.
+    cells: tuple[tuple[str, Term, Term], ...]
+
+    @property
+    def want(self) -> list[Term]:
+        return [*self.names, *(part for _, address, value in self.cells for part in (address, value))]
+
+
 def entry_samples(problem: Problem, graph: Graph, obligation: Obligation, solver: Solver, budget: Budget, jobs: int, name: str) -> Sample | None:
     """An input that drives both functions from entry into a failed obligation."""
     if obligation.node is None:
         return None
     rules = Rules(problem, graph, {})
-    region = problem.contract.region
-    entry = [*rules.known(START), *_at_most(region, LARGEST // region.stride if region else 0)]
-    situations = []
+    regions = problem.contract.regions
+    entry = [*rules.known(START), *(a for r in regions for a in _at_most(r, LARGEST // r.stride))]
+    questions = []
     for walk in walks(graph, obligation.node):
         if walk is None:
-            situations.append(list(obligation.situation))
+            situation = list(obligation.situation)
         else:
             after = rules.after(walk)
-            situations.append([*rules.along(walk), *(Assertion(substitute(a.term, after), a.note) for a in obligation.situation)])
-    want = _wanted(problem, [*entry, *(a for s in situations for a in s)])
+            situation = [*rules.along(walk), *(Assertion(substitute(a.term, after), a.note) for a in obligation.situation)]
+        questions.append(_question(problem, [*entry, *situation]))
 
-    def ask(*wishes: Assertion) -> Sample | None:
-        queries = [script([*entry, *wishes, *s], want=want) for s in situations]
-        answers = in_parallel(jobs, lambda text: solver.run_text(text, budget), queries)
-        return next((_sample(problem, want, a.values, name) for a in answers if a.status == SAT), None)
+    def ask(short: bool, ordinary: bool) -> Sample | None:
+        wishes = [[*(a for r in regions if short for a in _at_most(r, ITEMS)), *(_ordinary(problem, q) if ordinary else ())] for q in questions]
+        queries = [script([*q.assertions, *more], want=q.want) for q, more in zip(questions, wishes, strict=True)]
+        for question, answer in zip(questions, in_parallel(jobs, lambda text: solver.run_text(text, budget), queries), strict=True):
+            if answer.status == SAT:
+                return _sample(problem, question, answer.values, name)
+        return None
 
     # The nicest input comes first, and one at strange addresses only if there is no other.
-    ordinary = _ordinary(problem)
-    if (nice := ask(*_at_most(region, ITEMS), *ordinary)) or not (strange := ask()):
+    if (nice := ask(short=True, ordinary=True)) or not (strange := ask(short=False, ordinary=False)):
         return nice
-    return ask(*ordinary) or strange
+    return ask(short=False, ordinary=True) or strange
 
 
-def _at_most(region: Region | None, items: int) -> list[Assertion]:
-    """A limit on the length of the buffer, unless its count is too narrow to reach it."""
-    if region is None or items > mask(region.count.sort):  # type: ignore[arg-type]
+def _question(problem: Problem, assertions: Sequence[Assertion]) -> _Question:
+    labels = tuple(f"{p.label}." for p in problem.parties)
+    inputs = [var(i.name, i.bits) for i in problem.contract.inputs]
+    used = variables(*(a.term for a in assertions))
+    registers = (term for name, term in used.items() if name.startswith(labels) and isinstance(term.sort, int))
+    return _Question(tuple(assertions), (*inputs, *registers), tuple(_cells(a.term for a in assertions)))
+
+
+def _cells(terms: Iterable[Term]) -> Iterator[tuple[str, Term, Term]]:
+    """Every byte of the memory at entry that some terms look at, or that is there where they write. Constants come from the image."""
+    under: dict[Term, Term] = {}
+    seen = set()
+    for term in postorder(*terms):
+        if term.sort == HEAP:
+            under[term] = under[term.args[0]] if term.op == "store" else term
+        if term.op in ("select", "store"):
+            heap, address = under[term.args[0]], term.args[1]
+            if (heap, address) not in seen and not str(heap.param).endswith(f".{CONSTANTS}"):
+                seen.add((heap, address))
+                yield str(heap.param), address, select(heap, address)
+
+
+def _at_most(region: Region, items: int) -> list[Assertion]:
+    """A limit on the length of a region, unless its count is fixed or too narrow to reach it."""
+    if region.count.is_const or items > mask(region.count.sort):  # type: ignore[arg-type]
         return []
     return [Assertion(ule(region.count, bv(items, region.count.sort)))]  # type: ignore[arg-type]
 
 
-def _ordinary(problem: Problem) -> list[Assertion]:
-    """Addresses as a real process has them."""
+def _ordinary(problem: Problem, question: _Question) -> list[Assertion]:
+    """Addresses as a real process has them: data at the bottom, then the caller, then the stacks."""
 
     def between(low: int, address: Term, high: int) -> Term:
         return and_(ule(bv(low, 64), address), ult(address, bv(high, 64)))
 
-    region = problem.contract.region
-    found = [between(0x10000, region.base, 1 << 46)] if region else []
+    regions = problem.contract.regions
+    data = [r.base for r in regions if not r.base.is_const]
+    data += [address for heap, address, _ in question.cells if heap.endswith(f".{PUBLIC}") and not address.is_const]
+    found = [between(0x10000, address, 1 << 45) for address in data]
     for party in problem.parties:
         caller = party.return_address
-        found += [between(1 << 46, party.stack0, (1 << 47) - 4096), between(0x10000, caller, 1 << 46)]
-        if region:
-            found.append(region.avoids(caller, add(caller, bv(1, 64))))
+        found += [between(1 << 46, party.stack0, (1 << 47) - 4096), between(1 << 45, caller, 1 << 46)]
+        found += [region.avoids(caller, add(caller, bv(1, 64))) for region in regions]
+        taken = party.function.fixed or (party.function.image,)
+        found += [or_(ult(address, bv(first, 64)), ule(bv(end, 64), address)) for first, end in taken for address in data if end > first]
     return [Assertion(term) for term in found]
 
 
-def _wanted(problem: Problem, assertions: Sequence[Assertion]) -> list[Term]:
-    labels = tuple(f"{p.label}." for p in problem.parties)
-    inputs = [var(i.name, i.bits) for i in problem.contract.inputs]
-    used = variables(*(a.term for a in assertions))
-    registers = [term for name, term in used.items() if name.startswith(labels) and term.sort == 64]
-    region = problem.contract.region
-    cells = []
-    if region is not None:
-        heap = problem.runners[0].symbol(PUBLIC, "Heap")
-        cells = [select(heap, add(region.base, bv(i, 64))) for i in range(ITEMS * region.stride)]
-    return [*inputs, *registers, *cells]
-
-
-def _sample(problem: Problem, want: Sequence[Term], values: Sequence[int | bool], name: str) -> Sample:
-    inputs, registers, cells = {}, {}, []
-    names = {i.name for i in problem.contract.inputs}
-    for term, value in zip(want, values, strict=True):
-        if term.op == "select":
-            cells.append(value)
-        elif term.param in names:
-            inputs[str(term.param)] = int(value)
-        else:
-            registers[str(term.param)] = int(value)
-    contents = b""
-    region = problem.contract.region
-    if region is not None:
-        count = region.count.value if region.count.is_const else inputs[str(region.count.param)]
-        size = count * region.stride
-        contents = bytes(cells)[:size].ljust(size, b"\0")
-    return Sample(name, FOUND, inputs, contents, seed=name, registers=registers)
+def _sample(problem: Problem, question: _Question, values: Sequence[int | bool], name: str) -> Sample:
+    """The input that a model describes."""
+    answers = map(int, values)
+    known = {str(term.param): next(answers) for term in question.names}
+    inputs = {i.name: known.pop(i.name) for i in problem.contract.inputs}
+    left, right = (party.label for party in problem.parties)
+    # Both functions start from one public memory, but each has a stack of its own.
+    whose = {f"{left}.{PUBLIC}": PUBLIC, f"{right}.{PUBLIC}": PUBLIC, f"{left}.{STACK}": left, f"{right}.{STACK}": right}
+    cells: dict[str, dict[int, int]] = {}
+    for heap, _, _ in question.cells:
+        address, byte = next(answers), next(answers)
+        if cells.setdefault(whose[heap], {}).setdefault(address, byte) != byte:
+            raise AssertionError(f"the model has two values for the byte at {address:#x}")
+    found = Sample(name, FOUND, inputs, seed=name, registers=known, cells=cells, background=Noise(random.Random(name).getrandbits(32)))
+    memory = public_memory(problem, found)
+    places = {r.name: place for r in problem.contract.regions if len(place := extent(r, inputs)) <= SHOWN}
+    contents = {region: bytes(memory[address % 2**64] for address in place) for region, place in places.items()}
+    # Every byte is written down once. A return address has a field of its own.
+    elsewhere = {PUBLIC: [*places.values()], **{party.label: [return_slot(party, prepare(problem, party, found))] for party in problem.parties}}
+    cells = {name: {a: b for a, b in here.items() if not any(a in place for place in elsewhere[name])} for name, here in cells.items()}
+    return replace(found, contents=contents, cells=cells)

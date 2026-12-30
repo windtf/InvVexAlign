@@ -2,6 +2,7 @@
 
 import copy
 import hashlib
+import json
 
 import pytest
 
@@ -51,7 +52,7 @@ def test_a_minimal_case_and_its_defaults(folder):
     assert (case.left.abi, case.right.abi) == (SYSV, AAPCS64)
     assert case.left.binary == folder / "left.so"
     case.left.check_binary()
-    assert case.contract.region.writable and case.contract.region.observable
+    assert [(r.name, r.writable, r.observable) for r in case.contract.regions] == [("buffer", True, True)]
     assert case.contract.returns is None
     assert (case.memory.mode, case.memory.max_targets) == ("symbolic", 256)
     assert (case.tests.seed, case.solver.timeout_ms) == (20190622, 60_000)
@@ -81,7 +82,7 @@ def put(path, value):
 
 
 BAD = {
-    "a newer schema": (put("schema", 2), "schema 2 is not supported"),
+    "a newer schema": (put("schema", 3), "schema 3 is not supported"),
     "no schema": (put("schema", None), "schema is missing"),
     "a name with spaces": (put("name", "Bit flip"), "name must be"),
     "an unknown top-level key": (put("contracts", {}), "unknown setting: contracts"),
@@ -91,7 +92,7 @@ BAD = {
     "an ABI of another ISA": (put("left.abi", "aapcs64"), "no support for ABI"),
     "a short digest": (put("left.sha256", "abc"), "64 lower-case hex digits"),
     "a missing argument": (put("left.arguments", {"B": "rdi"}), "must name a register for each of B, N"),
-    "a register of the other ISA": (put("left.arguments.B", "x0"), "not an integer register"),
+    "a register of the other ISA": (put("left.arguments.B", "x0"), "not a register of x86_64"),
     "half a register for a 64-bit input": (put("left.arguments.B", "edi"), "holds 32 bits"),
     "a register that carries no argument": (put("left.arguments.B", "rbx"), "not a free argument register"),
     "one register for two inputs": (put("left.arguments", {"B": "rdi", "N": "edi"}), "not a free argument register"),
@@ -107,6 +108,8 @@ BAD = {
     "a condition of mixed widths": (put("contract.assume", {"x": "(bvult N B)"}), "assume"),
     "a term that is not a condition": (put("contract.assume", {"x": "(bvadd N N)"}), "not a condition"),
     "no output at all": (put("contract.buffer", None), "no output"),
+    "a buffer that the caller does not see": (put("contract.buffer.observable", False), "no output"),
+    "a buffer that nobody may write": (put("contract.buffer.access", "read-only"), "no output"),
     "a negative budget": (put("solver.timeout_ms", -1), "at least 1"),
     "a budget of the wrong type": (put("solver.timeout_ms", "1000"), "must be an integer"),
     "true where a number belongs": (put("search.candidates", True), "must be an integer"),
@@ -130,3 +133,47 @@ def test_a_broken_file_names_itself(folder):
         load(folder / "case.toml")
     with pytest.raises(CaseError, match="cannot read"):
         load(folder / "absent.toml")
+
+
+# ------------------------------------------------------- entry states in a file
+
+STATE = {"name": "one", "inputs": {"B": "0x1000", "N": "0x1"}, "memory": {"0x1000": "01020304"}}
+
+
+def with_states(folder, digest):
+    """The good case, with the file states.json next to it."""
+    text = (folder / "case.toml").read_text()
+    (folder / "case.toml").write_text(f'{text}\n[tests]\nstates = {{ file = "states.json", sha256 = "{digest}" }}\n')
+    return load(folder / "case.toml")
+
+
+@pytest.mark.parametrize(
+    ("states", "words"),
+    [
+        ([STATE, {**STATE, "name": "two"}], ""),
+        ([STATE, STATE], "more than one state called 'one'"),
+        ([{**STATE, "inputs": {"B": "0x1000"}}], "one gives no value for N"),
+        ([{**STATE, "inputs": {"B": "zero", "N": "0x1"}}], "invalid literal"),
+        ([{"name": "one", "inputs": {}}], "memory"),
+    ],
+    ids=["good", "the same name twice", "an input too few", "no number", "no memory"],
+)
+def test_entry_states_from_a_file_are_read_strictly(folder, states, words):
+    data = json.dumps({"states": states}).encode()
+    (folder / "states.json").write_bytes(data)
+    case = with_states(folder, hashlib.sha256(data).hexdigest())
+    if not words:
+        case.check_files()
+        assert [state.name for state in case.tests.states.read()] == ["one", "two"]
+        return
+    with pytest.raises(CaseError, match=rf"^tests\.states: .*{words}"):
+        case.check_files()
+
+
+def test_entry_states_are_those_that_the_case_names(folder):
+    case = with_states(folder, "0" * 64)
+    with pytest.raises(CaseError, match=r"cannot read .*states\.json"):
+        case.check_files()
+    (folder / "states.json").write_text('{"states": []}')
+    with pytest.raises(CaseError, match=r"but the case asks for 0{64}"):
+        case.check_files()

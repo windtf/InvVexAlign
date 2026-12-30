@@ -6,13 +6,14 @@
 
 The compilers are pinned in toolchain.json: container images by digest, Debian packages by
 SHA-256. The compilers themselves run without a network. The flags are the ones in the
-authors' makefiles. Three sets of files come out:
+authors' makefiles. Four sets of files come out:
 
     binaries/                    the seven images that all comparisons use
+    binaries/mutants/            some of them again, with one deliberate mistake each (mutants.toml)
     provenance/archived-layout/  the TSVC images as they were when the authors archived their runs
     provenance/authors-image/    what the authors' makefiles give for the three examples in their image
 
-The second set differs from the first in one thing. The authors later added the kernel s115 and its
+The third set differs from the first in one thing. The authors later added the kernel s115 and its
 array ``aa``, which moved the other code. Without them every function lies where the archive says.
 """
 
@@ -28,6 +29,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -49,6 +51,7 @@ RECIPES = {
     "aplas17-gcc-O1": (GCC, "-std=c99 -O1", "aplas17/source.c", "gcc"),
 }
 TSVC = tuple(name for name in RECIPES if name.startswith("tsvc"))
+MUTANTS = tomllib.loads((HERE / "mutants.toml").read_text())
 #: What the authors' makefiles call each image of an example.
 THEIRS = {
     "paper_example-gcc-O1": "paper_example/opt1bin",
@@ -87,21 +90,74 @@ def in_container(image: str, sources: pathlib.Path, output: pathlib.Path, script
         sys.exit(f"build: {image} failed\n{done.stdout[-2000:]}{done.stderr[-2000:]}")
 
 
+PROGRAM = {GCC: "gcc-4.9", CLANG: "clang"}
+
+
+def compilers(sources: pathlib.Path, output: pathlib.Path, commands: dict[str, list[str]], linking: tuple[str, ...] = ()) -> None:
+    """Run commands with each compiler, and link in the authors' image as they did."""
+    if commands[GCC]:
+        ready = "dpkg --install --force-depends /packages/*.deb >/dev/null 2>&1"
+        in_container(TOOLCHAIN["gcc"]["image"], sources, output, [ready, *commands[GCC]], f"{packages()}:/packages:ro")
+    if after := [*commands[CLANG], *linking]:
+        in_container(TOOLCHAIN["clang"]["image"], sources, output, after)
+
+
+def linking(recipe: str, name: str) -> str:
+    # The authors discard the linker's warnings too: there is no entry point.
+    return f"{RECIPES[recipe][3]} /output/{name}.o -o /output/{name} 2>/dev/null"
+
+
 def build(sources: pathlib.Path, output: pathlib.Path, names: tuple[str, ...]) -> None:
     """Compile and link some of the recipes from a folder of sources."""
     output.mkdir(parents=True)
-    compiled = {GCC: ["dpkg --install --force-depends /packages/*.deb >/dev/null 2>&1"], CLANG: []}
-    linked = []
+    commands: dict[str, list[str]] = {GCC: [], CLANG: []}
     for name in names:
-        compiler, flags, source, link = RECIPES[name]
-        program = {GCC: "gcc-4.9", CLANG: "clang"}[compiler]
-        compiled[compiler].append(f"{program} {flags} -c {source} -o /output/{name}.o")
-        # The authors discard the linker's warnings too: there is no entry point.
-        linked.append(f"{link} /output/{name}.o -o /output/{name} 2>/dev/null")
-    in_container(TOOLCHAIN["gcc"]["image"], sources, output, compiled[GCC], f"{packages()}:/packages:ro")
-    in_container(TOOLCHAIN["clang"]["image"], sources, output, compiled[CLANG] + linked)
+        compiler, flags, source, _ = RECIPES[name]
+        commands[compiler].append(f"{PROGRAM[compiler]} {flags} -c {source} -o /output/{name}.o")
+    compilers(sources, output, commands, tuple(linking(name, name) for name in names))
     for path in output.glob("*.o"):
         path.unlink()
+
+
+def build_mutants(sources: pathlib.Path, output: pathlib.Path) -> None:
+    """Compile to assembly, change what mutants.toml says, and go on as usual.
+
+    Assembly that nobody changed has to give the pinned image again. So a mutant
+    differs from it by the described change alone.
+    """
+    output.mkdir(parents=True)
+    parents = sorted({mutant["image"] for mutant in MUTANTS.values()})
+    commands: dict[str, list[str]] = {GCC: [], CLANG: []}
+    for name in parents:
+        compiler, flags, source, _ = RECIPES[name]
+        commands[compiler].append(f"{PROGRAM[compiler]} {flags} -S {source} -o /output/{name}.s")
+    compilers(sources, output, commands)
+    for name, mutant in MUTANTS.items():
+        (output / f"{name}.s").write_text(changed(name, mutant, (output / f"{mutant['image']}.s").read_text()))
+    commands = {GCC: [], CLANG: []}
+    recipes = {name: name for name in parents} | {name: mutant["image"] for name, mutant in MUTANTS.items()}
+    for name, recipe in recipes.items():
+        compiler = RECIPES[recipe][0]
+        commands[compiler].append(f"{PROGRAM[compiler]} -c /output/{name}.s -o /output/{name}.o")
+    compilers(sources, output, commands, tuple(linking(recipe, name) for name, recipe in recipes.items()))
+    for name in parents:
+        if sha256(output / name) != sha256(BINARIES / name):
+            sys.exit(f"build: {name} by way of assembly is not the pinned image")
+        (output / name).unlink()
+    for path in (*output.glob("*.o"), *output.glob("*.s")):
+        path.unlink()
+
+
+def changed(name: str, mutant: dict, assembly: str) -> str:
+    """Assembly with one instruction of one function replaced."""
+    head, start, rest = assembly.partition(f"\n{mutant['function']}:")
+    body, end, tail = rest.partition(f"\n\t.size\t{mutant['function']},")
+    lines = body.split("\n")
+    places = [i for i, line in enumerate(lines) if " ".join(line.partition("#")[0].split()) == mutant["instruction"]]
+    if not (start and end) or len(places) != 1:
+        sys.exit(f"build: {name}: {mutant['function']} has {len(places)} times {mutant['instruction']!r}, not once")
+    lines[places[0] : places[0] + 1] = [f"\t{line}" for line in mutant["becomes"]]
+    return head + start + "\n".join(lines) + end + tail
 
 
 def _without(text: str, pattern: str, replacement: str = "") -> str:
@@ -142,6 +198,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as scratch:
         fresh = pathlib.Path(scratch)
         build(HERE / "sources", fresh / "binaries", tuple(RECIPES))
+        build_mutants(HERE / "sources", fresh / "binaries" / "mutants")
         archived_sources(fresh / "sources")
         build(fresh / "sources", fresh / "provenance" / "archived-layout", TSVC)
         authors_image(fresh / "provenance" / "authors-image")

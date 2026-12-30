@@ -1,0 +1,50 @@
+# Written by parity/cases.py from contracts.toml. Change that file, not this one.
+schema = 2
+name = "aplas17"
+title = "sum_positive in aplas17-gcc-O0 and sum_positive in aplas17-gcc-O1"
+
+[left]
+binary = "../binaries/aplas17-gcc-O0"
+sha256 = "6aa5308e6812e1659b1f0e81d3948594659434a88a4d55976aa4852bc20d33dc"
+symbol = "sum_positive"
+isa = "x86_64"
+abi = "sysv"
+arguments = { Rdi = "rdi" }
+
+[right]
+binary = "../binaries/aplas17-gcc-O1"
+sha256 = "f831236888cd9e8a9530e80e21985fad21d68e577b19df94b63d5aefac4673cb"
+symbol = "sum_positive"
+isa = "x86_64"
+abi = "sysv"
+arguments = { Rdi = "rdi" }
+
+[contract]
+profile = "historical"
+inputs = { Rdi = 64 }
+
+[contract.assume]
+"n is at most 144" = "(bvult Rdi #x0000000000000091)"
+
+[contract.must_admit]
+"a count of zero" = "(= Rdi #x0000000000000000)"
+"a count of 144" = "(= Rdi #x0000000000000090)"
+
+[[contract.regions]]
+name = "g"
+address = 0x6010c0
+count = 144
+stride = 4
+align = 4
+
+[[contract.regions]]
+name = "sum"
+address = 0x601080
+count = 1
+stride = 4
+align = 4
+
+[tests]
+states = { file = "../states/aplas17.json", sha256 = "d5830b8b0d738ed43dadc67a4de4c2cf5a2800ec6d3060e0791240ab9462a13b" }
+samples = 32
+values = { Rdi = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 17, 63, 100, 143, 144] }

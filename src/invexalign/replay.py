@@ -1,63 +1,293 @@
-"""Running a saved counterexample again."""
+"""Running a saved counterexample again.
+
+The file is not taken at its word. The input is rebuilt from it, held against the
+contract, and run on the lifted code and on every engine at hand. Outputs and the first
+difference have to come out as they were saved, and an engine that reads the machine code
+by itself has to confirm both sides.
+
+If an engine once contradicted the lifted code or itself on this input, the file says so,
+and then the input stays open. Another run that goes well does not explain the first one.
+
+Before anything runs, the file has to agree with itself. Each engine that agrees has the
+whole output of its side on record, and was about the programs of this bundle. That does not
+depend on which engines are at hand today, so a new run cannot make up for it either.
+
+A bundle can have several files about the same start of the machine, whatever they call their
+inputs. All of them are about the same two runs. So a conflict in one of them leaves the input
+open in each, even where it is confirmed for the first time today. And a file that contradicts
+itself, or another one, speaks against all of them.
+"""
 
 from __future__ import annotations
 
+import contextlib
+import hashlib
 import json
 import pathlib
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import dataclass, field, replace
 
-from .bundle import BundleError, damaged, read
-from .contract import Party
-from .engines import ENGINES, Observed, Skip
-from .terms import mask
-from .traces import FOUND, Sample, prepare
+from .bundle import COUNTEREXAMPLE, Bundle, BundleError, damaged, difference_to_json, load_json, read, sum_up
+from .confirm import AGREES, SIDES, SKIPPED, Replay, conflict, disorder, doubt, recorded, replay_to_json, replays_in, retold, shown, unlike, unwatched
+from .contract import Problem
+from .engines import BLOCKS, replay_on
+from .machine import PUBLIC
+from .outcome import DIFFERENT
+from .traces import (
+    FOUND,
+    Mismatch,
+    Sample,
+    compare,
+    extent,
+    memory_from_json,
+    number_from_json,
+    observe,
+    output_of,
+    prepare,
+    public_memory,
+    return_slot,
+    rule_from_json,
+    same_start,
+)  # fmt: skip
 
 
 @dataclass
-class Line:
-    """One function on one engine."""
+class Rerun:
+    """What became of a saved counterexample."""
 
-    engine: str
-    side: str
-    outcome: str
-    matches: bool | None
+    saved: Mapping
+    sample: Sample
+    replays: list[Replay] = field(default_factory=list)
+    #: Whatever did not come out as it was saved.
+    problems: list[str] = field(default_factory=list)
+    #: Why the difference is not confirmed here, if it is not.
+    doubt: str = ""
+    #: What evidence is still missing for a difference that is confirmed.
+    open: list[str] = field(default_factory=list)
 
 
-def replay(path: pathlib.Path, engines: Sequence[str]) -> tuple[dict, list[Line]]:
-    """Run the input in ``counterexample.json`` on every engine that can take it."""
+def replay(path: pathlib.Path, engines: Sequence[str]) -> tuple[Bundle, Rerun]:
+    """Run the input in a ``counterexample.json`` or an ``unconfirmed-1.json`` on every engine that can take it."""
     folder = path.parent
     if problems := damaged(folder):
         raise BundleError(f"the evidence was altered: {problems[0]}")
     bundle = read(folder)
-    saved = json.loads(path.read_text())
-    registers = {}
-    for side, party in zip(("left", "right"), bundle.problem.parties, strict=True):
-        entry = {f"{party.label}.{name}": int(value, 16) for name, value in saved[side]["registers at entry"].items()}
-        registers |= entry | {str(party.return_address.param): int(saved[side]["return address"], 16)}
-    inputs = {name: int(value, 16) for name, value in saved["inputs"].items()}
-    # The seed only feeds the contents of unused stack, which must not matter.
-    sample = Sample(saved["test"], FOUND, inputs, bytes.fromhex(saved["contents"]), seed="replay", registers=registers)
-    lines = []
-    for side, party in zip(("left", "right"), bundle.problem.parties, strict=True):
-        setup = prepare(bundle.problem, party, sample)
-        for name in engines:
-            try:
-                seen = ENGINES[name](bundle.problem, party, setup, sample, folder / "functions" / f"{side}.bin")
-            except Skip as reason:
-                lines.append(Line(name, side, f"skipped: {reason}", None))
-                continue
-            shown = _shown(seen, party, bundle.problem.contract.returns)
-            lines.append(Line(name, side, json.dumps(shown), shown == saved[side]["output"]))
-    return saved, lines
+    return bundle, rerun(bundle, engines, path.name)
 
 
-def _shown(seen: Observed, party: Party, returns: int | None) -> dict:
-    if not seen.returned:
-        return {"did not return": seen.detail}
-    found = {}
-    if seen.buffer or returns is None:
-        found["buffer"] = seen.buffer.hex()
-    if returns is not None:
-        found["return value"] = hex(seen.result & mask(returns))
+def rerun(bundle: Bundle, engines: Sequence[str], name: str = COUNTEREXAMPLE) -> Rerun:
+    """Run one of the inputs of a bundle again. If the verdict rests on it, the record has to bear the difference out.
+
+    The record is all that the bundle has about this input, in this file and in every other one.
+    """
+    with _reading(f"cannot read {'the counterexample' if name == COUNTEREXAMPLE else name} in {bundle.folder}"):
+        this = _file(bundle, name)
+        found = Rerun(this.saved, this.sample, problems=_wrong(bundle, this))
+        said = {side: this.saved[side]["output"] for side in SIDES}, this.saved["first difference"]
+        rows = [(row, "was recorded") for row in this.saved["replayed on"]]
+        conflicts = [f"when this was recorded, {against}"] if (against := conflict(this.replays)) else []
+    sound = [] if found.problems else [this]
+    for other in _about_the_same(bundle, this):
+        same = f"{other.name} is about the same input"
+        with _reading(f"{same}, and nobody can read what it says"):
+            wrong = [f"something is wrong there: {what}" for what in _wrong(bundle, other)]
+            wrong = wrong or [what for file in sound for what in _contradictions(file, other)]
+            found.problems += [f"{same}, and {what}" for what in wrong]
+            if not wrong:
+                sound.append(other)
+                rows += [(row, f"{other.name} says, which is about the same input") for row in other.saved["replayed on"] if row["result"] == AGREES]
+            if against := conflict(other.replays):
+                conflicts.append(f"{same}, and there {against}")
+                if this.believed:
+                    found.problems.append(f"it calls the difference confirmed, but {conflicts[-1]}")
+    _run(bundle, engines, found, *said, rows)
+    if conflicts:  # whatever comes out today does not explain what went wrong then
+        found.doubt = "; ".join([*filter(None, [conflict(found.replays)]), *conflicts])
+    if found.doubt:
+        found.open = []
     return found
+
+
+@dataclass(frozen=True)
+class _File:
+    """What a bundle has on record about an input under one name."""
+
+    name: str
+    saved: Mapping
+    sample: Sample
+    #: Whether it calls the difference confirmed, or the verdict rests on it.
+    believed: bool
+
+    @property
+    def replays(self) -> list[Replay]:
+        return replays_in(self.saved)
+
+
+def _file(bundle: Bundle, name: str) -> _File:
+    saved = load_json(bundle.folder / name)
+    believed = saved.get("confirmed") is True or (bundle.result["verdict"], name) == (DIFFERENT, COUNTEREXAMPLE)
+    return _File(name, saved, _sample(bundle, saved), believed)
+
+
+def _about_the_same(bundle: Bundle, this: _File) -> Iterator[_File]:
+    """The other files about the same start. What they and their inputs are called says nothing about that."""
+    for name in bundle.examples:
+        if name != this.name:
+            with _reading(f"nobody can say whether {name} is about the same input"):
+                other = _file(bundle, name)
+                same = _same(bundle, this, other)
+            if same:
+                yield other
+
+
+def _same(bundle: Bundle, one: _File, other: _File) -> bool:
+    """Whether two files are about one start. An old file may leave out registers that its functions do not use. They make no difference."""
+    parties = list(zip(SIDES, bundle.problem.parties, strict=True))
+    there = [(file.saved[side]["registers at entry"], party) for file in (one, other) for side, party in parties]
+    left_out = {f"{party.label}.{name}": 0 for values, party in there for name in party.abi.registers if name not in values}
+    if same_start(bundle.problem, *(replace(file.sample, registers={**file.sample.registers, **left_out}) for file in (one, other))):
+        return True
+    observe(bundle.problem, other.sample, 0)  # raises if its arguments say one thing and its registers another
+    return False
+
+
+@contextlib.contextmanager
+def _reading(otherwise: str) -> Iterator[None]:
+    """Say this if a file lacks something there, or has it in a form that the tool never writes."""
+    try:
+        yield
+    except BundleError:
+        raise
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, AssertionError) as problem:
+        raise BundleError(f"{otherwise}: {type(problem).__name__}: {problem}") from problem
+
+
+def _wrong(bundle: Bundle, file: _File) -> list[str]:
+    """Where a file does not agree with itself, with the programs of its bundle or with result.json. No engine has to run for that."""
+    saved, records = file.saved, file.replays
+    found = [*disorder(saved), *_other_programs(bundle, records), *_listed(bundle, file.name, saved, records)]
+    if saved.get("still open", unwatched(records)) != unwatched(records):
+        found.append("what it calls still open is not what its own replays leave open")
+    against = recorded(saved)
+    if file.believed and not found and against:
+        found.append(f"it calls the difference confirmed, but on its own record {against}")
+    if not file.believed and not against:
+        found.append("it says that nobody has confirmed the difference, but on its own record both sides are confirmed")
+    return found
+
+
+def _contradictions(one: _File, other: _File) -> Iterator[str]:
+    """Where the other file says something else than the first one. Both are about the same two runs, so nothing should be different."""
+    ours, theirs = one.saved, other.saved
+    if theirs["first difference"] != ours["first difference"]:
+        there, here = (json.dumps(saved["first difference"]) for saved in (theirs, ours))
+        yield f"it has another first difference than {one.name}: {there}, and not {here}"
+    for side in SIDES:
+        if wrong := unlike(theirs[side]["output"], ours[side]["output"], f"the one of {one.name}"):
+            yield f"it has another output for the {side} function: {wrong}"
+    for row in (row for row in theirs["replayed on"] if row["result"] == AGREES):
+        for part in (part for mine in ours["replayed on"] for part in retold(row, mine) if part != "output"):  # that one is the output above
+            yield f"its record of {row['engine']} about the {row['side']} function has another entry for {part!r} than the one of {one.name}"
+
+
+def _other_programs(bundle: Bundle, records: Sequence[Replay]) -> Iterator[str]:
+    """Rows of engines that read a program by themselves, but not the one that this bundle is about."""
+    for side, party in zip(SIDES, bundle.problem.parties, strict=True):
+        function = party.function
+        wanted = {"program": getattr(bundle.case, side).sha256, "entry point": hex(function.address)}
+        if function.code:  # an older bundle may not have it
+            wanted["machine code"] = hashlib.sha256(function.code).hexdigest()
+        for then in records:
+            if then.side != side or not then.independent or then.result == SKIPPED:
+                continue
+            if wrong := next((part for part, value in wanted.items() if then.record.get(part) != value), None):
+                what = f"another {wrong} than this bundle" if wrong in then.record else f"nothing for {wrong!r}"
+                yield f"the record of {then.engine} about the {side} function has {what}"
+
+
+def _listed(bundle: Bundle, name: str, saved: Mapping, records: Sequence[Replay]) -> Iterator[str]:
+    """What result.json says about an input in doubt has to be what its own file says. Whoever reads only the result sees the conflict there."""
+    here = {"file": name, "test": saved["test"], "conflict": bool(conflict(records)), "because": saved.get("not confirmed because")}
+    if any(row["file"] == name and row != here for row in bundle.result.get("unconfirmed", [])):
+        yield "result.json does not say the same about it"
+
+
+def _sample(bundle: Bundle, saved: Mapping) -> Sample:
+    """The input as it was saved: arguments, memory, and all registers of both sides. Nothing is made up."""
+    problem, complete = bundle.problem, bundle.result["schema"] > 1
+    registers: dict[str, int] = {}
+    stacks = {}
+    for side, party in zip(SIDES, problem.parties, strict=True):
+        state, there = saved[side], party.abi.registers
+        values = state["registers at entry"]
+        if complete and (missing := sorted(there.keys() - values.keys())):
+            raise ValueError(f"it has no value for {', '.join(missing)} of the {side} function")
+        if unknown := sorted(values.keys() - there.keys()):
+            raise ValueError(f"it has a value for {', '.join(unknown)} of the {side} function, and there is no such register")
+        registers |= {f"{party.label}.{name}": _number(value, there[name], f"{name} of the {side} function") for name, value in values.items()}
+        registers[str(party.return_address.param)] = _number(state["return address"], 64, f"the return address of the {side} function")
+        if complete:
+            stacks[party.label] = rule_from_json(state["every other stack byte"])
+    inputs = {i.name: _number(saved["inputs"][i.name], i.bits, i.name) for i in problem.contract.inputs}
+    if unknown := sorted(saved["inputs"].keys() - inputs.keys()):
+        raise ValueError(f"it has a value for {', '.join(unknown)}, and the contract has no such input")
+    # A bundle of version 1 can lack registers that the function does not use and the contents of unused stack.
+    sample = Sample(saved["test"], FOUND, inputs, seed="replay", registers=registers, stacks=stacks, **memory_from_json(problem, saved))
+    if complete:
+        _all_there(problem, sample, saved.get("regions not shown", {}))
+    return sample
+
+
+def _number(text: str, bits: int, what: str) -> int:
+    try:
+        return number_from_json(text, bits)
+    except ValueError as problem:
+        raise ValueError(f"{what}: {problem}") from problem
+
+
+def _all_there(problem: Problem, sample: Sample, unseen: Mapping[str, Mapping]) -> None:
+    """Every region has its bytes in the file, or a digest of what the rest of the file says about them. No byte is there twice."""
+    memory = public_memory(problem, sample)
+    named = {PUBLIC: [], **{party.label: [return_slot(party, prepare(problem, party, sample))] for party in problem.parties}}
+    for region in problem.contract.regions:
+        place = extent(region, sample.inputs)
+        if region.name in sample.contents:
+            named[PUBLIC].append(place)
+        elif region.name not in unseen:
+            raise ValueError(f"it does not say what {region.name} holds")
+        elif sum_up(memory, place) != unseen[region.name]:
+            raise ValueError(f"the bytes of {region.name} are not the ones that it was about")
+    for name, here in sample.cells.items():
+        if twice := next((address for address in here if any(address in place for place in named[name])), None):
+            raise ValueError(f"it has two entries for the byte at {twice:#x}")
+
+
+def _run(bundle: Bundle, engines: Sequence[str], found: Rerun, outputs: Mapping[str, dict], first: dict, rows: Sequence[tuple[Mapping, str]]) -> None:
+    problem, sample = bundle.problem, found.sample
+    try:
+        pair = observe(problem, sample, BLOCKS)
+    except AssertionError as wrong:
+        found.problems.append(str(wrong))
+        return
+    if pair is None:
+        found.problems.append("the contract does not allow this input")
+        return
+    mismatch: Mismatch | None = compare(problem, pair)
+    if mismatch is None:
+        found.problems.append("the lifted functions do not differ on this input")
+        return
+    if difference_to_json(mismatch) != first:
+        found.problems.append(f"the first difference is {mismatch.what}, and not as recorded")
+    for side, party, trace in zip(SIDES, problem.parties, (pair.left, pair.right), strict=True):
+        if shown(problem, sample, output_of(problem, party, trace)) != outputs[side]:
+            found.problems.append(f"the {side} function leaves something else behind than was recorded")
+    found.replays = replay_on(engines, [bundle.folder / "functions" / f"{side}.bin" for side in SIDES])(problem, sample)
+    for replay in found.replays:
+        now = replay_to_json(problem, sample, replay)
+        for part, where in ((part, where) for then, where in rows for part in retold(then, now)):
+            found.problems.append(f"the run of the {replay.side} function on {replay.engine} has another entry for {part!r} than {where}")
+    found.doubt = doubt(problem, sample, mismatch, found.replays)
+    found.open = [] if found.doubt else unwatched(found.replays)
+
+
+__all__ = ["Rerun", "replay", "rerun"]

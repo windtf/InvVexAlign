@@ -11,11 +11,11 @@ from mutants import CASES, entry
 from samples import SAMPLES
 
 from invexalign.cli import main
-from invexalign.instructions import accepted
+from invexalign.forms import FORMS
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROOFS = ["bitflip-x86", "bitflip-cross"]
-PAGES = ["README.md", "docs/benchmark.md", "docs/mutants.md", "docs/review.md", *(f"proofs/{name}.md" for name in PROOFS)]
+PAGES = ["README.md", "docs/benchmark.md", "docs/mutants.md", "docs/reuse.md", "docs/review.md", *(f"proofs/{name}.md" for name in PROOFS)]
 FENCE = re.compile(r"^```(\w+)(?: from=(\S+))?\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 WORDS = {"seven": 7, "eight": 8, "nine": 9, "twelve": 12}
 
@@ -54,9 +54,16 @@ def test_a_quote_has_whole_lines_in_order():
 
 @pytest.mark.parametrize("name", PROOFS)
 def test_the_committed_proof_still_holds(name, bitwuzla, capsys):
-    assert main(["recheck", str(ROOT / "proofs" / name), "--regenerate"]) == 0
+    assert main(["recheck", str(ROOT / "proofs" / name), "--regenerate", "--case", str(ROOT / "cases" / f"{name}.toml")]) == 0
     said = capsys.readouterr().out
     assert said.startswith("ACCEPTED: EQUIVALENT") and "lifted again and gave the same semantics" in said
+    assert "  equivalence: proved\n  termination: proved\n" in said and f"the one of {ROOT / 'cases' / name}.toml" in said
+
+
+def test_a_flawless_proof_does_not_answer_another_question(capsys):
+    assert main(["recheck", str(ROOT / "proofs" / "bitflip-x86"), "--case", str(ROOT / "cases" / "bitflip-cross.toml")]) == 1
+    said = capsys.readouterr().out
+    assert "another question than the case bitflip-cross. What differs: the binary on the right, " in said and "REJECTED" in said
 
 
 @pytest.mark.parametrize("name", PROOFS)
@@ -119,10 +126,16 @@ def test_the_readme_shows_the_minimal_case():
 
 def test_the_readme_counts_right():
     page = text("README.md")
-    names = re.search(r"(\d+) instruction names on x86-64 and (\d+) on AArch64", page)
-    assert [number(n) for n in names.groups()] == [len(accepted("x86_64")), len(accepted("aarch64"))]
+    said = re.search(r"(\d+) instruction names on x86-64 and (\d+) on AArch64, in ([\d,]+) and ([\d,]+) forms", page)
+    names, forms = ([count(FORMS[isa]) for isa in ("x86_64", "aarch64")] for count in (len, lambda table: sum(map(len, table.values()))))
+    assert [number(n) for n in said.groups()] == names + forms
     samples = re.search(r"the tests run ([\d,]+) small functions", page)
-    assert number(samples[1]) == sum(not sample.refused for isa in SAMPLES for sample in SAMPLES[isa])
+    accepted = {isa: sum(not sample.refused for sample in SAMPLES[isa]) for isa in SAMPLES}
+    assert number(samples[1]) == sum(accepted.values())
+    listed = re.search(r"lists the loads and stores of all ([\d,]+) functions for x86-64", page)
+    assert number(listed[1]) == accepted["x86_64"]
+    code = sum(path.read_text().count("\n") for path in (ROOT / "src" / "invexalign").glob("*.py"))
+    assert number(re.search(r"the ([\d,]+) lines of Python here", page)[1]) == code // 1000 * 1000
 
 
 @pytest.mark.parametrize("page", PAGES)
@@ -169,3 +182,37 @@ def test_the_benchmark_covers_every_case():
     page = text("docs/benchmark.md")
     rows = tomllib.loads(text("tests/matrix.toml"))
     assert set(re.findall(r"^\| `([\w-]+)` \| T\d+ ", page, re.MULTILINE)) == set(rows)
+
+
+# ------------------------------------------------------------------- libraries
+
+
+def test_the_page_about_libraries_counts_right():
+    page = text("docs/reuse.md")
+    sizes = dict(re.findall(r"`(\w+\.py)`, (\d+) lines", page))
+    assert len(sizes) >= 9
+    for name, lines in sizes.items():
+        code = (ROOT / "src" / "invexalign" / name).read_text()
+        if name == "graph.py":
+            code = code[code.index("def components(") :].split("\n\n\n")[0] + "\n"
+        assert code.count("\n") == int(lines), name
+    trial = json.loads(text("docs/binding.json"))
+    flips, vectors = [p for p in trial["proofs"] if "bitflip" in p["proof"]], [p for p in trial["proofs"] if p["proof"] == "s000-gcc"]
+    rows = dict(re.findall(r"^\| ([^|`]+?) \| ([^|]+? \| [^|]+?) \|$", page, re.MULTILINE))
+
+    def row(name: str) -> list[int]:
+        return [number(cell) for cell in rows[name].split(" | ")]
+
+    assert row("Obligations") == [sum(p["obligations"] for p in some) for some in (flips, vectors)]
+    for name, key in (
+        ("that are the same term after simplification", "identical"),
+        ("that the library proves equivalent", "equivalent"),
+        ("that differ", "different"),
+    ):
+        assert row(f"Assertions {name}") == [sum(p["assertions"][key] for p in some) for some in (flips, vectors)]
+    tried = trial["exercises"]["input that is not a query"]
+    assert (tried["tried"], len(tried["accepted by the library"]), tried["accepted by our reader"]) == (12, 7, [])
+    unstable = [p["proof"] for p in trial["proofs"] if not p["the same text in a new process"]["theirs"]]
+    assert len(unstable) == 2 and all(p["the same text in a new process"]["ours"] for p in trial["proofs"])
+    corrections = (ROOT / "tools" / "registers.py").read_text()
+    assert "Eight corrections" in page and all(name in corrections for name in ("spl", "sih", '"xsp": "sp"'))

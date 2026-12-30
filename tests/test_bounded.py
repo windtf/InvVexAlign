@@ -9,9 +9,10 @@ from angr.sim_manager import SimulationManager
 
 from invexalign.bounded import LOSSY
 from invexalign.case import MemoryPlan, load
+from invexalign.confirm import AGREES
 from invexalign.run import run
 from invexalign.solver import UNSAT
-from invexalign.verify import AGREES, DIFFERENT, EQUIVALENT, UNDECIDED
+from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED
 
 CASES = pathlib.Path(__file__).resolve().parents[1] / "cases"
 
@@ -101,7 +102,7 @@ def test_right_pairs_agree_here_too_but_are_not_proved(name, bitwuzla):
 def test_mutants_are_told_apart_and_replayed(name, bitwuzla):
     outcome = run(bounded(name), bitwuzla)
     assert outcome.verdict == DIFFERENT
-    assert {r["result"] for r in outcome.counterexample.replays} == {AGREES}
+    assert {r.result for r in outcome.counterexample.replays} == {AGREES}
 
 
 @pytest.mark.parametrize(

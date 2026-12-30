@@ -19,6 +19,7 @@ from invexalign import verify as verify_module
 from invexalign.bundle import write
 from invexalign.case import CaseError, load
 from invexalign.cli import main
+from invexalign.confirm import AGREES
 from invexalign.contract import Fact, Problem
 from invexalign.graph import START, Edge, make_graph, structural_problems
 from invexalign.machine import PUBLIC
@@ -28,7 +29,7 @@ from invexalign.rules import Rules, loops_without_rank
 from invexalign.run import run
 from invexalign.solver import SAT
 from invexalign.terms import bv, low, ne, sub, var
-from invexalign.verify import AGREES, DIFFERENT, EQUIVALENT, UNDECIDED, Settings, check, verify
+from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED, Settings, check, verify
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CASES = ROOT / "cases"
@@ -108,7 +109,7 @@ def test_a_proof_is_complete_and_stands_on_its_own(results, bitwuzla, name):
     assert attempt.terminates and loops_without_rank(attempt.graph, attempt.ranks) == []
     report = recheck(folder, bitwuzla)
     assert report.problems == []
-    assert report.confirmed == report.queries == len(attempt.checked)
+    assert report.reproduced == report.discharged == report.queries == len(attempt.checked)
 
 
 @pytest.mark.parametrize("name", BITFLIPS)
@@ -168,8 +169,8 @@ def entries(attempt) -> dict[Edge, set[int]]:
 def test_a_difference_is_replayed_from_function_entry(results, name, capsys):
     outcome, folder = results(name)
     replays = outcome.counterexample.replays
-    assert {(r["engine"], r["side"]) for r in replays} == {(e, s) for e in ("lifted", "unicorn") for s in ("left", "right")}
-    assert {r["result"] for r in replays} == {AGREES}
+    assert {(r.engine, r.side) for r in replays} == {(e, s) for e in ("lifted", "unicorn") for s in ("left", "right")}
+    assert {r.result for r in replays} == {AGREES}
     native = ["--native"] if platform.machine() == "x86_64" and platform.system() == "Linux" else []
     assert main(["replay", str(folder / "counterexample.json"), *native]) == 0
     text = capsys.readouterr().out

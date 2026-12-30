@@ -97,7 +97,14 @@ checks = ["tests/test_parity_checker.py::test_the_first_run_that_counts_is_repor
 gate = "R"
 due = "M2"
 needs = "Both sides of s112-llvm agree with an independent engine at counts 0, 1 and 15, on addresses, widths, outputs and untouched bytes. A load reads the right array, and sees an earlier store to the same address. A moved base, guessed contents and an omitted output fail."
-checks = []
+checks = [
+    "tests/test_memory.py::test_the_scalar_kernel_agrees_with_its_source_and_two_engines",
+    "tests/test_memory.py::test_a_load_reads_the_initial_contents_of_the_right_array",
+    "tests/test_memory.py::test_a_load_sees_the_store_before_it",
+    "tests/test_memory.py::test_a_moved_array_is_noticed",
+    "tests/test_memory.py::test_guessed_contents_are_noticed",
+    "tests/test_memory.py::test_a_missing_output_is_noticed",
+]
 
 [conditions."2-prs"]
 gate = "R"
@@ -332,7 +339,13 @@ checks = [
 gate = "R"
 due = "M2"
 needs = "The case for InvVexAlign comes from the same record, and reading it back gives the same theorem."
-checks = []
+checks = [
+    "tests/test_parity_cases.py::test_the_files_are_what_the_records_say",
+    "tests/test_parity_cases.py::test_every_claim_carries_over",
+    "tests/test_parity_cases.py::test_the_record_shows_what_was_asked",
+    "tests/test_parity_cases.py::test_a_weaker_claim_does_not_carry_over",
+    "tests/test_parity_cases.py::test_the_same_claim_in_another_file_does",
+]
 
 [conditions."4.1-inconsistent"]
 gate = "R"
@@ -347,7 +360,11 @@ checks = [
 gate = "R"
 due = "M3"
 needs = "There are three profiles. historical has to be asked for, strict is the default of the command line, diagnostic never counts."
-checks = []
+checks = [
+    "tests/test_parity_cases.py::test_a_case_that_does_not_choose_a_profile_gets_the_strict_one",
+    "tests/test_parity_cases.py::test_a_case_says_what_is_compared_and_nothing_about_how",
+    "tests/test_bounded.py::test_right_pairs_agree_here_too_but_are_not_proved",
+]
 
 [conditions."4.1-fields"]
 gate = "R"
@@ -445,7 +462,16 @@ checks = []
 gate = "R"
 due = "M2"
 needs = "ELF files are read by pyelftools and loaded by CLE. Fixed and relocatable images, zero-filled tails, symbol bounds, read-only data, broken offsets and a load bias are tested, and the bytes that a replay uses are compared with the image."
-checks = []
+checks = [
+    "tests/test_libraries.py::test_only_one_module_reads_elf_files",
+    "tests/test_libraries.py::test_the_two_users_of_an_image_see_the_same_bytes",
+    "tests/test_libraries.py::test_an_elf_reader_that_forgets_a_segment_is_noticed",
+    "tests/test_replay.py::test_an_executable_stays_where_it_was_linked",
+    "tests/test_replay.py::test_a_relocatable_image_moves_as_a_whole",
+    "tests/test_replay.py::test_what_only_a_full_loader_fills_in_has_no_known_value",
+    "tests/test_lift.py::test_a_missing_file_a_wrong_file_and_a_wrong_isa_are_errors",
+    "tests/test_lift.py::test_a_symbol_that_is_not_there_is_an_error",
+]
 
 [conditions."5.1-decoding"]
 gate = "R"
@@ -457,25 +483,44 @@ checks = ["tests/test_parity_listing.py"]
 gate = "R"
 due = "M2"
 needs = "One register layout, generated from archinfo, serves lifting, states, contracts, traces, files and replay. Drift is noticed, and missing or conflicting data is refused."
-checks = []
+checks = [
+    "tests/test_libraries.py::test_the_register_table_is_what_archinfo_says",
+    "tests/test_libraries.py::test_other_metadata_makes_another_table_or_none",
+    "tests/test_libraries.py::test_metadata_that_moved_a_register_stops_the_verifier",
+]
 
 [conditions."5.1-vex"]
 gate = "R"
 due = "M2"
 needs = "Code is lifted by PyVEX and executed by angr's VEX engine with Claripy. Encodings with the same operation share one path. Unsupported effects are refused."
-checks = []
+checks = [
+    "tests/test_operations.py::test_angr_and_our_definitions_agree_on_every_vector_operation",
+    "tests/test_operations.py::test_angr_knows_the_helper_that_multiplies_and_adds",
+    "tests/test_operations.py::test_each_of_our_operations_is_missing_in_angr_or_wrong_there",
+    "tests/test_operations.py::test_where_angr_is_wrong_about_floating_point",
+    "tests/test_libraries.py::test_vex_code_that_means_nothing_to_us_stops_the_verifier",
+    "tests/test_instructions.py::test_lifted_code_does_what_a_machine_does",
+    "tests/test_instructions.py::test_it_says_why_it_refuses",
+]
 
 [conditions."5.1-graphs"]
 gate = "R"
 due = "M2"
 needs = "Reachability, components and cycles come from NetworkX in the search. Self-loops, nested components, parallel edges, empty paths and several exits are tested."
-checks = []
+checks = [
+    "tests/test_loops.py::test_both_find_the_same_loops",
+    "tests/test_loops.py::test_both_find_the_same_loops_in_random_graphs",
+    "tests/test_loops.py::test_a_side_that_stands_still_does_not_hide_a_loop",
+    "tests/test_loops.py::test_loops_of_a_function",
+    "tests/test_loops.py::test_a_rank_only_counts_for_a_loop_that_it_covers",
+    "tests/test_loops.py::test_the_checker_loads_neither_the_search_nor_any_package",
+]
 
 [conditions."5.1-smt"]
 gate = "R"
 due = "M2"
 needs = "Terms, parsing and printing have one production path each, chosen by the experiment of 5.2."
-checks = []
+checks = ["tests/test_smtlib.py", "tests/test_terms.py", "tests/test_binding.py::test_both_ways_ask_the_same_questions"]
 
 [conditions."5.1-records"]
 gate = "R"
@@ -487,25 +532,25 @@ checks = []
 gate = "R"
 due = "M2"
 needs = "An official Bitwuzla binding for Python is pinned, and its terms, arrays, substitution, parsing, models and export are tried."
-checks = []
+checks = ["tests/test_binding.py"]
 
 [conditions."5.2.2"]
 gate = "R"
 due = "M2"
 needs = "An alternative on the binding covers a complete bit-flip proof, the mixed-width heap step with its wrong mask, and the vector step."
-checks = []
+checks = ["tests/test_binding.py::test_the_saved_trial_covers_both_proofs_and_a_vector_step", "tests/test_binding.py::test_both_ways_ask_the_same_questions"]
 
 [conditions."5.2.3"]
 gate = "R"
 due = "M2"
 needs = "Both ways are compared from the same facts, by structure or by implication both ways, with times, memory, sizes and the code that would remain."
-checks = []
+checks = ["tests/test_binding.py::test_the_saved_trial_covers_both_proofs_and_a_vector_step", "tests/test_binding.py::test_a_wrong_formula_counts_as_different"]
 
 [conditions."5.2.4"]
 gate = "R"
 due = "M2"
 needs = "Each responsibility goes to the library where it passes, and the old production path is removed."
-checks = []
+checks = ["tests/test_docs.py::test_the_page_about_libraries_counts_right", "tests/test_docs.py::test_what_a_page_names_exists"]
 
 [conditions."5.2.5"]
 gate = "R"
@@ -517,20 +562,29 @@ checks = ["tests/test_matrix.py::test_the_evidence_is_enough_without_angr_or_z3"
 gate = "R"
 due = "M2"
 needs = "docs/reuse.md has an entry for each row of 5.1 and for each general subsystem that was added or kept, with the reason and the condition for looking again."
-checks = []
+checks = ["tests/test_docs.py::test_the_page_about_libraries_counts_right", "tests/test_docs.py::test_what_a_page_names_exists"]
 review = "each retained exception"
 
 [conditions."5.3-no-fallback"]
 gate = "R"
 due = "M2"
 needs = "With a broken decoder or broken register data, the command line and the manifest fail instead of falling back."
-checks = []
+checks = [
+    "tests/test_libraries.py::test_without_an_elf_reader_there_is_no_manifest",
+    "tests/test_libraries.py::test_without_an_elf_reader_nothing_is_replayed",
+    "tests/test_libraries.py::test_a_decoder_that_drops_an_instruction_spoils_the_manifest",
+    "tests/test_libraries.py::test_a_decoder_that_drops_an_instruction_stops_the_verifier",
+    "tests/test_libraries.py::test_a_decoder_that_names_another_instruction_does_not_agree_with_vex",
+    "tests/test_libraries.py::test_metadata_that_moved_a_register_stops_the_verifier",
+    "tests/test_libraries.py::test_a_failing_lifter_is_no_verdict",
+    "tests/test_libraries.py::test_without_networkx_nothing_is_found",
+]
 
 [conditions."5.3-extras"]
 gate = "R"
 due = "M2"
 needs = "Direct dependencies are declared in the extras that use them, each extra works in an installation of its own, and the base package can recheck."
-checks = []
+checks = ["tests/test_libraries.py::test_each_part_declares_the_packages_that_it_loads", "make extras"]
 
 [conditions."5.3-prepare"]
 gate = "R"
@@ -544,32 +598,68 @@ checks = ["make parity-prepare"]
 gate = "R"
 due = "M2"
 needs = "The bytes that are decoded are the bytes that are lifted, and every effect and exit is accounted for."
-checks = ["tests/test_bounded.py::test_a_path_that_angr_forgets_is_noticed", "tests/test_matrix.py::test_a_lost_successor_blocks_the_claim"]
-missing = "a comparison of the bytes that are lifted with the bytes that are decoded"
+checks = [
+    "tests/test_effects.py::test_all_59_comparisons_are_here",
+    "tests/test_effects.py::test_every_byte_is_decoded_once_and_lifted_once",
+    "tests/test_effects.py::test_every_way_out_is_there",
+    "tests/test_bounded.py::test_a_path_that_angr_forgets_is_noticed",
+    "tests/test_matrix.py::test_a_lost_successor_blocks_the_claim",
+]
 
 [conditions."6.1.2"]
 gate = "R"
 due = "M2"
 needs = "What may be proved depends on checked VEX effects, not on a list of mnemonics alone."
-checks = []
+checks = [
+    "tests/test_instructions.py::test_lifted_code_does_what_a_machine_does",
+    "tests/test_instructions.py::test_some_instruction_answers_for_every_form",
+    "tests/test_instructions.py::test_the_accepted_forms_are_those_that_samples_contain",
+    "tests/test_instructions.py::test_a_misaligned_address_is_a_fault",
+    "tests/test_instructions.py::test_an_operand_in_memory_is_as_wide_as_the_lifter_says",
+    "tests/test_instructions.py::test_it_says_why_it_refuses",
+    "tests/test_libraries.py::test_a_decoder_that_names_another_instruction_does_not_agree_with_vex",
+    "tests/test_libraries.py::test_vex_code_that_means_nothing_to_us_stops_the_verifier",
+    "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "tests/test_constants.py::test_a_fault_that_only_vex_knows_of_is_refused",
+    "tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent",
+]
 
 [conditions."6.1.3"]
 gate = "R"
 due = "M2"
 needs = "Every value has its own width, from the lifter to the files. A wide register and its parts share one state."
-checks = []
+checks = [
+    "tests/test_effects.py::test_a_register_and_its_parts_have_one_state",
+    "tests/test_effects.py::test_no_term_of_a_kernel_forgets_its_width",
+    "tests/test_machine.py::test_saved_functions_read_back_the_same",
+    "tests/test_libraries.py::test_metadata_that_moved_a_register_stops_the_verifier",
+    "tests/test_encodings.py::test_movss_between_registers_keeps_the_upper_lanes",
+]
 
 [conditions."6.1.4"]
 gate = "R"
 due = "M2"
 needs = "Entry and return masks of both ABIs cover vector registers and partial obligations, and unspecified state is never zero."
-checks = []
+checks = [
+    "tests/test_contract.py::test_the_two_calling_conventions",
+    "tests/test_contract.py::test_nothing_is_assumed_about_the_upper_half_of_a_32_bit_argument",
+    "tests/test_machine.py::test_unwritten_registers_are_the_same_symbol_everywhere",
+    "tests/test_machine.py::test_junk_in_unspecified_registers_differs_between_the_two_sides",
+    "tests/test_frames.py::test_a_register_that_was_saved_is_intact",
+    "tests/test_frames.py::test_a_register_that_the_caller_relies_on_has_to_survive",
+    "tests/test_frames.py::test_a_register_that_nobody_relies_on_may_change",
+    "tests/test_frames.py::test_the_registers_of_the_caller_are_those_of_the_calling_conventions",
+]
 
 [conditions."6.1.5"]
 gate = "R"
 due = "M2"
 needs = "An unsupported effect is recorded with side, symbol, addresses, bytes, operands, IR, guard and reason, and ignored only if a solver shows that it cannot happen."
-checks = []
+checks = [
+    "tests/test_effects.py::test_an_unsupported_instruction_is_written_down",
+    "tests/test_effects.py::test_an_unsupported_instruction_that_can_be_reached_blocks_the_claim",
+    "tests/test_effects.py::test_an_unsupported_instruction_is_only_ignored_if_the_solver_says_that_nothing_gets_there",
+]
 
 [conditions."6.1-floats"]
 gate = "R"
@@ -581,19 +671,38 @@ checks = []
 gate = "R"
 due = "M2"
 needs = "The replay maps an image with one bias, zero for a fixed one. s000 is fetched at 0x603066 and 0x6030b0, and a rebased relocatable image works too."
-checks = []
+checks = [
+    "tests/test_replay.py::test_an_executable_stays_where_it_was_linked",
+    "tests/test_replay.py::test_the_first_instruction_of_s000_is_fetched_at_its_linked_address",
+    "tests/test_replay.py::test_a_relocatable_image_moves_as_a_whole",
+    "tests/test_replay.py::test_the_old_loader_is_caught",
+    "tests/test_replay.py::test_a_pointer_in_a_moved_image_moves_with_it",
+]
 
 [conditions."6.2-independent"]
 gate = "R"
 due = "M2"
 needs = "The bytes and accesses of the independent engine are compared with the image and the contract. A relocation or address it cannot handle is a failure to replay."
-checks = []
+checks = [
+    "tests/test_replay.py::test_every_access_of_the_engine_is_held_against_image_and_contract",
+    "tests/test_replay.py::test_a_changed_constant_contradicts_the_lifted_code",
+    "tests/test_replay.py::test_what_only_a_full_loader_fills_in_has_no_known_value",
+    "tests/test_replay.py::test_an_engine_that_is_not_independent_does_not_count",
+    "tests/test_replay.py::test_an_address_that_an_engine_does_not_have_confirms_nothing",
+    "tests/test_replay.py::test_other_code_is_not_run",
+]
 
 [conditions."6.3-regions"]
 gate = "R"
 due = "M2"
-needs = "At least five writable arrays with arbitrary overlap, fixed globals, constants that share a page with data, and symbolic sizes. File zeros say nothing about the contents of an array."
-checks = []
+needs = "At least five writable arrays with arbitrary overlap, fixed globals, constants that share a page with data or are read through an index, and symbolic sizes. File zeros say nothing about the contents of an array."
+checks = [
+    "tests/test_memory.py::test_five_arrays_are_proved",
+    "tests/test_memory.py::test_constants_and_variables_share_a_page",
+    "tests/test_memory.py::test_variables_next_to_constants_are_proved",
+    "tests/test_memory.py::test_the_file_does_not_say_what_a_variable_holds",
+    "tests/test_memory.py::test_a_displacement_does_not_say_which_array_an_access_is_about",
+]
 
 [conditions."6.3-addresses"]
 gate = "R"
@@ -611,14 +720,27 @@ checks = [
 gate = "R"
 due = "M2"
 needs = "Bounds are computed in enough bits that the check itself cannot wrap."
-checks = ["tests/test_contract.py::test_extent_arithmetic_is_done_in_65_bits", "tests/test_contract.py::test_which_buffers_the_contract_allows"]
-missing = "regions at fixed addresses, and elements wider than four bytes"
+checks = [
+    "tests/test_contract.py::test_extent_arithmetic_is_done_in_65_bits",
+    "tests/test_contract.py::test_which_buffers_the_contract_allows",
+    "tests/test_contract.py::test_every_stride_covers_exactly_its_bytes",
+    "tests/test_contract.py::test_two_regions_are_apart_if_and_only_if_they_share_no_byte",
+    "tests/test_contract.py::test_two_regions_are_apart_if_one_ends_before_the_other_begins",
+    "tests/test_memory.py::test_a_store_may_cross_into_the_next_array_but_not_into_constants",
+    "tests/test_memory.py::test_an_array_may_end_right_before_the_last_word_of_memory",
+]
 
 [conditions."6.3-prefixes"]
 gate = "R"
 due = "M3"
 needs = "Each access is justified by what is known before it, and two accesses at one address of code are two events."
-checks = []
+checks = [
+    "tests/test_memory.py::test_a_later_check_does_not_excuse_an_earlier_load",
+    "tests/test_memory.py::test_the_check_before_a_load_does",
+    "tests/test_memory.py::test_a_question_about_a_load_mentions_nothing_that_happens_later",
+    "tests/test_memory.py::test_an_access_that_is_skipped_neither_happens_nor_faults",
+    "tests/test_memory.py::test_one_instruction_with_two_accesses",
+]
 
 [conditions."6.3-stack"]
 gate = "R"
@@ -636,7 +758,11 @@ checks = []
 gate = "R"
 due = "M3"
 needs = "Observed memory is equal at an arbitrary address, and a delayed store is tracked until both sides agree again."
-checks = []
+checks = [
+    "tests/test_memory.py::test_a_lost_store_is_found",
+    "tests/test_memory.py::test_a_total_that_lies_in_the_array_it_adds_up",
+    "tests/test_memory.py::test_memory_is_compared_at_every_address",
+]
 
 # ------------------------------------------------------------- 7, first vector proof
 
@@ -731,7 +857,15 @@ missing = "a test that the final set is checked from scratch"
 gate = "R"
 due = "M4"
 needs = "Entry, semantics, prefix safety, coverage, preservation, progress, exit and frame are proved for every accepted graph, from arbitrary states."
-checks = ["tests/test_proof.py::test_every_kind_of_obligation_is_present_and_holds"]
+checks = [
+    "tests/test_proof.py::test_every_kind_of_obligation_is_present_and_holds",
+    "tests/test_r10.py::test_r10_2_and_4_a_proof_without_a_graph_is_refused",
+    "tests/test_r10.py::test_r10_3_a_graph_that_no_run_enters_is_refused",
+    "tests/test_r10.py::test_r10_3_a_name_a_target_or_an_island_is_no_beginning",
+    "tests/test_r10.py::test_r10_3_a_way_on_that_the_graph_leaves_out_is_found",
+    "tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof",
+    "tests/test_r10.py::test_r10_6_an_intact_proof_is_accepted",
+]
 missing = "frame and access checks for several regions"
 
 [conditions."8.2-progress"]
@@ -787,8 +921,18 @@ checks = []
 [conditions."9.1-verdicts"]
 gate = "R"
 due = "M2"
-needs = "Exit codes 0, 1, 2 and 3 keep their meaning, and execution, verdict, scope, replay and eligibility are separate values."
-checks = []
+needs = """Exit codes 0, 1, 2 and 3 keep their meaning, and execution, verdict, scope, replay and eligibility are separate values. \
+A difference needs one legal entry state, two programs that return normally, and an observable mismatch that independent runs confirm on both sides."""
+checks = [
+    "tests/test_bundle.py::test_the_result_keeps_the_two_claims_apart",
+    "tests/test_bundle.py::test_recheck_on_the_command_line",
+    "tests/test_bundle.py::test_a_missing_solver_is_an_error_and_not_a_verdict",
+    "tests/test_bundle.py::test_an_undecided_run_leaves_evidence_too",
+    "tests/test_matrix.py::test_a_misspelt_case_is_refused",
+    "tests/test_case.py::test_a_wrong_case_is_refused_with_a_useful_message",
+    "tests/test_contract.py::test_without_an_output_nothing_is_proved",
+    "tests/test_contract.py::test_an_empty_buffer_stays_part_of_the_proof",
+]
 
 [conditions."9.1-states"]
 gate = "R"
@@ -802,32 +946,126 @@ checks = [
 [conditions."9.2.1"]
 gate = "R"
 due = "M2"
-needs = "A counterexample is one legal entry state, checked against every precondition on both sides."
-checks = []
+needs = "A counterexample is one legal entry state, rebuilt in full and checked against every precondition on both sides. A countermodel of an induction step is not one."
+checks = [
+    "tests/test_replay.py::test_the_solver_finds_an_input_that_needs_a_byte_beyond_the_first_24",
+    "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes",
+    "tests/test_replay.py::test_the_untouched_witness_is_confirmed_again",
+]
 
 [conditions."9.2.2"]
 gate = "R"
 due = "M2"
-needs = "A witness has every byte that the runs and the comparison need, and never fills one in silently."
-checks = []
+needs = "A witness has every byte that the runs and the comparison need, and never fills one in silently. Large inputs have a digest and a rule that makes them."
+checks = [
+    "tests/test_replay.py::test_a_strict_witness_need_not_say_what_nobody_may_read",
+    "tests/test_replay.py::test_a_historical_witness_has_to_say_what_every_other_byte_holds",
+    "tests/test_replay.py::test_a_region_that_is_too_large_to_show_has_a_digest",
+    "tests/test_replay.py::test_the_solver_finds_an_input_that_needs_a_byte_beyond_the_first_24",
+]
 
 [conditions."9.2.3"]
 gate = "R"
 due = "M2"
-needs = "Independent engines run both images from their entries, and their two outputs are compared with each other."
-checks = []
+needs = """Independent engines run both images from their entries. Both runs have to return normally and to agree with what was reported about their side. \
+Then their two outputs are compared with each other, in a fixed order. \
+The record names engine, version, side, mapping, accesses, status, outputs and the first difference. \
+The accesses have an address, a width, a direction and an order, and nothing about them comes from the lifted code. \
+Where they are missing, the result of the run counts, and the evidence says that they are still open."""
+checks = [
+    "tests/test_replay.py::test_the_outputs_of_the_engines_are_compared_with_each_other",
+    "tests/test_replay.py::test_the_record_of_each_run_names_engine_program_layout_and_accesses",
+    "tests/test_replay.py::test_every_access_of_the_engine_is_held_against_image_and_contract",
+    "tests/test_replay.py::test_the_control_is_confirmed",
+    "tests/test_replay.py::test_what_is_still_open_after_a_difference_is_confirmed",
+    "tests/test_replay.py::test_a_function_that_goes_another_way_while_it_is_watched_confirms_nothing",
+    "tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed",
+    "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed",
+    "tests/test_unseen.py::test_it_is_noticed_even_where_every_address_is_allowed",
+    "tests/test_unseen.py::test_a_native_run_alone_does_not_confirm_such_a_difference",
+    "tests/test_unseen.py::test_the_evidence_lists_every_load_and_store",
+    "tests/test_unseen.py::test_without_such_a_list_the_evidence_says_what_is_missing",
+    "tests/test_tracing.py::test_what_an_instruction_loads_and_stores",
+    "tests/test_tracing.py::test_the_lifted_code_makes_the_same_accesses",
+    "tests/test_tracing.py::test_the_processor_contradicts_a_wrong_account",
+    "tests/test_r11.py::test_r11_2_another_result_while_it_is_watched_blocks_the_input",
+    "tests/test_r11.py::test_r11_3_another_byte_in_memory",
+    "tests/test_r11.py::test_r11_3_it_returned_and_then_a_signal_ends_it",
+    "tests/test_r11.py::test_r11_3_two_watched_runs_do_not_agree",
+    "tests/test_r11.py::test_r11_3_the_processor_contradicts_the_account_of_an_instruction",
+    "tests/test_saved_witness.py::test_a2_one_bit_of_a_saved_result",
+    "tests/test_saved_witness.py::test_a3_a_saved_result_that_is_not_complete",
+]
 
 [conditions."9.2.4"]
 gate = "R"
 due = "M2"
-needs = "Without a positive independent result for each side there is no difference."
-checks = []
+needs = """Without a positive independent result for each side there is no difference. No engine, two lifted runs, a skipped side, a missing byte, \
+a wrong mapping, a trap or a run that does not return cannot establish one, and a conflicting result blocks it. \
+Then the verdict is UNKNOWN and the candidate is kept, unless another complete witness is confirmed. \
+A safety violation, a failed invariant or a timeout is no counterexample."""
+checks = [
+    "tests/test_replay.py::test_a_difference_needs_an_independent_run_of_each_side",
+    "tests/test_replay.py::test_the_two_sides_may_be_confirmed_by_different_engines",
+    "tests/test_replay.py::test_an_engine_that_is_not_independent_does_not_count",
+    "tests/test_replay.py::test_an_address_that_an_engine_does_not_have_confirms_nothing",
+    "tests/test_replay.py::test_a_second_input_can_be_confirmed_after_the_first_was_not",
+    "tests/test_r11.py::test_r11_1_a_real_difference_is_confirmed",
+    "tests/test_r11.py::test_r11_2_with_no_other_input_the_verdict_is_unknown",
+    "tests/test_r11.py::test_r11_4_without_a_trace_the_evidence_stays_open",
+    "tests/test_saved_witness.py::test_a4_an_engine_that_was_really_skipped_changes_nothing",
+    "tests/test_saved_witness.py::test_a5_the_tool_does_not_try_an_input_again_under_another_name",
+    "tests/test_sibling_replay.py::test_a5a_a_fresh_agreement_does_not_settle_a_recorded_conflict",
+    "tests/test_sibling_replay.py::test_a5a_a_conflict_that_the_tool_itself_wrote_down",
+    "tests/test_sibling_replay.py::test_a5a_wherever_the_conflict_stands",
+    "tests/test_sibling_replay.py::test_a5a_names_and_the_order_of_rows_do_not_matter",
+    "tests/test_sibling_replay.py::test_a5a_one_function_was_on_record_already",
+    "tests/test_sibling_replay.py::test_a5a_the_same_start_in_other_words",
+    "tests/test_sibling_replay.py::test_a5a_a_register_that_an_old_file_leaves_out",
+    "tests/test_sibling_replay.py::test_a5a_every_conflict_is_named",
+    "tests/test_sibling_replay.py::test_a5a_the_conflict_is_the_reason_even_if_nothing_can_run_today",
+    "tests/test_sibling_replay.py::test_a5a_the_file_with_the_conflict_stays_in_doubt",
+    "tests/test_sibling_replay.py::test_a5a_another_input_is_confirmed_next_to_the_conflict",
+    "tests/test_sibling_replay.py::test_a5a_a_conflict_still_stands_against_a_claim_on_record",
+    "tests/test_sibling_replay.py::test_a5b_a_partial_record_changes_nothing",
+]
 
 [conditions."9.2.5"]
 gate = "R"
 due = "M3"
-needs = "A full recheck executes the saved witness again and rejects one that was altered."
-checks = []
+needs = "A full recheck executes the saved witness again. It rejects a changed witness, a wrong observable, a wrong first difference and a missing byte."
+checks = [
+    "tests/test_replay.py::test_the_untouched_witness_is_confirmed_again",
+    "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes",
+    "tests/test_replay.py::test_an_altered_list_of_the_processor_is_rejected_when_it_runs_again",
+    "tests/test_replay.py::test_a_clean_python_leaves_the_difference_open",
+    "tests/test_r11.py::test_r11_5_the_genuine_evidence_is_confirmed_again",
+    "tests/test_r11.py::test_r11_5_a_fresh_contradiction_withdraws_the_confirmation",
+    "tests/test_r11.py::test_r11_5_a_saved_conflict_does_not_support_the_verdict",
+    "tests/test_r11.py::test_r11_5_a_conflict_that_the_writer_recorded_stays",
+    "tests/test_saved_witness.py::test_a1_the_intact_witness_is_confirmed",
+    "tests/test_saved_witness.py::test_a2_one_bit_of_a_saved_result",
+    "tests/test_saved_witness.py::test_a3_a_saved_result_that_is_not_complete",
+    "tests/test_saved_witness.py::test_a3_what_every_row_lacks_is_missing_all_the_same",
+    "tests/test_saved_witness.py::test_a4_a_row_that_no_run_can_leave_behind",
+    "tests/test_saved_witness.py::test_a5_another_name_does_not_make_another_input",
+    "tests/test_saved_witness.py::test_a5_an_input_in_words_that_the_tool_never_writes",
+    "tests/test_saved_witness.py::test_a5_the_witness_itself_in_such_words",
+    "tests/test_saved_witness.py::test_a5_the_rule_for_the_stack_is_the_one_on_record",
+    "tests/test_saved_witness.py::test_a5_another_input_still_decides",
+    "tests/test_saved_witness.py::test_the_script_of_the_review_finds_no_fault",
+    "tests/test_sibling_replay.py::test_a5b_one_bit_of_a_saved_agreement_in_another_file",
+    "tests/test_sibling_replay.py::test_a5b_a_row_there_that_no_run_can_leave_behind",
+    "tests/test_sibling_replay.py::test_a5b_wherever_the_wrong_row_stands",
+    "tests/test_sibling_replay.py::test_a5b_two_files_that_tell_different_stories",
+    "tests/test_sibling_replay.py::test_a5b_a_load_that_only_a_run_today_can_refute",
+    "tests/test_sibling_replay.py::test_a5b_the_result_says_something_else_about_the_other_file",
+    "tests/test_sibling_replay.py::test_a5b_a_start_that_nobody_can_read",
+    "tests/test_sibling_replay.py::test_a5b_a_partial_record_changes_nothing",
+    "tests/test_sibling_replay.py::test_a5b_the_changed_file_itself_is_refused",
+    "tests/test_sibling_replay.py::test_a5b_a_wrong_row_about_another_input_changes_nothing",
+    "tests/test_sibling_replay.py::test_the_second_script_of_the_review_finds_no_fault",
+]
 
 [conditions."9.3-bundle"]
 gate = "R"
@@ -839,20 +1077,46 @@ checks = []
 gate = "R"
 due = "M4"
 needs = "What a bundle has to show is pinned outside of it."
-checks = []
+checks = [
+    "tests/test_recheck.py::test_a_bundle_is_held_against_the_case_that_somebody_asked_about",
+    "tests/test_recheck.py::test_every_part_of_the_question_counts",
+]
+missing = "the pins of the release, and a run of each comparison that is held against them"
 
 [conditions."9.4-clean"]
 gate = "R"
 due = "M3"
 needs = "The clean recheck rebuilds each expected query, matches them one to one with the saved ones, and runs them all."
-checks = ["tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest"]
-missing = "an exact match between the expected queries and the files in the bundle"
+checks = [
+    "tests/test_bundle.py::test_an_untouched_bundle_is_accepted",
+    "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest",
+    "tests/test_bundle.py::test_the_manifest_covers_every_file",
+    "tests/test_bundle.py::test_a_bundle_that_is_not_understood_is_not_accepted",
+    "tests/test_bundle.py::test_the_first_version_can_still_be_read",
+    "tests/test_recheck.py::test_the_real_proof_shows_all_that_it_claims",
+    "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
+    "tests/test_recheck.py::test_every_label_has_to_fit_even_where_nothing_is_wrong",
+    "tests/test_recheck.py::test_no_label_may_be_missing",
+    "tests/test_recheck.py::test_a_label_that_is_there_twice_is_refused",
+    "tests/test_recheck.py::test_the_claims_are_the_ones_that_the_answers_bear_out",
+    "tests/test_recheck.py::test_the_rest_of_the_bundle_has_to_fit_the_proof",
+    "tests/test_recheck.py::test_two_places_with_one_name_for_their_questions",
+    "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason",
+    "tests/test_r10.py::test_r10_1_the_reviewers_script",
+    "tests/test_r10.py::test_r10_2_and_4_a_proof_without_a_graph_is_refused",
+    "tests/test_r10.py::test_r10_6_a_run_without_a_graph_keeps_its_verdict",
+]
 
 [conditions."9.4-full"]
 gate = "R"
 due = "M3"
 needs = "The full recheck lifts the pinned images again, identifies each event by side, block, instruction and index, and works out its region anew."
-checks = []
+checks = [
+    "tests/test_memory.py::test_the_evidence_holds_the_same_functions_and_survives_a_full_recheck",
+    "tests/test_memory.py::test_another_place_for_the_second_access_is_noticed",
+    "tests/test_memory.py::test_another_table_of_constants_is_noticed",
+    "tests/test_recheck.py::test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again",
+]
 
 # --------------------------------------------------------- 10, capability inventory
 
@@ -958,7 +1222,7 @@ checks = [
   "tests/test_matrix.py::test_the_verdict_and_its_reason",
   "tests/test_semantics.py::test_a_load_after_a_store_at_every_distance",
   "tests/test_semantics.py::test_the_branch_without_the_store_leaves_memory_alone",
-  "tests/test_instructions.py::test_lifted_code_does_what_the_emulator_does",
+  "tests/test_instructions.py::test_lifted_code_does_what_a_machine_does",
 ]
 
 [conditions."T05"]
@@ -1049,7 +1313,7 @@ checks = ["make mutants", "tests/test_mutants.py::test_one_wrong_bit"]
 gate = "A"
 due = "M1"
 needs = "verify, recheck, recheck --regenerate, replay and explain work as documented."
-checks = ["tests/test_docs.py::test_a_shown_command_prints_what_is_shown", "tests/test_bundle.py::test_recheck_on_the_command_line", "tests/test_bundle.py::test_replay_on_the_command_line"]
+checks = ["tests/test_docs.py::test_a_shown_command_prints_what_is_shown", "tests/test_bundle.py::test_recheck_on_the_command_line", "tests/test_bundle.py::test_replay_without_an_independent_engine_says_that_nothing_is_confirmed", "tests/test_bundle.py::test_replay_notices_a_difference_that_does_not_come_back"]
 
 [conditions."N01"]
 gate = "R"
@@ -1061,13 +1325,26 @@ checks = []
 gate = "R"
 due = "M3"
 needs = "Five arrays that may overlap, and a separate profile without aliasing. Dropping an array from the outputs or assuming separation without a proof is caught."
-checks = []
+checks = [
+    "tests/test_memory.py::test_five_arrays_are_proved",
+    "tests/test_memory.py::test_separation_that_nobody_promised_is_not_assumed",
+    "tests/test_memory.py::test_a_region_that_is_not_observed_leaves_a_weaker_claim",
+]
 
 [conditions."N03"]
 gate = "R"
 due = "M3"
 needs = "Constants next to data, stores across a boundary, false guards, two accesses at one address of code, partial overlap and an address near the top."
-checks = []
+checks = [
+    "tests/test_memory.py::test_constants_and_variables_share_a_page",
+    "tests/test_memory.py::test_a_constant_that_is_not_one_makes_a_difference",
+    "tests/test_memory.py::test_a_store_may_cross_into_the_next_array_but_not_into_constants",
+    "tests/test_memory.py::test_an_access_that_is_skipped_neither_happens_nor_faults",
+    "tests/test_memory.py::test_one_instruction_with_two_accesses",
+    "tests/test_memory.py::test_accesses_that_overlap_in_part",
+    "tests/test_memory.py::test_an_array_may_end_right_before_the_last_word_of_memory",
+    "tests/test_memory.py::test_an_emulator_that_has_these_addresses_agrees",
+]
 
 [conditions."N04"]
 gate = "R"
@@ -1085,7 +1362,11 @@ checks = []
 gate = "R"
 due = "M4"
 needs = "A frame pointer across blocks, a spilled pointer, an indexed constant and a delayed global. A dropped store and a clobbered register are caught."
-checks = []
+checks = [
+    "tests/test_frames.py::test_a_lost_update_of_a_global_is_found",
+    "tests/test_frames.py::test_a_register_that_was_saved_is_intact",
+    "tests/test_frames.py::test_a_register_that_the_caller_relies_on_has_to_survive",
+]
 
 [conditions."N07"]
 gate = "R"
@@ -1097,19 +1378,53 @@ checks = []
 gate = "R"
 due = "M2"
 needs = "A witness that depends on a byte beyond the first 24 elements is confirmed, and rejected once that byte or the recorded difference is altered."
-checks = []
+checks = [
+    "tests/test_replay.py::test_the_solver_finds_an_input_that_needs_a_byte_beyond_the_first_24",
+    "tests/test_replay.py::test_the_untouched_witness_is_confirmed_again",
+    "tests/test_replay.py::test_an_altered_witness_is_rejected_even_with_fresh_hashes",
+    "tests/test_saved_witness.py::test_a1_the_intact_witness_is_confirmed",
+    "tests/test_saved_witness.py::test_a3_a_saved_result_that_is_not_complete",
+]
 
 [conditions."N09"]
 gate = "R"
 due = "M2"
 needs = "No engine, only the lifter, a skipped side, a conflict, a run that does not return and an input that cannot be mapped never confirm a difference."
-checks = []
+checks = [
+    "tests/test_replay.py::test_a_difference_needs_an_independent_run_of_each_side",
+    "tests/test_replay.py::test_an_engine_that_is_not_independent_does_not_count",
+    "tests/test_replay.py::test_an_address_that_an_engine_does_not_have_confirms_nothing",
+    "tests/test_replay.py::test_a_clean_python_leaves_the_difference_open",
+    "tests/test_replay.py::test_the_outputs_of_the_engines_are_compared_with_each_other",
+    "tests/test_bundle.py::test_replay_without_an_independent_engine_says_that_nothing_is_confirmed",
+    "tests/test_r11.py::test_r11_1_the_command_calls_it_different",
+    "tests/test_r11.py::test_r11_2_the_command_ends_with_unknown",
+    "tests/test_r11.py::test_r11_6_another_input_decides_and_the_first_one_stays_on_record",
+    "tests/test_r11.py::test_r11_6_the_input_in_doubt_cannot_be_dropped_from_the_evidence",
+    "tests/test_saved_witness.py::test_a4_the_lifted_code_does_not_confirm_itself",
+    "tests/test_saved_witness.py::test_a4_a_row_that_no_run_can_leave_behind",
+    "tests/test_saved_witness.py::test_a5_another_name_does_not_make_another_input",
+    "tests/test_sibling_replay.py::test_a5a_a_fresh_agreement_does_not_settle_a_recorded_conflict",
+    "tests/test_sibling_replay.py::test_a5a_another_input_is_confirmed_next_to_the_conflict",
+    "tests/test_sibling_replay.py::test_a5b_a_row_there_that_no_run_can_leave_behind",
+]
 
 [conditions."N10"]
 gate = "R"
 due = "M3"
 needs = "A missing, extra or duplicate query, a changed polarity, exit or second access, a timeout and a reachable unknown helper are caught, also in a bundle with fresh hashes."
-checks = []
+checks = [
+    "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest",
+    "tests/test_bundle.py::test_a_timeout_during_recheck_is_not_a_confirmation",
+    "tests/test_bundle.py::test_a_contradicting_second_solver_blocks_acceptance",
+    "tests/test_memory.py::test_another_place_for_the_second_access_is_noticed",
+    "tests/test_effects.py::test_an_unsupported_instruction_that_can_be_reached_blocks_the_claim",
+    "tests/test_layout.py::test_nothing_else_is_a_layout",
+    "tests/test_layout.py::test_a_store_that_the_load_sees_is_never_left_out",
+    "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
+    "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
+    "tests/test_r10.py::test_r10_2_and_4_a_proof_without_a_graph_is_refused",
+]
 
 [conditions."N11"]
 gate = "R"
@@ -1140,7 +1455,13 @@ checks = [
 gate = "R"
 due = "M2"
 needs = "A broken decoder, broken ELF data, the old loader bias and a changed register width are noticed by the production path."
-checks = []
+checks = [
+    "tests/test_libraries.py::test_a_decoder_that_drops_an_instruction_stops_the_verifier",
+    "tests/test_libraries.py::test_an_elf_reader_that_forgets_a_segment_is_noticed",
+    "tests/test_libraries.py::test_without_an_elf_reader_nothing_is_replayed",
+    "tests/test_libraries.py::test_metadata_that_moved_a_register_stops_the_verifier",
+    "tests/test_replay.py::test_the_old_loader_is_caught",
+]
 
 [conditions."N15"]
 gate = "R"

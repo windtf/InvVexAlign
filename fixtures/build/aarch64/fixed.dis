@@ -1,0 +1,203 @@
+fixed:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000510000 <add_ones>:
+  510000:      	mov	x8, xzr
+  510004:      	nop
+  510008:      	adr	x9, 0x500020 <before>
+  51000c:      	nop
+  510010:      	adr	x10, 0x500030 <ones>
+  510014:      	nop
+  510018:      	adr	x11, 0x500040 <after>
+  51001c:      	ldr	w12, [x9, x8]
+  510020:      	ldr	w13, [x10, x8]
+  510024:      	add	w12, w13, w12
+  510028:      	str	w12, [x11, x8]
+  51002c:      	add	x8, x8, #0x4
+  510030:      	cmp	x8, #0x10
+  510034:      	b.ne	0x51001c <add_ones+0x1c>
+  510038:      	ret
+
+000000000051003c <add_one>:
+  51003c:      	mov	x8, xzr
+  510040:      	nop
+  510044:      	adr	x9, 0x500020 <before>
+  510048:      	nop
+  51004c:      	adr	x10, 0x500040 <after>
+  510050:      	ldr	w11, [x9, x8]
+  510054:      	add	w11, w11, #0x1
+  510058:      	str	w11, [x10, x8]
+  51005c:      	add	x8, x8, #0x4
+  510060:      	cmp	x8, #0x10
+  510064:      	b.ne	0x510050 <add_one+0x14>
+  510068:      	ret
+
+000000000051006c <load_nine>:
+  51006c:      	adrp	x8, 0x500000
+  510070:      	ldr	w0, [x8, #0x20]
+  510074:      	ret
+
+0000000000510078 <just_nine>:
+  510078:      	mov	w0, #0x9                // =9
+  51007c:      	ret
+
+0000000000510080 <load_zero>:
+  510080:      	adrp	x8, 0x500000
+  510084:      	ldr	w0, [x8, #0x40]
+  510088:      	ret
+
+000000000051008c <just_zero>:
+  51008c:      	mov	w0, wzr
+  510090:      	ret
+
+0000000000510094 <load_one>:
+  510094:      	adrp	x8, 0x500000
+  510098:      	ldr	w0, [x8, #0x30]
+  51009c:      	ret
+
+00000000005100a0 <just_one>:
+  5100a0:      	mov	w0, #0x1                // =1
+  5100a4:      	ret
+
+00000000005100a8 <store_pair>:
+  5100a8:      	ubfiz	x8, x0, #2, #32
+  5100ac:      	nop
+  5100b0:      	adr	x9, 0x500020 <before>
+  5100b4:      	str	x1, [x9, x8]
+  5100b8:      	ret
+
+00000000005100bc <store_halves>:
+  5100bc:      	nop
+  5100c0:      	adr	x8, 0x500020 <before>
+  5100c4:      	lsr	x9, x1, #32
+  5100c8:      	str	w1, [x8, w0, uxtw #2]
+  5100cc:      	add	w10, w0, #0x1
+  5100d0:      	str	w9, [x8, w10, uxtw #2]
+  5100d4:      	ret
+
+00000000005100d8 <store_pair_later>:
+  5100d8:      	ubfiz	x8, x0, #2, #32
+  5100dc:      	nop
+  5100e0:      	adr	x9, 0x500040 <after>
+  5100e4:      	str	x1, [x9, x8]
+  5100e8:      	ret
+
+00000000005100ec <store_halves_later>:
+  5100ec:      	nop
+  5100f0:      	adr	x8, 0x500040 <after>
+  5100f4:      	lsr	x9, x1, #32
+  5100f8:      	str	w1, [x8, w0, uxtw #2]
+  5100fc:      	add	w10, w0, #0x1
+  510100:      	str	w9, [x8, w10, uxtw #2]
+  510104:      	ret
+
+0000000000510108 <sum_in_place>:
+  510108:      	cbz	w0, 0x510150 <sum_in_place+0x48>
+  51010c:      	mov	w8, wzr
+  510110:      	nop
+  510114:      	adr	x9, 0x500020 <before>
+  510118:      	nop
+  51011c:      	adr	x10, 0x500030 <ones>
+  510120:      	adrp	x11, 0x500000
+  510124:      	and	w12, w8, #0x3
+  510128:      	add	w8, w8, #0x1
+  51012c:      	ubfiz	x12, x12, #2, #32
+  510130:      	cmp	w0, w8
+  510134:      	ldr	w13, [x9, x12]
+  510138:      	ldr	w12, [x10, x12]
+  51013c:      	ldr	w14, [x11, #0x50]
+  510140:      	eor	w12, w12, w13
+  510144:      	add	w12, w14, w12
+  510148:      	str	w12, [x11, #0x50]
+  51014c:      	b.ne	0x510124 <sum_in_place+0x1c>
+  510150:      	ret
+
+0000000000510154 <sum_later>:
+  510154:      	adrp	x8, 0x500000
+  510158:      	ldr	w9, [x8, #0x50]
+  51015c:      	cbz	w0, 0x510198 <sum_later+0x44>
+  510160:      	mov	w10, wzr
+  510164:      	nop
+  510168:      	adr	x11, 0x500020 <before>
+  51016c:      	nop
+  510170:      	adr	x12, 0x500030 <ones>
+  510174:      	and	w13, w10, #0x3
+  510178:      	add	w10, w10, #0x1
+  51017c:      	ubfiz	x13, x13, #2, #32
+  510180:      	cmp	w0, w10
+  510184:      	ldr	w14, [x11, x13]
+  510188:      	ldr	w13, [x12, x13]
+  51018c:      	eor	w13, w13, w14
+  510190:      	add	w9, w13, w9
+  510194:      	b.ne	0x510174 <sum_later+0x20>
+  510198:      	str	w9, [x8, #0x50]
+  51019c:      	ret
+
+00000000005101a0 <sum_in_the_frame>:
+  5101a0:      	sub	sp, sp, #0x20
+  5101a4:      	str	w0, [sp, #0x1c]
+  5101a8:      	nop
+  5101ac:      	adr	x8, 0x500050 <last>
+  5101b0:      	str	x8, [sp, #0x10]
+  5101b4:      	ldr	x8, [sp, #0x10]
+  5101b8:      	ldr	w8, [x8]
+  5101bc:      	str	w8, [sp, #0xc]
+  5101c0:      	str	wzr, [sp, #0x8]
+  5101c4:      	ldr	w8, [sp, #0x8]
+  5101c8:      	ldr	w9, [sp, #0x1c]
+  5101cc:      	cmp	w8, w9
+  5101d0:      	b.lo	0x5101d8 <sum_in_the_frame+0x38>
+  5101d4:      	b	0x510238 <sum_in_the_frame+0x98>
+  5101d8:      	ldr	w8, [sp, #0x8]
+  5101dc:      	and	w8, w8, #0x3
+  5101e0:      	ubfx	x8, x8, #0, #32
+  5101e4:      	nop
+  5101e8:      	adr	x9, 0x500020 <before>
+  5101ec:      	mov	x10, #0x4               // =4
+  5101f0:      	madd	x8, x8, x10, x9
+  5101f4:      	ldr	w8, [x8]
+  5101f8:      	ldr	w9, [sp, #0x8]
+  5101fc:      	and	w9, w9, #0x3
+  510200:      	ubfx	x9, x9, #0, #32
+  510204:      	nop
+  510208:      	adr	x10, 0x500030 <ones>
+  51020c:      	mov	x11, #0x4               // =4
+  510210:      	madd	x9, x9, x11, x10
+  510214:      	ldr	w9, [x9]
+  510218:      	eor	w8, w8, w9
+  51021c:      	ldr	w9, [sp, #0xc]
+  510220:      	add	w8, w9, w8
+  510224:      	str	w8, [sp, #0xc]
+  510228:      	ldr	w8, [sp, #0x8]
+  51022c:      	add	w8, w8, #0x1
+  510230:      	str	w8, [sp, #0x8]
+  510234:      	b	0x5101c4 <sum_in_the_frame+0x24>
+  510238:      	ldr	w8, [sp, #0xc]
+  51023c:      	ldr	x9, [sp, #0x10]
+  510240:      	str	w8, [x9]
+  510244:      	add	sp, sp, #0x20
+  510248:      	ret
+
+000000000051024c <sum_lost>:
+  51024c:      	adrp	x8, 0x500000
+  510250:      	ldr	w9, [x8, #0x50]
+  510254:      	cbz	w0, 0x510290 <sum_lost+0x44>
+  510258:      	mov	w10, wzr
+  51025c:      	nop
+  510260:      	adr	x11, 0x500020 <before>
+  510264:      	nop
+  510268:      	adr	x12, 0x500030 <ones>
+  51026c:      	and	w13, w10, #0x3
+  510270:      	add	w10, w10, #0x1
+  510274:      	ubfiz	x13, x13, #2, #32
+  510278:      	cmp	w0, w10
+  51027c:      	ldr	w14, [x11, x13]
+  510280:      	ldr	w13, [x12, x13]
+  510284:      	eor	w13, w13, w14
+  510288:      	add	w9, w13, w9
+  51028c:      	b.ne	0x51026c <sum_lost+0x20>
+  510290:      	cmp	w0, #0x4
+  510294:      	b.hs	0x51029c <sum_lost+0x50>
+  510298:      	str	w9, [x8, #0x50]
+  51029c:      	ret
