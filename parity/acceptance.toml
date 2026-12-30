@@ -299,7 +299,10 @@ checks = [
 gate = "R"
 due = "M4"
 needs = "The authors' checker has a measured outcome for all 59 comparisons."
-checks = []
+checks = [
+  "tests/test_parity_checker.py::test_every_comparison_has_a_measured_run",
+  "tests/test_parity_checker.py::test_a_launch_that_was_cut_off_does_not_stand_in_for_a_run",
+]
 
 [conditions."3.4.5"]
 gate = "R"

@@ -11,7 +11,8 @@ This page is written by `parity/report.py` from recorded runs. Do not edit it. T
 - **InvVexAlign before this work:** proved 0 of these theorems. It proved `paper_example` under its old contract,
   which keeps the buffer away from the image of the program. The theorem has no such condition: B = 0x601038 and N = 1 is one of its inputs,
   and the old proof leaves it out. Its contracts could not state the other 58 at all.
-- **The authors' checker, run here:** 44 of 59 attempted, 3 proved, 15 pending.
+- **The authors' checker, run here:** 59 of 59 attempted, 3 proved, 0 pending.
+  How the other 56 ended: *crashed close to its memory limit* 33, *no answer in time* 18, *out of memory* 4, *crashed* 1.
 
 ## The six decisions
 
@@ -24,7 +25,7 @@ Every gate is open. The program that decides them does not exist yet, and this p
 | C, the 59 comparisons of the paper | its tests have to pass on the release |
 | D, everything that the original supports | 5 of 5 conditions have no test yet |
 | E, wider coverage | 4 of 4 conditions have no test yet |
-| R, reliability and maintenance | 18 of 134 conditions have no test yet |
+| R, reliability and maintenance | 17 of 134 conditions have no test yet |
 
 The conditions are in [acceptance.toml](../parity/acceptance.toml), each with the tests that show it.
 
@@ -81,26 +82,26 @@ a proof. Such a gap is a gap in that claim. It says nothing against the theorem,
 | s3251-llvm | proved | crashed close to its memory limit, 15 min | cannot state it: fixed arrays | proved, 22 s | yes | yes |
 | s351-gcc | timed out | crashed, 28 min | cannot state it: fixed arrays | proved, 3 min | yes | yes |
 | s351-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| s452-gcc | proved | not run yet | cannot state it: fixed arrays | proved, 12 s | yes | yes |
-| s452-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 19 s | yes | yes |
-| s453-gcc | proved | not run yet | cannot state it: fixed arrays | proved, 10 s | yes | yes |
-| s453-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 17 s | yes | yes |
-| sum1d-gcc | proved | not run yet | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| sum1d-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 7 s | yes | yes |
-| vdotr-gcc | proved | not run yet | cannot state it: fixed arrays | proved, 7 s | yes | yes |
-| vdotr-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 7 s | yes | yes |
+| s452-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 12 s | yes | yes |
+| s452-llvm | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | proved, 19 s | yes | yes |
+| s453-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 10 s | yes | yes |
+| s453-llvm | proved | crashed close to its memory limit, 13 min | cannot state it: fixed arrays | proved, 17 s | yes | yes |
+| sum1d-gcc | proved | crashed close to its memory limit, 15 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| sum1d-llvm | proved | crashed close to its memory limit, 12 min | cannot state it: fixed arrays | proved, 7 s | yes | yes |
+| vdotr-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 7 s | yes | yes |
+| vdotr-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 7 s | yes | yes |
 | vpvpv-gcc \* | proved | out of memory, 9 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
-| vpvpv-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| vpvpv-llvm | proved | crashed close to its memory limit, 22 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
 | vpv-gcc \* | proved | crashed close to its memory limit, 6 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| vpv-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| vpvts-gcc | proved | not run yet | cannot state it: fixed arrays | proved, 10 s | yes | yes |
-| vpvts-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| vpv-llvm | proved | crashed close to its memory limit, 16 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| vpvts-gcc | proved | crashed close to its memory limit, 13 min | cannot state it: fixed arrays | proved, 10 s | yes | yes |
+| vpvts-llvm | proved | crashed close to its memory limit, 48 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
 | vpvtv-gcc \* | proved | crashed close to its memory limit, 7 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| vpvtv-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| vpvtv-llvm | proved | crashed close to its memory limit, 21 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
 | vtv-gcc \* | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| vtv-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| vtv-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
 | vtvtv-gcc \* | proved | crashed close to its memory limit, 6 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| vtvtv-llvm | proved | not run yet | cannot state it: fixed arrays | proved, 9 s | yes | yes |
+| vtvtv-llvm | proved | crashed close to its memory limit, 33 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
 
 \* one of the authors' 20 public comparisons.
 
@@ -306,7 +307,7 @@ every step. The tool goes on without a yes in two cases, after an error of its s
 Only the series `main` counts. The *early* launches came before the limits were enforced and recorded,
 and the *trial* ones tested the recording itself.
 
-Of these launches, 58 name version 1 of the contracts. Today's is version 2. The two differ in what they say
+Of these launches, 76 name version 1 of the contracts. Today's is version 2. The two differ in what they say
 about addresses. The rule about addresses was wrong. It said that no load is restricted. In their tool every access is. These are words about that tool, and they do not steer it.
 The programs, the lists of registers, the conditions, the settings and so the command are the same in both versions.
 `parity/checker.py` compares each of them with what the run was asked, so these runs answer today's question.
@@ -371,3 +372,21 @@ The programs, the lists of registers, the conditions, the settings and so the co
 | `20261229T070444Z-s3251-llvm-main` | crashed close to its memory limit, 15 min | 11,533 MiB |
 | `20261229T071937Z-s351-gcc-main` | crashed, 28 min | 7,587 MiB |
 | `20261229T074719Z-s351-llvm-main` | no answer in time, 60 min | 4,699 MiB |
+| `20261229T084726Z-s452-gcc-main` | no answer in time, 60 min | 5,053 MiB |
+| `20261229T094729Z-s452-llvm-main` | crashed close to its memory limit, 9 min | 11,143 MiB |
+| `20261229T095607Z-s453-gcc-main` | no answer in time, 60 min | 8,586 MiB |
+| `20261229T105614Z-s453-llvm-main` | crashed close to its memory limit, 13 min | 11,533 MiB |
+| `20261229T110923Z-sum1d-gcc-main` | cut off |  |
+| `20261229T111618Z-sum1d-gcc-main` | crashed close to its memory limit, 15 min | 11,534 MiB |
+| `20261229T113139Z-sum1d-llvm-main` | crashed close to its memory limit, 12 min | 11,533 MiB |
+| `20261229T114332Z-vdotr-gcc-main` | cut off |  |
+| `20261229T123334Z-vdotr-gcc-main` | no answer in time, 60 min | 9,932 MiB |
+| `20261229T133338Z-vdotr-llvm-main` | cut off |  |
+| `20261229T142008Z-vdotr-llvm-main` | no answer in time, 60 min | 9,196 MiB |
+| `20261229T152014Z-vpvpv-llvm-main` | crashed close to its memory limit, 22 min | 11,536 MiB |
+| `20261229T154242Z-vpv-llvm-main` | crashed close to its memory limit, 16 min | 11,535 MiB |
+| `20261229T155827Z-vpvts-gcc-main` | crashed close to its memory limit, 13 min | 11,173 MiB |
+| `20261229T161122Z-vpvts-llvm-main` | crashed close to its memory limit, 48 min | 11,242 MiB |
+| `20261229T165922Z-vpvtv-llvm-main` | crashed close to its memory limit, 21 min | 11,536 MiB |
+| `20261229T172011Z-vtv-llvm-main` | no answer in time, 60 min | 9,199 MiB |
+| `20261229T182018Z-vtvtv-llvm-main` | crashed close to its memory limit, 33 min | 11,062 MiB |

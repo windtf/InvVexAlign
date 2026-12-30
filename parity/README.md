@@ -67,6 +67,8 @@ A crash is reported with its signal. If the process was close to its memory limi
 
 The series `main` has one core, one hour and 12,000,000 KiB of address space. Other limits go into other series, which never count for the main one.
 
+All 59 comparisons have run in it, and `docs/parity.md` says how each run ended. A run without an answer says nothing about what their tool can prove. The authors let a pool of cloud machines check the steps of a proof, with two solvers and two ways to model memory (section 5.1 of the paper). Here one core has an hour for everything. What the paper reports is in the column *Paper*.
+
 ## Runs of this project's tool
 
 `make parity-case CASE=s000-gcc` runs one comparison, and `make parity-paper` runs all that are still open. A run is what a user would do: `aligncheck verify` with the case file, in a new process. Nothing tells it which answer is expected.

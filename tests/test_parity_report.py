@@ -113,10 +113,10 @@ def test_only_the_59_comparisons_enter_a_score(standing):
 def test_nothing_attempted_is_not_the_same_as_nothing_proved(ledger):
     found = ledger([])
     assert found["reference"] == {"attempted": 0, "proved": [], "pending": contracts.names()}
-    assert "0 of 59 attempted, 0 proved, 59 pending" in report.page(found)
+    assert "0 of 59 attempted, 0 proved, 59 pending" in report.page(found) and "How the other" not in report.page(found)
     failed = ledger([main_run("s000-gcc", state="timed_out", answer=None)])
     assert failed["reference"] == {"attempted": 1, "proved": [], "pending": [name for name in contracts.names() if name != "s000-gcc"]}
-    assert "1 of 59 attempted, 0 proved, 58 pending" in report.page(failed)
+    assert "1 of 59 attempted, 0 proved, 58 pending.\n  How the other 1 ended: *no answer in time* 1.\n" in report.page(failed)
     assert "| s000-gcc \\* | proved | no answer in time, 9 s |" in report.page(failed)
 
 

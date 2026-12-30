@@ -289,6 +289,29 @@ def test_the_ledger_follows_from_the_sealed_runs():
     assert checker.ledger() == json.loads(checker.LEDGER.read_text())
 
 
+def test_every_comparison_has_a_measured_run():
+    """3.4.4: each run ended by itself or at one of its two limits. Whatever cut a launch off from outside measured nothing."""
+    found = json.loads(checker.LEDGER.read_text())
+    chosen, rows = found["summary"]["main"], {row["attempt"]: row for row in found["attempts"]}
+    assert len(chosen) == 59 and list(chosen) == contracts.names() and found["summary"]["pending"] == []
+    for name, one in chosen.items():
+        row = rows[one["attempt"]]
+        assert (row["case"], row["series"], row["state"]) == (name, "main", one["state"])
+        assert (row["limits"]["seconds"], row["limits"]["address space kB"]) == (3600, 12_000_000)
+        assert one["state"] in ("finished", "crashed", "out_of_memory", "timed_out") and (one["answer"] == "equivalent") == (one["state"] == "finished")
+        assert (one["state"] == "timed_out") == (row["wall seconds"] >= 3600) and row["user seconds"] > 0 and row["peak resident kB"] > 0
+    assert [name for name, one in chosen.items() if one["answer"]] == ["paper_example", "strlen", "aplas17"]
+
+
+def test_a_launch_that_was_cut_off_does_not_stand_in_for_a_run():
+    rows = json.loads(checker.LEDGER.read_text())["attempts"]
+    cut = {row["case"] for row in rows if row["series"] == "main" and row["state"] == "interrupted"}
+    assert cut == {"s162-llvm", "sum1d-gcc", "vdotr-gcc", "vdotr-llvm"}
+    for name in cut:
+        found = checker.summary([row for row in rows if row["case"] != name or row["state"] == "interrupted"])
+        assert (found["attempted"], found["pending"]) == (58, [name])
+
+
 def test_only_whole_runs_in_the_main_series_count():
     real = checker.entry(REAL, PACK.read_bytes())
     assert checker.summary([real])["main"] == {"paper_example": {"attempt": real["attempt"], "state": "finished", "answer": "equivalent"}}
