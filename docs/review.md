@@ -299,7 +299,7 @@ The controls are `test_r10_1_the_reviewers_script[equal]` and `test_r10_1_the_re
 
     make review FINDING=R10-M4
 
-**Checked again.** All 61 published proofs of the series `m4` have a graph that leads from the start to the end, and both checks accept them. The same goes for the 61 proofs of the new series `m4b`. No published result rests on an empty graph.
+**Checked again.** All 61 published proofs of the series `m4` have a graph that leads from the start to the end, and both checks accept them. The same goes for the 61 proofs of each of the two later series, `m4b` and `m4c`. No published result rests on an empty graph.
 
 ## R11-M4: Contrary runs on the processor confirm a difference, also with AVX and with signals
 
@@ -313,7 +313,7 @@ The controls are `test_r11_1_a_real_difference_is_confirmed`, `test_r11_1_the_co
 
     make review FINDING=R11-M4
 
-**Checked again.** Unicorn confirmed the three published differences of the series `m4` on both sides, and still does. The same goes for the three of `m4b`. None rests on the processor.
+**Checked again.** Unicorn confirmed the three published differences of the series `m4` on both sides, and still does. The same goes for the three of `m4b` and the three of `m4c`. None rests on the processor.
 
 ## R12-M4: Collecting can lose the 64 runs, and nobody needs their packed files
 
