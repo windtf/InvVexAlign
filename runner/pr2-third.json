@@ -1,0 +1,104 @@
+{
+ "review": {
+  "keep": [
+   "runs/review",
+   "docs/review.json"
+  ],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "Every finding on the code that had the fault and on this revision",
+    "make review"
+   ]
+  ]
+ },
+ "import": {
+  "docker": true,
+  "keep": [],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "Make the import again, build the programs again with the old compilers, and run P01 to P06",
+    "make parity-prepare"
+   ],
+   [
+    "P01 to P06, test by test",
+    ".venv/bin/python -m pytest -o addopts= -v tests/test_parity_listing.py"
+   ],
+   [
+    "The 59 comparisons with the tool as it was before this work",
+    ".venv/bin/python parity/baseline.py --check"
+   ],
+   [
+    "The report agrees with the records",
+    ".venv/bin/python parity/report.py --check"
+   ],
+   [
+    "The reference runs that are still pending",
+    "python3 - <<'PYTHON'\nimport json\nfound = json.load(open('parity/attempts/ledger.json'))['summary']\nprint(found['attempted'], 'of 59 attempted:', ' '.join(found['main']))\nprint(len(found['pending']), 'pending:', ' '.join(found['pending']))\nassert found['attempted'] + len(found['pending']) == 59 and not set(found['main']) & set(found['pending'])\nPYTHON"
+   ]
+  ]
+ },
+ "original-40": {
+  "keep": [
+   "runs"
+  ],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "Run the project's own 40 cases",
+    "make report"
+   ],
+   [
+    "Compare their outcomes, name by name, with those from before this work",
+    ".venv/bin/python parity/suite.py"
+   ]
+  ]
+ },
+ "third-review": {
+  "keep": [],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "The script of the third review, unchanged, for this pull request",
+    "sha256sum tests/witness/check_saved_evidence.py\npython3 --version\npython3 -BS tests/witness/check_saved_evidence.py --replay-only"
+   ],
+   [
+    "The five commands of finding A on a real witness and on changed copies",
+    "# The five commands of the third review, exactly as it gives them, on a real witness, on copies with one changed saved\n# observation, and on the restored copy. Each command is a process of its own, with its own output and exit status.\nset +e\nCASE=tests/contradiction/next-number.toml\nWORK=$(mktemp -d)\nwrong=0\none() {  # one EXPECTED COMMAND\n  echo \"\\$ $2\"\n  bash -c \"$2\"\n  local status=$?\n  echo \"exit status $status, expected $1\"\n  [ \"$status\" = \"$1\" ] || wrong=1\n  echo\n}\nfive() {  # five TITLE COPY STATUSES...\n  echo \"=== $1\"\n  (cd \"$2\" && sha256sum counterexample.json manifest.json)\n  export BUNDLE=$2 CASE\n  one \"$3\" '.venv/bin/python -m invexalign.cli recheck \"$BUNDLE\" --case \"$CASE\" --regenerate'\n  one \"$4\" '.venv/bin/python -m invexalign.cli recheck \"$BUNDLE\" --case \"$CASE\" --regenerate --native'\n  one \"$5\" '.venv/bin/python -m invexalign.cli replay \"$BUNDLE/counterexample.json\"'\n  one \"$6\" '.venv/bin/python -m invexalign.cli replay \"$BUNDLE/counterexample.json\" --native'\n  one \"$7\" 'PYTHONPATH=src python3 -S -m invexalign.cli recheck \"$BUNDLE\" --case \"$CASE\"'\n}\nchange() {  # change COPY ENGINE SIDE WHAT: change one saved observation, and renew the digest of its file in the manifest\n  python3 -S - \"$@\" <<'PYTHON'\nimport hashlib, json, pathlib, sys\ncopy, engine, side, what = pathlib.Path(sys.argv[1]), *sys.argv[2:]\nsaved = json.loads((copy / \"counterexample.json\").read_text())\n[row] = [r for r in saved[\"replayed on\"] if (r[\"engine\"], r[\"side\"]) == (engine, side)]\noutput = row[\"output\"]\nif what == \"one bit of the return value\":\n    then = output[\"return value\"]\n    output[\"return value\"] = now = hex(int(then, 16) ^ 1)\nelif what == \"one byte of the buffer\":\n    then = output[\"word\"]\n    output[\"word\"] = now = f\"{int(then[:2], 16) ^ 1:02x}{then[2:]}\"\nelse:\n    then, now = row.pop(\"output\"), \"nothing\"\n(copy / \"counterexample.json\").write_text(json.dumps(saved, indent=1, ensure_ascii=False) + \"\\n\")\nmanifest = json.loads((copy / \"manifest.json\").read_text())\nmanifest[\"files\"][\"counterexample.json\"] = hashlib.sha256((copy / \"counterexample.json\").read_bytes()).hexdigest()\n(copy / \"manifest.json\").write_text(json.dumps(manifest))\nprint(f\"changed: {what} of the row of {engine} for the {side} function, from {then} to {now}. Its label is still {row['result']!r}\")\nPYTHON\n}\nexport CASE CONTROL=$WORK/control\none 1 '.venv/bin/python -m invexalign.cli verify tests/contradiction/next-number.toml --out \"$CONTROL\" --native'\nsha256sum \"$CASE\"\npython3 -S -c 'import json, sys; saved = json.load(open(sys.argv[1])); print(json.dumps({key: saved[key] for key in (\"left\", \"right\", \"inputs\", \"first difference\", \"replayed on\")}, indent=1))' \"$CONTROL/counterexample.json\"\necho\nfive \"The intact witness\" \"$CONTROL\" 0 0 0 0 2\nnumber=0\nwhile IFS='|' read -r engine side what; do\n  number=$((number + 1)); copy=$WORK/copy-$number\n  cp -r \"$CONTROL\" \"$copy\"\n  change \"$copy\" \"$engine\" \"$side\" \"$what\"\n  five \"Changed: $what, $engine, $side\" \"$copy\" 1 1 1 1 1\ndone <<'ROWS'\nnative|left|one bit of the return value\nnative|right|one bit of the return value\nunicorn|left|one bit of the return value\nnative|left|one byte of the buffer\nnative|right|the whole output\nROWS\ncp \"$CONTROL/counterexample.json\" \"$CONTROL/manifest.json\" \"$WORK/copy-1/\"\nfive \"The first copy with its original files back\" \"$WORK/copy-1\" 0 0 0 0 2\n[ \"$wrong\" = 0 ] && echo \"Every command ended as the review expects.\" || echo \"SOME COMMAND ENDED IN ANOTHER WAY.\"\nexit $wrong\n"
+   ],
+   [
+    "The script of the second review, unchanged",
+    "sha256sum tests/unaligned/check_empty_alignment.py\nPYTHONPATH=src python3 -S tests/unaligned/check_empty_alignment.py"
+   ]
+  ]
+ }
+}

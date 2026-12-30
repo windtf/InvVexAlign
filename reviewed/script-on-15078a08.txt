@@ -1,0 +1,10 @@
+$ git rev-parse HEAD
+15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42
+$ python3 --version
+Python 3.13.18
+$ sha256sum check_saved_evidence.py
+9607bc737942a0b16cbee0c649203dabdda405c62783e6b50877f65dd744f7f3
+$ python3 -BS check_saved_evidence.py --replay-only
+R11.5  saved objection='', fresh comparison without native=[]
+FAIL R11 contradictory saved output rejected
+exit status 1

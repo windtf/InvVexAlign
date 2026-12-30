@@ -1,0 +1,36 @@
+Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python tools/extras.py
+nothing: 0 packages, installed in 4 s
+  $ aligncheck recheck proofs/bitflip-cross
+    exit status 0, ACCEPTED: EQUIVALENT
+  $ aligncheck verify cases/bitflip-cross.toml
+    exit status 3, aligncheck: reading binaries needs angr (No module named 'angr'). Run `make setup`, or install invexalign[lift].
+lift: 42 packages, installed in 17 s
+  $ aligncheck verify cases/bitflip-cross.toml --out proof
+    exit status 0, EQUIVALENT: all 89 obligations hold
+  $ aligncheck recheck proof --regenerate
+    exit status 0,   the binaries were lifted again and gave the same semantics
+  $ aligncheck verify cases/wrong-mask-cross.toml --out /tmp/extras-8gxpvi_i/difference
+    exit status 2, UNKNOWN: with B = 0x59ce41795e20, N = 2, byte 4 of buffer is 0xda on the left and 0x25 on the right when lifted, but no independent engine h
+emulate: 3 packages, installed in 5 s
+  $ aligncheck replay /tmp/extras-8gxpvi_i/difference/counterexample.json
+    exit status 0, reproduced: byte 4 of buffer is 0xda on the left and 0x25 on the right
+  $ python -c 
+import pathlib, sys
+from invexalign import bundle, replay
+for run in replay.rerun(bundle.read(pathlib.Path(sys.argv[1])), ("native",)).replays:
+    print(f"the {run.side} function was {'watched' if run.watched else 'not watched: ' + run.detail}")
+ /tmp/extras-8gxpvi_i/difference
+    exit status 0, the left function was watched
+parity: 2 packages, installed in 4 s
+  $ python parity/manifest.py --check
+    exit status 0, manifest: 59 cases, 114 sides compared with archived listings, 118 with the reference's inputs, 0 problems
+binding: 1 packages, installed in 4 s
+  $ python tools/binding/compare.py proofs/bitflip-cross
+    exit status 0,   "different": 0
+dev: 10 packages, installed in 7 s
+  $ python -m ruff --version
+    exit status 0, ruff 0.16.9
+  $ python -m pytest --version
+    exit status 0, pytest 9.1.1
+extras: 6 of 6 environments do their work

@@ -1,0 +1,2284 @@
+{
+ "finding": "R6",
+ "title": "A load from constant memory loses its alignment fault",
+ "commits with the fault": [
+  "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
+ ],
+ "commits with the repair": [
+  "723783eaa03023f8ff5e9dd49c8993986eef2cf170353e868bb7c20f666dfa1f"
+ ],
+ "tested commit": "f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f",
+ "changed files in the checkout": [],
+ "files of the tests": {
+  "fixtures/build.py": "980d864e4e7e3b9daeebc3794e6c0899b33a9484dcaecdbe3ecc2ac84bdb91e7",
+  "tests/evidence.py": "f4574c13915141c335745e8a187c5b6df4f84e5c1db4fd727b56f81c1e6f8964",
+  "tests/test_constants.py": "ba6854e64cf67223ceda3a7d6275d8b099618848a4e9a97c2bd18666d2021c16",
+  "tests/test_recheck.py": "d52a4f81a08922dc97c9331219a8d522e7d4c04fb898ae28fe5d8da70542c329"
+ },
+ "taken along to the old commits": [
+  "tests/test_constants.py",
+  "tests/test_recheck.py",
+  "tests/evidence.py",
+  "tests/accepted_once",
+  "fixtures/build.py",
+  "fixtures/manifest.json",
+  "fixtures/build/*/order.*",
+  "fixtures/build/*/constants.*"
+ ],
+ "added to the old commits": {
+  "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+   "src/sitecustomize.py": "5bedc5cb3f7f0e3df236ec330bdae754ea1060fca7fb21c2b0e37110a74e5c49"
+  }
+ },
+ "ran on": {
+  "python": "3.12.3",
+  "system": "Linux 6.18.44-fc-v5796 x86_64",
+  "solver": "050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33",
+  "requirements.lock": "17a5221b2fed21b9fe51f08b3d2ee7c31d86a5f6fc4bf0c5de025f84fa08d814",
+  "environment of the tests": {
+   "PYTHONPATH": "src of the folder that is tested",
+   "INVEXALIGN_BITWUZLA": "the solver above"
+  }
+ },
+ "folder": "the root of a checkout",
+ "command": "make review FINDING=R6",
+ "command on each side": "python -m pytest -q -o addopts= -p no:cacheprovider tests/test_constants.py tests/test_recheck.py::test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again[fault-x86]",
+ "tests": [
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "aligned_bytes_0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[aligned_bytes_0]'",
+    "seconds": 0.05
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "aligned_bytes_16"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[aligned_bytes_16]'",
+    "seconds": 0.07
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "aligned_bytes_1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[aligned_bytes_1]'",
+    "seconds": 0.04
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert [] == [(False, 'a 1...igned', True)] Right contains one more item: (False, 'a 16-byte access has to be aligned', True) Full diff: + [] - [ - ( - False, - 'a 16-byte acc"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "aligned_bytes_by_register_0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[aligned_bytes_by_register_0]'",
+    "seconds": 0.04
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "aligned_bytes_by_register_1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[aligned_bytes_by_register_1]'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "aligned_zeros_0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[aligned_zeros_0]'",
+    "seconds": 0.05
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "aligned_zeros_16"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[aligned_zeros_16]'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "aligned_zeros_1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[aligned_zeros_1]'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert [] == [(False, 'a 1...igned', True)] Right contains one more item: (False, 'a 16-byte access has to be aligned', True) Full diff: + [] - [ - ( - False, - 'a 16-byte acc"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "aligned_zeros_by_register_0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[aligned_zeros_by_register_0]'",
+    "seconds": 0.04
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "aligned_zeros_by_register_1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[aligned_zeros_by_register_1]'",
+    "seconds": 0.05
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "any_bytes_0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_bytes_0]'",
+    "seconds": 0.05
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "any_bytes_16"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_bytes_16]'",
+    "seconds": 0.06
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "any_bytes_1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_bytes_1]'",
+    "seconds": 0.06
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "any_bytes_by_register_0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_bytes_by_register_0]'",
+    "seconds": 0.06
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "any_bytes_by_register_1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_bytes_by_register_1]'",
+    "seconds": 0.04
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "any_zeros_0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_zeros_0]'",
+    "seconds": 0.04
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "any_zeros_16"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_zeros_16]'",
+    "seconds": 0.07
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "any_zeros_1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_zeros_1]'",
+    "seconds": 0.06
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "any_zeros_by_register_0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_zeros_by_register_0]'",
+    "seconds": 0.07
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
+    "parameter": "any_zeros_by_register_1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_zeros_by_register_1]'",
+    "seconds": 0.06
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_fault_counts_only_where_the_contract_allows_it",
+    "parameter": "aligned_bytes_by_input-any_bytes_by_input-(bvult X #x0000000000000020)-UNKNOWN"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_fault_counts_only_where_the_contract_allows_it[aligned_bytes_by_input-any_bytes_by_input-(bvult X #x0000000000000020)-UNKNOWN]'",
+    "seconds": 0.29
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_fault_counts_only_where_the_contract_allows_it",
+    "parameter": "aligned_bytes_by_input-any_bytes_by_input-(or (= X #x0000000000000000) (= X #x0000000000000010))-EQUIVALENT"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_fault_counts_only_where_the_contract_allows_it[aligned_bytes_by_input-any_bytes_by_input-(or (= X #x0000000000000000) (= X #x0000000000000010))-EQUIVALENT]'",
+    "seconds": 0.54
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_fault_counts_only_where_the_contract_allows_it",
+    "parameter": "aligned_zeros_1_if-zero-(= X #x0000000000000000)-EQUIVALENT"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_fault_counts_only_where_the_contract_allows_it[aligned_zeros_1_if-zero-(= X #x0000000000000000)-EQUIVALENT]'",
+    "seconds": 0.17
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_fault_counts_only_where_the_contract_allows_it",
+    "parameter": "aligned_zeros_1_if-zero-(bvult X #x0000000000000002)-UNKNOWN"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_fault_counts_only_where_the_contract_allows_it[aligned_zeros_1_if-zero-(bvult X #x0000000000000002)-UNKNOWN]'",
+    "seconds": 0.09
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_fault_that_only_vex_knows_of_is_refused",
+    "parameter": "aligned_bytes_by_register_0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_fault_that_only_vex_knows_of_is_refused[aligned_bytes_by_register_0]'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_fault_that_only_vex_knows_of_is_refused",
+    "parameter": "aligned_zeros_0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_fault_that_only_vex_knows_of_is_refused[aligned_zeros_0]'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_fault_that_only_vex_knows_of_is_refused",
+    "parameter": "aligned_zeros_by_input"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_fault_that_only_vex_knows_of_is_refused[aligned_zeros_by_input]'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent",
+    "parameter": "add_zeros_1-zero-historical"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[add_zeros_1-zero-historical]'",
+    "seconds": 0.07
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: all 13 obligations hold assert ('EQUIVALENT' == 'UNKNOWN' - UNKNOWN + EQUIVALENT)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent",
+    "parameter": "add_zeros_1-zero-strict"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[add_zeros_1-zero-strict]'",
+    "seconds": 0.07
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: all 11 obligations hold assert ('EQUIVALENT' == 'UNKNOWN' - UNKNOWN + EQUIVALENT)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent",
+    "parameter": "aligned_bytes_1-any_bytes_1-historical"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[aligned_bytes_1-any_bytes_1-historical]'",
+    "seconds": 0.07
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: all 13 obligations hold assert ('EQUIVALENT' == 'UNKNOWN' - UNKNOWN + EQUIVALENT)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent",
+    "parameter": "aligned_bytes_1-any_bytes_1-strict"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[aligned_bytes_1-any_bytes_1-strict]'",
+    "seconds": 0.08
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: all 11 obligations hold assert ('EQUIVALENT' == 'UNKNOWN' - UNKNOWN + EQUIVALENT)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent",
+    "parameter": "aligned_zeros_1-aligned_zeros_1-historical"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[aligned_zeros_1-aligned_zeros_1-historical]'",
+    "seconds": 0.07
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: all 13 obligations hold assert ('EQUIVALENT' == 'UNKNOWN' - UNKNOWN + EQUIVALENT)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent",
+    "parameter": "aligned_zeros_1-aligned_zeros_1-strict"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[aligned_zeros_1-aligned_zeros_1-strict]'",
+    "seconds": 0.07
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: all 11 obligations hold assert ('EQUIVALENT' == 'UNKNOWN' - UNKNOWN + EQUIVALENT)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent",
+    "parameter": "aligned_zeros_1-any_zeros_1-historical"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[aligned_zeros_1-any_zeros_1-historical]'",
+    "seconds": 0.09
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: all 13 obligations hold assert ('EQUIVALENT' == 'UNKNOWN' - UNKNOWN + EQUIVALENT)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent",
+    "parameter": "aligned_zeros_1-any_zeros_1-strict"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[aligned_zeros_1-any_zeros_1-strict]'",
+    "seconds": 0.18
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: all 11 obligations hold assert ('EQUIVALENT' == 'UNKNOWN' - UNKNOWN + EQUIVALENT)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent",
+    "parameter": "aligned_zeros_by_register_1-any_zeros_by_register_1-historical"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[aligned_zeros_by_register_1-any_zeros_by_register_1-historical]'",
+    "seconds": 0.08
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent",
+    "parameter": "aligned_zeros_by_register_1-any_zeros_by_register_1-strict"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[aligned_zeros_by_register_1-any_zeros_by_register_1-strict]'",
+    "seconds": 0.09
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent",
+    "parameter": "any_zeros_1-aligned_zeros_1-historical"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[any_zeros_1-aligned_zeros_1-historical]'",
+    "seconds": 0.08
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: all 13 obligations hold assert ('EQUIVALENT' == 'UNKNOWN' - UNKNOWN + EQUIVALENT)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent",
+    "parameter": "any_zeros_1-aligned_zeros_1-strict"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent[any_zeros_1-aligned_zeros_1-strict]'",
+    "seconds": 0.07
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: all 11 obligations hold assert ('EQUIVALENT' == 'UNKNOWN' - UNKNOWN + EQUIVALENT)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_load_behind_a_test_stops_only_who_gets_there",
+    "parameter": "0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_load_behind_a_test_stops_only_who_gets_there[0]'",
+    "seconds": 0.05
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: ValueError: not enough values to unpack (expected 1, got 0)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_load_behind_a_test_stops_only_who_gets_there",
+    "parameter": "1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_load_behind_a_test_stops_only_who_gets_there[1]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: ValueError: not enough values to unpack (expected 1, got 0)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault",
+    "parameter": "None-reached0-when0"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault[None-reached0-when0]'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: ValueError: not enough values to unpack (expected 1, got 0)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault",
+    "parameter": "guard1-reached1-when1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault[guard1-reached1-when1]'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: ValueError: not enough values to unpack (expected 1, got 0)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault",
+    "parameter": "guard2-reached2-None"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault[guard2-reached2-None]'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault",
+    "parameter": "guard3-reached3-None"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault[guard3-reached3-None]'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault",
+    "parameter": "guard4-reached4-when4"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault[guard4-reached4-when4]'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: ValueError: not enough values to unpack (expected 1, got 0)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault",
+    "parameter": "guard5-reached5-when5"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault[guard5-reached5-when5]'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: ValueError: not enough values to unpack (expected 1, got 0)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault",
+    "parameter": "guard6-reached6-None"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_a_load_that_does_not_happen_does_not_fault[guard6-reached6-None]'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_an_aligned_constant_changes_nothing",
+    "parameter": "aligned_bytes_16-any_bytes_16-historical"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_an_aligned_constant_changes_nothing[aligned_bytes_16-any_bytes_16-historical]'",
+    "seconds": 0.14
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_an_aligned_constant_changes_nothing",
+    "parameter": "aligned_bytes_16-any_bytes_16-strict"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_an_aligned_constant_changes_nothing[aligned_bytes_16-any_bytes_16-strict]'",
+    "seconds": 0.16
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_an_aligned_constant_changes_nothing",
+    "parameter": "aligned_zeros_0-any_zeros_0-historical"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_an_aligned_constant_changes_nothing[aligned_zeros_0-any_zeros_0-historical]'",
+    "seconds": 0.17
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_an_aligned_constant_changes_nothing",
+    "parameter": "aligned_zeros_0-any_zeros_0-strict"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_an_aligned_constant_changes_nothing[aligned_zeros_0-any_zeros_0-strict]'",
+    "seconds": 0.17
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_an_aligned_constant_changes_nothing",
+    "parameter": "aligned_zeros_by_register_0-any_zeros_by_register_0-strict"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_an_aligned_constant_changes_nothing[aligned_zeros_by_register_0-any_zeros_by_register_0-strict]'",
+    "seconds": 0.24
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_an_aligned_constant_changes_nothing",
+    "parameter": "any_zeros_1-any_zeros_by_register_1-strict"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_an_aligned_constant_changes_nothing[any_zeros_1-any_zeros_by_register_1-strict]'",
+    "seconds": 0.16
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_an_operand_in_memory_counts_like_a_load",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_an_operand_in_memory_counts_like_a_load'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: ValueError: not enough values to unpack (expected 1, got 0)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "0-aligned-bytes"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[0-aligned-bytes]'",
+    "seconds": 0.06
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "0-aligned-zeros"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[0-aligned-zeros]'",
+    "seconds": 0.08
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "0-any-bytes"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[0-any-bytes]'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "0-any-zeros"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[0-any-zeros]'",
+    "seconds": 0.05
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "1-aligned-bytes"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[1-aligned-bytes]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "1-aligned-zeros"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[1-aligned-zeros]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "1-any-bytes"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[1-any-bytes]'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "1-any-zeros"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[1-any-zeros]'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "16-aligned-bytes"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[16-aligned-bytes]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "16-aligned-zeros"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[16-aligned-zeros]'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "16-any-bytes"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[16-any-bytes]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "16-any-zeros"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[16-any-zeros]'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "17-aligned-bytes"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[17-aligned-bytes]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "17-aligned-zeros"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[17-aligned-zeros]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "17-any-bytes"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[17-any-bytes]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "17-any-zeros"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[17-any-zeros]'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "32-aligned-bytes"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[32-aligned-bytes]'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "32-aligned-zeros"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[32-aligned-zeros]'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "32-any-bytes"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[32-any-bytes]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "32-any-zeros"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[32-any-zeros]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "7-aligned-bytes"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[7-aligned-bytes]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "7-aligned-zeros"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[7-aligned-zeros]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "7-any-bytes"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[7-any-bytes]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_distance_can_be_an_input",
+    "parameter": "7-any-zeros"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_distance_can_be_an_input[7-any-zeros]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_other_processor_loads_from_anywhere",
+    "parameter": "0-EQUIVALENT"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_other_processor_loads_from_anywhere[0-EQUIVALENT]'",
+    "seconds": 0.12
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_other_processor_loads_from_anywhere",
+    "parameter": "1-UNKNOWN"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_other_processor_loads_from_anywhere[1-UNKNOWN]'",
+    "seconds": 0.08
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert 'EQUIVALENT' == 'UNKNOWN' - UNKNOWN + EQUIVALENT"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_processor_stops_at_the_very_instruction",
+    "parameter": "aligned_bytes_1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_processor_stops_at_the_very_instruction[aligned_bytes_1]'",
+    "seconds": 0.04
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: ValueError: not enough values to unpack (expected 1, got 0)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_processor_stops_at_the_very_instruction",
+    "parameter": "aligned_bytes_by_register_1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_processor_stops_at_the_very_instruction[aligned_bytes_by_register_1]'",
+    "seconds": 0.04
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_processor_stops_at_the_very_instruction",
+    "parameter": "aligned_zeros_1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_processor_stops_at_the_very_instruction[aligned_zeros_1]'",
+    "seconds": 0.05
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: ValueError: not enough values to unpack (expected 1, got 0)"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_constants.py::test_the_processor_stops_at_the_very_instruction",
+    "parameter": "aligned_zeros_by_register_1"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_constants.py::test_the_processor_stops_at_the_very_instruction[aligned_zeros_by_register_1]'",
+    "seconds": 0.05
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again",
+    "parameter": "fault-x86"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again[fault-x86]'",
+    "seconds": 0.28
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert 0 == 1 + where 0 = main(['recheck', '/tmp/tmpj_yjsk21/fe53001a/tests/accepted_once/fault-x86', '--regenerate'])"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  }
+ ]
+}

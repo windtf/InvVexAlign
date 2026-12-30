@@ -1,0 +1,204 @@
+{
+ "finding": "MOVSS",
+ "title": "A move between two registers changes more than the processor does",
+ "commits with the fault": [
+  "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
+ ],
+ "commits with the repair": [
+  "65a690f13a2082acddc0e517457645b3263dc811bc4ad184ec75cf4dc4f2605a"
+ ],
+ "tested commit": "f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f",
+ "changed files in the checkout": [],
+ "files of the tests": {
+  "fixtures/build.py": "980d864e4e7e3b9daeebc3794e6c0899b33a9484dcaecdbe3ecc2ac84bdb91e7",
+  "tests/evidence.py": "f4574c13915141c335745e8a187c5b6df4f84e5c1db4fd727b56f81c1e6f8964",
+  "tests/test_encodings.py": "4da44716b028abd2de2f6906957248cf6f6dbdc29a0dbe69df182fa4a0ec24de",
+  "tests/test_recheck.py": "d52a4f81a08922dc97c9331219a8d522e7d4c04fb898ae28fe5d8da70542c329"
+ },
+ "taken along to the old commits": [
+  "tests/test_encodings.py",
+  "tests/test_recheck.py",
+  "tests/evidence.py",
+  "tests/accepted_once",
+  "fixtures/build.py",
+  "fixtures/manifest.json",
+  "fixtures/build/*/order.*",
+  "fixtures/build/*/encodings.*"
+ ],
+ "added to the old commits": {
+  "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+   "src/sitecustomize.py": "5bedc5cb3f7f0e3df236ec330bdae754ea1060fca7fb21c2b0e37110a74e5c49"
+  }
+ },
+ "ran on": {
+  "python": "3.12.3",
+  "system": "Linux 6.18.44-fc-v5796 x86_64",
+  "solver": "050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33",
+  "requirements.lock": "17a5221b2fed21b9fe51f08b3d2ee7c31d86a5f6fc4bf0c5de025f84fa08d814",
+  "environment of the tests": {
+   "PYTHONPATH": "src of the folder that is tested",
+   "INVEXALIGN_BITWUZLA": "the solver above"
+  }
+ },
+ "folder": "the root of a checkout",
+ "command": "make review FINDING=MOVSS",
+ "command on each side": "python -m pytest -q -o addopts= -p no:cacheprovider tests/test_encodings.py tests/test_recheck.py::test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again[movss-x86]",
+ "tests": [
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_encodings.py::test_movss_between_registers_keeps_the_upper_lanes",
+    "parameter": "merge_like_a_load"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_encodings.py::test_movss_between_registers_keeps_the_upper_lanes[merge_like_a_load]'",
+    "seconds": 0.21
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_encodings.py::test_movss_between_registers_keeps_the_upper_lanes",
+    "parameter": "merge_like_a_store"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_encodings.py::test_movss_between_registers_keeps_the_upper_lanes[merge_like_a_store]'",
+    "seconds": 0.17
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert 'UNKNOWN' == 'EQUIVALENT' - EQUIVALENT + UNKNOWN"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_encodings.py::test_the_answer_of_the_wrong_reading_is_a_difference",
+    "parameter": "merge_like_a_load"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_encodings.py::test_the_answer_of_the_wrong_reading_is_a_difference[merge_like_a_load]'",
+    "seconds": 0.18
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_encodings.py::test_the_answer_of_the_wrong_reading_is_a_difference",
+    "parameter": "merge_like_a_store"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_encodings.py::test_the_answer_of_the_wrong_reading_is_a_difference[merge_like_a_store]'",
+    "seconds": 0.17
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: all 11 obligations hold assert 'EQUIVALENT' == 'DIFFERENT' - DIFFERENT + EQUIVALENT"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_encodings.py::test_the_two_encodings_are_really_two",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_encodings.py::test_the_two_encodings_are_really_two'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again",
+    "parameter": "movss-x86"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again[movss-x86]'",
+    "seconds": 0.17
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert 0 == 1 + where 0 = main(['recheck', '/tmp/tmpstill5dg/fe53001a/tests/accepted_once/movss-x86', '--regenerate'])"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  }
+ ]
+}

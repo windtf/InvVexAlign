@@ -1,0 +1,19 @@
+$ git rev-parse HEAD
+b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5
+$ python3 --version
+Python 3.13.18
+$ sha256sum check_saved_evidence.py
+9607bc737942a0b16cbee0c649203dabdda405c62783e6b50877f65dd744f7f3
+$ python3 -BS check_saved_evidence.py
+R11.5  saved objection='', fresh comparison without native=[]
+R12 lost-only check exit
+0
+candidate: 0 of 1 attempts of the series reviewlost were judged afresh: 0 proofs, 0 differences, 0 without an answer, 0 rejected
+candidate: 0 of 1 comparisons are settled, and there are 0 problems
+R12 control: counts=None, exit=0, candidate: s000-gcc would run
+R12 cached answer alone changed: counts='20261230T000000Z-s000-gcc-reviewcache', exit=0, candidate: s000-gcc is settled by 20261230T000000Z-s000-gcc-reviewcache
+R12 restored: counts=None, exit=0, candidate: s000-gcc would run
+FAIL R11 contradictory saved output rejected
+FAIL R12 cached success withheld
+FAIL R12 lost-only batch rejected
+exit status 1

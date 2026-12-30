@@ -1,0 +1,621 @@
+{
+ "finding": "R3",
+ "title": "A contract without anything to compare is accepted",
+ "commits with the fault": [
+  "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
+ ],
+ "commits with the repair": [
+  "5482b81a46ee324b5deb16c6bb31cedcfa2c403a8fbc0c079d6db897bf39bb7b"
+ ],
+ "tested commit": "f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f",
+ "changed files in the checkout": [],
+ "files of the tests": {
+  "fixtures/build.py": "980d864e4e7e3b9daeebc3794e6c0899b33a9484dcaecdbe3ecc2ac84bdb91e7",
+  "tests/evidence.py": "f4574c13915141c335745e8a187c5b6df4f84e5c1db4fd727b56f81c1e6f8964",
+  "tests/test_case.py": "57e2d973f53a76ddcf075859f2715ea7731de9f64f8bbc8a1eb7230861c5efc1",
+  "tests/test_contract.py": "3dc111883f67767fb9e75b2ef069fd88f1e7e0e133fbd99463b06371fd46e242",
+  "tests/test_recheck.py": "d52a4f81a08922dc97c9331219a8d522e7d4c04fb898ae28fe5d8da70542c329"
+ },
+ "taken along to the old commits": [
+  "tests/test_contract.py",
+  "tests/test_case.py",
+  "tests/test_recheck.py",
+  "tests/evidence.py",
+  "tests/accepted_once",
+  "fixtures/build.py",
+  "fixtures/manifest.json",
+  "fixtures/build/*/order.*"
+ ],
+ "added to the old commits": {
+  "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+   "src/sitecustomize.py": "5bedc5cb3f7f0e3df236ec330bdae754ea1060fca7fb21c2b0e37110a74e5c49"
+  }
+ },
+ "ran on": {
+  "python": "3.12.3",
+  "system": "Linux 6.18.44-fc-v5796 x86_64",
+  "solver": "050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33",
+  "requirements.lock": "17a5221b2fed21b9fe51f08b3d2ee7c31d86a5f6fc4bf0c5de025f84fa08d814",
+  "environment of the tests": {
+   "PYTHONPATH": "src of the folder that is tested",
+   "INVEXALIGN_BITWUZLA": "the solver above"
+  }
+ },
+ "folder": "the root of a checkout",
+ "command": "make review FINDING=R3",
+ "command on each side": "python -m pytest -q -o addopts= -p no:cacheprovider tests/test_contract.py::test_without_an_output_nothing_is_proved tests/test_contract.py::test_a_buffer_that_is_always_empty_shows_nothing tests/test_contract.py::test_a_length_that_can_be_0_is_fine_as_long_as_it_can_be_more tests/test_contract.py::test_an_empty_buffer_stays_part_of_the_proof tests/test_contract.py::test_a_result_is_enough_and_needs_no_question tests/test_contract.py::test_what_a_contract_compares tests/test_case.py::test_a_wrong_case_is_refused_with_a_useful_message[no output at all] tests/test_case.py::test_a_wrong_case_is_refused_with_a_useful_message[a buffer that the caller does not see] tests/test_case.py::test_a_wrong_case_is_refused_with_a_useful_message[a buffer that nobody may write] tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[empty-toy] tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[empty-x86] tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[zero-toy] tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[zero-x86]",
+ "tests": [
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_case.py::test_a_wrong_case_is_refused_with_a_useful_message",
+    "parameter": "a buffer that nobody may write"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_case.py::test_a_wrong_case_is_refused_with_a_useful_message[a buffer that nobody may write]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE CaseError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_case.py::test_a_wrong_case_is_refused_with_a_useful_message",
+    "parameter": "a buffer that the caller does not see"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_case.py::test_a_wrong_case_is_refused_with_a_useful_message[a buffer that the caller does not see]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: Failed: DID NOT RAISE CaseError"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_case.py::test_a_wrong_case_is_refused_with_a_useful_message",
+    "parameter": "no output at all"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_case.py::test_a_wrong_case_is_refused_with_a_useful_message[no output at all]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_contract.py::test_a_buffer_that_is_always_empty_shows_nothing",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_a_buffer_that_is_always_empty_shows_nothing'",
+    "seconds": 0.04
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert (('EQUIVALENT', 'proof') == ('UNKNOWN', 'contract') At index 0 diff: 'EQUIVALENT' != 'UNKNOWN' Full diff: ( - 'UNKNOWN', - 'contract', + 'EQUIVALENT', + 'proof', ))"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_contract.py::test_a_length_that_can_be_0_is_fine_as_long_as_it_can_be_more",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_a_length_that_can_be_0_is_fine_as_long_as_it_can_be_more'",
+    "seconds": 11.78
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert [] == ['sat'] Right contains one more item: 'sat' Full diff: + [] - [ - 'sat', - ]"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_contract.py::test_a_result_is_enough_and_needs_no_question",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_a_result_is_enough_and_needs_no_question'",
+    "seconds": 0.07
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_contract.py::test_an_empty_buffer_stays_part_of_the_proof",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_an_empty_buffer_stays_part_of_the_proof'",
+    "seconds": 0.33
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_contract.py::test_what_a_contract_compares",
+    "parameter": "changes0-variable"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_what_a_contract_compares[changes0-variable]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AttributeError: 'Contract' object has no attribute 'compared'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_contract.py::test_what_a_contract_compares",
+    "parameter": "changes1-True"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_what_a_contract_compares[changes1-True]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AttributeError: 'Contract' object has no attribute 'compared'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_contract.py::test_what_a_contract_compares",
+    "parameter": "changes2-True"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_what_a_contract_compares[changes2-True]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AttributeError: 'Contract' object has no attribute 'compared'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_contract.py::test_what_a_contract_compares",
+    "parameter": "changes3-False"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_what_a_contract_compares[changes3-False]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AttributeError: 'Contract' object has no attribute 'compared'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_contract.py::test_what_a_contract_compares",
+    "parameter": "changes4-variable"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_what_a_contract_compares[changes4-variable]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AttributeError: 'Contract' object has no attribute 'compared'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_contract.py::test_what_a_contract_compares",
+    "parameter": "changes5-False"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_what_a_contract_compares[changes5-False]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AttributeError: 'Contract' object has no attribute 'compared'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_contract.py::test_what_a_contract_compares",
+    "parameter": "changes6-True"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_what_a_contract_compares[changes6-True]'",
+    "seconds": 0.0
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AttributeError: 'Contract' object has no attribute 'compared'"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_contract.py::test_without_an_output_nothing_is_proved",
+    "parameter": "hidden, and another one read-only"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_without_an_output_nothing_is_proved[hidden, and another one read-only]'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ('EQUIVALENT', 'proof') == ('UNKNOWN', 'contract') At index 0 diff: 'EQUIVALENT' != 'UNKNOWN' Full diff: ( - 'UNKNOWN', - 'contract', + 'EQUIVALENT', + 'proof', )"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_contract.py::test_without_an_output_nothing_is_proved",
+    "parameter": "hidden"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_without_an_output_nothing_is_proved[hidden]'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ('EQUIVALENT', 'proof') == ('UNKNOWN', 'contract') At index 0 diff: 'EQUIVALENT' != 'UNKNOWN' Full diff: ( - 'UNKNOWN', - 'contract', + 'EQUIVALENT', + 'proof', )"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_contract.py::test_without_an_output_nothing_is_proved",
+    "parameter": "no memory and no result"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_without_an_output_nothing_is_proved[no memory and no result]'",
+    "seconds": 0.02
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ('UNKNOWN', 'safety') == ('UNKNOWN', 'contract') At index 1 diff: 'safety' != 'contract' Full diff: ( 'UNKNOWN', - 'contract', + 'safety', )"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_contract.py::test_without_an_output_nothing_is_proved",
+    "parameter": "read-only"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_contract.py::test_without_an_output_nothing_is_proved[read-only]'",
+    "seconds": 0.03
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ('UNKNOWN', 'safety') == ('UNKNOWN', 'contract') At index 1 diff: 'safety' != 'contract' Full diff: ( 'UNKNOWN', - 'contract', + 'safety', )"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason",
+    "parameter": "empty-toy"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[empty-toy]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=9, confirmed=9, seconds=0.16093890699994517, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason",
+    "parameter": "empty-x86"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[empty-x86]'",
+    "seconds": 0.01
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=19, confirmed=19, seconds=0.5764343779956107, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason",
+    "parameter": "zero-toy"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[zero-toy]'",
+    "seconds": 0.09
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=10, confirmed=10, seconds=0.09999283199067577, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason",
+    "parameter": "zero-x86"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[zero-x86]'",
+    "seconds": 0.19
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert not True + where True = Report(verdict='EQUIVALENT', problems=[], queries=16, confirmed=16, seconds=0.1885870930054807, regenerated=False, doubt='').accepted"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  }
+ ]
+}
