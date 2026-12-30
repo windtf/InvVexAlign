@@ -1,0 +1,118 @@
+Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python tools/demo.py
+
+
+1. Prove both pairs with Bitwuzla
+=================================
+
+flip_words inverts an array one 32-bit word at a time. flip_pairs inverts an odd first
+word and then two words at once. The case files name the functions, their arguments and
+the buffer. They do not say how the loops line up.
+
+$ aligncheck verify cases/bitflip-x86.toml --out runs/bitflip-x86
+  ran 112 tests on both functions
+  trying L.rdi + 4*L.rcx = R.rdi + 4*R.rcx and public memory is equal
+EQUIVALENT: all 119 obligations hold
+termination: proved
+evidence: runs/bitflip-x86 (12.6 s)
+
+$ aligncheck verify cases/bitflip-cross.toml --solver bitwuzla --out runs/bitflip-cross
+  ran 112 tests on both functions
+  trying L.rdi + 4*L.rcx = R.x0 and public memory is equal
+EQUIVALENT: all 89 obligations hold
+termination: proved
+evidence: runs/bitflip-cross (6.6 s)
+
+
+2. Explain the loop edge it learned
+===================================
+
+One edge of the graph stands for all rounds of both loops. Here it is, next to rows of a
+test run that shows it.
+
+$ aligncheck explain runs/bitflip-cross --edge e4
+EQUIVALENT: all 89 obligations hold
+(this shows what the bundle says, and `aligncheck recheck` finds out whether it is right)
+L is flip_words, R is flip_pairs
+aligned where L.rdi + 4*L.rcx = R.x0 and public memory is equal
+
+e4, n1 to n1, seen 64 times in training
+  L takes 2 blocks: +0x10 +0x10 +0x10
+    when L.rax != L.rcx + 1
+    when L.rax != L.rcx + 2
+  R takes 1 block: +0x18 +0x18
+    when R.x1[31:0] != 2
+  for example in training-4-0-alternating:
+    L row 3   +0x10    rax=0x4, rcx=0x0, cc_dep1=0x0
+    L row 4   +0x10    rcx=0x1, cc_op=0x8, cc_dep1=0x4, cc_dep2=0x1, public writes=4 bytes
+    L row 5   +0x10    rcx=0x2, cc_dep2=0x2, public writes=4 bytes
+    R row 3   +0x18
+    R row 4   +0x18    x0=0x496278d60fc8, x1=0x2, x8=0x55555555aaaaaaaa, cc_op=0x3, cc_dep1=0x4, cc_dep2=0x2, cc_ndep=0x0, public writes=8 bytes
+
+This edge goes from n1 back to n1. The left function goes round its loop twice while the
+right one goes round once, so both flip the same eight bytes. No one told the tool that
+ratio. It saw it 64 times in its own test runs.
+
+The test runs only suggest the edge. The proof starts from every pair of states that
+satisfies the facts at n1, runs these two paths, and asks Bitwuzla for a state after
+which a fact is lost, a byte outside the buffer has changed or the number of words left
+has not fallen. There are 14 such questions about this edge and all came back unsat:
+there is no such state. So the facts hold after any number of rounds, and the loop ends.
+
+
+3. Replay a real mismatch
+=========================
+
+This mutant advances its pointer correctly but flips only the low half of each pair. The
+verdict needs an input that shows the difference from function entry. The second command
+runs that input again, also in an emulator that knows nothing of the lifter.
+
+$ aligncheck verify cases/wrong-mask.toml --out runs/wrong-mask
+  ran 112 tests on both functions
+DIFFERENT: with B = 0x59ce41795e20, N = 2, byte 4 of buffer is 0xda on the left and 0x25 on the right
+evidence: runs/wrong-mask (0.4 s)
+
+$ aligncheck replay runs/wrong-mask/counterexample.json
+inputs: B = 0x59ce41795e20, N = 0x2
+buffer: bc2f5c2a25750342
+  left  on lifted   {"buffer": "43d0a3d5da8afcbd"}  as recorded
+  left  on unicorn  {"buffer": "43d0a3d5da8afcbd"}  as recorded
+  right on lifted   {"buffer": "43d0a3d525750342"}  as recorded
+  right on unicorn  {"buffer": "43d0a3d525750342"}  as recorded
+reproduced: byte 4 of buffer is 0xda on the left and 0x25 on the right
+
+
+4. An unknown caused by incomplete coverage
+===========================================
+
+The functions are the correct ones again, but the tool only gets test runs of even
+lengths and may not learn from its failures. Its graph has no path for an odd first
+word. The tests all pass, and the coverage check still finds the gap.
+
+$ aligncheck verify cases/even-only.toml --out runs/even-only
+  ran 48 tests on both functions
+  trying L.rcx = R.rcx and public memory is equal
+UNKNOWN: incomplete coverage, cannot show that no state at start makes L take entry -> +0x0 -> +0x4 -> +0x10 while R takes entry -> +0x0 -> +0x6 (for example with B = 0x100000000000, N = 1)
+evidence: runs/even-only (9.4 s)
+
+
+5. Recheck a proof without angr or Z3
+=====================================
+
+A folder with the checker's own source, the Bitwuzla program and one proof bundle.
+Python runs without any installed package. CI does the same on a second machine that
+never had angr.
+
+$ ls
+bitflip-cross  bitwuzla  invexalign
+
+$ python3 -S -m invexalign.cli recheck bitflip-cross
+ACCEPTED: EQUIVALENT
+  89 of 89 questions got the recorded answer from bitwuzla 0.11.1
+  89 of 89 obligations hold. All were worked out again from the block semantics, the graph and the invariants
+  equivalence: proved
+  termination: proved
+  the question is the one that the bundle names (use --case to name it yourself)
+  the binaries were not lifted again (use --regenerate for that)
+
+Every step gave the expected answer. The evidence is in runs/.

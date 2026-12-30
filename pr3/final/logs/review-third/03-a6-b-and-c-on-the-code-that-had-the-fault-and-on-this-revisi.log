@@ -1,0 +1,5 @@
+Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python tools/review.py A6 B C
+review: A6    on b56f3b99 2 of 5 tests fail. Today all pass.
+review: B     on b56f3b99 37 of 70 tests fail. Today all pass.
+review: C     on b56f3b99 5 of 13 tests fail. Today all pass.

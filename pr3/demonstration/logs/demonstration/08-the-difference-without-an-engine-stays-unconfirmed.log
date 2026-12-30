@@ -1,0 +1,6 @@
+ACCEPTED: DIFFERENT
+  7 of 7 questions got the recorded answer from bitwuzla 0.11.1
+  the question is the one of parity/cases/s000-gcc-wrong-lane.toml
+  the binaries were not lifted again (use --regenerate for that)
+  UNCONFIRMED: the lifted functions differ as recorded, but no independent engine has run the left function (there is no engine for it)
+exit status 2

@@ -1,0 +1,16 @@
+9607bc737942a0b16cbee0c649203dabdda405c62783e6b50877f65dd744f7f3  tests/witness/check_saved_evidence.py
+Python 3.12.3
+R11.5  saved objection='the record of native about the left function says that it agrees, but return value is 0x6 in its output, and 0x7 in the output of the function', fresh comparison without native=[]
+R12 lost-only check exit
+1
+candidate: of 1 comparisons that were asked for, 0 have an outcome that was checked just now
+candidate: 0 of 1 comparisons are settled, and there are 1 problems
+R12 control: counts=None, exit=0, candidate: validated/reviewcache-c5f8a9c8cb1f.json says that 20261230T000000Z-s000-gcc-reviewcache is timed_out, and now it is crashed
+candidate: s000-gcc would run
+R12 cached answer alone changed: counts=None, exit=0, candidate: validated/reviewcache-c5f8a9c8cb1f.json says that 20261230T000000Z-s000-gcc-reviewcache is finished EQUIVALENT, and now it is crashed
+candidate: s000-gcc would run
+R12 restored: counts=None, exit=0, candidate: validated/reviewcache-c5f8a9c8cb1f.json says that 20261230T000000Z-s000-gcc-reviewcache is timed_out, and now it is crashed
+candidate: s000-gcc would run
+PASS R11 contradictory saved output rejected
+PASS R12 cached success withheld
+PASS R12 lost-only batch rejected

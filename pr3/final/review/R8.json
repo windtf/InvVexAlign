@@ -1,0 +1,459 @@
+{
+ "finding": "R8",
+ "title": "A run on the processor has no list of its loads and stores",
+ "commits with the fault": [
+  "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
+ ],
+ "commits with the repair": [
+  "6e378a22ce255603fa4f135b9b4f01b0b6ff918526e805bd31eb39410892cf33"
+ ],
+ "tested commit": "74a7285ac60d8b511af069b956f00ddb17b7229d02fce686f31b1cf753b53e69",
+ "changed files in the checkout": [],
+ "files of the tests": {
+  "fixtures/build.py": "980d864e4e7e3b9daeebc3794e6c0899b33a9484dcaecdbe3ecc2ac84bdb91e7",
+  "tests/test_unseen.py": "08861ff714e60c1f865d7cc75022dff0dada2e20133863c3c4437057eaa9a167"
+ },
+ "taken along to the old commits": [
+  "tests/test_unseen.py",
+  "fixtures/build.py",
+  "fixtures/manifest.json",
+  "fixtures/src/unseen.c",
+  "fixtures/build/*/unseen.*"
+ ],
+ "added to the old commits": {
+  "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+   "src/sitecustomize.py": "5bedc5cb3f7f0e3df236ec330bdae754ea1060fca7fb21c2b0e37110a74e5c49"
+  }
+ },
+ "ran on": {
+  "python": "3.12.3",
+  "system": "Linux 6.18.44-fc-v5796 x86_64",
+  "solver": "050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33",
+  "requirements.lock": "17a5221b2fed21b9fe51f08b3d2ee7c31d86a5f6fc4bf0c5de025f84fa08d814",
+  "environment of the tests": {
+   "PYTHONPATH": "src of the folder that is tested",
+   "INVEXALIGN_BITWUZLA": "the solver above"
+  }
+ },
+ "folder": "the root of a checkout",
+ "command": "make review FINDING=R8",
+ "command on each side": "python -m pytest -q -o addopts= -p no:cacheprovider tests/test_unseen.py",
+ "tests": [
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_a_native_run_alone_does_not_confirm_such_a_difference",
+    "parameter": "loads_twice_as_much"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_a_native_run_alone_does_not_confirm_such_a_difference[loads_twice_as_much]'",
+    "seconds": 0.55
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: with P = 0x50d503df48a0, return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right assert ('DIFFERENT',...unterexample') == ('UNKNOWN', 'replay') At index 0 diff: 'DI"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_a_native_run_alone_does_not_confirm_such_a_difference",
+    "parameter": "reads_beyond"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_a_native_run_alone_does_not_confirm_such_a_difference[reads_beyond]'",
+    "seconds": 0.67
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: with P = 0x50d503df48a0, return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right assert ('DIFFERENT',...unterexample') == ('UNKNOWN', 'replay') At index 0 diff: 'DI"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_a_native_run_alone_does_not_confirm_such_a_difference",
+    "parameter": "writes_and_restores"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_a_native_run_alone_does_not_confirm_such_a_difference[writes_and_restores]'",
+    "seconds": 0.74
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: with P = 0x50d503df48a0, return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right assert ('DIFFERENT',...unterexample') == ('UNKNOWN', 'replay') At index 0 diff: 'DI"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed",
+    "parameter": "native"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed[native]'",
+    "seconds": 0.17
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed",
+    "parameter": "unicorn"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed[unicorn]'",
+    "seconds": 0.38
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_it_is_noticed_even_where_every_address_is_allowed",
+    "parameter": "loads_twice_as_much"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_it_is_noticed_even_where_every_address_is_allowed[loads_twice_as_much]'",
+    "seconds": 0.22
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ('agrees', 'agrees') == ('disagrees', 'agrees') At index 0 diff: 'agrees' != 'disagrees' Full diff: ( - 'disagrees', ? --- + 'agrees', 'agrees', )"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_it_is_noticed_even_where_every_address_is_allowed",
+    "parameter": "reads_beyond"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_it_is_noticed_even_where_every_address_is_allowed[reads_beyond]'",
+    "seconds": 0.17
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ('agrees', 'agrees') == ('disagrees', 'agrees') At index 0 diff: 'agrees' != 'disagrees' Full diff: ( - 'disagrees', ? --- + 'agrees', 'agrees', )"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_it_is_noticed_even_where_every_address_is_allowed",
+    "parameter": "writes_and_restores"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_it_is_noticed_even_where_every_address_is_allowed[writes_and_restores]'",
+    "seconds": 0.13
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "it passes on the old code as well, so it shows no old failure"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_the_evidence_lists_every_load_and_store",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_the_evidence_lists_every_load_and_store'",
+    "seconds": 0.26
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert None == ['load 4 0x50d503df48a0', 'load 8 0x7ff02c638138'] + where None = <built-in method get of dict object at 0x7f7c3de9eac0>('accesses') + where <built-in method ge"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed",
+    "parameter": "loads_twice_as_much-native"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[loads_twice_as_much-native]'",
+    "seconds": 0.17
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ('agrees', 'agrees') == ('disagrees', 'agrees') At index 0 diff: 'agrees' != 'disagrees' Full diff: ( - 'disagrees', ? --- + 'agrees', 'agrees', )"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed",
+    "parameter": "loads_twice_as_much-unicorn"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[loads_twice_as_much-unicorn]'",
+    "seconds": 0.12
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed",
+    "parameter": "reads_beyond-native"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[reads_beyond-native]'",
+    "seconds": 0.15
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ('agrees', 'agrees') == ('disagrees', 'agrees') At index 0 diff: 'agrees' != 'disagrees' Full diff: ( - 'disagrees', ? --- + 'agrees', 'agrees', )"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed",
+    "parameter": "reads_beyond-unicorn"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[reads_beyond-unicorn]'",
+    "seconds": 0.11
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed",
+    "parameter": "writes_and_restores-native"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[writes_and_restores-native]'",
+    "seconds": 0.15
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert ('agrees', 'agrees') == ('disagrees', 'agrees') At index 0 diff: 'agrees' != 'disagrees' Full diff: ( - 'disagrees', ? --- + 'agrees', 'agrees', )"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed",
+    "parameter": "writes_and_restores-unicorn"
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[writes_and_restores-unicorn]'",
+    "seconds": 0.1
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "passed"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": "a control, which passes on both sides"
+   },
+   "evidence": {}
+  },
+  {
+   "identity": {
+    "row": "",
+    "test": "tests/test_unseen.py::test_without_such_a_list_the_evidence_says_what_is_missing",
+    "parameter": ""
+   },
+   "invocation": {
+    "test": "python -m pytest -o addopts= 'tests/test_unseen.py::test_without_such_a_list_the_evidence_says_what_is_missing'",
+    "seconds": 0.35
+   },
+   "trigger": {},
+   "control and decision": {
+    "on the old code": {
+     "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac": {
+      "ended": "failure: AssertionError: assert [] == ['no independ...s and stores'] Right contains 2 more items, first extra item: 'no independent engine has recorded what the left function loads and stores' Full di"
+     }
+    },
+    "on this code": {
+     "ended": "passed"
+    },
+    "status": "PASS",
+    "gap": [],
+    "note": ""
+   },
+   "evidence": {}
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+ACCEPTED: EQUIVALENT
+  86 of 86 questions got the recorded answer from bitwuzla 0.11.1
+  86 of 86 obligations hold. All were worked out again from the block semantics, the graph and the invariants
+  equivalence: proved
+  safety: proved
+  termination: proved
+  the question is the one of parity/cases/s000-gcc.toml
+  the binaries were not lifted again (use --regenerate for that)

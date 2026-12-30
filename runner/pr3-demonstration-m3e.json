@@ -1,0 +1,59 @@
+{
+ "demonstration": {
+  "keep": [
+   ".tools/parity/candidate",
+   "parity/attempts/candidate",
+   "parity/validated"
+  ],
+  "steps": [
+   [
+    "What is here before: a fresh clone and no attempt",
+    "git status --short\ngit log -1 --format='%H %s'\ntest ! -e .tools/parity\nls parity/attempts/candidate\ntest ! -e parity/attempts/candidate/m3e.json\necho 'no attempt, no check and no ledger of the series m3e'"
+   ],
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "The frozen record of the series",
+    ".venv/bin/python parity/series.py check\nsha256sum parity/series/m3e.json parity/plan.toml parity/cases/s000-gcc.toml parity/cases/s000-gcc-wrong-lane.toml"
+   ],
+   [
+    "s000-gcc from its case file",
+    "make parity-case CASE=s000-gcc"
+   ],
+   [
+    "The same with one wrong lane",
+    "make parity-case CASE=s000-gcc VARIANT=wrong-lane"
+   ],
+   [
+    "What each run shows, checked once more by new processes",
+    ".venv/bin/python parity/candidate.py show"
+   ],
+   [
+    "The difference without an engine stays unconfirmed",
+    "for bundle in .tools/parity/candidate/attempts/*-s000-gcc-wrong-lane-m3e/bundle; do\n  status=0\n  PYTHONPATH=src python3 -S -m invexalign.cli recheck \"$bundle\" --case parity/cases/s000-gcc-wrong-lane.toml || status=$?\n  echo \"exit status $status\"\n  test $status -eq 2\ndone"
+   ],
+   [
+    "The proof without any package",
+    "for bundle in .tools/parity/candidate/attempts/*-s000-gcc-m3e/bundle; do\n  PYTHONPATH=src python3 -S -m invexalign.cli recheck \"$bundle\" --case parity/cases/s000-gcc.toml\ndone"
+   ],
+   [
+    "V01 to V06, test by test",
+    ".venv/bin/python -m pytest -o addopts= -v tests/test_parity_s000.py"
+   ],
+   [
+    "Collect both runs",
+    "make parity-collect"
+   ],
+   [
+    "The launches, the ledger and the check",
+    "cat parity/attempts/candidate/m3e.launches\nsha256sum parity/attempts/candidate/m3e.* parity/validated/m3e-*.json .tools/parity/candidate/packs/*"
+   ]
+  ]
+ }
+}

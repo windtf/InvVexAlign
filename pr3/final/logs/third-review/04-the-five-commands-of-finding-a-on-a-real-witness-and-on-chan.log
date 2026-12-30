@@ -1,0 +1,599 @@
+$ .venv/bin/python -m invexalign.cli verify tests/contradiction/next-number.toml --out "$CONTROL" --native
+  ran 16 tests on both functions
+DIFFERENT: with P = 0x50d503df48a0, return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+evidence: /tmp/tmp.2yDXRXu6FA/control (0.1 s)
+exit status 1, expected 1
+
+51aa6ae89fe061d618f8d09a5e281351f0f709b9146414bc077c459c840b3a26  tests/contradiction/next-number.toml
+{
+ "left": {
+  "binary": "unseen.so",
+  "sha256": "9fd6b11b263bdb0950fd8711d198f36dd762a73163c5c7c0895bd8b594933042",
+  "symbol": "one_word",
+  "registers at entry": {
+   "rax": "0x571f5a249ab610b7",
+   "rbx": "0xe794b346f9f8c59d",
+   "rcx": "0xb3beed2d1b671184",
+   "rdx": "0x96627be1cd5bf6ad",
+   "rsi": "0x2268f2fcd7bb96d8",
+   "rdi": "0x50d503df48a0",
+   "rbp": "0xdff509c6ab7459b6",
+   "rsp": "0x7ff02c638138",
+   "r8": "0xda0d9f30c6059a56",
+   "r9": "0xfcecaf90a93ff23a",
+   "r10": "0x1cb35b49844d1c1a",
+   "r11": "0x2687161e40eda165",
+   "r12": "0x295710416fcea3da",
+   "r13": "0x718f231ec9c9591",
+   "r14": "0x170697311adbc80a",
+   "r15": "0xdb4b696ceb57b088",
+   "cc_op": "0xabf52259bcc15691",
+   "cc_dep1": "0x9e621391ee3fdb44",
+   "cc_dep2": "0x912ae66bc8b4068e",
+   "cc_ndep": "0xc5733b3e7203ad3a",
+   "d": "0x1",
+   "sseround": "0x3",
+   "ymm0": "0x35574b0ce0efb2d86f1d7e52f1f3fe7b0ab0e16e32ba63ce8dd8a86f5ff1221a",
+   "ymm1": "0x4803bfcdccc0500db4010cbb49a4fc4de7563c82f2ebec0d86735e956aee93cd",
+   "ymm2": "0xf9a39aacd531199fda0f4a5fe64e827be88c83c013e27b766dfd3280fc576045",
+   "ymm3": "0xe2b839a5667b0cbc7499cb6240755e6d4480c1e2cd2f639bd23fa0dabc799931",
+   "ymm4": "0xd1893fbdc4988d9228ccc84f86ccb3fe4d46659afb4e4b11c3e798e5f0cd7409",
+   "ymm5": "0x2057f297f7eef9e44b3649d32499c2a09cd13c723c3523ada24f3e0a51518040",
+   "ymm6": "0xfcc1c847bd9ed2f93c7b4cdb83d48d578aa6ee2659f596b79cedbd56763b2769",
+   "ymm7": "0xd7776b67f050e6c0db8219540a06ddefe2fb3feb7329d48b1e37e6bf977f02c3",
+   "ymm8": "0xe36ab996cb31e32cdde7ad6886593dec07c77a0fe25657ad22e89a1a57910501",
+   "ymm9": "0x4b287db79884a2a1b6f8bc48f2d087e06eeb801b4df182451b6edb6285c6684a",
+   "ymm10": "0x5a7a7cc0030d6713871c54f9efc8ba88a626c0fcb1662b30bf43ede534f3b11f",
+   "ymm11": "0x8a0863e8a1ef7456f381d91deea91e2cf3644e1c3bf256703c11e92271401813",
+   "ymm12": "0xea89d08c2808228f0c526d3153d51a36e32e76a0fecf87f61d8787c5b1f2d4f6",
+   "ymm13": "0xd393f7cb778b38743d6d9405bc49d47ddae96c82392f429f4e1194b87dc31f6e",
+   "ymm14": "0xe096ac3e44abf6797ce334ef0199e0342f0025207fbef0f09209df416f00cf5b",
+   "ymm15": "0xe61c5b645c43b200c7a2f0565c1ee35bc5d992043af7717d76fd31e4957d8bb5"
+  },
+  "return address": "0x7b781baa61bc",
+  "every other stack byte": {
+   "rule": "((address * 2654435761) ^ 1239778890) >> 13 & 255",
+   "number": 1239778890
+  },
+  "output": {
+   "word": "46b5b68b",
+   "return value": "0x8bb6b546"
+  }
+ },
+ "right": {
+  "binary": "unseen.so",
+  "sha256": "9fd6b11b263bdb0950fd8711d198f36dd762a73163c5c7c0895bd8b594933042",
+  "symbol": "the_next_number",
+  "registers at entry": {
+   "rax": "0xfd8b33066cdf34f7",
+   "rbx": "0xbfe658c32a4a6de6",
+   "rcx": "0x65060ba0bd08637b",
+   "rdx": "0x8a24820919dfabf7",
+   "rsi": "0xe83e7504e9d9dcc",
+   "rdi": "0x50d503df48a0",
+   "rbp": "0x89dcde712c2bf00c",
+   "rsp": "0x7ff64f535fe8",
+   "r8": "0x6bd5cd30f80d59b1",
+   "r9": "0x2b01574644f6a04b",
+   "r10": "0x87c0302ffb6fcda4",
+   "r11": "0x73797a9b95c0427b",
+   "r12": "0x6f3a8b3b9407bd27",
+   "r13": "0xb1ff169404a25fff",
+   "r14": "0xf93ca78621692e75",
+   "r15": "0x832816f0ce4bead4",
+   "cc_op": "0x64ae6ffef2b5c0b4",
+   "cc_dep1": "0x7631e9b336d38b15",
+   "cc_dep2": "0xf4e0f4428cb8aa76",
+   "cc_ndep": "0x2487ca48a1b55271",
+   "d": "0x1",
+   "sseround": "0x3",
+   "ymm0": "0x308e12112a42306cd6a91c20776f5f1c51674e2aa68bad350947ccbb7cf97a2f",
+   "ymm1": "0xbadd077d6668950a4f50e4af3e983dfd4ab149beaf423ea496a26a692c39644b",
+   "ymm2": "0x8c8ec69320d68b6f2d63e07834450863f38d17788ac6af0be020bf21591b0c7d",
+   "ymm3": "0x815ee3c45c4cb2fc81fed774b613634b93717bdcc82326ed96b888b5c2b7977d",
+   "ymm4": "0xa8b5e51d981982d8fac4d49ad8c3e3552f22f0b9a699ae320872667af5b233a2",
+   "ymm5": "0xaefa0f4f807b1e694c50839da1cc6b4943512b664733b132669a2e136f656f53",
+   "ymm6": "0x6b04889339cbe8c8502841be67f26b6cd7a4c54b45eaacbe132a4286ec29dc86",
+   "ymm7": "0xfacc8385dd47c017272a88fd425f685baedd6de651cdaeae791384dd6d50ebe2",
+   "ymm8": "0x26957c230c398e98b161a8aa27c356b247f3207f77a4527f3d44e5935e5fb96d",
+   "ymm9": "0xdfaf216c827cd3fa97087543488e6133b19a704b1ce6338dc092eb7d9b7e97ee",
+   "ymm10": "0xbd4a5608e44211574521e0f771d6ba0639dfad6a3407aac32d242dc077f2bd46",
+   "ymm11": "0x8a6e086b1f1a5193f4f7c715142b0fb093195824b52e18eac216e64d0d70fcbf",
+   "ymm12": "0xbe3cd567d7fff3c0d173e2cf1ece8fe26075542b2a2ced0623af9a63f88b1d0e",
+   "ymm13": "0xb421a8a418f7f86d7c958c1653658474d7379190ab85a4cf9a6cc7259d01cf75",
+   "ymm14": "0xe07113930d730fa3188dfa3da50d2c2197554b3e15f76d5af46b0cab7ceda308",
+   "ymm15": "0x4feb5a87c1b6ef26db153b152cbf35f005980627916457e34505070e2f08e0ad"
+  },
+  "return address": "0x7d04ac7c770e",
+  "every other stack byte": {
+   "rule": "((address * 2654435761) ^ 188325376) >> 13 & 255",
+   "number": 188325376
+  },
+  "output": {
+   "word": "46b5b68b",
+   "return value": "0x8bb6b547"
+  }
+ },
+ "inputs": {
+  "P": "0x50d503df48a0"
+ },
+ "first difference": {
+  "what": "return value",
+  "address": null,
+  "left": "0x8bb6b546",
+  "right": "0x8bb6b547"
+ },
+ "replayed on": [
+  {
+   "engine": "lifted",
+   "side": "left",
+   "result": "agrees",
+   "detail": "",
+   "independent": false,
+   "output": {
+    "word": "46b5b68b",
+    "return value": "0x8bb6b546"
+   }
+  },
+  {
+   "engine": "unicorn",
+   "side": "left",
+   "result": "agrees",
+   "detail": "",
+   "independent": true,
+   "output": {
+    "word": "46b5b68b",
+    "return value": "0x8bb6b546"
+   },
+   "version": "unicorn 2.1.4",
+   "program": "9fd6b11b263bdb0950fd8711d198f36dd762a73163c5c7c0895bd8b594933042",
+   "load bias": "0x400000",
+   "entry point": "0x4012d8",
+   "machine code": "cadd8f26469e7198cb603ea5ba1b165c25958dd0f2df803f0ade24798f5915ac",
+   "executed": [
+    "0x4012d8-0x4012da"
+   ],
+   "loads": 2,
+   "stores": 0,
+   "read": [
+    "0x50d503df48a0-0x50d503df48a3",
+    "0x7ff02c638138-0x7ff02c63813f"
+   ],
+   "written": [],
+   "accesses": [
+    "load 4 0x50d503df48a0",
+    "load 8 0x7ff02c638138"
+   ],
+   "sha256 of all accesses": "1c0ff118a446d4e26f7bfe9e4fb950fef568f3a9c8c97daa945374520670e1c3"
+  },
+  {
+   "engine": "native",
+   "side": "left",
+   "result": "agrees",
+   "detail": "",
+   "independent": true,
+   "output": {
+    "word": "46b5b68b",
+    "return value": "0x8bb6b546"
+   },
+   "version": "x86_64 processor, Linux 6.18.44-fc-v5796",
+   "program": "9fd6b11b263bdb0950fd8711d198f36dd762a73163c5c7c0895bd8b594933042",
+   "load bias": "0x400000",
+   "entry point": "0x4012d8",
+   "machine code": "cadd8f26469e7198cb603ea5ba1b165c25958dd0f2df803f0ade24798f5915ac",
+   "executed": [
+    "0x4012d8-0x4012da"
+   ],
+   "loads": 2,
+   "stores": 0,
+   "read": [
+    "0x50d503df48a0-0x50d503df48a3",
+    "0x7ff02c638138-0x7ff02c63813f"
+   ],
+   "written": [],
+   "accesses": [
+    "load 4 0x50d503df48a0",
+    "load 8 0x7ff02c638138"
+   ],
+   "sha256 of all accesses": "1c0ff118a446d4e26f7bfe9e4fb950fef568f3a9c8c97daa945374520670e1c3"
+  },
+  {
+   "engine": "lifted",
+   "side": "right",
+   "result": "agrees",
+   "detail": "",
+   "independent": false,
+   "output": {
+    "word": "46b5b68b",
+    "return value": "0x8bb6b547"
+   }
+  },
+  {
+   "engine": "unicorn",
+   "side": "right",
+   "result": "agrees",
+   "detail": "",
+   "independent": true,
+   "output": {
+    "word": "46b5b68b",
+    "return value": "0x8bb6b547"
+   },
+   "version": "unicorn 2.1.4",
+   "program": "9fd6b11b263bdb0950fd8711d198f36dd762a73163c5c7c0895bd8b594933042",
+   "load bias": "0x10000000",
+   "entry point": "0x100012f5",
+   "machine code": "28742a562aef7252f62e3a64879b51973d3a9d124b0c83eedb2e00746dd7dc7d",
+   "executed": [
+    "0x100012f5-0x100012fa"
+   ],
+   "loads": 2,
+   "stores": 0,
+   "read": [
+    "0x50d503df48a0-0x50d503df48a3",
+    "0x7ff64f535fe8-0x7ff64f535fef"
+   ],
+   "written": [],
+   "accesses": [
+    "load 4 0x50d503df48a0",
+    "load 8 0x7ff64f535fe8"
+   ],
+   "sha256 of all accesses": "ed4a38bf82b09ea33672861a4b7aee8f4c026d3e75062a9d358254130e3d6cb5"
+  },
+  {
+   "engine": "native",
+   "side": "right",
+   "result": "agrees",
+   "detail": "",
+   "independent": true,
+   "output": {
+    "word": "46b5b68b",
+    "return value": "0x8bb6b547"
+   },
+   "version": "x86_64 processor, Linux 6.18.44-fc-v5796",
+   "program": "9fd6b11b263bdb0950fd8711d198f36dd762a73163c5c7c0895bd8b594933042",
+   "load bias": "0x10000000",
+   "entry point": "0x100012f5",
+   "machine code": "28742a562aef7252f62e3a64879b51973d3a9d124b0c83eedb2e00746dd7dc7d",
+   "executed": [
+    "0x100012f5-0x100012fa"
+   ],
+   "loads": 2,
+   "stores": 0,
+   "read": [
+    "0x50d503df48a0-0x50d503df48a3",
+    "0x7ff64f535fe8-0x7ff64f535fef"
+   ],
+   "written": [],
+   "accesses": [
+    "load 4 0x50d503df48a0",
+    "load 8 0x7ff64f535fe8"
+   ],
+   "sha256 of all accesses": "ed4a38bf82b09ea33672861a4b7aee8f4c026d3e75062a9d358254130e3d6cb5"
+  }
+ ]
+}
+
+=== The intact witness
+7638df16dc9aa66992fb4f8fc401d39f3a1b1e23c7220fb400a53aa08537df6f  counterexample.json
+88d17893ffc72c27bf382d1a1d8b761b3bceecaca85da7006131b8b1a4f61f0c  manifest.json
+$ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate
+ACCEPTED: DIFFERENT
+  1 of 1 questions got the recorded answer from bitwuzla 0.11.1
+  the question is the one of tests/contradiction/next-number.toml
+  the binaries were lifted again and gave the same semantics
+  the difference was run again and confirmed on both sides
+exit status 0, expected 0
+
+$ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate --native
+ACCEPTED: DIFFERENT
+  1 of 1 questions got the recorded answer from bitwuzla 0.11.1
+  the question is the one of tests/contradiction/next-number.toml
+  the binaries were lifted again and gave the same semantics
+  the difference was run again and confirmed on both sides
+exit status 0, expected 0
+
+$ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+exit status 0, expected 0
+
+$ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+exit status 0, expected 0
+
+$ PYTHONPATH=src python3 -S -m invexalign.cli recheck "$BUNDLE" --case "$CASE"
+ACCEPTED: DIFFERENT
+  1 of 1 questions got the recorded answer from bitwuzla 0.11.1
+  the question is the one of tests/contradiction/next-number.toml
+  the binaries were not lifted again (use --regenerate for that)
+  UNCONFIRMED: the lifted functions differ as recorded, but no independent engine has run the left function (there is no engine for it)
+exit status 2, expected 2
+
+changed: one bit of the return value of the row of native for the left function, from 0x8bb6b546 to 0x8bb6b547. Its label is still 'agrees'
+=== Changed: one bit of the return value, native, left
+91a2ae8d9f85ea86a8e2226999323e74d36ec5a8bc98e6ebfad497cbed0a970e  counterexample.json
+508fbef371d00ae9cda2dcb60373acbe47b13904cee0111779afe832caaa89ba  manifest.json
+$ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate
+  the record of native about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-1 does not support its verdict
+exit status 1, expected 1
+
+$ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate --native
+  the record of native about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
+  the run of the left function on native has another entry for 'output' than was recorded
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-1 does not support its verdict
+exit status 1, expected 1
+
+$ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  the record of native about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-1/counterexample.json does not show this difference
+exit status 1, expected 1
+
+$ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  the record of native about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
+  the run of the left function on native has another entry for 'output' than was recorded
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-1/counterexample.json does not show this difference
+exit status 1, expected 1
+
+$ PYTHONPATH=src python3 -S -m invexalign.cli recheck "$BUNDLE" --case "$CASE"
+  the record of native about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-1 does not support its verdict
+exit status 1, expected 1
+
+changed: one bit of the return value of the row of native for the right function, from 0x8bb6b547 to 0x8bb6b546. Its label is still 'agrees'
+=== Changed: one bit of the return value, native, right
+36d7faa3a599b773fa4432cc88bc4eeffb4791938d71129f44c98f066e82b651  counterexample.json
+65647ea711728607b717d8f42db58ff1c445342e1b6e98e95f495c0091515485  manifest.json
+$ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate
+  the record of native about the right function says that it agrees, but return value is 0x8bb6b546 in its output, and 0x8bb6b547 in the output of the function
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-2 does not support its verdict
+exit status 1, expected 1
+
+$ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate --native
+  the record of native about the right function says that it agrees, but return value is 0x8bb6b546 in its output, and 0x8bb6b547 in the output of the function
+  the run of the right function on native has another entry for 'output' than was recorded
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-2 does not support its verdict
+exit status 1, expected 1
+
+$ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  the record of native about the right function says that it agrees, but return value is 0x8bb6b546 in its output, and 0x8bb6b547 in the output of the function
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-2/counterexample.json does not show this difference
+exit status 1, expected 1
+
+$ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  the record of native about the right function says that it agrees, but return value is 0x8bb6b546 in its output, and 0x8bb6b547 in the output of the function
+  the run of the right function on native has another entry for 'output' than was recorded
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-2/counterexample.json does not show this difference
+exit status 1, expected 1
+
+$ PYTHONPATH=src python3 -S -m invexalign.cli recheck "$BUNDLE" --case "$CASE"
+  the record of native about the right function says that it agrees, but return value is 0x8bb6b546 in its output, and 0x8bb6b547 in the output of the function
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-2 does not support its verdict
+exit status 1, expected 1
+
+changed: one bit of the return value of the row of unicorn for the left function, from 0x8bb6b546 to 0x8bb6b547. Its label is still 'agrees'
+=== Changed: one bit of the return value, unicorn, left
+a178c669be8cc75148eb5c16658c639807b87884c1a70f01121e6646aa898c0f  counterexample.json
+142549b8d1fb9b341723f1d7dabae191abe99ee0d2e3f169dcf4ce51f655ca95  manifest.json
+$ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate
+  the record of unicorn about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
+  the run of the left function on unicorn has another entry for 'output' than was recorded
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-3 does not support its verdict
+exit status 1, expected 1
+
+$ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate --native
+  the record of unicorn about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
+  the run of the left function on unicorn has another entry for 'output' than was recorded
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-3 does not support its verdict
+exit status 1, expected 1
+
+$ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  the record of unicorn about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
+  the run of the left function on unicorn has another entry for 'output' than was recorded
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-3/counterexample.json does not show this difference
+exit status 1, expected 1
+
+$ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  the record of unicorn about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
+  the run of the left function on unicorn has another entry for 'output' than was recorded
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-3/counterexample.json does not show this difference
+exit status 1, expected 1
+
+$ PYTHONPATH=src python3 -S -m invexalign.cli recheck "$BUNDLE" --case "$CASE"
+  the record of unicorn about the left function says that it agrees, but return value is 0x8bb6b547 in its output, and 0x8bb6b546 in the output of the function
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-3 does not support its verdict
+exit status 1, expected 1
+
+changed: one byte of the buffer of the row of native for the left function, from 46b5b68b to 47b5b68b. Its label is still 'agrees'
+=== Changed: one byte of the buffer, native, left
+f2f444c1d6a52b8ff93bf71e83b8a2efa9a5c8cf419f98096da82a19a790628f  counterexample.json
+2859e02ca82a44627f933d00ba51c768d4fc4361146b262127b00b4aab1126f0  manifest.json
+$ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate
+  the record of native about the left function says that it agrees, but byte 0 of word is 0x47 in its output, and 0x46 in the output of the function
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-4 does not support its verdict
+exit status 1, expected 1
+
+$ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate --native
+  the record of native about the left function says that it agrees, but byte 0 of word is 0x47 in its output, and 0x46 in the output of the function
+  the run of the left function on native has another entry for 'output' than was recorded
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-4 does not support its verdict
+exit status 1, expected 1
+
+$ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  the record of native about the left function says that it agrees, but byte 0 of word is 0x47 in its output, and 0x46 in the output of the function
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-4/counterexample.json does not show this difference
+exit status 1, expected 1
+
+$ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  the record of native about the left function says that it agrees, but byte 0 of word is 0x47 in its output, and 0x46 in the output of the function
+  the run of the left function on native has another entry for 'output' than was recorded
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-4/counterexample.json does not show this difference
+exit status 1, expected 1
+
+$ PYTHONPATH=src python3 -S -m invexalign.cli recheck "$BUNDLE" --case "$CASE"
+  the record of native about the left function says that it agrees, but byte 0 of word is 0x47 in its output, and 0x46 in the output of the function
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-4 does not support its verdict
+exit status 1, expected 1
+
+changed: the whole output of the row of native for the right function, from {'word': '46b5b68b', 'return value': '0x8bb6b547'} to nothing. Its label is still 'agrees'
+=== Changed: the whole output, native, right
+8e8317399420192464de93ca812315812efb0c722adfa5c351e96e3e7861db03  counterexample.json
+6f3b4e124d8ae6b58f9c02dc4359798b3183c5f5c00e517987bcb0df3825516f  manifest.json
+$ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate
+  the record of native about the right function says that it agrees, but it has no output
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-5 does not support its verdict
+exit status 1, expected 1
+
+$ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate --native
+  the record of native about the right function says that it agrees, but it has no output
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-5 does not support its verdict
+exit status 1, expected 1
+
+$ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  the record of native about the right function says that it agrees, but it has no output
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-5/counterexample.json does not show this difference
+exit status 1, expected 1
+
+$ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  the record of native about the right function says that it agrees, but it has no output
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-5/counterexample.json does not show this difference
+exit status 1, expected 1
+
+$ PYTHONPATH=src python3 -S -m invexalign.cli recheck "$BUNDLE" --case "$CASE"
+  the record of native about the right function says that it agrees, but it has no output
+REJECTED: /tmp/tmp.2yDXRXu6FA/copy-5 does not support its verdict
+exit status 1, expected 1
+
+=== The first copy with its original files back
+7638df16dc9aa66992fb4f8fc401d39f3a1b1e23c7220fb400a53aa08537df6f  counterexample.json
+88d17893ffc72c27bf382d1a1d8b761b3bceecaca85da7006131b8b1a4f61f0c  manifest.json
+$ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate
+ACCEPTED: DIFFERENT
+  1 of 1 questions got the recorded answer from bitwuzla 0.11.1
+  the question is the one of tests/contradiction/next-number.toml
+  the binaries were lifted again and gave the same semantics
+  the difference was run again and confirmed on both sides
+exit status 0, expected 0
+
+$ .venv/bin/python -m invexalign.cli recheck "$BUNDLE" --case "$CASE" --regenerate --native
+ACCEPTED: DIFFERENT
+  1 of 1 questions got the recorded answer from bitwuzla 0.11.1
+  the question is the one of tests/contradiction/next-number.toml
+  the binaries were lifted again and gave the same semantics
+  the difference was run again and confirmed on both sides
+exit status 0, expected 0
+
+$ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json"
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+exit status 0, expected 0
+
+$ .venv/bin/python -m invexalign.cli replay "$BUNDLE/counterexample.json" --native
+inputs: P = 0x50d503df48a0
+word: 46b5b68b
+  left  on lifted   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  left  on native   {"word": "46b5b68b", "return value": "0x8bb6b546"}  as recorded
+  right on lifted   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on unicorn  {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+  right on native   {"word": "46b5b68b", "return value": "0x8bb6b547"}  as recorded
+reproduced: return value is 0x8bb6b546 on the left and 0x8bb6b547 on the right
+exit status 0, expected 0
+
+$ PYTHONPATH=src python3 -S -m invexalign.cli recheck "$BUNDLE" --case "$CASE"
+ACCEPTED: DIFFERENT
+  1 of 1 questions got the recorded answer from bitwuzla 0.11.1
+  the question is the one of tests/contradiction/next-number.toml
+  the binaries were not lifted again (use --regenerate for that)
+  UNCONFIRMED: the lifted functions differ as recorded, but no independent engine has run the left function (there is no engine for it)
+exit status 2, expected 2
+
+Every command ended as the review expects.

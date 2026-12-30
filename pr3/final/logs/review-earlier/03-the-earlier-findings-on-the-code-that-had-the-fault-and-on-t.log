@@ -1,0 +1,14 @@
+Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python tools/review.py R1 R2 R3 R4 R5 R6 R8 MOVSS R10 R11
+review: R1    on fe53001a 80 of 98 tests fail. Today all pass.
+review: R2    on fe53001a 35 of 118 tests fail. Today all pass.
+review: R3    on fe53001a 19 of 22 tests fail. Today all pass.
+review: R4    on 6715c34d 13 of 15 tests fail. Today all pass.
+review: R5    on 74224ece 17 of 57 tests fail. Today all pass.
+review: R6    on fe53001a 23 of 86 tests fail. Today all pass.
+review: R8    on fe53001a 10 of 16 tests fail. Today all pass.
+review: MOVSS on fe53001a 3 of 6 tests fail. Today all pass.
+review: R10   on b49470e3 31 of 65 tests fail. Today all pass.
+review: R10   on 61b8c05b 31 of 65 tests fail. Today all pass.
+review: R11   on b49470e3 50 of 56 tests fail. Today all pass.
+review: R11   on 61b8c05b 50 of 56 tests fail. Today all pass.

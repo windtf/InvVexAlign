@@ -5,7 +5,7 @@ repository = "https://github.com/windtf/invexalign"
 title = "The third review and its follow-up: saved evidence"
 
 introduction = """
-This page answers *InvVexAlign-PR2-A5-Follow-up.md* and the review before it, *InvVexAlign-PR-Review-3-Saved-Evidence.md*. The follow-up is about PR 2, and [the page about PR 2](pr2/README.md) has all of its logs: your program on the old commit and on the new one, [every replay command on both](pr2/replays.md), and the whole workflow on exactly that commit.
+This page answers *InvVexAlign-PR2-A5-Follow-up.md* and the review before it, *InvVexAlign-PR-Review-3-Saved-Evidence.md*. [The page about PR 2](pr2/README.md) and [the one about PR 3](pr3/README.md) have all logs. Each has the whole workflow on exactly the commit in the table, your programs on the old code and on the new, and every replay command of the follow-up on both ([PR 2](pr2/replays.md), [PR 3](pr3/replays.md)).
 
 A program made this page from the logs and records on this branch and in the pull requests ([how](runner/handoff.py)), and it stops if a decision does not follow from them. [handoff.json](handoff.json) has the same for another program: one row for every test and every parameter, with the commits, the change, what stayed as it was, the commands, both exit statuses, both decisions, the control, and the place of the raw evidence.
 
@@ -17,9 +17,21 @@ groups = """
 """
 
 closing = """
-The page about [every finding of the reviews](https://github.com/windtf/invexalign/blob/372fc8d4c0c8bde56ce0efbbb5a63ccd33fe5067969d9546cb3536e1e3a0c802/docs/review.md) says in words what was wrong and what holds now.
+The page about [every finding of the reviews](https://github.com/windtf/invexalign/blob/74a7285ac60d8b511af069b956f00ddb17b7229d02fce686f31b1cf753b53e69/docs/review.md) says in words what was wrong and what holds now.
 
 **Your own programs.** Both ran unchanged on the reviewed commits before anything was repaired, and ended with status 1 there: `check_sibling_replay.py` [about PR 2](reviewed/script-on-f344b72e.txt), and `check_saved_evidence.py` [about PR 2](reviewed/script-on-15078a08.txt) and [about PR 3](reviewed/script-on-b56f3b99.txt). They are also tests of the project now, byte for byte, and steps of each clean run.
+"""
+
+runs = """
+Each run was judged again from its packed file alone, by the repaired rules, in new processes. One checker has no installed package and needs only Python and the solver. The other one lifts both programs again, and runs the input of a difference on both. *Run by* is the version that made the evidence, and *checked by* the one that judged it now.
+
+*Expected* is every run that was ever started under a name, whatever came out. `m3`, `m3b`, `m3c` and `m3d` belong to earlier versions of the tool. None of their files has changed, and every one of their runs holds, but none counts for the present version. `m3e` asked the same two questions with the version that has the follow-up, too, and counts. [attempts.md](attempts.md) has a line for each run.
+"""
+
+attempts = """
+Each run was checked twice more, in new processes, from its packed file alone. The first check has no installed package and needs only Python and the solver. The second one lifts both programs again and runs the input of a difference on both. *Today* is what the rules of the repaired version say.
+
+The packed files are in Git. [handoff.json](handoff.json) has the command that brings each one, and its SHA-256.
 """
 
 commands = """
@@ -32,7 +44,9 @@ From a clean checkout of a commit above, on Ubuntu 24.04 with `clang-18`, `lld-1
 | `make setup` | installs the pinned packages and Bitwuzla into the checkout |
 | `python3 -BS tests/witness/check_sibling_replay.py` | your program of the follow-up |
 | `python3 -BS tests/witness/check_saved_evidence.py --replay-only` | your program of the third review for PR 2. Without the option it is the one for PR 3 |
-| `make review FINDING="A A5"` | the tests for a finding, on the commit that you reviewed and on this one. It needs the history of the branch |
+| `make review FINDING="A A5"` | the tests for a finding, on the commit that you reviewed and on this one. The same for `A6`, `B` and `C`, from PR 3 on. It needs the history of the branch |
+| `make parity-recheck SERIES=m3c` | in PR 3: every published run of a series, judged again from its packed file. Without `SERIES` it takes all of them |
+| `make parity-case CASE=s000-gcc` and `make parity-case CASE=s000-gcc VARIANT=wrong-lane` | in PR 3: a new run of the proof, and of the difference. In a checkout that has the runs already, the first one needs `python3 parity/candidate.py run s000-gcc --again` instead, because a second one needs a reason |
 | `make test` | all tests |
 
 [runner/sibling_commands.sh](runner/sibling_commands.sh) builds the two histories of the follow-up and four controls from genuine witnesses, and runs both replay commands on every file, with the old code and with the new. [runner/five_commands.sh](runner/five_commands.sh) runs the five commands of finding A, on a real witness, on five changed copies and on a restored one. [runner/clean_run.py](runner/clean_run.py) makes a run like the ones here: a new container for each job, a fresh clone from GitHub, and then the steps of the workflow file of that commit.
@@ -75,36 +89,71 @@ jobs = ["review", "original-40", "import", "third-review", "follow-up"]
 number = 3
 title = "the verifier"
 reviewed = "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5"
-blocker = "It comes back after PR 2"
+commit = "74a7285ac60d8b511af069b956f00ddb17b7229d02fce686f31b1cf753b53e69"
+base = "372fc8d4c0c8bde56ce0efbbb5a63ccd33fe5067969d9546cb3536e1e3a0c802"
+"base is" = "PR 2"
+run = "pr3/final"
+page = "pr3/README.md"
+jobs = ["review-a", "review-third", "records", "review-r12", "review-earlier", "import", "original-40", "third-review", "follow-up"]
+
+[[series]]
+name = "m3"
+"pull request" = 3
+old = true
+
+[[series]]
+name = "m3b"
+"pull request" = 3
+old = true
+
+[series.digests]
+"parity/series/m3b.json" = "6d4c0fdec69996692e5af825bfaaaa3935f53e36873b24afbc9bb02c76c5ab51"
+"parity/attempts/candidate/m3b.json" = "7706e834c7ac41575964e3861584f242d83bf11d30e6eff31eae649d36c9e7a3"
+
+[[series]]
+name = "m3c"
+"pull request" = 3
+old = true
+
+[series.digests]
+"parity/series/m3c.json" = "3dbdc3fb07f1e76a777e22cf5c1f4d00c7d4e18e2fc510730cac00c01725d3d9"
+"parity/attempts/candidate/m3c.json" = "d0b7ea6a56498756c316cbd54b37b747f428a786cb426f36ac4bfd4cb44b5936"
+"parity/published/m3c.json" = "c826466d6d062ad117cb95392e947251894ae37a7fd45ba9c4064d5886e5a10c"
+
+[[series]]
+name = "m3d"
+"pull request" = 3
+old = true
+
+[[series]]
+name = "m3e"
+"pull request" = 3
+old = false
 
 [[finding]]
 name = "A"
 title = "a saved output contradicts its own witness"
 elsewhere = ""
-decision = { 2 = "PASS", 3 = "OPEN" }
-blocker = { 3 = "The repair is carried over, and its logs follow, with A6" }
+decision = { 2 = "PASS", 3 = "PASS" }
 
 [[finding]]
 name = "A5"
 title = "follow-up: another file about the same input is forgotten when one file is replayed"
 elsewhere = ""
 reviewed = "f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f"
-decision = { 2 = "PASS", 3 = "OPEN" }
-blocker = { 3 = "The repair is carried over, and its logs follow" }
+decision = { 2 = "PASS", 3 = "PASS" }
 
 [[finding]]
 name = "B"
 title = "a cached verdict can suppress a real run"
 elsewhere = "It has no benchmark accounting"
-decision = { 3 = "OPEN" }
-blocker = { 3 = "The logs follow" }
+decision = { 3 = "PASS" }
 
 [[finding]]
 name = "C"
 title = "a lost launch passes a full check"
 elsewhere = "It has no benchmark accounting"
-decision = { 3 = "OPEN" }
-blocker = { 3 = "The logs follow" }
+decision = { 3 = "PASS" }
 
 [[group]]
 id = "A1"

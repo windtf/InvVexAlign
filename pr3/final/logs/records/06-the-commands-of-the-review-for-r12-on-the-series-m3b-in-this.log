@@ -1,0 +1,21 @@
+7706e834c7ac41575964e3861584f242d83bf11d30e6eff31eae649d36c9e7a3  parity/attempts/candidate/m3b.json
+candidate: the ledger of the series m3b has 2 attempts, and 0 of them are new
+candidate: 2 of 2 comparisons that were asked for are settled
+collect exit 0
+7706e834c7ac41575964e3861584f242d83bf11d30e6eff31eae649d36c9e7a3  parity/attempts/candidate/m3b.json
+candidate: the series m3b, published in commit 61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56: 2 comparisons asked for, 2 attempts known
+  6d4c0fdec69996692e5af825bfaaaa3935f53e36873b24afbc9bb02c76c5ab51  parity/series/m3b.json
+  038f5c7dc2d7e982376817cbcc0cef60d40f746cbff9f5bd14e40e770b1671d3  parity/published/m3b.json
+  7706e834c7ac41575964e3861584f242d83bf11d30e6eff31eae649d36c9e7a3  parity/attempts/candidate/m3b.json
+  run by the tool with the source 394d90adf57f, checked by the one with d6265c2c48ca and the rules c5f8a9c8cb1f
+  20261229T123341Z-s000-gcc-wrong-lane-m3b: finished, DIFFERENT
+  20261229T123357Z-s000-gcc-m3b: finished, EQUIVALENT
+candidate: 2 of 2 attempts of the series m3b were judged afresh: 1 proofs, 1 differences, 0 without an answer, 0 rejected
+candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now
+candidate: 2 of 2 comparisons are settled, and there are 0 problems
+check exit 0
+ M parity/validated/m3-c5f8a9c8cb1f.json
+ M parity/validated/m3b-c5f8a9c8cb1f.json
+ M parity/validated/m3c-c5f8a9c8cb1f.json
+ M parity/validated/m3d-c5f8a9c8cb1f.json
+ M parity/validated/m3e-c5f8a9c8cb1f.json

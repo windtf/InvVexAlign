@@ -1,0 +1,9 @@
+series: m3 has 64 comparisons, for another version of the tool
+series: m3b has 64 comparisons, for another version of the tool
+series: m3c has 64 comparisons, for another version of the tool
+series: m3d has 64 comparisons, for another version of the tool
+series: m3e has 64 comparisons, for this version of the tool
+d67037721b92c3aa25f3d026ac56c3dd174247037b18cba1ac3a2d34c6b5e784  parity/series/m3e.json
+79459b0323ad3766198d794f761bbc87f1afdab2ee51f51e23f8c44fa3f1099d  parity/plan.toml
+1d7b553495a3ddb5558958b9ce7d168cb543dda1a99020b9bfce6be988afd93e  parity/cases/s000-gcc.toml
+a8bac3a1419ea85ce36a47bb75193e6e3b62df50134ef1f39ac92315859f1142  parity/cases/s000-gcc-wrong-lane.toml

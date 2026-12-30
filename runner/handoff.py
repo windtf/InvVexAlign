@@ -24,6 +24,7 @@ import argparse
 import hashlib
 import json
 import pathlib
+import re
 import subprocess
 import sys
 import tomllib
@@ -157,7 +158,7 @@ def records(pull: Mapping) -> Iterator[tuple[dict, pathlib.Path, str]]:
         found = json.loads(path.read_text())
         need(found["tested commit"] == pull["commit"], f"{path.relative_to(ROOT)} is not about PR {pull['number']} as it is now")
         need(not found["changed files in the checkout"], f"{path.relative_to(ROOT)} comes from a checkout with changes")
-        named = [step["log"] for step in steps if found["finding"] in step["script"].split("FINDING=")[-1].replace('"', "").split()]
+        named = [step["log"] for step in steps if found["finding"] in re.sub("[\"']", "", step["script"].split("FINDING=")[-1]).split()]
         whole = [step["log"] for step in steps if "FINDING" not in step["script"]]
         need(named or whole, f"no step of {pull['run']} ran the tests of {found['finding']}")
         yield found, path, f"{pull['run']}/{(named or whole)[0]}"
@@ -380,7 +381,7 @@ def told(there: Mapping) -> str:
     """How the tests of a group came out: "24 tests: 22 show the defect, 2 are controls"."""
     if not there["tests"]:
         return ""
-    parts = [f"{there['show the defect']} fail on the reviewed commit"] if there["show the defect"] else []
+    parts = [f"{there['show the defect']} {'fails' if there['show the defect'] == 1 else 'fail'} on the reviewed commit"] if there["show the defect"] else []
     parts += [f"{there['already refused']} were refused there already"] if there["already refused"] else []
     parts += [f"{there['controls']} {'is a control' if there['controls'] == 1 else 'are controls'}"] if there["controls"] else []
     parts += [f"{there['unaffected']} passed before, too"] if there["unaffected"] else []

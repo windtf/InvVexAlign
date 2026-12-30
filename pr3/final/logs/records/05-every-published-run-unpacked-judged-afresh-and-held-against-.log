@@ -1,0 +1,61 @@
+Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python parity/frozen.py --inventories
+frozen: 5 inventories, 0 problems
+.venv/bin/python parity/series.py check
+series: m3 has 64 comparisons, for another version of the tool
+series: m3b has 64 comparisons, for another version of the tool
+series: m3c has 64 comparisons, for another version of the tool
+series: m3d has 64 comparisons, for another version of the tool
+series: m3e has 64 comparisons, for this version of the tool
+.venv/bin/python parity/candidate.py check --every  --record --keep runs/recheck
+candidate: the series m3, published in commit 61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56: 2 comparisons asked for, 2 attempts known
+  d6c38386548f9c5d14a42c1f0592138787b22cc354b93383b37505c44b96efe1  parity/series/m3.json
+  984d473585ee760e761bde6258f630c3c8a8d6f5c0a85c66e5a213dcd88d8645  parity/published/m3.json
+  8c125c9777a5f017930b6a5b281456b3dfffbea0edd58b2f95fb8958be2bb7eb  parity/attempts/candidate/m3.json
+  run by the tool with the source 35bbf1140b15, checked by the one with d6265c2c48ca and the rules c5f8a9c8cb1f
+  20261229T105418Z-s000-gcc-wrong-lane-m3: finished, DIFFERENT
+  20261229T105428Z-s000-gcc-m3: finished, EQUIVALENT
+candidate: 2 of 2 attempts of the series m3 were judged afresh: 1 proofs, 1 differences, 0 without an answer, 0 rejected
+candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now
+candidate: 2 of 2 comparisons are settled, and there are 0 problems
+candidate: the series m3b, published in commit 61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56: 2 comparisons asked for, 2 attempts known
+  6d4c0fdec69996692e5af825bfaaaa3935f53e36873b24afbc9bb02c76c5ab51  parity/series/m3b.json
+  038f5c7dc2d7e982376817cbcc0cef60d40f746cbff9f5bd14e40e770b1671d3  parity/published/m3b.json
+  7706e834c7ac41575964e3861584f242d83bf11d30e6eff31eae649d36c9e7a3  parity/attempts/candidate/m3b.json
+  run by the tool with the source 394d90adf57f, checked by the one with d6265c2c48ca and the rules c5f8a9c8cb1f
+  20261229T123341Z-s000-gcc-wrong-lane-m3b: finished, DIFFERENT
+  20261229T123357Z-s000-gcc-m3b: finished, EQUIVALENT
+candidate: 2 of 2 attempts of the series m3b were judged afresh: 1 proofs, 1 differences, 0 without an answer, 0 rejected
+candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now
+candidate: 2 of 2 comparisons are settled, and there are 0 problems
+candidate: the series m3c, published in commit 28a84674bb5d14f8faf54d65e4f6256b4591c166a4271c0312f7e195cb789068: 2 comparisons asked for, 2 attempts known
+  3dbdc3fb07f1e76a777e22cf5c1f4d00c7d4e18e2fc510730cac00c01725d3d9  parity/series/m3c.json
+  c826466d6d062ad117cb95392e947251894ae37a7fd45ba9c4064d5886e5a10c  parity/published/m3c.json
+  d0b7ea6a56498756c316cbd54b37b747f428a786cb426f36ac4bfd4cb44b5936  parity/attempts/candidate/m3c.json
+  run by the tool with the source 8ad781552a02, checked by the one with d6265c2c48ca and the rules c5f8a9c8cb1f
+  20261229T211708Z-s000-gcc-m3c: finished, EQUIVALENT
+  20261229T211723Z-s000-gcc-wrong-lane-m3c: finished, DIFFERENT
+candidate: 2 of 2 attempts of the series m3c were judged afresh: 1 proofs, 1 differences, 0 without an answer, 0 rejected
+candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now
+candidate: 2 of 2 comparisons are settled, and there are 0 problems
+candidate: the series m3d, published in commit ba62ca39fafe3dbb3cb6a9c2bcd94b703f569c3ef516302ffe919a4581183856: 2 comparisons asked for, 2 attempts known
+  feb5cdb95091539e44f3323fdc0ecc160a43364c917748a7ddde83531ccf792e  parity/series/m3d.json
+  7ae44dda7b8a9fc912bf3900dc0364940fe1ed71d46430fc3c30400bd29813e4  parity/published/m3d.json
+  69df154e373b99aae35e27c7fb03ba7345a8954ab37ce58cff91cd6794c85936  parity/attempts/candidate/m3d.json
+  run by the tool with the source 3134be55748c, checked by the one with d6265c2c48ca and the rules c5f8a9c8cb1f
+  20261230T081658Z-s000-gcc-m3d: finished, EQUIVALENT
+  20261230T081710Z-s000-gcc-wrong-lane-m3d: finished, DIFFERENT
+candidate: 2 of 2 attempts of the series m3d were judged afresh: 1 proofs, 1 differences, 0 without an answer, 0 rejected
+candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now
+candidate: 2 of 2 comparisons are settled, and there are 0 problems
+candidate: the series m3e, published in commit 1f829e62d5622139d9a420a39863bf8293943b9b85c37ac9f545304523fb1c5c: 2 comparisons asked for, 2 attempts known
+  d67037721b92c3aa25f3d026ac56c3dd174247037b18cba1ac3a2d34c6b5e784  parity/series/m3e.json
+  eb6eb3f848b549d454fb66c16263c045564999806ec5afab0d2b321f45302e6e  parity/published/m3e.json
+  ad7af073c023c01e2a26d66fe28bd7402e83be8e2c0abe2c94492a0670fe873b  parity/attempts/candidate/m3e.json
+  run by the tool with the source d6265c2c48ca, checked by the one with d6265c2c48ca and the rules c5f8a9c8cb1f
+  20261230T102224Z-s000-gcc-m3e: finished, EQUIVALENT
+  20261230T102242Z-s000-gcc-wrong-lane-m3e: finished, DIFFERENT
+candidate: 2 of 2 attempts of the series m3e were judged afresh: 1 proofs, 1 differences, 0 without an answer, 0 rejected
+candidate: of 2 comparisons that were asked for, 2 have an outcome that was checked just now
+candidate: 2 of 2 comparisons are settled, and there are 0 problems
+candidate: 5 of 5 series are as they were published
