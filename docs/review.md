@@ -474,6 +474,18 @@ The controls are `test_a1_the_intact_witness_holds` and `test_a2_with_avx_one_bi
 
     make review FINDING=A-M4
 
+## A5-M4: Another file about the same input is forgotten, also with AVX and with signals
+
+**What was wrong.** The merge of the first repair had both gaps of A5 as well, and they reached further here. If a signal stops only one of the two functions, the finding stands in `fault.json`, and any other input on which that happens has a file like every input in doubt. `aligncheck replay` never looked into `fault.json` when it ran another file. With AVX, nothing runs without the processor. So by default a wrong file next door did not even delay the answer: the command only said that nobody had confirmed the input. And a file could have a difference between two results and a finding about a signal at the same time. The command took one of them and passed over the other.
+
+**What holds now.** `fault.json` is a file about an input like all the others, and the rule of A5 is about all of them. A conflict in it counts for every file with the same start, and a conflict in any of them counts for it. A row about a signal has to name the signal and the place that its side has on record, also in a file that nobody has asked about. If one file says that both functions return, and another that a signal stops one of them, the two contradict each other. A file that says both contradicts itself.
+
+The files of earlier versions know neither `fs` nor `gs`. They are about the same start as a newer file that names both, whichever of the two is replayed.
+
+**Evidence.** The merge `57e1a64`. On `012ca54`, 25 of 35 tests fail. In 23 of them the command says `reproduced` there, and in two, both with AVX, it says `not confirmed` where it has to reject the claim. The ten that pass are the controls: `test_a5a_a_conflict_about_a_signal_stands_against_a_claim`, `test_a5a_another_input_is_confirmed_next_to_the_conflict` and `test_a5b_a_partial_record_changes_nothing`.
+
+    make review FINDING=A5-M4
+
 ## B-M4: A saved answer closes an open claim of a proof
 
 **What was wrong.** Some proofs of PR 4 leave a claim open, and say so. `s122-llvm` is one of them. Both functions give the same result, and both return. But for six questions about its accesses the solver found a state in which one leaves the named memory, so nobody says that the accesses are safe. The record of the last check said the same. If somebody edited the record, so that this claim was proved as well and nothing was open, the shared decision repeated it, and so did the report. The run counted before and after. But the page with the results would have shown a claim that the evidence does not bear out.
