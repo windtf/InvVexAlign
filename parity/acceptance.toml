@@ -1761,6 +1761,13 @@ checks = [
     "tests/test_parity_history.py::test_a_series_is_on_the_list_as_long_as_any_record_has_a_run_of_it",
     "tests/test_parity_candidate.py::test_a_record_names_the_version_behind_each_check",
     "tests/test_r12_elsewhere.py::test_r12_1_collecting_in_a_clean_clone_loses_none_of_the_64_runs",
+    "tests/test_parity_checker.py::test_every_launch_of_this_repository_is_published",
+    "tests/test_parity_checker.py::test_a_launch_that_was_published_cannot_go",
+    "tests/test_parity_checker.py::test_a_launch_that_was_published_cannot_change",
+    "tests/test_parity_checker.py::test_the_rules_cannot_change_how_a_published_launch_ended",
+    "tests/test_parity_checker.py::test_the_inventory_itself_has_a_pin",
+    "tests/test_parity_checker.py::test_a_launch_that_turns_up_later_does_not_come_before_a_published_one",
+    "tests/test_parity_checker.py::test_a_new_launch_is_added_and_nothing_else_changes",
 ]
 
 [conditions."12.2-evaluator"]

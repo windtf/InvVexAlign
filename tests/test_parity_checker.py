@@ -6,10 +6,13 @@ import lzma
 import pathlib
 import re
 import shlex
+import shutil
+import sys
 
 import checker
 import contracts
 import pytest
+import report
 import success
 
 PACK = next(checker.PACKS.glob("*-paper_example-main.tar.xz"))
@@ -389,6 +392,131 @@ def test_a_launch_that_was_cut_off_stays_visible_and_has_no_answer(tmp_path: pat
     with pytest.raises(SystemExit, match="has ended, and its records say how"):
         checker.lost(launch, "its answer was not the right one")
     refused({**REAL, "lost": b"its answer was not the right one\n"}, "the launch has a seal, so nothing cut it off")
+
+
+# --------------------------------------------------------------- the inventory
+
+EARLY, CUT_OFF = "20261228T104841Z-paper_example-early", "20261229T110923Z-sum1d-gcc-main"
+THREE = (EARLY, json.loads(REAL["request.json"])["attempt"], CUT_OFF)
+
+
+def named(launch, **records):
+    """The real run under another name, with some records replaced."""
+    facts = {**json.loads(REAL["request.json"]), "attempt": launch}
+    return checker.pack(changed(request_json=json.dumps(facts), **records))
+
+
+@pytest.fixture
+def small(tmp_path, monkeypatch):
+    """Three launches of this repository in a place of their own: collected, published, and without a problem."""
+    packs = tmp_path / "attempts"
+    packs.mkdir()
+    (tmp_path / "work" / "attempts").mkdir(parents=True)
+    for name in THREE:
+        shutil.copy(checker.PACKS / f"{name}.tar.xz", packs)
+    for name, place in (("PACKS", packs), ("LEDGER", packs / "ledger.json"), ("WORK", tmp_path / "work")):
+        monkeypatch.setattr(checker, name, place)
+    assert checker.collect() == 0 and checker.publish() == 0 and said("check") == 0
+    return packs
+
+
+def said(*words):
+    """What the command ends with."""
+    before, sys.argv = sys.argv, ["checker.py", *words]
+    try:
+        return checker.main()
+    finally:
+        sys.argv = before
+
+
+def rewrite(packs):
+    """Write the ledger as somebody would who does not want anybody to notice: from the packs that are there, and nothing else."""
+    rows = [checker.entry(checker.unpack(data), data) for data in (path.read_bytes() for path in sorted(packs.glob("*.tar.xz")))]
+    (packs / "ledger.json").write_text(json.dumps({"schema": 1, "summary": checker.summary(rows), "attempts": rows}, indent=2) + "\n")
+
+
+def test_every_launch_of_this_repository_is_published():
+    listed, rows = checker.published(), json.loads(checker.LEDGER.read_text())["attempts"]
+    assert len(rows) == len(list(checker.PACKS.glob("*.tar.xz"))) == 76
+    assert listed == {row["attempt"]: checker.kept(row) for row in rows} and checker.changed(rows, listed) == []
+
+
+@pytest.mark.parametrize("name", THREE)
+def test_a_launch_that_was_published_cannot_go(small, name):
+    (small / f"{name}.tar.xz").unlink()
+    rewrite(small)
+    for words in (["check"], ["collect"], ["publish"], ["run", "--pending"]):
+        with pytest.raises(SystemExit, match=f"^checker: {name} was published, and its pack is gone$"):
+            said(*words)
+    with pytest.raises(SystemExit, match=f"^checker: {name} was published, and its pack is gone$"):
+        report.data()
+
+
+def test_a_launch_that_was_published_cannot_change(small):
+    """The other record has a seal that fits it, and the ledger follows from it."""
+    path = small / f"{THREE[1]}.tar.xz"
+    path.write_bytes(named(THREE[1], status="1\n"))
+    rewrite(small)
+    for words in (["check"], ["collect"], ["publish"]):
+        with pytest.raises(SystemExit, match=f"^checker: {THREE[1]} is not what was published: answer, record sha256, state$"):
+            said(*words)
+
+
+def test_the_rules_cannot_change_how_a_published_launch_ended(small, monkeypatch):
+    judge = checker.judge
+    monkeypatch.setattr(checker, "judge", lambda files: {**judge(files), "state": "timed_out"})
+    with pytest.raises(SystemExit) as wrong:
+        said("check")
+    assert str(wrong.value).splitlines() == [f"checker: {name} is not what was published: state" for name in THREE]
+
+
+def test_the_inventory_itself_has_a_pin(small):
+    path = small / "published.json"
+    listed = json.loads(path.read_text())
+    del listed["attempts"][CUT_OFF]
+    (small / f"{CUT_OFF}.tar.xz").unlink()
+    rewrite(small)
+    path.write_text(json.dumps(listed, indent=1) + "\n")
+    with pytest.raises(SystemExit, match=r"published.json is not the file that frozen.json names"):
+        said("check")
+    path.unlink()
+    with pytest.raises(SystemExit, match=r"published.json is not the file that frozen.json names"):
+        said("check")
+
+
+def test_a_launch_that_turns_up_later_does_not_come_before_a_published_one(small, capsys):
+    """It has an earlier time, so it would be the first that counts. Nobody can tell where it was when the others were published."""
+    late = "20261228T100000Z-paper_example-main"
+    (small / f"{late}.tar.xz").write_bytes(named(late))
+    assert said("collect") == 0
+    [row] = [row for row in checker.ledger()["attempts"] if row["attempt"] == late]
+    assert checker.eligible(row) and late < THREE[1], "it would count"
+    assert checker.ledger()["summary"]["main"]["paper_example"]["attempt"] == THREE[1]
+    assert said("check") == 1 and f"not published yet: {late}" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match=f"^checker: {late} began before the last launch that was published"):
+        said("publish")
+
+
+def test_a_new_launch_is_added_and_nothing_else_changes(small, capsys):
+    before, new = checker.published(), "20270101T000000Z-paper_example-main"
+    (small / f"{new}.tar.xz").write_bytes(named(new))
+    assert said("collect") == 0
+    assert said("check") == 1 and f"not published yet: {new}" in capsys.readouterr().out
+    assert said("publish") == 0 and said("check") == 0
+    after = checker.published()
+    assert {name: after[name] for name in before} == before and set(after) - set(before) == {new}
+    assert checker.ledger()["summary"]["main"]["paper_example"]["attempt"] == THREE[1], "the first one still counts"
+
+
+def test_the_ledger_has_to_be_right_before_anything_is_published(small):
+    new = "20270101T000000Z-paper_example-main"
+    (small / f"{new}.tar.xz").write_bytes(named(new))
+    with pytest.raises(SystemExit, match="does not follow from the sealed launches"):
+        said("publish")
+    assert set(checker.published()) == set(THREE)
+
+
+# -------------------------------------------------------------------- the budget
 
 
 def test_a_run_under_the_main_name_needs_the_main_budget():

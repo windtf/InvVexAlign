@@ -6,6 +6,7 @@
     python3 parity/checker.py run --pending      launch every case that has no result in the main series yet, public ones first
     python3 parity/checker.py lost NAME REASON   say of a launch that something outside it cut it off
     python3 parity/checker.py collect            pack the launches that have ended and rebuild attempts/ledger.json
+    python3 parity/checker.py publish            put the launches of the ledger into attempts/published.json for good
     python3 parity/checker.py check              judge the sealed launches again, change nothing
 
 Every launch gets a folder of its own under .tools/parity/checker/attempts, named after its
@@ -13,6 +14,10 @@ time, case and series. When it has ended, ``collect`` packs the folder into atte
 never touches the pack again. The ledger holds only what follows from the packs. A launch that
 was cut off, by a restart of the machine for example, is packed too. It has no answer and does
 not count, and everybody can see that it happened.
+
+The packs cannot say which ones are missing. That is what attempts/published.json is for. It names every
+launch that was published, how it ended, and the digest of its pack, and frozen.json has the digest of the
+file. So nobody can take a launch out, change it, or put an earlier one before it without a word.
 
 The series ``main`` is one core, one hour and 12,000,000 KiB of address space. A launch with
 another budget needs another series name, and never counts for the main one.
@@ -474,10 +479,11 @@ def eligible(row: Mapping) -> bool:
     )
 
 
-def summary(rows: Iterable[Mapping]) -> dict:
-    """The main series by case. The first launch that counts is the one that is reported."""
+def summary(rows: Iterable[Mapping], published: Iterable[str] = ()) -> dict:
+    """The main series by case. The first launch that counts is the one that is reported, and one that nobody has published comes last."""
     main: dict[str, dict] = {}
-    for row in sorted(rows, key=lambda row: row["attempt"]):
+    known = set(published)
+    for row in sorted(rows, key=lambda row: (row["attempt"] not in known, row["attempt"])):
         if row["case"] not in main and eligible(row):
             main[row["case"]] = {"attempt": row["attempt"], "state": row["state"], "answer": row.get("answer")}
     missing = [name for name in contracts.names() if name not in main]
@@ -485,11 +491,64 @@ def summary(rows: Iterable[Mapping]) -> dict:
 
 
 def ledger() -> dict:
-    rows = []
+    """What follows from the packs. There is no ledger if a launch that was published is not among them as it was."""
+    rows, listed = [], published()
     for path in sorted(PACKS.glob("*.tar.xz")):
         data = path.read_bytes()
         rows.append(entry(unpack(data), data))
-    return {"schema": 1, "summary": summary(rows), "attempts": rows}
+    if wrong := changed(rows, listed):
+        raise SystemExit("\n".join(f"checker: {problem}" for problem in wrong))
+    return {"schema": 1, "summary": summary(rows, listed), "attempts": rows}
+
+
+# --------------------------------------------------------------- the inventory
+
+#: What a launch keeps for good. Its pack has everything else, and the digest is that of the pack.
+KEPT = ("case", "series", "state", "answer", "record sha256")
+
+
+def kept(row: Mapping) -> dict:
+    return {key: row[key] for key in KEPT if row.get(key) is not None}
+
+
+def published() -> dict[str, dict]:
+    """Every launch that was published, by its name. It has to be the file whose digest is in frozen.json."""
+    path, pins = PACKS / "published.json", PACKS.parent / "frozen.json"
+    pinned = json.loads(pins.read_text()).get("attempts") if pins.is_file() else None
+    data = path.read_bytes() if path.is_file() else None
+    if (_sha256(data) if data is not None else None) != pinned:
+        raise SystemExit("checker: attempts/published.json is not the file that frozen.json names. The last commit that changed both has the right ones")
+    return json.loads(data)["attempts"] if data is not None else {}
+
+
+def changed(rows: Iterable[Mapping], listed: Mapping[str, Mapping]) -> list[str]:
+    """The launches that were published and are gone, or are not what they were."""
+    there = {row["attempt"]: kept(row) for row in rows}
+    found = []
+    for name, said in listed.items():
+        if name not in there:
+            found.append(f"{name} was published, and its pack is gone")
+        elif other := sorted(key for key in {*said, *there[name]} if said.get(key) != there[name].get(key)):
+            found.append(f"{name} is not what was published: {', '.join(other)}")
+    return found
+
+
+def publish() -> int:
+    """Put every launch of the ledger into the inventory. It only grows, and only at its end."""
+    before, found = published(), ledger()
+    if found != json.loads(LEDGER.read_text()):
+        raise SystemExit("checker: attempts/ledger.json does not follow from the sealed launches")
+    new = [row for row in found["attempts"] if row["attempt"] not in before]
+    # A launch is packed once it has ended. One that began before others were published was left out then, and nobody said so.
+    if before and (late := [row["attempt"] for row in new if row["attempt"] < max(before)]):
+        raise SystemExit(f"checker: {', '.join(late)} began before the last launch that was published, and was not there then")
+    rows = {**before, **{row["attempt"]: kept(row) for row in new}}
+    data = (json.dumps({"schema": 1, "attempts": dict(sorted(rows.items()))}, indent=1) + "\n").encode()
+    (PACKS / "published.json").write_bytes(data)
+    pins = PACKS.parent / "frozen.json"
+    pins.write_text(json.dumps({**(json.loads(pins.read_text()) if pins.is_file() else {}), "attempts": _sha256(data)}, indent=1) + "\n")
+    print(f"checker: {len(rows)} launches are published, {len(new)} of them new")
+    return 0
 
 
 def lost(name: str, reason: str) -> int:
@@ -533,7 +592,7 @@ def show(found: Mapping) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("action", choices=("prepare", "run", "lost", "collect", "check"))
+    parser.add_argument("action", choices=("prepare", "run", "lost", "collect", "publish", "check"))
     parser.add_argument("names", nargs="*", metavar="CASE", help="for lost: the name of the launch and the reason")
     parser.add_argument("--pending", action="store_true", help="resume the main series")
     parser.add_argument("--series", default="main")
@@ -556,12 +615,15 @@ def main() -> int:
         if len(options.names) != 2:
             parser.error("lost needs the name of a launch and the reason")
         return lost(*options.names)
-    if options.action == "collect":
-        return collect()
+    if options.action in ("collect", "publish"):
+        return collect() if options.action == "collect" else publish()
     found = ledger()
     show(found)
     if found != json.loads(LEDGER.read_text()):
         print("checker: attempts/ledger.json does not follow from the sealed launches")
+        return 1
+    if new := sorted({row["attempt"] for row in found["attempts"]} - set(published())):
+        print(f"checker: not published yet: {', '.join(new)}")
         return 1
     return 0
 

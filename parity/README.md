@@ -15,7 +15,7 @@ The paper [*Semantic Program Alignment for Equivalence Checking*](https://theory
 | `provenance/` | the same programs built in two other ways, to explain where they differ from the authors' | `rebuild.py` |
 | `manifest.json` | one record per comparison: both functions, their code, where it comes from, and how it agrees with the authors' evidence | `manifest.py` |
 | `checker/` | scripts that build and run the authors' checker, and the exact files that it reads | `checker.py` |
-| `attempts/` | every launch of the authors' checker, sealed, and the ledger that follows from them | `checker.py`, `success.py` |
+| `attempts/` | every launch of the authors' checker, sealed, the ledger that follows from them, and the inventory of what was published | `checker.py`, `success.py` |
 | `cases/` | the same 59 comparisons as case files of this project's tool, and five variants | `cases.py` |
 | `plan.toml`, `series/` | how this project's tool runs on them, and what each run of a series has to be | hand, frozen by `series.py` |
 | `attempts/candidate/` | the runs of this project's tool that the results rest on, and for each series a ledger and a log of what was started | `candidate.py`, `judge.py`, `history.py` |
@@ -62,6 +62,8 @@ The authors' checker does not read binaries. It reads assembly that `stoke extra
 Records can fit together and still answer another question. So a run is also held against what is known outside it. The comparison in `contracts.toml` decides the command, the settings of the search and the files, and the series decides the limits. What GNU time was given, and which program the process table shows under the number of the process, have to say the same.
 
 *Equivalent: yes* is one line at the end of a log, and one line is easily copied. `success.py` reads the rest: the alignment that the log ends with, and the solver's answer to each question about it. Every edge must lead through the two programs. Every step must have its answer, given after the last change to what was known at its start. And the entry and the exit must say what the theorem says. Their tool goes on without an answer in two cases, after an error of its solver, and when one fact takes the place of another that failed. Such steps are counted and shown in the report.
+
+A pile of sealed runs cannot say which ones are missing. So `attempts/published.json` names each launch that was published, with its outcome and the digest of its record, and `frozen.json` has the digest of that file. A launch that is gone or changed stops every command of `checker.py`, and the report as well. One that turns up later with an earlier time never comes before a published one. `checker.py publish` adds new launches at the end, and it changes nothing else.
 
 A crash is reported with its signal. If the process was close to its memory limit, the report says so, but the limit is then only a guess.
 

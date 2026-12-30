@@ -11,8 +11,9 @@ cases, their expected outcomes and its reports. ``reviewed`` is the import that 
 in contracts.toml was written against. The history identifies both by hash. A copy of the
 reviewed import lies in reviewed/, so that it survives when a branch goes away.
 
-The pins under ``published`` are the digests of the inventories of all published series.
-With them history.py notices an attempt that is gone from a ledger.
+The pins under ``published`` are the digests of the inventories of all published series, and the one
+under ``attempts`` belongs to the inventory of the launches of the authors' checker. With them
+history.py and checker.py notice an attempt that is gone from a ledger.
 """
 
 from __future__ import annotations
@@ -80,7 +81,11 @@ def inventories() -> list[str]:
     """What is wrong with the inventories: each file has a pin, and each pin has its file."""
     there = {path.stem: hashlib.sha256(path.read_bytes()).hexdigest() for path in (HERE / "published").glob("*.json")}
     pinned = PINS.get("published", {})
-    return [f"published/{name}.json is not the pinned file" for name in sorted({*there, *pinned}) if there.get(name) != pinned.get(name)]
+    found = [f"published/{name}.json is not the pinned file" for name in sorted({*there, *pinned}) if there.get(name) != pinned.get(name)]
+    launches = HERE / "attempts" / "published.json"
+    if (hashlib.sha256(launches.read_bytes()).hexdigest() if launches.is_file() else None) != PINS.get("attempts"):
+        found.append("attempts/published.json is not the pinned file")
+    return found
 
 
 def write() -> None:
@@ -106,7 +111,7 @@ def main() -> int:
     for problem in found:
         print(f"frozen: {problem}")
     others = "" if options.inventories else f"{len(PINS['files'])} pinned files, {len(PINS['revisions'])} revisions, "
-    print(f"frozen: {others}{len(PINS.get('published', {}))} inventories, {len(found)} problems")
+    print(f"frozen: {others}{len(PINS.get('published', {})) + ('attempts' in PINS)} inventories, {len(found)} problems")
     return 1 if found else 0
 
 
