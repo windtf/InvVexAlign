@@ -90,7 +90,8 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
             if news := _undescribed(candidate.graph, solved):
                 candidate.outcome = f"rejected: it does not describe {news[0].sample.id}, an input that the solver found"
                 continue
-            if len(attempts) >= settings.limits.candidates:
+            # The graph that lists all runs comes last, and there is only one. It has an attempt of its own.
+            if len(attempts) >= settings.limits.candidates + candidate.uncut:
                 candidate.outcome = "not tried: the limit on proof attempts was reached"
                 continue
             note(f"trying {candidate.text}")
@@ -175,7 +176,7 @@ def attempt_proof(problem: Problem, candidate: Candidate, training: Sequence[Pai
     with clock("learning"):
         vocabulary = Vocabulary(problem, training)
         states = states_at_nodes(graph, candidate.explored, labels)
-        guesses = {node: candidate_facts(problem, vocabulary, node, here) for node, here in states.items()}
+        guesses = {node: candidate_facts(problem, vocabulary, graph, node, here) for node, here in states.items()}
     with clock("refinement"):
         refined = refine(problem, graph, guesses, settings.solver, settings.quick, settings.jobs)
         minimise(problem, graph, refined, settings.solver, settings.quick, settings.jobs)

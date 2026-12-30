@@ -25,6 +25,12 @@ def test_the_section_says_what_the_record_says(name):
     section = " ".join(SECTIONS[name].split())
     assert section.startswith(f"{name}: {finding['title']}")
     assert f"On `{finding['before'][:8]}`, {len(failed)} of {len(ends)} tests fail." in section
+    # A later branch can have had the same fault when it was reviewed.
+    others = RECORD[name].get("also", {})
+    assert list(others) == finding.get("also", [])
+    for commit, there in others.items():
+        assert review.complaints(finding, there, dict.fromkeys(there, review.PASSED)) == []
+        assert f"On `{commit[:8]}`, {sum(end != review.PASSED for end in there.values())} of {len(there)} tests fail" in section
     assert f"make review FINDING={name}" in section
     for commit in finding["repaired"]:
         assert f"`{commit[:7]}`" in section
@@ -34,7 +40,7 @@ def test_the_section_says_what_the_record_says(name):
 
 @pytest.mark.parametrize("name", PLAN)
 def test_the_commits_are_in_the_history(name):
-    for commit in (PLAN[name]["before"], *PLAN[name]["repaired"]):
+    for commit in (PLAN[name]["before"], *PLAN[name].get("also", []), *PLAN[name]["repaired"]):
         known = subprocess.run(["git", "-C", str(review.ROOT), "merge-base", "--is-ancestor", commit, "HEAD"], check=False)
         assert known.returncode == 0, f"{commit} is not in the history of this branch"
 

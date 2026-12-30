@@ -44,6 +44,40 @@ A bundle can still be a flawless proof of an easier question. `aligncheck rechec
 
 **Checked again.** None of the 40 cases of this project and none of the 59 comparisons has such a contract. In the historical profile all of memory is compared.
 
+## R4: A run without evidence counts, and its case is skipped
+
+**What was wrong.** The runner kept a folder for each run, and later asked that folder what the run had shown. The answer came from logs, from a verdict and from a number, and all of them were in the folder. So a folder with two programs, a verdict and three lines of text was a proof. `make parity-paper` then left the case out as settled.
+
+**What holds now.** A folder shows nothing by itself.
+
+- Before the first run of a series, `parity/series.py` writes down what every run has to be: the comparison with its variant, contract, case file and programs, the source of the tool, the packages that read machine code, the solver, the limits, and the command word by word. A run has to agree with that record in every part. Whether the search was automatic follows from the case file, not from a remark.
+- `parity/judge.py` checks the evidence again, in two new processes. One has no installed package. The other lifts both programs again, and runs the input of a difference on both. Both hold the evidence against the case file of this checkout, which has the hashes of the programs, and the solver answers every question again.
+- `--pending`, `show` and the page with the results all ask this judge. A run that fails stays where it is as `invalid_evidence`, with the reason, and its case stays open. A check that cannot run makes a run `unchecked`, and a run that something cut off stays visible as `crashed`.
+- A check is used a second time only for the same files, the same frozen record and the same rules. The check that comes in a packed run is never used. `make parity-recheck` unpacks every run and checks it afresh.
+
+A forger who changes one thing also makes the rest fit: the manifest, the numbers in the logs, the record and the seal. The tests do that, too.
+
+| What is changed in a genuine run | Before | Now |
+| --- | --- | --- |
+| no manifest | counted | "the evidence has no manifest" |
+| no obligation, and zeros everywhere | counted | "the obligation entry-contract is missing" |
+| no obligation, but the numbers of the genuine run | counted | "the obligation entry-contract is missing" |
+| questions with the right names and answers that ask nothing | counted | "is not the query that the graph and invariants call for" |
+| a claim left out, or marked as open | counted | "the claims in result.json are not the ones that follow from the answers in the index" |
+| the record says that the search was assisted | counted | "the comparison is not the one that was frozen: assistance" |
+| another solver program | counted | "the solver is not the one that was frozen: sha256" |
+| another version of the solver in the evidence | counted | "the evidence names another solver, or other options for it" |
+| ten times as long for each question, in the command and in the evidence | counted | "the command is not the one that was frozen" |
+| another limit for the whole run | counted | "the run had another time limit than its budget" |
+| the digest of another contract | counted | "the comparison is not the one that was frozen: contract / sha256" |
+| an older version of the tool | did not count | "the tool is not the one that was frozen: source sha256" |
+
+**Evidence.** Commit `6da4177`. On `6715c34d`, 13 of 15 tests fail. In each of them the old runner counts a case as settled that is not. One of them is the folder that the review describes, `test_the_record_of_the_review_settles_nothing`. The controls are `test_the_genuine_attempt_counts`, where the genuine run goes through the same hands and counts, and `test_a_forged_attempt_settles_nothing[an older tool]`, which the old runner got right. `tests/test_parity_candidate.py` covers the rest: 20 more ways in which files can be at odds, 19 changes in what the two checks report, two runs with contradictory answers, a missing solver, and a ledger that somebody wrote by hand.
+
+    make review FINDING=R4
+
+**Checked again.** No run had counted before, so no result is lost. The runs of the old runner are all trials, and none of them counts for today's judge.
+
 ## R5: A record of the authors' checker can agree with itself and answer another question
 
 **What was wrong.** A run of the authors' checker counted if its records agreed with each other. So a copy with every record changed in the same way counted too, although it was about another theorem, or showed no proof at all.
@@ -118,7 +152,7 @@ One thing stays unseen: a store that also loads what it is about to replace.
 
 A run that ended without a graph keeps its verdict. It found a difference, or no alignment that fits, so it has nothing to prove. Its evidence is still accepted for what it is.
 
-**Evidence.** Commit `c2f69e0`. On `b49470e3`, 31 of 65 tests fail. In 18 of them the old checker accepts a bundle without a graph: nine bundles, each checked from its files alone and with the programs lifted again. They are about functions with loops, functions that differ in one bit, and functions that are the same, in both profiles and in both versions of the evidence. `tests/unaligned/make.py` made them, with the questions and answers that go with an empty graph and with a manifest that fits. In eleven tests the old writer calls something a proof whose graph is missing, has no beginning, was never checked, or has questions that nobody asked. One is the script from the review, `tests/unaligned/check_empty_alignment.py`, byte for byte as it came. And one asks which graphs have a beginning: neither a node with the right name nor an edge back to the start is one.
+**Evidence.** Commit `c2f69e0`. On `b49470e3`, 31 of 65 tests fail. On `61b8c05b`, 31 of 65 tests fail, the same ones. In 18 of them the old checker accepts a bundle without a graph: nine bundles, each checked from its files alone and with the programs lifted again. They are about functions with loops, functions that differ in one bit, and functions that are the same, in both profiles and in both versions of the evidence. `tests/unaligned/make.py` made them, with the questions and answers that go with an empty graph and with a manifest that fits. In eleven tests the old writer calls something a proof whose graph is missing, has no beginning, was never checked, or has questions that nobody asked. One is the script from the review, `tests/unaligned/check_empty_alignment.py`, byte for byte as it came. And one asks which graphs have a beginning: neither a node with the right name nor an edge back to the start is one.
 
 The controls are `test_r10_1_the_reviewers_script[equal]` and `test_r10_1_the_reviewers_script[unequal]`, `test_r10_3_a_way_on_that_the_graph_leaves_out_is_found`, `test_r10_5_the_writer_turns_down_what_is_no_proof[second-same-whole-a finished proof]` and the same for `test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-whole-a finished proof]` and `test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-historical-whole-a finished proof]`, `test_r10_6_an_intact_proof_is_accepted`, `test_r10_6_the_first_two_proofs_still_hold`, `test_r10_6_an_open_claim_about_termination_stays_open` and `test_r10_6_a_run_without_a_graph_keeps_its_verdict`. Four tests show no fault of the old code: it already refused a graph that has edges, but none from the start.
 
@@ -134,13 +168,64 @@ The controls are `test_r10_1_the_reviewers_script[equal]` and `test_r10_1_the_re
 
 The same goes for evidence. A replay that meets a contradiction withdraws the confirmation, and a saved difference with a conflict in its own record is refused. If the processor cannot be watched at all, the list is still only open, as R8 says.
 
-**Evidence.** Commit `b5beefb`. On `b49470e3`, 50 of 56 tests fail. The fault is always the same: right after a genuine run on the processor, before anybody has compared it, a test changes one thing that this run saw. The programs, the solver, the case and the other runs stay as they are. In eighteen tests a watched run returns another number. The other engines still see the true difference, in every order, and still the old tool calls the functions different. In twenty tests the runs differ in something else: a byte in memory, a signal instead of a return, an instruction, or an access that the debug registers deny. In seven a saved or fresh conflict does not keep the old checker from saying `ACCEPTED: DIFFERENT`, and in five nothing is left of an input that was in doubt.
+**Evidence.** Commit `b5beefb`. On `b49470e3`, 50 of 56 tests fail. On `61b8c05b`, 50 of 56 tests fail, the same ones. The fault is always the same: right after a genuine run on the processor, before anybody has compared it, a test changes one thing that this run saw. The programs, the solver, the case and the other runs stay as they are. In eighteen tests a watched run returns another number. The other engines still see the true difference, in every order, and still the old tool calls the functions different. In twenty tests the runs differ in something else: a byte in memory, a signal instead of a return, an instruction, or an access that the debug registers deny. In seven a saved or fresh conflict does not keep the old checker from saying `ACCEPTED: DIFFERENT`, and in five nothing is left of an input that was in doubt.
 
 The controls are `test_r11_1_a_real_difference_is_confirmed`, `test_r11_1_the_command_calls_it_different`, `test_r11_1_functions_that_are_equal_show_no_difference`, `test_r11_4_without_a_trace_the_evidence_stays_open` and `test_r11_5_the_genuine_evidence_is_confirmed_again`.
 
     make review FINDING=R11
 
 **Checked again.** Nothing that was published rests on a run on the processor, because the runs for the 59 comparisons do not ask for one.
+
+## R12: Collecting can lose runs, and a check of nothing passes
+
+**What was wrong.** `candidate.py collect` wrote the ledger of a series from the runs in the work folder of this machine. A fresh clone has none, so the command replaced the published ledger with an empty one and said nothing. With some of the runs there, it dropped the rest: failures, second attempts, and answers that contradict each other. Then `candidate.py check` unpacked the runs that were left, judged them, and compared the result with the ledger. Nothing agrees with nothing, so it said that every attempt had been judged afresh, with 0 problems. Meanwhile the report believed the ledger, even about a run whose packed file was gone, and `run --pending` believed the work folder. So the two could disagree about what was settled.
+
+**What holds now.** A run cannot get lost without a trace.
+
+- Each run is in two records that `collect` never rewrites. It gets a line in a log before it starts. And once it is published, a pinned inventory has its outcome, the digest of its packed file, and the commit that has this file. The two series that were published before, `m3` and `m3b`, have an inventory as well.
+- `collect` only adds runs. If one is gone, or if one name stands for two different runs, it says which one and leaves the ledger alone.
+- `check` wants every run in the inventory and an answer to every comparison that the series was asked. It names what is missing or different, and fails. Before that it prints the digests of the records that it goes by, so a reader can compare them with a list of their own.
+- One function decides which runs count: `standing` in `parity/candidate.py`. The report, the score, `--pending` and the Make commands ask it. The four scripts that judge, keep and count the runs belong to the rules, so a change in one of them calls for a new check.
+- `plan.toml` names the current series. If the tool, a limit, a contract or a program is another one than the series was frozen for, none of its runs counts. A new series begins, and a run for the old one is refused. Before, such a run became a trial, which nothing reports.
+- The version that checks a run can be a later one than the version that made it. The record of such a check names both, and nothing old is rewritten. The run still counts only for the version that made it. The next check wants every word and every number in the record to come out again. The report believed such a record at first. That was finding [B](#b-a-saved-answer-earns-credit-and-keeps-a-comparison-from-running) of the next review.
+
+The page about [the comparisons](../parity/README.md#no-run-gets-lost) describes the records and the commands.
+
+**Five more gaps of this kind.** The review does not name them. They came to light when the first repair was put to the test, and each has tests of its own.
+
+- The next check compared only the verdict with the record of the last one. So a record could add a claim, such as memory safety, or change a number, and the report repeated it (`2267796`).
+- Somebody changes the tool, checks the old runs with the new version, and accepts them. Then the report counted them for the new version, which had not run anything (`5a27e04`).
+- When the packed file of a run was damaged, its answer no longer stood against a contrary one, so the other run settled the comparison (`21b1531`).
+- A series that nobody had published was on no list, so its runs could be left out without a word (`21b1531`).
+- A packed file that no record knows went unnoticed (`21b1531`).
+
+**Evidence.** Commits `809f8f4`, `2267796`, `5a27e04` and `21b1531`. On `61b8c05b`, 31 of 49 tests fail. Every test runs the real commands in a clone that is thrown away afterwards. Most use a series of four genuine runs: a proof with an earlier run that was out of time, and the same difference twice. Some use the published series `m3b`.
+
+| Row of the review | What happens in the clone | Before | Now |
+| --- | --- | --- | --- |
+| R12.1 | `collect` in a clone without any run of its own, then `check`, also with `make parity-recheck` | an empty ledger, and "0 problems" | the ledger stays, and every run is judged |
+| R12.2 | only some of the runs are on this machine, or a new one is there as well | the others are gone from the ledger | nothing is gone, and the new run is added once |
+| R12.2 | a run for a series of an older version of the tool | it starts, and becomes a trial | refused |
+| R12.3 | all runs, one comparison, or one failed run are taken off every list, and all digests fit again | "0 problems" | the check names each run that is gone |
+| R12.4 | another variant takes the place of a run, a row is there twice, or one name stands for two different runs | "0 problems" | refused, with the name |
+| R12.5 | a packed file is gone, and nobody can get it | the report counts the run | no credit until the file is back |
+| R12.5 | `collect`, `publish` or the runner is killed halfway | the published runs are gone | nothing is gone, and the next try goes on |
+| R12.6 | a new run contradicts the published one, in both orders of reading | the published one is gone | neither counts, the check fails, and both say which two runs |
+| R12.7 | the report, the plan and the programs that really start are compared | the plan runs again what the report counts | all three agree |
+| R12.7 | a program changes, or the code that collects and counts | the report still counts the old runs | no old run counts |
+| R12.8 | a series with two comparisons is asked for the twenty public ones | "0 problems" | the check names the nineteen that are missing |
+| R12.8 | the record of the last check claims more than the evidence shows, or another number | there was no such record | the next check names the difference, and fails |
+| R12.9 | a genuine run gets the evidence of R10 or R11, and everything around it fits | "0 problems" | turned down for exactly this defect, and its comparison is open |
+
+The controls are `test_r12_1_the_published_series_is_the_reviewed_one`, `test_r12_4_the_same_bytes_are_one_run`, `test_r12_5_the_genuine_file_brings_the_credit_back`, `test_r12_6_the_first_run_that_counts_is_the_answer`, `test_r12_7_a_cold_run_is_always_possible`, `test_r12_8_a_run_without_an_answer_is_no_proof`, and `test_r12_9_a_complete_series_holds_in_a_fresh_checkout`, which runs for both series.
+
+Ten tests show no fault of the old code. It already refused a record with the same key twice and noticed a damaged packed file. And it noticed a change of the judge, the source of the tool, a limit, a contract, and a digest in the ledger. The other two are about records of a check by a later version, which the old code did not have. Two more tests fail there, but not for a fault that it had: `test_r12_5_publishing_is_cut_off`, because the old code had no such command, and `test_r12_7_a_new_check_does_not_make_old_runs_current`, because the old code could not check the runs of an earlier version at all. The second one shows a gap that this repair had opened itself. `5a27e04` closed it.
+
+The last three of the five gaps have their tests in `tests/test_parity_candidate.py` and `tests/test_parity_history.py`, because they need no clone.
+
+`test_r12_6_contrary_answers_settle_nothing` is synthetic: it replaces the answer of the judge about one run, because a sound tool never gives two contrary answers about one pair of programs. No score counts a run from these tests.
+
+    make review FINDING=R12
 
 ## A: A saved run can contradict the difference that it should confirm
 
@@ -154,13 +239,13 @@ And an input stays the same input under another name. The tool works out from th
 
 The list of loads and stores in a row is treated as before. If the same version of the engine runs again, both lists have to be equal. Another version may split a load into two, so a list of another version says nothing for or against the result.
 
-**Evidence.** Commits `76938e7` and `6c89342`. On `15078a08`, 69 of 81 tests fail. All but three of them start from a genuine witness that Unicorn and the processor confirm on both sides. They change one thing in the file, make the manifest fit, and run the five commands of the review, each as a new process. In 56 of them the old checker accepts the changed copy when it lifts the programs again and runs Unicorn, and in 38 of these it does so with `--native` as well. In the other ten the changed row belongs to Unicorn. The checks with an engine run that one again and compare, so only the check without any engine passed over it. The last three are the search, which tried the same input again under another name and counted it, the reader, which made up the contents of a stack whose rule has the number 0, and the script from the review, `tests/witness/check_saved_evidence.py`, byte for byte as it came.
+**Evidence.** Commits `76938e7` and `6c89342`. On `15078a08`, 69 of 81 tests fail. On `b56f3b99`, 69 of 81 tests fail as well, the same ones. All but three of them start from a genuine witness that Unicorn and the processor confirm on both sides. They change one thing in the file, make the manifest fit, and run the five commands of the review, each as a new process. In 56 of them the old checker accepts the changed copy when it lifts the programs again and runs Unicorn, and in 38 of these it does so with `--native` as well. In the other ten the changed row belongs to Unicorn. The checks with an engine run that one again and compare, so only the check without any engine passed over it. The last three are the search, which tried the same input again under another name and counted it, the reader, which made up the contents of a stack whose rule has the number 0, and the script from the review, `tests/witness/check_saved_evidence.py`, byte for byte as it came.
 
 The controls are `test_a1_the_intact_witness_is_confirmed`, `test_a4_an_engine_that_was_really_skipped_changes_nothing` and `test_a5_another_input_still_decides`. Three more show what the old checker already refused, because it runs the lifted code again each time and compares whole rows: `test_a4_the_lifted_code_does_not_confirm_itself`, `test_a3_what_every_row_lacks_is_missing_all_the_same`, and a conflict that stands next to the word that the engine agrees, `test_a4_a_row_that_no_run_can_leave_behind[left-a conflict next to the word that it agrees]` and `test_a4_a_row_that_no_run_can_leave_behind[right-a conflict next to the word that it agrees]`.
 
     make review FINDING=A
 
-**Checked again.** Nothing that this branch publishes has a witness. The two bundles in `proofs/` are proofs, and both are still accepted in both ways. The runs of the wrong lane belong to the next pull request, which holds every published one against the new rule.
+**Checked again.** The two bundles in `proofs/` are proofs, and both are still accepted in both ways. The published runs with a witness are the ones of the wrong lane, in `m3`, `m3b`, `m3c`, `m3d` and `m3e`. Each of the five holds under the new rule, and a new run in Unicorn and on the processor confirms it.
 
 ## A5: Another file about the same input is forgotten when one file is replayed
 
@@ -178,4 +263,80 @@ The controls are `test_a5a_the_file_with_the_conflict_stays_in_doubt`, `test_a5a
 
     make review FINDING=A5
 
-**Checked again.** The tool never writes two files about one start, because its search does not try an input twice. So only a bundle that somebody has put together can have them. Nothing that this branch publishes has a witness.
+**Checked again.** The tool never writes two files about one start, because its search does not try an input twice. So only a bundle that somebody has put together can have them. Each published run of the wrong lane has one file with a witness, and no other file about any input. So the new rule changes nothing for them.
+
+## A6: The benchmark believes such a difference, too
+
+**What was wrong.** The judge of the comparisons lets two new processes check the evidence of each run, one without any installed package and one from the programs. Both are commands of the checker, so both had finding A, and neither of them uses the processor again. So a difference counted although the row of the processor in its evidence contradicted it. It settled its comparison, `run --pending` left that out, and the audit passed, as long as the digests around it fit.
+
+**What holds now.** The judge needed no change of its own. The checker refuses the evidence, so the run is on record as one with invalid evidence and gets no confirmation, no credit and no place in the score. The comparison stays open, and the next pending run starts it again.
+
+**Evidence.** The repair is the first one of A, `76938e7`. On `b56f3b99`, 2 of 5 tests fail. Each test has a series of its own with one genuine run of the wrong sum, `vdotr-gcc-wrong-sum`. The frozen command of the series has `--native`, so the evidence has a row of Unicorn and one of the processor for each function. One bit of a saved return value changes, and everything around it is made to fit: the manifest, the log, the record of the run, its seal, the ledger, the packed file and the inventory. Then the shared decision, the report, the plan, the next run and the audit look at it, each on its own. With the changed row of the processor the old code counted the run, started nothing, and passed the audit.
+
+The control is `test_a6_the_intact_witness_counts`. The reviewed code already refused a changed row of Unicorn, because the check from the programs runs Unicorn again and holds each entry of the row against the new run (`confirm.retold`). So `test_a6_a_witness_that_contradicts_itself_counts_for_nothing[left-unicorn]` and `test_a6_a_witness_that_contradicts_itself_counts_for_nothing[right-unicorn]` are controls, too. No score counts a run from these tests.
+
+    make review FINDING=A6
+
+## B: A saved answer earns credit, and keeps a comparison from running
+
+**What was wrong.** A check by today's rules writes down in `parity/validated` what it finds about each run. The report, the score and `run --pending` compared the digests in that file with the packed run, and then believed the answer that stood beside them. A digest says which file an answer is about. It does not say that the answer follows from the file. So whoever edited one answer there turned a run that was out of time into a proof. The report counted it, and `run --pending` left the comparison out, started nothing and ended with status 0. A later `check` noticed the fault, but by then nobody had made the run. The reports in the work folder had the same weakness, because whoever edits them can also renew the seal over them.
+
+**What holds now.** No run gets credit, and none is skipped, because of an answer that somebody wrote down. One function decides what counts, `standing` in `parity/candidate.py`, and the report, the score, `--pending` and the Make commands ask it. Each time it judges the packed files once more, in the process that needs the answer.
+
+- `parity/validated` is only something to compare with. If it says something else than the evidence, the command names the run, the field and both values, and the evidence decides. A proof keeps its credit with the claims and numbers that it really has, and a run that was out of time stays without one.
+- If such a file has the opposite verdict about a run, two checks contradict each other. Then the comparison stays open.
+- A check by today's rules still has to be on record. So old evidence does not start to count by itself after the rules have changed.
+- `check` fails if the file is wrong. `check --record` leaves the wrong file as it is, writes a second one next to it, and names the first one there with its digest and what was wrong. It still ends with status 1.
+- A process uses a check again only if it made the check itself. It keeps the seals of its own checks in memory, where no file can reach them.
+
+The page about [the comparisons](../parity/README.md#what-a-decision-goes-by) lists what a decision goes by and where each part comes from.
+
+**Evidence.** Commit `6870f75`. On `b56f3b99`, 37 of 70 tests fail. Every test runs the real commands in a clone that is thrown away afterwards, on a series of genuine runs: a proof, a difference that two engines have confirmed, a run that a limit of one second cut off, and one whose verdict is a proof although its evidence fails the check. The test edits one record, commits that and nothing else, and then asks one of five who go by it, as the first command in that clone: the shared decision, the report, the plan of `run --pending`, its real start, and the audit. For B1 the Make commands do the same. Then the original record comes back, and all is as before.
+
+| Row of the review | What somebody edits | Before | Now |
+| --- | --- | --- | --- |
+| B1 | the answer about the run that was cut off: now it is a proof | the report counts it, and `run --pending` starts nothing and ends with status 0 | no credit, and the next run starts |
+| B2 | the answer about the proof: one more claim, more obligations, or more that hold | the report repeats a claim and a number of obligations that nobody has shown | the proof counts with what it shows, and the command names the wrong field |
+| B3 | the answer about the run whose evidence fails the check: now it is a proof | it counts | no credit |
+| B3 | the answers of two runs change places | the run that was cut off counts | no credit for it. If the proof and the difference change places, both comparisons stay open |
+| B4 | the answer, both reports, their numbers, and all lists of the record, so that they fit each other | it counts | no credit |
+| B4 | the reports in the work folder, with a new seal over them | it counts | no credit |
+| B5 | nothing | the proof and the difference count, and nothing runs again | the same |
+| B5 | the packed file is gone or changed, or the rules are others than on record | no credit, until the evidence is back | the same |
+
+The controls are `test_b5_evidence_that_fits_settles_a_comparison`, `test_b5_evidence_that_does_not_fit_settles_nothing` and `test_b5_a_cold_run_is_always_possible`.
+
+The other tests that pass on the old code show what it did right. The audit noticed each edit, because `check` judged the packed files afresh and compared the result with the record. A swap of the proof and the difference gave no credit, because then neither has the verdict that its comparison should have. And an invented number changes no plan, because the proof is genuine.
+
+One test is about the record itself. `check --record` used to write over a wrong record, and then nobody could see any more what had been wrong with it. The last test is the script from the review, `tests/witness/check_saved_evidence.py`, byte for byte as it came. No score counts a run from these tests.
+
+    make review FINDING=B
+
+## C: A check passes, and one comparison has nothing to show
+
+**What was wrong.** `candidate.py check` knew every run that somebody had started, and wanted to find each of them on record. But a run of which nothing is left is on record as well, once somebody has said so with `collect --lost`. Then there was nothing to judge, and nothing to complain about. So a series whose only run was lost passed: 0 of 1 attempts judged, 0 of 1 comparisons settled, 0 problems, exit status 0. A proof of another comparison next to it made the gap even harder to see.
+
+**What holds now.** The check settles first which comparisons it is about: the ones on the command line, or else the ones in the frozen record of the series. Each of them needs at least one run whose end the check has just seen for itself in complete evidence. That can be a proof, a difference, or a run without an answer that is fully on record, such as one that was out of time. A launch, a row in the ledger, a lost run and the record of an earlier check show nothing of the kind.
+
+- If a comparison has no such run, the check names the series, the comparison and each of its runs with the reason, and ends with status 1. The record of the check says the same under `without an outcome`. A second series that is complete does not help: `check --every` fails, and names the one that is not.
+- A check that nobody asked for any comparison fails as well.
+- Complete is not the same as proved. After a lost run, a good one is enough for the comparison, and both names stay on record. A run that was out of time is an outcome, but no proof.
+- A published file cannot be given up. `collect --lost` refuses a run whose packed file is here or was published. If such a file is missing or damaged, the check fails and names it, even if another run of the same comparison is in order.
+
+**Evidence.** Commit `2ffb47c`. On `b56f3b99`, 5 of 13 tests fail. Every test runs the real commands in a clone that is thrown away afterwards, on a series of genuine runs. For a lost run the runner is killed right after the launch is on record, and then `collect --lost` says what happened.
+
+| Row of the review | What the series has | Before | Now |
+| --- | --- | --- | --- |
+| C1 | one run, cut off, and the loss is on record | "0 problems", also with `--record` and with `make parity-recheck` | status 1, with the comparison, the run and the reason |
+| C1 | the same next to a complete series, with `check --every` | every series is "as published" | status 1, with the name of the series that is not |
+| C2 | one comparison with one or two proofs, and one with only a lost run | "0 problems" | status 1 for both together, and 0 for the first one alone |
+| C3 | a good run after a lost one | status 0, and not a word about the lost one | status 0, and the check names both |
+| C4 | one run that was out of time | status 0, and no proof | the same |
+| C5 | a published file is gone or damaged, and another run of the comparison is in order | status 1, with the name of the file | the same |
+| C6 | a complete series, one that asks for nothing, and one that is asked for three more comparisons | status 0, 1 and 1 | the same |
+
+The test for C3 shows a smaller gap than the others. The status, the credit and the ledger were right before, and only the check kept quiet about the lost run.
+
+The controls are `test_c6_a_complete_series_passes` and `test_c4_a_run_that_was_out_of_time_is_an_outcome`. Three more show what the reviewed check already refused. It looks for each packed file on record, compares its digest, and holds the ledger against the published inventory, so `test_c5_a_published_file_cannot_be_given_up` passes on both sides. It counts what was asked for before it looks at any run, so `test_c6_a_series_that_asks_for_nothing_is_not_complete` does as well. And it looks for a run of each comparison, so it names the ones that have none in `test_c6_a_larger_request_names_what_is_missing`.
+
+    make review FINDING=C

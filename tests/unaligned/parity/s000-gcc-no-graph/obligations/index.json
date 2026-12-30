@@ -1,0 +1,118 @@
+{
+ "solver": {
+  "name": "bitwuzla",
+  "version": "0.11.1",
+  "options": []
+ },
+ "second solver": null,
+ "budget": {
+  "timeout_ms": 60000,
+  "memory_mb": 4096
+ },
+ "graph checks": {},
+ "obligations": [
+  {
+   "id": "entry-contract",
+   "file": "entry-contract.smt2",
+   "sha256": "b701b4bf5c1beea2a95672359a18c89eb778acb26a9405e5d308656daff8e554",
+   "logic": "QF_ABV",
+   "kind": "entry",
+   "purpose": "some input satisfies the contract",
+   "about": {},
+   "expected": "sat",
+   "actual": "sat",
+   "detail": "",
+   "seconds": 0.0271
+  },
+  {
+   "id": "entry-admits-0",
+   "file": "entry-admits-0.smt2",
+   "sha256": "ea5b0a720cd78a90fd80b5f22c6d6d3f43093a72163c8e95f3e89483d2d22075",
+   "logic": "QF_ABV",
+   "kind": "entry",
+   "purpose": "the contract allows inputs with a count of zero",
+   "about": {},
+   "expected": "sat",
+   "actual": "sat",
+   "detail": "",
+   "seconds": 0.0258
+  },
+  {
+   "id": "entry-admits-1",
+   "file": "entry-admits-1.smt2",
+   "sha256": "e34bd86dae22b6d843132adad94b1c3f71ea74a3360f59de8380780e9ad830f6",
+   "logic": "QF_ABV",
+   "kind": "entry",
+   "purpose": "the contract allows inputs with a count of 15",
+   "about": {},
+   "expected": "sat",
+   "actual": "sat",
+   "detail": "",
+   "seconds": 0.0193
+  },
+  {
+   "id": "exits-L-0x0",
+   "file": "exits-L-0x0.smt2",
+   "sha256": "125f9a3090c187e024721e3ac8b7c7dd20a4ff6753761dd7e24e9db7d41a82d4",
+   "logic": "QF_BV",
+   "kind": "exits",
+   "purpose": "L's block +0x0 always takes an exit that is known",
+   "about": {
+    "side": "L",
+    "location": "+0x0"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0126
+  },
+  {
+   "id": "exits-L-0x1b",
+   "file": "exits-L-0x1b.smt2",
+   "sha256": "d09f101c2c76f9d19a070978bedcade264f95d6d16c792a00a173ba852482c2d",
+   "logic": "QF_BV",
+   "kind": "exits",
+   "purpose": "L's block +0x1b always takes an exit that is known",
+   "about": {
+    "side": "L",
+    "location": "+0x1b"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0097
+  },
+  {
+   "id": "exits-R-0x0",
+   "file": "exits-R-0x0.smt2",
+   "sha256": "5003e23798d6925549ed4ff4ace6b00c991273f7f8bf9df684a064b84ef757a1",
+   "logic": "QF_BV",
+   "kind": "exits",
+   "purpose": "R's block +0x0 always takes an exit that is known",
+   "about": {
+    "side": "R",
+    "location": "+0x0"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0086
+  },
+  {
+   "id": "exits-R-0x33",
+   "file": "exits-R-0x33.smt2",
+   "sha256": "bb4a9b6c0b7923dffa1aed00fbeb8fb29ae5ed8ffaa340df427d0a1a97ec7a2a",
+   "logic": "QF_BV",
+   "kind": "exits",
+   "purpose": "R's block +0x33 always takes an exit that is known",
+   "about": {
+    "side": "R",
+    "location": "+0x33"
+   },
+   "expected": "unsat",
+   "actual": "unsat",
+   "detail": "",
+   "seconds": 0.0058
+  }
+ ]
+}

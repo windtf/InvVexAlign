@@ -71,12 +71,20 @@ class Fact:
     kind: str
     term: Term
     text: str
-    #: What its failure looks like. For heaps, a difference at one free address.
+    #: What its failure looks like.
     violation: Term = field(default=TRUE)
 
     def __post_init__(self) -> None:
         if self.violation is TRUE:
-            object.__setattr__(self, "violation", not_(self.term))
+            object.__setattr__(self, "violation", _failure(self.term))
+
+
+def _failure(term: Term) -> Term:
+    """How a statement fails. Two heaps that are not equal have different bytes at some address, which gets a name."""
+    if term.op == "=" and term.args[0].sort == "Heap":
+        left, right = term.args
+        return ne(select(left, WITNESS), select(right, WITNESS))
+    return not_(term)
 
 
 # ------------------------------------------------------------------- contract
@@ -341,7 +349,7 @@ class Problem:
 
     def heaps_equal(self, text: str = "public memory is equal") -> Fact:
         left, right = self.heaps
-        return Fact("heap", eq(left, right), text, violation=ne(select(left, WITNESS), select(right, WITNESS)))
+        return Fact("heap", eq(left, right), text)
 
     def _output_memory(self) -> Fact:
         """Equality of every observable byte."""

@@ -178,43 +178,69 @@ def _proved(rules: Rules, rank: Rank, solver: Solver, budget: Budget) -> bool:
     return all(solver.run_text(o.text(), budget).status == UNSAT for o in rules.termination([rank]))
 
 
+@dataclass(frozen=True)
+class _Measure:
+    """A value, or how far one is above another, in all 64 bits or in the low 32."""
+
+    first: Value
+    second: Value | None
+    bits: int
+
+    @property
+    def text(self) -> str:
+        names = [v.text if self.bits == 64 else f"low({v.text})" for v in (self.first, self.second) if v]
+        return " - ".join(names)
+
+    @property
+    def term(self) -> Term:
+        first, *second = [v.term if self.bits == 64 else low(v.term, self.bits) for v in (self.first, self.second) if v]
+        return sub(first, *second) if second else first
+
+    def of(self, values: Mapping[str, int]) -> int:
+        return (values[self.first.text] - (values[self.second.text] if self.second else 0)) % 2**self.bits
+
+
+def _measures(vocabulary: Vocabulary, node: Node) -> list[_Measure]:
+    moving = [v for side in vocabulary.at(node) for v in side]
+    found = [_Measure(v, None, bits) for bits in (64, 32) for v in moving]
+    return found + [_Measure(a, b, bits) for a in (*vocabulary.inputs, *moving) for b in moving if a is not b for bits in (64, 32)]
+
+
 def _proposals(loop: Sequence[Edge], vocabulary: Vocabulary, steps: Mapping[Edge, list[tuple[dict, dict]]], limit: int = 12) -> list[Rank]:
     """Measures that never rise on the traces and fall on some edge, best first."""
+    if not all(steps.get(edge) for edge in loop):
+        return []
     nodes = sorted({e.source for e in loop} | {e.target for e in loop})
-    shared: dict[str, Term] | None = None
-    for node in nodes:
-        here = {text: term for text, term in _measures(vocabulary, node)}
-        shared = here if shared is None else {t: m for t, m in shared.items() if t in here}
+    values = {node: [*vocabulary.inputs, *(v for side in vocabulary.at(node) for v in side)] for node in nodes}
+
+    def table(node: Node, state: dict) -> dict[str, int]:
+        known: dict[int, object] = {}
+        return {v.text: evaluate(v.term, state, known) for v in values[node]}  # type: ignore[misc, arg-type]
+
+    moves = {edge: [(table(edge.source, a), table(edge.target, b)) for a, b in steps[edge]] for edge in loop}
+    first, *others = [{m.text: m for m in _measures(vocabulary, node)} for node in nodes]
     choices = []
-    for text, term in (shared or {}).items():
+    for text, measure in first.items():
+        if not all(text in other for other in others):
+            continue
         falls: dict[Edge, int | None] = {}
         steady = []
         for edge in loop:
-            drops = [(evaluate(term, a), evaluate(term, b)) for a, b in steps.get(edge, [])]
-            if not drops or any(b > a for a, b in drops):  # type: ignore[operator]
-                break
-            amounts = {a - b for a, b in drops}  # type: ignore[operator]
-            if 0 in amounts:
-                steady.append(edge)
+            amounts = set()
+            for a, b in moves[edge]:
+                amounts.add(amount := measure.of(a) - measure.of(b))
+                if amount < 0:
+                    break
             else:
-                falls[edge] = amounts.pop() if len(amounts) == 1 else None
+                if 0 in amounts:
+                    steady.append(edge)
+                else:
+                    falls[edge] = amounts.pop() if len(amounts) == 1 else None
+                continue
+            break
         else:
             if falls:
-                rank = Rank({node: (text, term) for node in nodes}, falls, tuple(steady))
                 varying = sum(amount is None for amount in falls.values())
-                choices.append((len(steady), varying, "low(" in text, len(text), text, rank))
-    return [c[-1] for c in sorted(choices, key=lambda c: c[:-1])[:limit]]
-
-
-def _measures(vocabulary: Vocabulary, node: Node) -> list[tuple[str, Term]]:
-    left, right = vocabulary.at(node)
-    moving = [*left, *right]
-    everything: list[Value] = [*vocabulary.inputs, *moving]
-    found = [(v.text, v.term) for v in moving]
-    found += [(f"low({v.text})", low(v.term, 32)) for v in moving]
-    for a in everything:
-        for b in moving:
-            if a is not b:
-                found.append((f"{a.text} - {b.text}", sub(a.term, b.term)))
-                found.append((f"low({a.text}) - low({b.text})", sub(low(a.term, 32), low(b.term, 32))))
-    return found
+                choices.append((len(steady), varying, "low(" in text, len(text), text, measure, falls, tuple(steady)))
+    choices.sort(key=lambda c: c[:5])
+    return [Rank({node: (text, m.term) for node in nodes}, falls, steady) for *_, text, m, falls, steady in choices[:limit]]

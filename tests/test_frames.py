@@ -10,8 +10,10 @@ from building import ARM, X86, case, verdict, words
 
 from invexalign import isa
 from invexalign.confirm import AGREES
+from invexalign.machine import STACK, Load, Store
 from invexalign.outcome import Settings
 from invexalign.solver import find_bitwuzla
+from invexalign.terms import var, variables
 from invexalign.traces import SMALL, TRAINING, Sample, TestPlan, plan_samples, smaller
 from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED, _planned_runs
 
@@ -62,6 +64,36 @@ def right_of(name):
 
 
 # ---------------------------------------------------------------- frames
+
+
+@pytest.mark.parametrize(
+    ("name", "frame", "facts"),
+    [
+        ("pointers in the frame", "rbp", {"R.rbp = R.rsp0 - 8", "R.stack[-8] = R.rbp0", "R.stack[0] = R.return"}),
+        ("pointers in the frame, AArch64", "x29", {"R.x29 = R.sp0 - 16", "R.stack[-16] = R.x290", "R.stack[-8] = R.x300"}),
+    ],
+    ids=["x86-64", "AArch64"],
+)  # fmt: skip
+def test_pointers_wait_in_a_frame_from_one_block_to_the_next(name, frame, facts):
+    """The proof has to find out where the frame pointer points, and which slot holds which pointer."""
+    assert outcome(name).verdict == EQUIVALENT, outcome(name).reason
+    function, found = right_of(name)
+    assert facts | {"R.stack[-24] = T", "R.stack[-32] = P"} <= found
+    blocks, before = function.blocks.items(), var(frame, 64)
+    setting = {at for at, block in blocks for leave in block.exits if leave.registers.get(frame, before) is not before}
+    using = {at for at, block in blocks for event in block.events if isinstance(event, Load | Store) and frame in variables(event.address)}
+    assert setting and using - setting
+
+
+@pytest.mark.parametrize("name", ["global at the end", "global by way of the frame", "global by way of the frame, AArch64"])
+def test_a_global_gets_its_new_value_at_the_end(name):
+    """Every round reads a constant and a variable through an index. The sum is in memory all the time, in a register, or in the frame."""
+    found = outcome(name)
+    assert found.verdict == EQUIVALENT, found.reason
+    for party in found.problem.parties:
+        assert party.function.tables, "the constants are read through an index"
+        stores = [e for block in party.function.blocks.values() for e in block.events if isinstance(e, Store) and e.region != STACK]
+        assert len(stores) == 1
 
 
 @pytest.mark.parametrize("name", ["global lost", "global lost, AArch64"])

@@ -1,11 +1,609 @@
 {
- "schema": 3,
+ "schema": 5,
  "contracts": 1,
  "now": {
-  "attempted": 0,
-  "proved": 0,
-  "pending": 59
+  "series": "m3e",
+  "requested": [
+   "s000-gcc",
+   "s000-gcc-wrong-lane"
+  ],
+  "published in": "1f829e62d5622139d9a420a39863bf8293943b9b85c37ac9f545304523fb1c5c",
+  "checked by": {
+   "rules sha256": "c5f8a9c8cb1f4951bc651b44d9797fad490151a783aeda06f7009ae6249719a0",
+   "source sha256": "d6265c2c48ca1875f8d4b0b4e2c723fb21fd2e574fa12b9483cf01143e878f69",
+   "versions": [
+    {
+     "commit": "fbd87a0125e7e8bcb513c1de6472700066e57c9b8b42a0940d5dc3dcf97dc88b",
+     "changed since": false,
+     "python": "3.12.3",
+     "packages": {
+      "angr": "10.0.10",
+      "pyvex": "10.0.10",
+      "archinfo": "10.0.10",
+      "cle": "10.0.10",
+      "capstone": "5.0.9"
+     }
+    }
+   ]
+  },
+  "problems": [],
+  "attempted": 1,
+  "proved": [
+   "s000-gcc"
+  ],
+  "pending": [
+   "paper_example",
+   "strlen",
+   "aplas17",
+   "s000-llvm",
+   "s1112-gcc",
+   "s1112-llvm",
+   "s112-gcc",
+   "s112-llvm",
+   "s121-gcc",
+   "s121-llvm",
+   "s1221-gcc",
+   "s1221-llvm",
+   "s122-gcc",
+   "s122-llvm",
+   "s1251-gcc",
+   "s1251-llvm",
+   "s127-gcc",
+   "s127-llvm",
+   "s1281-gcc",
+   "s1281-llvm",
+   "s1351-gcc",
+   "s1351-llvm",
+   "s162-gcc",
+   "s162-llvm",
+   "s173-gcc",
+   "s173-llvm",
+   "s176-gcc",
+   "s176-llvm",
+   "s2244-gcc",
+   "s2244-llvm",
+   "s243-gcc",
+   "s243-llvm",
+   "s251-gcc",
+   "s251-llvm",
+   "s3251-gcc",
+   "s3251-llvm",
+   "s351-gcc",
+   "s351-llvm",
+   "s452-gcc",
+   "s452-llvm",
+   "s453-gcc",
+   "s453-llvm",
+   "sum1d-gcc",
+   "sum1d-llvm",
+   "vdotr-gcc",
+   "vdotr-llvm",
+   "vpvpv-gcc",
+   "vpvpv-llvm",
+   "vpv-gcc",
+   "vpv-llvm",
+   "vpvts-gcc",
+   "vpvts-llvm",
+   "vpvtv-gcc",
+   "vpvtv-llvm",
+   "vtv-gcc",
+   "vtv-llvm",
+   "vtvtv-gcc",
+   "vtvtv-llvm"
+  ],
+  "unsettled": [
+   "paper_example",
+   "strlen",
+   "aplas17",
+   "s000-llvm",
+   "s1112-gcc",
+   "s1112-llvm",
+   "s112-gcc",
+   "s112-llvm",
+   "s121-gcc",
+   "s121-llvm",
+   "s1221-gcc",
+   "s1221-llvm",
+   "s122-gcc",
+   "s122-llvm",
+   "s1251-gcc",
+   "s1251-llvm",
+   "s127-gcc",
+   "s127-llvm",
+   "s1281-gcc",
+   "s1281-llvm",
+   "s1351-gcc",
+   "s1351-llvm",
+   "s162-gcc",
+   "s162-llvm",
+   "s173-gcc",
+   "s173-llvm",
+   "s176-gcc",
+   "s176-llvm",
+   "s2244-gcc",
+   "s2244-llvm",
+   "s243-gcc",
+   "s243-llvm",
+   "s251-gcc",
+   "s251-llvm",
+   "s3251-gcc",
+   "s3251-llvm",
+   "s351-gcc",
+   "s351-llvm",
+   "s452-gcc",
+   "s452-llvm",
+   "s453-gcc",
+   "s453-llvm",
+   "sum1d-gcc",
+   "sum1d-llvm",
+   "vdotr-gcc",
+   "vdotr-llvm",
+   "vpvpv-gcc",
+   "vpvpv-llvm",
+   "vpv-gcc",
+   "vpv-llvm",
+   "vpvts-gcc",
+   "vpvts-llvm",
+   "vpvtv-gcc",
+   "vpvtv-llvm",
+   "vtv-gcc",
+   "vtv-llvm",
+   "vtvtv-gcc",
+   "vtvtv-llvm",
+   "vdotr-gcc-sum",
+   "vdotr-llvm-sum",
+   "vdotr-gcc-wrong-sum",
+   "vdotr-llvm-wrong-sum"
+  ]
  },
+ "archive": [
+  {
+   "series": "m3",
+   "requested": [
+    "s000-gcc",
+    "s000-gcc-wrong-lane"
+   ],
+   "published in": "61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56",
+   "checked by": {
+    "rules sha256": "c5f8a9c8cb1f4951bc651b44d9797fad490151a783aeda06f7009ae6249719a0",
+    "source sha256": "d6265c2c48ca1875f8d4b0b4e2c723fb21fd2e574fa12b9483cf01143e878f69",
+    "versions": [
+     {
+      "commit": "fbd87a0125e7e8bcb513c1de6472700066e57c9b8b42a0940d5dc3dcf97dc88b",
+      "changed since": false,
+      "python": "3.12.3",
+      "packages": {
+       "angr": "10.0.10",
+       "pyvex": "10.0.10",
+       "archinfo": "10.0.10",
+       "cle": "10.0.10",
+       "capstone": "5.0.9"
+      }
+     }
+    ]
+   },
+   "problems": [],
+   "settled": [
+    "s000-gcc",
+    "s000-gcc-wrong-lane"
+   ],
+   "runs": [
+    {
+     "attempt": "20261229T105418Z-s000-gcc-wrong-lane-m3",
+     "comparison": "s000-gcc-wrong-lane",
+     "budget": "standard",
+     "state": "finished",
+     "verdict": "DIFFERENT",
+     "obligations": 7,
+     "commit": "d9bf3bb2a9774b131bbaf7a3ab9b32cfae92e5dd0ec7e5c95740746f7d726a43",
+     "used": {
+      "started": "2026-12-29T10:54:18.710+00:00",
+      "wall seconds": 7.68,
+      "processor seconds": 7.44,
+      "peak memory of the largest process kB": 335264
+     },
+     "pack": {
+      "sha256": "8f17b5b0cd3669bda42082fdb13a6d24bfbf65bf5371e347498a77d6ce971fd5",
+      "bytes": 605076
+     },
+     "checked": "2026-12-30T10:24:57+00:00",
+     "counts": true,
+     "why not": "",
+     "its run said": {
+      "state": "finished",
+      "verdict": "DIFFERENT",
+      "reason": "with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, byte 12 of a is 0x7c on the left and 0x7b on the right"
+     }
+    },
+    {
+     "attempt": "20261229T105428Z-s000-gcc-m3",
+     "comparison": "s000-gcc",
+     "budget": "standard",
+     "state": "finished",
+     "verdict": "EQUIVALENT",
+     "obligations": 86,
+     "commit": "d9bf3bb2a9774b131bbaf7a3ab9b32cfae92e5dd0ec7e5c95740746f7d726a43",
+     "used": {
+      "started": "2026-12-29T10:54:28.835+00:00",
+      "wall seconds": 9.0,
+      "processor seconds": 9.6,
+      "peak memory of the largest process kB": 387272
+     },
+     "pack": {
+      "sha256": "7b5742446e5a0e1d8092cefab9f9e1bc4ec7799fe108a3c2f0cdc41654855c05",
+      "bytes": 892916
+     },
+     "checked": "2026-12-30T10:24:59+00:00",
+     "counts": true,
+     "why not": "",
+     "its run said": {
+      "state": "finished",
+      "verdict": "EQUIVALENT",
+      "reason": "all 86 obligations hold"
+     }
+    }
+   ]
+  },
+  {
+   "series": "m3b",
+   "requested": [
+    "s000-gcc",
+    "s000-gcc-wrong-lane"
+   ],
+   "published in": "61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56",
+   "checked by": {
+    "rules sha256": "c5f8a9c8cb1f4951bc651b44d9797fad490151a783aeda06f7009ae6249719a0",
+    "source sha256": "d6265c2c48ca1875f8d4b0b4e2c723fb21fd2e574fa12b9483cf01143e878f69",
+    "versions": [
+     {
+      "commit": "fbd87a0125e7e8bcb513c1de6472700066e57c9b8b42a0940d5dc3dcf97dc88b",
+      "changed since": false,
+      "python": "3.12.3",
+      "packages": {
+       "angr": "10.0.10",
+       "pyvex": "10.0.10",
+       "archinfo": "10.0.10",
+       "cle": "10.0.10",
+       "capstone": "5.0.9"
+      }
+     }
+    ]
+   },
+   "problems": [],
+   "settled": [
+    "s000-gcc",
+    "s000-gcc-wrong-lane"
+   ],
+   "runs": [
+    {
+     "attempt": "20261229T123341Z-s000-gcc-wrong-lane-m3b",
+     "comparison": "s000-gcc-wrong-lane",
+     "budget": "standard",
+     "state": "finished",
+     "verdict": "DIFFERENT",
+     "obligations": 7,
+     "commit": "e786493ff5f255232ca8b5c1b918ba13b652a2ee0d2b754f8faa142a81c13ba1",
+     "used": {
+      "started": "2026-12-29T12:33:41.660+00:00",
+      "wall seconds": 10.65,
+      "processor seconds": 7.14,
+      "peak memory of the largest process kB": 335508
+     },
+     "pack": {
+      "sha256": "c9b048f453e56c7ffd42be19ea28aaf0a8615674be4af918abf7e934d2efbf8f",
+      "bytes": 605316
+     },
+     "checked": "2026-12-30T10:25:04+00:00",
+     "counts": true,
+     "why not": "",
+     "its run said": {
+      "state": "finished",
+      "verdict": "DIFFERENT",
+      "reason": "with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, byte 12 of a is 0x7c on the left and 0x7b on the right"
+     }
+    },
+    {
+     "attempt": "20261229T123357Z-s000-gcc-m3b",
+     "comparison": "s000-gcc",
+     "budget": "standard",
+     "state": "finished",
+     "verdict": "EQUIVALENT",
+     "obligations": 86,
+     "commit": "e786493ff5f255232ca8b5c1b918ba13b652a2ee0d2b754f8faa142a81c13ba1",
+     "used": {
+      "started": "2026-12-29T12:33:58.074+00:00",
+      "wall seconds": 7.66,
+      "processor seconds": 8.14,
+      "peak memory of the largest process kB": 387452
+     },
+     "pack": {
+      "sha256": "0b89b60908d027f96a60275023ce7bfdf4a7e694159e4cae6788cc7d3ad99331",
+      "bytes": 892724
+     },
+     "checked": "2026-12-30T10:25:05+00:00",
+     "counts": true,
+     "why not": "",
+     "its run said": {
+      "state": "finished",
+      "verdict": "EQUIVALENT",
+      "reason": "all 86 obligations hold"
+     }
+    }
+   ]
+  },
+  {
+   "series": "m3c",
+   "requested": [
+    "s000-gcc",
+    "s000-gcc-wrong-lane"
+   ],
+   "published in": "28a84674bb5d14f8faf54d65e4f6256b4591c166a4271c0312f7e195cb789068",
+   "checked by": {
+    "rules sha256": "c5f8a9c8cb1f4951bc651b44d9797fad490151a783aeda06f7009ae6249719a0",
+    "source sha256": "d6265c2c48ca1875f8d4b0b4e2c723fb21fd2e574fa12b9483cf01143e878f69",
+    "versions": [
+     {
+      "commit": "fbd87a0125e7e8bcb513c1de6472700066e57c9b8b42a0940d5dc3dcf97dc88b",
+      "changed since": false,
+      "python": "3.12.3",
+      "packages": {
+       "angr": "10.0.10",
+       "pyvex": "10.0.10",
+       "archinfo": "10.0.10",
+       "cle": "10.0.10",
+       "capstone": "5.0.9"
+      }
+     }
+    ]
+   },
+   "problems": [],
+   "settled": [
+    "s000-gcc",
+    "s000-gcc-wrong-lane"
+   ],
+   "runs": [
+    {
+     "attempt": "20261229T211708Z-s000-gcc-m3c",
+     "comparison": "s000-gcc",
+     "budget": "standard",
+     "state": "finished",
+     "verdict": "EQUIVALENT",
+     "obligations": 86,
+     "commit": "f67422f6f1df76116e04e36c31c3da32b2d98096b0cf7764cf47207f5d96b2a9",
+     "used": {
+      "started": "2026-12-29T21:17:08.903+00:00",
+      "wall seconds": 10.66,
+      "processor seconds": 11.26,
+      "peak memory of the largest process kB": 388212
+     },
+     "pack": {
+      "sha256": "e6122958271e7043e5945bb226fd57caeff40010d4ba3d3452c74bc2b456ed58",
+      "bytes": 893464
+     },
+     "checked": "2026-12-30T10:25:11+00:00",
+     "counts": true,
+     "why not": "",
+     "its run said": {
+      "state": "finished",
+      "verdict": "EQUIVALENT",
+      "reason": "all 86 obligations hold"
+     }
+    },
+    {
+     "attempt": "20261229T211723Z-s000-gcc-wrong-lane-m3c",
+     "comparison": "s000-gcc-wrong-lane",
+     "budget": "standard",
+     "state": "finished",
+     "verdict": "DIFFERENT",
+     "obligations": 7,
+     "commit": "f67422f6f1df76116e04e36c31c3da32b2d98096b0cf7764cf47207f5d96b2a9",
+     "used": {
+      "started": "2026-12-29T21:17:23.088+00:00",
+      "wall seconds": 5.12,
+      "processor seconds": 5.14,
+      "peak memory of the largest process kB": 321852
+     },
+     "pack": {
+      "sha256": "53adbde3af4cca04a9170e5fdbde40818764dc69aa55c25591c8f4aa1040db8d",
+      "bytes": 605600
+     },
+     "checked": "2026-12-30T10:25:09+00:00",
+     "counts": true,
+     "why not": "",
+     "its run said": {
+      "state": "finished",
+      "verdict": "DIFFERENT",
+      "reason": "with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, byte 12 of a is 0x7c on the left and 0x7b on the right"
+     }
+    }
+   ]
+  },
+  {
+   "series": "m3d",
+   "requested": [
+    "s000-gcc",
+    "s000-gcc-wrong-lane"
+   ],
+   "published in": "ba62ca39fafe3dbb3cb6a9c2bcd94b703f569c3ef516302ffe919a4581183856",
+   "checked by": {
+    "rules sha256": "c5f8a9c8cb1f4951bc651b44d9797fad490151a783aeda06f7009ae6249719a0",
+    "source sha256": "d6265c2c48ca1875f8d4b0b4e2c723fb21fd2e574fa12b9483cf01143e878f69",
+    "versions": [
+     {
+      "commit": "fbd87a0125e7e8bcb513c1de6472700066e57c9b8b42a0940d5dc3dcf97dc88b",
+      "changed since": false,
+      "python": "3.12.3",
+      "packages": {
+       "angr": "10.0.10",
+       "pyvex": "10.0.10",
+       "archinfo": "10.0.10",
+       "cle": "10.0.10",
+       "capstone": "5.0.9"
+      }
+     }
+    ]
+   },
+   "problems": [],
+   "settled": [
+    "s000-gcc",
+    "s000-gcc-wrong-lane"
+   ],
+   "runs": [
+    {
+     "attempt": "20261230T081658Z-s000-gcc-m3d",
+     "comparison": "s000-gcc",
+     "budget": "standard",
+     "state": "finished",
+     "verdict": "EQUIVALENT",
+     "obligations": 86,
+     "commit": "d4869922e8029fcd82222f06638b9e46ea2e6380649a2a8802aba296717c9fca",
+     "used": {
+      "started": "2026-12-30T08:16:58.756+00:00",
+      "wall seconds": 8.43,
+      "processor seconds": 8.75,
+      "peak memory of the largest process kB": 388188
+     },
+     "pack": {
+      "sha256": "196ee7e874350bd38fe139a8cd0775d7e921ec9c1d7647f5caea609865424439",
+      "bytes": 892716
+     },
+     "checked": "2026-12-30T10:25:16+00:00",
+     "counts": true,
+     "why not": "",
+     "its run said": {
+      "state": "finished",
+      "verdict": "EQUIVALENT",
+      "reason": "all 86 obligations hold"
+     }
+    },
+    {
+     "attempt": "20261230T081710Z-s000-gcc-wrong-lane-m3d",
+     "comparison": "s000-gcc-wrong-lane",
+     "budget": "standard",
+     "state": "finished",
+     "verdict": "DIFFERENT",
+     "obligations": 7,
+     "commit": "d4869922e8029fcd82222f06638b9e46ea2e6380649a2a8802aba296717c9fca",
+     "used": {
+      "started": "2026-12-30T08:17:10.219+00:00",
+      "wall seconds": 3.44,
+      "processor seconds": 3.45,
+      "peak memory of the largest process kB": 322712
+     },
+     "pack": {
+      "sha256": "a970cfe4fb5af2ddc68283b12ce11906cae0917dfdf54b56ed3269efc66e97ea",
+      "bytes": 605948
+     },
+     "checked": "2026-12-30T10:25:14+00:00",
+     "counts": true,
+     "why not": "",
+     "its run said": {
+      "state": "finished",
+      "verdict": "DIFFERENT",
+      "reason": "with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, byte 12 of a is 0x7c on the left and 0x7b on the right"
+     }
+    }
+   ]
+  }
+ ],
+ "variants": {
+  "s000-gcc-wrong-lane": {
+   "attempt": "20261230T102242Z-s000-gcc-wrong-lane-m3e",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "reason": "with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, byte 12 of a is 0x7c on the left and 0x7b on the right",
+   "claims": [],
+   "assistance": "automatic",
+   "obligations": 7,
+   "counters": {
+    "tests": {
+     "training": 64,
+     "held-out": 64
+    },
+    "training states": 0,
+    "predicates tried": 0,
+    "facts dropped": 0,
+    "nodes": 0,
+    "edges": 0,
+    "facts kept": 0,
+    "obligations": {
+     "entry": 3,
+     "exits": 4
+    },
+    "obligations that hold": 7,
+    "solver calls": 7,
+    "solver seconds": 0.128
+   },
+   "budget": "standard",
+   "commit": "2acc7b68ef07b6ad82df315ce9958eaeeec636e4ac3462c1ee3d4d3ab6b25c8c",
+   "used": {
+    "started": "2026-12-30T10:22:42.744+00:00",
+    "wall seconds": 6.68,
+    "processor seconds": 4.81,
+    "peak memory of the largest process kB": 322768
+   },
+   "counts": true,
+   "why not": ""
+  },
+  "vdotr-gcc-sum": {
+   "state": "not_run"
+  },
+  "vdotr-llvm-sum": {
+   "state": "not_run"
+  },
+  "vdotr-gcc-wrong-sum": {
+   "state": "not_run"
+  },
+  "vdotr-llvm-wrong-sum": {
+   "state": "not_run"
+  }
+ },
+ "runs": [
+  {
+   "attempt": "20261230T102224Z-s000-gcc-m3e",
+   "comparison": "s000-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "obligations": 86,
+   "commit": "2acc7b68ef07b6ad82df315ce9958eaeeec636e4ac3462c1ee3d4d3ab6b25c8c",
+   "used": {
+    "started": "2026-12-30T10:22:24.295+00:00",
+    "wall seconds": 12.38,
+    "processor seconds": 9.79,
+    "peak memory of the largest process kB": 388752
+   },
+   "pack": {
+    "sha256": "05f1fb909190a04098c81b7ecbada70e613d3b7f749c478d6eafb5e7b2fe7c73",
+    "bytes": 892864
+   },
+   "checked": "2026-12-30T10:25:20+00:00",
+   "counts": true,
+   "why not": ""
+  },
+  {
+   "attempt": "20261230T102242Z-s000-gcc-wrong-lane-m3e",
+   "comparison": "s000-gcc-wrong-lane",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "obligations": 7,
+   "commit": "2acc7b68ef07b6ad82df315ce9958eaeeec636e4ac3462c1ee3d4d3ab6b25c8c",
+   "used": {
+    "started": "2026-12-30T10:22:42.744+00:00",
+    "wall seconds": 6.68,
+    "processor seconds": 4.81,
+    "peak memory of the largest process kB": 322768
+   },
+   "pack": {
+    "sha256": "0ee88bb06ddc57bd13f988382e832825aa169e9eb2f72d3074a20c3ae51dfe87",
+    "bytes": 605524
+   },
+   "checked": "2026-12-30T10:25:19+00:00",
+   "counts": true,
+   "why not": ""
+  }
+ ],
  "before": {
   "proved": [],
   "proved under the old contract": [
@@ -57,7 +655,6 @@
     "paper_example",
     "strlen",
     "aplas17",
-    "s000-gcc",
     "s000-llvm",
     "s1112-gcc",
     "s121-gcc",
@@ -74,7 +671,8 @@
     "vpvtv-gcc",
     "vtv-gcc",
     "vtvtv-gcc"
-   ]
+   ],
+   "attempted, not proved": []
   },
   "C": {
    "name": "the 59 comparisons of the paper",
@@ -90,7 +688,6 @@
     "paper_example",
     "strlen",
     "aplas17",
-    "s000-gcc",
     "s000-llvm",
     "s1112-gcc",
     "s1112-llvm",
@@ -146,7 +743,8 @@
     "vtv-llvm",
     "vtvtv-gcc",
     "vtvtv-llvm"
-   ]
+   ],
+   "attempted, not proved": []
   },
   "D": {
    "name": "everything that the original supports",
@@ -192,12 +790,6 @@
     "5.1-records",
     "6.1-floats",
     "6.3-stack",
-    "V01",
-    "V02",
-    "V03",
-    "V04",
-    "V05",
-    "V06",
     "7.3-inventory",
     "8.1.1",
     "8.1.2",
@@ -207,7 +799,6 @@
     "8.3-limits",
     "8.3-restart",
     "8.3-aliasing",
-    "8.3-cache",
     "9.3-bundle",
     "10.3-blind",
     "10.3-new-case",
@@ -220,9 +811,6 @@
     "N15",
     "11.2-forms",
     "12.1-commands",
-    "12.2-frozen",
-    "12.2-attempts",
-    "12.2-evaluator",
     "12.2-policy",
     "12.3-demonstration"
    ]
@@ -542,9 +1130,59 @@
     "reason": "The old contracts have one buffer, and it starts at an input. The theorem is about several arrays at fixed addresses."
    },
    "now": {
-    "state": "not_run"
+    "attempt": "20261230T102224Z-s000-gcc-m3e",
+    "state": "finished",
+    "verdict": "EQUIVALENT",
+    "reason": "all 86 obligations hold",
+    "claims": [
+     "equivalence",
+     "safety",
+     "termination"
+    ],
+    "assistance": "automatic",
+    "obligations": 86,
+    "counters": {
+     "tests": {
+      "training": 64,
+      "held-out": 64,
+      "blind": 64
+     },
+     "training states": 1084,
+     "predicates tried": 1,
+     "facts dropped": 2,
+     "nodes": 3,
+     "edges": 4,
+     "facts kept": 13,
+     "obligations": {
+      "entry": 3,
+      "exits": 4,
+      "stack": 4,
+      "safety": 14,
+      "coverage": 7,
+      "fault": 2,
+      "preservation": 27,
+      "output": 15,
+      "frame": 8,
+      "rank": 2
+     },
+     "obligations that hold": 86,
+     "solver calls": 166,
+     "solver seconds": 4.107
+    },
+    "budget": "standard",
+    "commit": "2acc7b68ef07b6ad82df315ce9958eaeeec636e4ac3462c1ee3d4d3ab6b25c8c",
+    "used": {
+     "started": "2026-12-30T10:22:24.295+00:00",
+     "wall seconds": 12.38,
+     "processor seconds": 9.79,
+     "peak memory of the largest process kB": 388752
+    },
+    "counts": true,
+    "why not": ""
    },
-   "now attempts": []
+   "now attempts": [
+    "20261230T102224Z-s000-gcc-m3e"
+   ]
   },
   {
    "id": "s000-llvm",

@@ -18,7 +18,7 @@ import traceback
 from collections.abc import Sequence
 
 from . import __version__
-from .bundle import CLAIMS, BundleError, damaged, read, write
+from .bundle import CLAIMS, BundleError, damaged, digest, read, write
 from .case import CaseError, load
 from .confirm import AGREES, DISAGREES, shown, unwatched
 from .engines import ENGINES
@@ -78,6 +78,7 @@ def _parser() -> argparse.ArgumentParser:
     two.add_argument("--case", type=pathlib.Path, metavar="FILE", help="the case that the bundle has to be about, because a bundle can only name its own")
     two.add_argument("--regenerate", action="store_true", help="also lift the binaries again and run a difference again (needs angr and unicorn)")
     two.add_argument("--native", action="store_true", help="also run a difference on this processor (only for binaries you trust)")
+    two.add_argument("--report", type=pathlib.Path, metavar="FILE", help="also write what the check found as JSON")
     two.set_defaults(run=_recheck)
 
     three = commands.add_parser("replay", help="run a saved counterexample again")
@@ -155,6 +156,14 @@ def _recheck(options: argparse.Namespace) -> int:
     engines = _engines(options) if options.regenerate or options.native else ["lifted"]
     asked = load(options.case) if options.case else None
     report = recheck(options.folder, solver, case=asked, second=second, jobs=options.jobs, lifter=lifter, engines=engines)
+    if options.report:
+        manifest = options.folder / "manifest.json"
+        about = {
+            "bundle sha256": digest(manifest) if manifest.is_file() else None,
+            "case sha256": digest(options.case) if options.case else None,
+            "solver": {"name": solver.name, "version": solver.version, "sha256": digest(pathlib.Path(solver.path))},
+        }
+        options.report.write_text(json.dumps({**about, **report.to_json()}, indent=1) + "\n")
     for problem in report.problems:
         print(f"  {problem}")
     if not report.accepted:

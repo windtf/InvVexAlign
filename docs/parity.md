@@ -2,7 +2,7 @@
 
 This page is written by `parity/report.py` from recorded runs. Do not edit it. The same records are in [report.json](../parity/report.json).
 
-- **InvVexAlign now:** 0 of 59 attempted, 59 pending.
+- **InvVexAlign now:** 1 of 59 attempted, 1 proved, 58 pending.
 - **InvVexAlign before this work:** proved 0 of these theorems. It proved `paper_example` under its old contract,
   which keeps the buffer away from the image of the program. The theorem has no such condition: B = 0x601038 and N = 1 is one of its inputs,
   and the old proof leaves it out. Its contracts could not state the other 58 at all.
@@ -15,11 +15,11 @@ Every gate is open. The program that decides them does not exist yet, and this p
 | Gate | What is missing |
 | --- | --- |
 | A, existing behaviour | its tests have to pass on the release |
-| B, the 20 public comparisons | 20 of 20 comparisons have not been run, 4 of 4 conditions have no test yet |
-| C, the 59 comparisons of the paper | 59 of 59 comparisons have not been run, 4 of 6 conditions have no test yet |
+| B, the 20 public comparisons | 19 of 20 comparisons have not been run, 4 of 4 conditions have no test yet |
+| C, the 59 comparisons of the paper | 58 of 59 comparisons have not been run, 4 of 6 conditions have no test yet |
 | D, everything that the original supports | 5 of 5 conditions have no test yet |
 | E, wider coverage | 4 of 4 conditions have no test yet |
-| R, reliability and maintenance | 52 of 133 conditions have no test yet |
+| R, reliability and maintenance | 42 of 133 conditions have no test yet |
 
 The conditions are in [acceptance.toml](../parity/acceptance.toml), each with the tests that show it.
 
@@ -29,13 +29,14 @@ The conditions are in [acceptance.toml](../parity/acceptance.toml), each with th
 12,000,000 KiB of address space. *Close to its memory limit* means that it crashed there without a reason, so the limit is only a guess.
 *Before* is InvVexAlign at the start of this work. *Fixed arrays* means that its contracts had no way to speak of several arrays
 at fixed addresses, and *reads anywhere* that they only allowed reads from a buffer.
+*Now* is the present version. A proof counts if it is automatic, and if two fresh checks accept it.
 
 | Comparison | Paper | Authors' checker | Before | Now |
 | --- | --- | --- | --- | --- |
 | paper_example \* | proved | proved, 9 s | proved under the old contract | not run yet |
 | strlen \* | proved | proved, 5 min | cannot state it: reads anywhere | not run yet |
 | aplas17 \* | proved | proved, 8 min | cannot state it: fixed arrays | not run yet |
-| s000-gcc \* | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | not run yet |
+| s000-gcc \* | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | proved, 12 s |
 | s000-llvm \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | not run yet |
 | s1112-gcc \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | not run yet |
 | s1112-llvm | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | not run yet |
@@ -93,6 +94,57 @@ at fixed addresses, and *reads anywhere* that they only allowed reads from a buf
 | vtvtv-llvm | proved | not run yet | cannot state it: fixed arrays | not run yet |
 
 \* one of the authors' 20 public comparisons.
+
+## Every run of InvVexAlign
+
+The series is `m3e`. Before its first run, a file in `parity/series` said what each run has to be: the comparison and its
+contract, the two programs, the source of the tool, the solver, the limits and the whole command. `parity/judge.py` holds every run against that
+file, and lets two new processes check the evidence, one without any installed package and one from the programs themselves.
+It believes nothing that a run says about itself. This page was written from the packed files, and each of them was judged once more for it.
+What earlier checks have found stands in `parity/validated`. It is only compared with that, and gives no run any credit.
+`parity/history.py` knows every run that was started or published, so none of them can disappear from this list.
+
+| Run | Answer | Obligations | Time | Counts |
+| --- | --- | ---: | ---: | --- |
+| `20261230T102224Z-s000-gcc-m3e` | EQUIVALENT | 86 | 12 s | yes |
+| `20261230T102242Z-s000-gcc-wrong-lane-m3e` | DIFFERENT | 7 | 7 s | yes |
+
+Proofs that count: `s000-gcc`.
+Mistakes that were found and confirmed on both programs: `s000-gcc-wrong-lane`.
+
+## Runs of earlier versions
+
+These runs belong to earlier series. Since then the tool or its plan has changed. They stay as they were, and none counts in the tables above. *It
+said* is only what the run itself put on record on that day. *Today's check* comes from two new processes with today's rules, which started from the
+packed file when this page was written.
+
+**`m3`**, run by commit d9bf3bb2a977, published in 61b8c05b7389. Checked again on 2026-12-30 by commit fbd87a0125e7, with the rules c5f8a9c8cb1f.
+
+| Run | It said | Today's check |
+| --- | --- | --- |
+| `20261229T105418Z-s000-gcc-wrong-lane-m3` | DIFFERENT | holds, DIFFERENT |
+| `20261229T105428Z-s000-gcc-m3` | EQUIVALENT | holds, EQUIVALENT |
+
+**`m3b`**, run by commit e786493ff5f2, published in 61b8c05b7389. Checked again on 2026-12-30 by commit fbd87a0125e7, with the rules c5f8a9c8cb1f.
+
+| Run | It said | Today's check |
+| --- | --- | --- |
+| `20261229T123341Z-s000-gcc-wrong-lane-m3b` | DIFFERENT | holds, DIFFERENT |
+| `20261229T123357Z-s000-gcc-m3b` | EQUIVALENT | holds, EQUIVALENT |
+
+**`m3c`**, run by commit f67422f6f1df, published in 28a84674bb5d. Checked again on 2026-12-30 by commit fbd87a0125e7, with the rules c5f8a9c8cb1f.
+
+| Run | It said | Today's check |
+| --- | --- | --- |
+| `20261229T211708Z-s000-gcc-m3c` | EQUIVALENT | holds, EQUIVALENT |
+| `20261229T211723Z-s000-gcc-wrong-lane-m3c` | DIFFERENT | holds, DIFFERENT |
+
+**`m3d`**, run by commit d4869922e802, published in ba62ca39fafe. Checked again on 2026-12-30 by commit fbd87a0125e7, with the rules c5f8a9c8cb1f.
+
+| Run | It said | Today's check |
+| --- | --- | --- |
+| `20261230T081658Z-s000-gcc-m3d` | EQUIVALENT | holds, EQUIVALENT |
+| `20261230T081710Z-s000-gcc-wrong-lane-m3d` | DIFFERENT | holds, DIFFERENT |
 
 ## What the archived logs show
 

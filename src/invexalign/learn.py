@@ -7,25 +7,30 @@ proved, so a bad guess costs time and never soundness. The templates are:
   other computes, which is what makes their memory accesses comparable;
 * linear relations modulo 2**64 and 2**32 between live values and inputs,
   including the ones that only fix low bits (alignment, parity);
-* unsigned order between values of the same kind, and small lower bounds;
+* unsigned order between values of the same kind, small lower bounds, and an upper
+  bound that is a power of two;
 * "the upper half is zero" for 64-bit registers that hold 32-bit numbers;
 * a register or a vector lane that holds what is in memory near an address that
   a loop computes, for values that nothing else explains;
 * which kinds of instruction may have set the flags;
-* equality of public memory.
+* what the last branches on the way to a node decided, as far as the state there
+  still shows it: a loop that found a byte different from zero and went on still
+  has the address of that byte;
+* equality of public memory, or equality but for a few bytes that one function
+  has written already and the other has not.
 """
 
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 
 from .contract import Fact, Party, Problem, Region
 from .graph import END, START, Exploration, Graph, Node
 from .isa import FLAGS
 from .loops import loop_locations
-from .machine import ENTRY, EXIT, PUBLIC, STACK, Check
+from .machine import ENTRY, EXIT, PUBLIC, STACK, Check, Store
 from .modular import Relation, relations
 from .terms import (
     TRUE,
@@ -40,14 +45,17 @@ from .terms import (
     or_,
     postorder,
     read,
+    rebuild,
     scaled,
     show,
     signed,
     sub,
+    substitute,
     ule,
     ult,
     var,
     variables,
+    write,
     zext,
 )
 from .traces import Pair
@@ -58,6 +66,10 @@ LARGEST_FACTOR = 1 << 16
 LOWER_BOUNDS = (1, 2, 4, 8, 16)
 #: How far from an address of the loop to look for a value in memory, and how many places to write down.
 NEARBY, MEMORY_FACTS = 64, 2
+#: How many bytes one function may be ahead of the other in writing to memory.
+PENDING = 64
+#: How many of the last branches on each side to remember, and how many operations a condition may have.
+BRANCHES, LARGEST_CONDITION = 4, 200
 PARITIES = (1, 2, 3, 4)
 
 
@@ -188,6 +200,33 @@ def loop_addresses(problem: Problem, index: int, *, plain: bool = False) -> list
     return list(found.values())
 
 
+def stack_slots(problem: Problem, index: int, pairs: Sequence[Pair]) -> list[Value]:
+    """The pieces of its stack frame that one function reads or writes in some run, and the return address."""
+    party = problem.parties[index]
+    base, heap = party.stack0, var(f"{party.label}.{STACK}", "Heap")
+    if heap.param not in party.moving:
+        return []
+    registers = set(party.abi.registers)
+    accesses = {
+        location: [(e.address, e.size) for e in block.events if not isinstance(e, Check) and e.region == STACK and registers.issuperset(variables(e.address))]
+        for location, block in party.function.blocks.items()
+    }
+    places = {(0, party.abi.return_slot)} if party.abi.return_slot else set()
+    for pair in pairs:
+        top, seen = pair.ghosts[base.param], set()  # type: ignore[index]
+        for here in (pair.left, pair.right)[index].snapshots:
+            if here.location not in seen:
+                seen.add(here.location)
+                for address, size in accesses.get(here.location, ()):
+                    first = signed((evaluate(address, here.registers) - top) % 2**64, 64)  # type: ignore[operator]
+                    places |= {(first + i, min(size - i, 8)) for i in range(0, size, 8)}
+    found = []
+    for offset, size in sorted(places):
+        text = f"{heap.param}[{offset}]" if size == 8 else f"{heap.param}[{offset}, {size} bytes]"
+        found.append(Value(text, zext(read(heap, add(base, bv(offset, 64)), size), 64)))
+    return found
+
+
 class Vocabulary:
     """The values worth relating at each node: inputs, live registers, stack slots."""
 
@@ -196,7 +235,7 @@ class Vocabulary:
         returns = problem.contract.returns is not None
         self._live = [live_bits(p, returns) for p in problem.parties]
         self._widths = [lane_widths(p) for p in problem.parties]
-        self._slots = [self._stack_slots(index, pairs) for index in (0, 1)]
+        self._slots = [stack_slots(problem, index, pairs) for index in (0, 1)]
         self._addresses = [loop_addresses(problem, index) for index in (0, 1)]
         # An input that neither function reads explains nothing.
         sides = list(zip(problem.parties, self._live, strict=True))
@@ -206,20 +245,6 @@ class Vocabulary:
         self.saved = [v for index in (0, 1) for v in self._saved(index)]
         #: Every address that some loop reads or writes, also those that are just a register.
         self._places = [loop_addresses(problem, index, plain=True) for index in (0, 1)]
-
-    def _stack_slots(self, index: int, pairs: Sequence[Pair]) -> list[Value]:
-        """Eight-byte stack slots that some training run wrote to, and the return address."""
-        party = self.problem.parties[index]
-        base, heap = party.stack0, var(f"{party.label}.{STACK}", "Heap")
-        if heap.param not in party.moving:
-            return []
-        offsets = {0} if party.abi.return_slot else set()
-        for pair in pairs:
-            trace = (pair.left, pair.right)[index]
-            top = pair.ghosts[base.param]  # type: ignore[index]
-            for address in trace.last.memory[STACK].differences(trace.snapshots[0].memory[STACK]):
-                offsets.add((address - top) // 8 * 8)  # type: ignore[operator]
-        return [Value(f"{heap.param}[{o}]", read(heap, add(base, bv(o, 64)), 8)) for o in sorted(offsets)]
 
     def _saved(self, index: int) -> list[Value]:
         party = self.problem.parties[index]
@@ -313,17 +338,20 @@ def _last(relation: Relation) -> int | None:
 # --------------------------------------------------------------------- facts
 
 
-def candidate_facts(problem: Problem, vocabulary: Vocabulary, node: Node, states: Sequence[Mapping[str, object]]) -> list[Fact]:
-    """Everything the templates can say about a node that all its states satisfy."""
+def candidate_facts(problem: Problem, vocabulary: Vocabulary, graph: Graph, node: Node, states: Sequence[Mapping[str, object]]) -> list[Fact]:
+    """Everything the templates can say about a node of a graph that all its states satisfy."""
     left, right = vocabulary.at(node)
+    pending = _pending(problem, vocabulary.places(node), states)
+    words = _words(problem, pending)
+    left, right = [*left, *words[0]], [*right, *words[1]]
     values = [*vocabulary.inputs, *left, *right]
     everything = [*vocabulary.saved, *values]
-    full_table = [[evaluate(v.term, state) for v in everything] for state in states]
+    full_table = _table(everything, states)
     table = [row[len(vocabulary.saved) :] for row in full_table]
-    facts = [problem.heaps_equal()]
+    facts = [problem.heaps_equal(), *_equal_but_for(problem, pending)]
     facts += _distances(vocabulary.addresses(node), (left, right), states)
     wide = vocabulary.lanes(node, 64)
-    lanes = [[evaluate(lane.term, state) for lane in wide] for state in states]
+    lanes = _table(wide, states)
     facts += _linear([*everything, *wide], [[*row, *more] for row, more in zip(full_table, lanes, strict=True)], 64)
     kinds = _kinds(problem, values, states, table)
     numbers = [i for i, kind in enumerate(kinds) if kind == NUMBER]
@@ -332,21 +360,140 @@ def candidate_facts(problem: Problem, vocabulary: Vocabulary, node: Node, states
     for width in (32, 16, 8):
         narrow = vocabulary.lanes(node, width)
         if width == 32 or narrow:
-            lanes = [[evaluate(lane.term, state) for lane in narrow] for state in states]
+            lanes = _table(narrow, states)
             parts = halves if width == 32 else [Value(_half(values[i].text, width), low(values[i].term, width)) for i in numbers]
             rows = [[*(x & mask(width) for x in row), *more] for row, more in zip(half_table, lanes, strict=True)]
             facts += _linear([*parts, *narrow], rows, width)
             facts += _in_memory(problem, vocabulary.places(node), _unexplained([*parts, *narrow], rows, facts), states)
-    facts += _single(problem, values, kinds, table)
-    facts += _single(problem, halves, [NUMBER] * len(halves), half_table)
     for i, value in enumerate(values):
         if kinds[i] == NUMBER and all(row[i] < 1 << 32 for row in table):  # type: ignore[operator]
             facts.append(Fact("range", eq(extract(63, 32, value.term), bv(0, 32)), f"{value.text} < 2^32"))
-    facts += _order(values, kinds, table)
-    facts += _order(halves, [NUMBER] * len(halves), half_table)
+    # An equation says all there is to say about a value that is the same as an earlier one. And where the
+    # upper half of a value is zero, there is nothing to say about the lower one that is not about both.
+    new = [n for i in _different(full_table) if (n := i - len(vocabulary.saved)) >= 0]
+    wide = {i for i in new if any(row[i] >> 32 for row in table)}  # type: ignore[operator]
+    places = [(n, i) for n, i in enumerate(numbers) if i in new]
+    facts += _single(values, kinds, table, new)
+    facts += _single(halves, [NUMBER] * len(halves), half_table, [n for n, i in places if i in wide])
+    facts += _order(values, kinds, table, [(i, j) for i in new for j in new])
+    facts += _order(halves, [NUMBER] * len(halves), half_table, [(n, m) for n, i in places for m, j in places if i in wide or j in wide])
     facts += _flags(values, table)
+    facts += _decided(problem, graph, node)
     unique = {f.term: f for f in reversed(facts) if f.term is not TRUE}
-    return [f for f in reversed(unique.values()) if all(evaluate(f.term, state) for state in states)]
+    kept = list(reversed(unique.values()))
+    for state in states:
+        known: dict[int, object] = {}
+        kept = [f for f in kept if evaluate(f.term, state, known)]
+    return kept
+
+
+def _table(values: Sequence[Value], states: Sequence[Mapping[str, object]]) -> list[list[object]]:
+    """What each value is in each state."""
+    found = []
+    for state in states:
+        known: dict[int, object] = {}
+        found.append([evaluate(v.term, state, known) for v in values])
+    return found
+
+
+def _decided(problem: Problem, graph: Graph, node: Node) -> list[Fact]:
+    """What the last branches on the way to a node decided, in terms of the state there."""
+    found = {}
+    for edge in graph.edges:
+        if edge.target == node:
+            for runner, path in zip(problem.runners, (edge.left, edge.right), strict=True):
+                guards, state = runner.after(path)
+                after = runner.environment(state)
+                for guard in guards[-BRANCHES:]:
+                    for part in guard.args if guard.op == "and" else (guard,):
+                        if part is TRUE or sum(1 for _ in postorder(part)) > LARGEST_CONDITION:
+                            continue
+                        if (now := _seen_after(part, after)) is not None:
+                            found[now] = Fact("branch", now, show(now))
+    return list(found.values())
+
+
+def _seen_after(condition: Term, after: Mapping[str, Term]) -> Term | None:
+    """A condition on a state, in terms of the state that some steps have led to, or None if that no longer shows it.
+
+    ``after`` says what each variable of the first state has become.
+    """
+    # Where each old value is now. A register that was only moved on by a constant still gives its old value away.
+    places: dict[Term, Term] = {}
+    for name, value in sorted(after.items(), key=lambda item: item[1].param != item[0]):
+        here = var(f"{name}'", value.sort)
+        if not value.is_const:
+            places.setdefault(value, here)
+        if value.op == "bvadd" and value.args[1].is_const:
+            places.setdefault(value.args[0], sub(here, value.args[1]))
+    done: dict[Term, Term | None] = {}
+
+    def now(term: Term) -> Term | None:
+        if term not in done:
+            if term in places:
+                done[term] = places[term]
+            elif term.op == "var" and term.param in after:
+                done[term] = None
+            else:
+                parts = [now(part) for part in term.args]
+                done[term] = None if None in parts else rebuild(term, tuple(parts)) if parts else term  # type: ignore[arg-type]
+        return done[term]
+
+    found = now(condition)
+    return found if found is None else substitute(found, {f"{name}'": var(name, value.sort) for name, value in after.items()})
+
+
+@dataclass(frozen=True)
+class Piece:
+    """A few bytes at a fixed distance from some address."""
+
+    address: Value
+    size: int
+
+
+def _pending(problem: Problem, places: Sequence[Value], states: Sequence[Mapping[str, object]]) -> list[Piece]:
+    """Where the two public memories differ, if that is always the same few bytes from some address on.
+
+    One function may keep a value in a register that the other one has already written.
+    """
+    ours, theirs = (heap.param for heap in problem.heaps)
+    differing = [state[ours].differences(state[theirs]) for state in states]  # type: ignore[attr-defined, index]
+    if not any(differing):
+        return []
+    sizes = {e.size for p in problem.parties for at in loop_locations(p) for e in p.function.blocks[at].events if isinstance(e, Store) and e.region == PUBLIC}
+    size = min((n for n in sizes if n <= 8), default=8)
+    for place in (None, *places):
+        offsets: set[int] = set()
+        for state, addresses in zip(states, differing, strict=True):
+            base = evaluate(place.term, state) if place else 0
+            offsets |= {signed((a - base) % 2**64, 64) // size for a in addresses}  # type: ignore[operator]
+            if len(offsets) * size > PENDING:
+                break
+        else:
+            chosen = [sum_of([(1, place)] if place else [], offset * size, 64) for offset in sorted(offsets)]
+            return [Piece(Value(text if place else hex(int(text)), term), size) for text, term in chosen]
+    return []
+
+
+def _equal_but_for(problem: Problem, pending: Sequence[Piece]) -> Iterator[Fact]:
+    """Memory is equal but for some pieces, about which the fact says nothing."""
+    left, right = problem.heaps
+    if pending:
+        other = right
+        for piece in pending:
+            other = write(other, piece.address.term, read(left, piece.address.term, piece.size))
+        where = ", ".join(f"[{piece.address.text}]" for piece in pending)
+        text = f"public memory is equal, but for {pending[0].size} bytes at {where}"
+        yield Fact("heap", eq(left, other), text)
+
+
+def _words(problem: Problem, pending: Sequence[Piece]) -> tuple[list[Value], list[Value]]:
+    """What each side has at those places."""
+    left, right = (
+        [Value(f"{heap.param}[{piece.address.text}, {piece.size} bytes]", zext(read(heap, piece.address.term, piece.size), 64)) for piece in pending]
+        for heap in problem.heaps
+    )
+    return left, right
 
 
 def _distances(addresses: tuple[list[Value], list[Value]], values: tuple[list[Value], list[Value]], states: Sequence[Mapping[str, object]]) -> list[Fact]:
@@ -490,34 +637,44 @@ def sum_of(parts: Sequence[tuple[int, Value]], constant: int, bits: int) -> tupl
     return text.removeprefix(" + ").replace(" - ", "-", 1) if text.startswith(" - ") else text.removeprefix(" + "), total
 
 
-def _single(problem: Problem, values: Sequence[Value], kinds: Sequence[str], table: Sequence[Sequence[object]]) -> list[Fact]:
-    """Low bits and lower bounds of one value at a time."""
+def _single(values: Sequence[Value], kinds: Sequence[str], table: Sequence[Sequence[object]], columns: Iterable[int]) -> list[Fact]:
+    """Low bits and bounds of one value at a time."""
     facts = []
-    for column, value in enumerate(values):
-        samples = [row[column] for row in table]
+    for column in columns:
+        value, samples = values[column], [row[column] for row in table]
         for bits in PARITIES:
-            residue = samples[0] & ((1 << bits) - 1) if samples else 0  # type: ignore[operator]
-            if samples and all(s & ((1 << bits) - 1) == residue for s in samples):  # type: ignore[operator]
+            residue = samples[0] & ((1 << bits) - 1)  # type: ignore[operator]
+            if all(s & ((1 << bits) - 1) == residue for s in samples):  # type: ignore[operator]
                 fact = Fact("congruence", eq(low(value.term, bits), bv(residue, bits)), f"{value.text} = {residue} (mod {1 << bits})")
                 facts.append(fact if bits > 1 else _parity(value, residue))
-        if kinds[column] == NUMBER and samples:
+        if kinds[column] == NUMBER:
             width = value.term.sort
             for bound in LOWER_BOUNDS:
                 if min(samples) >= bound:  # type: ignore[type-var]
                     facts.append(Fact("range", ule(bv(bound, width), value.term), f"{value.text} >= {bound}"))  # type: ignore[arg-type]
+            # The power of two next above. Shifts leave such bounds behind.
+            above = 1 << (max(samples) - 1).bit_length() if max(samples) else 1  # type: ignore[operator, type-var]
+            if above >> 32 == 0:
+                facts.append(Fact("range", ule(value.term, bv(above, width)), f"{value.text} <= {above if above < 1024 else hex(above)}"))  # type: ignore[arg-type]
     return facts
 
 
-def _order(values: Sequence[Value], kinds: Sequence[str], table: Sequence[Sequence[object]]) -> list[Fact]:
+def _different(table: Sequence[Sequence[object]]) -> list[int]:
+    """The columns of a table that are not the same as an earlier one."""
+    return list({column: n for n, column in reversed(list(enumerate(zip(*table, strict=True))))}.values())[::-1]
+
+
+def _order(values: Sequence[Value], kinds: Sequence[str], table: Sequence[Sequence[object]], pairs: Iterable[tuple[int, int]]) -> list[Fact]:
+    """Which values are never above which others, among the given pairs of them."""
     facts = []
-    for i, a in enumerate(values):
-        for j, b in enumerate(values):
-            if i == j or kinds[i] != kinds[j] or kinds[i] == FRAME:
-                continue
-            if all(row[i] < row[j] for row in table):  # type: ignore[operator]
-                facts.append(Fact("order", ult(a.term, b.term), f"{a.text} < {b.text}"))
-            elif all(row[i] <= row[j] for row in table):  # type: ignore[operator]
-                facts.append(Fact("order", ule(a.term, b.term), f"{a.text} <= {b.text}"))
+    for i, j in pairs:
+        if i == j or kinds[i] != kinds[j] or kinds[i] == FRAME:
+            continue
+        a, b = values[i], values[j]
+        if all(row[i] < row[j] for row in table):  # type: ignore[operator]
+            facts.append(Fact("order", ult(a.term, b.term), f"{a.text} < {b.text}"))
+        elif all(row[i] <= row[j] for row in table):  # type: ignore[operator]
+            facts.append(Fact("order", ule(a.term, b.term), f"{a.text} <= {b.text}"))
     return facts
 
 

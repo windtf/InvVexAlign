@@ -377,6 +377,15 @@ def test_an_emulator_that_has_these_addresses_agrees():
 # ------------------------------------------- stores that come later (6.3, N06)
 
 
+def test_a_total_that_reaches_memory_only_at_the_end():
+    """Between the loops' rounds the two memories differ at the total, and only there. At the end they are equal everywhere."""
+    for name in ("total", "total on AArch64"):
+        found = outcome(name)
+        assert found.verdict == EQUIVALENT, found.reason
+        facts = [fact for some in found.attempt.refined.invariants.values() for fact in some]
+        assert "public memory is equal, but for 4 bytes at [L.rdi]" in {fact.text for fact in facts}
+
+
 def test_a_lost_store_is_found():
     found = outcome("total lost")
     assert found.verdict == DIFFERENT and not found.counterexample.doubt
@@ -406,9 +415,9 @@ def test_memory_is_compared_at_every_address():
 
 @pytest.fixture(scope="module")
 def saved(tmp_path_factory):
-    """The evidence for two of the proofs: one looks up constants, and in the other an instruction has two accesses."""
+    """The evidence for three of the proofs. One looks up constants, in one an instruction has two accesses, and in one a function is late with a store."""
     folder = tmp_path_factory.mktemp("memory")
-    for name in ("ones", "through the stack"):
+    for name in ("ones", "through the stack", "total"):
         bundle.write(outcome(name), CASES[name](), folder / name.replace(" ", "-"))
     return folder
 
@@ -418,7 +427,7 @@ def relift(some, side):
     return lift.lift(party.binary, party.symbol, party.abi, some.problem.parties[side == "right"].function.image[0], some.case.contract)
 
 
-@pytest.mark.parametrize("name", ["ones", "through-the-stack"])
+@pytest.mark.parametrize("name", ["ones", "through-the-stack", "total"])
 def test_the_evidence_holds_the_same_functions_and_survives_a_full_recheck(saved, name, bitwuzla):
     folder = saved / name
     made = outcome(name.replace("-", " "))

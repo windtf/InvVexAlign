@@ -130,7 +130,7 @@ A difference needs a run of each program that has nothing to do with the lifter.
 
 The runs on the processor also have to agree with each other. If a function returns one thing at full speed and another thing while it is watched, or if the debug registers contradict the list, then one of these observations is wrong, and nobody knows which. That is a *conflict*, and it blocks this input for good. No other engine can make up for it, and neither can another try that goes better. A different input may still show that the functions differ. Then the verdict names that one, and the input with the conflict stays in the evidence, where every recheck mentions it.
 
-A folder names its own question. A flawless proof of an easier one, say for short buffers only, passes both checks. `--case FILE` holds the folder against a case file of yours: the same binaries, functions, arguments and contract.
+A folder names its own question. A flawless proof of an easier one, say for short buffers only, passes both checks. `--case FILE` holds the folder against a case file of yours: the same binaries, functions, arguments and contract. `--report FILE` writes down what the check found, as JSON, with the digests of the folder, the case file and the solver.
 
 Neither shows that the lifter is right. No check that uses the lifter can. For that there is outside evidence: the tests run 4,548 small functions, with every form of every accepted instruction among them, both as lifted and in the Unicorn emulator, and compare all registers, all memory and the order of all accesses. Where Unicorn is no judge, as with floating point on x86-64, the processor itself is. It also lists the loads and stores of all 1,684 functions for x86-64, and they are those of the lifted code. That is testing, not proof.
 
@@ -202,13 +202,12 @@ A misspelt setting is an error. [`cases/invalid.toml`](cases/invalid.toml) shows
 - Floating-point arithmetic is not looked into. Two functions agree if they do the same operations on the same numbers. The tool knows that a sum or a product does not depend on the order of its two operands, unless both are NaNs, and nothing more.
 - Constants can be read from the binary, also through an index, if they lie in a part that nothing may write.
 - The alignment must have the form `a*x - b*y = k`, and the facts must be linear or orderings. Loops that match in some other way end in `UNKNOWN`, unless the contract leaves so few different runs that the tool can list them all.
-- The search does not yet find proofs for code that keeps pointers or counters in its stack frame, as compilers write it without optimization, nor for a total that one side writes to memory only after the loop. Those end in `UNKNOWN` too. A wrong version of them is still found.
 
 **What a proof assumes**
 
 - The contract, and that each image is loaded at the address in the evidence.
 - That valid memory can be read and written without a fault, that nobody else touches it, and that code does not change.
-- That the lifted semantics are right, and so are Bitwuzla and the 13,000 lines of Python here.
+- That the lifted semantics are right, and so are Bitwuzla and the 14,000 lines of Python here.
 
 **What a proof leaves out**
 
