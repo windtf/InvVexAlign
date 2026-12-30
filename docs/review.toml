@@ -351,6 +351,7 @@ title = "A saved run can contradict the difference that it should confirm"
 before = "15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42"
 also = ["b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5"]
 repaired = ["76938e7c68ec1d65404a3643196a6d420a69f325a614dc3e1fe46f9d2717824c", "6c89342938f999b615adadef1ef9d10dccf0b9e20ee42b2762f330e9bea13cf5"]
+at = "8a2a17baf8d86e0df0eac897007d53fbafe7e98216be2962cfe26514a245f6c1"
 tests = ["tests/test_saved_witness.py"]
 take = ["tests/test_saved_witness.py", "tests/witness"]
 control = [
@@ -367,6 +368,7 @@ control = [
 title = "The benchmark believes such a difference, too"
 before = "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5"
 repaired = ["76938e7c68ec1d65404a3643196a6d420a69f325a614dc3e1fe46f9d2717824c"]
+at = "8a2a17baf8d86e0df0eac897007d53fbafe7e98216be2962cfe26514a245f6c1"
 tests = ["tests/test_scored_witness.py"]
 take = [
     "tests/test_scored_witness.py", "tests/test_saved_answers.py", "tests/test_saved_witness.py", "tests/witness",
@@ -382,6 +384,7 @@ control = [
 title = "A saved answer earns credit, and keeps a comparison from running"
 before = "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5"
 repaired = ["6870f75013832346df2ee9adb2ab35888d5bc3544cc232e03c16c4540e29d33e"]
+at = "8a2a17baf8d86e0df0eac897007d53fbafe7e98216be2962cfe26514a245f6c1"
 tests = ["tests/test_saved_answers.py"]
 take = [
     "tests/test_saved_answers.py", "tests/witness",
@@ -395,6 +398,7 @@ control = [
 title = "A check passes, and one comparison has nothing to show"
 before = "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5"
 repaired = ["2ffb47c9f579739f328d87e8306b5953a4068bb81694f588f5418497c8525e4b"]
+at = "8a2a17baf8d86e0df0eac897007d53fbafe7e98216be2962cfe26514a245f6c1"
 tests = ["tests/test_requested_scope.py"]
 take = [
     "tests/test_requested_scope.py", "tests/test_saved_answers.py", "tests/witness",
@@ -406,4 +410,33 @@ control = [
     "tests/test_requested_scope.py::test_c5_a_published_file_cannot_be_given_up",
     "tests/test_requested_scope.py::test_c6_a_series_that_asks_for_nothing_is_not_complete",
     "tests/test_requested_scope.py::test_c6_a_larger_request_names_what_is_missing",
+]
+
+[A-M4]
+title = "A saved run can contradict a difference with AVX, or a finding about a signal"
+before = "d5bedb824545c95de61559ce25b6b85d572c57319997430318e99fd5f6b143fc"
+repaired = ["b1b69a73aeaa1c1bef0b0c7a197e9bb2b8d76d3384f5aa209b5136b5de1e80a1"]
+tests = ["tests/test_saved_witness_avx_and_signals.py"]
+take = [
+    "tests/test_saved_witness_avx_and_signals.py", "tests/test_saved_witness.py", "tests/witness",
+    "tests/disposable.py", "tests/evidence.py", "tests/records.py", "tests/telling.py",
+]
+control = [
+    "tests/test_saved_witness_avx_and_signals.py::test_a1_the_intact_witness_holds",
+    "tests/test_saved_witness_avx_and_signals.py::test_a2_with_avx_one_bit_of_the_only_witness",
+]
+
+[B-M4]
+title = "A saved answer closes an open claim of a proof"
+before = "d5bedb824545c95de61559ce25b6b85d572c57319997430318e99fd5f6b143fc"
+repaired = ["b1b69a73aeaa1c1bef0b0c7a197e9bb2b8d76d3384f5aa209b5136b5de1e80a1"]
+tests = ["tests/test_saved_answers_elsewhere.py"]
+take = [
+    "tests/test_saved_answers_elsewhere.py", "tests/test_r12_elsewhere.py", "tests/test_r12.py",
+    "tests/disposable.py", "tests/contrary.py", "tests/records.py", "tests/telling.py", "tests/spying", "tests/unaligned",
+]
+control = [
+    "tests/test_saved_answers_elsewhere.py::test_the_ledger_is_the_one_that_the_review_names",
+    "tests/test_saved_answers_elsewhere.py::test_b5_a_record_is_no_substitute_for_evidence_that_nobody_can_get",
+    "tests/test_saved_answers_elsewhere.py::test_c1_a_check_without_any_evidence_names_all_64_comparisons",
 ]

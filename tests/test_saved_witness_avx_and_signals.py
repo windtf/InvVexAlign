@@ -56,9 +56,12 @@ def genuine(tmp_path_factory):
 
 @pytest.fixture
 def turned_down(tell, genuine, tmp_path):
-    """Change one row of a witness, and see that all five commands refuse it and name the place. With the original back, they do what they did."""
+    """Change one row of a witness, and see that all five commands refuse it and name the place. With the original back, they do what they did.
 
-    def see(case, engine, side, change, words, **facts):
+    ``before`` is the reason that a version before the repair gave, if it refused the change already.
+    """
+
+    def see(case, engine, side, change, words, before=None, **facts):
         folder, file = tmp_path / "bundle", {AVX: WITNESS, DIVIDES: FAULT}[case]
         shutil.copytree(genuine(case), folder)
         evidence.edit(file, lambda saved: change(row_of(saved, engine, side)))(folder)
@@ -78,8 +81,9 @@ def turned_down(tell, genuine, tmp_path):
         restored = [one.status for one in commands(folder, case).values()]
         tell(restored={"exit statuses": restored}, exit_status=[one.status for one in done.values()])
         assert [one.status for one in done.values()] == REFUSED, "\n".join(one.said for one in done.values())
+        reason = (f"the record of {engine} about the {side} function says that it agrees", *words)
         for one in done.values():
-            assert all(word in one.said for word in (f"the record of {engine} about the {side} function says that it agrees", *words)), one.said
+            assert all(word in one.said for word in reason) or (before and before in one.said), one.said
         assert restored == INTACT[case]
 
     return see
@@ -110,6 +114,7 @@ def test_a1_the_intact_witness_holds(tell, genuine, case):
 
 @SIDE
 def test_a2_with_avx_one_bit_of_the_only_witness(turned_down, genuine, side):
+    """The file has no other row that could confirm this side. So the version before the repair missed one, and refused it as well."""
     then = row_of(read(genuine(AVX)), "native", side)["output"]["return value"]
     now = hex(int(then, 16) ^ 1)
     changed = f"one bit of what the processor returned for the {side} function, and no other engine can run it"
@@ -119,6 +124,7 @@ def test_a2_with_avx_one_bit_of_the_only_witness(turned_down, genuine, side):
         side,
         lambda row: row["output"].update({"return value": now}),
         [now, then],
+        before=f"on its own record no independent engine has left the {side} function's output on record",
         row="A2",
         changed=changed,
         control="test_a1_the_intact_witness_holds",

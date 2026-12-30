@@ -176,7 +176,8 @@ def clone(source, folder, *options):
     if pathlib.Path(source) == ROOT and not (ROOT / ".git").exists():
         shutil.copytree(ROOT, folder, ignore=shutil.ignore_patterns(*LEFTOVERS))
         made = Clone(pathlib.Path(folder))
-        made.git("init", "--quiet")
+        # The names of commits are as long as in the real repository, or git would not fetch from a branch of that one.
+        made.git("init", "--quiet", "--object-format=sha256")
         made.commit("An old commit, without its history")
         return made
     subprocess.run(["git", "clone", "--quiet", *options, str(source), str(folder)], check=True, capture_output=True)

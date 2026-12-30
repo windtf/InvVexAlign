@@ -26,8 +26,8 @@
 #   make parity-report    write docs/parity.md and parity/report.json from the recorded runs
 #
 # SERIES=NAME names another series than the current one, and SERIES=trial is for runs that never
-# count. ARGS=... goes to parity/candidate.py, as in make parity-paper ARGS=--dry-run, which only
-# lists what would run.
+# count. ARGS=... goes to parity/candidate.py or parity/report.py, as in make parity-paper
+# ARGS=--dry-run, which only lists what would run. ARGS='--at-once 4' judges four runs at a time.
 #
 # Needs Python 3.12 or later. Rebuilding the fixtures needs clang, lld and llvm
 # (version 18). Running the AArch64 fixtures needs qemu-user, or an AArch64 host.
@@ -149,7 +149,7 @@ parity-recheck: setup
 	$(BIN)/python parity/candidate.py check $(if $(SERIES),,--every) $(CHOSEN)
 
 parity-report: setup
-	$(BIN)/python parity/report.py
+	$(BIN)/python parity/report.py $(ARGS)
 
 # Choose new package versions. Review the difference before committing it.
 lock:
