@@ -5,7 +5,7 @@ title = "A word, and the number after it, with all memory in view"
 
 [left]
 binary = "../../fixtures/build/x86_64/unseen.so"
-sha256 = "9fd6b11b263bdb0950fd8711d198f36dd762a73163c5c7c0895bd8b594933042"
+sha256 = "c20dda75d6c9ed7cef723e999d60d2376ad8c89f7cd4f4ba49e73574b559ec2c"
 symbol = "one_word"
 isa = "x86_64"
 abi = "sysv"
@@ -13,7 +13,7 @@ arguments = { P = "rdi" }
 
 [right]
 binary = "../../fixtures/build/x86_64/unseen.so"
-sha256 = "9fd6b11b263bdb0950fd8711d198f36dd762a73163c5c7c0895bd8b594933042"
+sha256 = "c20dda75d6c9ed7cef723e999d60d2376ad8c89f7cd4f4ba49e73574b559ec2c"
 symbol = "the_next_number"
 isa = "x86_64"
 abi = "sysv"

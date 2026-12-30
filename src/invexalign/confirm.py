@@ -2,9 +2,9 @@
 
 Two lifted functions that end differently may only show a mistake in the lifter. So a
 difference is a verdict only if engines that read the machine code by themselves have run
-both functions, both came back to their caller, each left behind exactly what the lifted
-code did, and these outputs differ in the place where the lifted ones do. An engine that
-is missing or gives up leaves the question open.
+both functions, each came back to its caller and left behind exactly what the lifted code
+did, and the two results differ in the place where the lifted ones do. An engine that is
+missing or gives up leaves the question open.
 
 An engine that sees something else than the lifted code, or that contradicts itself, is
 more than that. It is a conflict, and it blocks this input for good. No other engine can
@@ -12,19 +12,25 @@ make up for it, and neither can another try that goes better or the same input u
 another name. A different input can still show the difference, but then the conflict stays
 on record next to it.
 
-A saved difference comes with a row for each of these runs. Whoever reads it holds every
-row against the output that the file gives for that side, before anything runs again. The
-rows have to agree among themselves, whichever engines are at hand today.
+A fault that stops only one function is worth knowing, but there are no two results then.
+So it is a finding of its own. It is confirmed in the same way, by the same signal at the
+same instruction, and it never makes a verdict.
+
+A saved difference comes with a row for each of these runs, and so does a saved finding.
+Whoever reads it holds every row against the output that the file gives for that side,
+before anything runs again. The rows have to agree among themselves, whichever engines are
+at hand today.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
+from signal import Signals
 
 from .contract import HISTORICAL, Problem
-from .terms import mask
-from .traces import Mismatch, Output, Sample, extent, first_difference, public_memory, stretches
+from .machine import Fault
+from .traces import Contrast, Ending, Mismatch, Sample, contrasted, extent, first_difference, public_memory, stretches
 
 AGREES, DISAGREES, SKIPPED = "agrees", "disagrees", "skipped"
 SIDES = ("left", "right")
@@ -32,6 +38,9 @@ SIDES = ("left", "right")
 INDEPENDENT = {"lifted": False, "unicorn": True, "native": True}
 #: All that there is to say about an engine that did not run.
 _NOTHING_RAN = {"engine", "side", "result", "detail", "independent"}
+#: The number that x86-64 has for the exception behind each signal that the lifted code speaks about: a division without a result,
+#: and a protection fault, such as one by a misaligned operand.
+EXCEPTIONS: dict[int, int] = {Signals.SIGFPE: 0, Signals.SIGSEGV: 13}
 
 
 @dataclass(frozen=True)
@@ -44,8 +53,8 @@ class Replay:
     detail: str = ""
     #: Whether the engine reads the machine code by itself.
     independent: bool = False
-    #: What the function left behind, if it came back.
-    output: Output | None = None
+    #: What the function left behind, if it came back, or the fault that stopped it.
+    output: Ending | None = None
     #: How the program was laid out, and what the engine saw.
     record: Mapping[str, object] = field(default_factory=dict)
 
@@ -71,19 +80,24 @@ def conflict(replays: Sequence[Replay]) -> str:
     return next((r.conflict for r in replays if r.conflict), "")
 
 
-def doubt(problem: Problem, sample: Sample, mismatch: Mismatch, replays: Sequence[Replay]) -> str:
-    """Why a difference is not confirmed, or nothing if it is."""
+def doubt(problem: Problem, sample: Sample, found: Mismatch | Contrast, replays: Sequence[Replay]) -> str:
+    """Why a difference between two results, or between a fault and another ending, is not confirmed. Nothing if it is."""
     if against := conflict(replays):
         return against
-    outputs = []
+    endings: list[Ending] = []
     for side in SIDES:
         others = [r for r in replays if r.side == side and r.independent]
         good = next((r.output for r in others if r.result == AGREES and r.output is not None), None)
         if good is None:
             why = "; ".join(f"{r.engine} was skipped, {r.detail}" for r in others) or "there is no engine for it"
             return f"no independent engine has run the {side} function ({why})"
-        outputs.append(good)
-    if first_difference(problem, sample.inputs, public_memory(problem, sample), *outputs) != mismatch:
+        endings.append(good)
+    left, right = endings
+    if isinstance(found, Contrast):
+        return "" if contrasted(left, right) == found else "the independent runs of both functions do not end in the same two ways"
+    if isinstance(left, Fault) or isinstance(right, Fault):
+        return "a fault stops one of the independent runs, so there are no two results"
+    if first_difference(problem, sample.inputs, public_memory(problem, sample), left, right) != found:
         return "the independent runs of both functions do not differ in the same place"
     return ""
 
@@ -113,8 +127,9 @@ def disorder(saved: Mapping) -> Iterator[str]:
     """What is wrong with the rows of a saved counterexample, one line for each row that has something wrong.
 
     An engine that agrees has nothing to complain about, and has left behind all that its side has on record: every byte of
-    each buffer, every other byte that counts, and the return value. One row that says something else is enough, whatever the
-    other rows say, and whether or not its engine runs again today.
+    each buffer, every other byte that counts, and the return value. Or the same signal has stopped it at the same instruction,
+    and its own words say so, too. One row that says something else is enough, whatever the other rows say, and whether or not
+    its engine runs again today.
     """
     for row in saved["replayed on"]:
         engine, side, result = row["engine"], row["side"], row["result"]
@@ -127,8 +142,24 @@ def disorder(saved: Mapping) -> Iterator[str]:
         elif result == SKIPPED:
             if more := sorted(row.keys() - _NOTHING_RAN):
                 yield f"{where} says that it was skipped, and still has {more[0]!r}"
-        elif result == AGREES and "conflict" not in row and (wrong := unlike(row.get("output"), saved[side]["output"]) or row["detail"]):
+        elif result == AGREES and "conflict" not in row and (wrong := unlike(row.get("output"), saved[side]["output"]) or _objection(row)):
             yield f"{where} says that it agrees, but {wrong}"
+
+
+def _objection(row: Mapping) -> str:
+    """What an engine that agrees still has to say. If the function came back, that is nothing, and if a signal stopped it, it is which one and where."""
+    output, said = row["output"], row["detail"]
+    if "stopped by" not in output:
+        return said
+    fault = Fault(Signals[output["stopped by"]], output["at"])
+    if row["engine"] == "lifted":  # It goes on with the reason.
+        fits = said.startswith(f"the processor faults at {fault.at}: ")
+    elif row["engine"] == "unicorn":
+        fits = said == f"it was stopped by {fault}"
+    else:
+        place = int(row["entry point"], 16) + int(fault.at, 16)
+        fits = said == f"it was ended by signal {fault.signal.value} at {place:#x}, exception {EXCEPTIONS[fault.signal]}"
+    return "" if fits else f"it says {said!r}, and its output is {fault}"
 
 
 def unlike(output: object, wanted: Mapping, whose: str = "the output of the function") -> str:
@@ -180,8 +211,10 @@ def unwatched(replays: Sequence[Replay]) -> list[str]:
     return found
 
 
-def shown(problem: Problem, sample: Sample, output: Output) -> dict:
-    """What a caller sees after a function has returned: its observable memory and its return value."""
+def shown(problem: Problem, sample: Sample, output: Ending) -> dict:
+    """What a caller sees after a function has returned: its observable memory and its results. Or the fault that stopped it."""
+    if isinstance(output, Fault):
+        return {"stopped by": output.signal.name, "at": output.at}
     contract = problem.contract
     everything = contract.profile == HISTORICAL
     before = public_memory(problem, sample)
@@ -190,9 +223,7 @@ def shown(problem: Problem, sample: Sample, output: Output) -> dict:
     others = {a: b for a, b in output.changed.items() if not any(a in place for place in places.values())}
     if everything and others:
         found["other bytes"] = {hex(first): data.hex() for first, data in stretches(others)}
-    if contract.returns is not None:
-        found["return value"] = hex(output.value & mask(contract.returns))
-    return found
+    return found | {name: hex(value) for name, value in output.values.items()}
 
 
 #: What can be different on another machine, or with another version of an engine. An engine that contradicts itself may do that in many ways.
@@ -220,6 +251,6 @@ def replay_to_json(problem: Problem, sample: Sample, replay: Replay) -> dict:
 
 
 __all__ = [
-    "AGREES", "DISAGREES", "INDEPENDENT", "SIDES", "SKIPPED", "Replay", "Replayer", "conflict", "disorder", "doubt", "recorded", "replay_to_json",
-    "replays_in", "retold", "shown", "unlike", "unwatched",
+    "AGREES", "DISAGREES", "EXCEPTIONS", "INDEPENDENT", "SIDES", "SKIPPED", "Replay", "Replayer", "conflict", "disorder", "doubt", "recorded",
+    "replay_to_json", "replays_in", "retold", "shown", "unlike", "unwatched",
 ]  # fmt: skip

@@ -13,12 +13,13 @@ bitvector formulas.
 
 The other half of this module computes the operations for concrete runs. The two
 instruction sets differ in which NaN comes out and in how a number that does not
-fit is converted, so those operations come once for each.
+fit is converted, so those operations come once for each. ``docs/exceptions.md``
+says why angr's floats do for neither half (X43 to X46).
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from math import isqrt
 
@@ -216,6 +217,44 @@ def _root(rules: _Rules, f: Format, mode: int, a: int) -> int:
     return f.round(mode, False, root, p // 2, inexact=root * root != x)
 
 
+def _fused(rules: _Rules, f: Format, mode: int, a: int, b: int, c: int) -> int:
+    """``a * b + c``, rounded once."""
+    if (nan := rules.nan(f, a, b, c)) is not None:
+        return nan
+    sign = (a ^ b) & f.sign
+    if f.is_infinite(a) or f.is_infinite(b):
+        if not a & ~f.sign or not b & ~f.sign or c == sign ^ f.sign | f.infinity:
+            return rules.invalid(f)
+        return sign | f.infinity
+    if f.is_infinite(c):
+        return c
+    (x, p), (y, q), (z, r) = f.unpack(a), f.unpack(b), f.unpack(c)
+    low = min(p + q, r)
+    total = (x * y << p + q - low) + (z << r - low)
+    if total == 0:
+        negative = bool(sign & c) or (bool((sign | c) & f.sign) and mode == DOWN)
+        return f.sign if negative else 0
+    return f.round(mode, total < 0, abs(total), low)
+
+
+def _reciprocal(rules: _Rules, f: Format, mode: int, a: int) -> int:
+    """An estimate of ``1/a``. The manual lets it be off by 1.5 * 2**-12 of the result. This is the result itself, rounded.
+
+    Numbers that are too small to be normal count as zero, before and after.
+    """
+    return _normal(f, _quotient(rules, f, mode, f.bias << f.fraction, _normal(f, a)))
+
+
+def _reciprocal_root(rules: _Rules, f: Format, mode: int, a: int) -> int:
+    """The same for ``1/sqrt(a)``."""
+    return _quotient(rules, f, mode, f.bias << f.fraction, _root(rules, f, mode, _normal(f, a)))
+
+
+def _normal(f: Format, a: int) -> int:
+    """The number, or zero with its sign if it is too small to be normal."""
+    return a if a & f.infinity else a & f.sign
+
+
 def _resized(rules: _Rules, old: Format, new: Format, mode: int, a: int) -> int:
     sign = new.sign if a & old.sign else 0
     if old.is_nan(a):
@@ -244,8 +283,11 @@ def _define() -> None:
             for name, meaning in _BINARY.items():
                 operation(f"{rules.name}.{name}{width}", (MODE_BITS, width, width), width, _with(meaning, rules, f))
             operation(f"{rules.name}.sqrt{width}", (MODE_BITS, width), width, _with(_root, rules, f))
+            operation(f"{rules.name}.fma{width}", (MODE_BITS, width, width, width), width, _with(_fused, rules, f))
             for bits in (32, 64):
                 operation(f"{rules.name}.float{width}-to-int{bits}", (MODE_BITS, width), bits, _with(rules.to_integer, f, bits))
+    operation("x86.recip32", (MODE_BITS, 32), 32, _with(_reciprocal, _X86, F32))
+    operation("x86.rsqrt32", (MODE_BITS, 32), 32, _with(_reciprocal_root, _X86, F32))
     for width, f in _FORMATS.items():
         for bits in (32, 64):
             operation(f"int{bits}-to-float{width}", (MODE_BITS, bits), width, _with(_from_integer, f, bits))
@@ -267,7 +309,7 @@ _EXACT = bv(NEAREST, MODE_BITS)
 
 
 def arithmetic(isa: str, name: str, mode: Term, *operands: Term) -> Term:
-    """``add``, ``sub``, ``mul``, ``div`` or ``sqrt``."""
+    """``add``, ``sub``, ``mul``, ``div``, ``sqrt`` or ``fma``, and on x86 the estimates ``recip`` and ``rsqrt``."""
     return apply(f"{FAMILY[isa]}.{name}{operands[0].sort}", mode, *operands)
 
 
@@ -298,6 +340,26 @@ def narrow(mode: Term, x: Term) -> Term:
 # ------------------------------------------------------------ exact operations
 
 
+def nans_come_out(terms: Iterable[Term]) -> Iterator[Term]:
+    """Which NaN an x86-64 processor gives if one goes in: that one, and the first of two.
+
+    Proofs do without this. It helps a search for inputs, since two sums of the same two NaNs differ only if
+    the NaNs do.
+    """
+    for term in postorder(*terms):
+        if term.op == "apply" and _BINARIES.get(term.param) == "x86":  # type: ignore[arg-type]
+            _, a, b = term.args
+            quiet = bv(_format(a).quiet, a.sort)  # type: ignore[arg-type]
+            yield ite(is_nan(a), eq(term, bvor(a, quiet)), or_(not_(is_nan(b)), eq(term, bvor(b, quiet))))
+
+
+def meets_two_nans(term: Term, values: Mapping[int, object]) -> bool:
+    """Whether a term is an operation on two numbers that are both NaNs, for given values of its parts."""
+    if term.op != "apply" or term.param not in _BINARIES or id(term) not in values:
+        return False
+    return all(_format(a).is_nan(values[id(a)]) for a in term.args[1:])  # type: ignore[arg-type]
+
+
 def _format(x: Term) -> Format:
     return _FORMATS[x.sort]  # type: ignore[index]
 
@@ -305,6 +367,27 @@ def _format(x: Term) -> Format:
 def is_nan(x: Term) -> Term:
     f = _format(x)
     return ult(bv(f.infinity, f.bits), bvand(x, bv(f.sign - 1, f.bits)))
+
+
+def at_most_one_nan(a: Term, b: Term) -> Term:
+    return not_(and_(is_nan(a), is_nan(b)))
+
+
+def commutative(*terms: Term) -> list[Term]:
+    """The additions and multiplications that some terms mention. Each has a rounding mode and two operands."""
+    return [term for term in postorder(*terms) if term.op == "apply" and term.param in _COMMUTATIVE]
+
+
+def speaks_of_nans(condition: Term) -> bool:
+    """Whether a condition is that some two numbers are not both NaNs."""
+    parts = {condition}
+    for _ in range(4):
+        parts |= {part for term in parts for part in term.args}
+    for width, f in _FORMATS.items():
+        operands = [part for part in parts if part.sort == width]
+        if any(at_most_one_nan(a, b) is condition for a in operands for b in (*operands, bv(f.infinity | f.quiet, width))):
+            return True
+    return False
 
 
 def _both_zero(a: Term, b: Term) -> Term:
@@ -337,14 +420,10 @@ def negated(a: Term) -> Term:
     return bvxor(a, bv(f.sign, f.bits))
 
 
-def absolute(a: Term) -> Term:
-    f = _format(a)
-    return bvand(a, bv(f.sign - 1, f.bits))
-
-
 # ------------------------------------------------------------------------ laws
 
 _COMMUTATIVE = {f"{family}.{name}{width}" for family in FAMILY.values() for name in ("add", "mul") for width in _FORMATS}
+_BINARIES = {f"{family}.{name}{width}": family for family in FAMILY.values() for name in _BINARY for width in _FORMATS}
 _CONVERSIONS = {f"int{bits}-to-float{width}" for bits in (32, 64) for width in _FORMATS}
 
 
@@ -357,6 +436,6 @@ def laws(terms: Iterable[Term]) -> Iterator[tuple[str, Term]]:
             mode, a, b = term.args
             if a is not b:
                 swapped = apply(term.param, mode, b, a)
-                yield f"the order of the operands of {term.param} matters only if both are NaNs", or_(and_(is_nan(a), is_nan(b)), eq(term, swapped))
+                yield f"the order of the operands of {term.param} matters only if both are NaNs", or_(not_(at_most_one_nan(a, b)), eq(term, swapped))
         elif term.param in _CONVERSIONS:
             yield f"{term.param} never gives a NaN", not_(is_nan(term))

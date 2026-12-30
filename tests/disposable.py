@@ -128,6 +128,20 @@ class Clone:
             assert json.loads(lines[-1])["attempt"] == attempt
             log.write_text("".join(f"{line}\n" for line in lines[:-1]))
 
+    def forget(self, series):
+        """Take everything about a series out of the clone: its record, its runs, its inventory with the pin, and what a check wrote down."""
+        for path in (
+            f"series/{series}.json",
+            f"published/{series}.json",
+            f"validated/{series}.json",
+            *(f"attempts/candidate/{series}{end}" for end in (".json", ".launches")),
+        ):
+            (self.root / "parity" / path).unlink(missing_ok=True)
+        pins = self.read("parity/frozen.json")
+        if series in pins.get("published", {}):  # The reviewed code had no inventories.
+            del pins["published"][series]
+            self.write("parity/frozen.json", pins)
+
     def start_over(self, commit="HEAD"):
         """Go back to a commit, and forget every run of this clone since then."""
         self.git("reset", "--quiet", "--hard", commit)
@@ -162,7 +176,8 @@ def clone(source, folder, *options):
     if pathlib.Path(source) == ROOT and not (ROOT / ".git").exists():
         shutil.copytree(ROOT, folder, ignore=shutil.ignore_patterns(*LEFTOVERS))
         made = Clone(pathlib.Path(folder))
-        made.git("init", "--quiet")
+        # The names of commits are as long as in the real repository, or git would not fetch from a branch of that one.
+        made.git("init", "--quiet", "--object-format=sha256")
         made.commit("An old commit, without its history")
         return made
     subprocess.run(["git", "clone", "--quiet", *options, str(source), str(folder)], check=True, capture_output=True)
@@ -184,8 +199,18 @@ def clone(source, folder, *options):
 SHORT = "\n[profiles.short]\njobs = 3\nquery_seconds = 60\nmemory_mb = 4096\nseconds = 1\n"
 
 
+#: A series with more attempts than this is about all 59 comparisons. To judge them again takes minutes.
+FEW = 10
+
+
 def freeze(made, name, requested, order=("standard",)):
-    """A new series for the tool in a clone. It is frozen and committed before its first attempt, as always."""
+    """A new series for the tool in a clone. It is frozen and committed before its first attempt, as always.
+
+    The clone forgets every large series, because its report would judge all of their attempts. ``test_r12_elsewhere.py`` is about those.
+    """
+    for ledger in sorted((made.root / LEDGERS).glob("*.json")):
+        if len(made.rows(ledger.stem)) > FEW:
+            made.forget(ledger.stem)
     path = made.root / "parity" / "plan.toml"
     text = re.sub(r"(?m)^requested = .*\n", "", path.read_text())
     text = re.sub(r"(?m)^series = .*$", f"series = {json.dumps(name)}\nrequested = {json.dumps(list(requested))}", text)

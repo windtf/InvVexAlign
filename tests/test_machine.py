@@ -19,12 +19,14 @@ from invexalign.machine import (
     Exit,
     Function,
     Load,
+    Open,
     Runner,
     Store,
     Unsupported,
     merge_exits,
     run,
     visit,
+    was_open,
 )  # fmt: skip
 from invexalign.machine import State as Start
 from invexalign.smtlib import Assertion
@@ -46,6 +48,7 @@ from invexalign.terms import (
     select,
     ult,
     var,
+    variables,
     zext,
 )  # fmt: skip
 from invexalign.traces import TestPlan, observe, plan_samples, prepare
@@ -87,6 +90,10 @@ def test_exactly_one_exit_is_enabled_in_every_state():
 # ------------------------------------------------------------- memory, forward
 
 
+def nothing_is_open(number, event):
+    raise AssertionError(f"event {number} is an open value")
+
+
 def accesses(first, second):
     """Store 8 bytes at ``a``, then load ``second`` bytes at ``n``."""
     store = Store("+0", A, var("t", 64) if first == 8 else low(var("t", 64), 8 * first))
@@ -113,7 +120,7 @@ def test_a_load_after_a_store_at_every_overlap(first, second, offset):
 
     # Symbolic addresses: the same block, with nothing fixed until afterwards.
     state = Start({name: var(name, 64) for name in TOY.registers}, {PUBLIC: var("m", HEAP), STACK: var("s", HEAP)})
-    after = visit(block, state).exits[EXIT][1]
+    after = visit(block, state, nothing_is_open).exits[EXIT][1]
     assert evaluate(after.registers["r"], registers | {"m": heap}) == expected
 
 
@@ -128,12 +135,31 @@ def test_a_guarded_store_leaves_memory_alone_and_a_guarded_load_keeps_its_defaul
         exits=(Exit(TRUE, EXIT, {"r": var("load0", 64)}, 2),),
     )
     state = Start({name: var(name, 64) for name in TOY.registers}, {PUBLIC: var("m", HEAP), STACK: var("s", HEAP)})
-    after = visit(block, state).exits[EXIT][1]
+    after = visit(block, state, nothing_is_open).exits[EXIT][1]
     k = var("k", 64)
     unchanged = [Assertion(not_(small)), Assertion(ne(select(after.memory[PUBLIC], k), select(var("m", HEAP), k)))]
     assert bitwuzla.check(unchanged, Budget()).status == UNSAT
     wrong = [Assertion(ne(after.registers["r"], ite(small, bv(7, 64), read(var("m", HEAP), A, 8))))]
     assert bitwuzla.check(wrong, Budget()).status == UNSAT
+
+
+def test_an_open_value_is_a_new_one_each_time():
+    """A block that adds a value that the manual leaves open to ``r``, and goes round once more unless ``n`` is 0."""
+    anything = Open("+4", var("open0", 64), bv(7, 64))
+    ways = (Exit(ne(N, bv(0, 64)), "+0", {"r": add(toy.R, anything.result), "n": bv(0, 64)}, 1), Exit(eq(N, bv(0, 64)), EXIT, {"pc": toy.RA}, 1))
+    function = toy.function("f", Block("+0", events=(anything,), exits=ways))
+
+    _, state = Runner(function, "L", TOY.registers).after(("entry", "+0", "+0", "+0"))
+    found = [v for v in (var(name, 64) for name in variables(state.registers["r"])) if was_open(v)]
+    assert len(found) == 2 and variables(state.registers["r"]).keys() == {"L.r", *(v.param for v in found)}
+
+    # A run on numbers takes what the lifter has.
+    registers = dict.fromkeys(TOY.registers, 0) | {"n": 5, "r": 1}
+    trace = run(function, registers, {PUBLIC: HeapValue({}, 0), STACK: HeapValue({}, 0)}, {PUBLIC: (), STACK: ()}, 9)
+    assert (trace.status, trace.last.registers["r"]) == (RETURNED, 8)
+
+    text = json.dumps(function.to_json())
+    assert Function.from_json(json.loads(text), TOY.registers) == function
 
 
 def test_two_ways_out_of_a_block_do_not_share_state():
@@ -146,7 +172,7 @@ def test_two_ways_out_of_a_block_do_not_share_state():
     )
     state = Start({name: var(name, 64) for name in TOY.registers}, {PUBLIC: var("m", HEAP), STACK: var("s", HEAP)})
     before = dict(state.memory), dict(state.registers)
-    out = visit(block, state)
+    out = visit(block, state, nothing_is_open)
     values = {"a": 5, "m": HeapValue({}, 0)}
     side, main = out.exits["!side"][1], out.exits[EXIT][1]
     assert evaluate(select(side.memory[PUBLIC], A), values) == 0x11

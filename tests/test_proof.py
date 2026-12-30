@@ -8,12 +8,12 @@ import toy
 import invexalign.verify as verify_module
 from invexalign.contract import Fact
 from invexalign.graph import END, START, Edge, make_graph
-from invexalign.machine import UNFINISHED
+from invexalign.machine import EXIT, UNFINISHED, Block, Open
 from invexalign.outcome import Limits
 from invexalign.refine import Refined
 from invexalign.rules import Rank, Rules, loops_without_rank, uncovered
 from invexalign.solver import SAT, UNSAT, Budget
-from invexalign.terms import FALSE, bv, eq, low, ne, ule, var, zext
+from invexalign.terms import FALSE, bv, bvand, bvor, eq, low, ne, ule, var, zext
 from invexalign.traces import FOUND, TestPlan, observe
 from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED, Outcome, Settings, judge, verify
 
@@ -181,6 +181,29 @@ def test_the_missed_input_repairs_the_graph(bitwuzla):
     assert ODD in outcome.attempt.graph.edges
 
 
+def returns(result):
+    """Returns something made of a value that the manual leaves open, which is 0 in runs."""
+    anything = Open("+0", var("open0", 64), bv(0, 64))
+    return toy.function("f", Block("+0", events=(anything,), exits=toy.go(EXIT, after=1, pc=toy.RA, r=result)))
+
+
+ANYTHING = var("open0", 64)
+
+
+@pytest.mark.parametrize(
+    ("left", "right", "verdict"),
+    [
+        ("no bit of it is left", bvand(bvor(ANYTHING, bv(3, 64)), bv(3, 64)), EQUIVALENT),
+        ("some of it is left", bvand(ANYTHING, bv(4, 64)), UNDECIDED),
+    ],
+)
+def test_a_result_that_the_manual_leaves_open_is_not_the_same_in_both(bitwuzla, left, right, verdict):
+    """Even two copies of a function differ then. No run shows it, so there is no verdict."""
+    function = returns(right)
+    outcome = decide(bitwuzla, problem=toy.problem(function, function, returns=64))
+    assert outcome.verdict == verdict, left
+
+
 def test_termination_is_a_claim_of_its_own(bitwuzla):
     problem = toy.problem()
     graph = make_graph([ODD, EVEN, LOOP, DONE])
@@ -233,6 +256,9 @@ def test_an_input_that_the_solver_finds_has_ordinary_addresses(bitwuzla, wrong, 
     for party in outcome.problem.parties:
         assert 2**46 <= found.ghosts[party.stack0.param] < 2**47
         assert 0x10000 <= found.ghosts[party.return_address.param] < 0x7F0000000000
+        # What the function pushes must not overwrite the code that it returns to.
+        frame = found.ghosts[party.stack0.param] - outcome.problem.contract.stack
+        assert found.ghosts[party.return_address.param] <= frame - 4096
 
 
 def test_an_input_that_the_solver_finds_is_never_too_large_to_run(bitwuzla):

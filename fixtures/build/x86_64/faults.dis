@@ -1,0 +1,168 @@
+faults.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+00000000000015fc <copy>:
+    15fc:      	movaps	(%rdi), %xmm0
+    15ff:      	movaps	%xmm0, (%rsi)
+    1602:      	retq
+
+0000000000001603 <copy_again>:
+    1603:      	movdqa	(%rdi), %xmm3
+    1607:      	movdqa	%xmm3, %xmm1
+    160b:      	movapd	%xmm1, (%rsi)
+    160f:      	retq
+
+0000000000001610 <copy_from_anywhere>:
+    1610:      	movups	(%rdi), %xmm0
+    1613:      	movaps	%xmm0, (%rsi)
+    1616:      	retq
+
+0000000000001617 <copy_to_anywhere>:
+    1617:      	movaps	(%rdi), %xmm0
+    161a:      	movups	%xmm0, (%rsi)
+    161d:      	retq
+
+000000000000161e <copy_anything>:
+    161e:      	movups	(%rdi), %xmm0
+    1621:      	movups	%xmm0, (%rsi)
+    1624:      	retq
+
+0000000000001625 <copy_the_next>:
+    1625:      	movaps	0x10(%rdi), %xmm0
+    1629:      	movaps	%xmm0, (%rsi)
+    162c:      	retq
+
+000000000000162d <copy_if_aligned>:
+    162d:      	movl	%edi, %eax
+    162f:      	orl	%esi, %eax
+    1631:      	testb	$0xf, %al
+    1633:      	jne	0x163b <copy_if_aligned+0xe>
+    1635:      	movups	(%rdi), %xmm0
+    1638:      	movups	%xmm0, (%rsi)
+    163b:      	retq
+
+000000000000163c <copy_all>:
+    163c:      	xorl	%eax, %eax
+    163e:      	testq	%rdx, %rdx
+    1641:      	je	0x1655 <copy_all+0x19>
+    1643:      	movaps	(%rdi,%rax), %xmm0
+    1647:      	movaps	%xmm0, (%rsi,%rax)
+    164b:      	addq	$0x10, %rax
+    164f:      	subq	$0x1, %rdx
+    1653:      	jne	0x1643 <copy_all+0x7>
+    1655:      	retq
+
+0000000000001656 <copy_all_by_pointer>:
+    1656:      	testq	%rdx, %rdx
+    1659:      	je	0x1670 <copy_all_by_pointer+0x1a>
+    165b:      	movapd	(%rdi), %xmm5
+    165f:      	movapd	%xmm5, (%rsi)
+    1663:      	addq	$0x10, %rdi
+    1667:      	addq	$0x10, %rsi
+    166b:      	decq	%rdx
+    166e:      	jne	0x165b <copy_all_by_pointer+0x5>
+    1670:      	retq
+
+0000000000001671 <copy_all_from_anywhere>:
+    1671:      	testq	%rdx, %rdx
+    1674:      	je	0x168b <copy_all_from_anywhere+0x1a>
+    1676:      	movupd	(%rdi), %xmm5
+    167a:      	movapd	%xmm5, (%rsi)
+    167e:      	addq	$0x10, %rdi
+    1682:      	addq	$0x10, %rsi
+    1686:      	decq	%rdx
+    1689:      	jne	0x1676 <copy_all_from_anywhere+0x5>
+    168b:      	retq
+
+000000000000168c <divide>:
+    168c:      	movl	%edi, %eax
+    168e:      	xorl	%edx, %edx
+    1690:      	divl	%esi
+    1692:      	retq
+
+0000000000001693 <divide_wider>:
+    1693:      	movl	%edi, %eax
+    1695:      	movl	%esi, %ecx
+    1697:      	xorl	%edx, %edx
+    1699:      	divq	%rcx
+    169c:      	retq
+
+000000000000169d <divide_or_zero>:
+    169d:      	xorl	%eax, %eax
+    169f:      	testl	%esi, %esi
+    16a1:      	je	0x16a9 <divide_or_zero+0xc>
+    16a3:      	movl	%edi, %eax
+    16a5:      	xorl	%edx, %edx
+    16a7:      	divl	%esi
+    16a9:      	retq
+
+00000000000016aa <remainder>:
+    16aa:      	movl	%edi, %eax
+    16ac:      	xorl	%edx, %edx
+    16ae:      	divl	%esi
+    16b0:      	movl	%edx, %eax
+    16b2:      	retq
+
+00000000000016b3 <divide_signed>:
+    16b3:      	movl	%edi, %eax
+    16b5:      	cltd
+    16b6:      	idivl	%esi
+    16b8:      	retq
+
+00000000000016b9 <divide_signed_wider>:
+    16b9:      	movslq	%edi, %rax
+    16bc:      	movslq	%esi, %rcx
+    16bf:      	cqto
+    16c1:      	idivq	%rcx
+    16c4:      	retq
+
+00000000000016c5 <divide_words>:
+    16c5:      	movl	(%rdi), %eax
+    16c7:      	xorl	%edx, %edx
+    16c9:      	divl	0x4(%rdi)
+    16cc:      	retq
+
+00000000000016cd <divide_words_or_zero>:
+    16cd:      	xorl	%eax, %eax
+    16cf:      	movl	0x4(%rdi), %ecx
+    16d2:      	testl	%ecx, %ecx
+    16d4:      	je	0x16dc <divide_words_or_zero+0xf>
+    16d6:      	movl	(%rdi), %eax
+    16d8:      	xorl	%edx, %edx
+    16da:      	divl	%ecx
+    16dc:      	retq
+
+00000000000016dd <load_then_divide>:
+    16dd:      	movaps	(%rdi), %xmm0
+    16e0:      	movl	$0x64, %eax
+    16e5:      	xorl	%edx, %edx
+    16e7:      	divl	%esi
+    16e9:      	movd	%xmm0, %ecx
+    16ed:      	addl	%ecx, %eax
+    16ef:      	retq
+
+00000000000016f0 <load_then_divide_again>:
+    16f0:      	movdqa	(%rdi), %xmm1
+    16f4:      	xorl	%edx, %edx
+    16f6:      	movl	$0x64, %eax
+    16fb:      	divl	%esi
+    16fd:      	movd	%xmm1, %edx
+    1701:      	leal	(%rax,%rdx), %eax
+    1704:      	retq
+
+0000000000001705 <divide_then_load>:
+    1705:      	movl	$0x64, %eax
+    170a:      	xorl	%edx, %edx
+    170c:      	divl	%esi
+    170e:      	movaps	(%rdi), %xmm0
+    1711:      	movd	%xmm0, %ecx
+    1715:      	addl	%ecx, %eax
+    1717:      	retq
+
+0000000000001718 <always_stopped>:
+    1718:      	xorl	%ecx, %ecx
+    171a:      	movl	%edi, %eax
+    171c:      	xorl	%edx, %edx
+    171e:      	divl	%ecx
+    1720:      	retq

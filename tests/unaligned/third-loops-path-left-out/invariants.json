@@ -1,0 +1,200 @@
+{
+ "everywhere": [
+  {
+   "kind": "argument",
+   "text": "L.rdi = B",
+   "term": "(= L.rdi B)"
+  },
+  {
+   "kind": "argument",
+   "text": "L.esi = N",
+   "term": "(= ((_ extract 31 0) L.rsi) N)"
+  },
+  {
+   "kind": "abi",
+   "text": "L: the return address is on the stack",
+   "term": "(= (concat (concat (concat (concat (concat (concat (concat (select L.stack (bvadd L.rsp0 #x0000000000000007)) (select L.stack (bvadd L.rsp0 #x0000000000000006))) (select L.stack (bvadd L.rsp0 #x0000000000000005))) (select L.stack (bvadd L.rsp0 #x0000000000000004))) (select L.stack (bvadd L.rsp0 #x0000000000000003))) (select L.stack (bvadd L.rsp0 #x0000000000000002))) (select L.stack (bvadd L.rsp0 #x0000000000000001))) (select L.stack L.rsp0)) L.return)"
+  },
+  {
+   "kind": "abi",
+   "text": "L.d = 1",
+   "term": "(= L.d #x0000000000000001)"
+  },
+  {
+   "kind": "abi",
+   "text": "R: the return address is on the stack",
+   "term": "(= (concat (concat (concat (concat (concat (concat (concat (select R.stack (bvadd R.rsp0 #x0000000000000007)) (select R.stack (bvadd R.rsp0 #x0000000000000006))) (select R.stack (bvadd R.rsp0 #x0000000000000005))) (select R.stack (bvadd R.rsp0 #x0000000000000004))) (select R.stack (bvadd R.rsp0 #x0000000000000003))) (select R.stack (bvadd R.rsp0 #x0000000000000002))) (select R.stack (bvadd R.rsp0 #x0000000000000001))) (select R.stack R.rsp0)) R.return)"
+  },
+  {
+   "kind": "abi",
+   "text": "R.d = 1",
+   "term": "(= R.d #x0000000000000001)"
+  }
+ ],
+ "at entry": [
+  {
+   "kind": "heap",
+   "text": "both functions start from the same public memory",
+   "term": "(= L.public R.public)"
+  },
+  {
+   "kind": "abi",
+   "text": "L.rsp has its entry value",
+   "term": "(= L.rsp L.rsp0)"
+  },
+  {
+   "kind": "argument",
+   "text": "R.rdi = B",
+   "term": "(= R.rdi B)"
+  },
+  {
+   "kind": "argument",
+   "text": "R.esi = N",
+   "term": "(= ((_ extract 31 0) R.rsi) N)"
+  },
+  {
+   "kind": "abi",
+   "text": "R.rsp has its entry value",
+   "term": "(= R.rsp R.rsp0)"
+  }
+ ],
+ "at exit": [
+  {
+   "kind": "output memory",
+   "text": "every byte of buffer is equal",
+   "term": "(= L.public R.public)"
+  },
+  {
+   "kind": "return",
+   "text": "L returns to its caller",
+   "term": "(= L.pc L.return)"
+  },
+  {
+   "kind": "stack",
+   "text": "L restores the stack pointer",
+   "term": "(= L.rsp (bvadd L.rsp0 #x0000000000000008))"
+  },
+  {
+   "kind": "callee-saved",
+   "text": "L leaves d = 1",
+   "term": "(= L.d #x0000000000000001)"
+  },
+  {
+   "kind": "return",
+   "text": "R returns to its caller",
+   "term": "(= R.pc R.return)"
+  },
+  {
+   "kind": "stack",
+   "text": "R restores the stack pointer",
+   "term": "(= R.rsp (bvadd R.rsp0 #x0000000000000008))"
+  },
+  {
+   "kind": "callee-saved",
+   "text": "R leaves d = 1",
+   "term": "(= R.d #x0000000000000001)"
+  }
+ ],
+ "nodes": {
+  "n1": {
+   "locations": [
+    "+0x10",
+    "+0x20"
+   ],
+   "learned from": "0 pairs of states in 0 training runs",
+   "kept": [
+    {
+     "kind": "linear",
+     "text": "L.rsp = L.rsp0",
+     "term": "(= L.rsp L.rsp0)"
+    },
+    {
+     "kind": "linear",
+     "text": "R.rsp = R.rsp0",
+     "term": "(= R.rsp R.rsp0)"
+    },
+    {
+     "kind": "order",
+     "text": "L.rcx < N",
+     "term": "(bvult L.rcx ((_ zero_extend 32) N))"
+    },
+    {
+     "kind": "linear",
+     "text": "L.rax = N",
+     "term": "(= L.rax ((_ zero_extend 32) N))"
+    },
+    {
+     "kind": "linear",
+     "text": "R.rcx = L.rcx + R.rax - N",
+     "term": "(= R.rcx (bvsub (bvadd L.rcx R.rax) ((_ zero_extend 32) N)))"
+    },
+    {
+     "kind": "distance",
+     "text": "L.rdi + 4*L.rcx = R.rdi + 4*R.rcx",
+     "term": "(= (bvadd L.rdi (bvshl L.rcx #x0000000000000002)) (bvadd R.rdi (bvshl R.rcx #x0000000000000002)))"
+    },
+    {
+     "kind": "congruence",
+     "text": "R.rcx is even",
+     "term": "(= ((_ extract 0 0) R.rcx) #b0)"
+    },
+    {
+     "kind": "congruence",
+     "text": "R.rax is even",
+     "term": "(= ((_ extract 0 0) R.rax) #b0)"
+    },
+    {
+     "kind": "branch",
+     "text": "R.rsi[31:0] != 0",
+     "term": "(not (= ((_ extract 31 0) R.rsi) #x00000000))"
+    },
+    {
+     "kind": "branch",
+     "text": "R.rsi[0:0] = 0",
+     "term": "(= ((_ extract 0 0) R.rsi) #b0)"
+    },
+    {
+     "kind": "heap",
+     "text": "public memory is equal",
+     "term": "(= L.public R.public)"
+    },
+    {
+     "kind": "order",
+     "text": "R.rax <= N",
+     "term": "(bvule R.rax ((_ zero_extend 32) N))"
+    },
+    {
+     "kind": "linear",
+     "text": "R.rdi = B + 4*N - 4*R.rax",
+     "term": "(= R.rdi (bvsub (bvadd B (bvshl ((_ zero_extend 32) N) #x0000000000000002)) (bvshl R.rax #x0000000000000002)))"
+    },
+    {
+     "kind": "order",
+     "text": "R.rcx < R.rax",
+     "term": "(bvult R.rcx R.rax)"
+    },
+    {
+     "kind": "order",
+     "text": "R.rcx <= L.rcx",
+     "term": "(bvule R.rcx L.rcx)"
+    }
+   ],
+   "implied": [],
+   "dropped": []
+  }
+ },
+ "ranks": [
+  {
+   "terms": {
+    "n1": {
+     "text": "N - L.rcx",
+     "term": "(bvsub ((_ zero_extend 32) N) L.rcx)"
+    }
+   },
+   "falls": {
+    "e4": 2
+   },
+   "steady": []
+  }
+ ]
+}

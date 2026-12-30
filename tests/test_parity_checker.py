@@ -242,6 +242,21 @@ def test_the_request_is_held_against_what_is_known_outside_the_run(facts, reason
     refused(request(**facts), reason)
 
 
+def test_a_run_for_an_earlier_version_keeps_its_identity():
+    """The real run was made for version 1. Only words about the authors' tool have changed since then."""
+    row, today = checker.entry(REAL, PACK.read_bytes()), contracts.contract("paper_example")
+    assert row["contract"] == json.loads(REAL["request.json"])["contract"] == {"version": 1, "sha256": contracts.earlier("paper_example")[1].digest}
+    assert row["contract today"] == {"version": today.version, "sha256": today.digest}
+    assert row["reworded since"] == ["addresses"]
+    assert checker.eligible(row)
+
+
+def test_a_run_for_today_s_version_needs_no_remark():
+    today = contracts.contract("paper_example")
+    row = checker.entry(request(contract={"version": today.version, "sha256": today.digest}), b"")
+    assert row["state"] == "finished" and not {"contract today", "reworded since"} & row.keys()
+
+
 def test_what_was_measured_has_to_be_what_was_asked_for():
     refused(changed(time=timed(seconds=3)), "the command that was measured is not the one that was asked for")
     refused(changed(time=timed(core=2)), "the command that was measured is not the one that was asked for")

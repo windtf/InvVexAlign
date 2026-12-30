@@ -1,10 +1,14 @@
-"""Cases made of two functions from the fixtures, for tests that need many small ones."""
+"""Cases made of two functions from the fixtures, for tests that need many small ones, and changes to their evidence."""
 
 import functools
 import hashlib
+import json
 import pathlib
+import shutil
 
+from invexalign import bundle
 from invexalign.case import from_mapping
+from invexalign.lift import lift
 from invexalign.run import run
 from invexalign.solver import find_bitwuzla
 
@@ -47,3 +51,22 @@ def words(name, base, count, **more):
 def verdict(make):
     """The outcome for the case that a function returns. The same function is asked only once."""
     return run(make(), find_bitwuzla(), jobs=3)
+
+
+def relift(some, side):
+    """One function of a saved comparison, read from its file again."""
+    party = getattr(some.case, side)
+    return lift(party.binary, party.symbol, party.abi, some.problem.parties[side == "right"].function.image[0], some.case.contract)
+
+
+def altered(folder, target, change):
+    """A copy of some evidence in which somebody has changed one file and sealed the folder again."""
+    shutil.copytree(folder, target)
+    file, alter = change
+    data = json.loads((target / file).read_text())
+    alter(data)
+    (target / file).write_text(json.dumps(data, indent=2))
+    manifest = json.loads((target / "manifest.json").read_text())
+    manifest["files"][file] = bundle.digest(target / file)
+    (target / "manifest.json").write_text(json.dumps(manifest))
+    return target

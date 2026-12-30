@@ -8,8 +8,11 @@
 docs/review.toml says for each finding which commits had the fault and which tests are about it. The old source is
 unpacked into an empty folder. Then today's version of those tests goes in, with the files that they need and that the
 old commit did not have. A control has to pass on both sides. So a failure on the old side is about the finding, not
-about a test that cannot run there. Two of the old commits need a function of Python 3.13. An older Python gets it from
-one file that is added to the unpacked source. No file of an old commit is changed.
+about a test that cannot run there. Three of these commits need a function of Python 3.13. An older Python gets it from
+one file that is added to the unpacked source. No file of a commit is changed.
+
+Later changes can teach a test words that the old code does not know. A finding then names the commit that has the
+repair and the tests as they were, and that commit takes the place of today's code.
 
 For each finding, runs/review/NAME.json gets a row for every test and every parameter: what was changed and what was
 not, what each side did, what was expected, the control that goes with it, and the commands to repeat it. The tests of
@@ -42,9 +45,13 @@ ROWS = ROOT / "runs" / "review"
 PASSED = "passed"
 #: As much of a failure's message as the record keeps.
 WIDTH = 200
-#: Both commits call ``itertools.batched`` with ``strict``, which only Python 3.13 has. The project promises 3.12, and there
-#: their search ends with a TypeError before a test gets to its point.
-NEED_BATCHED = ("fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac", "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f")
+#: These commits call ``itertools.batched`` with ``strict``, which only Python 3.13 has. The project promises 3.12, and there
+#: their search ends with a TypeError before a test gets to its point. The last one has the repair of some findings, but not this one.
+NEED_BATCHED = (
+    "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac",
+    "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f",
+    "722acaf62d596bc5aea011aec7b0e2652861e7a61f58f4436e0dd102083f1142",
+)
 #: Python runs a file with this name before anything else.
 ADDED = "src/sitecustomize.py"
 BATCHED = '''"""tools/review.py added this file. It gives an older Python the itertools.batched of Python 3.13."""
@@ -100,14 +107,14 @@ def added(commit: str) -> dict[str, str]:
     return {ADDED: BATCHED} if commit in NEED_BATCHED and sys.version_info < (3, 13) else {}
 
 
-def bring(files: list[str], folder: pathlib.Path) -> None:
-    """Copy some of today's files and folders over the old source."""
+def bring(files: list[str], tree: pathlib.Path, folder: pathlib.Path) -> None:
+    """Copy some files and folders of the tree with the repair over the old source."""
     for pattern in files:
-        found = sorted(ROOT.glob(pattern))
+        found = sorted(tree.glob(pattern))
         if not found:
             raise SystemExit(f"review: there is no {pattern}")
         for source in found:
-            target = folder / source.relative_to(ROOT)
+            target = folder / source.relative_to(tree)
             target.parent.mkdir(parents=True, exist_ok=True)
             if source.is_dir():
                 shutil.copytree(source, target, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
@@ -140,6 +147,8 @@ def solver() -> str:
 
 def run(commit: str, folder: pathlib.Path, tests: list[str], report: pathlib.Path) -> Side:
     around = {**os.environ, "PYTHONPATH": str(folder / "src"), "INVEXALIGN_BITWUZLA": solver(), "PYTHONDONTWRITEBYTECODE": "1"}
+    # An unpacked commit has no history. A test that needs one, for the packed files on another branch, finds it here.
+    around["INVEXALIGN_HISTORY"] = str(ROOT)
     command = [sys.executable, "-m", "pytest", "-q", "-o", "addopts=", "-p", "no:cacheprovider", f"--junitxml={report}", *tests]
     done = subprocess.run(command, cwd=folder, env=around, capture_output=True, text=True, check=False)
     if done.returncode not in (0, 1):
@@ -154,19 +163,24 @@ def run(commit: str, folder: pathlib.Path, tests: list[str], report: pathlib.Pat
     )
 
 
+def place(commit: str, folder: pathlib.Path) -> pathlib.Path:
+    """The source of a commit in an empty folder, with what it needs to run here."""
+    unpack(commit, folder)
+    for name, text in added(commit).items():
+        (folder / name).write_text(text)
+    return folder
+
+
 def sides(finding: dict) -> tuple[list[Side], Side]:
-    """How the tests of a finding end on each commit that had the fault, and on today's code. All of them run at the same time."""
+    """How the tests of a finding end on each commit that had the fault, and on the code with the repair. All of them run at the same time."""
     with tempfile.TemporaryDirectory() as scratch:
-        places = {}
-        for commit in (finding["before"], *finding.get("also", [])):
-            old = places[commit] = pathlib.Path(scratch) / commit[:8]
-            unpack(commit, old)
-            bring(finding["take"], old)
-            for name, text in added(commit).items():
-                (old / name).write_text(text)
+        new = place(finding["at"], pathlib.Path(scratch) / "new") if "at" in finding else ROOT
+        places = {commit: place(commit, pathlib.Path(scratch) / commit[:8]) for commit in (finding["before"], *finding.get("also", []))}
+        for old in places.values():
+            bring(finding["take"], new, old)
         with ThreadPoolExecutor() as at_once:
             olds = [at_once.submit(run, commit, old, finding["tests"], old.with_suffix(".xml")) for commit, old in places.items()]
-            now = at_once.submit(run, git("rev-parse", "HEAD"), ROOT, finding["tests"], pathlib.Path(scratch) / "after.xml")
+            now = at_once.submit(run, finding.get("at") or git("rev-parse", "HEAD"), new, finding["tests"], pathlib.Path(scratch) / "after.xml")
             return [side.result() for side in olds], now.result()
 
 
@@ -178,7 +192,7 @@ def is_control(finding: dict, test: str) -> bool:
 def complaints(finding: dict, before: dict[str, str], after: dict[str, str]) -> list[str]:
     """What keeps these results from being evidence for a repair."""
     wrong = [f"{test} ran on one side only" for test in sorted(before.keys() ^ after.keys())]
-    wrong += [f"{test} does not pass today: {end}" for test, end in after.items() if end != PASSED]
+    wrong += [f"{test} does not pass with the repair: {end}" for test, end in after.items() if end != PASSED]
     if all(end == PASSED for end in before.values()):
         wrong.append("every test passes on the old code, too")
     for control in finding["control"]:
@@ -206,8 +220,14 @@ def recorded(saved: dict, commit: str) -> dict:
 
 def digests(finding: dict) -> dict[str, str]:
     """The files with the tests, as they ran on both sides."""
+
+    def content(name: str) -> bytes:
+        if "at" not in finding:
+            return (ROOT / name).read_bytes()
+        return subprocess.run(["git", "-C", str(ROOT), "show", f"{finding['at']}:{name}"], capture_output=True, check=True).stdout
+
     files = {test.partition("::")[0] for test in finding["tests"]} | {entry for entry in finding["take"] if entry.endswith(".py") and "*" not in entry}
-    return {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in sorted(files)}
+    return {name: hashlib.sha256(content(name)).hexdigest() for name in sorted(files)}
 
 
 #: What a test tells about itself goes into these parts of its row, and all else stands beside them.
@@ -276,10 +296,13 @@ def write_rows(name: str, finding: dict, olds: list[Side], now: Side) -> pathlib
         "commits with the fault": [old.commit for old in olds],
         "commits with the repair": finding["repaired"],
         "tested commit": now.commit,
-        "changed files in the checkout": git("status", "--porcelain").splitlines(),
+        "changed files in the checkout": [] if "at" in finding else git("status", "--porcelain").splitlines(),
         "files of the tests": digests(finding),
         "taken along to the old commits": finding["take"],
-        "added to the old commits": {old.commit: {name: hashlib.sha256(text.encode()).hexdigest() for name, text in added(old.commit).items()} for old in olds},
+        "added to the old commits": {
+            side.commit: {name: hashlib.sha256(text.encode()).hexdigest() for name, text in added(side.commit).items()}
+            for side in (*olds, *([now] if "at" in finding else []))
+        },
         "ran on": around(),
         "folder": "the root of a checkout",
         "command": f"make review FINDING={name}",
@@ -302,12 +325,13 @@ def main() -> int:
         finding = findings[name]
         olds, now = sides(finding)
         write_rows(name, finding, olds, now)
+        where = f"On {finding['at'][:8]}" if "at" in finding else "Today"
         for old in olds:
             wrong = complaints(finding, old.ends, now.ends)
             if not options.record:
                 wrong += differences(old.ends, recorded(saved.get(name, {}), old.commit))
             failed = sum(end != PASSED for end in old.ends.values())
-            print(f"review: {name:5} on {old.commit[:8]} {failed} of {len(old.ends)} tests fail." + ("" if wrong else " Today all pass."))
+            print(f"review: {name:5} on {old.commit[:8]} {failed} of {len(old.ends)} tests fail." + ("" if wrong else f" {where} all pass."))
             print("".join(f"    {line}\n" for line in wrong), end="")
             status |= bool(wrong)
         saved[name] = {"before": olds[0].commit, "on the old code": olds[0].ends}

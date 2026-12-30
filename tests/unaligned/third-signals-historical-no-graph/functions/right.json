@@ -1,0 +1,146 @@
+{
+ "isa": "x86_64",
+ "symbol": "divide_or_zero",
+ "address": 268441245,
+ "image": [
+  268435456,
+  268447744
+ ],
+ "code": "31c085f6740689f831d2f7f6c3",
+ "notes": [],
+ "blocks": {
+  "entry": {
+   "instructions": [],
+   "define": [],
+   "events": [],
+   "exits": [
+    {
+     "target": "+0x0",
+     "guard": "true",
+     "after": 0,
+     "registers": {}
+    }
+   ]
+  },
+  "+0x0": {
+   "instructions": [
+    [
+     "+0x0",
+     "xor eax, eax"
+    ],
+    [
+     "+0x2",
+     "test esi, esi"
+    ],
+    [
+     "+0x4",
+     "je +0xc"
+    ]
+   ],
+   "define": [
+    "(define-fun $0 () (_ BitVec 32) ((_ extract 31 0) rsi))"
+   ],
+   "events": [],
+   "exits": [
+    {
+     "target": "+0xc",
+     "guard": "(= $0 #x00000000)",
+     "after": 0,
+     "registers": {
+      "rax": "#x0000000000000000",
+      "cc_op": "#x0000000000000013",
+      "cc_dep1": "((_ zero_extend 32) $0)",
+      "cc_dep2": "#x0000000000000000",
+      "cc_ndep": "#x0000000000000000"
+     }
+    },
+    {
+     "target": "+0x6",
+     "guard": "(not (= $0 #x00000000))",
+     "after": 0,
+     "registers": {
+      "rax": "#x0000000000000000",
+      "cc_op": "#x0000000000000013",
+      "cc_dep1": "((_ zero_extend 32) $0)",
+      "cc_dep2": "#x0000000000000000",
+      "cc_ndep": "#x0000000000000000"
+     }
+    }
+   ]
+  },
+  "+0x6": {
+   "instructions": [
+    [
+     "+0x6",
+     "mov eax, edi"
+    ],
+    [
+     "+0x8",
+     "xor edx, edx"
+    ],
+    [
+     "+0xa",
+     "div esi"
+    ]
+   ],
+   "define": [
+    "(define-fun $0 () (_ BitVec 32) ((_ extract 31 0) rsi))",
+    "(define-fun $1 () (_ BitVec 32) ((_ extract 31 0) rdi))"
+   ],
+   "events": [
+    {
+     "kind": "check",
+     "at": "+0xa",
+     "fault": "a division by zero, or a quotient that does not fit",
+     "condition": "(bvult #x00000000 $0)",
+     "signal": "SIGFPE"
+    }
+   ],
+   "exits": [
+    {
+     "target": "+0xc",
+     "guard": "true",
+     "after": 1,
+     "registers": {
+      "rax": "((_ zero_extend 32) (bvudiv $1 $0))",
+      "rdx": "((_ zero_extend 32) (bvurem $1 $0))",
+      "cc_op": "#x0000000000000013",
+      "cc_dep1": "#x0000000000000000",
+      "cc_dep2": "#x0000000000000000",
+      "cc_ndep": "#x0000000000000000"
+     }
+    }
+   ]
+  },
+  "+0xc": {
+   "instructions": [
+    [
+     "+0xc",
+     "ret"
+    ]
+   ],
+   "define": [],
+   "events": [
+    {
+     "kind": "load",
+     "at": "+0xc",
+     "region": "stack",
+     "address": "rsp",
+     "size": 8,
+     "result": "load0"
+    }
+   ],
+   "exits": [
+    {
+     "target": "exit",
+     "guard": "true",
+     "after": 1,
+     "registers": {
+      "rsp": "(bvadd rsp #x0000000000000008)",
+      "pc": "load0"
+     }
+    }
+   ]
+  }
+ }
+}

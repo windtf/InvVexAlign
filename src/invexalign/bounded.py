@@ -116,6 +116,7 @@ def diagnose(case: Case, problem: Problem, projects: Sequence[angr.Project], set
 
 def _diagnose(case: Case, problem: Problem, projects: Sequence[angr.Project], settings: Settings, replay: Replayer | None, outcome: Outcome) -> str:
     """Fill in the outcome, and return the reason for its verdict."""
+    _check(problem)
     paths = accesses = 0
     for size in _sizes(case):
         listing = Listing(BASE + (case.tests.residues or (0,))[-1], size)
@@ -189,6 +190,17 @@ def _sizes(case: Case) -> list[int]:
     region = _buffer(case.contract)
     counts = [int(region.count.value)] if region.count.is_const else sorted(set(case.tests.training))
     return [count * region.stride for count in counts]
+
+
+def _check(problem: Problem) -> None:
+    """Refuse what this mode has no words for."""
+    contract = problem.contract
+    unknown = contract.results, contract.on_entry, contract.shared_stack, contract.before_return, contract.left_out, not contract.compares_memory
+    if any(unknown):
+        raise GaveUp("bounded", "bounded memory mode: it knows only one return value, a private stack, and conditions on the inputs alone")
+    places = [(party.abi, party.carries(item)) for party in problem.parties for item in contract.inputs]
+    if any(place.low or abi.registers.get(place.register) != 64 for abi, place in places):
+        raise GaveUp("bounded", "bounded memory mode: every input has to be in a general register")
 
 
 def _buffer(contract: Contract) -> Region:

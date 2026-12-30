@@ -17,16 +17,16 @@ from __future__ import annotations
 
 from bisect import bisect_left
 from collections import defaultdict
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from itertools import islice, product
 
 from .contract import Party, Problem
-from .graph import END, START, Edge, Exploration, Graph, Position, align, explore, simplify, structural_problems
+from .graph import END, START, Edge, Exploration, Graph, Position, align, explore, make_graph, simplify, structural_problems
 from .learn import Value, live_registers, loop_addresses, loose_bits, stack_slots
 from .loops import loop_locations
-from .machine import PUBLIC, Snapshot, Store
-from .outcome import Limits
+from .machine import ENTRY, EXIT, PUBLIC, Function, Path, Snapshot, Store
+from .outcome import Given, Limits
 from .terms import evaluate, low, signed, sub, var, zext
 from .traces import Pair
 
@@ -34,6 +34,10 @@ COEFFICIENTS = ((1, 1), (1, 2), (2, 1), (1, 4), (4, 1), (1, 8), (8, 1), (1, 16),
 WORD = 1 << 64
 #: How many graphs to build before choosing the one to try first.
 BATCH = 12
+#: How many pairs of runs to list one by one, and how many short runs of each side and pairs of them to try for a test.
+LISTED, SHORT, PAIRS = 1000, 30, 150
+#: How often these short runs go round a loop, unless the contract says something else.
+LAPS = 4
 
 
 @dataclass(frozen=True)
@@ -66,7 +70,7 @@ class Predicate:
 class Candidate:
     """A graph worth trying, and what became of it."""
 
-    predicate: Predicate | None
+    predicate: Predicate | Given | None
     score: float
     graph: Graph | None = None
     history: list[dict] = field(default_factory=list)
@@ -95,7 +99,7 @@ def quantities(problem: Problem, index: int, slots: Sequence[Value] = ()) -> lis
     party = problem.parties[index]
     contract = problem.contract
     loops = loop_locations(party)
-    live = live_registers(party, contract.returns is not None)
+    live = live_registers(party, contract.outputs)
     names = [r for r, bits in party.abi.registers.items() if bits == 64 and any(r in live[at] for at in loops)]
     found = [Value(f"{party.label}.{r}", var(f"{party.label}.{r}", 64)) for r in names]
     found += [*slots, *loop_addresses(problem, index)]
@@ -295,15 +299,28 @@ def matches(problem: Problem, predicate: Predicate, pair: Pair) -> Iterator[Posi
             yield i, j
 
 
-def cuts(problem: Problem, predicate: Predicate, pair: Pair) -> Iterator[Position]:
+def cuts(problem: Problem, predicate: Predicate | Given, pair: Pair) -> Iterator[Position]:
     """The matches at which a graph may be cut: those inside a loop on both sides.
 
     A graph has to cut loops, and both sides have to move in each of them. So no other position is
     of use. There a register may still hold anything, and a match would only be an accident.
     """
     left, right = (loop_locations(party) for party in problem.parties)
+    if isinstance(predicate, Given):
+        yield from _where_it_holds(problem, predicate, pair, left, right)
+        return
     for i, j in matches(problem, predicate, pair):
         if pair.left.snapshots[i].location in left and pair.right.snapshots[j].location in right:
+            yield i, j
+
+
+def _where_it_holds(problem: Problem, given: Given, pair: Pair, left: Collection[str], right: Collection[str]) -> Iterator[Position]:
+    """The pairs of positions in loops where a condition that somebody supplied is true."""
+    states = []
+    for party, trace, loops in zip(problem.parties, (pair.left, pair.right), (left, right), strict=True):
+        states.append([(at, _environment(party, pair, here)) for at, here in enumerate(trace.snapshots) if here.location in loops])
+    for (i, ours), (j, theirs) in product(*states):
+        if (not given.heap or pair.memories[0][i] == pair.memories[1][j]) and evaluate(given.term, {**ours, **theirs}):
             yield i, j
 
 
@@ -389,15 +406,23 @@ def _loops_store(party: Party) -> bool:
     return any(isinstance(e, Store) and e.region == PUBLIC for block in blocks for e in block.events)
 
 
-def _proposals(problem: Problem, training: Sequence[Pair], limits: Limits) -> Iterator[Candidate]:
+def _proposals(problem: Problem, training: Sequence[Pair], limits: Limits, given: Given | None) -> Iterator[Candidate]:
     """A graph for every predicate worth trying.
 
     If both functions write to memory in their loops, equal memory alone already says
     much about which moments belong together, whichever registers the loops use.
 
     A graph that nowhere cuts the loops only lists the runs it was made from. That can be
-    enough if there are no others, but it is the last thing to try.
+    enough if there are no others, but it is the last thing to try. If the contract itself
+    leaves only so many runs, it is the first.
     """
+    if problem.contract.rounds is not None:
+        yield every_run(problem)
+    if not training:
+        return
+    if given is not None:
+        yield build(Candidate(given, 0.0), problem, training, limits, [loose_bits(problem, index, training) for index in (0, 1)])
+        return
     plain = [Candidate(Predicate(None, None, 1, 1, 0, True), 0.0)] if all(_loops_store(p) for p in problem.parties) else []
     loose = [loose_bits(problem, index, training) for index in (0, 1)]
     uncut: list[Candidate] = []
@@ -410,6 +435,45 @@ def _proposals(problem: Problem, training: Sequence[Pair], limits: Limits) -> It
             else:
                 yield candidate
     yield from uncut
+
+
+def every_run(problem: Problem) -> Candidate:
+    """The graph of all pairs of runs, for a contract that limits how often they enter a block."""
+    rounds = problem.contract.rounds
+    assert rounds is not None
+    candidate = Candidate(None, 0.0)
+    left, right = (_runs(party.function, rounds) for party in problem.parties)
+    if len(left) * len(right) > LISTED:
+        candidate.outcome = f"rejected: more than {LISTED} pairs of runs"
+    else:
+        candidate.graph = make_graph(Edge(u, v) for u, v in product(left, right))
+        candidate.outcome = "lists all pairs of runs"
+    return candidate
+
+
+def short_runs(problem: Problem, needed: bool = False) -> Graph:
+    """Pairs of runs in which to look for a test.
+
+    They are ``needed`` if most other runs have no end. They also are if the contract promises something about whole runs.
+    """
+    if not (needed or problem.contract.left_out):
+        return Graph(())
+    rounds = problem.contract.rounds or (LAPS if needed else 2)
+    runs = (sorted(_runs(party.function, rounds), key=len)[:SHORT] for party in problem.parties)
+    pairs = sorted(product(*runs), key=lambda pair: len(pair[0]) + len(pair[1]))
+    return make_graph(Edge(u, v) for u, v in pairs[:PAIRS])
+
+
+def _runs(function: Function, rounds: int) -> list[Path]:
+    """Every way from entry to return that enters no block more often than that."""
+    found: list[Path] = []
+    waiting: list[Path] = [(ENTRY,)]
+    while waiting and len(found) <= LISTED:
+        path = waiting.pop()
+        if path[-1] == EXIT:
+            found.append(path)
+        waiting += [(*path, after) for after in function.successors(path[-1]) if path.count(after) < rounds]
+    return found
 
 
 def _batches(problem: Problem, training: Sequence[Pair], limits: Limits) -> Iterator[list[Candidate]]:
@@ -431,10 +495,10 @@ def _ranked(problem: Problem, training: Sequence[Pair], limits: Limits, memory: 
     yield from (Candidate(predicate, score) for score, predicate in predicates(problem, training, memory)[: limits.predicates])
 
 
-def candidates(problem: Problem, training: Sequence[Pair], held_out: Sequence[Pair], limits: Limits) -> Iterator[Candidate]:
+def candidates(problem: Problem, training: Sequence[Pair], held_out: Sequence[Pair], limits: Limits, given: Given | None = None) -> Iterator[Candidate]:
     """Graphs in the order they should be tried, including the rejected ones."""
     seen: dict[tuple[Edge, ...], str] = {}
-    for candidate in _proposals(problem, training, limits):
+    for candidate in _proposals(problem, training, limits, given):
         if candidate.graph is not None and candidate.usable:
             if candidate.graph.edges in seen:
                 candidate.outcome = f"rejected: same graph as {seen[candidate.graph.edges]}"

@@ -144,7 +144,7 @@ def busy(function):
 
 KINDS = {
     "strict": ("entry", "exits", "fault", "safety", "coverage", "preservation", "frame", "output", "rank"),
-    "historical": ("entry", "exits", "fault", "stack", "safety", "coverage", "preservation", "frame", "output", "rank"),
+    "historical": ("entry", "exits", "fault", "trap", "stack", "safety", "coverage", "preservation", "frame", "output", "rank"),
 }
 
 
@@ -537,8 +537,9 @@ REASONS = {
     "gap": "18446744073709551616 is not a signed 64-bit distance",
     "empty": "the contract has no output",
     "zero": "entry-output needs sat and got unsat",
+    "signal": "there are no two results on this input, because the left function is stopped by SIGSEGV",
+    "waived": "output-e0-7 has 'after e0, at end: R preserves bits 8 to 63 of rbx' for its purpose, but the index says",
 }
-
 
 #: Proofs about a wrong reading of the machine code (R6, and one encoding of MOVSS).
 MISREAD = {"fault-x86", "movss-x86"}
@@ -547,14 +548,15 @@ STORED = {p.parent.name for p in ONCE.glob("*/manifest.json")}
 
 @pytest.mark.parametrize("name", sorted(STORED - MISREAD))
 def test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason(bitwuzla, name):
-    """The checker of the first four pull requests accepted all of these. ``accepted_once/make.py`` made them with it."""
+    """The checker of the first four pull requests accepted these. The scripts in ``accepted_once`` made them with it."""
     report = recheck(ONCE / name, bitwuzla)
     assert not report.accepted
     assert any(REASONS[name.rpartition("-")[0]] in problem for problem in report.problems), report.problems
 
 
 def test_every_reason_has_a_toy_and_machine_code():
-    assert {f"{reason}-{kind}" for reason in REASONS for kind in ("toy", "x86")} == STORED - MISREAD
+    """No processor runs a toy, so none can show that a signal stops it. And the registers of a toy have no parts."""
+    assert {f"{reason}-{kind}" for reason in REASONS for kind in ("toy", "x86")} - {"signal-toy", "waived-toy"} == STORED - MISREAD
 
 
 @pytest.mark.parametrize("name", sorted(MISREAD))

@@ -288,9 +288,7 @@ def _asked_the_right_question(request: Mapping) -> None:
     """Hold a request against the comparison. The contract, the inputs and the pinned image say what it had to be, and the records do not."""
     name = request["case"]
     _need(name in contracts.names(), f"there is no comparison {name!r}")
-    case = contracts.contract(name)
-    asked = request["contract"]
-    _need((asked["version"], asked["sha256"]) == (case.version, case.digest), "the run was about another contract than the one of this comparison")
+    _need(contracts.recorded(name, request["contract"]), "the run was about another contract than the one of this comparison")
     _need(request["command"] == contracts.reference_command(name), "the command is not the one that the contract calls for")
     _need(request["search"] == contracts.search(name).effective(), "the settings of the search are not the ones for this comparison")
     _need(request["inputs"] == digests(name), "the run loaded other files than the ones that belong to the case")
@@ -437,6 +435,16 @@ def _judge_early(request: Mapping, files: Mapping[str, bytes]) -> dict:
 # ------------------------------------------------------------------ the ledger
 
 
+def _since(name: str, identity: Mapping) -> dict:
+    """Which contract the comparison has today, and which rules it puts into other words than the one that a run was made for."""
+    if name not in contracts.names():
+        return {}
+    then, now = contracts.recorded(name, identity), contracts.contract(name)
+    if then in (None, now):
+        return {}
+    return {"contract today": {"version": now.version, "sha256": now.digest}, "reworded since": contracts.reworded(then, now)}
+
+
 def entry(files: Mapping[str, bytes], packed: bytes) -> dict:
     """The row of the ledger for one sealed launch."""
     request = json.loads(files["request.json"])
@@ -447,6 +455,7 @@ def entry(files: Mapping[str, bytes], packed: bytes) -> dict:
         "case": name,
         "series": request["series"],
         "contract": request["contract"],
+        **_since(name, request["contract"]),
         **found,
         "inputs": request["inputs"],
         "identity sha256": _sha256(files.get("identity", b"")),

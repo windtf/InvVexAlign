@@ -2,14 +2,16 @@
 #
 # before    the commit that had the fault
 # repaired  the commits with the repair
+# at        the commit with the repair and the tests as they are used here. Without it, these are today's.
 # tests     what tools/review.py runs on both sides
-# take      today's files that the old commit needs to run them
+# take      files of the repaired side that the old commit needs to run them
 # control   tests that have to pass on both sides
 
 [R1]
 title = "A changed label can hide an open question of a proof"
 before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
 repaired = ["d8ce33280975a1e5ad47f334475c20d789712a99b0762f9fa994e6df2111b92b"]
+at = "722acaf62d596bc5aea011aec7b0e2652861e7a61f58f4436e0dd102083f1142"
 tests = [
     "tests/test_recheck.py::test_no_label_makes_two_different_results_equal",
     "tests/test_recheck.py::test_an_open_question_stays_open_whatever_it_is_called",
@@ -37,6 +39,7 @@ control = [
 title = "A distance outside 64 bits makes a wrong shortcut about memory look proved"
 before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
 repaired = ["c3f6a697206b3ba9da837a7bff457bcd41c6d9f6477b829e5614f6cef5d7418b"]
+at = "722acaf62d596bc5aea011aec7b0e2652861e7a61f58f4436e0dd102083f1142"
 tests = [
     "tests/test_layout.py",
     "tests/test_recheck.py::test_no_layout_makes_another_order_the_same",
@@ -54,6 +57,7 @@ control = ["tests/test_recheck.py::test_the_same_order_in_other_registers_is_a_p
 title = "A contract without anything to compare is accepted"
 before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
 repaired = ["5482b81a46ee324b5deb16c6bb31cedcfa2c403a8fbc0c079d6db897bf39bb7b"]
+at = "722acaf62d596bc5aea011aec7b0e2652861e7a61f58f4436e0dd102083f1142"
 tests = [
     "tests/test_contract.py::test_without_an_output_nothing_is_proved",
     "tests/test_contract.py::test_a_buffer_that_is_always_empty_shows_nothing",
@@ -83,6 +87,7 @@ control = [
 title = "A run without evidence counts, and its case is skipped"
 before = "6715c34d849e34cf45ea2be519541976ac62a72dc17ab0b9a3a86b1c0cedcef0"
 repaired = ["6da4177"]
+at = "c267ee136e469983d65c87ee70044f4b79bcffcc63f2566afce65ceb947993e6"
 tests = ["tests/test_parity_forged.py"]
 take = ["tests/test_parity_forged.py"]
 control = [
@@ -94,6 +99,7 @@ control = [
 title = "A record of the authors' checker can agree with itself and answer another question"
 before = "74224ece8398730627d2ef8aa97d849ec65e33e8638b88e6d2f65768a658d3a7"
 repaired = ["8d7f66750995f41a0952f8ea128c50327379c63f44e7db0fa29f5ca0637cd0ad"]
+at = "d3211a49a25304331592a128f3675e40243de129216d1ee4830948813c92b4aa"
 tests = ["tests/test_parity_checker.py"]
 take = ["tests/test_parity_checker.py", "parity/success.py"]
 control = ["tests/test_parity_checker.py::test_the_real_run_counts"]
@@ -102,6 +108,7 @@ control = ["tests/test_parity_checker.py::test_the_real_run_counts"]
 title = "A load from constant memory loses its alignment fault"
 before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
 repaired = ["723783eaa03023f8ff5e9dd49c8993986eef2cf170353e868bb7c20f666dfa1f"]
+at = "722acaf62d596bc5aea011aec7b0e2652861e7a61f58f4436e0dd102083f1142"
 tests = ["tests/test_constants.py", "tests/test_recheck.py::test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again[fault-x86]"]
 take = [
     "tests/test_constants.py", "tests/test_recheck.py", "tests/evidence.py", "tests/accepted_once",
@@ -113,10 +120,37 @@ control = [
     "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor[any_zeros_1]",
 ]
 
+[R7]
+title = "A fault on one side counts as a difference"
+before = "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25"
+repaired = ["2b9438b"]
+at = "58b73f43c04eb061383610bb3a2730cb0db75b6f749d271cbda9a548db76b619"
+tests = [
+    "tests/test_faults.py::test_they_end_alike",
+    "tests/test_faults.py::test_a_fault_on_one_side_decides_nothing",
+    "tests/test_faults.py::test_but_it_is_kept_as_a_finding",
+    "tests/test_faults.py::test_a_fault_hides_no_difference_on_another_input",
+    "tests/test_faults.py::test_a_run_without_an_end_is_no_difference_to_a_fault",
+    "tests/test_faults.py::test_a_fault_in_every_test_is_no_proof",
+    "tests/test_faults.py::test_a_strict_contract_allows_no_fault",
+    "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[signal-x86]",
+]
+take = [
+    "tests/test_faults.py", "tests/test_recheck.py", "tests/evidence.py", "tests/accepted_once",
+    "fixtures/build.py", "fixtures/manifest.json", "fixtures/build/*/order.*",
+]
+control = [
+    "tests/test_faults.py::test_they_end_alike",
+    "tests/test_faults.py::test_a_fault_hides_no_difference_on_another_input[the bytes after those]",
+    "tests/test_faults.py::test_a_fault_hides_no_difference_on_another_input[the remainder]",
+    "tests/test_faults.py::test_a_run_without_an_end_is_no_difference_to_a_fault",
+]
+
 [R8]
 title = "A run on the processor has no list of its loads and stores"
 before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
 repaired = ["6e378a22ce255603fa4f135b9b4f01b0b6ff918526e805bd31eb39410892cf33"]
+at = "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f"
 tests = ["tests/test_unseen.py"]
 take = ["tests/test_unseen.py", "fixtures/build.py", "fixtures/manifest.json", "fixtures/src/unseen.c", "fixtures/build/*/unseen.*"]
 control = [
@@ -126,10 +160,59 @@ control = [
     "tests/test_unseen.py::test_what_the_lifter_overlooked_is_noticed[loads_twice_as_much-unicorn]",
 ]
 
+[R8-AVX]
+title = "Nobody checks what code with AVX loads and stores"
+before = "93356de190891d55b7e6f3c9eae679e24c8791e2d1488e8204bc8e4139c4f1ac"
+repaired = ["5530e02", "3551463"]
+tests = [
+    "tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed",
+    "tests/test_unseen.py::test_only_the_processor_confirms_a_difference_between_functions_with_avx",
+    "tests/test_unseen.py::test_a_load_by_avx_that_the_lifter_overlooked_is_noticed",
+    "tests/test_unseen.py::test_then_the_verdict_stays_open",
+    "tests/test_unseen.py::test_unicorn_reads_the_code_itself_to_see_that_it_is_not_for_it",
+    "tests/test_faults.py::test_the_evidence_lists_every_load_up_to_the_fault",
+]
+take = [
+    "tests/test_unseen.py", "tests/test_faults.py", "fixtures/build.py", "fixtures/manifest.json",
+    "fixtures/build/*/unseen.*", "fixtures/build/*/faults.*",
+]
+control = ["tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed"]
+
+[R9]
+title = "A result in one byte gives up the whole register"
+before = "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25"
+repaired = ["89ceddc"]
+tests = [
+    "tests/test_places.py::test_a_byte_as_the_result_does_not_give_up_its_register",
+    "tests/test_places.py::test_equal_functions_are_proved[a byte in rbx, and the rest as it was]",
+    "tests/test_places.py::test_equal_functions_are_proved[a byte in rbx, which is given up]",
+    "tests/test_places.py::test_equal_functions_are_proved[a word in x19, and the rest as it was]",
+    "tests/test_places.py::test_equal_functions_are_proved[a word in v8, and the rest as it was]",
+    "tests/test_places.py::test_what_the_contract_leaves_open_is_not_proved[the right byte in rbx, and the rest is lost]",
+    "tests/test_places.py::test_what_the_contract_leaves_open_is_not_proved[the right word in x19, and the rest is lost]",
+    "tests/test_places.py::test_what_the_contract_leaves_open_is_not_proved[the right word in v8, and the rest is lost]",
+    "tests/test_places.py::test_a_result_as_wide_as_the_register_has_to_say_that_it_is_given_up",
+    "tests/test_places.py::test_the_claim_says_what_a_function_may_change",
+    "tests/test_places.py::test_a_replay_looks_at_the_bits_that_a_result_leaves_alone",
+    "tests/test_recheck.py::test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason[waived-x86]",
+]
+take = [
+    "tests/test_places.py", "tests/test_recheck.py", "tests/evidence.py", "tests/accepted_once",
+    "fixtures/build.py", "fixtures/manifest.json", "fixtures/build/*/order.*", "fixtures/build/*/places.*",
+]
+control = [
+    "tests/test_places.py::test_a_byte_as_the_result_does_not_give_up_its_register[al]",
+    "tests/test_places.py::test_equal_functions_are_proved[a byte in rbx, and the rest as it was]",
+    "tests/test_places.py::test_equal_functions_are_proved[a byte in rbx, which is given up]",
+    "tests/test_places.py::test_equal_functions_are_proved[a word in x19, and the rest as it was]",
+    "tests/test_places.py::test_equal_functions_are_proved[a word in v8, and the rest as it was]",
+]
+
 [MOVSS]
 title = "A move between two registers changes more than the processor does"
 before = "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac"
 repaired = ["65a690f13a2082acddc0e517457645b3263dc811bc4ad184ec75cf4dc4f2605a"]
+at = "722acaf62d596bc5aea011aec7b0e2652861e7a61f58f4436e0dd102083f1142"
 tests = ["tests/test_encodings.py", "tests/test_recheck.py::test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again[movss-x86]"]
 take = [
     "tests/test_encodings.py", "tests/test_recheck.py", "tests/evidence.py", "tests/accepted_once",
@@ -147,6 +230,7 @@ title = "A proof without an alignment is accepted"
 before = "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f"
 also = ["61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56"]
 repaired = ["c2f69e027893e508876946d5b5cc959a2b67ea36eb035c6b2a3616d26f1858f0"]
+at = "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5"
 tests = ["tests/test_r10.py"]
 take = ["tests/test_r10.py", "tests/records.py", "tests/telling.py", "tests/unaligned"]
 control = [
@@ -167,6 +251,7 @@ title = "Two runs on the processor that contradict each other confirm a differen
 before = "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f"
 also = ["61b8c05b7389708ff181c810e3cf0fa1b4a3ae16c1f586068714f11055ddfb56"]
 repaired = ["b5beefb952670c04743d1aca87451d8461bb802181e65feb6e88195bf51386ad"]
+at = "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5"
 tests = ["tests/test_r11.py"]
 take = ["tests/test_r11.py", "tests/records.py", "tests/telling.py", "tests/contradiction"]
 control = [
@@ -186,6 +271,7 @@ repaired = [
     "5a27e04d60925dc0520299b5a00827c038ecf5dd0f445e11952399f83abfac50",
     "21b1531d4a3d8798a49d3d8333662f42a890b4a904471276ab0a4c8aa67d83cb",
 ]
+at = "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5"
 tests = ["tests/test_r12.py"]
 take = ["tests/test_r12.py", "tests/disposable.py", "tests/contrary.py", "tests/records.py", "tests/telling.py", "tests/spying", "tests/unaligned"]
 control = [
@@ -198,6 +284,66 @@ control = [
     "tests/test_r12.py::test_r12_9_a_complete_series_holds_in_a_fresh_checkout",
 ]
 
+# The second review again, for what PR 4 adds: a third format of the evidence, functions with AVX, functions that a signal
+# stops, and packed files on another branch.
+
+[R10-M4]
+title = "A proof without an alignment is accepted, also in the newer evidence"
+before = "68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65"
+repaired = ["54c817790c6f6f414a7032c9878fa05e743a63039b31d021a77e199c0c4b2a5c"]
+tests = ["tests/test_r10.py"]
+take = ["tests/test_r10.py", "tests/records.py", "tests/telling.py", "tests/unaligned"]
+control = [
+    "tests/test_r10.py::test_r10_1_the_reviewers_script[equal]",
+    "tests/test_r10.py::test_r10_1_the_reviewers_script[unequal]",
+    "tests/test_r10.py::test_r10_3_a_way_on_that_the_graph_leaves_out_is_found",
+    "tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-same-whole-a finished proof]",
+    "tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-whole-a finished proof]",
+    "tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[second-loops-historical-whole-a finished proof]",
+    "tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[third-signals-same-historical-whole-a finished proof]",
+    "tests/test_r10.py::test_r10_5_the_writer_turns_down_what_is_no_proof[third-avx-same-whole-a finished proof]",
+    "tests/test_r10.py::test_r10_6_an_intact_proof_is_accepted",
+    "tests/test_r10.py::test_r10_6_the_first_two_proofs_still_hold",
+    "tests/test_r10.py::test_r10_6_an_open_claim_about_termination_stays_open",
+    "tests/test_r10.py::test_r10_6_a_run_without_a_graph_keeps_its_verdict",
+]
+
+[R11-M4]
+title = "Contrary runs on the processor confirm a difference, also with AVX and with signals"
+before = "68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65"
+repaired = ["54c817790c6f6f414a7032c9878fa05e743a63039b31d021a77e199c0c4b2a5c"]
+tests = ["tests/test_r11.py", "tests/test_r11_avx_and_signals.py"]
+take = ["tests/test_r11.py", "tests/test_r11_avx_and_signals.py", "tests/evidence.py", "tests/records.py", "tests/telling.py", "tests/contradiction", "tests/unaligned"]
+control = [
+    "tests/test_r11.py::test_r11_1_a_real_difference_is_confirmed",
+    "tests/test_r11.py::test_r11_1_the_command_calls_it_different",
+    "tests/test_r11.py::test_r11_1_functions_that_are_equal_show_no_difference",
+    "tests/test_r11.py::test_r11_4_without_a_trace_the_evidence_stays_open",
+    "tests/test_r11.py::test_r11_5_the_genuine_evidence_is_confirmed_again",
+    "tests/test_r11_avx_and_signals.py::test_r11_6_a_difference_with_avx_is_confirmed_by_the_processor_alone",
+    "tests/test_r11_avx_and_signals.py::test_r11_1_equal_functions_with_avx_show_no_difference",
+    "tests/test_r11_avx_and_signals.py::test_r11_1_a_fault_on_one_side_is_confirmed",
+]
+
+[R12-M4]
+title = "Collecting can lose the 64 runs, and nobody needs their packed files"
+before = "68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65"
+repaired = [
+    "54c817790c6f6f414a7032c9878fa05e743a63039b31d021a77e199c0c4b2a5c",
+    "e0cfb44cdad7dde0a8d6540aba43a443174957798ce3e100b1e5197cb9dd077d",
+]
+tests = ["tests/test_r12.py", "tests/test_r12_elsewhere.py"]
+take = ["tests/test_r12.py", "tests/test_r12_elsewhere.py", "tests/disposable.py", "tests/contrary.py", "tests/records.py", "tests/telling.py", "tests/spying", "tests/unaligned"]
+control = [
+    "tests/test_r12.py::test_r12_4_the_same_bytes_are_one_run",
+    "tests/test_r12.py::test_r12_5_the_genuine_file_brings_the_credit_back",
+    "tests/test_r12.py::test_r12_6_the_first_run_that_counts_is_the_answer",
+    "tests/test_r12.py::test_r12_7_a_cold_run_is_always_possible",
+    "tests/test_r12.py::test_r12_8_a_run_without_an_answer_is_no_proof",
+    "tests/test_r12.py::test_r12_9_a_complete_series_holds_in_a_fresh_checkout[control]",
+    "tests/test_r12_elsewhere.py::test_r12_1_the_published_files_are_the_reviewed_ones",
+]
+
 # The third review, of 30 December. It calls its findings A to C, and its rows A1, A2 and so on.
 
 [A]
@@ -205,6 +351,7 @@ title = "A saved run can contradict the difference that it should confirm"
 before = "15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42"
 also = ["b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5"]
 repaired = ["76938e7c68ec1d65404a3643196a6d420a69f325a614dc3e1fe46f9d2717824c", "6c89342938f999b615adadef1ef9d10dccf0b9e20ee42b2762f330e9bea13cf5"]
+at = "8a2a17baf8d86e0df0eac897007d53fbafe7e98216be2962cfe26514a245f6c1"
 tests = ["tests/test_saved_witness.py"]
 take = ["tests/test_saved_witness.py", "tests/witness"]
 control = [
@@ -224,7 +371,7 @@ title = "Another file about the same input is forgotten when one file is replaye
 before = "f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f"
 repaired = ["24974643c764c51071bcbf1e1d860f31d9770c777518c3f1919034b95984ac07"]
 tests = ["tests/test_sibling_replay.py"]
-take = ["tests/test_sibling_replay.py", "tests/witness/check_sibling_replay.py"]
+take = ["tests/test_sibling_replay.py", "tests/witness/check_sibling_replay.py", "tests/witness/on_this_version.py"]
 control = [
     "tests/test_sibling_replay.py::test_a5a_the_file_with_the_conflict_stays_in_doubt",
     "tests/test_sibling_replay.py::test_a5a_another_input_is_confirmed_next_to_the_conflict",
@@ -238,6 +385,7 @@ control = [
 title = "The benchmark believes such a difference, too"
 before = "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5"
 repaired = ["76938e7c68ec1d65404a3643196a6d420a69f325a614dc3e1fe46f9d2717824c"]
+at = "8a2a17baf8d86e0df0eac897007d53fbafe7e98216be2962cfe26514a245f6c1"
 tests = ["tests/test_scored_witness.py"]
 take = [
     "tests/test_scored_witness.py", "tests/test_saved_answers.py", "tests/test_saved_witness.py", "tests/witness",
@@ -253,6 +401,7 @@ control = [
 title = "A saved answer earns credit, and keeps a comparison from running"
 before = "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5"
 repaired = ["6870f75013832346df2ee9adb2ab35888d5bc3544cc232e03c16c4540e29d33e"]
+at = "8a2a17baf8d86e0df0eac897007d53fbafe7e98216be2962cfe26514a245f6c1"
 tests = ["tests/test_saved_answers.py"]
 take = [
     "tests/test_saved_answers.py", "tests/witness",
@@ -266,6 +415,7 @@ control = [
 title = "A check passes, and one comparison has nothing to show"
 before = "b56f3b99bc4f0a81fb7b9b7f3a41976812b4a25efbd2852aac7a6899ccc97da5"
 repaired = ["2ffb47c9f579739f328d87e8306b5953a4068bb81694f588f5418497c8525e4b"]
+at = "8a2a17baf8d86e0df0eac897007d53fbafe7e98216be2962cfe26514a245f6c1"
 tests = ["tests/test_requested_scope.py"]
 take = [
     "tests/test_requested_scope.py", "tests/test_saved_answers.py", "tests/witness",
@@ -277,4 +427,59 @@ control = [
     "tests/test_requested_scope.py::test_c5_a_published_file_cannot_be_given_up",
     "tests/test_requested_scope.py::test_c6_a_series_that_asks_for_nothing_is_not_complete",
     "tests/test_requested_scope.py::test_c6_a_larger_request_names_what_is_missing",
+]
+
+[A-M4]
+title = "A saved run can contradict a difference with AVX, or a finding about a signal"
+before = "d5bedb824545c95de61559ce25b6b85d572c57319997430318e99fd5f6b143fc"
+repaired = ["b1b69a73aeaa1c1bef0b0c7a197e9bb2b8d76d3384f5aa209b5136b5de1e80a1"]
+tests = ["tests/test_saved_witness_avx_and_signals.py"]
+take = [
+    "tests/test_saved_witness_avx_and_signals.py", "tests/test_saved_witness.py", "tests/witness",
+    "tests/disposable.py", "tests/evidence.py", "tests/records.py", "tests/telling.py",
+]
+control = [
+    "tests/test_saved_witness_avx_and_signals.py::test_a1_the_intact_witness_holds",
+    "tests/test_saved_witness_avx_and_signals.py::test_a2_with_avx_one_bit_of_the_only_witness",
+]
+
+[A5-M4]
+title = "Another file about the same input is forgotten, also with AVX and with signals"
+before = "012ca5450bf35d83596b5d6ee3c166d81acaf98acfaf294ba92a34199c7fee8b"
+repaired = ["57e1a64bf53bb1f7eafedde0a79f7188e8367c65f208e34d40b220dde9d53a69"]
+tests = ["tests/test_sibling_replay_avx_and_signals.py"]
+take = ["tests/test_sibling_replay_avx_and_signals.py", "tests/test_sibling_replay.py", "tests/witness/check_sibling_replay.py"]
+control = [
+    "tests/test_sibling_replay_avx_and_signals.py::test_a5a_a_conflict_about_a_signal_stands_against_a_claim",
+    "tests/test_sibling_replay_avx_and_signals.py::test_a5a_another_input_is_confirmed_next_to_the_conflict",
+    "tests/test_sibling_replay_avx_and_signals.py::test_a5b_a_partial_record_changes_nothing",
+]
+
+[B-M4]
+title = "A saved answer closes an open claim of a proof"
+before = "d5bedb824545c95de61559ce25b6b85d572c57319997430318e99fd5f6b143fc"
+repaired = ["b1b69a73aeaa1c1bef0b0c7a197e9bb2b8d76d3384f5aa209b5136b5de1e80a1"]
+tests = ["tests/test_saved_answers_elsewhere.py"]
+take = [
+    "tests/test_saved_answers_elsewhere.py", "tests/test_r12_elsewhere.py", "tests/test_r12.py",
+    "tests/disposable.py", "tests/contrary.py", "tests/records.py", "tests/telling.py", "tests/spying", "tests/unaligned",
+]
+control = [
+    "tests/test_saved_answers_elsewhere.py::test_the_ledger_is_the_one_that_the_review_names",
+    "tests/test_saved_answers_elsewhere.py::test_b5_a_record_is_no_substitute_for_evidence_that_nobody_can_get",
+    "tests/test_saved_answers_elsewhere.py::test_c1_a_check_without_any_evidence_names_all_64_comparisons",
+]
+
+[B-CLAIM]
+title = "A saved answer about a case file gives credit"
+before = "1f89bfed344d86586c7e66376627196df9ac6395c0a87d4d157188956ceab2f8"
+repaired = ["031d813f9fe533435a00e433aa41d7958cbafd9157318f86090d0c3a2e50c7e4"]
+tests = ["tests/test_saved_claim.py"]
+take = [
+    "tests/test_saved_claim.py", "tests/test_saved_answers.py", "tests/witness",
+    "tests/test_r12.py", "tests/disposable.py", "tests/contrary.py", "tests/records.py", "tests/telling.py", "tests/spying", "tests/unaligned",
+]
+control = [
+    "tests/test_saved_claim.py::test_b_the_solver_says_yes_again_for_the_real_case_file",
+    "tests/test_saved_claim.py::test_b_a_decision_reads_no_other_saved_answer",
 ]

@@ -24,7 +24,7 @@ import signal
 import struct
 import subprocess
 import tempfile
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import BinaryIO
 
@@ -71,11 +71,28 @@ class Finished:
     #: Every byte on a writable page that is not what it was, by address.
     changed: Mapping[int, int] = field(default_factory=dict)
     signal: int = 0
+    #: On x86-64, the instruction that a signal is about, the processor's own number for the
+    #: exception, and the address that a missing page is about.
+    at: int = 0
+    trap: int = -1
+    missing: int = 0
+
+    @property
+    def where(self) -> str:
+        if self.trap < 0:
+            return ""
+        return f" at {self.at:#x}, exception {self.trap}{f' for the address {self.missing:#x}' if self.trap == _PAGE_FAULT else ''}"
+
+    @property
+    def ended(self) -> str:
+        if self.signal < 0:
+            return "did not come back in time"
+        return f"was ended by signal {self.signal}{self.where}" if self.signal else "returned"
 
     def differs(self, other: Finished) -> str:
         """The first thing in which another run of the same code from the same state ended differently, or nothing."""
-        if self.signal != other.signal:
-            return f"it {_ended(self.signal)} the first time, and it {_ended(other.signal)} the second time"
+        if (self.signal, self.where) != (other.signal, other.where):
+            return f"it {self.ended} the first time, and it {other.ended} the second time"
         for name in (name for name in self.registers if self.registers[name] != other.registers.get(name)):
             return f"{name} was {self.registers[name]:#x} the first time and {other.registers.get(name, 0):#x} the second time"
         if self.flags != other.flags:
@@ -85,12 +102,6 @@ class Finished:
             if a != b:
                 return f"the byte at {address:#x} was {a} the first time and {b} the second time"
         return "" if self == other else "the two runs left different registers behind"
-
-
-def _ended(number: int) -> str:
-    if number < 0:
-        return "did not come back in time"
-    return f"was ended by signal {number}" if number else "returned"
 
 
 def runner(isa: str) -> tuple[str, ...]:
@@ -137,6 +148,7 @@ def call(
     start: int,
     stop: int,
     *,
+    before: Collection[int] = (),
     flags: int = 0,
     control: int | None = None,
     seconds: float = 20,
@@ -144,21 +156,24 @@ def call(
 ) -> Finished:
     """Jump to ``start`` with these registers, and stop when control reaches ``stop``.
 
+    If there are instructions to stop ``before``, then only these count, and ``stop`` does not matter.
     ``flags`` are the condition flags as RFLAGS or NZCV has them, and ``control`` is the value
     of MXCSR or FPCR. On AArch64, x17 always holds ``start``: something has to. A ``tracer``
     gets the process while it waits just before that jump, and has to let it go in the end.
     """
     command, stub = runner(isa), _STUBS[isa]
     pages = _Pages(areas)
-    ours, watched = pages.free(3 * PAGE, stop), pages.writable()
+    ours, watched = pages.free(3 * PAGE + stub.spare, start if before else stop), pages.writable()
     data = ours + 2 * PAGE
-    pages.place(stop, stub.bridge(stop, ours + PAGE), READ | EXECUTE)
-    code = stub.code(ours, data, start, pages.runs(), watched, tracer is not None)
+    for place in before:
+        pages.place(place, stub.mark(place, ours + PAGE), READ | EXECUTE)
+    if not before:
+        pages.place(stop, stub.bridge(stop, ours + PAGE), READ | EXECUTE)
+    code = stub.code(ours, data, start, pages.runs(), watched, marks=bool(before), traced=tracer is not None)
     state = stub.state(data, registers, flags, stub.control if control is None else control)
-    output = _execute(command, _executable(ours, stub.machine, [(ours, code, READ | EXECUTE), (data, state, READ | WRITE)], pages), seconds, tracer)
-    if isinstance(output, int):
-        return Finished(signal=output)
-    return stub.read(output, pages, watched)
+    parts = [(ours, code, READ | EXECUTE, 0), (data, state, READ | WRITE, stub.spare)]
+    output = _execute(command, _executable(ours, stub.machine, parts, pages), seconds, tracer)
+    return output if isinstance(output, Finished) else stub.read(output, pages, watched)
 
 
 # --------------------------------------------------------------------- memory
@@ -214,14 +229,17 @@ class _Pages:
 _CONTENTS = 4 * PAGE
 
 
-def _executable(entry: int, machine: int, ours: Sequence[tuple[int, bytes, int]], pages: _Pages) -> bytes:
-    """An ELF file that a new process starts from. Only our own pages are segments: our code maps the others."""
+def _executable(entry: int, machine: int, ours: Sequence[tuple[int, bytes, int, int]], pages: _Pages) -> bytes:
+    """An ELF file that a new process starts from. Only our own pages are segments: our code maps the others.
+
+    Each part has an address, contents, access rights, and a number of bytes that follow and start as zero.
+    """
     header = b"\x7fELF\x02\x01\x01".ljust(16, b"\0") + struct.pack("<HHIQQQIHHHHHH", 2, machine, 1, entry, 64, 0, 0, 64, 56, len(ours) + 1, 0, 0, 0)
     header += struct.pack("<IIQQQQQQ", 0x6474E551, READ | WRITE, 0, 0, 0, 0, 0, 16)  # an ordinary stack, which nothing uses
     body = b""
-    for address, data, access in ours:
+    for address, data, access, spare in ours:
         data = data.ljust(-(-len(data) // PAGE) * PAGE, b"\0")
-        header += struct.pack("<IIQQQQQQ", 1, access, PAGE + len(body), address, address, len(data), len(data), PAGE)
+        header += struct.pack("<IIQQQQQQ", 1, access, PAGE + len(body), address, address, len(data), len(data) + spare, PAGE)
         body += data
     return (header.ljust(PAGE, b"\0") + body).ljust(_CONTENTS, b"\0") + pages.image()
 
@@ -242,6 +260,10 @@ def _noise(first: int) -> bytes:
 _FOUND = 1024
 #: The exit statuses that say that some address is not free, and that the kernel lets nobody trace this process.
 _NO_ROOM, _NO_TRACE = 77, 78
+#: What is added to the number of a signal that our own code has caught, to make an exit status.
+_CAUGHT = 100
+#: The number that x86-64 has for an access to a page that is not there, or not for this.
+_PAGE_FAULT = 14
 #: How many processes get a try. Linux gives each one a stack and a vDSO at random places, and rarely at one that the run needs.
 _STARTS = 5
 
@@ -257,6 +279,8 @@ class _Stub:
     vector_size: int
     #: What the control register holds when a program starts.
     control: int
+    #: Bytes behind our data page for a stack that signals can use.
+    spare = 0
 
     @property
     def at_vectors(self) -> int:
@@ -298,8 +322,10 @@ class _Stub:
                 at += PAGE
         return Finished(registers, flags, changed)
 
-    def code(self, ours: int, data: int, start: int, runs: Sequence[tuple[int, int, int]], writable: Sequence[tuple[int, int]], traced: bool) -> bytes:
-        """Two pages: how a run begins, and what happens when it comes back."""
+    def code(
+        self, ours: int, data: int, start: int, runs: Sequence[tuple[int, int, int]], writable: Sequence[tuple[int, int]], *, marks: bool, traced: bool
+    ) -> bytes:
+        """Two pages: how a run begins, and what happens when it comes back, or reaches a mark."""
         maps, offset = b"", _CONTENTS
         for first, last, access in runs:
             size = (last - first) * PAGE
@@ -307,7 +333,7 @@ class _Stub:
             maps += self.map(first * PAGE, size, access & WRITE | access >> 2 | (access & EXECUTE) << 2, offset)
             offset += size
         maps += self.wait() if traced else b""
-        begin, end = self.begin(ours, data, start, maps), self.end(ours + PAGE, data, [(data + _FOUND, self.size), *writable])
+        begin, end = self.begin(ours, data, start, maps), self.end(ours + PAGE, data, [(data + _FOUND, self.size), *writable], marks)
         if max(len(begin), len(end)) > PAGE:
             raise Unavailable("there are too many separate areas of memory")
         return begin.ljust(PAGE, b"\0") + end
@@ -323,12 +349,16 @@ class _Stub:
     def begin(self, here: int, data: int, start: int, maps: bytes) -> bytes:
         raise NotImplementedError
 
-    def end(self, here: int, data: int, writable: Sequence[tuple[int, int]]) -> bytes:
+    def end(self, here: int, data: int, writable: Sequence[tuple[int, int]], marks: bool) -> bytes:
         raise NotImplementedError
 
     def bridge(self, stop: int, end: int) -> bytes:
         """What lies at the return address."""
         raise NotImplementedError
+
+    def mark(self, place: int, end: int) -> bytes:
+        """What takes the place of an instruction to stop before. It is no longer than the shortest one."""
+        return self.bridge(place, end)
 
 
 class _X86(_Stub):
@@ -338,15 +368,27 @@ class _X86(_Stub):
     vectors = tuple(f"ymm{n}" for n in range(16))
     vector_size = 32
     control = 0x1F80
+    spare = 8 * PAGE
     #: A small stack of our own grows down from the middle of the page, and the last word points to it.
-    _scratch, _pointer = 3072, PAGE - 8
+    #: Between them is what the kernel wants to know: what to do with a signal, on which stack, and where fs and gs start.
+    _scratch, _action, _signals, _segments, _pointer = 3072, 3200, 3264, 3328, PAGE - 8
+    #: Our code for signals is at the end of its page. It gets these: SIGILL, SIGTRAP, SIGBUS, SIGFPE and SIGSEGV.
+    _handler, _caught = PAGE - 96, (4, 5, 7, 8, 11)
 
     def state(self, address: int, registers: Mapping[str, int], flags: int, control: int) -> bytes:
         found = super().state(address, registers, flags | 2, control)
+        # A handler, SA_SIGINFO | SA_ONSTACK | SA_RESTORER, a way back that is never used, and no signals to hold back.
+        action = struct.pack("<QQQQ", address - PAGE + self._handler, 0x0C000004, address, 0)
+        found = found.ljust(self._action, b"\0") + action
+        found = found.ljust(self._signals, b"\0") + struct.pack("<QQQ", address + PAGE, 0, self.spare)
+        found = found.ljust(self._segments, b"\0") + struct.pack("<QQ", registers.get("fs", 0), registers.get("gs", 0))
         return found.ljust(self._pointer, b"\0") + struct.pack("<Q", address + self._scratch)
 
     def bridge(self, stop: int, end: int) -> bytes:
         return b"\xff\x25\0\0\0\0" + struct.pack("<Q", end)  # jmp [rip]
+
+    def mark(self, place: int, end: int) -> bytes:
+        return b"\xcc"  # int3, which is a SIGTRAP
 
     def map(self, address: int, size: int, access: int, offset: int) -> bytes:
         call = b"\x48\xbf" + struct.pack("<Q", address) + b"\xbe" + struct.pack("<I", size) + b"\xba" + struct.pack("<I", access)
@@ -361,6 +403,14 @@ class _X86(_Stub):
     def begin(self, here: int, data: int, start: int, maps: bytes) -> bytes:
         code, rsp = _X86Code(here), self.general.index("rsp")
         code.out += maps
+        code.out += b"\x48\xbf" + struct.pack("<Q", data + self._signals) + b"\x31\xf6\xb8\x83\0\0\0\x0f\x05"  # sigaltstack(rdi, 0)
+        for number in self._caught:
+            # rt_sigaction(number, rsi, 0, 8)
+            code.out += b"\xbf" + struct.pack("<I", number) + b"\x48\xbe" + struct.pack("<Q", data + self._action)
+            code.out += b"\x31\xd2\x41\xba\x08\0\0\0\xb8\x0d\0\0\0\x0f\x05"
+        for place, what in ((self._segments, 0x1002), (self._segments + 8, 0x1001)):
+            code.general(0x8B, self.general.index("rsi"), data + place)
+            code.out += b"\xbf" + struct.pack("<I", what) + b"\xb8\x9e\0\0\0\x0f\x05"  # arch_prctl(ARCH_SET_FS or ARCH_SET_GS, rsi)
         target = here + PAGE - 8
         code.at(b"\x0f\xae", 2, data + self.at_control)  # ldmxcsr
         for n in range(16):
@@ -373,7 +423,7 @@ class _X86(_Stub):
         code.at(b"\xff", 4, target)  # jmp [...]
         return bytes(code.out).ljust(PAGE - 8, b"\xcc") + struct.pack("<Q", start)
 
-    def end(self, here: int, data: int, writable: Sequence[tuple[int, int]]) -> bytes:
+    def end(self, here: int, data: int, writable: Sequence[tuple[int, int]], marks: bool) -> bytes:
         code, found = _X86Code(here), data + _FOUND
         for n in range(16):
             code.general(0x89, n, found + 8 * n)
@@ -387,7 +437,15 @@ class _X86(_Stub):
             # write(1, address, size)
             code.out += b"\xb8\x01\0\0\0\xbf\x01\0\0\0\x48\xbe" + struct.pack("<Q", address) + b"\xba" + struct.pack("<I", size) + b"\x0f\x05"
         code.out += b"\xb8\xe7\0\0\0\x31\xff\x0f\x05"  # exit_group(0)
-        return bytes(code.out)
+        if len(code.out) > self._handler:
+            raise Unavailable("there are too many separate areas of memory")
+        # When a signal comes: write(1, rdx + 168, 56) and exit_group(_CAUGHT + edi). At rdx, the kernel has put all registers.
+        caught = b"\x89\xfb\x48\x8d\xb2\xa8\0\0\0\xbf\x01\0\0\0\xba\x38\0\0\0\xb8\x01\0\0\0\x0f\x05"
+        caught += b"\x8d\x7b" + bytes([_CAUGHT]) + b"\xb8\xe7\0\0\0\x0f\x05"
+        if marks:  # a SIGTRAP is one of them. Then rt_sigreturn puts all registers back, but goes to the start of this page.
+            back = b"\x48\xb8" + struct.pack("<Q", here) + b"\x48\x89\x82\xa8\0\0\0\x58\xb8\x0f\0\0\0\x0f\x05"
+            caught = b"\x83\xff\x05\x75" + bytes([len(back)]) + back + caught
+        return bytes(code.out).ljust(self._handler, b"\0") + caught
 
 
 class _X86Code:
@@ -447,7 +505,7 @@ class _Arm(_Stub):
         out.append(0xD61F0000 | 17 << 5)  # br x17
         return struct.pack(f"<{len(out)}I", *out).ljust(PAGE - 8, b"\0") + struct.pack("<Q", start)
 
-    def end(self, here: int, data: int, writable: Sequence[tuple[int, int]]) -> bytes:
+    def end(self, here: int, data: int, writable: Sequence[tuple[int, int]], marks: bool) -> bytes:
         distance = data + _FOUND - (here + 4)
         out = [0xD51BD040, 0x10000000 | (distance & 3) << 29 | (distance >> 2 & 0x7FFFF) << 5]  # msr tpidr_el0, x0; adr x0, ...
 
@@ -484,7 +542,7 @@ _STUBS: Mapping[str, _Stub] = {"x86_64": _X86(), "aarch64": _Arm()}
 Tracer = Callable[["subprocess.Popen[bytes]"], None]
 
 
-def _execute(command: Sequence[str], image: bytes, seconds: float, tracer: Tracer | None) -> bytes | int:
+def _execute(command: Sequence[str], image: bytes, seconds: float, tracer: Tracer | None) -> bytes | Finished:
     """What the new process writes, or the signal that stopped it."""
     with tempfile.TemporaryDirectory(prefix="invexalign-") as folder:
         path = pathlib.Path(folder) / "run"
@@ -500,18 +558,21 @@ def _execute(command: Sequence[str], image: bytes, seconds: float, tracer: Trace
                 if done.returncode != _NO_ROOM:
                     break
         except subprocess.TimeoutExpired:
-            return -1
+            return Finished(signal=-1)
         except OSError as problem:
             raise Unavailable(f"the system does not start this process: {problem.strerror}") from problem
     if done.returncode == _NO_ROOM:
         raise Unavailable(f"some address that the function needs is taken{' by the emulator' if command else ''}")
     if done.returncode == _NO_TRACE and tracer:
         raise Unavailable("the kernel lets nobody trace a process here")
+    if done.returncode - _CAUGHT in _X86._caught and len(done.stdout) == 7 * 8:
+        at, _, _, _, trap, _, missing = struct.unpack("<7Q", done.stdout)
+        return Finished(signal=done.returncode - _CAUGHT, at=at, trap=trap, missing=missing)
     if done.returncode > 128 and command:  # how `setarch` and QEMU pass on a signal
-        return done.returncode - 128
+        return Finished(signal=done.returncode - 128)
     if done.returncode > 0:
         raise Garbled(f"the new process ended with status {done.returncode} {done.stderr.decode(errors='replace').strip()[:200]}".rstrip())
-    return done.stdout if done.returncode == 0 else -done.returncode
+    return done.stdout if done.returncode == 0 else Finished(signal=-done.returncode)
 
 
 def _follow(command: Sequence[str], contents: BinaryIO, seconds: float, tracer: Tracer) -> subprocess.CompletedProcess[bytes]:

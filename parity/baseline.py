@@ -17,6 +17,10 @@ proof holds under the old contract, and the record names an input that it leaves
 
 A second run on a contract that the old tool does accept shows the first instruction that stops
 it. That is a diagnosis. It says nothing about the theorem, and its verdict never counts.
+
+The old tool gives up a question after 20 seconds. On a machine with much else to do that happens
+to questions that it can answer. So ``--check`` runs a comparison again, twice at the most, if that is
+all that is different from the record. Every other difference is one at once.
 """
 
 from __future__ import annotations
@@ -40,6 +44,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 REVISION = json.loads((HERE / "frozen.json").read_text())["revisions"]["before"]["id"]
 RESULTS = HERE / "baseline" / "before.json"
 SECONDS_PER_QUERY = 20
+#: How often ``--check`` runs a comparison at the most, as long as a question runs out of time that had an answer before.
+TRIES = 3
 UNREPRESENTABLE = "contract_unrepresentable"
 
 #: Names of the parameters in the old case files, and the registers that hold them.
@@ -178,6 +184,12 @@ def essence(said):
     return re.sub(r"^all \d+ obligations hold$", "all obligations hold", said) if isinstance(said, str) else said
 
 
+def late(row: dict, saved: dict) -> bool:
+    """Whether a run differs from the record because a question got no answer in time."""
+    reasons = [row["reason"], row.get("diagnosis on another contract", {}).get("reason", "")]
+    return essence(row) != essence(saved) and any("(time limit of " in reason for reason in reasons)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("names", nargs="*", metavar="CASE")
@@ -190,14 +202,18 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as scratch:
         old_source(pathlib.Path(scratch))
         rows, tools = run(options.names or contracts.names())
+        saved = json.loads(RESULTS.read_text())["cases"] if options.check else {}
+        for _ in range(TRIES - 1):
+            if not (again := [name for name in saved if name in rows and late(rows[name], saved[name])]):
+                break
+            print(f"baseline: a question ran out of time in {', '.join(again)}, so this is run again")
+            rows |= run(again)[0]
     if options.record:
         found = {"schema": 3, "revision": REVISION, "versions": tools, "seconds per query": SECONDS_PER_QUERY, "cases": rows}
         RESULTS.write_text(json.dumps(found, indent=1) + "\n")
-    if options.check:
-        saved = json.loads(RESULTS.read_text())["cases"]
-        if other := [name for name in rows if essence(rows[name]) != essence(saved[name])]:
-            print(f"baseline: other than recorded: {', '.join(other)}")
-            return 1
+    if other := [name for name in rows if options.check and essence(rows[name]) != essence(saved[name])]:
+        print(f"baseline: other than recorded: {', '.join(other)}")
+        return 1
     return 0
 
 

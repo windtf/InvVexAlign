@@ -11,7 +11,8 @@ import report
 import series
 
 REAL = checker.ledger()
-FROZEN = series.now("m3")
+SERIES = candidate.PLAN["series"]
+FROZEN = series.now(SERIES)
 
 
 @pytest.fixture(autouse=True)
@@ -40,7 +41,7 @@ def standing(monkeypatch):
         for row in rows:
             answers.setdefault(row["comparison"], []).append((row["attempt"], row["budget"], row))
         decisions = {name: candidate.decision(name, FROZEN, answers.get(name, [])) for name in FROZEN["comparisons"]}
-        head = {"series": "m3", "requested": FROZEN["requested"], "published in": None, "checked by": None, "problems": []}
+        head = {"series": SERIES, "requested": FROZEN["requested"], "published in": None, "checked by": None, "problems": []}
         monkeypatch.setattr(report, "series_now", lambda: {**head, "attempts": list(rows), "decisions": decisions})
         return report.data()
 
@@ -49,9 +50,18 @@ def standing(monkeypatch):
 
 def a_run(name, verdict=None, number=1, **facts):
     """A run of today's tool as the judge describes it."""
-    answer = {"state": "finished", "verdict": verdict, "reason": "", "claims": ["equivalence"], "assistance": "automatic", "obligations": 80} if verdict else {}
+    claims = {"claims": ["equivalence", "safety", "termination"] if verdict == "EQUIVALENT" else [], "open": {}}
+    answer = {"state": "finished", "verdict": verdict, "reason": "", **claims, "assistance": "automatic", "obligations": 80} if verdict else {}
+    answer |= {"abstract operations": []} if verdict else {}
+    answer |= {"authors' claim": "follows"} if verdict == "EQUIVALENT" else {}
     used = {"wall seconds": 12.2}
     return {"attempt": f"2027010{number}T000000Z-{name}-m3", "comparison": name, "budget": "standard", "used": used, **answer, **facts}
+
+
+def today(page, name):
+    """What the page says about today's tool in the row of a comparison: its answer, and the two claims besides."""
+    (line,) = re.findall(rf"^\| {re.escape(name)}(?: \\\*)? \|.*\|$", page, re.MULTILINE)
+    return [cell.strip() for cell in line.strip("|").split("|")][4:]
 
 
 def main_run(name, **facts):
@@ -73,6 +83,32 @@ def test_every_comparison_has_one_row_with_the_same_facts_on_the_page():
         assert (cells[2] == "not run yet") == (row["reference"]["state"] == "not_run")
         assert cells[3] == {"EQUIVALENT": "proved under the old contract"}.get(row["before"]["outcome"], cells[3])
         assert (cells[3] == "proved") == (row["id"] in found["before"]["proved"])
+
+
+def test_help_purpose_and_meaning_are_facts_of_their_own():
+    """Whether the search had help, whether the contract is the authors' or stands in for it, and which operations have no meaning in the proof."""
+    rows = {row["id"]: row for row in report.data()["rows"]}
+    assert {row["now"]["assistance"] for row in rows.values()} == {"automatic"}
+    assert {row["contract"]["profile"] for row in rows.values()} == {"historical"}
+    floats = ["int32-to-float32", "x86.add32", "x86.float32-to-int32", "x86.mul32"]
+    assert {name: row["now"]["abstract operations"] for name, row in rows.items() if row["now"]["abstract operations"]} == {
+        "s452-gcc": floats,
+        "s452-llvm": floats,
+    }
+
+
+def test_only_the_59_comparisons_enter_a_score(standing):
+    """The five variants have a table of their own. A run of one of them, or of something that nobody defined, changes no number."""
+    others = [a_run("s000-gcc-wrong-lane", "DIFFERENT"), a_run("vdotr-gcc-sum", "EQUIVALENT"), a_run("an-example-of-our-own", "EQUIVALENT")]
+    before, after = standing(), standing(*others)
+    assert {row["comparison"] for row in others} & set(contracts.names()) == set()
+    assert [run["comparison"] for run in after["runs"]] == [row["comparison"] for row in others]
+    # What is still to do is no score. It can get shorter, because the series asks for the variants as well.
+    todo = {"before": set(before["now"].pop("unsettled")), "after": set(after["now"].pop("unsettled"))}
+    assert todo["before"] - todo["after"] <= set(contracts.variants()) and todo["after"] <= todo["before"]
+    for part in ("now", "gates", "rows", "before", "reference"):
+        assert after[part] == before[part], part
+    assert after["variants"].keys() == set(contracts.variants()) and after["variants"] != before["variants"]
 
 
 def test_nothing_attempted_is_not_the_same_as_nothing_proved(ledger):
@@ -98,7 +134,9 @@ def test_a_run_that_does_not_count_leaves_the_cell_pending_and_stays_visible(led
 
 def test_without_a_run_of_the_present_tool_the_page_says_so(standing):
     found = standing()
-    now = {"series": "m3", "attempted": 0, "proved": [], "pending": contracts.names()}
+    none = {"shown": [], "open": {}}
+    now = {"series": SERIES, "attempted": 0, "proved": [], "pending": contracts.names()}
+    now |= {"besides": {"safety": none, "termination": none}, "abstract": {}}
     assert {key: found["now"][key] for key in now} == now and found["now"]["unsettled"] == [*contracts.names(), *contracts.variants()]
     page = report.page(found)
     assert "**InvVexAlign now:** 0 of 59 attempted, 0 proved, 59 pending." in page and "There is no run yet." in page
@@ -132,9 +170,9 @@ def test_the_page_names_every_run_that_counts_and_gives_a_reason_for_every_other
     for run, reason in why.items():
         (line,) = re.findall(rf"^\| `{run}` \|.*$", page, re.MULTILINE)
         assert line.endswith(f"| {reason or 'yes'} |")
-    cells = {name: re.findall(rf"^\| {name}(?: \\\*)? \|.*\| ([^|]*) \|$", page, re.MULTILINE)[0] for name in ("s000-gcc", "strlen", "s112-gcc", "aplas17")}
-    assert cells["s000-gcc"] == "proved, 12 s" and cells["aplas17"] == "not run yet"
-    assert cells["strlen"] == "does not count: invalid_evidence: the evidence has no manifest"
+    cells = {name: today(page, name) for name in ("s000-gcc", "strlen", "s112-gcc", "aplas17")}
+    assert cells["s000-gcc"] == ["proved, 12 s", "yes", "yes"] and cells["aplas17"] == ["not run yet", "", ""]
+    assert cells["strlen"] == ["does not count: invalid_evidence: the evidence has no manifest", "", ""]
     # The command says the same.
     monkeypatch.setattr(report, "PAGE", tmp_path / "page")
     monkeypatch.setattr(report, "DATA", tmp_path / "data")
@@ -143,6 +181,19 @@ def test_the_page_names_every_run_that_counts_and_gives_a_reason_for_every_other
     said = capsys.readouterr().out
     assert "report: 20270102T000000Z-s000-gcc-m3 counts: EQUIVALENT" in said
     assert "report: 20270101T000000Z-strlen-m3 does not count. invalid_evidence: the evidence has no manifest" in said
+
+
+def test_a_gap_in_another_claim_is_shown_next_to_the_proof_and_not_in_place_of_it(standing):
+    """The results of `strlen` are equal, but the proof does not show that the functions stay in the memory of their string."""
+    gap = {"claims": ["equivalence", "termination"], "open": {"safety": 27}}
+    found = standing(a_run("strlen", "EQUIVALENT", **gap), a_run("s000-gcc", "EQUIVALENT"), a_run("s112-gcc", "UNKNOWN", reason="the solver gave up"))
+    assert found["now"]["proved"] == ["strlen", "s000-gcc"]
+    assert found["now"]["besides"] == {"safety": {"shown": ["s000-gcc"], "open": {"strlen": 27}}, "termination": {"shown": ["strlen", "s000-gcc"], "open": {}}}
+    page = report.page(found)
+    assert today(page, "strlen") == ["proved, 12 s", "open: 27", "yes"] and today(page, "s000-gcc") == ["proved, 12 s", "yes", "yes"]
+    assert today(page, "s112-gcc")[1:] == ["", ""]
+    assert "In 1 of these proofs, both functions also stay in the memory of their contract. This is open for `strlen`." in page
+    assert "In 2 of these proofs, both functions also always return.\n" in page
 
 
 def test_an_attempt_without_a_proof_is_not_a_pending_comparison(standing):
@@ -226,6 +277,14 @@ def test_a_crash_next_to_the_limit_is_not_reported_as_the_limit():
     page = report.page(report.data())
     assert "| s000-gcc \\* | proved | crashed close to its memory limit, 9 min |" in page
     assert "| s121-gcc \\* | proved | out of memory, 6 min |" in page
+
+
+def test_the_page_says_which_contract_a_launch_was_made_for(ledger):
+    found = ledger([main_run("paper_example"), {k: v for k, v in main_run("strlen").items() if k not in ("contract today", "reworded since")}])
+    page = " ".join(report.page(found).split())
+    assert "Of these launches, 1 name version 1 of the contracts. Today's is version 2." in page
+    assert "The two differ in what they say about addresses. The rule about addresses was wrong." in page
+    assert found["launches"][0]["reworded since"] == ["addresses"]
 
 
 def test_an_answer_to_another_question_is_never_shown_as_the_answer():

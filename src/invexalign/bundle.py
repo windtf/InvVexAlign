@@ -8,8 +8,9 @@ alignment.json       the graph, its predicate, examples, rejected candidates
 alignment.svg        a picture of the graph
 invariants.json      facts kept and dropped at each node, and the ranks
 obligations/         one .smt2 file per query, and index.json
-counterexample.json  an input on which the functions differ, and who confirms it
+counterexample.json  an input on which the functions leave different results, and who confirms it
 unconfirmed-1.json   another input of this kind that nobody has confirmed, and why
+fault.json           an input on which a fault stops only one of them, or both with different signals
 manifest.json        a SHA-256 for every file above
 """
 
@@ -30,23 +31,25 @@ from typing import Any
 from . import __version__
 from .case import Case, from_mapping
 from .confirm import SIDES, conflict, replay_to_json, shown, unwatched
-from .contract import HISTORICAL, STRICT, Contract, Fact, Problem
+from .contract import ASSUMED, HISTORICAL, STRICT, Contract, Fact, Problem
 from .graph import END, START, Edge, Graph, Node, explore, make_graph
-from .machine import STACK, Check, Function
+from .machine import STACK, Check, Function, Open
 from .outcome import DIFFERENT, EQUIVALENT, Attempt, Checked, Counterexample, Outcome, Proof
 from .picture import draw
 from .rules import EQUIVALENCE, SAFETY, TERMINATION, Invariants, Obligation, Rank, Rules
 from .smtlib import Printer, Reader, logic_of, operations
 from .solver import peak_memory
 from .terms import HeapValue, Term, show, var
-from .traces import BLIND, HELD_OUT, Mismatch, extent, memory_to_json, output_of, pair_to_json, public_memory, rule_to_json
+from .traces import BLIND, HELD_OUT, Contrast, Mismatch, ending_of, extent, memory_to_json, pair_to_json, public_memory, rule_to_json
 
-SCHEMA = 2
-#: Bundles of version 1 can be read, too. Theirs may lack the machine code of the functions, the contract's
-#: profile, and some of what a counterexample starts from.
-SCHEMAS = (1, 2)
-#: The input that the verdict rests on, if the two functions differ.
-COUNTEREXAMPLE = "counterexample.json"
+SCHEMA = 4
+#: Older bundles can be read, too. Those of version 1 may lack the machine code of the functions, the contract's
+#: profile, and some of what a counterexample starts from. Those of version 2 do not say whether the search had help.
+#: Only since version 4 does a verdict other than EQUIVALENT say which inputs were left in doubt, also if there is none.
+SCHEMAS = (1, 2, 3, 4)
+
+#: The input that the verdict rests on, if the two functions leave different results, and one that a fault ends on one side only.
+COUNTEREXAMPLE, FAULT = "counterexample.json", "fault.json"
 
 #: What each claim says. Under a strict contract, the safety of all accesses is part of the first.
 CLAIMS = {
@@ -66,21 +69,39 @@ def model(problem: Problem) -> Iterator[str]:
     events = [e for p in problem.parties for b in p.function.blocks.values() for e in b.events]
     yield "The lifted semantics in functions/ describe what the processor does for these instructions."
     yield "Code is immutable, and the image is loaded at the address recorded in functions/."
+    if needed := sorted({name for p in problem.parties for name in p.function.features}):
+        yield f"The processor has {' and '.join(needed)}. One without would stop at some instructions, and might take others for something else."
     for party in problem.parties:
         if places := {address + i for first in (party.function.constants, party.function.tables) for address, data in first for i in range(len(data))}:
             yield f"{party.label} reads up to {len(places)} bytes of constants in its own image. They hold what the file says, and nothing writes to them."
     if problem.contract.profile == HISTORICAL:
-        yield "The memory accesses of both functions do not fault. Whether they stay in the named memory is a separate claim."
-        yield "The stack frame of each function is an array of its own, apart from public memory, whatever the stack pointer is."
+        yield "No access faults because of where it goes. Whether both functions stay in the named memory is a separate claim."
+        if any(isinstance(e, Check) and not e.granted for e in events):
+            yield "A misaligned operand or a division without a result stops a function. That has to happen to both or to neither, with the same signal."
+        if problem.contract.shared_stack:
+            yield "Both functions start with the same stack pointer, and their stack is public memory like any other."
+        else:
+            yield "The stack frame of each function is an array of its own, apart from public memory, whatever the stack pointer is."
+        if not problem.contract.compares_memory:
+            yield "Nobody looks at memory afterwards. Only the results in registers are compared."
+        if problem.contract.before_return:
+            yield "Each function ends just before its return instruction. Where that would go is not part of the claim, and may well be nowhere."
     elif any(isinstance(e, Check) for e in events):
         yield "The named memory and the stacks are ordinary memory: a valid access does not fault, unless its instruction needs an aligned address."
     else:
         yield "The buffer and the stacks are ordinary memory: valid accesses do not fault, at any alignment."
+    for party in problem.parties:
+        if party.abi.exceptions:
+            yield f"{party.label} may change {' and '.join(party.abi.exceptions)}, which its calling convention tells a function to preserve."
+    if segments := sorted({"fs", "gs"} & {name for p in problem.parties for name in p.function.used}):
+        yield f"The segment of {' and that of '.join(segments)} may start anywhere, but at the same address for both functions."
+    if any(isinstance(e, Open) for e in events):
+        yield "Where the processor's manual leaves a result open, nothing is known about it, and each time it may be another one."
     if abstract := [o.name for o in operations(*(term for p in problem.parties for term in p.function.terms))]:
         names = ", ".join(abstract)
         yield f"All that a proof knows about {names} is that equal operands and rounding modes give equal results, and the laws that a query states."
     yield "Nothing else runs: no other thread, signal or device touches the memory or the registers."
-    yield "Timing, faults and other side channels are not compared."
+    yield "Timing, what memory holds after a fault, and other side channels are not compared."
 
 
 class BundleError(ValueError):
@@ -121,8 +142,9 @@ def write(outcome: Outcome, case: Case, folder: pathlib.Path, versions: Mapping[
         (scratch / "alignment.svg").write_text(draw(attempt.graph, problem, attempt.refined.invariants))
         _save(scratch / "invariants.json", _invariants(problem, attempt))
     _obligations(scratch / "obligations", attempt.checked if attempt else outcome.preliminary, outcome)
-    for name, example in _examples(outcome).items():
-        _save(scratch / name, _counterexample(name, example, problem, case))
+    faults = {FAULT: outcome.contrast} if outcome.contrast else {}
+    for name, example in {**_examples(outcome), **faults}.items():
+        _save(scratch / name, _example(name, example, problem, case))
     _save(scratch / "result.json", _result(outcome, case, versions or {}))
     _save(scratch / "manifest.json", manifest(scratch, case))
     if folder.exists():
@@ -279,13 +301,14 @@ def _obligations(folder: pathlib.Path, checked: list[Checked], outcome: Outcome)
 
 
 def _examples(outcome: Outcome) -> dict[str, Counterexample]:
-    """The files about inputs on which the lifted functions differ."""
+    """The files about inputs on which the lifted functions leave different results."""
     first = {COUNTEREXAMPLE: outcome.counterexample} if outcome.counterexample else {}
     return first | {f"unconfirmed-{number}.json": example for number, example in enumerate(outcome.unconfirmed, start=1)}
 
 
-def _counterexample(name: str, example: Counterexample, problem: Problem, case: Case) -> dict:
-    sample = example.pair.sample
+def _example(name: str, example: Counterexample, problem: Problem, case: Case) -> dict:
+    """Everything that it takes to run an input again, and what came out."""
+    sample, what = example.pair.sample, example.mismatch
     sides = {}
     for side, party, trace in zip(SIDES, problem.parties, (example.pair.left, example.pair.right), strict=True):
         first = trace.snapshots[0]
@@ -296,7 +319,7 @@ def _counterexample(name: str, example: Counterexample, problem: Problem, case: 
             "registers at entry": {name: hex(first.registers[name]) for name in party.abi.registers},
             "return address": hex(example.pair.ghosts[str(party.return_address.param)]),  # type: ignore[arg-type]
             "every other stack byte": rule_to_json(first.memory[STACK].background),  # type: ignore[arg-type]
-            "output": shown(problem, sample, output_of(problem, party, trace)),
+            "output": shown(problem, sample, ending_of(problem, party, trace)),  # type: ignore[arg-type]
         }
     memory = public_memory(problem, sample)
     unseen = {r.name: extent(r, sample.inputs) for r in problem.contract.regions if r.name not in sample.contents}
@@ -307,7 +330,7 @@ def _counterexample(name: str, example: Counterexample, problem: Problem, case: 
         **memory_to_json(sample),
         **({"regions not shown": {name: sum_up(memory, place) for name, place in unseen.items()}} if unseen else {}),
         **sides,
-        "first difference": difference_to_json(example.mismatch),
+        **({"contrast": str(what)} if isinstance(what, Contrast) else {"first difference": difference_to_json(what)}),
         "confirmed": not example.doubt,
         **({"not confirmed because": example.doubt} if example.doubt else {"still open": unwatched(example.replays)}),
         "replayed on": [replay_to_json(problem, sample, r) for r in example.replays],
@@ -325,6 +348,17 @@ def difference_to_json(mismatch: Mismatch) -> dict:
     return {"what": mismatch.what, "address": address, "left": hex(mismatch.left), "right": hex(mismatch.right)}
 
 
+def findings(contrast: str, confirmed: bool) -> list[dict]:
+    """What a run has shown besides its verdict: how two runs on one input ended differently because of a fault."""
+    return [{"kind": "signal contrast", "file": FAULT, "what": contrast, "confirmed": confirmed}]
+
+
+def aside(test: str, contrast: str, doubt: str) -> str:
+    """What to say about an input that is in doubt and that no verdict rests on. ``contrast`` is how a fault ended its runs, if one did."""
+    what = f"on the input {test} {contrast}" if contrast else f"the functions differ on the input {test} as well"
+    return f"{what}, but {doubt}"
+
+
 def claimed(verdict: str, proof: Proof, contract: Contract) -> list[dict]:
     """The claims, and what became of each. If the verdict is not EQUIVALENT, nothing is claimed about a part of the proof."""
 
@@ -340,11 +374,14 @@ def subject(case: Case, problem: Problem) -> dict:
     """What was compared, and what any verdict takes for granted. All of it follows from the case and the two functions."""
     strict = problem.contract.profile != HISTORICAL
     assumed = [a.note for a in (problem.assumptions() if strict else problem.premises())]
+    assumed += [fact.text for fact in (*problem.everywhere, *problem.at_entry) if fact.kind == ASSUMED]
+    assumed += [f"contract: {text}" for text in problem.contract.left_out]
     further = [a.note for a in problem.assumptions() if a.note not in assumed]
     return {
         "case": case.name,
         "title": case.title,
         "contract profile": problem.contract.profile,
+        "assistance": case.assistance,
         "assumptions": [*assumed, *model(problem)],
         **({"further assumptions of the claims about memory": further} if further else {}),
         "functions": {
@@ -393,6 +430,7 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
     unconfirmed = [_unconfirmed(name, example) for name, example in _examples(outcome).items() if example.doubt]
     counters: dict[str, Any] = {
         "tests": dict(Counter(p.sample.split for p in outcome.pairs)),
+        **({"tests without an end": outcome.endless} if outcome.endless else {}),
         "training states": sum(len(e.visits) for _, e in attempt.candidate.explored) if attempt else 0,
         "predicates tried": len(outcome.candidates),
         "facts dropped": len(attempt.refined.dropped) if attempt else 0,
@@ -406,7 +444,8 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
         "kind": outcome.kind,
         "reason": outcome.reason,
         "claims": claimed(outcome.verdict, proof, problem.contract),
-        **({"unconfirmed": unconfirmed} if unconfirmed else {}),
+        "unconfirmed": unconfirmed,
+        **({"findings": findings(str(found.mismatch), not found.doubt)} if (found := outcome.contrast) else {}),
         **subject(case, problem),
         **({"bounded listing": outcome.diagnosis} if outcome.diagnosis else {}),
         "seed": settings.plan.seed,
@@ -449,6 +488,11 @@ class Bundle:
     def examples(self) -> list[str]:
         """The files about inputs on which the lifted functions differ, the one that the verdict rests on first."""
         return [name for name in (COUNTEREXAMPLE, *_others(self.folder)) if (self.folder / name).is_file()]
+
+    @property
+    def inputs(self) -> list[str]:
+        """All files about inputs: the same ones, and the one about a fault that stops only one function."""
+        return [*self.examples, *([FAULT] if (self.folder / FAULT).is_file() else [])]
 
 
 def _others(folder: pathlib.Path) -> list[str]:
@@ -509,12 +553,24 @@ def _read(folder: pathlib.Path) -> Bundle:
     problem = case.problem(*functions)
     result = data("result.json")
     if result["schema"] not in SCHEMAS:
-        raise ValueError(f"it has schema {result['schema']}, and this version reads {' and '.join(map(str, SCHEMAS))}")
+        raise ValueError(f"it has schema {result['schema']}, and this version reads {', '.join(map(str, SCHEMAS[:-1]))} and {SCHEMAS[-1]}")
     if result["schema"] > 1 and (bare := [p.function.symbol for p in problem.parties if not p.function.code]):
         raise ValueError(f"there is no machine code for {' and '.join(bare)}")
     if (result.get("contract profile", STRICT) if result["schema"] == 1 else result["contract profile"]) != problem.contract.profile:
         raise ValueError(f"result.json is about another contract profile than the {problem.contract.profile} one in case.json")
-    if sorted({row["file"] for row in result.get("unconfirmed", [])} - {COUNTEREXAMPLE}) != sorted(_others(folder)):
+    for party in problem.parties:
+        granted = (e for b in party.function.blocks.values() for e in b.events if isinstance(e, Check) and e.granted)
+        if broken := next((e for e in granted if not problem.contract.grants(e.condition)), None):
+            raise ValueError(f"{party.function.symbol} takes for granted what the contract does not promise: {broken.fault} at {broken.at}")
+    if result.get("assistance", case.assistance) != case.assistance:
+        raise ValueError(f"result.json says that the search had this help: {result['assistance']}. According to case.json it had: {case.assistance}")
+    told = data(FAULT) if (folder / FAULT).is_file() else None
+    if result.get("findings", []) != (findings(told["contrast"], told["confirmed"]) if told else []):
+        raise ValueError(f"the findings in result.json are not what {FAULT} says")
+    # A proof leaves no input in doubt. Since version 4, any other verdict has to say whether there is one.
+    silent = result["schema"] < 4 or result["verdict"] == EQUIVALENT
+    unconfirmed = result.get("unconfirmed", []) if silent else result["unconfirmed"]
+    if sorted({row["file"] for row in unconfirmed} - {COUNTEREXAMPLE}) != sorted(_others(folder)):
         raise ValueError("result.json does not list the unconfirmed inputs that are there")
     alignment = data("alignment.json")
     graph = make_graph(Edge(tuple(e["left"]), tuple(e["right"])) for e in alignment["edges"])

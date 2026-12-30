@@ -3,10 +3,13 @@
 import pathlib
 
 import pytest
+from building import case, words
+from samples import SAMPLES
 
-from invexalign import isa
+from invexalign import bundle, isa, traces
 from invexalign.case import CaseError
-from invexalign.lift import IMAGE_BASES, lift
+from invexalign.lift import IMAGE_BASES, lift, lift_symbol, open_binary
+from invexalign.machine import Function
 from invexalign.terms import evaluate
 
 BUILD = pathlib.Path(__file__).resolve().parents[1] / "fixtures" / "build"
@@ -49,6 +52,24 @@ def test_branches_name_the_block_they_lead_to():
         assert branch in text
 
 
+def test_a_block_can_begin_at_any_instruction():
+    """An earlier version of the lifter began more blocks, and its evidence is still about the same function."""
+    some = case(("x86_64", "bitflip.so", "flip_words"), ("x86_64", "bitflip.so", "flip_words"), {"P": 64, "N": 32}, [words("p", "P", "N")])
+    whole = lift(X86, "flip_words", isa.SYSV)
+    lines = [line.address for line in open_binary(X86, isa.SYSV, IMAGE_BASES[0]).arch.capstone.disasm(whole.code, 0)]
+    assert set(whole.beginnings()) < set(lines)
+    assert lift(X86, "flip_words", isa.SYSV, cuts=whole.beginnings()) == whole
+    # An offset inside an instruction changes nothing.
+    fine = lift(X86, "flip_words", isa.SYSV, cuts=range(len(whole.code) + 8))
+    assert fine.beginnings() == lines
+    problem = some.problem(whole, fine)
+    samples = traces.plan_samples(problem, some.tests)
+    assert len(samples) > 20
+    for sample in samples:
+        pair = traces.observe(problem, sample, 10_000)
+        assert pair is not None and traces.compare(problem, pair) is None
+
+
 def test_a_misaligned_stack_pointer_is_a_trap_on_aarch64_only():
     def traps(name: str, symbol: str, abi, pointer: int) -> set[str]:
         function = lift(BUILD / name / "samples.so", symbol, abi)
@@ -60,10 +81,40 @@ def test_a_misaligned_stack_pointer_is_a_trap_on_aarch64_only():
                     taken.add(leave.target.split("@")[0])
         return taken
 
-    from samples import SAMPLES
-
     arm = next(s.name for s in SAMPLES["aarch64"] if not s.refused and "stp x29, x30, [sp, #-32]!" in s.code)
     x86 = next(s.name for s in SAMPLES["x86_64"] if not s.refused and "push" in s.code[0])
     for off in range(16):
         assert traps("aarch64", arm, isa.AAPCS64, 0x7000 + off) == ({"!misaligned-stack"} if off else set())
         assert traps("x86_64", x86, isa.SYSV, 0x7000 + off) == set()
+
+
+#: What some instructions need, according to Intel's manual. The baseline of x86-64 has SSE2.
+NEEDS = {
+    "addpd xmm1, xmm2": "", "haddpd xmm1, xmm2": "SSE3", "pabsb xmm1, xmm2": "SSSE3", "pmulld xmm1, xmm2": "SSE4.1", "pcmpgtq xmm1, xmm2": "SSE4.2",
+    "popcnt eax, edx": "POPCNT", "lzcnt eax, edx": "LZCNT", "tzcnt eax, edx": "BMI1", "blsi eax, edx": "BMI1", "shlx eax, edx, ecx": "BMI2",
+    "vaddps ymm1, ymm2, ymm3": "AVX", "vpaddd xmm1, xmm2, xmm3": "AVX", "vpaddd ymm1, ymm2, ymm3": "AVX2", "vpabsd xmm1, xmm2": "AVX",
+    "vpabsd ymm1, ymm2": "AVX2", "vcvtsd2si edx, xmm1": "AVX", "vpbroadcastd xmm1, xmm2": "AVX2", "vfmadd231pd xmm1, xmm2, xmm3": "FMA",
+}  # fmt: skip
+
+
+def test_a_function_says_what_the_processor_must_have():
+    project = open_binary(BUILD / "x86_64" / "samples.so", isa.SYSV, IMAGE_BASES[0])
+    for code, needed in NEEDS.items():
+        function = lift_symbol(project, sample(code), isa.SYSV)
+        assert function.features == tuple(needed.split()), code
+        assert Function.from_json(function.to_json(), isa.SYSV.registers) == function
+
+
+def test_a_result_says_what_the_processor_must_have():
+    def assumed(left, right):
+        some = case(*(("x86_64", "samples.so", sample(code)) for code in (left, right)), {"P": 64}, [words("p", "P", 4)])
+        return [line for line in bundle.model(some.problem(*(lift(s.binary, s.symbol, s.abi) for s in (some.left, some.right)))) if "The processor has" in line]
+
+    assert assumed("addpd xmm1, xmm2", "addpd xmm9, xmm9") == []
+    (line,) = assumed("vpaddd ymm1, ymm2, ymm3", "tzcnt eax, edx")
+    assert line.startswith("The processor has AVX2 and BMI1.")
+
+
+def sample(code):
+    """The name of a function with one instruction."""
+    return next(s.name for s in SAMPLES["x86_64"] if code in s.code and not s.refused)

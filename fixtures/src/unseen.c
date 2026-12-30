@@ -14,6 +14,10 @@ FUNCTION(writes_and_restores, "movl (%rdi), %eax\n movl 4(%rdi), %ecx\n movl $0,
 FUNCTION(loads_twice_as_much, "movq (%rdi), %rax\n ret");
 /* And this one returns another number. */
 FUNCTION(the_next_number, "movl (%rdi), %eax\n addl $1, %eax\n ret");
+/* The same with AVX. Unicorn takes these instructions for older ones, so only a processor can run them. The second loads eight words. */
+FUNCTION(one_word_with_avx, "vmovd (%rdi), %xmm0\n vmovd %xmm0, %eax\n ret");
+FUNCTION(eight_words_with_avx, "vmovdqu (%rdi), %ymm0\n vmovd %xmm0, %eax\n ret");
+FUNCTION(the_next_number_with_avx, "vmovd (%rdi), %xmm0\n vpcmpeqd %xmm1, %xmm1, %xmm1\n vpsubd %xmm1, %xmm0, %xmm0\n vmovd %xmm0, %eax\n ret");
 
 #else
 

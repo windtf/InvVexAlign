@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 776" width="960" height="776" role="img">
+<title>Alignment of flip_words and flip_pairs</title><style>
+  .page { fill: #ffffff } .card { fill: #ffffff; stroke: #c2c2c2 } .rule { stroke: #e7e7e7 }
+  text { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #191919 }
+  .head { font-size: 15px; font-weight: 600 } .name { font-weight: 600 } .quiet { fill: #666666 }
+  .code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 11.5px }
+  .edge { fill: none; stroke: #666666; stroke-width: 1.5 } .tip { fill: #666666 }
+  .edge.loop { stroke: #257de0; stroke-width: 2 } .tip.loop { fill: #257de0 }
+  .tag { fill: #ffffff; stroke: #666666 } .tag.loop { stroke: #257de0; stroke-width: 1.5 }
+  @media (prefers-color-scheme: dark) {
+    .page { fill: #191919 } .card { fill: #191919; stroke: #474747 } .rule { stroke: #303030 }
+    text { fill: #efefef } .quiet { fill: #9c9c9c }
+    .edge { stroke: #9c9c9c } .tip { fill: #9c9c9c } .edge.loop { stroke: #338ced } .tip.loop { fill: #338ced }
+    .tag { fill: #191919; stroke: #9c9c9c } .tag.loop { stroke: #338ced }
+  }
+</style>
+<rect class="page" width="960" height="776"/>
+<text class="head" x="32" y="38">How flip_words (L, x86_64) lines up with flip_pairs (R, x86_64)</text>
+<path class="edge" d="M425.0 202.0 C425.0 236.0 275.0 248.0 275.0 279.0"/><path class="tip" d="M275.0 286.0 l-5 -9 h10 z"/>
+<path class="edge" d="M535.0 202.0 C535.0 236.0 385.0 248.0 385.0 279.0"/><path class="tip" d="M385.0 286.0 l-5 -9 h10 z"/>
+<path class="edge" d="M425.0 202.0 C425.0 236.0 719.0 248.0 719.0 279.0"/><path class="tip" d="M719.0 286.0 l-5 -9 h10 z"/>
+<path class="edge" d="M535.0 202.0 C535.0 236.0 829.0 248.0 829.0 279.0"/><path class="tip" d="M829.0 286.0 l-5 -9 h10 z"/>
+<path class="edge loop" d="M540.0 402.0 C610.0 388.0 610.0 464.0 547.0 450.0"/><path class="tip loop" d="M540.0 450.0 l9 -5 v10 z"/>
+<rect class="card" x="270.0" y="66.0" width="420" height="136" rx="6"/><text class="name" x="286.0" y="90.0">start: L at entry, R at entry</text><text class="code" x="286.0" y="108.0">both functions start from the same public memory</text><text class="code" x="286.0" y="126.0">L.rsp has its entry value</text><text class="code" x="286.0" y="144.0">R.rdi = B</text><text class="code" x="286.0" y="162.0">R.esi = N</text><text class="code" x="286.0" y="180.0">R.rsp has its entry value</text>
+<rect class="card" x="120.0" y="286.0" width="420" height="280" rx="6"/><text class="name" x="136.0" y="310.0">n1: L at +0x10, R at +0x20</text><text class="code" x="136.0" y="328.0">L.rsp = L.rsp0</text><text class="code" x="136.0" y="346.0">R.rsp = R.rsp0</text><text class="code" x="136.0" y="364.0">L.rcx &lt; N</text><text class="code" x="136.0" y="382.0">L.rax = N</text><text class="code" x="136.0" y="400.0">R.rcx = L.rcx + R.rax - N</text><text class="code" x="136.0" y="418.0">L.rdi + 4*L.rcx = R.rdi + 4*R.rcx</text><text class="code" x="136.0" y="436.0">R.rcx is even</text><text class="code" x="136.0" y="454.0">R.rax is even</text><text class="code" x="136.0" y="472.0">R.rsi[31:0] != 0</text><text class="code" x="136.0" y="490.0">R.rsi[0:0] = 0</text><text class="code" x="136.0" y="508.0">public memory is equal</text><text class="code" x="136.0" y="526.0">R.rax &lt;= N</text><text class="quiet" x="136.0" y="544.0">and 3 more in invariants.json</text>
+<rect class="card" x="564.0" y="286.0" width="420" height="172" rx="6"/><text class="name" x="580.0" y="310.0">end: L at exit, R at exit</text><text class="code" x="580.0" y="328.0">every byte of buffer is equal</text><text class="code" x="580.0" y="346.0">L returns to its caller</text><text class="code" x="580.0" y="364.0">L restores the stack pointer</text><text class="code" x="580.0" y="382.0">L leaves d = 1</text><text class="code" x="580.0" y="400.0">R returns to its caller</text><text class="code" x="580.0" y="418.0">R restores the stack pointer</text><text class="code" x="580.0" y="436.0">R leaves d = 1</text>
+<rect class="tag" x="336.0" y="234.0" width="28" height="20" rx="10"/><text class="name" x="350.0" y="248.0" text-anchor="middle">e0</text>
+<rect class="tag" x="446.0" y="234.0" width="28" height="20" rx="10"/><text class="name" x="460.0" y="248.0" text-anchor="middle">e1</text>
+<rect class="tag" x="558.0" y="234.0" width="28" height="20" rx="10"/><text class="name" x="572.0" y="248.0" text-anchor="middle">e2</text>
+<rect class="tag" x="668.0" y="234.0" width="28" height="20" rx="10"/><text class="name" x="682.0" y="248.0" text-anchor="middle">e3</text>
+<rect class="tag loop" x="578.5" y="416.0" width="28" height="20" rx="10"/><text class="name" x="592.5" y="430.0" text-anchor="middle">e4</text>
+<text class="quiet" x="32" y="614.0">edge</text>
+<text class="quiet" x="76" y="614.0">goes</text>
+<text class="quiet" x="182" y="614.0">L, flip_words, takes</text>
+<text class="quiet" x="572" y="614.0">R, flip_pairs, takes</text>
+<path class="rule" d="M32 622.0 H928"/>
+<text class="name" x="32" y="640.0">e0</text>
+<text class="" x="76" y="640.0">start to n1</text>
+<text class="code" x="182" y="640.0">entry +0x0 +0x4 → +0x10</text>
+<text class="code" x="572" y="640.0">entry +0x0 +0xe +0x12 → +0x20</text>
+<path class="rule" d="M32 648.0 H928"/>
+<text class="name" x="32" y="666.0">e1</text>
+<text class="" x="76" y="666.0">start to n1</text>
+<text class="code" x="182" y="666.0">entry +0x0 +0x4 +0x10 → +0x10</text>
+<text class="code" x="572" y="666.0">entry +0x0 +0x6 +0xe +0x12 → +0x20</text>
+<path class="rule" d="M32 674.0 H928"/>
+<text class="name" x="32" y="692.0">e2</text>
+<text class="" x="76" y="692.0">start to end</text>
+<text class="code" x="182" y="692.0">entry +0x0 +0x1b → exit</text>
+<text class="code" x="572" y="692.0">entry +0x0 +0xe +0x2c → exit</text>
+<path class="rule" d="M32 700.0 H928"/>
+<text class="name" x="32" y="718.0">e3</text>
+<text class="" x="76" y="718.0">start to end</text>
+<text class="code" x="182" y="718.0">entry +0x0 +0x4 +0x10 +0x1b → exit</text>
+<text class="code" x="572" y="718.0">entry +0x0 +0x6 +0xe +0x2c → exit</text>
+<path class="rule" d="M32 726.0 H928"/>
+<text class="name" x="32" y="744.0">e4</text>
+<text class="" x="76" y="744.0">n1 to n1</text>
+<text class="code" x="182" y="744.0">+0x10×2 → +0x10</text>
+<text class="code" x="572" y="744.0">+0x20 → +0x20</text>
+</svg>

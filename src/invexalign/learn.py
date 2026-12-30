@@ -25,12 +25,13 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from functools import cache
 
-from .contract import Fact, Party, Problem, Region
+from .contract import Fact, Input, Party, Problem, Region, Result
 from .graph import END, START, Exploration, Graph, Node
 from .isa import FLAGS
 from .loops import loop_locations
-from .machine import ENTRY, EXIT, PUBLIC, STACK, Check, Store
+from .machine import ENTRY, EXIT, PUBLIC, STACK, Load, Store, was_open
 from .modular import Relation, relations
 from .terms import (
     TRUE,
@@ -76,12 +77,13 @@ PARITIES = (1, 2, 3, 4)
 # ------------------------------------------------------------------ liveness
 
 
-def live_bits(party: Party, returns: bool) -> dict[str, dict[str, int]]:
-    """The bits of each register that still matter, for each location of a function."""
+def live_bits(party: Party, results: Sequence[Result]) -> dict[str, dict[str, int]]:
+    """The bits of each register that still matter, for each location of a function that leaves some results."""
     abi = party.abi
     kept = {register: mask(bits) for register, bits in map(abi.view, (*abi.callee_saved, abi.stack_pointer, *abi.fixed))}
-    if returns:
-        kept[abi.result] = mask(abi.registers[abi.result])
+    for place in map(party.leaves, results):
+        whole = abi.registers.get(place.register) == 64
+        kept[place.register] = mask(64) if whole else kept.get(place.register, 0) | place.put(0, mask(place.width))
     live: dict[str, dict[str, int]] = {EXIT: kept}
     blocks = party.function.blocks
     changed = True
@@ -94,7 +96,7 @@ def live_bits(party: Party, returns: bool) -> dict[str, dict[str, int]]:
                 if "pc" in leave.registers:
                     wanted.append((leave.registers["pc"], mask(64)))
                 for name, bits in live.get(leave.target, {}).items():
-                    wanted.append((leave.registers.get(name, var(name, abi.registers[name])), bits))
+                    wanted.append((leave.registers[name] if name in leave.registers else var(name, abi.registers[name]), bits))
             needed = {name: bits for name, bits in demanded(wanted).items() if name in abi.registers}
             if needed != live.get(location):
                 live[location] = needed
@@ -144,9 +146,9 @@ def _every_bit(term: Term) -> int:
     return mask(term.sort) if isinstance(term.sort, int) else 1
 
 
-def live_registers(party: Party, returns: bool) -> dict[str, frozenset[str]]:
+def live_registers(party: Party, results: Sequence[Result]) -> dict[str, frozenset[str]]:
     """Registers whose value still matters, for each location of a function."""
-    return {location: frozenset(bits) for location, bits in live_bits(party, returns).items()}
+    return {location: frozenset(bits) for location, bits in live_bits(party, results).items()}
 
 
 # -------------------------------------------------------------------- values
@@ -158,6 +160,14 @@ class Value:
 
     text: str
     term: Term
+
+
+def _whole(item: Input) -> list[Value]:
+    """An input as numbers of 64 bits. A vector has more than one."""
+    term = var(item.name, item.bits)
+    if item.bits <= 64:
+        return [Value(item.name, zext(term, 64))]
+    return [Value(f"{item.name}[{at + 63}:{at}]", extract(at + 63, at, term)) for at in range(0, item.bits, 64)]
 
 
 def lane_widths(party: Party) -> tuple[int, ...]:
@@ -192,7 +202,7 @@ def loop_addresses(problem: Problem, index: int, *, plain: bool = False) -> list
     found: dict[Term, Value] = {}
     for location in sorted(loop_locations(party)):
         for event in party.function.blocks[location].events:
-            if isinstance(event, Check) or event.region != PUBLIC:
+            if not isinstance(event, Load | Store) or event.region != PUBLIC:
                 continue
             if (plain or event.address.op != "var") and registers.issuperset(variables(event.address)):
                 term = runner.rename(event.address)
@@ -208,10 +218,12 @@ def stack_slots(problem: Problem, index: int, pairs: Sequence[Pair]) -> list[Val
         return []
     registers = set(party.abi.registers)
     accesses = {
-        location: [(e.address, e.size) for e in block.events if not isinstance(e, Check) and e.region == STACK and registers.issuperset(variables(e.address))]
+        location: [
+            (e.address, e.size) for e in block.events if isinstance(e, Load | Store) and e.region == STACK and registers.issuperset(variables(e.address))
+        ]
         for location, block in party.function.blocks.items()
     }
-    places = {(0, party.abi.return_slot)} if party.abi.return_slot else set()
+    places = {(0, party.abi.return_slot)} if party.abi.return_slot and not problem.contract.before_return else set()
     for pair in pairs:
         top, seen = pair.ghosts[base.param], set()  # type: ignore[index]
         for here in (pair.left, pair.right)[index].snapshots:
@@ -232,15 +244,16 @@ class Vocabulary:
 
     def __init__(self, problem: Problem, pairs: Sequence[Pair]):
         self.problem = problem
-        returns = problem.contract.returns is not None
-        self._live = [live_bits(p, returns) for p in problem.parties]
+        self._live = [live_bits(p, problem.contract.outputs) for p in problem.parties]
         self._widths = [lane_widths(p) for p in problem.parties]
         self._slots = [stack_slots(problem, index, pairs) for index in (0, 1)]
         self._addresses = [loop_addresses(problem, index) for index in (0, 1)]
         # An input that neither function reads explains nothing.
         sides = list(zip(problem.parties, self._live, strict=True))
-        needed = {i.name for i in problem.contract.inputs if any(p.abi.view(p.arguments[i.name])[0] in live[ENTRY] for p, live in sides)}
-        self.inputs = [Value(i.name, zext(var(i.name, i.bits), 64)) for i in problem.contract.inputs if i.name in needed]
+        needed = [i for i in problem.contract.inputs if any(p.entry_name(p.carries(i)) in live[ENTRY] for p, live in sides)]
+        self.inputs = [value for item in needed for value in _whole(item)]
+        varied = [i for i in problem.halved() if i in needed and any(p.sample.inputs[i.name] >> 32 for p in pairs)]
+        self.inputs += [Value(_half(i.name), zext(low(var(i.name, i.bits), 32), 64)) for i in varied]
         #: Entry values of whatever the functions overwrite and must put back.
         self.saved = [v for index in (0, 1) for v in self._saved(index)]
         #: Every address that some loop reads or writes, also those that are just a register.
@@ -250,10 +263,10 @@ class Vocabulary:
         party = self.problem.parties[index]
         abi = party.abi
         # What a function puts back is worth tracking only while it is in another register or on the stack.
-        names = [register for register, bits in party.kept.values() if bits == 64 and abi.registers[register] == 64]
+        names = [place.register for place in party.found.values() if place.width == abi.registers[place.register] == 64]
         terms = [party.initially(name) for name in names if f"{party.label}.{name}" in party.moving]
         if self._slots[index]:
-            terms += [party.stack0, party.return_address]
+            terms += [party.stack0, *(() if self.problem.contract.before_return else (party.return_address,))]
         return [Value(str(term.param), term) for term in dict.fromkeys(terms)]
 
     def at(self, node: Node) -> tuple[list[Value], list[Value]]:
@@ -295,7 +308,7 @@ def loose_bits(problem: Problem, index: int, pairs: Sequence[Pair], most: int = 
     while the lane keeps its value, follows a counter, or can be found in memory.
     """
     party = problem.parties[index]
-    live = live_bits(party, problem.contract.returns is not None)
+    live = live_bits(party, problem.contract.outputs)
     states: dict[str, list[dict[str, object]]] = {at: [] for at in loop_locations(party) if _lanes(party, live[at], 8)}
     values: dict[tuple[str, str], list[set[int]]] = defaultdict(list)
     for pair in pairs:
@@ -416,28 +429,35 @@ def _decided(problem: Problem, graph: Graph, node: Node) -> list[Fact]:
 def _seen_after(condition: Term, after: Mapping[str, Term]) -> Term | None:
     """A condition on a state, in terms of the state that some steps have led to, or None if that no longer shows it.
 
-    ``after`` says what each variable of the first state has become.
+    ``after`` says what each variable of the first state has become. A value that the processor's manual leaves open was
+    a new one on the way, and nothing holds it now.
     """
     # Where each old value is now. A register that was only moved on by a constant still gives its old value away.
+    # The lower half of a register comes second, for values that are nowhere else.
     places: dict[Term, Term] = {}
+    halves: dict[Term, Term] = {}
     for name, value in sorted(after.items(), key=lambda item: item[1].param != item[0]):
         here = var(f"{name}'", value.sort)
-        if not value.is_const:
-            places.setdefault(value, here)
-        if value.op == "bvadd" and value.args[1].is_const:
-            places.setdefault(value.args[0], sub(here, value.args[1]))
-    done: dict[Term, Term | None] = {}
+        inner = [(halves, value.args[0], low(here, value.args[0].sort))] if value.op == "zero_extend" else []  # type: ignore[arg-type]
+        for known, old, part in ((places, value, here), *inner):
+            if not old.is_const:
+                known.setdefault(old, part)
+            if old.op == "bvadd" and old.args[1].is_const:
+                known.setdefault(old.args[0], sub(part, old.args[1]))
 
+    def rebuilt(term: Term, now: Callable[[Term], Term | None]) -> Term | None:
+        if term.op == "var" and (term.param in after or was_open(term)):
+            return None
+        parts = [now(part) for part in term.args]
+        return None if None in parts else rebuild(term, tuple(parts)) if parts else term  # type: ignore[arg-type]
+
+    @cache
+    def exactly(term: Term) -> Term | None:
+        return places[term] if term in places else rebuilt(term, exactly)
+
+    @cache
     def now(term: Term) -> Term | None:
-        if term not in done:
-            if term in places:
-                done[term] = places[term]
-            elif term.op == "var" and term.param in after:
-                done[term] = None
-            else:
-                parts = [now(part) for part in term.args]
-                done[term] = None if None in parts else rebuild(term, tuple(parts)) if parts else term  # type: ignore[arg-type]
-        return done[term]
+        return exactly(term) or halves.get(term) or rebuilt(term, now)
 
     found = now(condition)
     return found if found is None else substitute(found, {f"{name}'": var(name, value.sort) for name, value in after.items()})
@@ -573,8 +593,8 @@ def _kinds(problem: Problem, values: Sequence[Value], states: Sequence[Mapping[s
 
     def frame(party: Party) -> Callable[[Mapping[str, object]], tuple[int, int]]:
         def bounds(state: Mapping[str, object]) -> tuple[int, int]:
-            top = state[party.stack0.param]  # type: ignore[index]
-            return top - problem.contract.stack, top  # type: ignore[operator, return-value]
+            top, (below, above) = state[party.stack0.param], problem.frame(party)  # type: ignore[index]
+            return top + below, top + above  # type: ignore[operator, return-value]
 
         return bounds
 
@@ -591,7 +611,22 @@ def _kinds(problem: Problem, values: Sequence[Value], states: Sequence[Mapping[s
 
 def _linear(values: Sequence[Value], table: Sequence[Sequence[object]], width: int) -> list[Fact]:
     rows = [[1, *row] for row in {tuple(row): None for row in table}]
-    return [f for r in relations(rows, len(values) + 1, width) if (f := _relation(values, r)) is not None]
+    found = (*relations(rows, len(values) + 1, width), *_copies(rows, width))
+    return [f for r in found if (f := _relation(values, r)) is not None]
+
+
+def _copies(rows: Sequence[Sequence[object]], width: int) -> Iterator[Relation]:
+    """Each value that changes and always is at the same distance from an earlier one.
+
+    With more values than runs, any value is some sum of the ones before it, by coincidence. Such a sum then stands
+    where this simple relation would have been.
+    """
+    first: dict[tuple[int, ...], int] = {}
+    for column, samples in enumerate(zip(*rows, strict=True)):
+        steps = tuple((sample - samples[0]) & mask(width) for sample in samples)
+        if any(steps) and (earlier := first.setdefault(steps, column)) != column:
+            factors = {0: rows[0][earlier] - samples[0], earlier: -1, column: 1}  # type: ignore[operator]
+            yield Relation(tuple(factors.get(i, 0) & mask(width) for i in range(len(rows[0]))), width)
 
 
 def _relation(values: Sequence[Value], relation: Relation) -> Fact | None:

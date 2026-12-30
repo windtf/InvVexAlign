@@ -70,7 +70,7 @@ def spoil(change):
         (lambda c: c["s000-gcc"]["left"].pop("archived run"), "s000-gcc: no archived run validates the left side"),
         (lambda c: c["s000-gcc"]["right"]["constants"][0].update({"in the authors' file": "different"}), "s000-gcc: the authors' checker is told"),
         (lambda c: c["s000-gcc"]["archived run"].update(outcome="none recorded"), "s000-gcc: the archived run and the paper disagree"),
-        (lambda c: c["s000-gcc"]["right"].update({"vector instructions": 0}), "s000-gcc: the paper says vectorized"),
+        (lambda c: c["s000-gcc"]["right"].update({"on several numbers at once": 0}), "s000-gcc: the paper says vectorized"),
     ],
 )
 def test_a_record_that_does_not_hold_together_is_a_problem(change, problem):

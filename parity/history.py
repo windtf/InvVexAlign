@@ -31,7 +31,7 @@ import pathlib
 import re
 import subprocess
 import tarfile
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 
 import judge
 import series
@@ -396,11 +396,14 @@ def _genuine(entry: Entry, listed: Mapping | None, places: Places) -> str:
     return f". Commit {place[0]} has the genuine one" if sha256(data) == entry.published["pack"]["sha256"] else ""  # type: ignore[index]
 
 
-def fetch(history: History, places: Places = USUAL, remote: str = "origin") -> list[str]:
-    """Bring the commit with the packed files here, if this clone does not have it. The answer says what cannot be had."""
+def fetch(history: History, places: Places = USUAL, remote: str = "origin", only: Iterable[str] | None = None) -> list[str]:
+    """Bring the commit with the packed files here, if this clone does not have it. The answer says what cannot be had.
+
+    ``only`` names the attempts that somebody needs. Then nothing is said about the others.
+    """
     listed = history.inventory
     missing = []
-    for entry in history.entries.values():
+    for entry in history.entries.values() if only is None else [history.entries[one] for one in only]:
         try:
             packed(entry, listed, places)
         except Missing:

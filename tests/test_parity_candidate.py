@@ -9,6 +9,8 @@ import os
 import pathlib
 import shutil
 import signal
+import subprocess
+import sys
 
 import candidate
 import contracts
@@ -16,8 +18,13 @@ import history
 import judge
 import pytest
 import series
+import transfer
+import watching
+from building import ROOT, X86, described
 from candidate import Places
 
+from invexalign import bundle
+from invexalign.case import from_mapping
 from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED
 
 PROVED, REFUTED = "sum1d-gcc", "s000-gcc-wrong-lane"
@@ -98,6 +105,15 @@ def test_the_checks_are_two_new_processes_and_one_has_no_packages(attempts):
     assert {r["side"] for r in difference[PROGRAMS]["replays"] if r["independent"]} == {"left", "right"}
 
 
+@pytest.mark.parametrize("name", [PROVED, REFUTED])
+def test_a_bundle_holds_everything_that_its_answer_rests_on(attempts, name, tmp_path):
+    """Far from this repository, the full check still has all that it needs. It reads the programs again, asks every question, and repeats the difference."""
+    shutil.copytree(attempts[name] / "bundle", tmp_path / "bundle")
+    done, opened = watching.of_the_project(tmp_path, "recheck", "bundle", "--regenerate", "--jobs", "3")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not opened
+
+
 # --------------------------------------------- files that changed or do not fit
 
 
@@ -167,6 +183,7 @@ AT_ODDS = {
         lambda f: (_result(f, verdict=DIFFERENT), _run(f, **{"exit status": 1})),
         "the log does not show the verdict",
     ),
+    "an older format of the evidence": (lambda f: _result(f, schema=3), "the evidence has format 3, and this version of the tool writes 4"),
     "evidence that somebody replaced": (lambda f: _run(f, **{"manifest sha256": "0" * 64}), "not the one that the run left behind"),
     "other settings of the search": (_another_case, "or about one with other settings: search"),
     "another program": (_another_program, "functions/right.bin"),
@@ -205,6 +222,29 @@ def test_files_that_do_not_fit_together_show_nothing(copy, name):
     assert "verdict" not in found and not judge.counts(found, FROZEN["comparisons"][PROVED])
 
 
+@pytest.mark.parametrize(
+    ("gone", "state", "words"),
+    [
+        ("bundle/functions/left.json", judge.INVALID, "the check without packages says: cannot read the evidence in bundle: FileNotFoundError: "),
+        ("bundle/functions/left.bin", judge.UNCHECKED, "without a report: aligncheck: cannot read bundle/functions/left.bin: "),
+        ("record.json", judge.INVALID, "No such file or directory: 'record.json'"),
+    ],
+    ids=["a check rejects it", "a check cannot run", "the judge finds it"],
+)
+def test_a_reason_is_the_same_wherever_the_files_are(attempts, tmp_path, gone, state, words):
+    """The record of a check is held against later checks, and each of them unpacks the run in a new place."""
+    name, said = attempts[PROVED].name, []
+    for place in ("here", "somewhere-else"):
+        folder = shutil.copytree(attempts[PROVED], tmp_path / place / "attempts" / name)
+        (folder / gone).unlink()
+        if gone.startswith("bundle"):
+            _refit(folder)
+        seal(folder)
+        said.append({key: value for key, value in judged(folder).items() if key != "check"})
+    assert said[0] == said[1] and said[0]["state"] == state and words in said[0]["reason"], said
+    assert not any(str(place) in json.dumps(said) for place in (tmp_path, ROOT)), said
+
+
 # ------------------------------------------------------ what the checks have to say
 
 
@@ -212,13 +252,31 @@ def _none(checks, name, **changes):
     checks[name].update(changes)
 
 
+def _open(checks, name, claim):
+    """What the checker reports if one question has the wrong answer, and what it still shows then."""
+    found = checks[name]
+    kept = [other for other in found["claims"] if claim != "equivalence" and other != claim]
+    lacks = {other: ["coverage-start needs unsat and got sat"] if other not in kept else [] for other in found["lacking"]}
+    found.update(claims=kept, lacking=lacks, discharged=found["queries"] - 1)
+
+
+def _fault(doubt):
+    """What the checker reports about an input on which a fault stops only one of the two functions."""
+    return {"what": "the left function is stopped by SIGFPE at +0x4, and the right one returns", "doubt": doubt, "open": [], "replays": []}
+
+
 #: One thing in the reports of the two checks: how to change it, and the objection.
 OBJECTIONS = {
     "a check that rejects": (PROVED, lambda c: _none(c, ALONE, accepted=False, problems=["entry-contract is unknown"]), "says: entry-contract is unknown"),
     "a check with a problem": (PROVED, lambda c: _none(c, PROGRAMS, problems=["something"]), "says: something"),
-    "an open question": (PROVED, lambda c: _none(c, ALONE, discharged=61), "only 61 of 62 obligations hold"),
-    "no question": (PROVED, lambda c: _none(c, PROGRAMS, queries=0, discharged=0), "only 0 of 0 obligations hold"),
-    "a missing claim": (PROVED, lambda c: _none(c, ALONE, claims=["termination"]), "does not show equivalence"),
+    "an open question": (
+        PROVED,
+        lambda c: _open(c, ALONE, "equivalence"),
+        "without packages does not show equivalence: coverage-start needs unsat and got sat",
+    ),
+    "a gap that a claim does not mention": (PROVED, lambda c: c[ALONE]["lacking"].update(equivalence=["a gap"]), "does not show equivalence: a gap"),
+    "no question": (PROVED, lambda c: _none(c, PROGRAMS, queries=0, discharged=0), "from the programs asked nothing"),
+    "a missing claim": (PROVED, lambda c: _none(c, ALONE, claims=["termination"]), "does not show equivalence: it does not say why"),
     "a check that failed": (PROVED, lambda c: c[ALONE].update({"exit status": 1}), "ended with status 1"),
     "another verdict": (PROVED, lambda c: _none(c, PROGRAMS, verdict=DIFFERENT), "was about another verdict"),
     "other evidence": (PROVED, lambda c: c[PROGRAMS].update({"bundle sha256": "0"}), "was about another bundle sha256"),
@@ -245,6 +303,12 @@ OBJECTIONS = {
         lambda c: _none(c, PROGRAMS, replays=[{**r, "result": "disagrees" if r["side"] == "right" else r["result"]} for r in c[PROGRAMS]["replays"]]),
         "no independent engine confirms",
     ),
+    "another input in doubt": (
+        REFUTED,
+        lambda c: c[PROGRAMS]["open"].append("the functions differ on the input t1 as well, but native contradicts itself about the left function"),
+        "native contradicts itself about the left function",
+    ),
+    "a fault in doubt": (REFUTED, lambda c: c[PROGRAMS].update({"signal contrast": _fault("native contradicts itself")}), "but native contradicts itself"),
 }
 
 
@@ -259,10 +323,33 @@ def test_a_verdict_counts_only_if_both_checks_bear_it_out(attempts, copy, monkey
     assert not judge.counts(found, FROZEN["comparisons"][case])
 
 
+def test_a_confirmed_fault_on_another_input_does_not_spoil_a_difference(attempts, copy, monkeypatch):
+    said = reports(attempts, REFUTED)
+    said[PROGRAMS]["signal contrast"] = _fault("")
+    monkeypatch.setattr(judge, "ask", lambda *_: said)
+    assert judge.counts(judged(copy(REFUTED), fresh=True), FROZEN["comparisons"][REFUTED])
+
+
 @pytest.mark.parametrize("case", [PROVED, REFUTED])
 def test_the_same_reports_without_a_change_are_enough(attempts, copy, monkeypatch, case):
     monkeypatch.setattr(judge, "ask", lambda *_: reports(attempts, case))
     assert judge.counts(judged(copy(case), fresh=True), FROZEN["comparisons"][case])
+
+
+@pytest.mark.parametrize("claim", ["safety", "termination"])
+def test_an_open_question_of_another_claim_does_not_spoil_the_proof(attempts, copy, monkeypatch, claim):
+    """That is so for `strlen` and for `s122-llvm`. Their results are equal, although both functions read outside of their memory."""
+    said = reports(attempts, PROVED)
+    for name in judge.CHECKS:
+        assert set(said[name]["claims"]) == {"equivalence", "safety", "termination"}
+        _open(said, name, claim)
+    monkeypatch.setattr(judge, "ask", lambda *_: said)
+    found, entry = judged(copy(PROVED), fresh=True), FROZEN["comparisons"][PROVED]
+    assert judge.counts(found, entry) and "equivalence" in found["claims"] and claim not in found["claims"]
+    # A comparison that needs this claim, too, would not be settled by it.
+    evidence, needy = {"verdict": EQUIVALENT, "manifest sha256": said[ALONE]["bundle sha256"]}, {**entry, "needs": ["equivalence", claim]}
+    problems = list(judge.objections(said, evidence, needy, FROZEN["solver"]))
+    assert problems == [f"the check {name} does not show {claim}: coverage-start needs unsat and got sat" for name in judge.CHECKS]
 
 
 def test_the_right_answer_to_another_question_is_not_enough(attempts):
@@ -272,6 +359,21 @@ def test_the_right_answer_to_another_question_is_not_enough(attempts):
 
 
 # ------------------------------------------------------- when a check is used again
+
+
+def test_the_digest_of_the_rules_says_so_if_one_of_their_files_is_missing(tmp_path, monkeypatch):
+    """Without any one of them, no record of a check with all of them fits."""
+    for name in judge.RULES:
+        shutil.copyfile(judge.HERE / name, tmp_path / name)
+    whole = judge.policy()
+    monkeypatch.setattr(judge, "HERE", tmp_path)
+    assert judge.policy() == whole
+    seen = {whole}
+    for name in judge.RULES:
+        (tmp_path / name).rename(tmp_path / "aside")
+        seen.add(judge.policy())
+        (tmp_path / "aside").rename(tmp_path / name)
+    assert len(seen) == 1 + len(judge.RULES) and judge.policy() == whole
 
 
 def test_a_check_is_used_again_for_the_same_files_and_rules_only(copy, monkeypatch):
@@ -367,7 +469,8 @@ def test_an_exception_is_told_from_a_wrong_case(copy, log, state):
 
 
 def answer(state, verdict=None, assistance="automatic"):
-    return {"state": state, "reason": "", **({"verdict": verdict, "assistance": assistance} if verdict else {})}
+    claim = {judge.CLAIM: judge.FOLLOWS} if verdict == EQUIVALENT else {}
+    return {"state": state, "reason": "", **({"verdict": verdict, "assistance": assistance} if verdict else {}), **claim}
 
 
 PROOF, MISTAKE, OPEN = (answer("finished", verdict) for verdict in (EQUIVALENT, DIFFERENT, UNDECIDED))
@@ -697,6 +800,31 @@ def test_a_ledger_that_somebody_wrote_does_not_survive_a_fresh_judgement(attempt
     assert checked(published)["problems"] == [f"{of(attempts, PROVED)} is on record as finished DIFFERENT, and now it is finished EQUIVALENT"]
 
 
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("used", {"wall seconds": 0.1}),
+        ("counters", {"obligations": 1000}),
+        ("abstract operations", ["int32-to-float32"]),
+        ("kinds of facts", {"heap": 5}),
+        ("never entered", {"left": [], "right": ["0x0"]}),
+    ],
+)
+def test_the_page_shows_what_the_packed_file_says_about_a_run(attempts, published, key, value):
+    """The ledger repeats it. If somebody changes it there, the change is named, and it is shown nowhere."""
+
+    def shown():
+        found = candidate.standing("one", published)
+        [row] = [row for row in found["attempts"] if row["comparison"] == PROVED]
+        return row, found["problems"], found["decisions"][PROVED]["counts"]
+
+    genuine, problems, counts = shown()
+    assert problems == [] and counts == of(attempts, PROVED) and genuine[key] != value
+    edited(published.ledger("one"), lambda found: next(r for r in found["attempts"] if r["comparison"] == PROVED).update({key: value}))
+    named = [f"the ledger has another {key!r} for {of(attempts, PROVED)} than its packed file"]
+    assert shown() == (genuine, named, counts) and checked(published)["problems"] == named
+
+
 def test_a_check_that_somebody_wrote_does_not_survive_a_fresh_one(attempts, published):
     """The report believes the record of a check. A new check says where that record is wrong."""
     [path] = published.validated.iterdir()
@@ -756,12 +884,21 @@ def test_a_series_without_a_ledger_has_nothing_to_check(published, monkeypatch, 
     assert candidate.main() == 3 and capsys.readouterr().err.startswith("candidate: there is no series 'never'")
 
 
+#: Of a long series, this test judges two short comparisons. One of them has an open claim. `make parity-recheck` judges all.
+SHORT = ("vdotr-gcc-wrong-sum", "s122-llvm")
+
+
 @pytest.mark.parametrize("name", history.names())
 def test_the_runs_in_this_repository_are_judged_afresh(name):
-    """What the page says about the present tool rests on these files alone. `make parity-recheck` does the same."""
+    """What the page says about the present tool rests on these files alone."""
     assert series.problems(name) == []
-    found = candidate.check(name, fetch=False, say=quiet)
-    assert found["problems"] == [] and found["checked"] and set(found["checked"]) <= set(found["expected"])
+    past = history.gather(name)
+    packs = (past.inventory or {}).get("packs", {})
+    if packs.get("branch") and subprocess.run(["git", "cat-file", "-e", packs["commit"]], cwd=ROOT, capture_output=True, check=False).returncode:
+        pytest.skip(f"this clone does not have the packed files. They come with: git fetch origin {packs['branch']}")
+    wanted = SHORT if len(past.requested) > 10 else tuple(past.requested)
+    found = candidate.check(name, wanted, fetch=False, say=quiet)
+    assert found["problems"] == [] and set(found["checked"]) == {one for one, entry in past.entries.items() if entry.comparison in wanted}
 
 
 def test_the_check_in_a_packed_file_is_never_used(attempts, published, tmp_path):
@@ -825,6 +962,99 @@ def test_only_a_clean_checkout_can_add_to_a_frozen_series(copy):
 )
 def test_a_search_is_automatic_if_the_case_only_says_how_long_to_look(search, kind):
     assert series.assistance({"search": search}) == kind
+
+
+def test_a_function_that_may_break_its_calling_convention_gets_no_credit():
+    """A byte in rbx leaves the other bits to the caller. Even that much is an exception, and none of the authors' claims needs one."""
+    data = described((X86, "places.so", "a_byte_in_rax"), (X86, "places.so", "a_byte_in_rbx"), {"X": 32}, [], results={"Low": 8})
+    data["left"] |= {"arguments": {"X": "edi"}, "results": {"Low": "al"}}
+    data["right"] |= {"arguments": {"X": "edi"}, "results": {"Low": "bl"}}
+    assert series.exceptions(from_mapping(data, ROOT)) == {"right": ["bits 0 to 7 of rbx"]}
+    data["left"]["clobbers"] = ["r12"]
+    entry = FROZEN["comparisons"][PROVED]
+    waived = {**entry, "exceptions": series.exceptions(from_mapping(data, ROOT))}
+    assert judge.counts(PROOF, entry) and not judge.counts(PROOF, waived)
+    found = candidate.decision(PROVED, {**FROZEN, "comparisons": {PROVED: waived}}, [("1", "standard", PROOF)])
+    why = "the left function may change r12 and the right function may change bits 0 to 7 of rbx, against the calling convention"
+    assert found == {"counts": None, "why": why, "excluded": {"1": why}}
+    assert not any(entry["exceptions"] for entry in FROZEN["comparisons"].values())
+
+
+def test_a_case_that_asks_for_less_than_the_authors_claim_gets_no_credit(bitwuzla, tmp_path, monkeypatch):
+    """A proof for it can be right, and still say nothing about some inputs of the theorem (N15)."""
+    entry, path = FROZEN["comparisons"]["s000-gcc"], tmp_path / "s000-gcc.toml"
+    text = (ROOT / entry["case file"]["path"]).read_text()
+    assert text.count("#x000000000000000f") == 2
+    path.write_text(text.replace("(bvule Rdi #x000000000000000f)", "(bvule Rdi #x000000000000000e)").replace("../", f"{ROOT / 'parity'}/"))
+    narrow = {**entry, "case file": {"path": "s000-gcc.toml", "sha256": series.sha256(path.read_bytes())}}
+
+    def why(entry):
+        found = candidate.decision("s000-gcc", {**FROZEN, "comparisons": {"s000-gcc": entry}}, [("1", "standard", PROOF)])
+        assert (found["counts"] is None) == (not judge.counts(PROOF, entry)) == bool(found["why"])
+        return found["why"]
+
+    assert why(entry) == ""
+    assert why(narrow) == "nobody has shown that s000-gcc.toml asks for all that the authors claim"
+    # Somebody asks the solver. The answer does not help this case, and it does not hurt the real one either.
+    record = {"comparisons": {"s000-gcc": transfer.examine("s000-gcc", bitwuzla, path=path)}}
+    monkeypatch.setattr(judge, "TRANSFER", tmp_path / "transfer.json")
+    judge.TRANSFER.write_text(json.dumps(record))
+    lost = "ours asks for this: contract: count is at most 15. Theirs is also about other inputs, as with rdi = 0xf"
+    assert why(narrow) == f"s000-gcc.toml asks for less than the authors claim: {lost}"
+    assert why(entry) == "nobody has shown that parity/cases/s000-gcc.toml asks for all that the authors claim"
+    # The paper has no theorem about a variant, so there is nothing that it could fall short of.
+    assert not judge.barred(FROZEN["comparisons"]["s000-gcc-wrong-lane"])
+
+
+def test_a_proof_counts_only_if_the_solver_has_just_said_that_the_claim_follows(attempts, copy, monkeypatch):
+    """``transfer.json`` says so for the case file, and gives no credit. An answer that leaves the question out gives none either."""
+    entry, name = FROZEN["comparisons"][PROVED], attempts[PROVED].name
+    found = judged(attempts[PROVED])
+    assert found[judge.CLAIM] == judge.FOLLOWS and judge.counts(found, entry)
+    for said, why in (
+        ({key: value for key, value in found.items() if key != judge.CLAIM}, "nobody has asked the solver whether the authors' claim follows from it"),
+        ({**found, judge.CLAIM: "the proof shows less than the authors claim: one input"}, "the proof shows less than the authors claim: one input"),
+    ):
+        assert not judge.barred(entry) and not judge.counts(said, entry)
+        assert candidate.decision(PROVED, FROZEN, [(name, "standard", said)]) == {"counts": None, "why": why, "excluded": {name: why}}
+    # A solver that does not answer in time has said nothing about the proof.
+    real, silent = transfer.implied, "every state that their claim allows is one that ours allows"
+
+    def out_of_time(*of):
+        answers = real(*of)
+        answers["questions"]["domain"]["answer"] = "unknown"
+        return {**answers, "holds": False, "lost": ["something"]}
+
+    monkeypatch.setattr(transfer, "implied", out_of_time)
+    assert judged(copy(PROVED)) == {"state": "unchecked", "reason": f"the solver says unknown about the authors' claim: {silent}"}
+
+
+def test_without_the_questions_or_the_answers_no_proof_counts(attempts, copy, tmp_path, monkeypatch):
+    """The scripts of the reviews copy a part of the repository. What is missing there costs credit, and nothing stops with an error."""
+    entry = FROZEN["comparisons"][PROVED]
+    monkeypatch.setattr(judge, "TRANSFER", tmp_path / "transfer.json")
+    assert not judge.counts(judged(attempts[PROVED]), entry)
+    assert judge.barred(entry) == f"nobody has shown that parity/cases/{PROVED}.toml asks for all that the authors claim"
+    monkeypatch.setitem(sys.modules, "transfer", None)  # Python takes this for a module that is not there.
+    found = judged(copy(PROVED))
+    assert found["state"] == judge.UNCHECKED and found["reason"].startswith("nobody can ask whether the authors' claim follows: "), found
+    assert judged(copy(REFUTED))["verdict"] == DIFFERENT
+
+
+def test_the_solver_is_asked_about_the_evidence_itself(attempts, bitwuzla):
+    """The questions about a proof are the ones about its case file, word for word. Another contract than the frozen one gets no answer."""
+    evidence, entry = attempts[PROVED] / "bundle", FROZEN["comparisons"][PROVED]
+    asked = transfer.implied(PROVED, bundle.read(evidence).problem, bitwuzla)
+    whole = transfer.examine(PROVED, bitwuzla)
+    assert asked == {key: whole[key] for key in asked} and asked["holds"] and len(asked["questions"]) == 4
+    other = {**entry, "contract": {**entry["contract"], "sha256": "0" * 64}}
+    assert judge.claim(evidence, entry, candidate.solver_here()) == judge.FOLLOWS
+    assert judge.claim(evidence, other, candidate.solver_here()) == f"the contract of {PROVED} is not the one that was frozen"
+
+
+def test_every_comparison_can_get_credit():
+    """The record of the 59 claims is the one of these case files."""
+    assert {name: why for name, entry in FROZEN["comparisons"].items() if (why := judge.barred(entry))} == {}
 
 
 def test_every_comparison_leaves_the_search_to_the_tool():

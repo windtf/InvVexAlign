@@ -2,8 +2,8 @@
 
 One round of an unrolled or vectorised loop writes dozens of bytes. A solver that
 is given two chains of stores has to find out which store each load sees while it
-compares the values, and it often runs out of time. This module splits such a
-question in two:
+compares the values, and it often runs out of time (``docs/exceptions.md``, X56).
+This module splits such a question in two:
 
 * the **layout**: under the same assumptions, these addresses lie at these
   distances from each other, and those never meet;

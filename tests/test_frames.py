@@ -11,7 +11,7 @@ from building import ARM, X86, case, verdict, words
 from invexalign import isa
 from invexalign.confirm import AGREES
 from invexalign.machine import STACK, Load, Store
-from invexalign.outcome import Settings
+from invexalign.outcome import Outcome, Settings
 from invexalign.solver import find_bitwuzla
 from invexalign.terms import var, variables
 from invexalign.traces import SMALL, TRAINING, Sample, TestPlan, plan_samples, smaller
@@ -152,8 +152,9 @@ def test_a_test_that_takes_too_long_gives_way_to_a_smaller_one():
     problem = outcome("global at the end").problem
     settings = Settings(find_bitwuzla())
     long = next(s for s in plan_samples(problem, settings.plan) if s.inputs["N"] >= 1 << 31)
-    [pair] = _planned_runs(problem, [long], settings)
-    assert pair.finished and pair.sample.id == f"{long.id}-small"
+    empty = Outcome(UNDECIDED, "", "", problem, settings)
+    [pair] = _planned_runs(empty, [long], long.split)
+    assert pair.finished and not empty.endless and pair.sample.id == f"{long.id}-small"
     assert pair.sample.inputs == {"N": long.inputs["N"] % SMALL} and pair.sample.contents == long.contents
 
 

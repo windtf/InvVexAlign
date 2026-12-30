@@ -684,9 +684,11 @@ def test_a5b_a_wrong_row_about_another_input_changes_nothing(tell, made, another
 
 
 def test_the_second_script_of_the_review_finds_no_fault(tell):
+    """Byte for byte as it came. It reaches for two things inside the tool of pull request 2, and on_this_version.py hands them to it."""
     assert digest(SCRIPT) == SHA256
-    done = subprocess.run([sys.executable, "-BS", str(SCRIPT)], cwd=ROOT, env={"PATH": os.environ["PATH"]}, capture_output=True, text=True, check=False)
+    command = [sys.executable, "-BS", *(path.relative_to(ROOT).as_posix() for path in (SCRIPT.with_name("on_this_version.py"), SCRIPT))]
+    done = subprocess.run(command, cwd=ROOT, env={"PATH": os.environ["PATH"]}, capture_output=True, text=True, check=False)
     said = (done.stdout + done.stderr).splitlines()
     tell(row="the script", changed="what the script itself changes", fixed="everything else", expected="exit status 0", control="inside the script", said=said)
-    tell(command="python3 -BS tests/witness/check_sibling_replay.py", exit_status=done.returncode)
+    tell(command=" ".join(["python3", *command[1:]]), exit_status=done.returncode)
     assert done.returncode == 0 and said[-1] == "Failed decisions 0 of 4. All 10 controls passed.", said

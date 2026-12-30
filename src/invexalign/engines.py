@@ -14,17 +14,18 @@ import hashlib
 import importlib.metadata
 import json
 import pathlib
+import signal
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import zip_longest
 
 from . import native as process
-from .confirm import AGREES, DISAGREES, INDEPENDENT, SIDES, SKIPPED, Replay, Replayer
+from .confirm import AGREES, DISAGREES, EXCEPTIONS, INDEPENDENT, SIDES, SKIPPED, Replay, Replayer
 from .contract import HISTORICAL, Party, Problem
-from .machine import PUBLIC, RETURNED, STACK, Trace, run
+from .isa import FLAG_WORD
+from .machine import EXIT, PUBLIC, RETURNED, STACK, Fault, Trace
 from .native import EXECUTE, PAGE, READ, WRITE, Area, Contradiction, Finished
-from .terms import mask
-from .traces import Output, Sample, Setup, output_of, prepare
+from .traces import Ending, Output, Sample, Setup, flag_mask, output_of, prepare, results_in, start
 
 #: Longest run of the lifted code, in blocks, and of the others, in seconds.
 BLOCKS, SECONDS = 1 << 20, 20
@@ -52,9 +53,24 @@ class Job:
 
     @property
     def private(self) -> range:
-        """The stack frame, up to and including the return address."""
-        (first, end, _) = self.setup.layout[STACK][1]
+        """The stack frame, up to and including the return address. It is empty where a frame is memory like any other."""
+        if not (places := self.setup.layout[STACK]):
+            return range(0)
+        (first, end, _) = places[1]
         return range(first, end)
+
+    @property
+    def flags(self) -> int:
+        """The condition flags that the caller has set, in the processor's own word."""
+        return self.setup.registers["cc_dep1"] & flag_mask(self.party) if self.party.abi.flags_in else 0
+
+    @property
+    def ends(self) -> tuple[int, ...]:
+        """The return instructions, if the contract is only about what comes before them."""
+        if not self.problem.contract.before_return:
+            return ()
+        function = self.party.function
+        return tuple(function.address + int(at, 16) for at in function.blocks if EXIT in function.successors(at))
 
     @property
     def open(self) -> bool:
@@ -67,7 +83,8 @@ class Observed:
     """What one function did on one engine."""
 
     returned: bool
-    output: Output | None = None
+    #: What it left behind, or the fault that stopped it.
+    output: Ending | None = None
     #: The registers afterwards.
     registers: Mapping[str, int] = field(default_factory=dict)
     detail: str = ""
@@ -84,7 +101,7 @@ def lifted(job: Job) -> Observed:
     trace = job.trace
     accesses = [(touch.writes, touch.address, touch.size) for touch in trace.touches]
     if trace.status != RETURNED:
-        return Observed(False, detail=trace.detail, accesses=accesses)
+        return Observed(False, trace.fault, detail=trace.detail, accesses=accesses)
     return Observed(True, output_of(job.problem, job.party, trace), trace.last.registers, accesses=accesses)
 
 
@@ -151,7 +168,8 @@ def _memory(job: Job, loaded: Program, pages: Mapping[int, bool]) -> list[Area]:
         found += [taken(public, area.address, len(area.data)) for area in loaded.variables]
     else:
         found = [*loaded.variables, *(taken(public, first, end - first) for first, end, _ in job.setup.layout[PUBLIC])]
-    return [*found, *loaded.fixed, taken(stack, job.private.start, len(job.private))]
+    frame = [taken(stack, job.private.start, len(job.private))] if job.private else []
+    return [*found, *loaded.fixed, *frame]
 
 
 # ------------------------------------------------------------------- unicorn
@@ -162,9 +180,15 @@ def unicorn(job: Job) -> Observed:
     try:
         import unicorn as uc
         from unicorn import arm64_const, x86_const
+
+        from .decoding import decode
     except ImportError as problem:
-        raise Skip("unicorn is not installed") from problem
+        raise Skip(f"{problem.name} is not installed") from problem
     abi, setup = job.party.abi, job.setup
+    if (fault := job.trace.fault) and fault.signal == signal.SIGSEGV:
+        raise Skip("unicorn does not care whether an address is aligned")  # docs/exceptions.md, X53
+    if abi.isa == "x86_64" and job.trace.two_nans:
+        raise Skip("unicorn does not pick the same NaN as a processor if there are two")  # X54
     if abi.isa == "x86_64":
         machine, names, prefix = uc.Uc(uc.UC_ARCH_X86, uc.UC_MODE_64), x86_const, "UC_X86_REG_"
     elif abi.isa == "aarch64":
@@ -184,25 +208,32 @@ def unicorn(job: Job) -> Observed:
                 if job.open:
                     machine.mem_write(page * PAGE, bytes(public[page * PAGE + i] for i in range(PAGE)))
 
-    # On x86-64 it drops the upper bits of an address without a word, and then uses another place.
+    # On x86-64 it drops the upper bits of an address without a word, and then uses another place (X55).
     ends = [end for places in setup.layout.values() for _, end, _ in places if end < 1 << 64]
-    used = [setup.return_address, *ends, *(page * PAGE for page in job.trace.pages)]
+    stops = job.ends or (setup.return_address,)
+    used = [*stops, *ends, *(page * PAGE for page in job.trace.pages)]
     if abi.isa == "x86_64" and max(used) >= UNICORN_REACHES:
         raise Skip(f"unicorn cannot use the address {max(used):#x}")
     try:
-        open_pages(setup.return_address, 1)
+        if not job.ends:
+            open_pages(setup.return_address, 1)
         for area in _memory(job, loaded, {}):
             open_pages(area.address, len(area.data))
             machine.mem_write(area.address, area.data)
         for name, value in setup.registers.items():
             if name == "sseround":
                 machine.reg_write(names.UC_X86_REG_MXCSR, _mxcsr(value))
+            elif name in ("fs", "gs"):  # the names without BASE are those of the selectors
+                machine.reg_write(getattr(names, f"{prefix}{name.upper()}_BASE"), value)
             elif (number := getattr(names, prefix + name.upper(), None)) is not None:
                 machine.reg_write(number, value)
+        flags = names.UC_X86_REG_EFLAGS if abi.isa == "x86_64" else names.UC_ARM64_REG_NZCV
+        machine.reg_write(flags, job.flags | 2 if abi.isa == "x86_64" else job.flags)  # the second bit of EFLAGS is always set
     except uc.UcError as problem:
         raise Skip(f"unicorn cannot start from this state: {problem}") from problem
 
     watched = _Watch(job, loaded)
+    blocks: set[tuple[int, int]] = set()
 
     def access(_: object, kind: int, address: int, size: int, *__: object) -> None:
         watched.saw(address, size, kind == uc.UC_MEM_WRITE)
@@ -214,25 +245,51 @@ def unicorn(job: Job) -> Observed:
 
     def block(_: object, address: int, size: int, *__: object) -> None:
         watched.ran.update(range(address, address + size))
+        blocks.add((address, size))
 
+    stopped: list[Fault] = []
+
+    def exception(_: object, number: int, *__: object) -> None:
+        if abi.isa == "x86_64" and number == EXCEPTIONS[signal.SIGFPE]:
+            stopped.append(Fault(signal.SIGFPE, _within(job.party, machine.reg_read(names.UC_X86_REG_RIP))))
+        machine.emu_stop()
+
+    machine.hook_add(uc.UC_HOOK_INTR, exception)
     machine.hook_add(uc.UC_HOOK_BLOCK, block)
     machine.hook_add(uc.UC_HOOK_MEM_READ | uc.UC_HOOK_MEM_WRITE, access)
     machine.hook_add(uc.UC_HOOK_MEM_READ_UNMAPPED | uc.UC_HOOK_MEM_WRITE_UNMAPPED, missing)
+    for stop in stops[1:]:
+        machine.hook_add(uc.UC_HOOK_CODE, lambda *_: machine.emu_stop(), begin=stop, end=stop)
     ending = ""
     try:
-        machine.emu_start(job.party.function.address, setup.return_address, timeout=SECONDS * 1_000_000)
+        machine.emu_start(job.party.function.address, stops[0], timeout=SECONDS * 1_000_000)
     except uc.UcError as problem:
+        if problem.errno == uc.UC_ERR_INSN_INVALID:
+            raise Skip("unicorn does not know one of the instructions") from problem
         ending = str(problem)
+    if abi.isa == "x86_64":  # the code itself says so, whatever the lifter made of it (X52)
+        ran = (line for address, size in sorted(blocks) for line in decode(bytes(machine.mem_read(address, size)), address))
+        if vector := next((line for line in ran if line.name.startswith("v")), None):
+            raise Skip(f"unicorn does not know AVX, and may take {vector.text} at {_within(job.party, vector.address)} for something else")
     if watched.unknown:
         raise Skip(watched.unknown)
     record = {"version": f"unicorn {importlib.metadata.version('unicorn')}", **loaded.record, **watched.record()}
+    if stopped and not watched.stray:
+        return Observed(False, stopped[0], detail=f"it was stopped by {stopped[0]}", record=record, accesses=watched.accesses)
     counter = machine.reg_read(names.UC_X86_REG_RIP if abi.isa == "x86_64" else names.UC_ARM64_REG_PC)
-    if ending or watched.stray or counter != setup.return_address:
+    if ending or watched.stray or counter not in stops:
         return Observed(False, detail=watched.stray or ending or "it did not return in time", record=record, accesses=watched.accesses)
     after = {address: machine.mem_read(address, 1)[0] for address in watched.written if address not in job.private}
     changed = {address: byte for address, byte in after.items() if byte != public[address]}
-    registers = {name: machine.reg_read(getattr(names, prefix + name.upper())) for name in _compared(job.party)}
-    return Observed(True, Output(changed, registers[abi.result]), registers, record=record, accesses=watched.accesses)
+    registers = {name: machine.reg_read(getattr(names, prefix + name.upper())) for name in _compared(job)}
+    if abi.flags_out:
+        registers[FLAG_WORD] = machine.reg_read(flags)
+    return Observed(True, Output(changed, results_in(job.problem, job.party, registers)), registers, record=record, accesses=watched.accesses)
+
+
+def _within(party: Party, address: int) -> str:
+    """An address in a function, as the lifted code names it."""
+    return f"+{address - party.function.address:#x}"
 
 
 class _Watch:
@@ -274,7 +331,7 @@ class _Watch:
             self.unknown = self.unknown or f"a {what} asks for something that only a full loader fills in"
 
     def record(self) -> dict[str, object]:
-        lines = [f"{'store' if writes else 'load'} {size} {address:#x}" for writes, address, size in self.every]
+        lines = [_line(access) for access in self.every]
         stores = sum(writes for writes, _, _ in self.every)
         return {
             "executed": ranges(self.ran),
@@ -284,6 +341,11 @@ class _Watch:
             "written": ranges(self.written),
             **_listed("accesses", lines),
         }
+
+
+def _line(access: tuple[bool, int, int]) -> str:
+    writes, address, size = access
+    return f"{'store' if writes else 'load'} {size} {address:#x}"
 
 
 def ranges(addresses: Iterable[int]) -> list[str]:
@@ -313,40 +375,70 @@ def native(job: Job) -> Observed:
     loaded = program(job.party, job.binary)
     control = _mxcsr(setup.registers["sseround"]) if "sseround" in setup.registers else None
     way = setup.registers, job.party.function.address, setup.return_address
+    how = {"before": job.ends, "flags": job.flags, "control": control, "seconds": SECONDS}
     try:
         by = process.describe(abi.isa)
+        if not process.runner(abi.isa) and (line := _taken_for_another(job.party)):
+            raise Skip(f"this processor is too old for {line}, and would take it for something else")
         areas = _memory(job, loaded, job.trace.pages)
-        end = process.call(abi.isa, areas, *way, control=control, seconds=SECONDS)
+        end = process.call(abi.isa, areas, *way, **how)
     except process.Unavailable as problem:
         raise Skip(str(problem)) from problem
     if any(page in job.trace.pages for place in loaded.unknown for page in (place.start // PAGE, (place.stop - 1) // PAGE)):
         raise Skip("it uses memory that only a full loader fills in")
     record = {"version": by, **loaded.record}
+    if end.signal == signal.SIGILL:
+        raise Skip("this processor does not know one of the instructions")
+    if end.signal < 0:
+        return Observed(False, detail="it did not return in time", record=record)
     if end.signal:
-        return Observed(False, detail="it did not return in time" if end.signal < 0 else f"it was ended by signal {end.signal}", record=record)
-    changed = {address: byte for address, byte in end.changed.items() if address not in job.private}
-    if stray := next((a for a in changed if not any(first <= a < last and w for first, last, w in setup.layout[PUBLIC])), None):
-        return Observed(False, detail=f"it changed the byte at {stray:#x}, which is outside the allowed memory", record=record)
-    output = Output(changed, end.registers[abi.result])
+        found = Observed(False, detail=f"it was ended by signal {end.signal}{end.where}", record=record)
+        # A missing page is no fault that the lifted code speaks about. So the reason has to be the right one, too.
+        if EXCEPTIONS.get(end.signal) != end.trap:
+            return found
+        found = replace(found, output=Fault(signal.Signals(end.signal), _within(job.party, end.at)))
+    else:
+        changed = {address: byte for address, byte in end.changed.items() if address not in job.private}
+        if stray := next((a for a in changed if not any(first <= a < last and w for first, last, w in setup.layout[PUBLIC])), None):
+            return Observed(False, detail=f"it changed the byte at {stray:#x}, which is outside the allowed memory", record=record)
+        registers = {**end.registers, FLAG_WORD: end.flags}
+        found = Observed(True, Output(changed, results_in(job.problem, job.party, registers)), registers, record=record)
     try:
-        again, steps = tracing.follow(abi.isa, areas, *way, control=control, seconds=SECONDS, first=end)
+        again, steps = tracing.follow(abi.isa, areas, *way, **how, first=end)
         if difference := end.differs(again):
             raise Contradiction(tracing.UNWATCHED_AND_WATCHED, end, again, difference)
     except Contradiction as problem:
-        return Observed(True, output, end.registers, record={**record, "conflict": _contradiction(problem)}, conflict=str(problem))
+        return replace(found, record={**record, "conflict": _contradiction(problem)}, conflict=str(problem))
     except tracing.Untraceable as problem:
-        return Observed(True, output, end.registers, record={**record, "accesses": None, "no accesses because": str(problem)})
+        return replace(found, record={**record, "accesses": None, "no accesses because": str(problem)})
     watched = _Watch(job, loaded)
     for step in steps:
         watched.ran.update(range(step.address, step.address + step.size))
         for writes, address, size in step.accesses:
             watched.saw(address, size, writes)
     record |= watched.record()
+    if unsure := [_line(access) for step in steps if not step.confirmed for access in step.accesses]:
+        record["not confirmed by the processor"] = unsure
     if watched.unknown:
         raise Skip(watched.unknown)
     if watched.stray:
         return Observed(False, detail=watched.stray, record=record, accesses=watched.accesses)
-    return Observed(True, output, end.registers, record=record, accesses=watched.accesses)
+    return replace(found, record=record, accesses=watched.accesses)
+
+
+#: Instructions that an older processor takes for others without a word, and the feature that they need.
+_SILENT = {"lzcnt": "abm", "tzcnt": "bmi1"}
+
+
+def _taken_for_another(party: Party) -> str:
+    """The first such instruction of a function, if this processor lacks its feature."""
+    names = {name for name, feature in _SILENT.items() if feature not in process.features()}
+    return next((line for line in _listing(party) if line.split()[0] in names), "")
+
+
+def _listing(party: Party) -> Iterable[str]:
+    """The instructions of a function, as people read them."""
+    return (f"{text} at {at}" for block in party.function.blocks.values() for at, text in block.instructions)
 
 
 def _contradiction(problem: Contradiction) -> dict[str, object]:
@@ -356,7 +448,8 @@ def _contradiction(problem: Contradiction) -> dict[str, object]:
         if isinstance(observation, Finished):
             changed = [f"{address:#x}: {byte:#04x}" for address, byte in sorted(observation.changed.items())]
             registers = {name: hex(value) for name, value in observation.registers.items()}
-            return {"signal": observation.signal, "registers": registers, "flags": hex(observation.flags), **_listed("changed bytes", changed)}
+            where = {"where": observation.where.strip()} if observation.where else {}
+            return {"signal": observation.signal, **where, "registers": registers, "flags": hex(observation.flags), **_listed("changed bytes", changed)}
         if isinstance(observation, tuple):  # the steps of a watched run
             lines = [
                 " ".join([hex(step.address), *(f"{'store' if writes else 'load'} {size} {address:#x}" for writes, address, size in step.accesses)])
@@ -401,8 +494,7 @@ def replay_on(engines: Sequence[str], binaries: Sequence[pathlib.Path]) -> Repla
         found = []
         for side, party, binary in zip(SIDES, problem.parties, binaries, strict=True):
             setup = prepare(problem, party, sample)
-            trace = run(party.function, setup.registers, setup.memory, setup.layout, BLOCKS, setup.return_address)
-            job = Job(problem, party, sample, setup, binary, trace)
+            job = Job(problem, party, sample, setup, binary, start(problem, party, setup, BLOCKS))
             found += [_replay(name, side, job) for name in engines]
         return found
 
@@ -419,29 +511,34 @@ def _replay(name: str, side: str, job: Job) -> Replay:
     return Replay(name, side, DISAGREES if difference else AGREES, difference or seen.detail, engine.independent, seen.output, seen.record)
 
 
-def _compared(party: Party) -> set[str]:
+def _compared(job: Job) -> set[str]:
     """The registers that matter to a caller."""
-    return {party.abi.result, *(register for register, _ in party.kept.values())}
+    results = {job.party.leaves(result).register for result in job.problem.contract.outputs} - {FLAG_WORD}
+    return results | {place.register for place in job.party.kept.values()}
 
 
 def _compare(job: Job, expected: Observed, seen: Observed) -> str:
     """Say how two runs of one function differ, or return an empty string."""
     if expected.returned != seen.returned:
         return f"it returned: {expected.returned} when lifted, {seen.returned} here ({seen.detail or expected.detail})"
+    if isinstance(expected.output, Fault) and seen.output != expected.output:
+        return f"it was stopped by {expected.output} when lifted, but here {seen.detail}"
     if expected.output is None or seen.output is None:
         return ""
     if seen.accesses is not None and (difference := _first_difference(expected.accesses or (), seen.accesses)):
         return difference
+    if isinstance(expected.output, Fault) or isinstance(seen.output, Fault):
+        return ""
     before = job.setup.memory[PUBLIC]
     for address in sorted(expected.output.changed.keys() | seen.output.changed.keys()):
         a, b = (run.changed.get(address, before[address]) for run in (expected.output, seen.output))
         if a != b:
             return f"the byte at {address:#x} is {a:#04x} when lifted and {b:#04x} here"
-    returns = job.problem.contract.returns
-    if returns is not None and (expected.output.value ^ seen.output.value) & mask(returns):
-        return f"the return value is {expected.output.value & mask(returns):#x} when lifted and {seen.output.value & mask(returns):#x} here"
-    for name, (register, width) in job.party.kept.items():
-        a, b = (run.registers[register] & mask(width) for run in (expected, seen))
+    for name, value in expected.output.values.items():
+        if value != seen.output.values[name]:
+            return f"the {name} is {value:#x} when lifted and {seen.output.values[name]:#x} here"
+    for name, place in job.party.kept.items():
+        a, b = (place.of(run.registers[place.register]) for run in (expected, seen))
         if a != b:
             return f"{name} is {a:#x} when lifted and {b:#x} here"
     return ""

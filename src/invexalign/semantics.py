@@ -13,10 +13,14 @@ where an analysis could lose possible behaviours:
 * Integer operations mean what angr says, on one number and on the lanes of a vector.
   Floating point, and what angr does not know, is in :mod:`invexalign.operations`.
   An operation that is in neither place is refused.
-* A place where the processor would fault becomes a :class:`~invexalign.machine.Check`.
+* A place where the processor would fault becomes a :class:`~invexalign.machine.Check`, and a
+  value that its manual leaves open an :class:`~invexalign.machine.Open`.
+* Where VEX's code differs from the processor in a way that is known, the
+  :class:`~invexalign.instructions.Correction` of the instruction is applied.
 
 The results are :class:`~invexalign.machine.Block` objects, which no longer
-depend on angr.
+depend on angr. A number such as X47 is that of a row in ``docs/exceptions.md``,
+with an example that shows why angr's or VEX's own way would be wrong.
 """
 
 from __future__ import annotations
@@ -25,18 +29,23 @@ import re
 import struct
 from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass
+from signal import SIGFPE, SIGSEGV, Signals
 from typing import Any, NoReturn
 
 from angr import SimState, claripy, sim_options
 from angr.engines.vex.heavy.heavy import HeavyVEXMixin
 from angr.errors import SimError
 from angr.state_plugins.plugin import SimStatePlugin
+from pyvex.const import get_type_size
+from pyvex.expr import op_arg_types
 
+from . import floats, operations
 from . import instructions as listing
-from . import operations
 from . import terms as t
-from .isa import Abi, place
-from .machine import CONSTANTS, EXIT, MISALIGNED_STACK, PUBLIC, STACK, UNEXPECTED_FLAGS, Check, Event, Exit, Load, Store, merge_exits
+from .contract import within
+from .instructions import NOTHING, Correction
+from .isa import FLAG_WORD, FLAGS, Abi, place
+from .machine import CONSTANTS, EXIT, MISALIGNED_STACK, PUBLIC, STACK, UNEXPECTED_FLAGS, Check, Event, Exit, Load, Open, Store, merge_exits
 from .terms import Term
 
 #: The register in which VEX records which operation last set the flags.
@@ -46,6 +55,8 @@ FLAG_OPERATION = "cc_op"
 #: that holds the flag operation. A few have no such argument.
 _HELPERS: dict[str, int | None] = {
     "amd64g_calculate_mmx_pmaddwd": None,
+    "amd64g_calculate_RCL": None,
+    "amd64g_calculate_RCR": None,
     "amd64g_calculate_condition": 1,
     "amd64g_calculate_rflags_all": 0,
     "amd64g_calculate_rflags_c": 0,
@@ -56,6 +67,8 @@ _HELPERS: dict[str, int | None] = {
     "arm64g_calculate_flag_c": 0,
     "arm64g_calculate_flag_v": 0,
 }
+#: The helper that puts all flags into the word that the processor keeps them in.
+_ALL_FLAGS = {"x86_64": "amd64g_calculate_rflags_all", "aarch64": "arm64g_calculate_flags_nzcv"}
 
 
 _LANES = r"(?:8|16|32|64)"
@@ -77,7 +90,7 @@ FROM_ANGR = re.compile(
     | Interleave(?:HI|LO){_LANES}{_COUNT} | Cat(?:Odd|Even)Lanes{_LANES}{_COUNT} | (?:Dup|GetElem|SetElem){_LANES}{_COUNT}
     | QNarrowBin{_LANES}[SU]to{_LANES}[SU]{_COUNT} | Perm(?:8x8|8x16|32x4|32x8) | PermOrZero8x(?:8|16) | GetMSBs8x(?:8|16)
     | SetV128lo(?:32|64) | (?:32|64)UtoV128 | 64HLtoV128 | V128HLtoV256 | 64x4toV256
-    | V128(?:HI)?to64 | V128to32 | V256to(?:V128|64)_\d
+    | V128(?:HI)?to64 | V128to32 | V256to(?:V128|64)_\d | Reverse32sIn64_x2
     )""",
     re.VERBOSE,
 )
@@ -193,7 +206,7 @@ class Translator:
 
 
 class SymbolicMemory(SimStatePlugin):
-    """Memory as the ordered list of loads and stores so far.
+    """Memory as the ordered list of loads and stores so far (X47).
 
     It stands where angr's own memory would, and is asked for every access
     before any address is turned into a number. The list is an immutable tuple,
@@ -208,9 +221,8 @@ class SymbolicMemory(SimStatePlugin):
         start: int,
         events: tuple[Event, ...] = (),
         ordinary: Callable[[int, int], bool] = lambda address, size: False,
-        frame: Collection[str] = (),
-        aligned_at: Mapping[int, int] | None = None,
-        wider_at: Mapping[int, int] | None = None,
+        frame: Collection[str] | None = (),
+        corrections: Mapping[int, Correction] | None = None,
         tables: Callable[[Term], Collection[range]] = lambda address: (),
     ):
         super().__init__()
@@ -222,22 +234,22 @@ class SymbolicMemory(SimStatePlugin):
         self.events = events
         #: Whether a range at a fixed address is memory like any other, because the contract says so.
         self.ordinary = ordinary
-        #: Registers that may point into the function's own stack frame.
-        self.frame = frozenset((str(stack.param), *frame))
-        #: Instructions whose vector operand has to be aligned, and to what.
-        self.aligned_at = aligned_at or {}
-        #: Instructions that read more bytes than the lifted code uses, and how many times as many.
-        self.wider_at = wider_at or {}
+        #: Registers that may point into the function's own stack frame. None if that is memory like any other.
+        self.frame = frozenset() if frame is None else frozenset((str(stack.param), *frame))
+        #: Where the processor does something else than the lifted code says, by the address of the instruction.
+        self.corrections = corrections or {}
         #: The tables of constants that an address may point into.
         self.tables = tables
+        #: What an instruction that is about one bit works on.
+        self.operand: Any = None
         #: The instructions whose address was looked at. All copies share them.
         self.looked_at: set[int] = set()
 
     @SimStatePlugin.memo
     def copy(self, _memo: object) -> SymbolicMemory:
-        settings = self.ordinary, self.frame, self.aligned_at, self.wider_at, self.tables
+        settings = self.ordinary, self.frame or None, self.corrections, self.tables
         fresh = SymbolicMemory(self.translate, self.constants, self.stack, self.start, self.events, *settings)
-        fresh.looked_at = self.looked_at
+        fresh.operand, fresh.looked_at = self.operand, self.looked_at
         return fresh
 
     def merge(self, *_: object, **__: object) -> NoReturn:
@@ -246,11 +258,33 @@ class SymbolicMemory(SimStatePlugin):
     def widen(self, _: object) -> NoReturn:
         raise NotImplementedError("states with symbolic memory are never widened")
 
+    @property
+    def correction(self) -> Correction:
+        """What there is to know about the instruction that is being executed."""
+        return self.corrections.get(self.state.scratch.ins_addr, NOTHING)
+
     def load(self, addr: Any, size: int, endness: str, condition: Any = None, **_: object) -> Any:
         """Read ``size`` bytes. If ``condition`` is false, the result means nothing."""
-        if (times := self.wider_at.get(self.state.scratch.ins_addr, 1)) > 1:
-            return self._load(addr, times * size, endness, condition)[8 * size - 1 : 0]
-        return self._load(addr, size, endness, condition)
+        here = self.correction
+        if here.bit_number is None:
+            return self._load(addr, here.widening * size, endness, condition)[8 * size - 1 : 0]  # X06, X07
+        if here.word:  # X09, and X08 if there is none
+            bits = 8 * here.word
+            self.operand = self._load(addr - self._before(bits)[bits - 1 : 3].zero_extend(67 - bits), here.word, endness, condition)
+        if 8 * size == len(self.operand):
+            return self.operand
+        return claripy.LShR(self.operand, self._before(len(self.operand)))[7:0]
+
+    def _before(self, bits: int) -> Any:
+        """How many bits of an operand lie before the byte with the bit that an instruction is about."""
+        number = self.state.registers.load(*self.correction.bit_number)
+        within = number[bits.bit_length() - 2 : 3]
+        return claripy.Concat(claripy.BVV(0, bits - 3 - len(within)), within, claripy.BVV(0, 3))
+
+    def _with_byte(self, value: Any) -> Any:
+        """The operand of such an instruction with this byte in it."""
+        bits, before = len(self.operand), self._before(len(self.operand))
+        return self.operand & ~(claripy.BVV(0xFF, bits) << before) | value.zero_extend(bits - 8) << before
 
     def _load(self, addr: Any, size: int, endness: str, condition: Any) -> Any:
         guard = self._check(endness, condition)
@@ -275,6 +309,13 @@ class SymbolicMemory(SimStatePlugin):
         return claripy.BVS(name, 8 * size, explicit_name=True)
 
     def store(self, addr: Any, data: Any, endness: str, condition: Any = None, **_: object) -> None:
+        here = self.correction
+        if here.bit_number is not None:  # X08, X09
+            self.operand = self._with_byte(data) if len(data) == 8 else data
+            if not here.word:
+                return
+            bits = 8 * here.word
+            addr, data = addr - self._before(bits)[bits - 1 : 3].zero_extend(67 - bits), self.operand
         guard = self._check(endness, condition)
         value = self.translate(data)
         if addr.op == "BVV" and not self.ordinary(addr.args[0], value.sort // 8):  # type: ignore[operator]
@@ -282,18 +323,27 @@ class SymbolicMemory(SimStatePlugin):
         self._expect_aligned(addr, value.sort // 8, guard)  # type: ignore[operator]
         self._record(Store(self._here(), self.translate(addr), value, self._region(addr), guard, self._reached()))
 
-    def expect(self, condition: Term, fault: str, guard: Term = t.TRUE) -> None:
-        """Note that the processor faults here unless a condition holds. If the guard is false, nothing happens here."""
-        check = Check(self._here(), condition, fault, t.and_(self._reached(), guard))
+    def expect(self, condition: Term, fault: str, guard: Term = t.TRUE, *, granted: bool = False, signal: Signals = SIGSEGV) -> None:
+        """Note that the processor faults here unless a condition holds, or that the contract grants the condition.
+
+        If the guard is false, nothing happens here.
+        """
+        check = Check(self._here(), condition, fault, t.and_(self._reached(), guard), granted, signal)
         if condition is not t.TRUE and check.reached is not t.FALSE and check not in self.events:
             self._record(check)
 
-    def _expect_aligned(self, addr: Any, size: int, guard: Term) -> None:
-        here = self.state.scratch.ins_addr
-        if (multiple := self.aligned_at.get(here, 1)) > 1:
+    def open(self, usual: Term) -> Any:
+        """A value that the manual leaves open, where the lifted code has ``usual``."""
+        name = f"open{sum(isinstance(e, Open) for e in self.events)}"
+        self.translate.variables[name] = result = t.var(name, usual.sort)
+        self._record(Open(self._here(), result, usual, self._reached()))
+        return claripy.BVS(name, usual.sort, explicit_name=True)
+
+    def _expect_aligned(self, addr: Any, size: int, guard: Term) -> None:  # X05
+        if (multiple := self.correction.alignment) > 1:
             bits = multiple.bit_length() - 1
             self.expect(t.eq(t.low(self.translate(addr), bits), t.bv(0, bits)), f"a {size}-byte access has to be aligned", guard)
-            self.looked_at.add(here)
+            self.looked_at.add(self.state.scratch.ins_addr)
 
     def _check(self, endness: str, condition: Any) -> Term:
         if endness != "Iend_LE":
@@ -343,14 +393,17 @@ class _Leaving:
 class RecordingEngine(HeavyVEXMixin):
     """angr's VEX engine, with every exit written down and nothing approximated."""
 
-    def __init__(self, project: Any, abi: Abi, flag_operations: Collection[int | None]):
+    def __init__(self, project: Any, abi: Abi, flag_operations: Collection[int | None], indices: Mapping[int, tuple[str, range]], two_nans: bool):
         super().__init__(project)
         self.abi = abi
+        #: For some instructions by address, the index register and the values that the contract allows it to have there.
+        self.indices = indices
+        #: Whether both operands of an addition or a multiplication may be NaNs, and which of those have been seen.
+        self.two_nans = two_nans
+        self._combined: set[Term] = set()
         #: What the flag operation can be when the block starts. None stands for
         #: whatever the function's caller left there.
         self.flag_operations = flag_operations
-        #: Instructions that trap if the stack pointer is not a multiple of 16.
-        self.aligned_stack_at: frozenset[int] = frozenset()
         self.exits: list[_Leaving] = []
         #: Instructions that change fewer bytes of a register than VEX says, and how many.
         self.changes_at: Mapping[int, int] = {}
@@ -358,25 +411,42 @@ class RecordingEngine(HeavyVEXMixin):
         self._can_fault: int | None = None
         #: The last instruction that turned an integer of 64 bits into a float, and that integer.
         self._converted: tuple[int, Any] = -1, None
+        #: Instructions that exchange a register with memory.
+        self.exchanges: set[int] = set()
+        #: Whether what is written now is a result, and not a flag or the program counter.
+        self._writes_result = False
 
         #: The bytes of VEX's register file that stand for something in this model.
         self.modelled = [range(self.arch.ip_offset, self.arch.ip_offset + 8)]
-        for name in (*abi.registers, *abi.ignored):
+        for name in (*FLAGS, *(n for n in (*abi.registers, *abi.ignored) if n not in FLAGS)):
             offset, size = place(abi.isa, name)
             self.modelled.append(range(offset, offset + size))
+
+    @property
+    def correction(self) -> Correction:
+        return self.state.memory.correction
 
     # ................................................................. exits
 
     def _handle_vex_stmt_IMark(self, stmt: Any) -> None:
         self._see_to_the_fault()
         super()._handle_vex_stmt_IMark(stmt)
-        if stmt.addr in self.aligned_stack_at:
+        if self.state.scratch.ins_addr in self.indices:
+            name, allowed = self.indices[self.state.scratch.ins_addr]
+            index = self.state.memory.translate(self._register(name))
+            self.state.memory.expect(within(index, allowed), f"{name} is not an index that the contract allows", granted=True)
+        if self.correction.stack_is_base:  # X19
             stack = self._register(self.abi.stack_pointer)
             self._side_exit(stack[3:0] != 0, MISALIGNED_STACK, "Ijk_Boring")
 
-    def _perform_vex_stmt_Exit(self, guard: Any, target: Any, jumpkind: str) -> None:
-        if jumpkind == "Ijk_SigSEGV":  # VEX writes a misaligned address this way, and only for some instructions
+    def _perform_vex_stmt_Exit(self, guard: Any, target: Any, jumpkind: str) -> None:  # X48
+        # VEX writes some faults and a second try at an exchange (X20) as a jump back to the instruction itself.
+        if jumpkind == "Ijk_SigSEGV":  # a misaligned address, and only for some instructions
             self._can_fault = self.state.scratch.ins_addr
+            return
+        if jumpkind == "Ijk_SigFPE_IntDiv" and self.correction.quotient:  # a division by zero, for which there is one at the division
+            return
+        if self.state.scratch.ins_addr in self.exchanges and (guard != 0).is_false():
             return
         self._side_exit(guard != 0, target, jumpkind)
 
@@ -398,6 +468,8 @@ class RecordingEngine(HeavyVEXMixin):
         if jumpkind not in ("Ijk_Boring", "Ijk_Ret"):
             self._refuse(jumpkind.removeprefix("Ijk_").replace("_", "-").lower())
         registers = {name: self._register(name) for name in self.abi.registers}
+        if jumpkind == "Ijk_Ret" and self.abi.flags_out:
+            registers[FLAG_WORD] = self._perform_vex_expr_CCall(_ALL_FLAGS[self.abi.isa], "Ity_I64", [registers[name] for name in FLAGS])
         reached = claripy.And(self.state.scratch.guard, guard)
         self.exits.append(_Leaving(self.state.scratch.ins_addr, reached, target, jumpkind, registers, len(self.state.memory.events)))
 
@@ -419,7 +491,7 @@ class RecordingEngine(HeavyVEXMixin):
         """Work out flags, one flag operation at a time.
 
         angr evaluates a helper only for a known flag operation, and for
-        some symbolic ones it silently assumes one. So give it known ones only.
+        some symbolic ones it silently assumes one (X49). So give it known ones only.
         """
         if meaning := operations.HELPERS.get(func_name):
             return self._as_expression(meaning(*(self.state.memory.translate(a) for a in args)))
@@ -454,16 +526,30 @@ class RecordingEngine(HeavyVEXMixin):
     # ................................................ registers and operations
 
     def _handle_vex_stmt_Put(self, stmt: Any) -> None:
-        self._audit(stmt.offset, self._changed(stmt.data.result_size(self.irsb.tyenv)), "writes")
+        self._audit(stmt.offset, listing.changed_bytes(self.correction, stmt.data.result_size(self.irsb.tyenv)), "writes")
+        self._writes_result = not any(stmt.offset in place for place in self.modelled[: 1 + len(FLAGS)])
         super()._handle_vex_stmt_Put(stmt)
 
     def _perform_vex_stmt_Put(self, offset: Any, data: Any, **kwargs: Any) -> None:
-        size = self._changed(len(data))
-        super()._perform_vex_stmt_Put(offset, data if 8 * size == len(data) else data[8 * size - 1 : 0], **kwargs)
+        if (size := listing.changed_bytes(self.correction, len(data))) < len(data) // 8:  # X12, X13
+            data = data[8 * size - 1 : 0]
+        super()._perform_vex_stmt_Put(offset, self._unless_open(data) if self._writes_result else data, **kwargs)
 
-    def _changed(self, bits: int) -> int:
-        """How many bytes of a register the current instruction changes where VEX writes so many bits."""
-        return listing.changed_bytes(self.changes_at.get(self.state.scratch.ins_addr, 0), bits)
+    def _perform_vex_stmt_Store(self, addr: Any, data: Any, endness: str, **kwargs: Any) -> None:
+        super()._perform_vex_stmt_Store(addr, self._unless_open(data), endness, **kwargs)
+
+    def _unless_open(self, data: Any) -> Any:
+        """The result of an instruction, or anything at all when the manual leaves it open (X14, X15)."""
+        match self.correction.open:
+            case "":
+                return data
+            case listing.EMPTY_SOURCE:  # the zero flag says so, and it is written first
+                condition = self._register("cc_dep1")[6:6] == 1
+            case listing.LONG_SHIFT:
+                condition = claripy.UGT(self._register("cl")[4:0], len(data))
+            case _:
+                return self.state.memory.open(self.state.memory.translate(data))
+        return claripy.If(condition, self.state.memory.open(self.state.memory.translate(data)), data)
 
     def _handle_vex_expr_Get(self, expr: Any) -> Any:
         self._audit(expr.offset, expr.result_size(self.irsb.tyenv) // 8, "reads")
@@ -491,19 +577,39 @@ class RecordingEngine(HeavyVEXMixin):
         if op == "Iop_I64StoF64":
             self._converted = here, args[-1]
         elif op == "Iop_F64toF32" and self._converted[0] == here:
-            # `cvtsi2ss` of 64 bits. VEX goes by way of a wider float and rounds twice. The processor rounds once.
+            # `cvtsi2ss` of 64 bits. VEX goes by way of a wider float and rounds twice. The processor rounds once (X18).
             op, args = "Iop_I64StoF32", [args[0], self._converted[1]]
+        if self.correction.quotient and op.startswith("Iop_DivMod"):  # X11
+            dividend, divisor = (self.state.memory.translate(a) for a in args)
+            fits = operations.quotient_fits(op.startswith("Iop_DivModS"), self.correction.quotient, dividend, divisor)
+            self.state.memory.expect(fits, "a division by zero, or a quotient that does not fit", signal=SIGFPE)
+            if fits is t.FALSE:  # nothing comes after this, whatever the result
+                return claripy.BVV(0, get_type_size(op_arg_types(op)[0]))
         if FROM_ANGR.fullmatch(op):
             try:
                 return super()._perform_vex_expr_Op(op, args)
             except SimError:
                 self._refuse(f"operation-{op.removeprefix('Iop_')}")
+        fused = self.correction.fused
+        if fused and fused[1] is not None and op.startswith("Iop_Neg"):  # X16, X17
+            return args[0]
         meaning = operations.find(op)
         if meaning is None:
             self._refuse(f"operation-{op.removeprefix('Iop_')}")
         translate = self.state.memory.translate
         mode = translate(self._register("sseround")) if "sseround" in self.abi.registers else None
-        return self._as_expression(meaning(operations.Machine(self.abi.isa, mode), [translate(a) for a in args]))
+        result = meaning(operations.Machine(self.abi.isa, mode, fused), [translate(a) for a in args])
+        if not self.two_nans:
+            self._expect_numbers(result)
+        return self._as_expression(result)
+
+    def _expect_numbers(self, result: Term) -> None:
+        """Note that the contract promises something about each new addition and multiplication."""
+        for term in floats.commutative(result):
+            _, a, b = term.args
+            if a is not b and term not in self._combined:
+                self._combined.add(term)
+                self.state.memory.expect(floats.at_most_one_nan(a, b), "the contract allows only one of two operands to be a NaN", granted=True)
 
     def _as_expression(self, result: Term) -> Any:
         """A term for angr to carry along: a symbol that stands for it, unless it is a number."""
@@ -518,7 +624,13 @@ class RecordingEngine(HeavyVEXMixin):
         self._refuse("exclusive-access")
 
     def _handle_vex_stmt_CAS(self, stmt: Any) -> None:
-        self._refuse("atomic-access")
+        """The store of an exchange (X20). VEX has just loaded the old value, and nothing else runs that could have changed it."""
+        if stmt.dataHi is not None:
+            self._refuse("atomic-access")
+        self.exchanges.add(self.state.scratch.ins_addr)
+        address, new, old = (self._handle_vex_expr(e) for e in (stmt.addr, stmt.dataLo, stmt.expdLo))
+        self._perform_vex_stmt_Store(address, new, stmt.endness)
+        self._perform_vex_stmt_WrTmp(stmt.oldLo, old)
 
     def _handle_vex_stmt_PutI(self, stmt: Any) -> None:
         self._refuse("indexed-register")
@@ -563,21 +675,18 @@ def execute(
     code: range,
     constants: Callable[[int, int], bytes | None],
     flag_operations: Collection[int | None],
-    aligned_stack_at: Iterable[int] = (),
     *,
     ordinary: Callable[[int, int], bool] = lambda address, size: False,
-    frame: Collection[str] = (),
-    aligned_at: Mapping[int, int] | None = None,
-    wider_at: Mapping[int, int] | None = None,
-    changes_at: Mapping[int, int] | None = None,
+    frame: Collection[str] | None = (),
+    corrections: Mapping[int, Correction] | None = None,
     tables: Callable[[Term], Collection[range]] = lambda address: (),
+    indices: Mapping[int, tuple[str, range]] | None = None,
+    two_nans: bool = True,
 ) -> Effect:
     """Run one block of the function that occupies ``code``, from an arbitrary state."""
     translate = Translator({**abi.registers, **{name: 8 * place(abi.isa, name)[1] for name in abi.ignored}})
-    memory = SymbolicMemory(translate, constants, translate.variables[abi.stack_pointer], code.start, (), ordinary, frame, aligned_at, wider_at, tables)
-    engine = RecordingEngine(project, abi, flag_operations)
-    engine.aligned_stack_at = frozenset(aligned_stack_at)
-    engine.changes_at = changes_at or {}
+    memory = SymbolicMemory(translate, constants, translate.variables[abi.stack_pointer], code.start, (), ordinary, frame, corrections, tables)
+    engine = RecordingEngine(project, abi, flag_operations, indices or {}, two_nans)
     try:
         outcome = engine.process(fresh_state(project, abi, memory), irsb=irsb, force_addr=irsb.addr)
     except Refused as problem:
@@ -593,11 +702,13 @@ def execute(
         target = _target(leaving, code)
         returned = {"pc": translate(leaving.target)} if target == EXIT else {}
         now = {name: translate(value) for name, value in leaving.registers.items()}
-        changed = {name: value for name, value in now.items() if value is not translate.variables[name]}
+        changed = {name: value for name, value in now.items() if value is not translate.variables.get(name)}
         exits.append(Exit(translate(leaving.guard), target, changed | returned, leaving.after))
         found = _constants(now[FLAG_OPERATION], before, flag_operations)
         operations[target] = operations.get(target, frozenset()) | found
-    if _depends_on(before, final.events, exits) and None not in flag_operations:
+    if used := [name for name in abi.ignored if _uses(name, final.events, exits)]:
+        raise Refused(f"reads-{used[0]}", irsb.addr)
+    if _uses(FLAG_OPERATION, final.events, exits) and None not in flag_operations:
         # Which operations may have set the flags is this lifter's own finding.
         # An extra exit makes the proof confirm it.
         expected = t.or_(*(t.eq(before, t.bv(k, 64)) for k in flag_operations if k is not None))
@@ -606,11 +717,11 @@ def execute(
     return Effect(final.events, merge_exits(exits), operations)
 
 
-def _depends_on(before: Term, events: Iterable[Event], exits: Iterable[Exit]) -> bool:
-    """Whether what a block does depends on the flag operation at its start."""
+def _uses(name: str, events: Iterable[Event], exits: Iterable[Exit]) -> bool:
+    """Whether what a block does depends on something at its start."""
     roots = [leave.guard for leave in exits] + [value for leave in exits for value in leave.registers.values()]
     roots += [term for event in events for term in event.terms]
-    return before.param in t.variables(*roots)
+    return name in t.variables(*roots)
 
 
 def _target(leaving: _Leaving, code: range) -> str:

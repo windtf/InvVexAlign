@@ -36,10 +36,14 @@ import checker
 import contracts
 import erratum
 
+from invexalign.bundle import SAFETY, TERMINATION
+
 HERE = pathlib.Path(__file__).resolve().parent
 PAGE = HERE.parent / "docs" / "parity.md"
 DATA = HERE / "report.json"
 NOT_RUN = {"state": "not_run"}
+#: What a proof can show besides the theorem, and the head of its column.
+BESIDES = {SAFETY: "Memory", TERMINATION: "Return"}
 
 
 class NotRecorded(RuntimeError):
@@ -109,7 +113,8 @@ def _today(name: str, standing: dict) -> dict:
         return NOT_RUN
     decision = standing["decisions"][name]
     shown = next((row for row in mine if row["attempt"] == decision["counts"]), mine[-1])
-    keys = ("attempt", "state", "verdict", "reported", "reason", "claims", "assistance", "obligations", "counters", "budget", "commit", "used")
+    keys = ("attempt", "state", "verdict", "reported", "reason", "claims", "open", "assistance", "abstract operations")
+    keys += ("obligations", "counters", "budget", "commit", "used")
     return {**{key: shown[key] for key in keys if key in shown}, "counts": decision["counts"] is not None, "why not": decision["why"]}
 
 
@@ -121,8 +126,8 @@ def _archived(run: dict | None) -> dict:
 
 
 def _measured(row: dict) -> dict:
-    keys = ("attempt", "state", "answer", "reason", "suspected", "proof", "seed", "wall seconds", "user seconds")
-    keys += ("peak resident kB", "peak resident kB, sampled", "peak address space kB, sampled", "limits")
+    keys = ("attempt", "contract", "contract today", "reworded since", "state", "answer", "reason", "suspected", "proof", "seed")
+    keys += ("wall seconds", "user seconds", "peak resident kB", "peak resident kB, sampled", "peak address space kB, sampled", "limits")
     return {key: row[key] for key in keys if key in row}
 
 
@@ -134,6 +139,15 @@ def proved(row: dict, column: str) -> bool:
     if column == "before":
         return run["outcome"] == "EQUIVALENT" and "scope" not in run
     return run.get("counts", False) and run["verdict"] == candidate.EQUIVALENT
+
+
+def _besides(found: list[dict], claim: str) -> dict:
+    """The proofs that count and also show a claim that no theorem of the paper makes, and those that leave it open."""
+    mine = [row for row in found if proved(row, "now")]
+    return {
+        "shown": [row["id"] for row in mine if claim in row["now"]["claims"]],
+        "open": {row["id"]: row["now"]["open"][claim] for row in mine if claim not in row["now"]["claims"]},
+    }
 
 
 def gates(found: list[dict]) -> dict[str, dict]:
@@ -188,7 +202,7 @@ def data() -> dict:
     ledger, standing = checker.ledger(), series_now()
     found, counts = rows(ledger, standing), ledger["summary"]
     return {
-        "schema": 5,
+        "schema": 6,
         "contracts": contracts.contract("s000-gcc").version,
         "now": {
             **{key: standing[key] for key in ("series", "requested", "published in", "checked by", "problems")},
@@ -198,6 +212,8 @@ def data() -> dict:
             "pending": [row["id"] for row in found if row["now"] == NOT_RUN],
             # `candidate.py run --pending` would run these. It is every comparison and every variant that has no run that counts.
             "unsettled": [name for name, row in standing["decisions"].items() if row["counts"] is None],
+            "besides": {claim: _besides(found, claim) for claim in BESIDES},
+            "abstract": {row["id"]: kept for row in found if proved(row, "now") and (kept := row["now"]["abstract operations"])},
         },
         "archive": archive(),
         "variants": {name: _today(name, standing) for name in contracts.variants()},
@@ -215,7 +231,7 @@ def data() -> dict:
 
 def _run(row: dict, decision: dict | None) -> dict:
     """One attempt of today's tool, and whether it counts."""
-    keys = ("attempt", "comparison", "budget", "state", "verdict", "reported", "obligations", "commit", "used", "pack", "checked")
+    keys = ("attempt", "comparison", "budget", "state", "verdict", "reported", "claims", "open", "obligations", "commit", "used", "pack", "checked")
     if decision is None:
         return {**{key: row[key] for key in keys if key in row}, "counts": False, "why not": "nobody has defined such a comparison"}
     first = row["attempt"] == decision["counts"]
@@ -257,6 +273,13 @@ def _shown(run: dict) -> str:
     return f"{answer}, {_time(run['used']['wall seconds'])}"
 
 
+def _also(run: dict, claim: str) -> str:
+    """Whether the proof that counts also shows a claim that the theorem does not make."""
+    if not run.get("counts") or run["verdict"] != candidate.EQUIVALENT:
+        return ""
+    return "yes" if claim in run["claims"] else f"open: {run['open'][claim]}"
+
+
 def _gate(state: dict) -> str:
     parts = []
     if state.get("pending"):
@@ -281,6 +304,7 @@ def page(found: dict) -> str:
         "This page is written by `parity/report.py` from recorded runs. Do not edit it. The same records are in [report.json](../parity/report.json).",
         "",
         f"- **InvVexAlign now:** {now['attempted']} of {total} attempted, {len(now['proved'])} proved, {len(now['pending'])} pending.",
+        *_apart(now),
         f"- **InvVexAlign before this work:** proved {len(before['proved'])} of these theorems. It proved `{old['id']}` under its old contract,",
         f"  which keeps the buffer away from the image of the program. The theorem has no such condition: {outside} is one of its inputs,",
         f"  and the old proof leaves it out. Its contracts could not state the other {total - 1} at all.",
@@ -303,14 +327,20 @@ def page(found: dict) -> str:
         "12,000,000 KiB of address space. *Close to its memory limit* means that it crashed there without a reason, so the limit is only a guess.",
         "*Before* is InvVexAlign at the start of this work. *Fixed arrays* means that its contracts had no way to speak of several arrays",
         "at fixed addresses, and *reads anywhere* that they only allowed reads from a buffer.",
-        "*Now* is the present version. A proof counts if it is automatic, and if two fresh checks accept it.",
+        "*Now* is the present version. A proof counts if it is automatic, if two fresh checks accept it, and if the solver has just said that",
+        "the authors' claim follows from it.",
         "",
-        "| Comparison | Paper | Authors' checker | Before | Now |",
-        "| --- | --- | --- | --- | --- |",
+        "The last two columns are claims of our own, and no theorem of the paper makes them. *Memory* says that every access stays in the memory",
+        "that the contract names, and that nothing faults. *Return* says that both functions return. *Open* is the number of obligations without",
+        "a proof. Such a gap is a gap in that claim. It says nothing against the theorem, which compares the results of runs that return.",
+        "",
+        "| Comparison | Paper | Authors' checker | Before | Now | Memory | Return |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for row in found["rows"]:
         name = row["id"] + (" \\*" if "B" in row["gates"] else "")
-        lines.append(f"| {name} | {row['paper']} | {_ended(row['reference'])} | {_before(row)} | {_shown(row['now'])} |")
+        cells = (name, row["paper"], _ended(row["reference"]), _before(row), _shown(row["now"]), *(_also(row["now"], claim) for claim in BESIDES))
+        lines.append(f"| {' | '.join(cells)} |")
     lines += [
         "",
         "\\* one of the authors' 20 public comparisons.",
@@ -342,6 +372,7 @@ def page(found: dict) -> str:
         "Only the series `main` counts. The *early* launches came before the limits were enforced and recorded,",
         "and the *trial* ones tested the recording itself.",
         "",
+        *_older_contracts(found["launches"]),
         "| Launch | How it ended | Peak resident memory |",
         "| --- | --- | ---: |",
     ]
@@ -349,6 +380,40 @@ def page(found: dict) -> str:
         memory = max(row.get("peak resident kB", 0), row.get("peak resident kB, sampled", 0))
         lines.append(f"| `{row['attempt']}` | {_ended(row)} | {f'{memory / 1024:,.0f} MiB' if memory else ''} |")
     return "\n".join([*lines, ""])
+
+
+def _apart(now: dict) -> list[str]:
+    """What the proofs that count leave open besides their theorems, and which of them do not know what an operation does."""
+    if not now["proved"]:
+        return []
+    texts = {SAFETY: "stay in the memory of their contract", TERMINATION: "always return"}
+    lines = []
+    for claim, found in now["besides"].items():
+        rest = " and ".join(f"`{name}`" for name in found["open"])
+        lines.append(f"  In {len(found['shown'])} of these proofs, both functions also {texts[claim]}{f'. This is open for {rest}' if rest else ''}.")
+    abstract = " and ".join(f"`{name}`" for name in now["abstract"])
+    lines.append(f"  In {len(now['proved']) - len(now['abstract'])} of these proofs, every operation has its exact meaning.")
+    if abstract:
+        lines.append(f"  {abstract} compute with floating-point numbers. There a proof only knows that equal operands give equal results,")
+        lines.append("  as in the authors' tool.")
+    return lines
+
+
+def _older_contracts(launches: list[dict]) -> list[str]:
+    """What it means that a launch was made for an earlier version of its contract."""
+    lines = []
+    for version in sorted({row["contract"]["version"] for row in launches if "reworded since" in row}):
+        rows = [row for row in launches if "reworded since" in row and row["contract"]["version"] == version]
+        rules = sorted({rule for row in rows for rule in row["reworded since"]})
+        [today] = {row["contract today"]["version"] for row in rows}
+        lines += [
+            f"Of these launches, {len(rows)} name version {version} of the contracts. Today's is version {today}. The two differ in what they say",
+            f"about {' and '.join(rules)}. {contracts.why(version)} These are words about that tool, and they do not steer it.",
+            "The programs, the lists of registers, the conditions, the settings and so the command are the same in both versions.",
+            "`parity/checker.py` compares each of them with what the run was asked, so these runs answer today's question.",
+            "",
+        ]
+    return lines
 
 
 def _runs(found: dict) -> list[str]:

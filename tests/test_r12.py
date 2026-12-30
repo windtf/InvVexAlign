@@ -20,6 +20,8 @@ import pytest
 from disposable import LEDGERS, ROOT, clone
 from records import digest
 
+from invexalign import bundle
+
 pytest_plugins = ["telling"]
 
 PROOF, DIFFERENCE = "s000-gcc", "vdotr-gcc-wrong-sum"
@@ -154,7 +156,8 @@ def test_r12_1_the_make_commands_do_the_same(tell, fresh):
     collected = made.candidate("collect")
     checked = made.make("parity-recheck")
     after = {series: record(made, series) for series in before}
-    tell(row="R12.1", changed="nothing. The clone has the published ledgers and no run of its own", fixed=FIXED, **commands(collected, checked))
+    changed = "nothing. The clone has the published ledgers and no run of its own, and nothing about a series with all 59 comparisons"
+    tell(row="R12.1", changed=changed, fixed=FIXED, **commands(collected, checked))
     tell(records={series: shown(before[series], after[series]) for series in before}, expected="exit status 0, with every published run in the list")
     missed = [one for old in before.values() for one in old.rows if one not in checked.said]
     assert after == before and checked.status == 0 and missed == [], checked.said
@@ -378,7 +381,7 @@ def test_r12_5_the_genuine_file_brings_the_credit_back(tell, fresh):
     source.commit("Without one packed file")
     made = fresh("--depth", "1", of=source.root.as_uri())
     if made.understands("--no-fetch"):
-        got = made.candidate("fetch")
+        got = made.candidate("fetch", "--series", "control")
     else:  # The reviewed tool cannot get a file, so somebody has to put it there.
         got = made.do("git", "fetch", "--quiet", "--unshallow")
         (made.root / LEDGERS / f"{one}.tar.xz").write_bytes(disposable.blob(made.root, "HEAD~1", LEDGERS / f"{one}.tar.xz"))
@@ -639,11 +642,12 @@ def test_r12_7_a_cold_run_is_always_possible(tell, fresh):
 # --------------------------------------------------------------------- R12.8
 
 
-def test_r12_8_a_part_does_not_pass_for_the_whole(tell, fresh):
-    """The records of the published series answer both questions that it asked. They do not answer the twenty public ones."""
+@pytest.mark.parametrize("series", ["m3b", "control"])
+def test_r12_8_a_part_does_not_pass_for_the_whole(tell, fresh, series):
+    """The records of a series answer both questions that it asked. They do not answer the twenty public ones."""
     made = fresh()
     asked = json.loads(disposable.do_python(made, "import contracts, json; print(json.dumps([*contracts.SEED['examples'], *contracts.SEED['public']]))"))
-    small, large = made.candidate("check", "--series", "m3b"), made.candidate("check", "--series", "m3b", "--public")
+    small, large = made.candidate("check", "--series", series), made.candidate("check", "--series", series, "--public")
     missing = [one for one in asked if one != PROOF]
     tell(row="R12.8", changed="the check is asked for the twenty public comparisons", fixed=FIXED, **commands(small, large), requested=asked)
     tell(expected=f"exit status 0 for the two that the series has, and 1 for the twenty, with the names of the missing: {', '.join(missing)}")
@@ -701,7 +705,11 @@ def test_r12_8_a_saved_answer_that_says_more_than_the_evidence(tell, fresh, what
 def empty(folder):
     """R10: the evidence of a proof without any alignment. The reviewed tool wrote it for the same comparison."""
     shutil.rmtree(folder / "bundle")
-    shutil.copytree(ROOT / "tests" / "unaligned" / "parity" / "s000-gcc-no-graph", folder / "bundle")
+    shutil.copytree(ROOT / "tests" / "unaligned" / "parity" / "s000-gcc-no-graph-third", folder / "bundle")
+    # The newest format says one thing more. Without it the judge would refuse the evidence for its age, and not for the fault.
+    path = folder / "bundle" / "result.json"
+    newest = {"schema": bundle.SCHEMA, "unconfirmed": []}
+    path.write_text(json.dumps(json.loads(path.read_text()) | newest, indent=1, ensure_ascii=False) + "\n")
 
 
 def contradicted(folder):

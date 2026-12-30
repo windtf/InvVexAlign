@@ -26,6 +26,13 @@ What is not a statement about states is checked on the code of the two functions
   checker is told the same bytes.
 * **direction**: the direction flag is part of our state but not of theirs. No function reads it.
 
+If the answer is another one, each part of the question is asked alone. So the reason names an
+input that the contract leaves out, or a result that it does not compare.
+
+transfer.json keeps the answers about the case files. It gives no run any credit. Whenever judge.py
+takes a proof for a proof of the claim, it has asked all of this just then, and about the functions and
+the contract in the evidence itself.
+
 One difference is on purpose. They model a product of two integers, and every floating-point
 operation, as an unknown function, and their claim is about real programs only because the
 real operation is one such function. We multiply integers exactly. So a proof of ours is
@@ -42,8 +49,8 @@ import pathlib
 import re
 import sys
 import tempfile
-from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass, field
 
 import contracts
 import manifest
@@ -52,7 +59,6 @@ import cases
 from invexalign import decoding
 from invexalign.case import Case, load
 from invexalign.contract import WITNESS, Problem
-from invexalign.lift import lift
 from invexalign.machine import PUBLIC, STACK, Check, Function
 from invexalign.smtlib import Assertion, Reader, script
 from invexalign.solver import SAT, UNSAT, Budget, Solver, find_bitwuzla, in_parallel
@@ -75,9 +81,24 @@ class Question:
     says: str
     assertions: tuple[Assertion, ...]
     expect: str = UNSAT
+    #: What the last assertion is made of, and the values that tell one input from another. Both are for a wrong answer.
+    parts: tuple[Assertion, ...] = ()
+    shown: Mapping[str, Term] = field(default_factory=dict)
 
     def text(self) -> str:
         return script(self.assertions, comments=[self.says, f"expected: {self.expect}"])
+
+    def because(self, solver: Solver) -> list[str]:
+        """What a wrong answer comes from: each part that can be true, with the values of an input for which it is."""
+        found = []
+        for part in self.parts:
+            about = variables(part.term)
+            shown = {name: term for name, term in self.shown.items() if variables(term).keys() <= about.keys()}
+            answer = solver.check([*self.assertions[:-1], part], BUDGET, want=list(shown.values()))
+            if answer.status == SAT:
+                values = [f"{name} = {value if value < 10 else hex(value)}" for name, value in zip(shown, map(int, answer.values), strict=True)]
+                found.append(part.note + (f", as with {' and '.join(values)}" if values else ""))
+        return found
 
 
 class Theirs:
@@ -127,8 +148,8 @@ class Theirs:
         """All that their claim rules out about the two states that the functions leave behind."""
         target, rewrite = (leave[side] for side in self.SIDES)
         for name in self.contract.exit:
-            yield Assertion(ne(target[name], rewrite[name]), f"--live_out: {name} differs")
-        yield Assertion(ne(select(target["heap"], WITNESS), select(rewrite["heap"], WITNESS)), "some byte of memory differs")
+            yield Assertion(ne(target[name], rewrite[name]), f"they compare {name}, and it can still differ")
+        yield Assertion(ne(select(target["heap"], WITNESS), select(rewrite["heap"], WITNESS)), "they compare all of memory, and a byte can still differ")
 
     # ................................................................ the map
 
@@ -178,21 +199,27 @@ def questions(contract: contracts.Contract, problem: Problem) -> list[Question]:
     start = tuple(theirs.assumptions())
     facts = [*problem.everywhere, *problem.at_entry]
     needs = [Assertion(a.term, a.note) for a in problem.domain()] + [Assertion(f.term, f.text) for f in facts]
-    fails = [*(not_(a.term) for a in problem.domain()), *(f.violation for f in facts)]
-    missing = {name for name in variables(*fails) if name not in to_ours} - {WITNESS.param}
+    fails = [Assertion(not_(a.term), a.note) for a in problem.domain()] + [Assertion(f.violation, f.text) for f in facts]
+    missing = {name for name in variables(*(f.term for f in fails)) if name not in to_ours} - {WITNESS.param}
     if missing:
-        raise AssertionError(f"{contract.id}: the map says nothing about {', '.join(sorted(missing))}")
+        raise contracts.ContractError(f"{contract.id}: the map says nothing about {', '.join(sorted(missing))}")
     ours = tuple(Assertion(substitute(a.term, to_ours), f"ours: {a.note}") for a in needs)
+    fails = [Assertion(substitute(f.term, to_ours), f"ours asks for this: {f.note}. Theirs is also about other inputs") for f in fails]
+    inputs = {name: theirs.register("target", name) for name in contract.entry if name in GENERAL}
+    conclusion, results = _conclusion(theirs, problem, to_ours)
     found = [
         Question(
             "domain",
             f"{contract.id}: every state that their claim allows is one that ours allows",
-            (*start, Assertion(or_(*(substitute(f, to_ours) for f in fails)), "something that we assume does not hold")),
+            (*start, Assertion(or_(*(f.term for f in fails)), "something that we assume does not hold")),
+            parts=tuple(fails),
+            shown=inputs,
         ),
         Question(
             "outputs",
             f"{contract.id}: after our conclusion, everything that they compare is equal",
-            (*start, *_conclusion(theirs, problem, to_ours)),
+            (*start, *conclusion, Assertion(or_(*(r.term for r in results)), "something that they compare is different")),
+            parts=results,
         ),
     ]
     for number, (text, term) in enumerate(_classes(contract, theirs)):
@@ -200,13 +227,12 @@ def questions(contract: contracts.Contract, problem: Problem) -> list[Question]:
     return found
 
 
-def _conclusion(theirs: Theirs, problem: Problem, to_ours: Mapping[str, Term]) -> tuple[Assertion, ...]:
-    """Our conclusion holds, and yet something that they compare is different."""
+def _conclusion(theirs: Theirs, problem: Problem, to_ours: Mapping[str, Term]) -> tuple[tuple[Assertion, ...], tuple[Assertion, ...]]:
+    """What we conclude, and each thing that they compare and that would then be different."""
     # What a function writes has a value of its own at the end. Everything else is as it was at the start.
     first = {name: term for name, term in to_ours.items() if name not in problem.moving}
     concluded = tuple(Assertion(substitute(f.term, first), f"we conclude: {f.text}") for f in problem.at_exit)
-    differ = or_(*(substitute(a.term, first) for a in theirs.differences(theirs.after(problem))))
-    return *concluded, Assertion(differ, "something that they compare is different")
+    return concluded, tuple(Assertion(substitute(a.term, first), a.note) for a in theirs.differences(theirs.after(problem)))
 
 
 def _classes(contract: contracts.Contract, theirs: Theirs) -> Iterator[tuple[str, Term]]:
@@ -254,6 +280,8 @@ def direction(function: Function) -> list[str]:
 @functools.cache
 def prepared(path: pathlib.Path) -> tuple[Case, Problem]:
     """A case with its two functions, as the verifier sees them."""
+    from invexalign.lift import lift  # It brings angr. Who asks about saved evidence has the functions already.
+
     case = load(path)
     left, right = (lift(s.binary, s.symbol, s.abi, base, case.contract) for s, base in ((case.left, 0x400000), (case.right, 0x10000000)))
     return case, case.problem(left, right)
@@ -263,6 +291,16 @@ def examine(name: str, solver: Solver, files: pathlib.Path | None = None, path: 
     """Everything there is to show for one comparison, and whether it holds. ``path`` is another case file to judge."""
     contract, path = contracts.contract(name), path or cases.CASES / f"{name}.toml"
     case, problem = prepared(path)
+    found = implied(name, problem, solver, files, jobs)
+    return {"contract": contract.digest, "case": cases.sha256(path), "profile": case.contract.profile, **found}
+
+
+def implied(name: str, problem: Problem, solver: Solver, files: pathlib.Path | None = None, jobs: int = 2) -> dict:
+    """Whether a proof about these two functions, under this contract, shows all that the authors claim about a comparison.
+
+    The answer has every question with what the solver says to it now, and what a proof would not show.
+    """
+    contract = contracts.contract(name)
     with tempfile.TemporaryDirectory(prefix="transfer-") as scratch:
         folder = files / name if files else pathlib.Path(scratch)
         folder.mkdir(parents=True, exist_ok=True)
@@ -270,11 +308,13 @@ def examine(name: str, solver: Solver, files: pathlib.Path | None = None, path: 
         def ask(question: Question) -> tuple[str, dict]:
             place = folder / f"{question.name}.smt2"
             place.write_text(question.text())
+            answer = solver.run_file(place, BUDGET).status
             return question.name, {
                 "says": question.says.partition(": ")[2],
                 "expected": question.expect,
-                "answer": solver.run_file(place, BUDGET).status,
+                "answer": answer,
                 "sha256": hashlib.sha256(place.read_bytes()).hexdigest(),
+                **({} if answer == question.expect else {"because": question.because(solver)}),
             }
 
         answers = dict(in_parallel(jobs, ask, questions(contract, problem)))
@@ -284,20 +324,24 @@ def examine(name: str, solver: Solver, files: pathlib.Path | None = None, path: 
         "constants": [line for f in functions for line in constants(contract, f)],
         "direction": [line for f in functions for line in direction(f)],
     }
+    lost = _lost(answers.values()) + [line for lines in code.values() for line in lines]
     return {
-        "contract": contract.digest,
-        "case": cases.sha256(path),
-        "profile": case.contract.profile,
-        "holds": all(a["answer"] == a["expected"] for a in answers.values()) and not any(code.values()),
+        "holds": not lost,
+        **({"lost": lost} if lost else {}),
         "questions": answers,
         "code": {key: found or "agrees" for key, found in code.items()},
     }
 
 
-def reasons(found: Mapping) -> list[str]:
-    """What does not hold, in words."""
-    wrong = [f"{name}: the solver says {a['answer']}, not {a['expected']}" for name, a in found["questions"].items() if a["answer"] != a["expected"]]
-    return wrong + [line for lines in found["code"].values() if lines != "agrees" for line in lines]
+def _lost(answers: Iterable[Mapping]) -> list[str]:
+    """What a proof of ours would not say, in words: the inputs that it leaves out, and the results that it does not compare."""
+    found = []
+    for asked in answers:
+        if asked["answer"] == asked["expected"]:
+            continue
+        no_such_input = asked["expected"] == SAT and asked["answer"] == UNSAT
+        found += asked["because"] or [f"this is not so: {asked['says']}" if no_such_input else f"the solver says {asked['answer']} about this: {asked['says']}"]
+    return found
 
 
 def main(arguments: Sequence[str] | None = None) -> int:
@@ -314,7 +358,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     names = options.names or contracts.names()
     solver = find_bitwuzla()
     found = {name: examine(name, solver, options.files, jobs=options.jobs) for name in names}
-    problems = [f"{name}: {line}" for name in names for line in reasons(found[name])]
+    problems = [f"{name}: {line}" for name in names for line in found[name].get("lost", ())]
     record = json.dumps({"schema": 1, "solver": f"bitwuzla {solver.version}", "comparisons": found}, indent=1) + "\n"
     if options.write:
         RECORD.write_text(record)

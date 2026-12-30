@@ -1,0 +1,29 @@
+flags.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000000001250 <sum>:
+    1250:      	testl	%esi, %esi
+    1252:      	je	0x126c <sum+0x1c>
+    1254:      	movl	%esi, %ecx
+    1256:      	xorl	%edx, %edx
+    1258:      	xorl	%eax, %eax
+    125a:      	nopw	(%rax,%rax)
+    1260:      	addl	(%rdi,%rdx,4), %eax
+    1263:      	incq	%rdx
+    1266:      	cmpq	%rdx, %rcx
+    1269:      	jne	0x1260 <sum+0x10>
+    126b:      	retq
+    126c:      	xorl	%eax, %eax
+    126e:      	retq
+    126f:      	nop
+
+0000000000001270 <sum_jumps_first>:
+    1270:      	xorl	%eax, %eax
+    1272:      	testl	%esi, %esi
+    1274:      	jmp	0x127f <sum_jumps_first+0xf>
+    1276:      	addl	(%rdi), %eax
+    1278:      	leaq	0x4(%rdi), %rdi
+    127c:      	subl	$0x1, %esi
+    127f:      	jne	0x1276 <sum_jumps_first+0x6>
+    1281:      	retq

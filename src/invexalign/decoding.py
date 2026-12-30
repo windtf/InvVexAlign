@@ -130,7 +130,7 @@ def _operand(found: capstone.CsInsn, operand: cs_x86.X86Op) -> Operand:
     place = operand.mem
     relative = name(place.base) == "rip"
     start = found.address + found.size if relative else 0
-    address_only = found.id in (cs_x86.X86_INS_LEA, cs_x86.X86_INS_NOP)
+    address_only = found.id in (cs_x86.X86_INS_LEA, cs_x86.X86_INS_NOP)  # docs/exceptions.md, X26
     return Memory(
         offset=(start + place.disp) & (1 << 64) - 1,
         base=None if relative else name(place.base),

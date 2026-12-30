@@ -17,9 +17,10 @@ from building import ARM, BUILD, X86
 from invexalign import image, instructions, native
 from invexalign.engines import Job
 from invexalign.engines import native as on_this_processor
+from invexalign.instructions import Correction
 from invexalign.isa import SYSV
 from invexalign.lift import IMAGE_BASES, lift_symbol, open_binary
-from invexalign.machine import CONSTANTS, RETURNED, STACK, UNSAFE, Check, run
+from invexalign.machine import CONSTANTS, FAULTED, RETURNED, STACK, Check, run
 from invexalign.semantics import SymbolicMemory, Translator, fresh_state
 from invexalign.terms import FALSE, TRUE, evaluate
 from invexalign.traces import FOUND, Sample, prepare
@@ -79,28 +80,21 @@ def asked(function, registers):
 @pytest.mark.parametrize("name", LOADS)
 def test_a_constant_load_ends_as_it_does_on_the_processor(name):
     how, table, way = name.split("_", 2)
-    # An address in the instruction is folded, and so is one that a register gets in the same block. A block begins where VEX sees a fault.
-    start, folded = DISTANCES[way], how == "any" or "by_register" not in way
+    # An address in the instruction is folded, and so is one that a register gets in the same block.
+    start = DISTANCES[way]
     stops, data = how == "aligned" and start % 16 != 0, TABLES[table][start : start + 16]
     function, (trace, real) = lifted(name), ran(name)
     # The events, and how both engines end.
     after = trace.last.registers
-    asks = how == "aligned" and (stops or not folded)  # an aligned number needs no question
-    assert asked(function, after) == ([(not stops, ALIGNED, True)] if asks else [])
-    assert (trace.status, real.returned) == ((UNSAFE, False) if stops else (RETURNED, True))
+    assert asked(function, after) == ([(False, ALIGNED, True)] if stops else [])  # an aligned number needs no question
+    assert (trace.status, real.returned) == ((FAULTED, False) if stops else (RETURNED, True))
     # The address, and what lies there.
-    if folded:
-        [(address, contents)] = function.constants
-        assert contents == data
-    else:
-        address = after["rdx"] + start
-    assert address % 64 == start
+    [(address, contents)] = function.constants
+    assert contents == data and address % 64 == start
     if stops:
-        assert real.detail == "it was ended by signal 11"
+        [check] = checks(function)
+        assert real.detail == f"it was ended by signal 11 at {function.address + int(check.at, 16):#x}, exception 13"
         return
-    if not folded:
-        assert after["rdx"] == real.registers["rdx"]
-        assert [(touch.region, touch.address, touch.size) for touch in trace.touches if touch.region != STACK] == [(CONSTANTS, address, 16)]
     for register, bits in (("rax", 32), ("ymm0", 128)):
         here, there = (seen[register] % (1 << bits) for seen in (after, real.registers))
         assert here == there == int.from_bytes(data[: bits // 8], "little")
@@ -131,7 +125,7 @@ def test_the_distance_can_be_an_input(how, table, x):
     trace, real = ran(name, x)
     stops = how == "aligned" and x % 16 != 0
     assert [e.fault for e in checks(lifted(name))] == ([ALIGNED] if how == "aligned" else [])
-    assert (trace.status, real.returned) == ((UNSAFE, False) if stops else (RETURNED, True))
+    assert (trace.status, real.returned) == ((FAULTED, False) if stops else (RETURNED, True))
     if not stops:
         [touch] = [touch for touch in trace.touches if touch.region != STACK]
         data = TABLES[table][x : x + 16]
@@ -141,21 +135,21 @@ def test_the_distance_can_be_an_input(how, table, x):
 
 def test_an_operand_in_memory_counts_like_a_load():
     [check], (trace, real) = checks(lifted("add_zeros_1")), ran("add_zeros_1")
-    assert check.condition is FALSE and trace.status == UNSAFE and not real.returned
+    assert check.condition is FALSE and trace.status == FAULTED and not real.returned
 
 
 @pytest.mark.parametrize("x", [0, 1])
 def test_a_load_behind_a_test_stops_only_who_gets_there(x):
     [check], (trace, real) = checks(lifted("aligned_zeros_1_if")), ran("aligned_zeros_1_if", x)
     assert check.condition is FALSE
-    assert (trace.status, real.returned) == ((UNSAFE, False) if x else (RETURNED, True))
+    assert (trace.status, real.returned) == ((FAULTED, False) if x else (RETURNED, True))
 
 
 @pytest.mark.parametrize("name", ["aligned_zeros_0", "aligned_bytes_by_register_0", "aligned_zeros_by_input"])
 def test_a_fault_that_only_vex_knows_of_is_refused(name, monkeypatch):
     """VEX and our own table both say which loads need an aligned address. Where only VEX says so, nothing would ask for it."""
     assert not lifted(name).unsupported
-    monkeypatch.setattr(instructions, "alignment", lambda isa, instruction: 1)
+    monkeypatch.setattr(instructions, "_x86_alignment", lambda instruction: 1)
     [refusal] = lift_again(name).unsupported
     assert refusal.startswith("alignment-check at +0x")
 
@@ -167,7 +161,7 @@ def events(address, guard, reached):
     """What the model of memory notes for one load of sixteen constant bytes that has to be aligned."""
     project = open_binary(BUILD / X86 / "constants.so", SYSV, IMAGE_BASES[0])
     translate = Translator(SYSV.registers)
-    memory = SymbolicMemory(translate, lambda at, size: bytes(size), translate.variables["rsp"], 0x1000, aligned_at={0x1010: 16})
+    memory = SymbolicMemory(translate, lambda at, size: bytes(size), translate.variables["rsp"], 0x1000, corrections={0x1010: Correction(alignment=16)})
     state = fresh_state(project, SYSV, memory)
     state.scratch.ins_addr, state.scratch.guard = 0x1010, reached
     state.memory.load(claripy.BVV(address, 64), 16, "Iend_LE", condition=guard)
@@ -239,8 +233,10 @@ def test_an_aligned_constant_changes_nothing(left, right, profile):
 @pytest.mark.parametrize("pair", STOPPED, ids="-".join)
 def test_a_function_that_always_faults_is_not_proved_equivalent(pair, profile):
     """All the bytes are zeros in most of these. The results would be the same if there were any."""
-    found = outcome(*pair, profile=profile)
-    assert found.verdict == UNDECIDED and ALIGNED in found.reason, found.reason
+    found, alike = outcome(*pair, profile=profile), pair[0] == pair[1]
+    historical = "a fault stops both functions in every test" if alike else "is stopped by SIGSEGV at +0x"
+    assert found.verdict == UNDECIDED and {"strict": ALIGNED, "historical": historical}[profile] in found.reason, found.reason
+    assert (found.contrast is None) == alike
 
 
 @pytest.mark.parametrize(("isa", "verdict"), [("0", EQUIVALENT), ("1", UNDECIDED)])

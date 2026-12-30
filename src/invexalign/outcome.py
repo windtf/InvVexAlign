@@ -15,7 +15,8 @@ from .contract import Problem
 from .graph import NO_BEGINNING, START, STRUCTURE, Graph
 from .rules import EQUIVALENCE, SAFETY, TERMINATION, Obligation, Rank, claim_of, loops_without_rank
 from .solver import SAT, UNSAT, Answer, Budget, Solver
-from .traces import Mismatch, Pair, TestPlan
+from .terms import Term
+from .traces import Contrast, Mismatch, Pair, TestPlan
 
 if TYPE_CHECKING:
     from .refine import Refined
@@ -36,6 +37,16 @@ class Limits:
 
 
 @dataclass(frozen=True)
+class Given:
+    """A condition on a state of each function, from somebody who knows which moments of the two belong together."""
+
+    text: str
+    term: Term
+    #: Whether public memory has to be equal, too.
+    heap: bool = False
+
+
+@dataclass(frozen=True)
 class Settings:
     solver: Solver
     #: Runs every final query again. It can only ever block a verdict.
@@ -46,6 +57,8 @@ class Settings:
     jobs: int = 4
     plan: TestPlan = field(default_factory=TestPlan)
     limits: Limits = field(default_factory=Limits)
+    #: The only alignment predicate to try, if there is one. A proof that needs it has had help.
+    given: Given | None = None
     #: Use inputs found by the solver as new training runs.
     learn_from_failures: bool = True
     rounds: int = 4
@@ -116,6 +129,8 @@ class Proof:
         if claim != EQUIVALENCE:
             found += map(str, self.open(claim))
         if claim == TERMINATION:
+            # A fault that both functions may have keeps them from returning.
+            found += [str(c) for c in self.open(SAFETY) if c.obligation.kind == "trap"]
             loops = loops_without_rank(self.graph, self.ranks)
             found += [f"no number falls along {', '.join(self.graph.edge_name(edge) for edge in loop)}" for loop in loops]
         return found
@@ -149,10 +164,10 @@ class Attempt(Proof):
 
 @dataclass
 class Counterexample:
-    """An input on which the lifted functions differ, and what other engines make of it."""
+    """An input on which the lifted functions end differently, and what other engines make of it."""
 
     pair: Pair
-    mismatch: Mismatch
+    mismatch: Mismatch | Contrast
     replays: list[Replay]
     #: Why it is not confirmed, if it is not.
     doubt: str = ""
@@ -166,9 +181,14 @@ class Outcome:
     problem: Problem
     settings: Settings
     pairs: list[Pair] = field(default_factory=list)
+    #: Tests in which neither function came to an end in time, by name. They say nothing, one way or the other.
+    endless: list[str] = field(default_factory=list)
     candidates: list[Candidate] = field(default_factory=list)
     attempt: Attempt | None = None
+    #: Two different results on one input. Only this can refute anything.
     counterexample: Counterexample | None = None
+    #: A fault that stops only one of the functions, or two with different signals. A finding of its own, whatever the verdict.
+    contrast: Counterexample | None = None
     #: Other inputs on which the lifted functions differ, and what speaks against each. None of them is confirmed.
     unconfirmed: list[Counterexample] = field(default_factory=list)
     #: Obligations that do not depend on a graph, when nothing later was reached.

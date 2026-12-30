@@ -12,9 +12,11 @@ import dataclasses
 import functools
 import json
 import re
+import shutil
 import subprocess
 import sys
 
+import evidence
 import pytest
 from records import CLEAN, FULL, ROOT, digest, ran, rechecked
 
@@ -37,10 +39,19 @@ CASES = {
     "one-bit": "cases/mix-one-bit.toml",
     "same": "cases/mix-x86.toml",
     "loops": "cases/bitflip-x86.toml",
-    **{f"{name}-historical": f"{UNALIGNED}/cases/{name}-historical.toml" for name in ("one-bit", "same", "loops")},
+    **{f"{name}-historical": f"{UNALIGNED}/cases/{name}-historical.toml" for name in ("one-bit", "same", "loops", "signals", "signals-same")},
+    **{name: f"{UNALIGNED}/cases/{name}.toml" for name in ("avx", "avx-same")},
 }
 #: The two functions of each case, as the full recheck has to lift them again.
-FUNCTIONS = {"one-bit": ("mix_xor", "mix_one_bit"), "same": ("mix_xor", "mix_add"), "loops": ("flip_words", "flip_pairs")}
+FUNCTIONS = {
+    "one-bit": ("mix_xor", "mix_one_bit"),
+    "same": ("mix_xor", "mix_add"),
+    "loops": ("flip_words", "flip_pairs"),
+    "signals": ("remainder", "divide_or_zero"),
+    "signals-same": ("divide", "divide_wider"),
+    "avx": ("one_word_with_avx", "the_next_number_with_avx"),
+    "avx-same": ("one_word_with_avx", "one_word"),
+}
 MODES = pytest.mark.parametrize("mode", [CLEAN, FULL])
 #: What a refusal has to say about the missing alignment.
 NO_BEGINNING = "the graph has no edge from the start"
@@ -48,12 +59,17 @@ NO_BEGINNING = "the graph has no edge from the start"
 
 def of(name):
     """The case file and the two functions of a stored bundle."""
-    case = re.fullmatch(r"(?:first|second)-(.*?)-(?:no-graph|whole|no-beginning|path-left-out|open-termination)", name)[1]
+    case = re.fullmatch(r"(?:first|second|third)-(.*?)-(?:no-graph|whole|no-beginning|path-left-out|open-termination)", name)[1]
     return CASES[case], FUNCTIONS[case.removesuffix("-historical")]
 
 
 def claims_of(name):
     return {EQUIVALENCE, TERMINATION} | ({SAFETY} if "historical" in name else set())
+
+
+def shown_by(name):
+    """The claims that the whole proof shows. If a signal can stop both functions, they stay safe and return only sometimes."""
+    return {EQUIVALENCE} if "signals" in name else claims_of(name)
 
 
 def read(name, file):
@@ -87,7 +103,6 @@ def both_ways(name, mode, solver):
 
 def told(name, done, report, seen):
     """The facts that every row of the review asks for."""
-    case, _ = of(name)
     return {
         "command": done.command,
         "exit status": done.status,
@@ -96,7 +111,7 @@ def told(name, done, report, seen):
         "claims shown": report.shown,
         "problems": report.problems,
         **({"lifted again": seen, "the same semantics": report.regenerated} if seen else {}),
-        "evidence": {f"{UNALIGNED}/{name}/manifest.json": digest(ROOT / UNALIGNED / name / "manifest.json"), case: digest(ROOT / case)},
+        "evidence": files_of(name),
     }
 
 
@@ -146,6 +161,14 @@ NO_GRAPH = {
         "first-one-bit-no-graph",
         "first-same-no-graph",
         "first-loops-no-graph",
+        "third-one-bit-no-graph",
+        "third-same-no-graph",
+        "third-loops-no-graph",
+        "third-loops-historical-no-graph",
+        "third-signals-historical-no-graph",
+        "third-signals-same-historical-no-graph",
+        "third-avx-no-graph",
+        "third-avx-same-no-graph",
     ),
 }
 
@@ -160,12 +183,12 @@ def test_r10_2_and_4_a_proof_without_a_graph_is_refused(name, mode, bitwuzla, te
     assert read(name, "alignment.json")["edges"] == [] and index["graph checks"] == {}
     assert result["verdict"] == EQUIVALENT and {line["status"] for line in result["claims"]} == {"proved"}
     assert all(q["actual"] == q["expected"] for q in index["obligations"])
-    assert ("exits" in kinds) == ("loops" in name)
+    assert ("exits" in kinds) == ("loops" in name or name.startswith("third-signals-historical"))
     done, report, seen = both_ways(name, mode, bitwuzla)
     tell(row=row, changed="the graph has no edges, and the index, the counters, the claims and the manifest fit that")
     tell(fixed="both programs, their lifted functions, the case file outside the bundle, the solver", expected="exit status 1, and no claim")
     tell(reached={"edges": 0, "questions": len(index["obligations"]), "kinds": kinds, "schema": result["schema"]}, **told(name, done, report, seen))
-    tell(control=f"test_r10_6_an_intact_proof_is_accepted[{CONTROLS[of(name)[0]]}-{mode}]")
+    tell(control=f"test_r10_6_an_intact_proof_is_accepted[{control_of(name)}-{mode}]")
     assert done.status == 1, done.said
     assert NO_BEGINNING in done.said and "REJECTED" in done.said
     assert "ACCEPTED" not in done.said and ": proved" not in done.said
@@ -179,6 +202,41 @@ def test_r10_2_and_4_a_proof_without_a_graph_is_refused(name, mode, bitwuzla, te
         assert [s["program"] for s in seen] == [case.left.sha256, case.right.sha256]
 
 
+@MODES
+@pytest.mark.parametrize("name", [name for name in NO_GRAPH["R10.4"] if name.startswith("third-")])
+def test_r10_4_the_same_in_the_newest_format(name, mode, bitwuzla, tmp_path, tell):
+    """Today's writer refuses such a proof. So a bundle of the version before says that it is one of the newest, and leaves out nothing that this needs."""
+    folder = newest(name, tmp_path)
+    case, _ = of(name)
+    done = ran("recheck", folder, "--case", ROOT / case, *(["--regenerate"] if mode == FULL else []), clean=mode == CLEAN)
+    report = recheck(folder, bitwuzla, case=load(ROOT / case), lifter=again([]) if mode == FULL else None)
+    tell(row="R10.4", changed=f"the graph has no edges, and the bundle says that it has format {bundle.SCHEMA}", expected="exit status 1, and no claim")
+    tell(fixed="both programs, their lifted functions, the case file outside the bundle, the solver", command=done.command, exit_status=done.status)
+    tell(said=done.said.splitlines()[:6], reached={"edges": 0, "schema": bundle.SCHEMA, "problems": report.problems, "claims shown": report.shown})
+    tell(evidence=files_of(name), control=f"test_r10_6_an_intact_proof_in_the_newest_format[{control_of(name)}-{mode}]")
+    assert done.status == 1 and NO_BEGINNING in done.said and "REJECTED" in done.said, done.said
+    assert ": proved" not in done.said and "schema" not in done.said
+    assert not report.accepted and report.shown == [] and report.regenerated == (mode == FULL)
+
+
+#: The evidence for a comparison of the paper, as the reviewed versions of PRs 3 and 4 wrote it. Each of them accepted its own.
+PAPER = [("parity/s000-gcc-no-graph", CLEAN), ("parity/s000-gcc-no-graph-third", CLEAN), ("parity/s000-gcc-no-graph-third", FULL)]
+
+
+@pytest.mark.parametrize(("name", "mode"), PAPER)
+def test_r10_4_a_comparison_of_the_paper_without_a_graph(name, mode, tell):
+    case, result, index = "parity/cases/s000-gcc.toml", read(name, "result.json"), read(name, "obligations/index.json")
+    assert read(name, "alignment.json")["edges"] == [] and result["verdict"] == EQUIVALENT
+    done = rechecked(f"{UNALIGNED}/{name}", case, mode)
+    changed = f"the graph has no edges, in a bundle of format {result['schema']} about a comparison of the paper"
+    tell(row="R10.4", changed=changed, expected="exit status 1, and no claim", control="test_r12_9_a_complete_series_holds_in_a_fresh_checkout[m3b]")
+    tell(fixed="both programs, their lifted functions, the case file outside the bundle, the solver", command=done.command, exit_status=done.status)
+    tell(said=done.said.splitlines()[:6], reached={"edges": 0, "questions": len(index["obligations"]), "schema": result["schema"]})
+    tell(evidence={f"{UNALIGNED}/{name}/manifest.json": digest(ROOT / UNALIGNED / name / "manifest.json"), case: digest(ROOT / case)})
+    assert done.status == 1 and NO_BEGINNING in done.said and "REJECTED" in done.said, done.said
+    assert "ACCEPTED" not in done.said and ": proved" not in done.said
+
+
 # ----------------------------------------------------------------------- R10.3
 
 
@@ -187,7 +245,7 @@ def edges(name):
 
 
 @MODES
-@pytest.mark.parametrize("name", ["second-loops-no-beginning", "second-loops-historical-no-beginning"])
+@pytest.mark.parametrize("name", ["second-loops-no-beginning", "second-loops-historical-no-beginning", "third-loops-no-beginning"])
 def test_r10_3_a_graph_that_no_run_enters_is_refused(name, mode, bitwuzla, tell):
     whole = edges(name.replace("no-beginning", "whole"))
     gone = whole - edges(name)
@@ -203,7 +261,7 @@ def test_r10_3_a_graph_that_no_run_enters_is_refused(name, mode, bitwuzla, tell)
 
 
 @MODES
-@pytest.mark.parametrize("name", ["second-loops-path-left-out", "second-loops-historical-path-left-out"])
+@pytest.mark.parametrize("name", ["second-loops-path-left-out", "second-loops-historical-path-left-out", "third-loops-path-left-out"])
 def test_r10_3_a_way_on_that_the_graph_leaves_out_is_found(name, mode, bitwuzla, tell):
     """One edge is missing. The solver finds a state that goes that way, and so does a real run."""
     whole = make_graph(Edge(*e) for e in edges(name.replace("path-left-out", "whole")))
@@ -269,7 +327,7 @@ def attempts(name):
         checked=checked,
         profile=problem.contract.profile,
     )
-    assert begun and all(c.holds for c in checked)
+    assert begun and all(c.holds or c.obligation.kind == "trap" for c in checked)
 
     def outcome(attempt=None, preliminary=()):
         return Outcome(EQUIVALENT, "every obligation holds", "proof", problem, settings, attempt=attempt, preliminary=list(preliminary))
@@ -286,8 +344,10 @@ def attempts(name):
 SHAPES = ("a finished proof", "no graph", "a graph, and only the questions about the entry", "a graph that nobody has checked", "a graph without a beginning")
 
 
-WRITTEN = [(name, shape) for name in ("second-same-whole", "second-loops-whole", "second-loops-historical-whole") for shape in SHAPES]
-WRITTEN.remove(("second-same-whole", "a graph without a beginning"))  # its only edge leaves the start, so this would be the case without a graph again
+WHOLE = ("second-same-whole", "second-loops-whole", "second-loops-historical-whole", "third-signals-same-historical-whole", "third-avx-same-whole")
+WRITTEN = [(name, shape) for name in WHOLE for shape in SHAPES]
+for straight in ("second-same-whole", "third-signals-same-historical-whole", "third-avx-same-whole"):
+    WRITTEN.remove((straight, "a graph without a beginning"))  # its only edge leaves the start, so this would be the case without a graph again
 
 
 @pytest.mark.parametrize(("name", "shape"), WRITTEN)
@@ -309,7 +369,7 @@ def test_r10_5_the_writer_turns_down_what_is_no_proof(name, shape, bitwuzla, tmp
         reached={"questions answered": answered, "claims": claims},
     )
     tell(expected="written" if good else "no claim, and nothing written", said=[refusal or "written"], control=f"[{name}-a finished proof]")
-    assert set(claims.values()) == {"proved" if good else "not proved"}
+    assert {text for text, status in claims.items() if status == "proved"} == ({bundle.CLAIMS[claim] for claim in shown_by(name)} if good else set())
     assert folder.exists() == good and refusal.startswith("this is no proof of equivalence: ") != good
     if good:
         assert recheck(folder, bitwuzla, case=case).accepted
@@ -326,17 +386,62 @@ CONTROLS = {
     CASES["same-historical"]: "second-same-historical-whole",
     CASES["loops-historical"]: "second-loops-historical-whole",
 }
+#: The same for the third format.
+THIRD = {
+    CASES["one-bit"]: "third-same-whole",
+    CASES["same"]: "third-same-whole",
+    CASES["loops"]: "third-loops-whole",
+    CASES["loops-historical"]: "third-loops-historical-whole",
+    CASES["signals-historical"]: "third-signals-same-historical-whole",
+    CASES["signals-same-historical"]: "third-signals-same-historical-whole",
+    CASES["avx"]: "third-avx-same-whole",
+    CASES["avx-same"]: "third-avx-same-whole",
+}
+INTACT = sorted({*CONTROLS.values(), *THIRD.values()})
+
+
+def control_of(name):
+    return (THIRD if name.startswith("third-") else CONTROLS)[of(name)[0]]
+
+
+def files_of(name):
+    return {f"{UNALIGNED}/{name}/manifest.json": digest(ROOT / UNALIGNED / name / "manifest.json"), of(name)[0]: digest(ROOT / of(name)[0])}
+
+
+def newest(name, folder):
+    """A copy that says that it has the newest format, with a manifest that fits."""
+    made = folder / name
+    shutil.copytree(ROOT / UNALIGNED / name, made)
+    evidence.edit("result.json", lambda result: result.update({"schema": bundle.SCHEMA, "unconfirmed": []}))(made)
+    evidence.reseal(made)
+    return made
+
+
+def proved_in(said):
+    return {claim for claim in (EQUIVALENCE, SAFETY, TERMINATION) if f"  {claim}: proved" in said}
 
 
 @MODES
-@pytest.mark.parametrize("name", sorted(set(CONTROLS.values())))
+@pytest.mark.parametrize("name", INTACT)
 def test_r10_6_an_intact_proof_is_accepted(name, mode, bitwuzla, tell):
     done, report, seen = both_ways(name, mode, bitwuzla)
-    tell(row="R10.6", changed="nothing", expected="exit status 0, with every claim", reached={"edges": len(edges(name)), "questions": report.queries})
-    tell(**told(name, done, report, seen))
+    tell(row="R10.6", changed="nothing", expected=f"exit status 0, with these claims: {', '.join(sorted(shown_by(name)))}")
+    tell(reached={"edges": len(edges(name)), "questions": report.queries}, **told(name, done, report, seen))
     assert done.status == 0 and done.said.startswith("ACCEPTED: EQUIVALENT")
-    assert {claim for claim in (EQUIVALENCE, SAFETY, TERMINATION) if f"  {claim}: proved" in done.said} == claims_of(name)
-    assert report.accepted and set(report.shown) == claims_of(name) and report.regenerated == (mode == FULL)
+    assert proved_in(done.said) == shown_by(name)
+    assert all(f"  {claim}: not proved, because " in done.said for claim in claims_of(name) - shown_by(name))
+    assert report.accepted and set(report.shown) == shown_by(name) and report.regenerated == (mode == FULL)
+
+
+@MODES
+@pytest.mark.parametrize("name", sorted(set(THIRD.values())))
+def test_r10_6_an_intact_proof_in_the_newest_format(name, mode, tmp_path, tell):
+    folder = newest(name, tmp_path)
+    done = ran("recheck", folder, "--case", ROOT / of(name)[0], *(["--regenerate"] if mode == FULL else []), clean=mode == CLEAN)
+    tell(row="R10.6", changed=f"the bundle says that it has format {bundle.SCHEMA}")
+    tell(command=done.command, exit_status=done.status, said=done.said.splitlines()[:6])
+    tell(expected=f"exit status 0, with these claims: {', '.join(sorted(shown_by(name)))}", evidence=files_of(name))
+    assert done.status == 0 and done.said.startswith("ACCEPTED: EQUIVALENT") and proved_in(done.said) == shown_by(name)
 
 
 @MODES
@@ -403,5 +508,5 @@ def test_r10_6_a_run_without_a_graph_keeps_its_verdict(graphless, mode, tell):
 def test_the_stored_bundles_are_all_used():
     stored = {p.parent.name for p in (ROOT / UNALIGNED).glob("*/manifest.json")}
     graphs = {name for names in NO_GRAPH.values() for name in names}
-    others = {f"second-loops{p}-{g}" for p in ("", "-historical") for g in ("no-beginning", "path-left-out")}
-    assert stored == graphs | others | set(CONTROLS.values()) | {"second-loops-open-termination"}
+    others = {f"{loops}-{g}" for loops in ("second-loops", "second-loops-historical", "third-loops") for g in ("no-beginning", "path-left-out")}
+    assert stored == graphs | others | set(INTACT) | {"second-loops-open-termination"}

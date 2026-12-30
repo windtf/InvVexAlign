@@ -74,6 +74,51 @@ def test_only_the_time_and_the_number_of_questions_may_change():
         assert baseline.essence({**row, **other}) != baseline.essence(row)
 
 
+LATE = {"outcome": "UNKNOWN", "reason": "no answer for frame-e4-L (time limit of 20000 ms): along e4, L changes no public byte outside the buffer"}
+
+
+@pytest.mark.parametrize(
+    ("said", "runs", "right"),
+    [
+        (["as before"], 1, True),
+        (["late", "as before"], 2, True),
+        (["late", "late", "as before"], 3, True),
+        (["late", "late", "late", "as before"], 3, False),  # It is never run a fourth time.
+        (["unknown", "as before"], 1, False),  # The solver said unknown, and there was time left.
+        (["refuted", "as before"], 1, False),
+        (["late", "refuted", "as before"], 2, False),
+    ],
+)
+def test_only_a_question_without_time_is_asked_again(monkeypatch, capsys, said, runs, right):
+    saved = OLD["cases"]["paper_example"]
+    rows = {
+        "as before": {**saved, "seconds": 1.0},
+        "late": {**saved, **LATE},
+        "unknown": {**saved, **LATE, "reason": "no answer for frame-e4-L (solver gave up): along e4, L changes no public byte"},
+        "refuted": {**saved, "outcome": "DIFFERENT", "reason": "the results differ"},
+    }
+    asked = []
+
+    def run(names):
+        asked.append(names)
+        return {"paper_example": rows[said[len(asked) - 1]]}, {}
+
+    monkeypatch.setattr(baseline, "run", run)
+    monkeypatch.setattr(baseline, "old_source", lambda folder: None)
+    monkeypatch.setattr(sys, "argv", ["baseline.py", "--check", "paper_example"])
+    assert baseline.main() == (0 if right else 1)
+    assert asked == [["paper_example"]] * runs
+    assert ("other than recorded: paper_example" in capsys.readouterr().out) == (not right)
+
+
+def test_a_diagnosis_without_time_is_late_as_well():
+    saved = OLD["cases"]["s000-gcc"]
+    assert saved["outcome"] == baseline.UNREPRESENTABLE
+    diagnosis = {**saved["diagnosis on another contract"], "reason": LATE["reason"], "verdict": "UNKNOWN"}
+    assert baseline.late({**saved, "diagnosis on another contract": diagnosis}, saved)
+    assert not baseline.late({**saved, "seconds": 9.0}, saved)
+
+
 # --------------------------------------------------------- the project's own 40 cases
 
 

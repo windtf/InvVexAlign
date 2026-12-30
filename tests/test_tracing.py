@@ -4,6 +4,7 @@ First it is held against two other accounts: lists that were worked out by hand,
 Then somebody makes a mistake in it, and the processor has to notice.
 """
 
+import collections
 import os
 import pathlib
 import random
@@ -17,7 +18,7 @@ import samples
 import test_instructions
 
 from invexalign import native, tracing
-from invexalign.machine import RETURNED
+from invexalign.machine import FAULTED, RETURNED
 from invexalign.native import EXECUTE, PAGE, READ, WRITE, Area, Contradiction
 from invexalign.tracing import SAID_AND_SEEN, TWICE_WATCHED, Untraceable, follow
 
@@ -55,6 +56,8 @@ KNOWN = {
     "pushq (%rdi)": ("ff37", [(LOAD, P, 8), (STORE, TOP - 8, 8)]),
     "popq 8(%rsp)": ("8f442408", [(LOAD, TOP, 8), (STORE, TOP + 16, 8)]),
     "popq (%rsp)": ("8f0424", [(LOAD, TOP, 8), (STORE, TOP + 8, 8)]),
+    "pushw %ax": ("6650", [(STORE, TOP - 2, 2)]),
+    "popw 8(%rsp)": ("668f442408", [(LOAD, TOP, 2), (STORE, TOP + 10, 2)]),
     "callq *(%rdi)": ("ff17", [(LOAD, P, 8), (STORE, TOP - 8, 8)]),
     "retq": ("c3", [(LOAD, TOP, 8)]),
     "rep retq": ("f3c3", [(LOAD, TOP, 8)]),
@@ -71,6 +74,14 @@ KNOWN = {
     "sete (%rdi)": ("0f9407", [(STORE, P, 1)]),
     "movsb": ("a4", [(LOAD, Q, 1), (STORE, P, 1)]),
     "stosl": ("ab", [(STORE, P, 4)]),
+    "cmpxchgl %esi, (%rdi), and the two are equal": ("0fb137", [(LOAD, P, 4), (STORE, P, 4)]),
+    "cmpxchgl %esi, (%rdi), and they are not": ("0fb137", [(LOAD, P, 4), (STORE, P, 4)]),
+    "btl $9, (%rdi)": ("0fba2709", [(LOAD, P, 4)]),
+    "btl %esi, (%rdi), for a bit further on": ("0fa337", [(LOAD, P + 124, 4)]),
+    "btsw %si, 64(%rdi), for a bit before": ("660fab7740", [(LOAD, P + 62, 2), (STORE, P + 62, 2)]),
+    "btcq %rsi, 64(%rdi), for a bit before": ("480fbb7740", [(LOAD, P + 56, 8), (STORE, P + 56, 8)]),
+    "movl (%rdi,%riz), %eax, which has no index": ("8b0427", [(LOAD, P, 4)]),
+    "btsl %esi, 64(%rdi,%riz), which has no index": ("0fab742740", [(LOAD, P + 188, 4), (STORE, P + 188, 4)]),
     "movups (%rdi), %xmm0": ("0f1007", [(LOAD, P, 16)]),
     "movsd (%rdi), %xmm0": ("f20f1007", [(LOAD, P, 8)]),
     "movhps (%rdi), %xmm0": ("0f1607", [(LOAD, P, 8)]),
@@ -80,8 +91,14 @@ KNOWN = {
     "leaq (%rdi), %rax": ("488d07", []),
     "nopl (%rdi)": ("0f1f07", []),
 }
-#: A sum that only fits because the instruction counts with 32 bits.
-REGISTERS = {"movl (%edi,%esi,2), %eax": {"rdi": 0xAFFFFFFF0, "rsi": (P + 16) // 2}}
+REGISTERS = {
+    "movl (%edi,%esi,2), %eax": {"rdi": 0xAFFFFFFF0, "rsi": (P + 16) // 2},  # it only fits because the instruction counts with 32 bits
+    "cmpxchgl %esi, (%rdi), and the two are equal": {"rax": STOP},
+    "btl %esi, (%rdi), for a bit further on": {"rsi": 1000},
+    "btsw %si, 64(%rdi), for a bit before": {"rsi": 0xFFFF},
+    "btsl %esi, 64(%rdi,%riz), which has no index": {"rsi": 1000},
+    "btcq %rsi, 64(%rdi), for a bit before": {"rsi": (1 << 64) - 1},
+}
 #: Unicorn does not run these. Here the processor is the only witness.
 WIDE = {
     "vmovups (%rdi), %ymm0": ("c5fc1007", [(LOAD, P, 32)]),
@@ -116,11 +133,30 @@ def test_a_run_is_listed_in_the_order_of_its_instructions():
     ]
 
 
-def test_a_run_that_faults_has_a_list_up_to_there():
-    # movl (%rdi), %eax; movaps 1(%rdi), %xmm0; movl (%rsi), %eax
-    end, steps = watched("8b07 0f284701 8b06")
-    assert end.signal == 11
-    assert [step.accesses for step in steps] == [((LOAD, P, 4),)]
+#: movl (%rdi), %eax; then movaps 1(%rdi), %xmm0 or divl 8(%rdi); then movl (%rsi), %eax. The divisor is zero.
+FAULTS = {"a misaligned address": ("8b07 0f284701 8b06", 11, ()), "a division by zero": ("8b07 f77708 8b06", 8, ((LOAD, P + 8, 4),))}
+
+
+@pytest.mark.parametrize("fault", FAULTS)
+def test_a_run_that_faults_has_a_list_up_to_there(fault):
+    """The processor says nothing about the instruction that it did not complete. The divisor has been loaded, though."""
+    code, number, last = FAULTS[fault]
+    end, steps = watched(code)
+    assert (end.signal, end.at) == (number, steps[-1].address)
+    assert [(step.accesses, step.confirmed) for step in steps] == [(((LOAD, P, 4),), True), (last, False)]
+
+
+def test_a_run_can_stop_before_some_instructions():
+    # start: movl (%rdi), %eax; jz last; popq %rcx; retq; last: popq %rdx; retq
+    code = bytes.fromhex("8b07 7402 59c3 5ac3")
+    areas = [Area(STOP, code, READ | EXECUTE), Area(P, bytes(PAGE)), Area(TOP, bytes(PAGE))]
+    start = {**dict.fromkeys(samples.GENERAL, 0), "rdi": P, "rsp": TOP}
+    for flags, pop in ((0, 4), (0x40, 6)):
+        end, steps = follow(X86, areas, start, STOP, 0, before=(STOP + 5, STOP + 7), flags=flags)
+        assert (end.signal, end.registers["rsp"], end.flags & 0x40) == (0, TOP + 8, flags)
+        assert [(step.address - STOP, step.accesses) for step in steps] == [(0, ((LOAD, P, 4),)), (2, ()), (pop, ((LOAD, TOP, 8),))]
+    end, steps = follow(X86, areas, start, STOP + 5, 0, before=(STOP + 5,))
+    assert not end.signal and not steps
 
 
 # ------------------------------------------------------ the lifted code agrees
@@ -129,28 +165,20 @@ EXAMPLES = [sample for sample in samples.SAMPLES[X86] if not sample.refused]
 GROUPS = 24
 
 
-def driven(bench, function, states):
-    """All memory and the registers for the driver of the examples, which gives each state to the function."""
-    records = b""
-    for state in states:
-        general = b"".join(state.registers[name].to_bytes(8, "little") for name in samples.GENERAL)
-        vectors = b"".join(state.registers[f"ymm{n}"].to_bytes(32, "little") for n in range(16))
-        rest = struct.pack("<QIIQ", state.flags & 0x8D5 | 2, 0x1F80 | state.mode << 13, 0, function.address)
-        records += (general + vectors + rest).ljust(samples.RECORD, b"\0")
-    stack = test_instructions.STACK_AREA - 0x2100
-    areas = [
-        *bench.areas(states),
-        Area(test_instructions.RECORDS, records),
-        Area(stack - 0xF00, bytes(PAGE)),
-        Area(stack, test_instructions.RETURN.to_bytes(8, "little")),
-    ]
-    rdi = test_instructions.RECORDS
-    return areas, {**dict.fromkeys(samples.GENERAL, 0), "rdi": rdi, "rsi": rdi + len(records), "rsp": stack}
-
-
 @pytest.fixture(scope="module")
 def bench():
     return test_instructions.Bench(X86)
+
+
+def compared(bench, function, state, trace):
+    """Follow a function on the processor. Every byte that it loads or stores, in order, has to be the one that the lifted code says."""
+    control = 0x1F80 | state.mode << 13
+    end, steps = follow(X86, bench.areas([state]), state.registers, function.address, state.back, flags=state.flags & 0x8D5, control=control)
+    built_in = {address + i for address, data in function.constants for i in range(len(data))}
+    seen = [(writes, address + i) for step in steps for writes, address, size in step.accesses for i in range(size)]
+    wanted = [(touch.writes, touch.address + i) for touch in trace.touches for i in range(touch.size)]
+    assert [(writes, at) for writes, at in seen if writes or at not in built_in] == wanted, function.symbol
+    return end, steps
 
 
 @pytest.mark.parametrize("group", range(GROUPS))
@@ -158,23 +186,23 @@ def test_the_lifted_code_makes_the_same_accesses(bench, group):
     """Two accounts that share nothing: VEX read the code, and Capstone did, and the processor has confirmed the second one."""
     for sample in EXAMPLES[group::GROUPS]:
         function = bench.lift(sample.name)
-        draw = random.Random(sample.name)
-        states = [bench.state(draw, n) for n in range(2)]
-        areas, start = driven(bench, function, states)
-        end, steps = follow(X86, areas, start, bench.address("driver"), test_instructions.RETURN)
-        assert not end.signal, sample.name
-        runs = []
-        for step in steps:
-            if step.address == function.address:
-                runs.append([])
-            if step.address in range(function.address, function.address + len(function.code)):
-                runs[-1] += [(writes, address + i) for writes, address, size in step.accesses for i in range(size)]
-        built_in = {address + i for address, data in function.constants for i in range(len(data))}
-        for state, found in zip(states, runs, strict=True):
+        for state, trace in zip(*bench.returning(function, sample, random.Random(sample.name), 2), strict=True):
+            end, steps = compared(bench, function, state, trace)
+            assert (trace.status, end.signal) == (RETURNED, 0) and all(step.confirmed for step in steps), sample.name
+
+
+def test_a_division_without_a_result_has_loaded_the_divisor(bench):
+    """Up to its last instruction the processor confirms the list. The lifted code says the same about this one, too."""
+    found = collections.Counter()
+    for sample in (s for s in EXAMPLES if s.about in ("div", "idiv")):
+        function, draw = bench.lift(sample.name), random.Random(sample.name)
+        for state in (bench.state(draw, 0, sample.short) for _ in range(8)):
             trace = bench.lifted(function, state)
-            assert trace.status == RETURNED, sample.name
-            wanted = [(touch.writes, touch.address + i) for touch in trace.touches for i in range(touch.size)]
-            assert [(writes, at) for writes, at in found if writes or at not in built_in] == wanted, sample.name
+            if trace.status == FAULTED:
+                end, steps = compared(bench, function, state, trace)
+                assert end.signal == 8 and [step.confirmed for step in steps] == [True] * (len(steps) - 1) + [False], sample.name
+                found[len(steps[-1].accesses)] += 1
+    assert found[0] > 20 < found[1], found
 
 
 def test_capstone_names_every_memory_operand(bench):
@@ -236,18 +264,19 @@ def test_a_store_in_an_instruction_that_also_loads_is_not_forgotten(monkeypatch)
         watched("0107")
 
 
-#: Where the account is wrong by itself, and why.
-WRONG = {
-    "pushw %ax, which takes two bytes": "6650",
-    "vpmaskmovd (%rdi), %ymm0, %ymm1, with a mask that takes nothing": "c4e27d8c0f",
-    "btl %esi, (%rdi), whose number of a bit leads elsewhere": "0fa337",
+#: Instructions with rules of their own, and what is said about each. The lifter accepts none of them.
+OTHERS = {
+    "vpmaskmovd (%rdi), %ymm0, %ymm1, with a mask that takes nothing": ("c4e27d8c0f", Contradiction, "the processor does not agree that"),
+    "vpgatherdd %ymm2, (%rdi,%ymm0), %ymm1": ("c4e26d900c07", Untraceable, "an address depends on ymm0"),
 }
 
 
-@pytest.mark.parametrize("code", WRONG.values(), ids=WRONG)
-def test_an_instruction_with_another_rule_is_contradicted(code):
-    with pytest.raises(Contradiction, match="the processor does not agree that"):
-        watched(code, rsi=1000)
+@pytest.mark.parametrize("name", OTHERS)
+def test_an_instruction_with_another_rule_has_no_list(name):
+    """The processor contradicts what is said about the first one. Nobody can follow the second one at all."""
+    code, kind, why = OTHERS[name]
+    with pytest.raises(kind, match=why):
+        watched(code)
 
 
 #: What nobody could check. The names are Capstone's.

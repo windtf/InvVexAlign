@@ -152,6 +152,8 @@ def meaning(op, *args):
         return interleaved(int(m[1]), *args, m[0] == "HI")
     if m := fits(f"Cat(Odd|Even)Lanes{LANE}{COUNT}"):
         return join([lane for v in reversed(args) for lane in split(v, int(m[1]))[m[0] == "Odd" :: 2]])
+    if m := fits(r"Reverse(\d+)sIn(\d+)_x\d+"):
+        return each(int(m[1]), lambda lane: join(split(lane, int(m[0]))[::-1]), *args)
     if m := fits(f"QNarrowBin{LANE}([SU])to{LANE}([SU]){COUNT}"):
         lanes = [lane for v in reversed(args) for lane in split(v, int(m[0]))]
         return join([clamped(lane, m[1] == "S", int(m[2]), m[3] == "S") for lane in lanes])

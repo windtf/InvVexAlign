@@ -19,13 +19,17 @@ import json
 import pathlib
 import re
 import sys
+from collections import Counter
+from collections.abc import Sequence
 
+import capstone
 import contracts
 import importer
 import listing
 import rebuild
 
 from invexalign import decoding, image
+from invexalign.instructions import form
 
 HERE = pathlib.Path(__file__).resolve().parent
 MANIFEST = HERE / "manifest.json"
@@ -38,6 +42,8 @@ VALIDATED = "historically validated rebuild"
 RECIPE = "recipe-only rebuild"
 #: The archived TSVC images had no ``s115``, and their code began one page lower. See rebuild.py.
 LATER_KERNEL, CODE_MOVED = "s115", 0x1000
+#: Instructions that use a vector register for a single number. ``pxor`` and ``xorps`` of a register with itself only make it zero.
+SINGLE = frozenset(("addss", "cvtsi2ss", "cvttss2si", "movd", "mulss"))
 
 
 def _sha256(data: bytes) -> str:
@@ -148,6 +154,26 @@ def _constants(name: str, path: str, function: str) -> list[dict]:
     return [found[address] for address in sorted(found)]
 
 
+@functools.cache
+def _decoder() -> capstone.Cs:
+    decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    decoder.detail = True
+    return decoder
+
+
+def _vectors(code: Sequence[decoding.Instruction]) -> dict:
+    """The instructions that use a vector register, by the form that the lifter knows them under, and how many of them do several numbers at once."""
+    forms: Counter[str] = Counter()
+    several = 0
+    for instruction in code:
+        if any(isinstance(o, decoding.Register) and o.name.startswith("xmm") for o in instruction.operands):
+            (found,) = _decoder().disasm(instruction.encoding, instruction.address)
+            forms[f"{found.mnemonic} {form('x86_64', found)}"] += 1
+            zeroes = found.mnemonic in ("pxor", "xorps") and instruction.operands[0] == instruction.operands[1]
+            several += found.mnemonic not in SINGLE and not zeroes
+    return {"vector instructions": dict(sorted(forms.items())), "on several numbers at once": several}
+
+
 def _side(name: str, role: str) -> dict:
     case = contracts.contract(name)
     side = case.left if role == "target" else case.right
@@ -164,7 +190,7 @@ def _side(name: str, role: str) -> dict:
         "size": symbol.size,
         "code sha256": _sha256(program(path).code(symbol)),
         "instructions": len(code),
-        "vector instructions": sum(any(isinstance(o, decoding.Register) and o.name.startswith("xmm") for o in i.operands) for i in code),
+        **_vectors(code),
     }
     if (HERE / "archive" / f"{name}.lst").exists():
         record["archived run"] = _archived(path, side.function, name, 0 if role == "target" else 1)
@@ -273,7 +299,7 @@ def problems(data: dict) -> list[str]:
                 found.append(f"{name}: no archived run validates the {side} side")
         if "archived run" in case and (case["archived run"]["outcome"] == "Equivalent: yes") != (case["paper"]["outcome"] == "proved"):
             found.append(f"{name}: the archived run and the paper disagree")
-        vectorized = case["right"]["vector instructions"] > 0
+        vectorized = case["right"]["on several numbers at once"] > 0
         if case["paper"].get("vectorized", vectorized) != vectorized and name not in PAPER["notes"]:
             found.append(f"{name}: the paper says {'' if not vectorized else 'not '}vectorized, the code says otherwise")
         for array in contracts.contract(name).arrays:

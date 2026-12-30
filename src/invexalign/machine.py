@@ -13,18 +13,21 @@ a system call. Nothing leads out of it, so a proof has to show that nothing
 leads into it.
 
 Within a block, a register's name is its value at the start of the block, and
-``load0``, ``load1``, ... are the loaded values.
+``load0``, ``load1``, ... are the loaded values. ``open0``, ``open1``, ... are values that
+the processor's manual leaves open.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from functools import cached_property
+from signal import SIGFPE, SIGSEGV, Signals
 from typing import NamedTuple
 
+from .floats import meets_two_nans
 from .smtlib import Printer, Reader, parse
-from .terms import BOOL, FALSE, HEAP, OPERATIONS, TRUE, HeapValue, Term, and_, evaluate, ite, not_, or_, read, substitute, var, variables, write
+from .terms import BOOL, FALSE, HEAP, OPERATIONS, TRUE, HeapValue, Term, and_, evaluate, ite, not_, or_, postorder, read, substitute, var, variables, write
 
 ENTRY, EXIT = "entry", "exit"
 PUBLIC, STACK = "public", "stack"
@@ -94,13 +97,19 @@ class Store:
 
 @dataclass(frozen=True)
 class Check:
-    """A condition without which the processor faults instead of going on."""
+    """A condition without which the processor faults instead of going on.
+
+    If the condition is ``granted``, the contract promises it. It then says nothing about a run in which it fails.
+    """
 
     at: str
     condition: Term
     #: What is wrong otherwise, such as "a misaligned address".
     fault: str
     reached: Term = TRUE
+    granted: bool = False
+    #: What the process gets if it fails.
+    signal: Signals = SIGSEGV
 
     @property
     def terms(self) -> tuple[Term, ...]:
@@ -108,7 +117,29 @@ class Check:
         return self.condition, self.reached
 
 
-Event = Load | Store | Check
+@dataclass(frozen=True)
+class Open:
+    """A value that the processor's manual leaves open. A proof takes it for anything at all, each time anew."""
+
+    at: str
+    #: The variable that stands for it in the rest of the block.
+    result: Term
+    #: What the lifter has instead. Runs on numbers go on with it.
+    usual: Term
+    reached: Term = TRUE
+
+    @property
+    def size(self) -> int:
+        assert isinstance(self.result.sort, int)
+        return self.result.sort // 8
+
+    @property
+    def terms(self) -> tuple[Term, ...]:
+        """Everything that the event is computed from."""
+        return self.usual, self.reached
+
+
+Event = Load | Store | Check | Open
 
 
 @dataclass(frozen=True)
@@ -132,6 +163,16 @@ class Block:
         targets = [leave.target for leave in self.exits]
         if len(set(targets)) != len(targets):
             raise ValueError(f"{self.location} has two exits to one place: {targets}")
+
+    @property
+    def terms(self) -> list[Term]:
+        """Every formula in it."""
+        return [term for e in self.events for term in e.terms] + [term for e in self.exits for term in (e.guard, *e.registers.values())]
+
+    @cached_property
+    def arithmetic(self) -> tuple[Term, ...]:
+        """The operations that it leaves open, such as sums of floating-point numbers."""
+        return tuple(term for term in postorder(*self.terms) if term.op == "apply")
 
 
 def merge_exits(exits: Iterable[Exit]) -> tuple[Exit, ...]:
@@ -198,6 +239,12 @@ class Function:
     #: The machine code, as it lies in memory.
     code: bytes = b""
     refusals: tuple[Refusal, ...] = ()
+    #: What the processor must have beyond the baseline of its instruction set, such as ``AVX2``.
+    features: tuple[str, ...] = ()
+
+    def beginnings(self) -> list[int]:
+        """Where its blocks begin, counted from its first byte."""
+        return sorted(int(name, 16) for name in self.blocks if name != ENTRY)
 
     def successors(self, location: str) -> tuple[str, ...]:
         block = self.blocks.get(location)
@@ -259,6 +306,7 @@ class Function:
             "address": self.address,
             "image": list(self.image),
             **({"code": self.code.hex()} if self.code else {}),
+            **({"processor features": list(self.features)} if self.features else {}),
             "notes": list(self.notes),
             **({"never written": [list(place) for place in self.fixed]} if self.fixed else {}),
             **({"read from the image": [[first, data.hex()] for first, data in self.constants]} if self.constants else {}),
@@ -281,6 +329,7 @@ class Function:
             tables=tuple((first, bytes.fromhex(contents)) for first, contents in data.get("tables", ())),
             code=bytes.fromhex(data.get("code", "")),
             refusals=tuple(map(Refusal.from_json, data.get("refused", ()))),
+            features=tuple(data.get("processor features", ())),
         )
 
 
@@ -294,6 +343,9 @@ def _block_to_json(block: Block) -> dict:
         line: dict[str, object]
         if isinstance(event, Check):
             line = {"kind": "check", "at": event.at, "fault": event.fault, "condition": printer.text(event.condition)}
+            line |= {"granted": True} if event.granted else {"signal": event.signal.name}
+        elif isinstance(event, Open):
+            line = {"kind": "open", "at": event.at, "size": event.size, "result": event.result.param, "usual": printer.text(event.usual)}
         else:
             line = {"at": event.at, "region": event.region, "address": printer.text(event.address), "size": event.size}
             if isinstance(event, Store):
@@ -326,7 +378,7 @@ def _block_to_json(block: Block) -> dict:
 
 def _block_from_json(location: str, data: Mapping, registers: Mapping[str, int]) -> Block:
     symbols = {name: var(name, bits) for name, bits in registers.items()}
-    symbols |= {e["result"]: var(e["result"], 8 * e["size"]) for e in data["events"] if e["kind"] == "load"}
+    symbols |= {e["result"]: var(e["result"], 8 * e["size"]) for e in data["events"] if e["kind"] in ("load", "open")}
     reader = Reader(symbols, OPERATIONS)
     for line in data["define"]:
         reader.define(parse(line)[0])
@@ -334,7 +386,12 @@ def _block_from_json(location: str, data: Mapping, registers: Mapping[str, int])
     for e in data["events"]:
         reached = reader.read(e.get("reached", "true"))
         if e["kind"] == "check":
-            events.append(Check(e["at"], reader.read(e["condition"]), e["fault"], reached))
+            # Older files do not name the signal.
+            signal = Signals[e["signal"]] if "signal" in e else SIGFPE if "division" in e["fault"] else SIGSEGV
+            events.append(Check(e["at"], reader.read(e["condition"]), e["fault"], reached, e.get("granted", False), signal))
+            continue
+        if e["kind"] == "open":
+            events.append(Open(e["at"], symbols[e["result"]], reader.read(e["usual"]), reached))
             continue
         common = {
             "at": e["at"],
@@ -398,6 +455,7 @@ class Hazard:
     fault: str
     #: When it does, given that its block is reached.
     condition: Term
+    signal: Signals = SIGSEGV
 
 
 @dataclass(frozen=True)
@@ -409,17 +467,29 @@ class Visit:
     exits: Mapping[str, tuple[Term, State]]
 
 
-def visit(block: Block, state: State) -> Visit:
-    """Execute a block symbolically from ``state``."""
+def visit(block: Block, state: State, fresh: Callable[[int, Open], Term]) -> Visit:
+    """Execute a block symbolically from ``state``.
+
+    ``fresh`` makes a variable for an open value, given the number of the event. Nothing else may have that variable.
+    """
     environment = dict(state.registers)
     memory = dict(state.memory)
     versions = [dict(memory)]
     accesses = []
     hazards = []
+    granted = []
     for number, event in enumerate(block.events):
         reached = substitute(event.reached, environment)
         if isinstance(event, Check):
-            hazards.append(Hazard(number, event.at, event.fault, and_(reached, not_(substitute(event.condition, environment)))))
+            fails = and_(reached, not_(substitute(event.condition, environment)))
+            if event.granted:
+                granted.append(not_(fails))
+            else:
+                hazards.append(Hazard(number, event.at, event.fault, fails, event.signal))
+            versions.append(versions[-1])
+            continue
+        if isinstance(event, Open):
+            environment[event.result.param] = fresh(number, event)  # type: ignore[index]
             versions.append(versions[-1])
             continue
         address, guard = (substitute(x, environment) for x in (event.address, event.guard))
@@ -438,11 +508,17 @@ def visit(block: Block, state: State) -> Visit:
     for leave in block.exits:
         changed = {name: substitute(value, environment) for name, value in leave.registers.items()}
         after = State({**state.registers, **changed}, versions[leave.after])
-        exits[leave.target] = substitute(leave.guard, environment), after
+        exits[leave.target] = and_(substitute(leave.guard, environment), *granted), after
     return Visit(tuple(accesses), tuple(hazards), exits)
 
 
 Path = tuple[str, ...]
+_OPEN = "open"
+
+
+def was_open(variable: Term) -> bool:
+    """Whether a variable of a :class:`Runner` stands for a value that the manual leaves open."""
+    return f".{_OPEN}" in str(variable.param)
 
 
 class Runner:
@@ -474,7 +550,11 @@ class Runner:
     def visit(self, path: Path) -> Visit:
         """Execute the block at the end of ``path``."""
         if path not in self._visits:
-            self._visits[path] = visit(self.function.blocks[path[-1]], self.after(path)[1])
+            # An open value is a new one each time that the code gets there, so its name says how far along the path it is.
+            def fresh(number: int, event: Open) -> Term:
+                return self.symbol(f"{_OPEN}{number}@{len(path)}{event.at}", event.result.sort)
+
+            self._visits[path] = visit(self.function.blocks[path[-1]], self.after(path)[1], fresh)
         return self._visits[path]
 
     def after(self, path: Path) -> tuple[tuple[Term, ...], State]:
@@ -495,8 +575,10 @@ class Runner:
 
 # -------------------------------------------------------- running on numbers
 
-#: How a run can end. An astray one does return, but not to its caller.
-RETURNED, ASTRAY, UNSUPPORTED, UNSAFE, UNFINISHED = "returned", "astray", "unsupported", "unsafe", "unfinished"
+#: How a run can end. An astray one does return, but not to its caller. The processor stops a faulting one.
+RETURNED, ASTRAY, UNSUPPORTED, UNSAFE, FAULTED, UNFINISHED = "returned", "astray", "unsupported", "unsafe", "faulted", "unfinished"
+#: The run is one that the contract says nothing about.
+LEFT_OUT = "left out"
 
 
 @dataclass(frozen=True)
@@ -516,6 +598,17 @@ class Touch(NamedTuple):
     size: int
 
 
+@dataclass(frozen=True)
+class Fault:
+    """Where the processor stops a function, and the signal that its process gets."""
+
+    signal: Signals
+    at: str
+
+    def __str__(self) -> str:
+        return f"{self.signal.name} at {self.at}"
+
+
 @dataclass
 class Trace:
     """One concrete run: a snapshot at every location visited, and how it ended."""
@@ -525,6 +618,12 @@ class Trace:
     detail: str = ""
     #: Every access that it made, in order. One instruction can make several.
     touches: list[Touch] = field(default_factory=list)
+    #: The region that it tried to leave, if that ended it.
+    strayed: str = ""
+    #: The fault, if that ended it.
+    fault: Fault | None = None
+    #: Whether it added, subtracted, multiplied or divided two NaNs.
+    two_nans: bool = False
 
     @property
     def last(self) -> Snapshot:
@@ -570,8 +669,16 @@ def run(
                 break
             if isinstance(event, Check):
                 if not evaluate(event.condition, environment, known):
-                    trace.status, trace.detail = UNSAFE, f"the processor faults at {event.at}: {event.fault}"
+                    if event.granted:
+                        trace.status, trace.detail = LEFT_OUT, f"{event.fault} at {event.at}"
+                    else:
+                        trace.status, trace.detail = FAULTED, f"the processor faults at {event.at}: {event.fault}"
+                        trace.fault = Fault(event.signal, event.at)
                     return trace
+                versions.append(versions[-1])
+                continue
+            if isinstance(event, Open):
+                environment[event.result.param] = evaluate(event.usual, environment, known)  # type: ignore[index]
                 versions.append(versions[-1])
                 continue
             address = evaluate(event.address, environment, known)
@@ -579,7 +686,7 @@ def run(
             assert isinstance(address, int)
             if active and not _permitted(layout, event, address):
                 kind = "load" if isinstance(event, Load) else "store"
-                trace.status = UNSAFE
+                trace.status, trace.strayed = UNSAFE, event.region
                 trace.detail = f"{kind} of {event.size} bytes at {event.at} touches {address:#x}, outside the {event.region} region"
                 return trace
             if active:
@@ -602,6 +709,7 @@ def run(
         changed = {name: evaluate(value, environment, known) for name, value in taken[0].registers.items()}
         here = Snapshot(taken[0].target, {**here.registers, **changed}, versions[taken[0].after])  # type: ignore[dict-item]
         trace.snapshots.append(here)
+        trace.two_nans |= any(meets_two_nans(term, known) for term in block.arithmetic)
         if here.location == EXIT:
             trace.status, trace.detail = RETURNED, ""
             if caller is not None and (goes_to := here.registers["pc"]) != caller:
@@ -620,7 +728,7 @@ def _permitted(layout: Layout, event: Load | Store, address: int) -> bool:
 
 
 __all__ = [
-    "BOOL", "CONSTANTS", "ENTRY", "EXIT", "FALSE", "PUBLIC", "RETURNED", "STACK", "UNFINISHED", "UNSAFE", "UNSUPPORTED",
-    "Access", "Block", "Check", "Event", "Exit", "Function", "Hazard", "Layout", "Load", "Path", "Refusal", "Runner", "Snapshot",
-    "State", "Store", "Touch", "Trace", "Unsupported", "Visit", "entry_block", "merge_exits", "run", "visit",
+    "BOOL", "CONSTANTS", "ENTRY", "EXIT", "FALSE", "FAULTED", "PUBLIC", "RETURNED", "STACK", "UNFINISHED", "UNSAFE", "UNSUPPORTED",
+    "Access", "Block", "Check", "Event", "Exit", "Fault", "Function", "Hazard", "Layout", "Load", "Open", "Path", "Refusal", "Runner", "Snapshot",
+    "State", "Store", "Touch", "Trace", "Unsupported", "Visit", "entry_block", "merge_exits", "run", "visit", "was_open",
 ]  # fmt: skip

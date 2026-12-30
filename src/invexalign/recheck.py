@@ -10,8 +10,12 @@ What this cannot show is that the block semantics describe the binary. Lifting t
 out from the new block semantics. Neither shows that the lifter is infallible. Nor can a bundle tell
 whether it is about the right question. For that, it is held against a case from outside (``--case``).
 
-A saved difference is run again as well. Without an engine that reads the machine code
-by itself it stays unconfirmed, and the report says so.
+A saved difference is run again as well, and so is a fault that ended only one of the two
+runs. Without an engine that reads the machine code by itself they stay unconfirmed, and the
+report says so.
+
+Evidence of an older version is judged by today's rules. If one of them asks for something
+that nobody asked when the evidence was written, the checker asks now, and says so.
 """
 
 from __future__ import annotations
@@ -24,9 +28,10 @@ from dataclasses import dataclass, field, replace
 from itertools import zip_longest
 
 from .aliasing import Layout, split
-from .bundle import ANSWERS, COUNTEREXAMPLE, Bundle, BundleError, claimed, claims, damaged, described, digest, load_json, read, sizes, subject
+from .bundle import ANSWERS, COUNTEREXAMPLE, FAULT, Bundle, BundleError, aside, claimed, claims, damaged, described, digest, load_json, read, sizes, subject
 from .case import Case, CaseError
 from .confirm import SIDES, Replay
+from .contract import HISTORICAL
 from .graph import graph_checks
 from .machine import Function
 from .outcome import DIFFERENT, EQUIVALENT, UNDECIDED, Checked, Proof
@@ -50,7 +55,7 @@ class Report:
     discharged: int = 0
     #: What each claim lacks, going by the answers that came back now. A claim that lacks nothing is shown.
     lacking: dict[str, list[str]] = field(default_factory=dict)
-    #: Obligations that an older bundle has no question for, because the rules did not ask it then. They were asked now.
+    #: Obligations that an older bundle has no question for, or another one, because the rules were others then. They were asked now.
     added: list[str] = field(default_factory=list)
     seconds: float = 0.0
     regenerated: bool = False
@@ -62,6 +67,11 @@ class Report:
     open: list[str] = field(default_factory=list)
     #: What each engine did with the input of a difference.
     replays: list[Replay] = field(default_factory=list)
+    #: How a fault ended the two runs differently, if the bundle has such a finding, and the same three things about it.
+    contrast: str = ""
+    contrast_doubt: str = ""
+    contrast_open: list[str] = field(default_factory=list)
+    contrast_replays: list[Replay] = field(default_factory=list)
     #: The size of the graph that a proof rests on, and what is wrong with it.
     structure: dict = field(default_factory=dict)
     #: How many obligations each claim has of its own, and how many of them hold.
@@ -94,18 +104,28 @@ class Report:
             "lifted again": self.regenerated,
             "doubt": self.doubt,
             "open": self.open,
-            "replays": [
-                {"engine": r.engine, "side": r.side, "result": r.result, "independent": r.independent, "detail": r.detail, "conflict": r.conflict}
-                for r in self.replays
-            ],
+            "replays": _told(self.replays),
+            **({"signal contrast": self._contrast()} if self.contrast else {}),
         }
+
+    def _contrast(self) -> dict:
+        return {"what": self.contrast, "doubt": self.contrast_doubt, "open": self.contrast_open, "replays": _told(self.contrast_replays)}
+
+
+def _told(replays: Sequence[Replay]) -> list[dict]:
+    return [{"engine": r.engine, "side": r.side, "result": r.result, "independent": r.independent, "detail": r.detail, "conflict": r.conflict} for r in replays]
 
 
 #: Lifts one side of the case again: ``"left"`` or ``"right"``.
 Lifter = Callable[[Bundle, str], Function]
 
-#: Questions that the rules did not ask when the first version of the evidence was written.
-SINCE = ("entry-output",)
+
+def newer(schema: int, obligation: Obligation, profile: str) -> bool:
+    """Whether the rules asked this otherwise, or not at all, when evidence of some version was written."""
+    if schema == 1 and obligation.id == "entry-output":
+        return True
+    # Since version 3, a historical contract allows a fault if it stops both functions alike. That nothing faults is another question.
+    return schema < 3 and profile == HISTORICAL and obligation.kind in ("fault", "trap")
 
 
 def recheck(
@@ -150,6 +170,8 @@ def recheck(
         report.problems.append("the verdict is DIFFERENT, but there is no counterexample")
     for name in bundle.examples:
         _example(bundle, name, engines, report)
+    if FAULT in bundle.inputs:
+        _contrast(bundle, engines, report)
     return report
 
 
@@ -166,7 +188,20 @@ def _example(bundle: Bundle, name: str, engines: Sequence[str], report: Report) 
         report.doubt, report.replays = again.doubt, again.replays
         report.open = [*again.open, *report.open]
     else:
-        report.open.append(f"the functions differ on the input {again.saved['test']} as well, but {again.doubt or 'nobody had confirmed it then'} ({name})")
+        doubt = again.doubt or "nobody had confirmed it then"
+        report.open.append(f"{aside(again.saved['test'], again.saved.get('contrast', ''), doubt)} ({name})")
+
+
+def _contrast(bundle: Bundle, engines: Sequence[str], report: Report) -> None:
+    """Run the input again on which a fault stops only one function. No verdict rests on it."""
+    try:
+        again = rerun(bundle, engines, FAULT)
+    except BundleError as problem:
+        report.problems.append(str(problem))
+        return
+    report.problems += (f"{FAULT}: {problem}" for problem in again.problems)
+    report.contrast, report.contrast_doubt = again.saved["contrast"], again.doubt
+    report.contrast_open, report.contrast_replays = again.open, again.replays
 
 
 def _identity(bundle: Bundle) -> Iterator[str]:
@@ -179,8 +214,8 @@ def _identity(bundle: Bundle) -> Iterator[str]:
         binary = bundle.folder / "functions" / f"{side}.bin"
         if binary.is_file() and digest(binary) != named[side]:
             yield f"functions/{side}.bin is not the binary that case.json names"
-    if bundle.result["verdict"] == EQUIVALENT and bundle.examples:
-        yield "the verdict is EQUIVALENT, but there is a counterexample"
+    if bundle.result["verdict"] == EQUIVALENT:
+        yield from (f"the verdict is EQUIVALENT, but there is a {name}" for name in bundle.inputs)
 
 
 def _misfiled(bundle: Bundle) -> list[str]:
@@ -207,7 +242,7 @@ def _regenerate(bundle: Bundle, lifter: Lifter, report: Report) -> Bundle:
     for side, party in zip(SIDES, bundle.problem.parties, strict=True):
         fresh, saved = lifter(bundle, side), party.function
         if bundle.result["schema"] == 1:
-            saved = replace(saved, code=saved.code or fresh.code, constants=fresh.constants, refusals=fresh.refusals)
+            saved = replace(saved, code=saved.code or fresh.code, constants=fresh.constants, refusals=fresh.refusals, features=fresh.features)
         if where := _changed(saved, fresh):
             report.problems.append(f"lifting the {side} binary again gives different block semantics: {where}")
         functions.append(fresh)
@@ -311,16 +346,17 @@ def _proof(bundle: Bundle, ask: _Questions, report: Report) -> None:
     if twice := [name for name, times in Counter(o.id for o, _ in needed).items() if times > 1]:
         report.problems.append(f"two obligations are called {twice[0]}")
         return
-    if bundle.result["schema"] == 1:
-        report.added = [o.id for o, _ in needed if o.id not in rows and o.id in SINCE]
     texts = {o.id: o.text() for o, _ in needed}
-    report.problems += _index(bundle, needed, texts, rows, report.added)
+    others = (o.id for o, _ in needed if newer(bundle.result["schema"], o, problem.contract.profile))
+    report.added = [name for name in others if name not in rows or _query(bundle, rows[name]) != texts[name]]
+    same = {name: row for name, row in rows.items() if name not in report.added}
+    report.problems += _index(bundle, needed, texts, same, report.added)
 
     def proof(answers: Mapping[str, tuple[Answer, Answer | None]]) -> Proof:
         checked = [Checked(o, texts[o.id], *answers[o.id], layout) for o, layout in needed if o.id in answers]
         return Proof(graph, bundle.ranks, checks, checked, problem.contract.profile)
 
-    fresh = proof(ask(texts, rows))
+    fresh = proof(ask(texts, same))
     reported = proof({name: _reported(row) for name, row in rows.items() if name in texts})
     report.discharged = sum(c.holds for c in fresh.checked)
     report.lacking = {name: fresh.lacks(name) for name in claims(problem.contract)}
@@ -346,6 +382,10 @@ def _needed(bundle: Bundle, rows: Mapping[str, Mapping]) -> Iterator[Part]:
             yield from zip(split(obligation, layout), (None, layout), strict=True)
 
 
+def _query(bundle: Bundle, row: Mapping) -> str:
+    return (bundle.folder / "obligations" / row["file"]).read_text()
+
+
 def _reported(row: Mapping) -> tuple[Answer, Answer | None]:
     """The answers that the index gives for a question."""
     other = row.get("second solver")
@@ -359,7 +399,7 @@ def _index(bundle: Bundle, needed: Sequence[Part], texts: Mapping[str, str], row
     for obligation, layout in needed:
         if (row := rows.get(obligation.id)) is None:
             continue
-        if (bundle.folder / "obligations" / row["file"]).read_text() != texts[obligation.id]:
+        if _query(bundle, row) != texts[obligation.id]:
             yield f"{obligation.id} is not the query that the graph and invariants call for"
         wanted = json.loads(json.dumps(described(obligation, texts[obligation.id]) | ({"layout": layout.to_json()} if layout else {})))
         if bundle.result["schema"] == 1:  # it says less about where a question comes from
@@ -382,7 +422,10 @@ def _result(bundle: Bundle, reported: Proof, report: Report) -> Iterator[str]:
     if result["schema"] == 1:  # its words for the same things were different
         return
     said = json.loads(json.dumps(subject(bundle.case, bundle.problem)))
-    for key in dict.fromkeys((*said, "further assumptions of the claims about memory")):
+    keys = dict.fromkeys((*said, "further assumptions of the claims about memory"))
+    if result["schema"] == 2:  # the same goes for its assumptions, and it says nothing about help
+        keys = {key: None for key in keys if "assumptions" not in key and key != "assistance"}
+    for key in keys:
         if result.get(key) != said.get(key):
             yield f"result.json has something else for its {key} than what follows from the case and the functions"
     for key, value in json.loads(json.dumps(sizes(reported, bundle.invariants))).items():

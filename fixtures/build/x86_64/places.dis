@@ -1,0 +1,227 @@
+places.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000000001b18 <add_with_carry>:
+    1b18:      	adcq	%rsi, %rdi
+    1b1b:      	movq	%rdi, %rax
+    1b1e:      	retq
+
+0000000000001b1f <add_and_a_bit>:
+    1b1f:      	andl	$0x1, %edx
+    1b22:      	leaq	(%rdi,%rsi), %rax
+    1b26:      	addq	%rdx, %rax
+    1b29:      	retq
+
+0000000000001b2a <add_and_a_byte>:
+    1b2a:      	movzbl	%dl, %eax
+    1b2d:      	addq	%rsi, %rax
+    1b30:      	addq	%rdi, %rax
+    1b33:      	retq
+
+0000000000001b34 <add_without_carry>:
+    1b34:      	leaq	(%rdi,%rsi), %rax
+    1b38:      	retq
+
+0000000000001b39 <compare>:
+    1b39:      	cmpq	%rsi, %rdi
+    1b3c:      	retq
+
+0000000000001b3d <compare_again>:
+    1b3d:      	movq	%rdi, %rax
+    1b40:      	subq	%rsi, %rax
+    1b43:      	retq
+
+0000000000001b44 <compare_other_way>:
+    1b44:      	cmpq	%rdi, %rsi
+    1b47:      	retq
+
+0000000000001b48 <compare_in_registers>:
+    1b48:      	xorl	%eax, %eax
+    1b4a:      	xorl	%ecx, %ecx
+    1b4c:      	cmpq	%rsi, %rdi
+    1b4f:      	setb	%al
+    1b52:      	sete	%ah
+    1b55:      	retq
+
+0000000000001b56 <shift_and_carry>:
+    1b56:      	movl	%esi, %ecx
+    1b58:      	shll	%cl, %edi
+    1b5a:      	retq
+
+0000000000001b5b <swap_halves>:
+    1b5b:      	xchgb	%ah, %al
+    1b5d:      	retq
+
+0000000000001b5e <rotate_halves>:
+    1b5e:      	rolw	$0x8, %ax
+    1b62:      	retq
+
+0000000000001b63 <copy_a_half>:
+    1b63:      	movb	%ah, %al
+    1b65:      	retq
+
+0000000000001b66 <nothing>:
+    1b66:      	retq
+
+0000000000001b67 <twice_in_rbx>:
+    1b67:      	leaq	(%rdi,%rdi), %rbx
+    1b6b:      	retq
+
+0000000000001b6c <twice_in_rax>:
+    1b6c:      	movq	%rdi, %rax
+    1b6f:      	shlq	%rax
+    1b72:      	retq
+
+0000000000001b73 <twice_and_a_lost_register>:
+    1b73:      	leaq	(%rdi,%rdi), %rax
+    1b77:      	xorl	%ebx, %ebx
+    1b79:      	retq
+
+0000000000001b7a <add_lanes>:
+    1b7a:      	paddd	%xmm1, %xmm0
+    1b7e:      	retq
+
+0000000000001b7f <add_lanes_again>:
+    1b7f:      	movdqa	%xmm1, %xmm2
+    1b83:      	paddd	%xmm0, %xmm2
+    1b87:      	movdqa	%xmm2, %xmm0
+    1b8b:      	retq
+
+0000000000001b8c <add_long_lanes>:
+    1b8c:      	paddq	%xmm1, %xmm0
+    1b90:      	retq
+
+0000000000001b91 <add_wide_lanes>:
+    1b91:      	vpaddd	%ymm1, %ymm0, %ymm0
+    1b95:      	retq
+
+0000000000001b96 <add_wide_lanes_again>:
+    1b96:      	vpaddd	%ymm0, %ymm1, %ymm0
+    1b9a:      	retq
+
+0000000000001b9b <add_half_the_lanes>:
+    1b9b:      	vpaddd	%xmm1, %xmm0, %xmm0
+    1b9f:      	retq
+
+0000000000001ba0 <load_from_the_caller>:
+    1ba0:      	movq	0x8(%rsp), %rax
+    1ba5:      	retq
+
+0000000000001ba6 <load_by_another_register>:
+    1ba6:      	movq	%rsp, %rcx
+    1ba9:      	movq	0x8(%rcx), %rax
+    1bad:      	retq
+
+0000000000001bae <load_further_up>:
+    1bae:      	movq	0x10(%rsp), %rax
+    1bb3:      	retq
+
+0000000000001bb4 <leave_a_word_below>:
+    1bb4:      	movq	%rdi, -0x10(%rsp)
+    1bb9:      	movq	%rdi, %rax
+    1bbc:      	retq
+
+0000000000001bbd <leave_nothing_below>:
+    1bbd:      	movq	%rdi, %rax
+    1bc0:      	retq
+
+0000000000001bc1 <store_and_load>:
+    1bc1:      	leaq	-0x10(%rsp), %rcx
+    1bc6:      	movq	%rdi, (%rcx)
+    1bc9:      	movq	-0x10(%rsp), %rax
+    1bce:      	retq
+
+0000000000001bcf <load_a_word>:
+    1bcf:      	movl	(%rdi), %eax
+    1bd1:      	retq
+
+0000000000001bd2 <just_five>:
+    1bd2:      	movl	$0x5, %eax
+    1bd7:      	retq
+
+0000000000001bd8 <just_six>:
+    1bd8:      	movl	$0x6, %eax
+    1bdd:      	retq
+
+0000000000001bde <double_with_a_note>:
+    1bde:      	leaq	(%rsi,%rsi), %rax
+    1be2:      	movq	%rax, (%rdi)
+    1be5:      	retq
+
+0000000000001be6 <double_without_a_note>:
+    1be6:      	leaq	(,%rsi,2), %rax
+    1bee:      	retq
+
+0000000000001bef <load_global>:
+    1bef:      	movq	0x601080, %rax
+    1bf7:      	retq
+
+0000000000001bf8 <load_global_by_pointer>:
+    1bf8:      	movl	$0x601080, %ecx         # imm = 0x601080
+    1bfd:      	movq	(%rcx), %rax
+    1c00:      	retq
+
+0000000000001c01 <load_the_next_global>:
+    1c01:      	movq	0x601088, %rax
+    1c09:      	retq
+
+0000000000001c0a <store_global>:
+    1c0a:      	movq	%rdi, 0x601080
+    1c12:      	retq
+
+0000000000001c13 <store_global_in_halves>:
+    1c13:      	movl	%edi, 0x601080
+    1c1a:      	shrq	$0x20, %rdi
+    1c1e:      	movl	%edi, 0x601084
+    1c25:      	retq
+
+0000000000001c26 <store_half_a_global>:
+    1c26:      	movl	%edi, 0x601080
+    1c2d:      	retq
+
+0000000000001c2e <load_by_fs>:
+    1c2e:      	movq	%fs:(%rdi), %rax
+    1c32:      	retq
+
+0000000000001c33 <load_by_fs_in_halves>:
+    1c33:      	movl	%fs:(%rdi), %eax
+    1c36:      	movl	%fs:0x4(%rdi), %edx
+    1c3a:      	shlq	$0x20, %rdx
+    1c3e:      	orq	%rdx, %rax
+    1c41:      	retq
+
+0000000000001c42 <load_by_gs>:
+    1c42:      	movq	%gs:(%rdi), %rax
+    1c46:      	retq
+
+0000000000001c47 <load_by_no_segment>:
+    1c47:      	movq	(%rdi), %rax
+    1c4a:      	retq
+
+0000000000001c4b <store_by_gs>:
+    1c4b:      	movq	%rsi, %gs:0x10(%rdi)
+    1c50:      	retq
+
+0000000000001c51 <store_by_gs_in_halves>:
+    1c51:      	movl	%esi, %gs:0x10(%rdi)
+    1c55:      	shrq	$0x20, %rsi
+    1c59:      	addq	$0x4, %rdi
+    1c5d:      	movl	%esi, %gs:0x10(%rdi)
+    1c61:      	retq
+
+0000000000001c62 <store_by_fs>:
+    1c62:      	movq	%rsi, %fs:0x10(%rdi)
+    1c67:      	retq
+
+0000000000001c68 <a_byte_in_rax>:
+    1c68:      	movl	%edi, %eax
+    1c6a:      	retq
+
+0000000000001c6b <a_byte_in_rbx>:
+    1c6b:      	movb	%dil, %bl
+    1c6e:      	retq
+
+0000000000001c6f <a_byte_and_zeros_in_rbx>:
+    1c6f:      	movzbl	%dil, %ebx
+    1c73:      	retq

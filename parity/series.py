@@ -34,6 +34,7 @@ import contracts
 
 import cases
 from invexalign.bundle import load_json
+from invexalign.case import Case, load
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -77,6 +78,11 @@ def assistance(case: Mapping) -> str:
     return AUTOMATIC if all(type(value) is int for value in case.get("search", {}).values()) else ASSISTED
 
 
+def exceptions(case: Case) -> dict[str, list[str]]:
+    """What a case lets its functions change, although their calling convention tells them to preserve it."""
+    return {side: found for side in ("left", "right") if (found := getattr(case, side).abi.exceptions)}
+
+
 #: Names for several comparisons at once.
 GROUPS = {
     "public": lambda: [*contracts.SEED["examples"], *contracts.SEED["public"]],
@@ -114,6 +120,8 @@ def comparison(name: str) -> dict:
         #: What a proof has to show. Everything else that it shows is reported and not needed.
         "needs": ["equivalence"] if contracts.expected(name) == "EQUIVALENT" else [],
         "assistance": assistance(case),
+        #: A comparison with one of these gets no credit. The authors' claims never needed any.
+        "exceptions": exceptions(load(path)),
         "contract": {"version": contract.version, "sha256": contract.digest},
         "case file": {"path": path.relative_to(ROOT).as_posix(), "sha256": sha256(path.read_bytes())},
         **sides,

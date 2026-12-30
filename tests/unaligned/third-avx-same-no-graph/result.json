@@ -1,0 +1,92 @@
+{
+ "schema": 3,
+ "verdict": "EQUIVALENT",
+ "kind": "proof",
+ "reason": "every obligation holds",
+ "claims": [
+  {
+   "claim": "if either function returns, the other returns too, with the same observable result",
+   "status": "proved"
+  },
+  {
+   "claim": "both functions return",
+   "status": "proved"
+  }
+ ],
+ "case": "avx-same",
+ "title": "avx-same",
+ "contract profile": "strict",
+ "assistance": "none",
+ "assumptions": [
+  "contract: word is 4-byte aligned",
+  "contract: word does not wrap around the address space",
+  "L: stack pointer is 8 modulo 16 at entry",
+  "L: 4096 bytes of private stack below the stack pointer do not wrap",
+  "L: private stack is disjoint from the code image",
+  "L: word is disjoint from the private stack",
+  "L: word is disjoint from the code image",
+  "R: stack pointer is 8 modulo 16 at entry",
+  "R: 4096 bytes of private stack below the stack pointer do not wrap",
+  "R: private stack is disjoint from the code image",
+  "R: word is disjoint from the private stack",
+  "R: word is disjoint from the code image",
+  "The lifted semantics in functions/ describe what the processor does for these instructions.",
+  "Code is immutable, and the image is loaded at the address recorded in functions/.",
+  "The processor has AVX. One without would stop at some instructions, and might take others for something else.",
+  "The buffer and the stacks are ordinary memory: valid accesses do not fault, at any alignment.",
+  "Nothing else runs: no other thread, signal or device touches the memory or the registers.",
+  "Timing, what memory holds after a fault, and other side channels are not compared."
+ ],
+ "functions": {
+  "left": {
+   "symbol": "one_word_with_avx",
+   "isa": "x86_64",
+   "abi": "sysv",
+   "sha256": "c20dda75d6c9ed7cef723e999d60d2376ad8c89f7cd4f4ba49e73574b559ec2c",
+   "unsupported": [],
+   "notes": []
+  },
+  "right": {
+   "symbol": "one_word",
+   "isa": "x86_64",
+   "abi": "sysv",
+   "sha256": "c20dda75d6c9ed7cef723e999d60d2376ad8c89f7cd4f4ba49e73574b559ec2c",
+   "unsupported": [],
+   "notes": []
+  }
+ },
+ "memory mode": "symbolic",
+ "seed": 20190622,
+ "versions": {
+  "invexalign": "0.1.0",
+  "python": "3.12.3",
+  "bitwuzla": "0.11.1",
+  "angr": "10.0.10",
+  "pyvex": "10.0.10",
+  "archinfo": "10.0.10",
+  "cle": "10.0.10",
+  "capstone": "5.0.9"
+ },
+ "started on": "Linux x86_64",
+ "finished": "2026-12-29T21:37:48+00:00",
+ "seconds": {},
+ "peak memory MB": {
+  "verifier": 206,
+  "largest solver process": 27
+ },
+ "counters": {
+  "tests": {},
+  "training states": 0,
+  "predicates tried": 0,
+  "facts dropped": 0,
+  "nodes": 0,
+  "edges": 0,
+  "facts kept": 0,
+  "obligations": {
+   "entry": 1
+  },
+  "obligations that hold": 1,
+  "solver calls": 889,
+  "solver seconds": 338.322
+ }
+}

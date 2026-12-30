@@ -1,0 +1,24 @@
+# The remainder of X and Y, and their quotient. If Y is 0, a signal stops the first function, and the second returns.
+schema = 2
+name = "signals-historical"
+
+[left]
+binary = "../../../fixtures/build/x86_64/faults.so"
+sha256 = "996e0d58108c18f18be1bbf24b9a01e460ba0ce6b5c0c9ff621d46bdd92dd507"
+symbol = "remainder"
+isa = "x86_64"
+abi = "sysv"
+arguments = { X = "edi", Y = "esi" }
+
+[right]
+binary = "../../../fixtures/build/x86_64/faults.so"
+sha256 = "996e0d58108c18f18be1bbf24b9a01e460ba0ce6b5c0c9ff621d46bdd92dd507"
+symbol = "divide_or_zero"
+isa = "x86_64"
+abi = "sysv"
+arguments = { X = "edi", Y = "esi" }
+
+[contract]
+profile = "historical"
+inputs = { X = 32, Y = 32 }
+returns = 32

@@ -95,8 +95,13 @@ def test_the_record_shows_what_was_asked(record):
         assert found["code"].keys() == {"stack", "constants", "direction"}
 
 
-def smaller(case):
-    case["contract"]["assume"] = {"count is at most 14": "(bvule Rdi #x000000000000000e)"}
+def only(text, formula):
+    """A change that adds one assumption about the inputs."""
+
+    def change(case):
+        case["contract"].setdefault("assume", {})[text] = formula
+
+    return change
 
 
 def stricter(case):
@@ -107,29 +112,104 @@ def without_a_result(case):
     del case["contract"]["returns"]
 
 
+def without_memory(case):
+    case["contract"]["memory"] = "ignored"
+
+
+def with_a_register_in_place_of_memory(case):
+    case["contract"] |= {"memory": "ignored", "returns": 32}
+
+
 def with_registers_swapped(case):
     case["right"]["arguments"] |= {"Rdi": "rsi", "Rsi": "rdi"}
 
 
-#: Claims that say less than the authors' one: the comparison, what is changed, and the question that notices.
+#: Claims that say less than the authors' one: the comparison, what is changed, the questions that notice, and what the reasons say is lost (N15).
 WEAKER = {
-    "fewer counts": ("s000-gcc", smaller, "domain"),
-    "a strict profile": ("s000-gcc", stricter, "domain"),
-    "no result": ("sum1d-gcc", without_a_result, "outputs"),
-    "other argument registers": ("s000-gcc", with_registers_swapped, "domain"),
+    "fewer counts": (
+        "s000-gcc",
+        only("count is at most 14", "(bvule Rdi #x000000000000000e)"),
+        {"domain", "admits-1"},
+        [
+            "ours asks for this: contract: count is at most 14. Theirs is also about other inputs, as with rdi = 0xf",
+            "this is not so: their claim and ours both allow a count of 15",
+        ],
+    ),
+    "no empty arrays": (
+        "s000-gcc",
+        only("count is not zero", "(not (= Rdi #x0000000000000000))"),
+        {"domain", "admits-0"},
+        [
+            "ours asks for this: contract: count is not zero. Theirs is also about other inputs, as with rdi = 0",
+            "this is not so: their claim and ours both allow a count of zero",
+        ],
+    ),
+    "one test input for all inputs": (
+        "s000-gcc",
+        only("the count of a test", "(= Rdi #x0000000000000007)"),
+        {"domain", "admits-0", "admits-1"},
+        ["this is not so: their claim and ours both allow a count of zero", "this is not so: their claim and ours both allow a count of 15"],
+    ),
+    "an aligned pointer": (
+        "paper_example",
+        only("array is aligned", "(= ((_ extract 1 0) Rdi) #b00)"),
+        {"domain"},
+        ["ours asks for this: contract: array is aligned. Theirs is also about other inputs, as with rdi = 1"],
+    ),
+    "a buffer that never meets the image": (
+        "paper_example",
+        only("array is not in the image", "(or (bvult Rdi #x0000000000400000) (bvuge Rdi #x0000000000601000))"),
+        {"domain"},
+        ["ours asks for this: contract: array is not in the image. Theirs is also about other inputs, as with rdi = 0x"],
+    ),
+    "a strict profile": ("s000-gcc", stricter, {"domain"}, ["ours asks for this: L: private stack is disjoint from the code image. Theirs is also about"]),
+    "no result": ("sum1d-gcc", without_a_result, {"outputs"}, ["they compare rax, and it can still differ"]),
+    "another output": ("s000-gcc", with_a_register_in_place_of_memory, {"outputs"}, ["they compare all of memory, and a byte can still differ"]),
+    "other argument registers": ("s000-gcc", with_registers_swapped, {"domain"}, ["ours asks for this: R.rsi = Rdi. Theirs is also about other inputs"]),
 }
 
 
 @pytest.mark.parametrize("name", WEAKER)
-def test_a_weaker_claim_does_not_carry_over(bitwuzla, tmp_path, name):
-    comparison, change, question = WEAKER[name]
+def test_a_weaker_claim_does_not_carry_over_and_the_reason_names_what_is_lost(bitwuzla, tmp_path, name):
+    comparison, change, questions, words = WEAKER[name]
     case = written(comparison)
     change(case)
     path = tmp_path / f"{comparison}.toml"
     path.write_text(toml(case))
     found = transfer.examine(comparison, bitwuzla, path=path)
     assert not found["holds"]
-    assert {key for key, asked in found["questions"].items() if asked["answer"] != asked["expected"]} >= {question}
+    assert {key for key, asked in found["questions"].items() if asked["answer"] != asked["expected"]} == questions
+    for text in words:
+        assert any(line.startswith(text) for line in found["lost"]), found["lost"]
+
+
+def test_a_contract_may_leave_out_what_cannot_differ(bitwuzla, tmp_path):
+    """Neither function of sum1d writes to memory, so nothing is lost here. The solver decides, and not how a contract looks."""
+    case = written("sum1d-gcc")
+    without_memory(case)
+    path = tmp_path / "sum1d-gcc.toml"
+    path.write_text(toml(case))
+    found = transfer.examine("sum1d-gcc", bitwuzla, path=path)
+    assert found["holds"] and "lost" not in found
+
+
+def test_a_contract_that_compares_nothing_is_not_even_read(tmp_path):
+    """The proof would be about nothing at all, so there is no need to ask the solver what is lost."""
+    case = written("s000-gcc")
+    without_memory(case)
+    (tmp_path / "s000-gcc.toml").write_text(toml(case))
+    with pytest.raises(CaseError, match="the contract has no output: give it a return value, or memory that the functions may write and the caller sees"):
+        load(tmp_path / "s000-gcc.toml")
+    assert load(cases.CASES / "s000-gcc.toml").contract.compares_memory
+
+
+def test_the_claims_keep_their_empty_inputs(record):
+    """An empty array and an empty string are inputs like any other, and each has a question that needs an answer with such an input."""
+    empty = {"a count of zero", "a length of zero"}
+    for name, found in record.items():
+        admitted = {asked["says"].removeprefix("their claim and ours both allow ") for asked in found["questions"].values() if asked["expected"] == "sat"}
+        # The strings of strlen have no length in their contract. Its tests have an empty one at every alignment.
+        assert admitted & empty or name == "strlen", name
 
 
 def toml(case):
@@ -144,13 +224,13 @@ def toml(case):
             if key != "regions":
                 inner = ", ".join(f"{json.dumps(k)} = {json.dumps(v)}" for k, v in value.items()) if isinstance(value, dict) else ""
                 lines.append(f"{key} = {{ {inner} }}" if inner else f"{key} = {json.dumps(value)}")
-    for region in case["contract"]["regions"]:
+    for region in case["contract"].get("regions", ()):
         lines += ["[[contract.regions]]", *(f"{key} = {json.dumps(value)}" for key, value in region.items())]
     return "\n".join(lines) + "\n"
 
 
 def test_the_same_claim_in_another_file_does(bitwuzla, tmp_path):
-    """So the four above fail because of what they change."""
+    """So the ones above fail because of what they change."""
     path = tmp_path / "s000-gcc.toml"
     path.write_text(toml(written("s000-gcc")))
     assert load(path).contract == load(cases.CASES / "s000-gcc.toml").contract

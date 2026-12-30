@@ -20,6 +20,11 @@ own, whatever the addresses. Public memory is compared at every address. That
 the functions stay inside their memory is then a separate claim, with the
 assumptions that it needs.
 
+Under this profile a contract can also say that a stack frame is memory like any other,
+which the two functions have in common, or that nobody looks at memory afterwards. And it
+can be about the moment before the functions return, which is all that the checker of 2019
+speaks about. Then a program may overwrite its return address or lose its stack pointer.
+
 ``diagnostic`` has the rules of ``strict``. It marks a contract that stands in for
 another one, to find out what stops a proof, so its results never count as an
 answer to the original question.
@@ -30,11 +35,13 @@ from __future__ import annotations
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 
-from .isa import Abi
+from . import floats
+from .isa import FLAG_WORD, FLAGS_AS_THEY_ARE, Abi, Place
 from .machine import CONSTANTS, PUBLIC, STACK, Access, Function, Runner
 from .smtlib import Assertion
 from .terms import (
     FALSE,
+    HEAP,
     TRUE,
     Term,
     add,
@@ -42,14 +49,17 @@ from .terms import (
     bv,
     bvand,
     eq,
+    extract,
     low,
     ne,
     not_,
     or_,
+    postorder,
     read,
     scaled,
     select,
     sub,
+    substitute,
     ule,
     ult,
     var,
@@ -60,6 +70,12 @@ from .terms import (
 #: The one address at which a goal about whole heaps is tested. It is free, so
 #: an unsatisfiable query rules out a difference at every address.
 WITNESS = var("k", 64)
+#: What a condition calls the memory that both functions start from.
+MEMORY = "memory"
+#: The kind of the facts that say what such a condition does.
+ASSUMED = "contract"
+#: The name of the result that is in the register where the calling convention has it.
+RETURN_VALUE = "return value"
 
 STRICT, HISTORICAL, DIAGNOSTIC = PROFILES = "strict", "historical", "diagnostic"
 
@@ -81,7 +97,7 @@ class Fact:
 
 def _failure(term: Term) -> Term:
     """How a statement fails. Two heaps that are not equal have different bytes at some address, which gets a name."""
-    if term.op == "=" and term.args[0].sort == "Heap":
+    if term.op == "=" and term.args[0].sort == HEAP:
         left, right = term.args
         return ne(select(left, WITNESS), select(right, WITNESS))
     return not_(term)
@@ -92,6 +108,14 @@ def _failure(term: Term) -> Term:
 
 @dataclass(frozen=True)
 class Input:
+    name: str
+    bits: int
+
+
+@dataclass(frozen=True)
+class Result:
+    """What a function leaves in a register for its caller."""
+
     name: str
     bits: int
 
@@ -150,7 +174,7 @@ class Contract:
     regions: tuple[Region, ...] = ()
     #: Width of the return value, or None for a function that returns nothing.
     returns: int | None = None
-    #: Extra conditions on the inputs, as (text, term).
+    #: Extra conditions on the inputs, and on the memory at entry, as (text, term).
     assume: tuple[tuple[str, Term], ...] = ()
     #: Inputs that the contract must allow, as (text, term).
     must_admit: tuple[tuple[str, Term], ...] = ()
@@ -159,6 +183,59 @@ class Contract:
     #: Pairs of regions that do not overlap, by name. Any others may.
     apart: tuple[tuple[str, str], ...] = ()
     profile: str = STRICT
+    #: Results besides the return value.
+    results: tuple[Result, ...] = ()
+    #: Whether the caller looks at memory afterwards, and whether a stack frame is memory like any other,
+    #: at the same place for both functions. Only a historical contract can differ from the usual here.
+    compares_memory: bool = True
+    shared_stack: bool = False
+    #: A historical contract can also say nothing about some runs: about those in which the index register of an
+    #: access to memory has a value outside of a range, those that enter some block more often than a number, and
+    #: those that add or multiply two NaNs.
+    indices: range | None = None
+    rounds: int | None = None
+    two_nans: bool = True
+    #: Whether both functions are compared just before their return instructions, whatever these would do.
+    before_return: bool = False
+    #: How many bytes from the entry stack pointer on belong to a function as well. Usually its return address is there.
+    stack_above: int = 0
+
+    @property
+    def outputs(self) -> tuple[Result, ...]:
+        """Every result that the caller looks at, the return value first."""
+        return (*((Result(RETURN_VALUE, self.returns),) if self.returns is not None else ()), *self.results)
+
+    def grants(self, condition: Term) -> bool:
+        """Whether a condition that saved evidence takes for granted is one that this contract promises."""
+        if self.indices is not None:
+            parts = {part for term in (condition, *condition.args) for part in (term, *term.args) if part.sort == 64}
+            if condition.is_const or any(within(part, self.indices) is condition for part in parts):
+                return True
+        return not self.two_nans and (condition.is_const or floats.speaks_of_nans(condition))
+
+    @property
+    def left_out(self) -> tuple[str, ...]:
+        """What is promised about whole runs, in words."""
+        found = []
+        if self.indices is not None:
+            found.append(f"every index register is from {self.indices.start:#x} to {self.indices.stop - 1:#x} at each access to memory")
+        if self.rounds is not None:
+            found.append(f"no block of either function runs more than {self.rounds} times")
+        if not self.two_nans:
+            found.append("no addition or multiplication of floating-point numbers has two operands that are NaNs")
+        return tuple(found)
+
+    @property
+    def on_inputs(self) -> tuple[tuple[str, Term], ...]:
+        """The extra conditions that are about the inputs alone, and hold throughout."""
+        names = {i.name for i in self.inputs}
+        return tuple((text, term) for text, term in self.assume if variables(term).keys() <= names)
+
+    @property
+    def on_entry(self) -> tuple[tuple[str, Term], ...]:
+        """The extra conditions about memory and registers at entry. A function may change what they are about."""
+        names = {i.name for i in self.inputs}
+        return tuple((text, term) for text, term in self.assume if not variables(term).keys() <= names)
 
     def region(self, name: str) -> Region:
         return next(r for r in self.regions if r.name == name)
@@ -167,10 +244,12 @@ class Contract:
     def compared(self) -> Term:
         """That there is something to compare after both functions: a result, or a byte that they may write and the caller sees.
 
-        The historical profile compares all of memory.
+        The historical profile compares all of memory, unless nobody looks at it.
         """
-        if self.returns is not None or self.profile == HISTORICAL:
+        if self.outputs:
             return TRUE
+        if self.profile == HISTORICAL:
+            return TRUE if self.compares_memory else FALSE
         return or_(*(ne(r.count, bv(0, r.count.sort)) for r in self.regions if r.writable and r.observable))  # type: ignore[arg-type]
 
     @property
@@ -197,8 +276,10 @@ class Party:
     label: str
     function: Function
     abi: Abi
-    #: Which register, or half of one, carries each logical input.
+    #: Which register, part of one, or flag carries each logical input.
     arguments: Mapping[str, str]
+    #: The same for each result. One that is not listed is where the calling convention has the return value.
+    results: Mapping[str, str] = field(default_factory=dict)
 
     @property
     def moving(self) -> frozenset[str]:
@@ -208,17 +289,47 @@ class Party:
     def now(self, name: str) -> Term:
         return var(f"{self.label}.{name}", self.abi.registers.get(name, 64))
 
+    def carries(self, item: Input) -> Place:
+        """Where a logical input is, down to the bits that it has."""
+        place = self.abi.find(self.arguments[item.name])
+        return Place(place.register, place.low, min(place.width, item.bits))
+
+    def leaves(self, result: Result) -> Place:
+        """Where a result is, down to the bits that count."""
+        place = self.abi.find(self.results.get(result.name, self.abi.result))
+        return Place(place.register, place.low, min(place.width, result.bits))
+
+    def entry_name(self, place: Place) -> str:
+        """The register that holds these bits when the function is entered."""
+        return "cc_dep1" if place.register == FLAG_WORD else place.register
+
+    def part(self, register: str, place: Place) -> Term:
+        """Some bits of what a register holds now."""
+        return extract(place.low + place.width - 1, place.low, self.now(register))
+
     def initially(self, register: str) -> Term:
         """A register's value at entry. If nothing writes it, that is its value everywhere."""
         name = f"{self.label}.{register}"
         return var(name if name not in self.moving else f"{name}0", self.abi.registers[register])
 
+    def unchanged(self, place: Place) -> Term:
+        """These bits are what they were at entry."""
+        return eq(self.part(place.register, place), extract(place.low + place.width - 1, place.low, self.initially(place.register)))
+
+    def _own(self, saved: Mapping[str, Place]) -> dict[str, Place]:
+        """Some registers, between the stack pointer and the return address if a register holds it."""
+        abi = self.abi
+        return {abi.stack_pointer: abi.find(abi.stack_pointer), **saved, **({abi.link_register: abi.find(abi.link_register)} if abi.link_register else {})}
+
     @property
-    def kept(self) -> dict[str, tuple[str, int]]:
-        """What the function has to leave as it found it: each name, its register and how many low bits."""
-        link = self.abi.link_register
-        names = (self.abi.stack_pointer, *self.abi.callee_saved, *((link,) if link else ()))
-        return {name: self.abi.view(name) for name in names}
+    def found(self) -> dict[str, Place]:
+        """Every register whose value at entry matters when the function returns, by name."""
+        return self._own({name: self.abi.find(name) for name in self.abi.callee_saved})
+
+    @property
+    def kept(self) -> dict[str, Place]:
+        """What the function has to leave as it found it, by name. That can be less than a register, if some of its bits carry a result."""
+        return self._own(self.abi.preserved)
 
     @property
     def stack0(self) -> Term:
@@ -237,7 +348,7 @@ class Problem:
         self.contract = contract
         self.parties = (left, right)
         self.runners = tuple(Runner(p.function, p.label, p.abi.registers) for p in self.parties)
-        self.heaps = tuple(r.symbol(PUBLIC, "Heap") for r in self.runners)
+        self.heaps = tuple(r.symbol(PUBLIC, HEAP) for r in self.runners)
         self.moving = left.moving | right.moving
         start = [fact for fact in self._entry_facts() if fact.term is not TRUE]
         #: Facts about things that nothing writes, so they hold at every location.
@@ -267,7 +378,7 @@ class Problem:
 
     def premises(self) -> list[Assertion]:
         """What the contract says about the inputs alone."""
-        return [Assertion(term, f"contract: {text}") for text, term in self.contract.assume]
+        return [Assertion(term, f"contract: {text}") for text, term in self.contract.on_inputs]
 
     def domain(self) -> list[Assertion]:
         """What the equivalence claim takes for granted."""
@@ -275,7 +386,7 @@ class Problem:
 
     def _environment(self, party: Party) -> Iterator[Assertion]:
         abi, stack0, side = party.abi, party.stack0, party.label
-        depth, slot = self.contract.stack, abi.return_slot
+        depth, slot = self.contract.stack, self.frame(party, writes=False)[1]
         yield Assertion(eq(bvand(stack0, bv(15, 64)), bv(abi.stack_residue, 64)), f"{side}: stack pointer is {abi.stack_residue} modulo 16 at entry")
         yield Assertion(
             and_(ule(bv(depth, 64), stack0), ule(stack0, bv(-1 - slot, 64))),
@@ -294,30 +405,50 @@ class Problem:
             if last > first:
                 yield Assertion(region.avoids(bv(first, 64), bv(last, 64)), f"{side}: {region.name} is disjoint from the code image")
 
+    def halved(self) -> list[Input]:
+        """The inputs of 64 bits of which a function takes the lower half alone, as it does with a C ``int``."""
+        taken = set()
+        for party in self.parties:
+            halves = {t.args[0].param for t in postorder(*party.function.terms) if t.op == "extract" and t.param == (31, 0) and t.args[0].op == "var"}
+            carried = {item.name: party.carries(item) for item in self.contract.inputs if item.bits == 64}
+            taken |= {name for name, place in carried.items() if place.low == 0 and party.entry_name(place) in halves}
+        return [item for item in self.contract.inputs if item.name in taken]
+
+    def frame(self, party: Party, writes: bool = True) -> tuple[int, int]:
+        """Where the frame of a function starts and ends, seen from its stack pointer at entry. It may also read its return address."""
+        contract = self.contract
+        return -contract.stack, contract.stack_above if contract.before_return or writes else party.abi.return_slot
+
     # ............................................................ entry, exit
 
     def _entry_facts(self) -> Iterator[Fact]:
         yield self.heaps_equal("both functions start from the same public memory")
+        for text, term in self.contract.on_entry:
+            yield Fact(ASSUMED, substitute(term, {MEMORY: self.heaps[0]}), f"contract: {text}")
         for party in self.parties:
             for item in self.contract.inputs:
-                name = party.arguments[item.name]
-                register, width = party.abi.view(name)
-                held = low(party.now(register), min(width, item.bits))
-                yield Fact("argument", eq(held, var(item.name, item.bits)), f"{party.label}.{name} = {item.name}")
-            for name, (register, width) in party.kept.items():
-                same = eq(low(party.now(register), width), low(party.initially(register), width))
-                yield Fact("abi", same, f"{party.label}.{name} has its entry value")
+                place = party.carries(item)
+                held = party.part(party.entry_name(place), place)
+                yield Fact("argument", eq(held, var(item.name, item.bits)), f"{party.label}.{party.arguments[item.name]} = {item.name}")
+            if party.abi.flags_in:
+                yield Fact("abi", eq(party.now("cc_op"), bv(FLAGS_AS_THEY_ARE, 64)), f"{party.label}: the flags are as the caller left them")
+            for name, place in party.found.items():
+                yield Fact("abi", party.unchanged(place), f"{party.label}.{name} has its entry value")
             if party.function.tables:
                 yield Fact("constants", _held(party), f"{party.label}'s tables of constants hold what its image does")
-            if party.abi.return_slot:
-                stack = var(f"{party.label}.{STACK}", "Heap")
+            if party.abi.return_slot and not self.contract.before_return:
+                stack = var(f"{party.label}.{PUBLIC if self.contract.shared_stack else STACK}", HEAP)
                 yield Fact("abi", eq(read(stack, party.stack0, 8), party.return_address), f"{party.label}: the return address is on the stack")
             for register, value in party.abi.fixed.items():
                 yield Fact("abi", eq(party.now(register), bv(value, 64)), f"{party.label}.{register} = {value}")
         yield from self._shared_facts()
 
     def _shared_facts(self) -> Iterator[Fact]:
-        """Modes that the caller has set, which are the same for both functions if they have the same ISA."""
+        """A common stack, and modes that the caller has set, which are the same for both functions if they have the same ISA."""
+        if self.contract.shared_stack:
+            left, right = self.parties
+            text = f"{right.label}.{right.abi.stack_pointer} = {left.label}.{left.abi.stack_pointer}"
+            yield Fact("abi", eq(right.now(right.abi.stack_pointer), left.now(left.abi.stack_pointer)), text)
         users: dict[tuple[str, str], list[Party]] = {}
         for party in self.parties:
             for register, count in party.abi.shared.items():
@@ -331,19 +462,21 @@ class Problem:
 
     def _exit_facts(self) -> Iterator[Fact]:
         yield self._output_memory()
-        if self.contract.returns is not None:
-            width = self.contract.returns
-            left, right = (low(p.now(p.abi.result), width) for p in self.parties)
-            yield Fact("return value", eq(left, right), f"the {width}-bit return values are equal")
+        for result in self.contract.outputs:
+            left, right = (p.part(place.register, place) for p in self.parties for place in (p.leaves(result),))
+            text = f"the {result.bits}-bit return values are equal" if result.name == RETURN_VALUE else f"{result.name} is equal, {result.bits} bits"
+            yield Fact("return value", eq(left, right), text)
         for party in self.parties:
-            abi, side = party.abi, party.label
-            yield Fact("return", eq(party.now("pc"), party.return_address), f"{side} returns to its caller")
-            popped = add(party.stack0, bv(abi.return_slot, 64))
-            yield Fact("stack", eq(party.now(abi.stack_pointer), popped), f"{side} restores the stack pointer")
-            for name in abi.callee_saved:
-                register, width = abi.view(name)
-                same = eq(low(party.now(register), width), low(party.initially(register), width))
-                yield Fact("callee-saved", same, f"{side} preserves {name}")
+            abi, side, slot = party.abi, party.label, party.abi.return_slot
+            if self.contract.before_return:
+                slot = 0
+            else:
+                yield Fact("return", eq(party.now("pc"), party.return_address), f"{side} returns to its caller")
+            if abi.restores_stack:
+                popped = add(party.stack0, bv(slot, 64))
+                yield Fact("stack", eq(party.now(abi.stack_pointer), popped), f"{side} restores the stack pointer")
+            for name, place in abi.preserved.items():
+                yield Fact("callee-saved", party.unchanged(place), f"{side} preserves {name}")
             for register, value in abi.fixed.items():
                 yield Fact("callee-saved", eq(party.now(register), bv(value, 64)), f"{side} leaves {register} = {value}")
 
@@ -355,6 +488,8 @@ class Problem:
         """Equality of every observable byte."""
         left, right = self.heaps
         regions = self.contract.regions
+        if not self.contract.compares_memory:
+            return Fact("output memory", TRUE, "nobody looks at memory")
         if not regions or self.contract.profile == HISTORICAL:
             return self.heaps_equal("public memory is equal")
         seen = [r for r in regions if r.observable]
@@ -369,13 +504,14 @@ class Problem:
     def permits(self, party: Party, access: Access) -> Term:
         """The condition for an access to be allowed by the contract."""
         if access.region == PUBLIC:
-            return or_(*(area.contains(access.address, access.size) for area in self.contract.areas(access.kind)))
+            named = [area.contains(access.address, access.size) for area in self.contract.areas(access.kind)]
+            return or_(*named, *([self.in_frame(party, access)] if self.contract.shared_stack else []))
         if access.region == CONSTANTS:
             offsets = ((sub(access.address, bv(first, 64)), len(data) - access.size) for first, data in party.function.tables)
             return or_(*(ule(offset, bv(last, 64)) for offset, last in offsets if last >= 0))
-        first = zext(add(party.stack0, bv(-self.contract.stack, 64)), 65)
-        slot = party.abi.return_slot if access.kind == "load" else 0
-        end = add(zext(party.stack0, 65), bv(slot, 65))
+        below, above = self.frame(party, writes=access.kind != "load")
+        first = zext(add(party.stack0, bv(below, 64)), 65)
+        end = add(zext(party.stack0, 65), bv(above, 65))
         address = zext(access.address, 65)
         return and_(ule(first, address), ule(add(address, bv(access.size, 65)), end))
 
@@ -384,12 +520,9 @@ class Problem:
 
         Unlike :meth:`permits`, this says nothing about where the frame is.
         """
-        depth = self.contract.stack
-        slot = party.abi.return_slot if access.kind == "load" else 0
-        if access.size > depth + slot:  # the difference below would wrap
-            return FALSE
-        offset = sub(access.address, add(party.stack0, bv(-depth, 64)))
-        return ule(offset, bv(depth + slot - access.size, 64))
+        below, above = self.frame(party, writes=access.kind != "load")
+        offset = sub(access.address, add(party.stack0, bv(below, 64)))
+        return ule(offset, bv(above - below - access.size, 64)) if access.size <= above - below else FALSE
 
     def outside_changed(self, before: Term, after: Term) -> Term:
         """Some byte outside the writable public regions is different."""
@@ -400,7 +533,7 @@ class Problem:
 
 def _held(party: Party) -> Term:
     """The contents of the tables that a function looks things up in, byte by byte."""
-    memory = var(f"{party.label}.{CONSTANTS}", "Heap")
+    memory = var(f"{party.label}.{CONSTANTS}", HEAP)
     contents = ((first + i, byte) for first, data in party.function.tables for i, byte in enumerate(data))
     return and_(*(eq(select(memory, bv(address, 64)), bv(byte, 8)) for address, byte in contents))
 
@@ -433,10 +566,18 @@ def merged(places: Iterable[range]) -> list[range]:
     return found
 
 
+def within(index: Term, allowed: range) -> Term:
+    """That an index register has one of the values that the contract allows."""
+    return and_(ule(bv(allowed.start, 64), index), ule(index, bv(allowed.stop - 1, 64)))
+
+
 def listed(regions: Iterable[Region]) -> str:
     """The names of some regions, for a sentence."""
     *rest, last = (r.name for r in regions)
     return f"{', '.join(rest)} and {last}" if rest else last
 
 
-__all__ = ["DIAGNOSTIC", "HISTORICAL", "PROFILES", "STRICT", "WITNESS", "Contract", "Fact", "Input", "Party", "Problem", "Region", "merged"]
+__all__ = [
+    "ASSUMED", "DIAGNOSTIC", "HISTORICAL", "MEMORY", "PROFILES", "RETURN_VALUE", "STRICT", "WITNESS",
+    "Contract", "Fact", "Input", "Party", "Problem", "Region", "Result", "merged",
+]  # fmt: skip

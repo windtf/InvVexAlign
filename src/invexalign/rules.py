@@ -10,8 +10,9 @@ whole argument:
 * **safety**: every access on every path stays inside its region. Each access is
   checked knowing only what was decided before it, and never using the fact that
   the other function also got this far.
-* **fault**: no operand that has to be aligned is misaligned, on any path. This is
-  checked in the same way.
+* **fault**: no operand that has to be aligned is misaligned and no division lacks
+  a result, on any path. This is checked in the same way. Under a historical contract,
+  a fault may stop one function if one with the same signal stops the other, too.
 * **coverage**: any pair of runs that no edge describes is impossible.
 * **preservation**: after an edge, the invariant of its target holds.
 * **frame**: an edge changes no public byte outside the writable buffer.
@@ -24,14 +25,15 @@ Under a strict contract, all of these but the last prove that if one function
 returns, the other returns with the same observable result. Under the historical
 contract, **safety** and **frame** are a claim of their own, because they need
 assumptions that the PLDI 2019 checker does not make. **stack** is only needed
-there: strict safety says more. **rank** is always a separate claim.
+there: strict safety says more. If both functions can fault there, a **trap** says
+that neither does, which belongs to that other claim. **rank** is always a separate claim.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from itertools import pairwise
+from itertools import chain, combinations, pairwise
 
 from . import floats
 from .contract import HISTORICAL, Fact, Party, Problem
@@ -39,7 +41,8 @@ from .graph import END, START, Edge, Graph, Node, compatible, components, is_pre
 from .machine import PUBLIC, STACK, Path, Runner
 from .smtlib import Assertion, script
 from .solver import SAT, UNSAT
-from .terms import TRUE, Term, and_, bv, not_, or_, substitute, ule, ult
+from .terms import FALSE, TRUE, Term, and_, bv, eq, not_, or_, postorder, substitute, ule, ult
+from .traces import left_out
 
 Invariants = Mapping[Node, tuple[Fact, ...]]
 
@@ -52,7 +55,7 @@ def claim_of(kind: str, profile: str) -> str:
     """Which claim an obligation of some kind belongs to."""
     if kind == "rank":
         return TERMINATION
-    return SAFETY if profile == HISTORICAL and kind in ("safety", "frame") else EQUIVALENCE
+    return SAFETY if profile == HISTORICAL and kind in ("safety", "frame", "trap") else EQUIVALENCE
 
 
 @dataclass(frozen=True)
@@ -115,6 +118,7 @@ class Rules:
         self._always = [*problem.domain(), *always]
         #: What the safety claim takes for granted.
         self._environment = [*problem.assumptions(), *always]
+        self._shared: dict[Node, bool] = {}
 
     # .............................................................. ingredients
 
@@ -140,8 +144,43 @@ class Rules:
 
     def along(self, edge: Edge) -> list[Assertion]:
         """The branch conditions for both sides to follow an edge."""
-        left, right = self.problem.runners
-        return [*self.follows(left, edge.left), *self.follows(right, edge.right)]
+        return self._both(edge.source, edge.left, edge.right)
+
+    def _both(self, node: Node, left: Path, right: Path) -> list[Assertion]:
+        """What it takes for both sides to follow a path. If a fault may stop them, it has not done so."""
+        paths = tuple(zip(self.problem.runners, (left, right), strict=True))
+        found = [a for runner, path in paths for a in self.follows(runner, path)]
+        if self._share_faults(node):
+            for runner, path in paths:
+                hazards = (h for n in range(1, len(path)) for h in runner.visit(path[:n]).hazards)
+                found += [Assertion(not_(h.condition), f"{runner.label} does not fault at {h.at}") for h in hazards]
+        return found
+
+    def _prefixes(self, node: Node, side: int) -> list[Path]:
+        """Every part of a path that leaves a node, on one side, up to a block that runs."""
+        paths = {(e.left, e.right)[side] for e in self.graph.out(node)}
+        return sorted({p[:n] for p in paths for n in range(1, len(p))}, key=lambda p: (len(p), p))
+
+    def _stops(self, node: Node, side: int, signal: int) -> Term:
+        """When a fault with this signal is the first one that a side has on its way from a node to the next."""
+        runner, found = self.problem.runners[side], []
+        for prefix in self._prefixes(node, side):
+            before = [h for n in range(1, len(prefix)) for h in runner.visit(prefix[:n]).hazards]
+            for hazard in runner.visit(prefix).hazards:
+                if hazard.signal == signal:
+                    others = (not_(h.condition) for h in before if h.signal != signal)
+                    found.append(and_(*runner.after(prefix)[0], *others, hazard.condition))
+                before.append(hazard)
+        return or_(*found)
+
+    def _share_faults(self, node: Node) -> bool:
+        """Whether both sides may be stopped alike on the way from a node. A strict contract does not allow it."""
+        if not self.historical:
+            return False
+        if node not in self._shared:
+            left, right = ({h.signal for p in self._prefixes(node, side) for h in runner.visit(p).hazards} for side, runner in enumerate(self.problem.runners))
+            self._shared[node] = bool(left & right)
+        return self._shared[node]
 
     def goals(self, edge: Edge) -> tuple[Fact, ...]:
         """What must hold after an edge."""
@@ -196,9 +235,7 @@ class Rules:
 
     def safety(self, node: Node) -> Iterator[Obligation]:
         for index, (party, runner) in enumerate(zip(self.problem.parties, self.problem.runners, strict=True)):
-            paths = {(e.left, e.right)[index] for e in self.graph.out(node)}
-            prefixes = sorted({p[:n] for p in paths for n in range(1, len(p))}, key=lambda p: (len(p), p))
-            for number, prefix in enumerate(prefixes):
+            for number, prefix in enumerate(self._prefixes(node, index)):
                 yield from self._safe(node, party, runner, prefix, number)
 
     def _safe(self, node: Node, party: Party, runner: Runner, prefix: Path, number: int) -> Iterator[Obligation]:
@@ -207,17 +244,29 @@ class Rules:
             return
         name, run = self.graph.node_name(node), tuple(self.follows(runner, prefix))
         about = {"node": name, "side": party.label, "path": list(prefix), "block": prefix[-1]}
+        side = self.problem.runners.index(runner)
         for position, hazard in enumerate(visit.hazards):
-            yield Obligation(
+            text = f"{party.label} does not fault at {hazard.at}, where {hazard.fault}, on the way from {name}"
+            also = FALSE if not self._share_faults(node) else self._stops(node, 1 - side, hazard.signal)
+            alone = Obligation(
                 f"fault-{name}-{party.label}{number}-{position}",
                 "fault",
-                f"{party.label} does not fault at {hazard.at}, where {hazard.fault}, on the way from {name}",
+                text,
                 tuple(self.known(node)),
                 run,
                 Assertion(hazard.condition, f"goal: {party.label} faults at {hazard.at}"),
                 refs={**about, "instruction": hazard.at, "event": hazard.event},
                 node=node,
             )
+            if also is FALSE:
+                yield alone
+                continue
+            other = self.problem.parties[1 - side].label
+            earlier = [h for n in range(1, len(prefix)) for h in runner.visit(prefix[:n]).hazards] + list(visit.hazards[:position])
+            goal = and_(hazard.condition, *(not_(h.condition) for h in earlier), not_(also))
+            yield replace(alone, purpose=f"{text}, unless {other} does, too", goal=Assertion(goal, f"goal: only {party.label} faults, at {hazard.at}"))
+            trap = {"id": f"trap-{name}-{party.label}{number}-{position}", "kind": "trap", "known": tuple(self.known(node, safety=True))}
+            yield replace(alone, purpose=f"{text}, whatever {other} does", **trap)
         if self.historical:
             yield from self._framed(node, party, runner, prefix, number)
         known = tuple(self.known(node, safety=True))
@@ -255,14 +304,13 @@ class Rules:
 
     def coverage(self, node: Node) -> Iterator[Obligation]:
         name = self.graph.node_name(node)
-        left, right = self.problem.runners
         for number, (u, v) in enumerate(uncovered(self.problem, self.graph, node)):
             yield Obligation(
                 f"coverage-{name}-{number}",
                 "coverage",
                 f"no state at {name} makes L take {_arrow(u)} while R takes {_arrow(v)}",
                 tuple(self.known(node)),
-                (*self.follows(left, u), *self.follows(right, v)),
+                tuple(self._both(node, u, v)),
                 refs={"node": name, "left": list(u), "right": list(v)},
                 node=node,
             )
@@ -338,10 +386,35 @@ class Rules:
             )
 
 
+#: Operations that a solver takes apart into single bits.
+_DIVISIONS = ("bvudiv", "bvurem", "bvsdiv", "bvsrem")
+#: How many divisions of one kind in a question get a law for each two of them.
+_FEW = 12
+
+
 def with_laws(obligation: Obligation) -> Obligation:
     """Add what is true of the operations that a question mentions."""
-    laws = tuple(Assertion(term, f"law: {text}") for text, term in floats.laws(a.term for a in obligation.assertions))
+    laws = laws_for(a.term for a in obligation.assertions)
     return replace(obligation, known=(*obligation.known, *laws)) if laws else obligation
+
+
+def laws_for(terms: Iterable[Term]) -> tuple[Assertion, ...]:
+    """What is true of the operations that some terms mention."""
+    terms = list(terms)
+    return tuple(Assertion(term, f"law: {text}") for text, term in chain(floats.laws(terms), _equal_divisions(terms)))
+
+
+def _equal_divisions(terms: Iterable[Term]) -> Iterator[tuple[str, Term]]:
+    """That equal operands give equal results. A solver could find out by itself, but only bit by bit, which can take minutes."""
+    found: dict[tuple, list[Term]] = {}
+    for term in postorder(*terms):
+        if term.op in _DIVISIONS:
+            found.setdefault((term.op, term.sort), []).append(term)
+    for (operation, _), here in found.items():
+        for one, other in combinations(here[:_FEW], 2):
+            differ = (not_(eq(a, b)) for a, b in zip(one.args, other.args, strict=True))
+            if (law := or_(*differ, eq(one, other))) is not TRUE:
+                yield f"{operation} of equal operands gives equal results", law
 
 
 def loops_without_rank(graph: Graph, ranks: Sequence[Rank], components: Callable[[Sequence[Edge]], list[list[Edge]]] = components) -> list[list[Edge]]:
@@ -359,14 +432,16 @@ def uncovered(problem: Problem, graph: Graph, node: Node) -> list[tuple[Path, Pa
     """Pairs of runs from a node that follow no edge, cut as short as possible.
 
     Any two runs from ``node`` either follow some edge or begin with one of the
-    returned pairs. Both runs are extended only as far as an edge asks for, by
-    every successor in the control-flow graph.
+    returned pairs, unless the contract says nothing about them. Both runs are extended
+    only as far as an edge asks for, by every successor in the control-flow graph.
     """
     edges = graph.out(node)
     left, right = (party.function for party in problem.parties)
     found = []
     queue: list[tuple[Path, Path]] = [((node[0],), (node[1],))]
     for u, v in queue:
+        if left_out(problem, left, u) or left_out(problem, right, v):
+            continue
         if any(is_prefix(e.left, u) and is_prefix(e.right, v) for e in edges):
             continue
         ahead = next((e for e in edges if compatible(e.left, u) and compatible(e.right, v)), None)

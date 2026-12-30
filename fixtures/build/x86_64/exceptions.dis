@@ -1,0 +1,190 @@
+exceptions.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+00000000000018f4 <leaw>:
+    18f4:      	leaw	0x10(%rdi), %ax
+    18f8:      	retq
+
+00000000000018f9 <popw>:
+    18f9:      	pushw	(%rdi)
+    18fc:      	popw	0x8(%rdi)
+    1900:      	retq
+
+0000000000001901 <popq>:
+    1901:      	pushq	(%rdi)
+    1903:      	popq	%rcx
+    1905:      	retq
+
+0000000000001906 <movq>:
+    1906:      	movq	%xmm0, %xmm1            # xmm1 = xmm0[0],zero
+    190a:      	retq
+
+000000000000190b <addq>:
+    190b:      	movl	$0x1, %eax
+    1910:      	addq	$0x2, %rcx
+    1914:      	retq
+
+0000000000001915 <paddd>:
+    1915:      	paddd	(%rdi), %xmm0
+    1919:      	retq
+
+000000000000191a <movaps>:
+    191a:      	movaps	(%rdi), %xmm0
+    191d:      	retq
+
+000000000000191e <psllw>:
+    191e:      	psllw	(%rdi), %xmm0
+    1922:      	retq
+
+0000000000001923 <vmovddup>:
+    1923:      	vmovddup	(%rdi), %ymm0           # ymm0 = mem[0,0,2,2]
+    1927:      	retq
+
+0000000000001928 <btsl_register>:
+    1928:      	btsl	%esi, %eax
+    192b:      	retq
+
+000000000000192c <btsl_memory>:
+    192c:      	btsl	%esi, (%rdi)
+    192f:      	retq
+
+0000000000001930 <btsq_stack_pointer>:
+    1930:      	movq	%rsp, %rcx
+    1933:      	btsq	%rsi, %rsp
+    1937:      	movq	%rsp, %rax
+    193a:      	movq	%rcx, %rsp
+    193d:      	retq
+
+000000000000193e <divl>:
+    193e:      	divl	%esi
+    1940:      	retq
+
+0000000000001941 <movups_registers>:
+    1941:      	movups	%xmm1, %xmm0
+    1944:      	retq
+
+0000000000001945 <movss_registers>:
+    1945:      	movss	%xmm1, %xmm2
+    1949:      	retq
+
+000000000000194a <bsfl>:
+    194a:      	bsfl	%esi, %eax
+    194d:      	retq
+
+000000000000194e <shldw>:
+    194e:      	shldw	%cl, %si, %ax
+    1952:      	retq
+
+0000000000001953 <vfnmadd>:
+    1953:      	vfnmadd231ss	%xmm1, %xmm2, %xmm0 # xmm0 = -(xmm2 * xmm1) + xmm0
+    1958:      	retq
+
+0000000000001959 <vfmaddsub>:
+    1959:      	vfmaddsub231ps	%xmm1, %xmm2, %xmm0 # xmm0 = (xmm2 * xmm1) +/- xmm0
+    195e:      	retq
+
+000000000000195f <cvtsi2ss>:
+    195f:      	cvtsi2ss	%rsi, %xmm0
+    1964:      	retq
+
+0000000000001965 <xchgl>:
+    1965:      	xchgl	%eax, (%rdi)
+    1967:      	retq
+
+0000000000001968 <pushq>:
+    1968:      	pushq	%rsi
+    1969:      	popq	%rax
+    196a:      	retq
+
+000000000000196b <rolb>:
+    196b:      	rolb	(%rdi)
+    196d:      	retq
+
+000000000000196e <testl_memory>:
+    196e:      	testl	%esi, (%rdi)
+    1970:      	retq
+
+0000000000001971 <movups_memory>:
+    1971:      	movups	%xmm0, (%rdi)
+    1974:      	retq
+
+0000000000001975 <comisd>:
+    1975:      	comisd	(%rdi), %xmm0
+    1979:      	retq
+
+000000000000197a <leaq>:
+    197a:      	leaq	0x8(%rdi), %rax
+    197e:      	retq
+
+000000000000197f <vcvtpd2ps>:
+    197f:      	vcvtpd2psx	(%rdi), %xmm0
+    1983:      	retq
+
+0000000000001984 <cmpxchgb>:
+    1984:      	cmpxchgb	%cl, %dl
+    1987:      	retq
+
+0000000000001988 <testl_constant>:
+    1988:      	testl	$0x1, %eax
+    198d:      	retq
+
+000000000000198e <cmpltps>:
+    198e:      	cmpltps	%xmm1, %xmm0
+    1992:      	retq
+
+0000000000001993 <cmc>:
+    1993:      	cmc
+    1994:      	retq
+
+0000000000001995 <imull>:
+    1995:      	imull	%esi, %eax
+    1998:      	retq
+
+0000000000001999 <lzcntl>:
+    1999:      	lzcntl	%esi, %eax
+    199d:      	retq
+
+000000000000199e <shll>:
+    199e:      	shll	%cl, %eax
+    19a0:      	retq
+
+00000000000019a1 <popcntl>:
+    19a1:      	popcntl	%esi, %eax
+    19a5:      	retq
+
+00000000000019a6 <xlatb>:
+    19a6:      	xlatb
+    19a7:      	retq
+
+00000000000019a8 <pavgb>:
+    19a8:      	pavgb	%xmm1, %xmm0
+    19ac:      	retq
+
+00000000000019ad <psadbw>:
+    19ad:      	psadbw	%xmm1, %xmm0
+    19b1:      	retq
+
+00000000000019b2 <addss>:
+    19b2:      	addss	%xmm1, %xmm0
+    19b6:      	retq
+
+00000000000019b7 <subss>:
+    19b7:      	subss	%xmm1, %xmm0
+    19bb:      	retq
+
+00000000000019bc <cvttsd2si>:
+    19bc:      	cvttsd2si	%xmm0, %eax
+    19c0:      	retq
+
+00000000000019c1 <sqrtps>:
+    19c1:      	sqrtps	%xmm1, %xmm0
+    19c4:      	retq
+
+00000000000019c5 <movl>:
+    19c5:      	movl	(%rdi), %eax
+    19c7:      	retq
+
+00000000000019c8 <vmovd>:
+    19c8:      	vmovd	(%rdi), %xmm0
+    19cc:      	retq

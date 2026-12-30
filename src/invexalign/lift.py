@@ -13,18 +13,20 @@ import importlib.metadata
 import logging
 import pathlib
 import platform
-from collections.abc import Collection, Iterator
+from collections.abc import Collection, Iterable, Iterator
 from dataclasses import dataclass
 from itertools import zip_longest
 from typing import Any
 
 import angr
+import pyvex
 from cle.backends.symbol import SymbolType
 
 from . import instructions as listing
+from . import undecoded
 from .case import CaseError
 from .contract import HISTORICAL, Contract
-from .isa import Abi, place
+from .isa import FLAGS_AS_THEY_ARE, Abi, place
 from .machine import ENTRY, Block, Exit, Function, Refusal, entry_block
 from .semantics import Effect, Refused, execute, location
 from .terms import TRUE, Term
@@ -39,18 +41,21 @@ LARGEST_TABLE = 4096
 _ARCHITECTURES = {"x86_64": "AMD64", "aarch64": "AARCH64"}
 
 
-def lift(binary: pathlib.Path, symbol: str, abi: Abi, base: int = IMAGE_BASES[0], contract: Contract | None = None) -> Function:
+def lift(binary: pathlib.Path, symbol: str, abi: Abi, base: int = IMAGE_BASES[0], contract: Contract | None = None, cuts: Iterable[int] = ()) -> Function:
     """Read one function from an ELF file."""
-    return lift_symbol(open_binary(binary, abi, base), symbol, abi, contract)
+    return lift_symbol(open_binary(binary, abi, base), symbol, abi, contract, cuts)
 
 
-def lift_symbol(project: angr.Project, symbol: str, abi: Abi, contract: Contract | None = None) -> Function:
+def lift_symbol(project: angr.Project, symbol: str, abi: Abi, contract: Contract | None = None, cuts: Iterable[int] = ()) -> Function:
     """Read one function from an image that is already open.
 
     Code that uses a fixed address is refused, unless the contract names the memory there
     or it only reads bytes that nothing can write.
+
+    A block begins wherever a branch leads, and also at each offset in ``cuts``. That changes
+    how the function is written down, and not what it does.
     """
-    return _Lifter(project, symbol, abi, contract or Contract(())).function()
+    return _Lifter(project, symbol, abi, contract or Contract(()), cuts).function()
 
 
 def versions() -> dict[str, str]:
@@ -69,6 +74,7 @@ def open_binary(binary: pathlib.Path, abi: Abi, base: int) -> angr.Project:
         raise CaseError(f"{binary} is not a little-endian 64-bit ELF file")
     movable = header[16:18] == b"\x03\x00"
     logging.getLogger("cle").setLevel(logging.ERROR)
+    undecoded.install()
     project = angr.Project(str(binary), auto_load_libs=False, main_opts={"base_addr": base} if movable else {})
     if project.arch.name != _ARCHITECTURES[abi.isa]:
         raise CaseError(f"{binary} holds {project.arch.name} code, not {abi.isa}")
@@ -93,9 +99,16 @@ class _Code:
 
 
 class _Lifter:
-    def __init__(self, project: angr.Project, symbol: str, abi: Abi, contract: Contract):
+    def __init__(self, project: angr.Project, symbol: str, abi: Abi, contract: Contract, cuts: Iterable[int] = ()):
         self.project = project
         self.memory = contract.fixed
+        self.historical = contract.profile == HISTORICAL
+        #: Whether the code uses a fixed address that the contract does not name.
+        self.elsewhere = False
+        self.shared_stack = contract.shared_stack
+        self.indices = contract.indices
+        self.two_nans = contract.two_nans
+        self.before_return = contract.before_return
         self.abi = abi
         self.image = project.loader.main_object
         self.symbol = symbol
@@ -103,6 +116,7 @@ class _Lifter:
         if found is None or not found.is_function or found.is_import or not found.size:
             raise CaseError(f"{self.image.binary} has no function {symbol!r} of known size")
         self.code = range(found.rebased_addr, found.rebased_addr + found.size)
+        self.cuts = {self.code.start + offset for offset in cuts} & set(self.code)
         #: The parts of the image that nothing may write, because proofs take their contents for granted.
         self.fixed = tuple((s.min_addr, s.max_addr + 1) for s in self.image.segments if not s.is_writable or s.is_executable)
         for name, taken in self.memory.items():
@@ -130,6 +144,7 @@ class _Lifter:
                 self.refused[problem.address] = problem
                 self.constants.clear()
                 self.used.clear()
+                self.elsewhere = False
                 continue
             break
         first = self._name(self.code.start)
@@ -140,11 +155,12 @@ class _Lifter:
             image=(self.image.min_addr, self.image.max_addr + 1),
             address=self.code.start,
             notes=tuple(f"reads {len(data)} constant bytes of its own image at {at:#x}" for at, data in sorted(self.constants.items())),
-            fixed=self.fixed if self.memory else (),
+            fixed=self.fixed if self.memory or self.elsewhere else (),
             constants=tuple(sorted(self.constants.items())),
             tables=tuple((place.start, self._bytes(place.start, len(place))) for place in sorted(self.used, key=lambda place: place.start)),
             code=self._bytes(self.code.start, len(self.code)),
             refusals=tuple(self._refusal(a) for a in sorted(self.refused) if a in blocks),
+            features=tuple(sorted({name for code in blocks.values() if code.irsb for i in code.instructions for name in listing.features(self.abi.isa, i)})),
         )
 
     def _name(self, address: int) -> str:
@@ -182,7 +198,7 @@ class _Lifter:
 
     def _control_flow(self) -> dict[int, _Code]:
         """Decode from the first instruction until no branch leads anywhere new."""
-        leaders: set[int] = {self.code.start}
+        leaders: set[int] = {self.code.start, *self.cuts}
         while True:
             found: dict[int, _Code] = {}
             waiting = [self.code.start]
@@ -197,16 +213,17 @@ class _Lifter:
 
     def _decode(self, address: int, leaders: set[int]) -> _Code:
         """Decode up to the next branch, leader or refused instruction."""
-        # VEX must not even see a refused instruction, since one can make it drop the whole block.
+        # VEX must not even see a refused instruction, since one can make it drop the whole block (X04).
         end = min((a for a in self.refused if a > address), default=self.code.stop)
         code = self._bytes(address, end - address)
         if address in self.refused:
             return _Code(tuple(self._disassemble(address, code, 1)))
         # Level 0 leaves VEX's own optimiser out of the proof.
         irsb = self.project.factory.block(address, size=len(code), opt_level=0, extra_stop_points=sorted(leaders - {address})).vex
-        starts = irsb.instruction_addresses
         lines = tuple(self._disassemble(address, code[: irsb.size], 0))
-        marks = [n for n, statement in enumerate(irsb.statements) if statement.tag == "Ist_IMark"]
+        # Where VEX gives up on an instruction, it leaves a mark without a length.
+        marks = [n for n, statement in enumerate(irsb.statements) if statement.tag == "Ist_IMark" and statement.len]
+        starts = [irsb.statements[n].addr for n in marks]
         for number, (line, at) in enumerate(zip_longest(lines, starts)):
             # Two decoders have to agree on where every instruction begins.
             if line is None or at is None or line.address != at:
@@ -218,10 +235,21 @@ class _Lifter:
                 raise Refused(line.mnemonic.replace(" ", "-"), at, difference)
         if irsb.jumpkind == "Ijk_NoDecode" or not starts:
             raise Refused("undecodable", irsb.next.con.value if starts else self._undecodable(address, code))
-        return _Code(lines, irsb, tuple(target for target in irsb.constant_jump_targets if target in self.code))
+        if irsb.jumpkind == "Ijk_Ret" and self.before_return:
+            if (end := lines[-1]).address == address:
+                return _Code(lines, self._nothing(end))
+            leaders.add(end.address)
+            return self._decode(address, leaders)
+        return _Code(lines, irsb, tuple(dict.fromkeys(target for target in _ways_out(irsb) if target in self.code)))
+
+    def _nothing(self, line: listing.Instruction) -> pyvex.IRSB:
+        """What a return instruction does if the contract is only about what comes before it."""
+        mark, here = pyvex.stmt.IMark(line.address, line.size, 0), pyvex.expr.Const(pyvex.const.U64(line.address))
+        arch = self.project.arch
+        return pyvex.IRSB.empty_block(arch, line.address, [mark], here, pyvex.IRTypeEnv(arch), "Ijk_Ret", size=line.size)
 
     def _undecodable(self, address: int, code: bytes) -> int:
-        """The first instruction that VEX cannot take, when it does not say so itself."""
+        """The first instruction that VEX cannot take, when it does not say so itself (X04)."""
         for line in self._disassemble(address, code, 0):
             if not self.project.factory.block(line.address, size=line.size, opt_level=0).vex.instruction_addresses:
                 return line.address
@@ -233,8 +261,9 @@ class _Lifter:
     # ................................................................. flags
 
     def _check_flags(self, blocks: dict[int, _Code]) -> None:
-        """Refuse code that tests a flag which may be undefined or the caller's."""
-        undefined = {self.code.start: listing.FLAGS[self.abi.isa]}
+        """Refuse code that tests a flag, or returns one, which may be undefined or the caller's."""
+        undefined = {self.code.start: listing.FLAGS[self.abi.isa] - listing.flag_names(self.abi.isa, self.abi.flags_in)}
+        returned = listing.flag_names(self.abi.isa, self.abi.flags_out)
         waiting = [self.code.start]
         while waiting:
             address = waiting.pop()
@@ -243,7 +272,8 @@ class _Lifter:
                 continue
             for line in blocks[address].instructions:
                 use = listing.flag_use(self.abi.isa, line)
-                if bad := use.tests & now:
+                leaves = blocks[address].irsb.jumpkind == "Ijk_Ret" and line is blocks[address].instructions[-1]
+                if bad := (use.tests | returned if leaves else use.tests) & now:
                     raise Refused(f"undefined-flag-{min(bad)}", line.address)
                 now = (now - use.sets) | use.spoils
             for target in blocks[address].targets:
@@ -256,8 +286,9 @@ class _Lifter:
     def _effects(self, blocks: dict[int, _Code]) -> dict[int, Effect]:
         """Execute every block, tracking which operation may have set the flags and what may point into the frame."""
         addresses = {self._name(address): address for address in blocks}
-        operations: dict[int, frozenset[int | None]] = {self.code.start: frozenset((None,))}
-        frames: dict[int, frozenset[str]] = {self.code.start: frozenset((self.abi.stack_pointer,))}
+        flags = FLAGS_AS_THEY_ARE if self.abi.flags_in else None
+        operations: dict[int, frozenset[int | None]] = {self.code.start: frozenset((flags,))}
+        frames: dict[int, frozenset[str]] = {self.code.start: frozenset(() if self.shared_stack else (self.abi.stack_pointer,))}
         near: dict[int, frozenset[tuple[str, range]]] = {self.code.start: frozenset()}
         effects: dict[int, Effect] = {}
         waiting = [self.code.start]
@@ -273,13 +304,12 @@ class _Lifter:
                 self.code,
                 self._constant,
                 operations[address],
-                [i.address for i in block.instructions if listing.stack_pointer_is_base(self.abi.isa, i)],
                 ordinary=self._ordinary,
-                frame=frames[address],
-                aligned_at={i.address: n for i in block.instructions if (n := listing.alignment(self.abi.isa, i)) > 1},
-                wider_at={i.address: n for i in block.instructions if (n := listing.whole_operand(self.abi.isa, i)) > 1},
-                changes_at={i.address: n for i in block.instructions if (n := listing.changes(self.abi.isa, i))},
+                frame=None if self.shared_stack else frames[address],
+                corrections={i.address: listing.correction(self.abi.isa, i) for i in block.instructions},
                 tables=lambda value, known=near[address]: self._look_up(value, known),
+                indices=self._indices(block),
+                two_nans=self.two_nans,
             )
             effects[address] = effect
             for leave in effect.exits:
@@ -298,9 +328,23 @@ class _Lifter:
                     waiting.append(target)
         return effects
 
+    def _indices(self, block: _Code) -> dict[int, tuple[str, range]]:
+        """The index registers that the contract makes a promise about, by the address of the instruction."""
+        if self.indices is None:
+            return {}
+        return {i.address: (name, self.indices) for i in block.instructions if (name := listing.index_register(self.abi.isa, i))}
+
     def _ordinary(self, address: int, size: int) -> bool:
-        """Whether a range at a fixed address belongs to the memory that the contract names."""
-        return any(address in place and address + size - 1 in place for place in self.memory.values())
+        """Whether a range at a fixed address is memory like any other.
+
+        It is if the contract names it. Under a historical contract, everything is but code and constants.
+        """
+        if any(address in place and address + size - 1 in place for place in self.memory.values()):
+            return True
+        if not self.historical or any(address < end and first < address + size for first, end in self.fixed):
+            return False
+        self.elsewhere = True
+        return True
 
     def _constant(self, address: int, size: int) -> bytes | None:
         """The bytes of a range of the image that is never written."""
@@ -343,6 +387,20 @@ class _Lifter:
         if value.op in ("bvadd", "ite"):
             return set().union(*(self._near(part, known) for part in value.args if part.sort == 64))
         return self._near(value.args[0], known) if value.op == "bvsub" else set()
+
+
+def _ways_out(irsb: Any) -> Iterator[int]:
+    """The addresses that control can go to from a block.
+
+    VEX also writes a fault as a jump, back to the instruction that causes it, and so it does with a
+    second try at an exchange, in case another thread was faster. These are not ways out.
+    """
+    retries = {s.tmp for s in irsb.statements if s.tag == "Ist_WrTmp" and s.data.tag == "Iex_Binop" and s.data.op.startswith("Iop_CasCmpNE")}
+    for statement in irsb.statements:
+        if statement.tag == "Ist_Exit" and statement.jumpkind == "Ijk_Boring" and getattr(statement.guard, "tmp", None) not in retries:
+            yield statement.dst.value
+    if irsb.jumpkind == "Ijk_Boring" and irsb.next.tag == "Iex_Const":
+        yield irsb.next.con.value
 
 
 def _points_into(value: Term, frame: frozenset[str]) -> bool:

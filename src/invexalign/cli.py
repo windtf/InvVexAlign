@@ -18,7 +18,7 @@ import traceback
 from collections.abc import Sequence
 
 from . import __version__
-from .bundle import CLAIMS, BundleError, damaged, digest, read, write
+from .bundle import CLAIMS, FAULT, BundleError, aside, damaged, digest, read, write
 from .case import CaseError, load
 from .confirm import AGREES, DISAGREES, shown, unwatched
 from .engines import ENGINES
@@ -28,6 +28,7 @@ from .recheck import recheck
 from .replay import replay
 from .rules import TERMINATION
 from .solver import Solver, SolverMissing, find_bitwuzla, find_z3
+from .traces import Contrast
 
 STATUS = {EQUIVALENT: 0, DIFFERENT: 1}
 UNDECIDED_STATUS, ERROR_STATUS = 2, 3
@@ -81,8 +82,8 @@ def _parser() -> argparse.ArgumentParser:
     two.add_argument("--report", type=pathlib.Path, metavar="FILE", help="also write what the check found as JSON")
     two.set_defaults(run=_recheck)
 
-    three = commands.add_parser("replay", help="run a saved counterexample again")
-    three.add_argument("file", type=pathlib.Path, help="a counterexample.json")
+    three = commands.add_parser("replay", help="run a saved input again")
+    three.add_argument("file", type=pathlib.Path, help="a counterexample.json, or a fault.json")
     three.add_argument("--native", action="store_true", help="also run it on this processor (only for binaries you trust)")
     three.set_defaults(run=_replay)
 
@@ -129,10 +130,15 @@ def _verify(options: argparse.Namespace) -> int:
         for line in unwatched(outcome.counterexample.replays):
             print(f"still open: {line}")
     for example in outcome.unconfirmed:
-        print(f"still open: the functions differ on the input {example.pair.sample.id} as well, but {example.doubt}")
+        contrast = str(example.mismatch) if isinstance(example.mismatch, Contrast) else ""
+        print(f"still open: {aside(example.pair.sample.id, contrast, example.doubt)}")
     if not options.quiet:
         if outcome.attempt and outcome.verdict == EQUIVALENT:
             print(f"termination: {'proved' if outcome.attempt.terminates else 'not proved'}")
+        if outcome.contrast:
+            print(f"finding: {outcome.contrast.mismatch}, see {FAULT}")
+            for line in [] if outcome.contrast.doubt else unwatched(outcome.contrast.replays):
+                print(f"  still open: {line}")
         print(f"evidence: {folder} ({sum(outcome.seconds.values()):.1f} s)")
     return STATUS.get(outcome.verdict, UNDECIDED_STATUS)
 
@@ -151,7 +157,9 @@ def _recheck(options: argparse.Namespace) -> int:
 
         def lifter(bundle, side):  # type: ignore[no-untyped-def]
             entry, base = getattr(bundle.case, side), IMAGE_BASES[side == "right"]
-            return lift(bundle.folder / "functions" / f"{side}.bin", entry.symbol, entry.abi, base, bundle.case.contract)
+            # Another version may have begun more blocks than this one would. That does not change what the function does.
+            saved = bundle.problem.parties[side == "right"].function
+            return lift(bundle.folder / "functions" / f"{side}.bin", entry.symbol, entry.abi, base, bundle.case.contract, saved.beginnings())
 
     engines = _engines(options) if options.regenerate or options.native else ["lifted"]
     asked = load(options.case) if options.case else None
@@ -179,6 +187,10 @@ def _recheck(options: argparse.Namespace) -> int:
         print(f"  {name} was not asked when this bundle was written, and holds")
     print(f"  the question is {f'the one of {options.case}' if report.pinned else 'the one that the bundle names (use --case to name it yourself)'}")
     print(f"  the binaries were {'lifted again and gave the same semantics' if report.regenerated else 'not lifted again (use --regenerate for that)'}")
+    if report.contrast:
+        print(f"  on the input in {FAULT} {report.contrast}. {f'UNCONFIRMED: {report.contrast_doubt}' if report.contrast_doubt else 'Confirmed on both sides'}")
+        for line in report.contrast_open:
+            print(f"  STILL OPEN about it: {line}")
     for line in report.open:
         print(f"  STILL OPEN: {line}")
     if report.doubt:
@@ -209,10 +221,12 @@ def _replay(options: argparse.Namespace) -> int:
         print(f"  {line.side:5} on {line.engine:8} {result}{mark}")
     for problem in again.problems:
         print(f"  {problem}")
-    difference = saved["first difference"]
-    what = f"{difference['what']} is {difference['left']} on the left and {difference['right']} on the right"
+    if difference := saved.get("first difference"):
+        what = f"{difference['what']} is {difference['left']} on the left and {difference['right']} on the right"
+    else:
+        what = saved["contrast"]
     if again.problems:
-        print(f"REJECTED: {options.file} does not show this difference")
+        print(f"REJECTED: {options.file} does not show this {'difference' if difference else 'finding'}")
         return 1
     if again.doubt:
         print(f"not confirmed: {what} when lifted, but {again.doubt}")

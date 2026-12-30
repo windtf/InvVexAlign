@@ -1,0 +1,105 @@
+ends.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+00000000000104c4 <leave_on_top>:
+   104c4:      	str	x0, [sp, #-0x10]!
+   104c8:      	ret
+
+00000000000104cc <leave_by_moving>:
+   104cc:      	sub	sp, sp, #0x10
+   104d0:      	str	x0, [sp]
+   104d4:      	ldr	x0, [sp]
+   104d8:      	ret
+
+00000000000104dc <leave_lower>:
+   104dc:      	str	x0, [sp, #-0x20]!
+   104e0:      	ret
+
+00000000000104e4 <twice_by_cases>:
+   104e4:      	cbnz	x0, 0x104f0 <twice_by_cases+0xc>
+   104e8:      	mov	x0, xzr
+   104ec:      	ret
+   104f0:      	add	x0, x0, x0
+   104f4:      	ret
+
+00000000000104f8 <twice_and_lost>:
+   104f8:      	add	x0, x0, x0
+   104fc:      	mov	x30, x0
+   10500:      	ret
+
+0000000000010504 <twice_but_at_five>:
+   10504:      	cmp	x0, #0x5
+   10508:      	add	x0, x0, x0
+   1050c:      	b.ne	0x10518 <twice_but_at_five+0x14>
+   10510:      	sub	x0, x0, #0x1
+   10514:      	ret
+   10518:      	ret
+
+000000000001051c <keep_above>:
+   1051c:      	str	x0, [sp, #0x10]
+   10520:      	ldr	x0, [sp, #0x10]
+   10524:      	ret
+
+0000000000010528 <keep>:
+   10528:      	ret
+
+000000000001052c <read_above>:
+   1052c:      	ldr	x0, [sp, #0x10]
+   10530:      	ret
+
+0000000000010534 <read_above_again>:
+   10534:      	add	x9, sp, #0x20
+   10538:      	ldur	x0, [x9, #-0x10]
+   1053c:      	ret
+
+0000000000010540 <find_zero>:
+   10540:      	ldr	w1, [x0]
+   10544:      	cbz	w1, 0x10550 <find_zero+0x10>
+   10548:      	add	x0, x0, #0x4
+   1054c:      	b	0x10540 <find_zero>
+   10550:      	ret
+
+0000000000010554 <find_zero_by_index>:
+   10554:      	mov	x1, xzr
+   10558:      	ldr	w2, [x0, x1, lsl #2]
+   1055c:      	add	x1, x1, #0x1
+   10560:      	cbnz	w2, 0x10558 <find_zero_by_index+0x4>
+   10564:      	add	x0, x0, x1, lsl #2
+   10568:      	sub	x0, x0, #0x4
+   1056c:      	ret
+
+0000000000010570 <find_zero_late>:
+   10570:      	ldr	w1, [x0, #0x4]!
+   10574:      	cbnz	w1, 0x10570 <find_zero_late>
+   10578:      	ret
+
+000000000001057c <fill_by_index>:
+   1057c:      	mov	w3, #0x1                // =1
+   10580:      	mov	x2, xzr
+   10584:      	cbz	w1, 0x10598 <fill_by_index+0x1c>
+   10588:      	strb	w3, [x0, x2]
+   1058c:      	add	w2, w2, #0x1
+   10590:      	cmp	w2, w1
+   10594:      	b.ne	0x10588 <fill_by_index+0xc>
+   10598:      	ret
+
+000000000001059c <fill_by_pointer>:
+   1059c:      	mov	w3, #0x1                // =1
+   105a0:      	cbz	w1, 0x105b4 <fill_by_pointer+0x18>
+   105a4:      	add	x2, x0, w1, uxtw
+   105a8:      	strb	w3, [x0], #0x1
+   105ac:      	cmp	x0, x2
+   105b0:      	b.ne	0x105a8 <fill_by_pointer+0xc>
+   105b4:      	ret
+
+00000000000105b8 <fill_unless_large>:
+   105b8:      	mov	w3, #0x1                // =1
+   105bc:      	mov	w4, #0x7fffffff         // =2147483647
+   105c0:      	cmp	x1, x4
+   105c4:      	b.hi	0x105d8 <fill_unless_large+0x20>
+   105c8:      	cbz	w1, 0x105d8 <fill_unless_large+0x20>
+   105cc:      	strb	w3, [x0], #0x1
+   105d0:      	subs	w1, w1, #0x1
+   105d4:      	b.ne	0x105cc <fill_unless_large+0x14>
+   105d8:      	ret

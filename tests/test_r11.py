@@ -114,7 +114,7 @@ def side_of(problem, start):
 def after_watching(monkeypatch):
     """Changes what a watched run says when it has ended. It has really run, and the code that compares it is the real one."""
 
-    def begin(problem, side, change, only=lambda registers: True):
+    def begin(problem, side, change, only=lambda registers: True, ended=0):
         original, changed, untouched = tracing.follow, [], []
 
         def contradicting(isa, areas, registers, start, stop, **options):
@@ -124,7 +124,7 @@ def after_watching(monkeypatch):
                 untouched.append(here)
                 return end, steps
             other = change(end)
-            assert other != end and not end.signal
+            assert other != end and end.signal == ended
             changed.append({"side": here, "process": os.getpid(), "was": shown(end, other), "is": shown(other, end)})
             return other, steps
 
@@ -294,7 +294,7 @@ def test_r11_3_another_byte_in_memory(tell, after_watching, side, place):
 
 @SIDE
 def test_r11_3_it_returned_and_then_a_signal_ends_it(tell, monkeypatch, side):
-    """The kernel really ends the watched process, in the middle of the function."""
+    """The watched process really gets the signal, in the middle of the function."""
     case, problem = pair("next-number")
     _, _, before = judged(case, problem, one(), ("unicorn", "native"))
     ask, step, killed = tracing._ptrace, [], []
@@ -304,7 +304,7 @@ def test_r11_3_it_returned_and_then_a_signal_ends_it(tell, monkeypatch, side):
             step.append(pid)
             if len(step) == 2:
                 killed.append({"side": side, "process": pid, "signal": int(signal.SIGSEGV), "before instruction": 2})
-                return ask(request, pid, address, signal.SIGSEGV)
+                os.kill(pid, signal.SIGSEGV)
         return ask(request, pid, address, data)
 
     starts, begin = [], tracing._Tracer.__init__
@@ -317,7 +317,9 @@ def test_r11_3_it_returned_and_then_a_signal_ends_it(tell, monkeypatch, side):
     conflict = conflicting(found, side)
     assert conflict["between"] == "a run that nobody watched, and a watched one"
     assert (conflict["first"]["signal"], conflict["second"]["signal"]) == (0, 11)
-    assert conflict["difference"] == "it returned the first time, and it was ended by signal 11 the second time"
+    # It was stopped before its second instruction, and the engine says where that is.
+    where = conflict["second"]["where"]
+    assert conflict["difference"] == f"it returned the first time, and it was ended by signal 11 {where} the second time" and where.startswith("at 0x")
     assert f"native contradicts itself about the {side} function" in doubts
 
 

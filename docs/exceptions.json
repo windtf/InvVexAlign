@@ -1,0 +1,1335 @@
+{
+ "versions": {
+  "VEX": "10.0.10",
+  "Capstone": "5.0.9",
+  "angr": "10.0.10",
+  "archinfo": "10.0.10",
+  "Unicorn": "2.1.4",
+  "Bitwuzla": "0.11.1"
+ },
+ "processor": "Intel Xeon Processor @ 2.10GHz",
+ "account": {
+  "examples": 3761,
+  "states": 3,
+  "differ": 488,
+  "reasons": {
+   "X43": 270,
+   "X17, X43": 81,
+   "X16, X43": 71,
+   "X41": 27,
+   "X42": 9,
+   "X01": 5,
+   "X02": 4,
+   "X14": 4,
+   "X17, X41, X43": 3,
+   "X41, X43": 3,
+   "X12": 2,
+   "X01, X17, X43": 1,
+   "X02, X16, X17, X43": 1,
+   "X02, X43": 1,
+   "X03": 1,
+   "X03, X42": 1,
+   "X13": 1,
+   "X15, X16, X43": 1,
+   "X16, X17, X43": 1,
+   "X42, X43": 1
+  }
+ },
+ "rows": {
+  "X01": {
+   "example": "leaw 0x10(%rdi), %ax",
+   "library": "cannot decode it",
+   "judge": "0x10",
+   "ours": "0x10",
+   "for": [
+    "lea"
+   ],
+   "in": [
+    "undecoded.py"
+   ]
+  },
+  "X02": {
+   "example": "popq %rcx",
+   "library": "cannot decode it",
+   "judge": "0x1234",
+   "ours": "0x1234",
+   "for": [
+    "pop"
+   ],
+   "in": [
+    "undecoded.py"
+   ]
+  },
+  "X03": {
+   "example": "movq %xmm0, %xmm1",
+   "library": "cannot decode it",
+   "judge": "0x5",
+   "ours": "0x5",
+   "for": [
+    "movq"
+   ],
+   "in": [
+    "undecoded.py"
+   ]
+  },
+  "X04": {
+   "example": "addq $2, %rcx",
+   "library": "0",
+   "judge": "1",
+   "ours": "1",
+   "for": [
+    "every instruction"
+   ],
+   "in": [
+    "lift.py"
+   ]
+  },
+  "X05": {
+   "example": "paddd (%rdi), %xmm0",
+   "library": "it goes on",
+   "judge": "SIGSEGV",
+   "ours": "SIGSEGV",
+   "for": [
+    "addpd",
+    "addps",
+    "addsubpd",
+    "addsubps",
+    "andnpd",
+    "andnps",
+    "andpd",
+    "andps",
+    "cmpeqpd",
+    "cmpeqps",
+    "cmplepd",
+    "cmpleps",
+    "cmpltpd",
+    "cmpltps",
+    "cmpneqpd",
+    "cmpneqps",
+    "cmpnlepd",
+    "cmpnleps",
+    "cmpnltpd",
+    "cmpnltps",
+    "cmpordpd",
+    "cmpordps",
+    "cmpunordpd",
+    "cmpunordps",
+    "cvtdq2ps",
+    "cvtpd2dq",
+    "cvtpd2ps",
+    "cvtps2dq",
+    "cvttpd2dq",
+    "cvttps2dq",
+    "divpd",
+    "divps",
+    "haddpd",
+    "haddps",
+    "hsubpd",
+    "hsubps",
+    "maxpd",
+    "maxps",
+    "minpd",
+    "minps",
+    "mulpd",
+    "mulps",
+    "orpd",
+    "orps",
+    "packssdw",
+    "packsswb",
+    "packuswb",
+    "paddb",
+    "paddd",
+    "paddq",
+    "paddsb",
+    "paddsw",
+    "paddusb",
+    "paddusw",
+    "paddw",
+    "pand",
+    "pandn",
+    "pavgb",
+    "pavgw",
+    "pcmpeqb",
+    "pcmpeqd",
+    "pcmpeqq",
+    "pcmpeqw",
+    "pcmpgtb",
+    "pcmpgtd",
+    "pcmpgtq",
+    "pcmpgtw",
+    "pmaddwd",
+    "pmaxsb",
+    "pmaxsd",
+    "pmaxsw",
+    "pmaxub",
+    "pmaxud",
+    "pmaxuw",
+    "pminsb",
+    "pminsd",
+    "pminsw",
+    "pminub",
+    "pminud",
+    "pminuw",
+    "pmuldq",
+    "pmulhuw",
+    "pmulhw",
+    "pmullw",
+    "pmuludq",
+    "por",
+    "psadbw",
+    "pshufd",
+    "pshufhw",
+    "pshuflw",
+    "pslld",
+    "psllq",
+    "psllw",
+    "psrad",
+    "psraw",
+    "psrld",
+    "psrlq",
+    "psrlw",
+    "psubb",
+    "psubd",
+    "psubq",
+    "psubsb",
+    "psubsw",
+    "psubusb",
+    "psubusw",
+    "psubw",
+    "punpckhbw",
+    "punpckhdq",
+    "punpckhqdq",
+    "punpckhwd",
+    "punpcklbw",
+    "punpckldq",
+    "punpcklqdq",
+    "punpcklwd",
+    "pxor",
+    "rcpps",
+    "rsqrtps",
+    "shufpd",
+    "shufps",
+    "sqrtpd",
+    "sqrtps",
+    "subpd",
+    "subps",
+    "unpckhpd",
+    "unpckhps",
+    "unpcklpd",
+    "unpcklps",
+    "xorpd",
+    "xorps"
+   ],
+   "in": [
+    "instructions.py",
+    "semantics.py"
+   ]
+  },
+  "X06": {
+   "example": "psllw (%rdi), %xmm0",
+   "library": "loads 8 bytes",
+   "judge": "loads 16 bytes",
+   "ours": "loads 16 bytes",
+   "for": [
+    "pslld",
+    "psllq",
+    "psllw",
+    "psrad",
+    "psraw",
+    "psrld",
+    "psrlq",
+    "psrlw",
+    "vpslld",
+    "vpsllq",
+    "vpsllw",
+    "vpsrad",
+    "vpsraw",
+    "vpsrld",
+    "vpsrlq",
+    "vpsrlw"
+   ],
+   "in": [
+    "instructions.py",
+    "semantics.py"
+   ]
+  },
+  "X07": {
+   "example": "vmovddup (%rdi), %ymm0",
+   "library": "loads 16 bytes",
+   "judge": "loads 32 bytes",
+   "ours": "loads 32 bytes",
+   "for": [
+    "vmovddup"
+   ],
+   "in": [
+    "instructions.py",
+    "semantics.py"
+   ]
+  },
+  "X08": {
+   "example": "btsl %esi, %eax",
+   "library": "loads 5 bytes and stores 5 bytes",
+   "judge": "nothing",
+   "ours": "nothing",
+   "for": [
+    "bt",
+    "btc",
+    "btr",
+    "bts"
+   ],
+   "in": [
+    "instructions.py",
+    "semantics.py"
+   ]
+  },
+  "X09": {
+   "example": "btsl %esi, (%rdi)",
+   "library": "loads 1 byte and stores 1 byte",
+   "judge": "loads 4 bytes and stores 4 bytes",
+   "ours": "loads 4 bytes and stores 4 bytes",
+   "for": [
+    "bt",
+    "btc",
+    "btr",
+    "bts"
+   ],
+   "in": [
+    "instructions.py",
+    "semantics.py"
+   ]
+  },
+  "X10": {
+   "example": "btsq %rsi, %rsp",
+   "library": "0x7ff000000ff8",
+   "judge": "0x80007ff000000ff8",
+   "ours": "refuses it: bit-of-the-stack-pointer",
+   "for": [
+    "bt",
+    "btc",
+    "btr",
+    "bts"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X11": {
+   "example": "divl %esi",
+   "library": "it goes on",
+   "judge": "SIGFPE",
+   "ours": "SIGFPE",
+   "for": [
+    "div",
+    "idiv"
+   ],
+   "in": [
+    "instructions.py",
+    "operations.py",
+    "semantics.py"
+   ]
+  },
+  "X12": {
+   "example": "movups %xmm1, %xmm0",
+   "library": "0x0",
+   "judge": "0x7",
+   "ours": "0x7",
+   "for": [
+    "movdqu",
+    "movups"
+   ],
+   "in": [
+    "instructions.py",
+    "semantics.py"
+   ]
+  },
+  "X13": {
+   "example": "movss %xmm1, %xmm2",
+   "library": "0x1",
+   "judge": "0x3",
+   "ours": "0x3",
+   "for": [
+    "movss"
+   ],
+   "in": [
+    "instructions.py",
+    "semantics.py"
+   ]
+  },
+  "X14": {
+   "example": "bsfl %esi, %eax",
+   "library": "0x0",
+   "judge": "0x100000000",
+   "ours": "anything",
+   "for": [
+    "bsf",
+    "bsr"
+   ],
+   "in": [
+    "instructions.py",
+    "semantics.py"
+   ]
+  },
+  "X15": {
+   "example": "shldw %cl, %si, %ax",
+   "library": "0xacf0",
+   "judge": "anything",
+   "ours": "anything",
+   "for": [
+    "shld",
+    "shrd"
+   ],
+   "in": [
+    "instructions.py",
+    "semantics.py"
+   ]
+  },
+  "X16": {
+   "example": "vfnmadd231ss %xmm1, %xmm2, %xmm0",
+   "library": "0x80000000",
+   "judge": "0x0",
+   "ours": "0x0",
+   "for": [
+    "vfnmadd132pd",
+    "vfnmadd132ps",
+    "vfnmadd132sd",
+    "vfnmadd132ss",
+    "vfnmadd213pd",
+    "vfnmadd213ps",
+    "vfnmadd213sd",
+    "vfnmadd213ss",
+    "vfnmadd231pd",
+    "vfnmadd231ps",
+    "vfnmadd231sd",
+    "vfnmadd231ss",
+    "vfnmsub132pd",
+    "vfnmsub132ps",
+    "vfnmsub132sd",
+    "vfnmsub132ss",
+    "vfnmsub213pd",
+    "vfnmsub213ps",
+    "vfnmsub213sd",
+    "vfnmsub213ss",
+    "vfnmsub231pd",
+    "vfnmsub231ps",
+    "vfnmsub231sd",
+    "vfnmsub231ss"
+   ],
+   "in": [
+    "instructions.py",
+    "operations.py",
+    "semantics.py"
+   ]
+  },
+  "X17": {
+   "example": "vfmaddsub231ps %xmm1, %xmm2, %xmm0",
+   "library": "0xffc00000",
+   "judge": "0x7fc00000",
+   "ours": "0x7fc00000",
+   "for": [
+    "vfmaddsub132pd",
+    "vfmaddsub132ps",
+    "vfmaddsub213pd",
+    "vfmaddsub213ps",
+    "vfmaddsub231pd",
+    "vfmaddsub231ps",
+    "vfmsub132pd",
+    "vfmsub132ps",
+    "vfmsub132sd",
+    "vfmsub132ss",
+    "vfmsub213pd",
+    "vfmsub213ps",
+    "vfmsub213sd",
+    "vfmsub213ss",
+    "vfmsub231pd",
+    "vfmsub231ps",
+    "vfmsub231sd",
+    "vfmsub231ss",
+    "vfmsubadd132pd",
+    "vfmsubadd132ps",
+    "vfmsubadd213pd",
+    "vfmsubadd213ps",
+    "vfmsubadd231pd",
+    "vfmsubadd231ps"
+   ],
+   "in": [
+    "instructions.py",
+    "operations.py",
+    "semantics.py"
+   ]
+  },
+  "X18": {
+   "example": "cvtsi2ssq %rsi, %xmm0",
+   "library": "0x5e800000",
+   "judge": "0x5e800001",
+   "ours": "0x5e800001",
+   "for": [
+    "cvtsi2ss",
+    "vcvtsi2ss"
+   ],
+   "in": [
+    "semantics.py"
+   ]
+  },
+  "X19": {
+   "example": "ldr x0, [sp]",
+   "library": "it goes on",
+   "judge": "a fault",
+   "ours": "a fault",
+   "for": [
+    "ld1",
+    "ld1r",
+    "ldp",
+    "ldpsw",
+    "ldr",
+    "ldrb",
+    "ldrh",
+    "ldrsb",
+    "ldrsh",
+    "ldrsw",
+    "ldur",
+    "ldurb",
+    "ldurh",
+    "ldursb",
+    "ldursh",
+    "ldursw",
+    "st1",
+    "stp",
+    "str",
+    "strb",
+    "strh",
+    "stur",
+    "sturb",
+    "sturh"
+   ],
+   "in": [
+    "instructions.py",
+    "semantics.py"
+   ]
+  },
+  "X20": {
+   "example": "xchgl %eax, (%rdi)",
+   "library": "yes",
+   "judge": "no",
+   "ours": "no",
+   "for": [
+    "xchg"
+   ],
+   "in": [
+    "semantics.py"
+   ]
+  },
+  "X21": {
+   "example": "pushq %rsi",
+   "library": "nothing",
+   "judge": "stores 8 bytes",
+   "ours": "stores 8 bytes",
+   "for": [
+    "call",
+    "leave",
+    "pop",
+    "push",
+    "repz ret",
+    "ret"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X22": {
+   "example": "rolb (%rdi)",
+   "library": "loads 1 byte",
+   "judge": "loads 1 byte and stores 1 byte",
+   "ours": "loads 1 byte and stores 1 byte",
+   "for": [
+    "cmpxchg",
+    "rcl",
+    "rcr",
+    "rol",
+    "ror"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X23": {
+   "example": "testl %esi, (%rdi)",
+   "library": "nothing",
+   "judge": "loads 4 bytes",
+   "ours": "loads 4 bytes",
+   "for": [
+    "test",
+    "vcvtpd2ps"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X24": {
+   "example": "movups %xmm0, (%rdi)",
+   "library": "loads 16 bytes",
+   "judge": "stores 16 bytes",
+   "ours": "stores 16 bytes",
+   "for": [
+    "extractps",
+    "movhpd",
+    "movhps",
+    "movlpd",
+    "movlps",
+    "movq",
+    "movupd",
+    "movups",
+    "pextrb",
+    "pextrd",
+    "pextrq",
+    "pextrw",
+    "seta",
+    "setae",
+    "setb",
+    "setbe",
+    "setg",
+    "setge",
+    "setl",
+    "setle",
+    "setno",
+    "setnp",
+    "setns",
+    "seto",
+    "setp",
+    "sets",
+    "vmovapd",
+    "vmovaps",
+    "vmovd",
+    "vmovdqa",
+    "vmovdqu",
+    "vmovhpd",
+    "vmovhps",
+    "vmovlpd",
+    "vmovlps",
+    "vmovq",
+    "vmovsd",
+    "vmovss",
+    "vmovupd",
+    "vmovups"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X25": {
+   "example": "comisd (%rdi), %xmm0",
+   "library": "loads 16 bytes",
+   "judge": "loads 8 bytes",
+   "ours": "loads 8 bytes",
+   "for": [
+    "comisd"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X26": {
+   "example": "leaq 8(%rdi), %rax",
+   "library": "loads 8 bytes",
+   "judge": "nothing",
+   "ours": "nothing",
+   "for": [
+    "lea",
+    "nop"
+   ],
+   "in": [
+    "decoding.py",
+    "instructions.py"
+   ]
+  },
+  "X27": {
+   "example": "vcvtpd2psx (%rdi), %xmm0",
+   "library": "none",
+   "judge": "xmm0",
+   "ours": "xmm0",
+   "for": [
+    "vcvtpd2ps"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X28": {
+   "example": "cmpxchgb %cl, %dl",
+   "library": "rdx",
+   "judge": "rax, rdx",
+   "ours": "rax, rdx",
+   "for": [
+    "cmpxchg"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X29": {
+   "example": "testl $1, %eax",
+   "library": "rax",
+   "judge": "none",
+   "ours": "none",
+   "for": [
+    "cdq (eax)",
+    "cqo (rax)",
+    "cwd (ax)",
+    "test (eax)"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X30": {
+   "example": "cmpltps %xmm1, %xmm0",
+   "library": "AF, CF, OF, PF, SF, ZF",
+   "judge": "none",
+   "ours": "none",
+   "for": [
+    "cmpeqpd",
+    "cmpeqps",
+    "cmpeqsd",
+    "cmpeqss",
+    "cmplepd",
+    "cmpleps",
+    "cmplesd",
+    "cmpless",
+    "cmpltpd",
+    "cmpltps",
+    "cmpltsd",
+    "cmpltss",
+    "cmpneqpd",
+    "cmpneqps",
+    "cmpneqsd",
+    "cmpneqss",
+    "cmpnlepd",
+    "cmpnleps",
+    "cmpnlesd",
+    "cmpnless",
+    "cmpnltpd",
+    "cmpnltps",
+    "cmpnltsd",
+    "cmpnltss",
+    "cmpordpd",
+    "cmpordps",
+    "cmpordsd",
+    "cmpordss",
+    "cmpunordpd",
+    "cmpunordps",
+    "cmpunordsd",
+    "cmpunordss"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X31": {
+   "example": "cmc",
+   "library": "none",
+   "judge": "CF",
+   "ours": "CF",
+   "for": [
+    "cmc"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X32": {
+   "example": "imull %esi, %eax",
+   "library": "yes",
+   "judge": "no",
+   "ours": "no",
+   "for": [
+    "imul"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X33": {
+   "example": "testl %esi, (%rdi)",
+   "library": "none",
+   "judge": "CF, OF, PF, SF, ZF",
+   "ours": "CF, OF, PF, SF, ZF",
+   "for": [
+    "test"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X34": {
+   "example": "lzcntl %esi, %eax",
+   "library": "no",
+   "judge": "yes",
+   "ours": "yes",
+   "for": [
+    "lzcnt"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X35": {
+   "example": "shll %cl, %eax",
+   "library": "yes",
+   "judge": "no",
+   "ours": "no",
+   "for": [
+    "rcl",
+    "rcr",
+    "rol",
+    "ror",
+    "sar",
+    "shl",
+    "shld",
+    "shr",
+    "shrd"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X36": {
+   "example": "popcntl %esi, %eax",
+   "library": "yes",
+   "judge": "no",
+   "ours": "no",
+   "for": [
+    "lzcnt",
+    "pabsb",
+    "pabsd",
+    "pabsw",
+    "palignr",
+    "popcnt",
+    "vcvtpd2dq",
+    "vcvtpd2ps",
+    "vcvtsd2si",
+    "vcvtsi2sd",
+    "vcvtsi2ss",
+    "vcvtss2si",
+    "vcvttpd2dq",
+    "vfmadd132pd",
+    "vfmadd132ps",
+    "vfmadd132sd",
+    "vfmadd132ss",
+    "vfmadd213pd",
+    "vfmadd213ps",
+    "vfmadd213sd",
+    "vfmadd213ss",
+    "vfmadd231pd",
+    "vfmadd231ps",
+    "vfmadd231sd",
+    "vfmadd231ss",
+    "vfmaddsub132pd",
+    "vfmaddsub132ps",
+    "vfmaddsub213pd",
+    "vfmaddsub213ps",
+    "vfmaddsub231pd",
+    "vfmaddsub231ps",
+    "vfmsub132pd",
+    "vfmsub132ps",
+    "vfmsub132sd",
+    "vfmsub132ss",
+    "vfmsub213pd",
+    "vfmsub213ps",
+    "vfmsub213sd",
+    "vfmsub213ss",
+    "vfmsub231pd",
+    "vfmsub231ps",
+    "vfmsub231sd",
+    "vfmsub231ss",
+    "vfmsubadd132pd",
+    "vfmsubadd132ps",
+    "vfmsubadd213pd",
+    "vfmsubadd213ps",
+    "vfmsubadd231pd",
+    "vfmsubadd231ps",
+    "vfnmadd132pd",
+    "vfnmadd132ps",
+    "vfnmadd132sd",
+    "vfnmadd132ss",
+    "vfnmadd213pd",
+    "vfnmadd213ps",
+    "vfnmadd213sd",
+    "vfnmadd213ss",
+    "vfnmadd231pd",
+    "vfnmadd231ps",
+    "vfnmadd231sd",
+    "vfnmadd231ss",
+    "vfnmsub132pd",
+    "vfnmsub132ps",
+    "vfnmsub132sd",
+    "vfnmsub132ss",
+    "vfnmsub213pd",
+    "vfnmsub213ps",
+    "vfnmsub213sd",
+    "vfnmsub213ss",
+    "vfnmsub231pd",
+    "vfnmsub231ps",
+    "vfnmsub231sd",
+    "vfnmsub231ss",
+    "vmovq",
+    "vpabsb",
+    "vpabsd",
+    "vpabsw",
+    "vpalignr",
+    "vphaddsw",
+    "vphsubsw",
+    "vpmaddubsw",
+    "vpmulhrsw",
+    "vrcpss",
+    "vrsqrtss",
+    "vsqrtsd",
+    "vsqrtss"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X37": {
+   "example": "xlatb",
+   "library": "nothing",
+   "judge": "loads 1 byte",
+   "ours": "refuses it",
+   "for": [
+    "clzero",
+    "enter",
+    "int",
+    "int1",
+    "int3",
+    "into",
+    "iret",
+    "iretd",
+    "iretq",
+    "lcall",
+    "maskmovdqu",
+    "maskmovq",
+    "monitor",
+    "monitorx",
+    "popf",
+    "pushf",
+    "retf",
+    "retfq",
+    "syscall",
+    "sysenter",
+    "sysexit",
+    "sysret",
+    "vmaskmovdqu",
+    "xlatb"
+   ],
+   "in": [
+    "tracing.py"
+   ]
+  },
+  "X38": {
+   "example": "cmp x0, x1",
+   "library": "x0",
+   "judge": "none",
+   "ours": "none",
+   "for": [
+    "cmn",
+    "cmp",
+    "tst"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X39": {
+   "example": "adds w0, w1, #1",
+   "library": "none",
+   "judge": "x0",
+   "ours": "x0",
+   "for": [
+    "adds",
+    "mov",
+    "smov",
+    "umov"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X40": {
+   "example": "str x1, [x0]",
+   "library": "loads and stores something",
+   "judge": "stores 8 bytes",
+   "ours": "stores 8 bytes",
+   "for": [
+    "ld1",
+    "ld1r",
+    "ldp",
+    "ldpsw",
+    "ldr",
+    "ldrb",
+    "ldrh",
+    "ldrsb",
+    "ldrsh",
+    "ldrsw",
+    "ldur",
+    "ldurb",
+    "ldurh",
+    "ldursb",
+    "ldursh",
+    "ldursw",
+    "st1",
+    "stp",
+    "str",
+    "strb",
+    "strh",
+    "stur",
+    "sturb",
+    "sturh"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X41": {
+   "example": "pavgb %xmm1, %xmm0",
+   "library": "does not know Iop_Avg8Ux16",
+   "judge": "0x2",
+   "ours": "0x2",
+   "for": [
+    "Avg16Ux16",
+    "Avg16Ux8",
+    "Avg8Ux16",
+    "Avg8Ux32",
+    "Cls16x8",
+    "Cls32x4",
+    "Cls8x16",
+    "Cnt8x16",
+    "NarrowUn16to8x8",
+    "NarrowUn32to16x4",
+    "NarrowUn64to32x2",
+    "PwExtUSMulQAdd8x16",
+    "QNarrowUn16Sto8Sx8",
+    "QNarrowUn16Sto8Ux8",
+    "QNarrowUn16Uto8Ux8",
+    "QNarrowUn32Sto16Sx4",
+    "QNarrowUn32Sto16Ux4",
+    "QNarrowUn32Uto16Ux4",
+    "QNarrowUn64Sto32Sx2",
+    "QNarrowUn64Sto32Ux2",
+    "QNarrowUn64Uto32Ux2",
+    "Reverse16sIn32_x4",
+    "Reverse16sIn64_x2",
+    "Reverse1sIn8_x16",
+    "Reverse8sIn16_x8",
+    "Reverse8sIn32_x4",
+    "Reverse8sIn64_x2",
+    "Sh16Sx8",
+    "Sh16Ux8",
+    "Sh32Sx4",
+    "Sh32Ux4",
+    "Sh64Sx2",
+    "Sh64Ux2",
+    "Sh8Sx16",
+    "Sh8Ux16",
+    "ZeroHI112ofV128",
+    "ZeroHI120ofV128",
+    "ZeroHI64ofV128",
+    "ZeroHI96ofV128"
+   ],
+   "in": [
+    "operations.py"
+   ]
+  },
+  "X42": {
+   "example": "psadbw %xmm1, %xmm0",
+   "library": "does not know amd64g_calculate_mmx_psadbw",
+   "judge": "0x2",
+   "ours": "0x2",
+   "for": [
+    "amd64g_calculate_mmx_psadbw"
+   ],
+   "in": [
+    "operations.py"
+   ]
+  },
+  "X43": {
+   "example": "addss %xmm1, %xmm0",
+   "library": "0x3f800000",
+   "judge": "0x3f800001",
+   "ours": "0x3f800001",
+   "for": [
+    "Add32F0x4",
+    "Add32Fx4",
+    "Add32Fx8",
+    "Add64F0x2",
+    "Add64Fx2",
+    "Add64Fx4",
+    "CmpEQ32F0x4",
+    "CmpEQ32Fx4",
+    "CmpEQ64F0x2",
+    "CmpEQ64Fx2",
+    "CmpF64",
+    "CmpLE32F0x4",
+    "CmpLE32Fx4",
+    "CmpLE64F0x2",
+    "CmpLE64Fx2",
+    "CmpLT32F0x4",
+    "CmpLT32Fx4",
+    "CmpLT64F0x2",
+    "CmpLT64Fx2",
+    "CmpUN32F0x4",
+    "CmpUN32Fx4",
+    "CmpUN64F0x2",
+    "CmpUN64Fx2",
+    "Div32F0x4",
+    "Div32Fx4",
+    "Div32Fx8",
+    "Div64F0x2",
+    "Div64Fx2",
+    "Div64Fx4",
+    "F32toF64",
+    "F32toI32Sx4",
+    "F32toI32Sx8",
+    "F64toF32",
+    "F64toI32S",
+    "F64toI64S",
+    "I32StoF32x4",
+    "I32StoF32x8",
+    "I32StoF64",
+    "I64StoF64",
+    "MAddF32",
+    "MAddF64",
+    "Max32F0x4",
+    "Max32Fx4",
+    "Max32Fx8",
+    "Max64F0x2",
+    "Max64Fx2",
+    "Max64Fx4",
+    "Min32F0x4",
+    "Min32Fx4",
+    "Min32Fx8",
+    "Min64F0x2",
+    "Min64Fx2",
+    "Min64Fx4",
+    "Mul32F0x4",
+    "Mul32Fx4",
+    "Mul32Fx8",
+    "Mul64F0x2",
+    "Mul64Fx2",
+    "Mul64Fx4",
+    "NegF32",
+    "NegF64",
+    "RSqrtEst32F0x4",
+    "RSqrtEst32Fx4",
+    "RSqrtEst32Fx8",
+    "RecipEst32F0x4",
+    "RecipEst32Fx4",
+    "RecipEst32Fx8",
+    "ReinterpF64asI64",
+    "ReinterpI64asF64",
+    "Sqrt32F0x4",
+    "Sqrt32Fx4",
+    "Sqrt32Fx8",
+    "Sqrt64F0x2",
+    "Sqrt64Fx2",
+    "Sqrt64Fx4",
+    "Sub32F0x4",
+    "Sub32Fx4",
+    "Sub32Fx8",
+    "Sub64F0x2",
+    "Sub64Fx2",
+    "Sub64Fx4"
+   ],
+   "in": [
+    "floats.py",
+    "operations.py"
+   ]
+  },
+  "X44": {
+   "example": "subss %xmm1, %xmm0",
+   "library": "0xffc00001",
+   "judge": "0x7fc00001",
+   "ours": "0x7fc00001",
+   "for": [
+    "Sub32F0x4",
+    "Sub32Fx4",
+    "Sub32Fx8",
+    "Sub64F0x2",
+    "Sub64Fx2",
+    "Sub64Fx4"
+   ],
+   "in": [
+    "operations.py"
+   ]
+  },
+  "X45": {
+   "example": "cvttsd2si %xmm0, %eax",
+   "library": "0x0",
+   "judge": "0x80000000",
+   "ours": "0x80000000",
+   "for": [
+    "F32toI32Sx4",
+    "F32toI32Sx8",
+    "F64toI32S",
+    "F64toI64S"
+   ],
+   "in": [
+    "operations.py"
+   ]
+  },
+  "X46": {
+   "example": "sqrtps %xmm1, %xmm0",
+   "library": "does not know Iop_Sqrt32Fx4",
+   "judge": "0x40000000",
+   "ours": "0x40000000",
+   "for": [
+    "CmpUN32F0x4",
+    "CmpUN32Fx4",
+    "CmpUN64F0x2",
+    "CmpUN64Fx2",
+    "RecipEst32F0x4",
+    "RecipEst32Fx4",
+    "RecipEst32Fx8",
+    "Sqrt32Fx4",
+    "Sqrt32Fx8",
+    "Sqrt64Fx2",
+    "Sqrt64Fx4"
+   ],
+   "in": [
+    "floats.py",
+    "operations.py"
+   ]
+  },
+  "X47": {
+   "example": "movl (%rdi), %eax",
+   "library": "only one",
+   "judge": "more than one",
+   "ours": "more than one",
+   "for": [
+    "every load and store"
+   ],
+   "in": [
+    "semantics.py"
+   ]
+  },
+  "X48": {
+   "example": "divl %esi",
+   "library": "no",
+   "judge": "yes",
+   "ours": "yes",
+   "for": [
+    "every way out of a block"
+   ],
+   "in": [
+    "semantics.py"
+   ]
+  },
+  "X49": {
+   "example": "cset x0, eq",
+   "library": "0",
+   "judge": "1",
+   "ours": "1",
+   "for": [
+    "amd64g_calculate_condition",
+    "amd64g_calculate_rflags_all",
+    "amd64g_calculate_rflags_c",
+    "arm64g_calculate_condition",
+    "arm64g_calculate_flag_c",
+    "arm64g_calculate_flag_n",
+    "arm64g_calculate_flag_v",
+    "arm64g_calculate_flag_z",
+    "arm64g_calculate_flags_nzcv"
+   ],
+   "in": [
+    "semantics.py"
+   ]
+  },
+  "X50": {
+   "example": "%rsp",
+   "library": "none",
+   "judge": "spl",
+   "ours": "spl",
+   "for": [
+    "bp",
+    "sp",
+    "spl"
+   ],
+   "in": [
+    "tools/registers.py"
+   ]
+  },
+  "X51": {
+   "example": "%rsi",
+   "library": "sih",
+   "judge": "none",
+   "ours": "none",
+   "for": [
+    "_bp",
+    "bph",
+    "dih",
+    "sih",
+    "xsp"
+   ],
+   "in": [
+    "tools/registers.py"
+   ]
+  },
+  "X52": {
+   "example": "vmovd (%rdi), %xmm0",
+   "library": "0x7",
+   "judge": "0x0",
+   "ours": "does not ask it",
+   "for": [
+    "every instruction with a VEX prefix"
+   ],
+   "in": [
+    "engines.py"
+   ]
+  },
+  "X53": {
+   "example": "paddd (%rdi), %xmm0",
+   "library": "it goes on",
+   "judge": "SIGSEGV",
+   "ours": "does not ask it",
+   "for": [
+    "every run that ends in such a fault"
+   ],
+   "in": [
+    "engines.py"
+   ]
+  },
+  "X54": {
+   "example": "addss %xmm1, %xmm0",
+   "library": "0x7fc00002",
+   "judge": "0x7fc00001",
+   "ours": "does not ask it",
+   "for": [
+    "every run that combines two NaNs"
+   ],
+   "in": [
+    "engines.py"
+   ]
+  },
+  "X55": {
+   "example": "movl (%rdi), %eax",
+   "library": "0x5",
+   "judge": "SIGSEGV",
+   "ours": "does not ask it",
+   "for": [
+    "every run with an address from 2^52 on"
+   ],
+   "in": [
+    "engines.py"
+   ]
+  },
+  "X56": {
+   "example": "copy 32 bytes at once, or 4 bytes 8 times",
+   "library": "no answer",
+   "judge": "no",
+   "ours": "no",
+   "for": [
+    "every question that compares memory"
+   ],
+   "in": [
+    "aliasing.py"
+   ]
+  }
+ }
+}

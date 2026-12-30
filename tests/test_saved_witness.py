@@ -58,9 +58,9 @@ REFUSED = dict.fromkeys(COMMANDS, 1)
 UNREAD = REFUSED | {"replay": 3, "replay, on this processor": 3}
 
 
-def commands(folder, case=CASE):
+def commands(folder, case=CASE, file=WITNESS):
     """Run the five commands of the review, each as a new process."""
-    check, again = ("recheck", folder, "--case", case), ("replay", folder / WITNESS)
+    check, again = ("recheck", folder, "--case", case), ("replay", folder / file)
     return {
         "recheck, lifted again": ran(*check, "--regenerate"),
         "recheck, lifted again, on this processor": ran(*check, "--regenerate", "--native"),
@@ -310,13 +310,17 @@ def test_a4_a_row_that_no_run_can_leave_behind(tell, genuine, edited, side, chan
 # ------------------------------------------------------------------------- A5
 
 
-def doubled(folder, side, change=lambda saved: None):
+def doubled(folder, side, change=lambda saved: None, engine="native"):
     """Add the same input under another name, with a conflict, as an honest writer would have listed it."""
     saved = read(folder)
-    row = row_of(saved, "native", side)
-    row |= {"result": DISAGREES, "detail": "rax was 0x1 the first time and 0x0 the second time"}
-    row["conflict"] = {"between": "a run that nobody watched, and a watched one", "difference": row["detail"], "first": {}, "second": {}}
-    because = f"native contradicts itself about the {side} function: {row['detail']}"
+    row = row_of(saved, engine, side)
+    if engine == "native":
+        row |= {"result": DISAGREES, "detail": "rax was 0x1 the first time and 0x0 the second time"}
+        row["conflict"] = {"between": "a run that nobody watched, and a watched one", "difference": row["detail"], "first": {}, "second": {}}
+        because = f"native contradicts itself about the {side} function: {row['detail']}"
+    else:
+        row |= {"result": DISAGREES, "detail": "the return value is 0x1 when lifted and 0x0 here"}
+        because = f"the lifted code and {engine} disagree about the {side} function: {row['detail']}"
     saved |= {"test": "another-name", "confirmed": False, "not confirmed because": because, "replay": "aligncheck replay unconfirmed-1.json"}
     del saved["still open"]
     change(saved)

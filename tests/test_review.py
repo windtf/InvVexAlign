@@ -32,6 +32,7 @@ def test_the_section_says_what_the_record_says(name):
         assert review.complaints(finding, there, dict.fromkeys(there, review.PASSED)) == []
         assert f"On `{commit[:8]}`, {sum(end != review.PASSED for end in there.values())} of {len(there)} tests fail" in section
     assert f"make review FINDING={name}" in section
+    assert "at" not in finding or f"On `{finding['at'][:8]}` all pass." in section
     for commit in finding["repaired"]:
         assert f"`{commit[:7]}`" in section
     for control in finding["control"]:
@@ -40,16 +41,27 @@ def test_the_section_says_what_the_record_says(name):
 
 @pytest.mark.parametrize("name", PLAN)
 def test_the_commits_are_in_the_history(name):
-    for commit in (PLAN[name]["before"], *PLAN[name].get("also", []), *PLAN[name]["repaired"]):
+    finding = PLAN[name]
+    for commit in (finding["before"], *finding.get("also", []), *finding["repaired"], *([finding["at"]] if "at" in finding else [])):
         known = subprocess.run(["git", "-C", str(review.ROOT), "merge-base", "--is-ancestor", commit, "HEAD"], check=False)
         assert known.returncode == 0, f"{commit} is not in the history of this branch"
 
 
 @pytest.mark.parametrize("name", PLAN)
 def test_the_tests_of_the_record_are_still_there(name):
+    files = {}
     for test in RECORD[name]["on the old code"]:
         path, _, called = test.partition("::")
-        assert re.search(rf"^def {called.partition('[')[0]}\(", (review.ROOT / path).read_text(), re.MULTILINE), test
+        if path not in files:
+            files[path] = text(path, PLAN[name].get("at"))
+        assert re.search(rf"^def {called.partition('[')[0]}\(", files[path], re.MULTILINE), test
+
+
+def text(path, commit):
+    """A file as it is today, or as it was in a commit."""
+    if commit is None:
+        return (review.ROOT / path).read_text()
+    return subprocess.run(["git", "-C", str(review.ROOT), "show", f"{commit}:{path}"], capture_output=True, text=True, check=True).stdout
 
 
 def test_what_is_no_evidence():
@@ -60,7 +72,7 @@ def test_what_is_no_evidence():
     [only] = review.complaints(finding, dict.fromkeys(before, "passed"), after)
     assert only == "every test passes on the old code, too"
     [only] = review.complaints(finding, before, {**after, "t.py::fault[1]": "failure: accepted"})
-    assert only == "t.py::fault[1] does not pass today: failure: accepted"
+    assert only == "t.py::fault[1] does not pass with the repair: failure: accepted"
     [only] = review.complaints(finding, {**before, "t.py::genuine": "error: no module"}, after)
     assert only == "the control t.py::genuine fails on the old code: error: no module"
     [only] = review.complaints({"control": ["t.py::gen"]}, before, after)
@@ -78,14 +90,15 @@ def test_only_the_end_of_a_test_is_compared_with_the_record():
 
 def test_the_old_commits_get_what_they_need_of_a_newer_python(tmp_path, monkeypatch):
     """Without it their search would stop with a TypeError, and the tests would fail for that and not for the finding."""
-    needy = review.NEED_BATCHED
-    for commit in needy:
-        old = subprocess.run(["git", "-C", str(review.ROOT), "grep", "-c", "strict=False", commit, "--", "src/invexalign/search.py"], check=False)
-        assert old.returncode == 0
+    needy, all_of_them = review.NEED_BATCHED, set()
+    for finding in review.plan().values():
+        all_of_them |= {finding["before"], *finding.get("also", []), finding.get("at", finding["before"])}
+    calls = ["git", "-C", str(review.ROOT), "grep", "-q", "-E", r"batched\(.*strict="]
+    assert {commit for commit in all_of_them if subprocess.run([*calls, commit, "--", "src"], check=False).returncode == 0} == {*needy}
     monkeypatch.setattr(review.sys, "version_info", (3, 12, 3))
-    assert [review.added(commit) for commit in needy] == [{review.ADDED: review.BATCHED}] * 2 and review.added("0" * 64) == {}
+    assert [review.added(commit) for commit in needy] == [{review.ADDED: review.BATCHED}] * 3 and review.added("0" * 64) == {}
     monkeypatch.setattr(review.sys, "version_info", (3, 13, 0))
-    assert [review.added(commit) for commit in needy] == [{}, {}]
+    assert [review.added(commit) for commit in needy] == [{}] * 3
     (tmp_path / "sitecustomize.py").write_text(review.BATCHED)
     asked = "from itertools import batched; print(list(batched('abc', 2, strict=False)), list(batched('ab', 2, strict=True)))"
     done = subprocess.run([sys.executable, "-c", asked], env={"PYTHONPATH": str(tmp_path)}, capture_output=True, text=True, check=True)

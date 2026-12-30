@@ -9,8 +9,10 @@ lifted code has no part in this.
 Then the processor has its say. It can watch four bytes at a time, and report whether an
 instruction touched them. For every access, these are its first and its last byte, which
 have to be touched, and the bytes on both sides of it, which must not. In another run it
-only reports stores, so a load that also stores does not pass for a load. One thing stays
-unseen: a store that also loads what it is about to replace.
+only reports stores, so a load that also stores does not pass for a load. Two things stay
+unseen: a store that also loads what it is about to replace, and the load of the divisor
+if a division then has no result, because the processor says nothing about an instruction
+that it does not complete.
 
 The order is that of the instructions. One that loads and stores is said to load first.
 
@@ -34,11 +36,12 @@ import signal
 import struct
 import subprocess
 import time
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Collection, Mapping, Sequence
+from dataclasses import dataclass, replace
 from typing import Any
 
-from .instructions import x86_places
+from .instructions import NO_INDEX, x86_bit_number, x86_places
+from .isa import place, whole
 from .native import Area, Contradiction, Finished, Garbled, Unavailable, call, runner
 
 #: As many instructions as anybody waits for.
@@ -57,7 +60,8 @@ _DEBUG = 848
 _EXECUTION, _STORE, _TOUCH = 0, 1, 3
 #: The flag that makes the processor stop after each instruction.
 _TRAP = 0x100
-#: What uses memory without an operand that says so. Neither Capstone nor the processor would tell us that something is missing.
+#: What uses memory without an operand that says so (docs/exceptions.md, X37). Neither Capstone nor the processor would tell us that
+#: something is missing.
 _SILENT = frozenset(
     "clzero enter int int1 int3 into iret iretd iretq lcall maskmovdqu maskmovq monitor monitorx popf pushf retf retfq "
     "syscall sysenter sysexit sysret vmaskmovdqu xlatb".split()
@@ -89,6 +93,8 @@ class Step:
     address: int
     size: int
     accesses: tuple[Access, ...]
+    #: Whether the processor has completed it, and so has confirmed its accesses.
+    confirmed: bool = True
 
 
 def follow(
@@ -98,6 +104,8 @@ def follow(
     start: int,
     stop: int,
     *,
+    before: Collection[int] = (),
+    flags: int = 0,
     control: int | None = None,
     seconds: float = 20,
     first: Finished | None = None,
@@ -111,13 +119,13 @@ def follow(
     end = time.monotonic() + seconds
     runs: list[tuple[Finished, tuple[Step, ...]]] = []
     for number in itertools.count():
-        tracer = _Tracer(start, stop, number, end)
+        tracer = _Tracer(start, before or {stop}, number, end)
         try:
-            seen = call(isa, areas, registers, start, stop, control=control, seconds=seconds, tracer=tracer)
+            seen = call(isa, areas, registers, start, stop, before=before, flags=flags, control=control, seconds=seconds, tracer=tracer)
         except Garbled as problem:
             if first is None:
                 raise Untraceable(str(problem)) from problem
-            raise Contradiction(UNWATCHED_AND_WATCHED, first, str(problem), f"it returned the first time, and the second time {problem}") from problem
+            raise Contradiction(UNWATCHED_AND_WATCHED, first, str(problem), f"it {first.ended} the first time, and the second time {problem}") from problem
         except Unavailable as problem:
             raise Untraceable(str(problem)) from problem
         if seen.signal < 0:
@@ -145,14 +153,14 @@ def _told(step: Step | None) -> str:
     if step is None:
         return "not there"
     touched = ", ".join(f"{'a store' if writes else 'a load'} of {size} bytes at {address:#x}" for writes, address, size in step.accesses)
-    return f"the one at {step.address:#x} with {touched or 'no loads and stores'}"
+    return f"the one at {step.address:#x} with {touched or 'no loads and stores'}{'' if step.confirmed else ', which the processor did not complete'}"
 
 
 class _Tracer:
-    """Follows one process from the first instruction of the function until it returns."""
+    """Follows one process from the first instruction of the function until it reaches one to stop before, or a fault."""
 
-    def __init__(self, start: int, stop: int, number: int, end: float):
-        self.start, self.stop, self.end = start, stop, end
+    def __init__(self, start: int, stops: Collection[int], number: int, end: float):
+        self.start, self.stops, self.end = start, frozenset(stops), end
         #: Which of the questions about each instruction the processor gets this time, in groups of four, and how many groups there are.
         self.number, self.rounds = number, 1
         self.steps: list[Step] = []
@@ -186,7 +194,7 @@ class _Tracer:
                 SAID_AND_SEEN, {"breakpoint": hex(self.start)}, {"stopped at": hex(at)}, f"a breakpoint at {self.start:#x} stopped it at {at:#x}"
             )
         with open(f"/proc/{process.pid}/mem", "rb", buffering=0) as memory:
-            while (registers := _registers(process.pid))["rip"] != self.stop:
+            while (registers := _registers(process.pid))["rip"] not in self.stops:
                 if len(self.steps) == INSTRUCTIONS or (len(self.steps) % 256 == 0 and time.monotonic() > self.end):
                     raise Untraceable(f"it had not come back after {len(self.steps)} instructions")
                 at = registers["rip"]
@@ -200,6 +208,9 @@ class _Tracer:
                 if not (stopped_by := self._wait(process)):
                     return
                 if stopped_by != signal.SIGTRAP:
+                    # A division loads its operand before it finds out that there is no result. The rest stops before any access.
+                    loaded = tuple(access for access in step.accesses if not access[0]) if stopped_by == signal.SIGFPE else ()
+                    self.steps.append(replace(step, accesses=loaded, confirmed=False))
                     self._watch(process.pid, [])
                     _ptrace(_DETACH, process.pid, 0, stopped_by)
                     return
@@ -293,42 +304,44 @@ def accesses(instruction: Any, registers: Mapping[str, int]) -> list[Access]:
         raise Untraceable(f"nobody has said what {name!r} does to memory")
     if name in ("popfq", "pushfq"):  # the lifter does not accept them, so it has no account of them
         return [(False, stack, 8)] if name == "popfq" else [(True, stack - 8, 8)]
-    pops, loaded, stored = False, [], []
-    for place, size, loads, stores in x86_places(instruction):
-        if place is None:
-            pops = loads
+    popped, loaded, stored = 0, [], []
+    for where, size, loads, stores in x86_places(instruction):
+        if where is None:
+            popped = size * loads
             address = (registers["rbp"] if name == "leave" else stack) if loads else stack - size
         else:
             # A pop counts the stack pointer up before it uses it in an address.
-            address = _address(instruction, place, {**registers, "rsp": stack + 8} if pops else registers)
+            address = _address(instruction, where, {**registers, "rsp": stack + popped} if popped else registers)
         loaded += [(False, address, size)] * loads
         stored += [(True, address, size)] * stores
     return loaded + stored
 
 
-def _address(instruction: Any, place: Any, registers: Mapping[str, int]) -> int:
+def _address(instruction: Any, where: Any, registers: Mapping[str, int]) -> int:
     def value(number: int) -> int:
         name = instruction.reg_name(number) if number else None
-        if name in (None, "riz", "eiz"):
+        if name in NO_INDEX:
             return 0
         if name in ("rip", "eip"):
             return instruction.address + instruction.size
         return _general(name, registers)
 
-    address = value(place.base) + value(place.index) * place.scale + place.disp
+    address = value(where.base) + value(where.index) * where.scale + where.disp
+    if number := x86_bit_number(instruction):  # a signed one
+        size = instruction.operands[0].size
+        sign = 1 << 8 * size - 1
+        address += ((_general(number, registers) ^ sign) - sign) // (8 * size) * size
     address &= (1 << 8 * instruction.addr_size) - 1
-    segment = instruction.reg_name(place.segment) if place.segment else None
+    segment = instruction.reg_name(where.segment) if where.segment else None
     return (address + (registers[f"{segment}_base"] if segment in ("fs", "gs") else 0)) & _WORD
 
 
 def _general(name: str, registers: Mapping[str, int]) -> int:
-    """A general register, or the lower half of one."""
-    if name in registers:
-        return registers[name]
-    whole = f"r{name[1:]}" if name.startswith("e") else name.removesuffix("d")
-    if whole not in registers:
+    """A general register, or a part of one."""
+    if (all_of_it := whole("x86_64", name)) not in registers:
         raise Untraceable(f"an address depends on {name}")
-    return registers[whole] & 0xFFFFFFFF
+    (first, size), (start, _) = place("x86_64", name), place("x86_64", all_of_it)
+    return registers[all_of_it] >> 8 * (first - start) & (1 << 8 * size) - 1
 
 
 # ------------------------------------------------------------------- the kernel

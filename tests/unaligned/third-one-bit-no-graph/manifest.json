@@ -1,0 +1,20 @@
+{
+ "schema": 3,
+ "tool": "invexalign 0.1.0",
+ "case": "mix-one-bit",
+ "binaries": {
+  "left": "dd63a474b2cd1342150fce47271b15d0e5fc5e8a7e53a000e563fe7e50b1de52",
+  "right": "dd63a474b2cd1342150fce47271b15d0e5fc5e8a7e53a000e563fe7e50b1de52"
+ },
+ "files": {
+  "alignment.json": "242cfb770107f0b39aee428bf20bc3c822cfa59838492d9d32039c894a778c45",
+  "case.json": "31ce6c2d8c63dbe2ae8b62a254c474535b1590a2c6cf70f209d838ee041f68d8",
+  "functions/left.bin": "dd63a474b2cd1342150fce47271b15d0e5fc5e8a7e53a000e563fe7e50b1de52",
+  "functions/left.json": "6b48210400126229623d867b11fe32c4ba27ff772c9bab65909ca3107c4e84c5",
+  "functions/right.bin": "dd63a474b2cd1342150fce47271b15d0e5fc5e8a7e53a000e563fe7e50b1de52",
+  "functions/right.json": "9dbfd30b40e7f16032c4ecc523015330237f56719c9d52d75d513454593bdb66",
+  "obligations/entry-contract.smt2": "e2cbfff624315c91a039776d40997691328ea4ceb55b7cf5ab30e57f643accd5",
+  "obligations/index.json": "4d34270b79229f62a1d92080a593f7b3d243bc72f6588b07b891dd02d3568214",
+  "result.json": "0ce73e4739a7c02b7d8418f5b0b5daf60c6235f66670f688e43ff7cda4732a22"
+ }
+}
