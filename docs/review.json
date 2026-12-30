@@ -1575,5 +1575,27 @@
    "tests/test_saved_answers_elsewhere.py::test_c5_a_check_names_the_comparison_whose_file_the_branch_lacks": "failure: AssertionError: candidate: the series m4, published in commit 68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65: 1 comparisons asked for, 1 attempts known 1fc795b7074829d793c85",
    "tests/test_saved_answers_elsewhere.py::test_the_ledger_is_the_one_that_the_review_names": "passed"
   }
+ },
+ "B-CLAIM": {
+  "before": "1f89bfed344d86586c7e66376627196df9ac6395c0a87d4d157188956ceab2f8",
+  "on the old code": {
+   "tests/test_saved_claim.py::test_b_a_decision_reads_no_other_saved_answer": "passed",
+   "tests/test_saved_claim.py::test_b_no_saved_answer_turns_a_smaller_proof_into_the_theorem[about_the_new_file-the audit]": "failure: AssertionError: 20261230T152714Z-s000-gcc-narrow counts, and it says nothing about a count of 15 assert (None is None and True and '1 of 1' not in 'candidate: ... are settled' + where None = ",
+   "tests/test_saved_claim.py::test_b_no_saved_answer_turns_a_smaller_proof_into_the_theorem[about_the_new_file-the decision that all share]": "failure: AssertionError: 20261230T152714Z-s000-gcc-narrow counts, and it says nothing about a count of 15 assert ('20261230T152714Z-s000-gcc-narrow' is None) + where '20261230T152714Z-s000-gcc-narrow'",
+   "tests/test_saved_claim.py::test_b_no_saved_answer_turns_a_smaller_proof_into_the_theorem[about_the_new_file-the plan of the next runs]": "failure: AssertionError: 20261230T152714Z-s000-gcc-narrow counts, and it says nothing about a count of 15 assert ('20261230T152714Z-s000-gcc-narrow' is None) + where '20261230T152714Z-s000-gcc-narrow'",
+   "tests/test_saved_claim.py::test_b_no_saved_answer_turns_a_smaller_proof_into_the_theorem[about_the_new_file-the report]": "failure: AssertionError: 20261230T152714Z-s000-gcc-narrow counts, and it says nothing about a count of 15 assert ('20261230T152714Z-s000-gcc-narrow' is None) + where '20261230T152714Z-s000-gcc-narrow'",
+   "tests/test_saved_claim.py::test_b_no_saved_answer_turns_a_smaller_proof_into_the_theorem[about_the_new_file-the start of the next run]": "failure: AssertionError: 20261230T152714Z-s000-gcc-narrow counts, and it says nothing about a count of 15 assert ('20261230T152714Z-s000-gcc-narrow' is None) + where '20261230T152714Z-s000-gcc-narrow'",
+   "tests/test_saved_claim.py::test_b_no_saved_answer_turns_a_smaller_proof_into_the_theorem[made_up-the audit]": "failure: AssertionError: 20261230T152714Z-s000-gcc-narrow counts, and it says nothing about a count of 15 assert (None is None and True and '1 of 1' not in 'candidate: ... are settled' + where None = ",
+   "tests/test_saved_claim.py::test_b_no_saved_answer_turns_a_smaller_proof_into_the_theorem[made_up-the decision that all share]": "failure: AssertionError: 20261230T152714Z-s000-gcc-narrow counts, and it says nothing about a count of 15 assert ('20261230T152714Z-s000-gcc-narrow' is None) + where '20261230T152714Z-s000-gcc-narrow'",
+   "tests/test_saved_claim.py::test_b_no_saved_answer_turns_a_smaller_proof_into_the_theorem[made_up-the plan of the next runs]": "failure: AssertionError: 20261230T152714Z-s000-gcc-narrow counts, and it says nothing about a count of 15 assert ('20261230T152714Z-s000-gcc-narrow' is None) + where '20261230T152714Z-s000-gcc-narrow'",
+   "tests/test_saved_claim.py::test_b_no_saved_answer_turns_a_smaller_proof_into_the_theorem[made_up-the report]": "failure: AssertionError: 20261230T152714Z-s000-gcc-narrow counts, and it says nothing about a count of 15 assert ('20261230T152714Z-s000-gcc-narrow' is None) + where '20261230T152714Z-s000-gcc-narrow'",
+   "tests/test_saved_claim.py::test_b_no_saved_answer_turns_a_smaller_proof_into_the_theorem[made_up-the start of the next run]": "failure: AssertionError: 20261230T152714Z-s000-gcc-narrow counts, and it says nothing about a count of 15 assert ('20261230T152714Z-s000-gcc-narrow' is None) + where '20261230T152714Z-s000-gcc-narrow'",
+   "tests/test_saved_claim.py::test_b_the_record_of_a_check_says_whether_the_claim_follows": "failure: AssertionError: assert {'control': [... a proof': []} == {'control': [... a proof': []} Omitting 2 identical items, use -vv to show Differing items: {'control': [None]} != {'control': ['follo",
+   "tests/test_saved_claim.py::test_b_the_solver_says_yes_again_for_the_real_case_file[the audit]": "passed",
+   "tests/test_saved_claim.py::test_b_the_solver_says_yes_again_for_the_real_case_file[the decision that all share]": "passed",
+   "tests/test_saved_claim.py::test_b_the_solver_says_yes_again_for_the_real_case_file[the plan of the next runs]": "passed",
+   "tests/test_saved_claim.py::test_b_the_solver_says_yes_again_for_the_real_case_file[the report]": "passed",
+   "tests/test_saved_claim.py::test_b_the_solver_says_yes_again_for_the_real_case_file[the start of the next run]": "passed"
+  }
  }
 }

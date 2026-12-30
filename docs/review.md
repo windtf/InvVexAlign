@@ -1,6 +1,6 @@
 # The reviews of PRs 1 to 4
 
-The first review found nine faults, R1 to R9, and the second one found three more, R10 to R12. The third one found three records that were believed too easily, and calls them A, B and C. A follow-up found two more ways past the repair of A. They belong to row A5 of that review, so this page calls them A5. It says for each one what was wrong, what holds now, and which evidence there is. A finding has its section here once its repair is in this branch. The second review also speaks of what PR 4 adds, such as AVX, signals and packed files on another branch. So R10, R11 and R12 have a second section each, `R10-M4` to `R12-M4`, and there the old commit is the PR 4 that was reviewed.
+The first review found nine faults, R1 to R9, and the second one found three more, R10 to R12. The third one found three records that were believed too easily, and calls them A, B and C. A follow-up found two more ways past the repair of A. They belong to row A5 of that review, so this page calls them A5. It says for each one what was wrong, what holds now, and which evidence there is. A finding has its section here once its repair is in this branch. The second review also speaks of what PR 4 adds, such as AVX, signals and packed files on another branch. So R10, R11 and R12 have a second section each, `R10-M4` to `R12-M4`, and there the old commit is the PR 4 that was reviewed. The last fault on this page, `B-CLAIM`, is in no review. It turned up when we looked in PR 4 for more faults like B.
 
 `make review` repeats the evidence. For each finding it unpacks two commits, the one that had the fault and one with the repair. It puts the tests of the second into the first, and runs them in both. [review.toml](review.toml) names the commits, the tests and the files that the old commit needs to run them. [review.json](review.json) keeps how each test ended on the old code, with its complaint. A *control* is a genuine case that has to pass on both sides. It shows that the others fail because of the finding, and not because they cannot run there. For each test and each parameter, `runs/review/` then says what was changed and what was not, what each side did, what was expected, and which control goes with it.
 
@@ -243,7 +243,7 @@ The controls are `test_r11_1_a_real_difference_is_confirmed`, `test_r11_1_the_co
 - Each run is in two records that `collect` never rewrites. It gets a line in a log before it starts. And once it is published, a pinned inventory has its outcome, the digest of its packed file, and the commit that has this file. The two series that were published before, `m3` and `m3b`, have an inventory as well.
 - `collect` only adds runs. If one is gone, or if one name stands for two different runs, it says which one and leaves the ledger alone.
 - `check` wants every run in the inventory and an answer to every comparison that the series was asked. It names what is missing or different, and fails. Before that it prints the digests of the records that it goes by, so a reader can compare them with a list of their own.
-- One function decides which runs count: `standing` in `parity/candidate.py`. The report, the score, `--pending` and the Make commands ask it. The four scripts that judge, keep and count the runs belong to the rules, so a change in one of them calls for a new check.
+- One function decides which runs count: `standing` in `parity/candidate.py`. The report, the score, `--pending` and the Make commands ask it. The scripts that judge, keep and count the runs belong to the rules, so a change in one of them calls for a new check.
 - `plan.toml` names the current series. If the tool, a limit, a contract or a program is another one than the series was frozen for, none of its runs counts. A new series begins, and a run for the old one is refused. Before, such a run became a trial, which nothing reports.
 - The version that checks a run can be a later one than the version that made it. The record of such a check names both, and nothing old is rewritten. The run still counts only for the version that made it. The next check wants every word and every number in the record to come out again. The report believed such a record at first. That was finding [B](#b-a-saved-answer-earns-credit-and-keeps-a-comparison-from-running) of the next review.
 
@@ -500,10 +500,26 @@ That hides nothing. On `f344b72e` the script prints the same words with this hel
 
 The packed files of the large series are on a branch of their own. So a check can have the files of one comparison and not those of another. It names the one that it could not look at, and fails. If somebody asks for a single comparison, only the files of that one have to be there.
 
-`parity/transfer.json`, which has the authors' claims, belongs to the rules here. If it or another file of the rules is missing, their digest says so, and then no record of an earlier check fits. The script of the third review makes a checkout without that file, and finds none of the three faults there.
+`parity/transfer.json`, which has the solver's answers about the case files, belongs to the rules here. If it or another file of the rules is missing, their digest says so, and then no record of an earlier check fits. The script of the third review makes a small checkout, without that file and without `transfer.py`, which asks the solver. The judge does without both as long as there is no proof, and no proof counts there. The script finds none of the three faults.
 
 **Evidence.** The merge `b1b69a7`. On `d5bedb82`, 2 of 5 tests fail. `test_b2_no_record_closes_an_open_claim` edits the record of `s122-llvm`, and there both the decision and the report repeat the edit. `test_c5_a_check_names_the_comparison_whose_file_the_branch_lacks` takes the file of one comparison away from the branch. The old check named it and failed, as it should. But it also failed when somebody asked for the other comparison alone, because it wanted the files of the whole series.
 
 The other three pass on both sides and are controls. In `test_b5_a_record_is_no_substitute_for_evidence_that_nobody_can_get`, the old decision looked for the packed file first, and gave no credit without it, whatever the record said. In `test_c1_a_check_without_any_evidence_names_all_64_comparisons`, the old check named every run whose file it could not get. And `test_the_ledger_is_the_one_that_the_review_names` makes sure that all of them work with the published files.
 
     make review FINDING=B-M4
+
+## B-CLAIM: A saved answer about a case file gives credit
+
+**What was wrong.** A proof can be right and still show less than the authors claim. Its case file may leave out some inputs, or a result. So `transfer.py` asks the solver, for each of the 59 case files, whether the authors' claim follows from a proof for it. The answers stand in `parity/transfer.json`, and a run counts only with a yes there. But that yes was also enough. Nobody asked the solver again, except `make parity-prepare` and `make parity-recheck`.
+
+Take a case file that leaves out a count of 15. The proof for it is right, and the saved answer says that it shows too little. If somebody turned this answer into a yes, and then had the runs checked by the rules with the new answer, the proof got the credit of the theorem. The shared decision chose it, the report counted it, the audit called the series settled, and `--pending` no longer named the comparison.
+
+**What holds now.** Whoever judges a proof also asks the solver whether the authors' claim follows from it. The question is about the two functions and the contract in the evidence, and the answer lives in the process that asked, like the results of the two checks. For the 59 proofs of the series `m4c` this takes 18 seconds in all, and every one of them shows the whole claim. The record of a check in `validated/` has a line that says so.
+
+`transfer.json` can still keep a run from counting. Its yes gives no credit. If it says yes and the solver says no, every command names the run, and says what its proof leaves out.
+
+A test also lists every file that a decision opens. Two of them hold saved answers: `transfer.json`, and the record of the checks. Both have tests here which show that a yes in them gives no credit. If a decision ever opens a file that is not on the list, the test fails.
+
+**Evidence.** Commit `031d813`. On `1f89bfed`, 11 of 17 tests fail. In ten of them somebody edits the saved answer about the smaller case file, in one of two ways, and one of the five consumers gives the credit. The last one looks for the solver's answer in the record of a check, and finds none. The controls are `test_b_the_solver_says_yes_again_for_the_real_case_file`, where the same edit is about the real case file and the run counts as before, and `test_b_a_decision_reads_no_other_saved_answer`.
+
+    make review FINDING=B-CLAIM

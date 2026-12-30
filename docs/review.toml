@@ -469,3 +469,17 @@ control = [
     "tests/test_saved_answers_elsewhere.py::test_b5_a_record_is_no_substitute_for_evidence_that_nobody_can_get",
     "tests/test_saved_answers_elsewhere.py::test_c1_a_check_without_any_evidence_names_all_64_comparisons",
 ]
+
+[B-CLAIM]
+title = "A saved answer about a case file gives credit"
+before = "1f89bfed344d86586c7e66376627196df9ac6395c0a87d4d157188956ceab2f8"
+repaired = ["031d813f9fe533435a00e433aa41d7958cbafd9157318f86090d0c3a2e50c7e4"]
+tests = ["tests/test_saved_claim.py"]
+take = [
+    "tests/test_saved_claim.py", "tests/test_saved_answers.py", "tests/witness",
+    "tests/test_r12.py", "tests/disposable.py", "tests/contrary.py", "tests/records.py", "tests/telling.py", "tests/spying", "tests/unaligned",
+]
+control = [
+    "tests/test_saved_claim.py::test_b_the_solver_says_yes_again_for_the_real_case_file",
+    "tests/test_saved_claim.py::test_b_a_decision_reads_no_other_saved_answer",
+]
