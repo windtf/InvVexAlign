@@ -34,7 +34,8 @@ The conditions are in [acceptance.toml](../parity/acceptance.toml), each with th
 12,000,000 KiB of address space. *Close to its memory limit* means that it crashed there without a reason, so the limit is only a guess.
 *Before* is InvVexAlign at the start of this work. *Fixed arrays* means that its contracts had no way to speak of several arrays
 at fixed addresses, and *reads anywhere* that they only allowed reads from a buffer.
-*Now* is the present version. A proof counts if it is automatic, and if two fresh checks accept it.
+*Now* is the present version. A proof counts if it is automatic, if two fresh checks accept it, and if the solver has just said that
+the authors' claim follows from it.
 
 The last two columns are claims of our own, and no theorem of the paper makes them. *Memory* says that every access stays in the memory
 that the contract names, and that nothing faults. *Return* says that both functions return. *Open* is the number of obligations without
@@ -189,42 +190,42 @@ These runs belong to earlier series. Since then the tool or its plan has changed
 said* is only what the run itself put on record on that day. *Today's check* comes from two new processes with today's rules, which started from the
 packed file when this page was written.
 
-**`m3`**, run by commit d9bf3bb2a977, published in 61b8c05b7389. Checked again on 2026-12-30 by commit 8d4584b5c5c1, with the rules 4da5bff38996.
+**`m3`**, run by commit d9bf3bb2a977, published in 61b8c05b7389. Checked again on 2026-12-30 by commit f0c6650ce392, with the rules 8a503105175d.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
 | `20261229T105418Z-s000-gcc-wrong-lane-m3` | DIFFERENT | holds, DIFFERENT |
 | `20261229T105428Z-s000-gcc-m3` | EQUIVALENT | holds, EQUIVALENT |
 
-**`m3b`**, run by commit e786493ff5f2, published in 61b8c05b7389. Checked again on 2026-12-30 by commit 8d4584b5c5c1, with the rules 4da5bff38996.
+**`m3b`**, run by commit e786493ff5f2, published in 61b8c05b7389. Checked again on 2026-12-30 by commit f0c6650ce392, with the rules 8a503105175d.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
 | `20261229T123341Z-s000-gcc-wrong-lane-m3b` | DIFFERENT | holds, DIFFERENT |
 | `20261229T123357Z-s000-gcc-m3b` | EQUIVALENT | holds, EQUIVALENT |
 
-**`m3c`**, run by commit f67422f6f1df, published in 28a84674bb5d. Checked again on 2026-12-30 by commit 8d4584b5c5c1, with the rules 4da5bff38996.
+**`m3c`**, run by commit f67422f6f1df, published in 28a84674bb5d. Checked again on 2026-12-30 by commit f0c6650ce392, with the rules 8a503105175d.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
 | `20261229T211708Z-s000-gcc-m3c` | EQUIVALENT | holds, EQUIVALENT |
 | `20261229T211723Z-s000-gcc-wrong-lane-m3c` | DIFFERENT | holds, DIFFERENT |
 
-**`m3d`**, run by commit d4869922e802, published in ba62ca39fafe. Checked again on 2026-12-30 by commit 8d4584b5c5c1, with the rules 4da5bff38996.
+**`m3d`**, run by commit d4869922e802, published in ba62ca39fafe. Checked again on 2026-12-30 by commit f0c6650ce392, with the rules 8a503105175d.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
 | `20261230T081658Z-s000-gcc-m3d` | EQUIVALENT | holds, EQUIVALENT |
 | `20261230T081710Z-s000-gcc-wrong-lane-m3d` | DIFFERENT | holds, DIFFERENT |
 
-**`m3e`**, run by commit 2acc7b68ef07, published in 1f829e62d562. Checked again on 2026-12-30 by commit 8d4584b5c5c1, with the rules 4da5bff38996.
+**`m3e`**, run by commit 2acc7b68ef07, published in 1f829e62d562. Checked again on 2026-12-30 by commit f0c6650ce392, with the rules 8a503105175d.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
 | `20261230T102224Z-s000-gcc-m3e` | EQUIVALENT | holds, EQUIVALENT |
 | `20261230T102242Z-s000-gcc-wrong-lane-m3e` | DIFFERENT | holds, DIFFERENT |
 
-**`m4`**, run by commit 80d92fc96523, published in 68883db19e65. Checked again on 2026-12-30 by commit 8d4584b5c5c1, with the rules 4da5bff38996.
+**`m4`**, run by commit 80d92fc96523, published in 68883db19e65. Checked again on 2026-12-30 by commit f0c6650ce392, with the rules 8a503105175d.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
@@ -293,7 +294,7 @@ packed file when this page was written.
 | `20261229T151649Z-vdotr-llvm-sum-m4` | EQUIVALENT | holds, EQUIVALENT |
 | `20261229T151659Z-vdotr-llvm-wrong-sum-m4` | DIFFERENT | holds, DIFFERENT |
 
-**`m4b`**, run by commit 470a692a2612, published in 4883d36d24bd. Checked again on 2026-12-30 by commit 8d4584b5c5c1, with the rules 4da5bff38996.
+**`m4b`**, run by commit 470a692a2612, published in 4883d36d24bd. Checked again on 2026-12-30 by commit f0c6650ce392, with the rules 8a503105175d.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
