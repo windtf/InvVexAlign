@@ -169,7 +169,7 @@ control = [
 [A]
 title = "A saved run can contradict the difference that it should confirm"
 before = "15078a081df42a4841ec1b334b2ec5ac5a62b245f91c2490aa5c47d0dbb4cf42"
-repaired = ["76938e7c68ec1d65404a3643196a6d420a69f325a614dc3e1fe46f9d2717824c"]
+repaired = ["76938e7c68ec1d65404a3643196a6d420a69f325a614dc3e1fe46f9d2717824c", "6c89342938f999b615adadef1ef9d10dccf0b9e20ee42b2762f330e9bea13cf5"]
 tests = ["tests/test_saved_witness.py"]
 take = ["tests/test_saved_witness.py", "tests/witness"]
 control = [
