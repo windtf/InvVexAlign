@@ -60,7 +60,7 @@ OTHERS = {
 def genuine(tmp_path_factory):
     """A run of the real comparison, which counts."""
     work = tmp_path_factory.mktemp("candidate")
-    return candidate.attempt(ASKED, "standard", candidate.chosen(series.TRIAL), work, lambda _: None)
+    return candidate.attempt(ASKED, "standard", candidate.chosen(series.TRIAL), candidate.Places(work=work), lambda _: None)
 
 
 @pytest.fixture(scope="module")
@@ -102,7 +102,7 @@ def passed_off(genuine, evidence, target):
 def judged(forger):
     """What the judge says about a forged attempt, and whether the comparison counts as settled."""
     work, frozen = forger.folder.parents[1], candidate.chosen(series.TRIAL)
-    answer = candidate.judged(forger.folder, frozen, work)
+    answer = candidate.judged(forger.folder, frozen, candidate.Places(work=work))
     assert candidate.decision(ASKED, frozen, [(forger.folder.name, "standard", answer)])["counts"] == (
         forger.folder.name if judge.counts(answer, frozen["comparisons"][ASKED]) else None
     )
