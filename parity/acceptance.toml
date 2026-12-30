@@ -2059,8 +2059,8 @@ gate = "R"
 due = "M1"
 needs = "docs/parity.md and report.json come from the same records, are up to date, and tell attempts apart from proofs and from pending runs."
 checks = [
-    "tests/test_parity.py::test_the_report_is_up_to_date",
     "tests/test_parity_report.py",
+    "tests/test_parity_report.py::test_the_report_is_up_to_date",
     "tests/test_parity_candidate.py::test_an_entry_holds_only_for_the_tool_the_record_and_the_rules_that_it_was_judged_by",
 ]
 

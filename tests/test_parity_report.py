@@ -324,3 +324,8 @@ def test_an_answer_to_another_question_is_never_shown_as_the_answer():
 def test_a_stale_file_is_noticed(tmp_path, monkeypatch):
     monkeypatch.setattr(report, "texts", lambda: {report.PAGE: report.PAGE.read_text(), report.DATA: json.dumps({"schema": 2})})
     assert report.stale() == ["parity/report.json"]
+
+
+def test_the_report_is_up_to_date():
+    """This judges every published run once more, so it takes minutes."""
+    assert report.stale() == []

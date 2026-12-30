@@ -23,8 +23,6 @@ def _group(item) -> str:
     case = item.callspec.id if hasattr(item, "callspec") else item.name
     if file == "test_instructions":  # it takes a while to open the samples of an ISA, so one process gets many
         return f"{case.partition('-')[0]}-{zlib.crc32(case.encode()) % 8}"
-    if case == "test_the_report_is_up_to_date":  # to judge every published run takes minutes, and one process does it only once
-        return "test_parity_report"
     return f"{file}-{case}" if file in SPLIT else file
 
 
