@@ -131,7 +131,7 @@ def disorder(saved: Mapping) -> Iterator[str]:
             yield f"{where} says that it agrees, but {wrong}"
 
 
-def unlike(output: object, wanted: Mapping) -> str:
+def unlike(output: object, wanted: Mapping, whose: str = "the output of the function") -> str:
     """The first place where an output, as :func:`shown` writes it, is not the one that it should be."""
     if not isinstance(output, Mapping):
         return "it has no output"
@@ -142,7 +142,7 @@ def unlike(output: object, wanted: Mapping) -> str:
             return f"its output has {name!r}, which the function did not leave behind"
         if output[name] != wanted[name]:
             what, here, there = _apart(name, output[name], wanted[name])
-            return f"{what} is {here} in its output, and {there} in the output of the function"
+            return f"{what} is {here} in its output, and {there} in {whose}"
     return ""
 
 
