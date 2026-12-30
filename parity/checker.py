@@ -16,8 +16,9 @@ was cut off, by a restart of the machine for example, is packed too. It has no a
 not count, and everybody can see that it happened.
 
 Which launch a pack is of, the request inside it says. Its file has to have the same name, and no
-two packs may be of one launch. Nobody could tell which of the two is the right one. So every
-command stops before it uses any of them, and names the files.
+two packs may be of one launch. Nobody could tell which of the two is the right one. So collect,
+check, publish and run look at this first. If it is wrong anywhere, they stop, change nothing, and
+name the files.
 
 The packs cannot say which ones are missing. That is what attempts/published.json is for. It names every
 launch that was published, how it ended, and the digest of its pack, and frozen.json has the digest of the
