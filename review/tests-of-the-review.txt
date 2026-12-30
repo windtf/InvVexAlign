@@ -1,0 +1,93 @@
+
+IDENTITY_READERS = ("ledger", "collect", "check", "publish", "pending", "report")
+IDENTITY_CASES = (
+    "conflict-first",
+    "conflict-last",
+    "identical",
+    "unpublished",
+    "renamed",
+    "neither-name-matches",
+    "early",
+    "interrupted",
+)
+
+
+def identity_files(folder):
+    return {path.relative_to(folder): path.read_bytes() for path in folder.rglob("*") if path.is_file()}
+
+
+def identity_input(packs, case):
+    original_id = {"early": EARLY, "interrupted": CUT_OFF}.get(case, THREE[1])
+    if case == "unpublished":
+        original_id = "20270101T000001Z-paper_example-main"
+        (packs / f"{original_id}.tar.xz").write_bytes(named(original_id))
+        assert original_id not in checker.published()
+    original = packs / f"{original_id}.tar.xz"
+    earlier = packs / "20261228T100001Z-paper_example-main.tar.xz"
+    later = packs / "20270102T000001Z-paper_example-main.tar.xz"
+    assert earlier.name < original.name < later.name
+    if case == "renamed":
+        original.rename(earlier)
+        return "archive filename mismatch", original_id, original.name, earlier.name
+    copy = later if case == "conflict-last" else earlier
+    if case in ("conflict-first", "conflict-last"):
+        conflicting = with_log(LOG.replace("Equivalent: yes", "Equivalent: no"))
+        assert json.loads(conflicting["request.json"])["attempt"] == original_id
+        assert checker.judge(conflicting)["answer"] == "not_proved"
+        assert checker.published()[original_id]["answer"] == "equivalent"
+        copy.write_bytes(checker.pack(conflicting))
+    else:
+        copy.write_bytes(original.read_bytes())
+    if case == "neither-name-matches":
+        original = original.rename(later)
+    return "duplicate attempt ID", original_id, original.name, copy.name
+
+
+@pytest.mark.parametrize("reader", IDENTITY_READERS)
+@pytest.mark.parametrize("case", IDENTITY_CASES)
+@pytest.mark.parametrize("rebuild", [True, False], ids=["rebuilt", "untouched"])
+def test_archive_identity(small, monkeypatch, reader, case, rebuild):
+    reason, attempt, first, second = identity_input(small, case)
+    if rebuild:
+        rewrite(small)
+    before = identity_files(small.parent)
+
+    def unexpected_work(*args, **kwargs):
+        pytest.fail("Started a launch or candidate evaluation before rejecting bad archives")
+
+    monkeypatch.setattr(checker, "launch", unexpected_work)
+    monkeypatch.setattr(report, "series_now", unexpected_work)
+    try:
+        with pytest.raises(SystemExit) as stopped:
+            if reader == "ledger":
+                checker.ledger()
+            elif reader == "report":
+                report.data()
+            elif reader == "pending":
+                said("run", "--pending")
+            else:
+                said(reader)
+    finally:
+        assert identity_files(small.parent) == before
+    message = str(stopped.value.code)
+    assert isinstance(stopped.value.code, str)
+    assert all(part in message for part in (reason, attempt, first, second)), message
+
+
+def test_archive_identity_valid_retry(small):
+    original = checker.published()
+    retry = "20270101T000001Z-paper_example-main"
+    (small / f"{retry}.tar.xz").write_bytes(named(retry))
+    assert said("collect") == 0
+    assert said("check") == 1
+    assert said("publish") == 0
+    assert said("check") == 0
+    current = checker.published()
+    assert set(current) == set(original) | {retry}
+    assert {key: current[key] for key in original} == original
+    ledger = checker.ledger()
+    assert sorted(row["attempt"] for row in ledger["attempts"]) == sorted(current)
+    assert ledger["summary"]["main"]["paper_example"]["attempt"] == THREE[1]
+    row = next(row for row in report.rows(ledger, {"attempts": []}) if row["id"] == "paper_example")
+    assert row["reference"]["attempt"] == THREE[1]
+    assert row["reference"]["answer"] == "equivalent"

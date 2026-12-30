@@ -1,4 +1,0 @@
-python3 -m venv .venv
-.venv/bin/python -m pip install --quiet --disable-pip-version-check --require-hashes --requirement requirements.lock
-.venv/bin/python -m pip install --quiet --disable-pip-version-check --no-deps --no-build-isolation --editable .
-Bitwuzla 0.11.1 installed at /tmp/work/review2/clean/pr5/work/import/repo/.tools/bitwuzla/bin/bitwuzla

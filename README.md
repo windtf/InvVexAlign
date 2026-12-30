@@ -1,109 +1,82 @@
-# PR 5 at `7c97046b`: the logs
+# PR 5 at `e0bf1912`: the evidence for the review of `7c97046b`
 
-Everything here is about PR 5, *Run the authors' own checker on all 59 comparisons, and pin the list of its launches*:
+The review found that two archives could claim one launch of the authors' checker, and that each table then counted another one of the two. This page has what the review asks for.
 
 | | |
 | --- | --- |
-| Commit | `7c97046bed7c1447b70b3f9ccc5f9188cf43d299cdb64ae1541de578263f60ee` |
-| Base | `3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34`, the head of PR 4 |
-| Checkout | a new clone from GitHub for each job, with no changed or extra file before the first step. After the last step, `docs/benchmark.md` differs in the job `original-40`, where `make report` wrote down the times of its own run. So do the eight files of `parity/validated` in the job `records`, which made its own record of each check. They differ from the committed ones only in the commit that checked and in the time |
+| Fixed commit | [`e0bf1912f2059a83971deb7df9d860e94017d0f0da36786723a07e1b9154f7c6`](https://github.com/windtf/InvVexAlign/commit/e0bf1912f2059a83971deb7df9d860e94017d0f0da36786723a07e1b9154f7c6) |
+| The repair | [`d4259b942f47d713d2292bfd08053a30310ca88cb4ac5740d23468912dc1762b`](https://github.com/windtf/InvVexAlign/commit/d4259b942f47d713d2292bfd08053a30310ca88cb4ac5740d23468912dc1762b). Two commits follow. The first writes the finding down. The second makes a few sentences exact, and adds five of the new tests to the list of conditions. Neither changes what the code does |
+| Reviewed commit | [`7c97046bed7c1447b70b3f9ccc5f9188cf43d299cdb64ae1541de578263f60ee`](https://github.com/windtf/InvVexAlign/commit/7c97046bed7c1447b70b3f9ccc5f9188cf43d299cdb64ae1541de578263f60ee) |
+| Where it ran | a new Ubuntu 24.04 container with a new clone from GitHub, after `make setup`. The runs of our own tool came with `make parity-fetch` |
 
-**The whole workflow passes on this commit.** The verifier is the one of PR 4: no file in `src/` differs. New are the last 15 runs of the authors' own checker, and a pinned list of all 76 launches of it.
+**On the reviewed commit, 96 of the 97 tests fail, and the valid retry passes. On the fixed commit all 97 pass. All four commands end with status 0.**
 
-| What was asked for | What came out | Log |
+| What the review asks for | What came out | Log |
 | --- | --- | --- |
-| Setup, Appendix A, fixtures, lint | all end with status 0 | [final](#final) |
-| All tests | 6,019 ran, 6,019 passed, none was skipped. 4,142 seconds | [log](final/logs/verify/06-test.log), [each test with its time](final/tests.json), [JUnit](final/tests.xml), [the names that pytest collects](final/logs/verify/10-the-names-of-all-tests.log) |
-| Each extra package in an environment of its own | status 0 | [log](final/logs/verify/07-try-each-extra-in-an-environment-of-its-own.log) |
-| The demonstration of the tool | status 0 | [log](final/logs/verify/08-run-the-demonstration.log) |
-| The new and the committed bit-flip proofs, checked on a second system that has only Python and the solver | all four are accepted: 119, 89, 101 and 77 obligations hold | [log](final/logs/recheck/02-check-the-saved-proofs-again.log) |
-| Every launch of the authors' checker, judged again from its sealed record, and held against the ledger and the pinned list | 76 launches, 59 of the 59 comparisons attempted, none pending | [log](final/logs/import/06-every-launch-of-the-authors-checker-judged-again-from-its-se.log) |
-| All 202 published runs of this tool, judged afresh | all hold, as in PR 4 | [log](final/logs/records/06-every-published-run-unpacked-judged-afresh-and-held-against-.log) |
-| The project's own 40 cases | compared name by name, 40 of 40 give the outcome that they gave before this work | [log](final/logs/original-40/04-compare-their-outcomes-name-by-name-with-those-from-before-t.log) |
-| The import made again, P01 to P06, and the 59 comparisons with the tool as it was before | no difference | [import](final/logs/import/03-make-the-import-again-build-the-programs-again-with-the-old-.log) |
+| The block with the tests, unchanged | 93 lines, SHA-256 `48e9c71052fb921fa96b4d762a06817159a8961d7c7a1d01d784fece204a894c` | [check](review/logs/attempt-ids/03-the-tests-of-the-review-are-in-the-file-byte-for-byte-as-the.log), [the block](review/tests-of-the-review.txt) |
+| Before: `python -m pytest -vv tests/test_parity_checker.py -k archive_identity` on `7c97046b` | 96 failed, 1 passed. Exit status 1 | [log](review/logs/attempt-ids/04-before-the-97-tests-of-the-review-on-7c97046b-in-a-checkout-.log), [JUnit](review/before.xml) |
+| After: the same command on `e0bf1912` | 97 passed. Exit status 0 | [log](review/logs/attempt-ids/05-after-the-same-97-tests-on-this-commit.log), [JUnit](review/after.xml) |
+| `python -m pytest -q tests/test_parity_checker.py tests/test_parity_report.py` | 224 tests, and all pass. The log has a dot for each, because the project's settings add a second `-q`. Exit status 0 | [log](review/logs/attempt-ids/07-1-python-m-pytest-q-tests-test-parity-checker-py-tests-test-.log) |
+| `python parity/checker.py check` | `checker: main series, 59 of 59 attempted, 0 pending`. Exit status 0 | [log](review/logs/attempt-ids/08-2-python-parity-checker-py-check.log) |
+| `python parity/report.py --check` | `report: up to date`. Exit status 0 | [log](review/logs/attempt-ids/09-3-python-parity-report-py-check.log) |
+| `git diff --exit-code 7c97046b… HEAD -- parity/attempts parity/frozen.json parity/report.json docs/parity.md` | no difference. Exit status 0 | [log](review/logs/attempt-ids/10-4-git-diff-exit-code-from-the-reviewed-commit-to-this-one-fo.log) |
+| 76 different launch IDs, 59 counted comparisons, nothing pending, three proofs, and the other 56 outcomes as reviewed | 76 archives, 76 different launches inside. 59 counted, 0 pending, proved: aplas17, paper_example, strlen. The other 56 are as in the reviewed commit: 34 crashed, 4 out of memory, 18 timed out. | [log](review/logs/attempt-ids/11-76-different-launches-59-results-nothing-pending-three-proof.log) |
+| A row for each test and each parameter: what the old code did, what this code does, and the decision | 131 rows: 131 PASS. 128 of the tests fail on the old code, and 3 are controls | [IDENTITY.json](review/IDENTITY.json), [log](review/logs/attempt-ids/12-the-finding-on-both-commits-the-97-tests-and-the-34-about-it.log) |
 
-## What the new tests show
+The authors' checker did not run again. All 76 archives, the ledger, the published list and the page with the results are the ones that were reviewed, byte for byte.
 
-They stand in [`tests/test_parity_checker.py`](https://github.com/windtf/invexalign/blob/7c97046bed7c1447b70b3f9ccc5f9188cf43d299cdb64ae1541de578263f60ee/tests/test_parity_checker.py). Each works on a copy of the ledger, the list and the records.
+## How the 96 fail on the reviewed commit
 
-| Test | What it does | What has to happen |
-| --- | --- | --- |
-| `test_every_comparison_has_a_measured_run` | reads the ledger | each of the 59 has one main run that ended by itself or at one of its two limits, and the three examples are the ones that are proved |
-| `test_a_launch_that_was_cut_off_does_not_stand_in_for_a_run`, for four comparisons | leaves only the launch that a stop of the machine cut off | the comparison is pending again |
-| `test_every_launch_of_this_repository_is_published` | compares the list, the ledger and the packed files | the same 76 launches in each |
-| `test_a_launch_that_was_published_cannot_go`, for three launches | takes a launch out, and writes a ledger that fits what is left | `check`, `collect`, `publish`, `run --pending` and the report stop and name it |
-| `test_a_launch_that_was_published_cannot_change` | puts in another record, sealed anew, with a ledger that fits it | the commands stop and name what differs |
-| `test_the_rules_cannot_change_how_a_published_launch_ended` | has the rules give another outcome | the same |
-| `test_the_inventory_itself_has_a_pin` | takes a launch out of the list, too, and then the whole list | its digest in `parity/frozen.json` does not fit |
-| `test_a_launch_that_turns_up_later_does_not_come_before_a_published_one` | puts in a run with an earlier time, which would count as the first | the published one still counts, and nobody can publish the new one |
-| `test_a_new_launch_is_added_and_nothing_else_changes` | puts in a later run | the control: it is added, and all others stay as they are |
-| `test_the_ledger_has_to_be_right_before_anything_is_published` | publishes with a ledger that does not know the new run | it is refused |
+| What the old code does with the bad archives | Tests |
+| --- | ---: |
+| It works through the whole set to the end | 41 |
+| It starts a launch, or judges the runs of our own tool | 28 |
+| It writes into the folder with the evidence | 8 |
+| It stops, but for another reason, such as a ledger that does not fit | 19 |
 
-## Where it ran
+## What the repair does
 
-Ubuntu 24.04.5 LTS in new containers, on Linux 6.18.44 with an Intel Xeon at 2.10 GHz, four cores, and 16 GB of memory. Python 3.12.3, clang, lld and llvm 18.1.3, GCC 13.3.0, qemu-user 8.2.2, Unicorn 2.1.4, Bitwuzla 0.11.1. Processes can be watched (`ptrace`), and the debug registers work. [The log](final/logs/verify/09-what-this-job-ran-on.log) has all packages with their versions, the processor's features and what the kernel allows.
+`checker.ledger()` opens every archive and reads the `attempt` in its `request.json`. If two files have the same one, it stops with `duplicate attempt ID`, the ID and all files that claim it. Then each file has to be called exactly `<attempt>.tar.xz`, or it stops with `archive filename mismatch`. Only then does it judge the records, compare them with the published list, count, or work out what is pending. It uses the bytes that it has just checked, and reads no file twice. `collect`, `check`, `publish`, `run` and the report all start there. The two other commands, `prepare` and `lost`, use no archive.
 
-| | SHA-256 |
-| --- | --- |
-| `requirements.lock` | `17a5221b2fed21b9fe51f08b3d2ee7c31d86a5f6fc4bf0c5de025f84fa08d814` |
-| The program Bitwuzla 0.11.1 | `050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33` |
+The fault had neighbours that the 97 tests do not reach. They are closed, too, and 34 more tests show it:
 
-The job `verify` came first. Beside it the machine did only work with the lowest priority, which gets a core when nothing else wants it. The job `recheck` came next, and then the other three ran next to each other, together with tests of the next pull request that had a lower priority. [lanes.sh](runner/lanes.sh) did that.
+- An archive that names no launch, or two, stops everything. So does one that is cut off.
+- A file that ends with `.TAR.XZ` was passed over. Now it is an archive with a wrong name.
+- `collect` wrote the archives of new launches first and looked afterwards. Now it looks first.
+- `checker.py run CASE` did not look at the archives at all.
+- If the old ledger had two rows for one launch, `collect` compared only the last one.
+- `published.json`, `ledger.json` and `frozen.json` could say something twice, and the last word won.
 
-The runs of the authors' checker themselves are not part of this. They took 27.7 hours, in a container of their own with the authors' image, one core for each. `parity/attempts` has the sealed record of each, and `parity/checker/` says how to start one.
+One of these tests makes 250 random sets of up to five archives, and holds the answer against a second opinion about which sets are sound.
 
-## How it differs from GitHub's own run
+The records of our own tool do not have this gap. A packed file is found by the name of its attempt and by its digest, and what it holds has to be of that attempt. A second row, a second start or a second entry is refused already.
 
-GitHub has not run any step of PR 5, because it refuses to start jobs until the account's billing is settled. So [clean_run.py](runner/clean_run.py) reads the workflow of the commit and runs every step of it as it stands. The differences are the ones that [PR 2's page](https://github.com/windtf/invexalign/blob/3b7094cf985a026558ea5f5943a707fc1e42eec58f3837af9b8bfbdfd9cef369/pr2/README.md#how-it-differs-from-githubs-own-run) lists.
+## Every step of this job
 
-## final
-
-| Job | Step | Exit status | Seconds | Log |
+| Step | Exit status | Seconds | Log | SHA-256 |
 | --- | --- | --- | --- | --- |
-| `verify` | Install the compiler and the AArch64 emulator | 0 | 15.9 | [log](final/logs/verify/01-install-the-compiler-and-the-aarch64-emulator.log) |
-| `verify` | Install the pinned packages and Bitwuzla | 0 | 28.6 | [log](final/logs/verify/02-install-the-pinned-packages-and-bitwuzla.log) |
-| `verify` | Run both cases of Appendix A | 0 | 0.1 | [log](final/logs/verify/03-run-both-cases-of-appendix-a.log) |
-| `verify` | Rebuild the fixtures and compare | 0 | 4.5 | [log](final/logs/verify/04-rebuild-the-fixtures-and-compare.log) |
-| `verify` | Lint | 0 | 0.2 | [log](final/logs/verify/05-lint.log) |
-| `verify` | Test | 0 | 4141.5 | [log](final/logs/verify/06-test.log) |
-| `verify` | Try each extra in an environment of its own | 0 | 94.0 | [log](final/logs/verify/07-try-each-extra-in-an-environment-of-its-own.log) |
-| `verify` | Run the demonstration | 0 | 53.1 | [log](final/logs/verify/08-run-the-demonstration.log) |
-| `verify` | What this job ran on (added) | 0 | 2.0 | [log](final/logs/verify/09-what-this-job-ran-on.log) |
-| `verify` | The names of all tests (added) | 0 | 13.2 | [log](final/logs/verify/10-the-names-of-all-tests.log) |
-| `recheck` | Make sure that angr and Z3 are absent | 0 | 0.2 | [log](final/logs/recheck/01-make-sure-that-angr-and-z3-are-absent.log) |
-| `recheck` | Check the saved proofs again | 0 | 18.3 | [log](final/logs/recheck/02-check-the-saved-proofs-again.log) |
-| `recheck` | What this job ran on (added) | 0 | 0.3 | [log](final/logs/recheck/03-what-this-job-ran-on.log) |
-| `records` | Install the compiler and the AArch64 emulator (added) | 0 | 17.6 | [log](final/logs/records/01-install-the-compiler-and-the-aarch64-emulator.log) |
-| `records` | Install the pinned packages and Bitwuzla (added) | 0 | 52.7 | [log](final/logs/records/02-install-the-pinned-packages-and-bitwuzla.log) |
-| `records` | The files that the second and the third review pin, against their digests (added) | 0 | 0.3 | [log](final/logs/records/03-the-files-that-the-second-and-the-third-review-pin-against-t.log) |
-| `records` | The report agrees with the records (added) | 0 | 1205.3 | [log](final/logs/records/04-the-report-agrees-with-the-records.log) |
-| `records` | Get the packed files from the other branches, each by its commit and its digest (added) | 0 | 2.5 | [log](final/logs/records/05-get-the-packed-files-from-the-other-branches-each-by-its-com.log) |
-| `records` | Every published run, unpacked, judged afresh, and held against the record of the last check (added) | 0 | 886.0 | [log](final/logs/records/06-every-published-run-unpacked-judged-afresh-and-held-against-.log) |
-| `records` | The commands of the review for R12, on the series m4 in this clone (added) | 0 | 653.4 | [log](final/logs/records/07-the-commands-of-the-review-for-r12-on-the-series-m4-in-this-.log) |
-| `original-40` | Install the compiler and the AArch64 emulator (added) | 0 | 12.0 | [log](final/logs/original-40/01-install-the-compiler-and-the-aarch64-emulator.log) |
-| `original-40` | Install the pinned packages and Bitwuzla (added) | 0 | 42.7 | [log](final/logs/original-40/02-install-the-pinned-packages-and-bitwuzla.log) |
-| `original-40` | Run the project's own 40 cases (added) | 0 | 2797.9 | [log](final/logs/original-40/03-run-the-project-s-own-40-cases.log) |
-| `original-40` | Compare their outcomes, name by name, with those from before this work (added) | 0 | 0.3 | [log](final/logs/original-40/04-compare-their-outcomes-name-by-name-with-those-from-before-t.log) |
-| `import` | Install the compiler and the AArch64 emulator (added) | 0 | 18.3 | [log](final/logs/import/01-install-the-compiler-and-the-aarch64-emulator.log) |
-| `import` | Install the pinned packages and Bitwuzla (added) | 0 | 50.9 | [log](final/logs/import/02-install-the-pinned-packages-and-bitwuzla.log) |
-| `import` | Make the import again, build the programs again with the old compilers, and run P01 to P06 (added) | 0 | 1640.9 | [log](final/logs/import/03-make-the-import-again-build-the-programs-again-with-the-old-.log) |
-| `import` | P01 to P06, test by test (added) | 0 | 5.7 | [log](final/logs/import/04-p01-to-p06-test-by-test.log) |
-| `import` | The 59 comparisons with the tool as it was before this work (added) | 0 | 46.0 | [log](final/logs/import/05-the-59-comparisons-with-the-tool-as-it-was-before-this-work.log) |
-| `import` | Every launch of the authors' checker, judged again from its sealed record, and held against the ledger and the pinned list (added) | 0 | 9.4 | [log](final/logs/import/06-every-launch-of-the-authors-checker-judged-again-from-its-se.log) |
-| `import` | How many of the 59 runs of the authors' checker are here, and what is pending (added) | 0 | 0.3 | [log](final/logs/import/07-how-many-of-the-59-runs-of-the-authors-checker-are-here-and-.log) |
+| Install the compiler and the AArch64 emulator | 0 | 14.4 | [log](review/logs/attempt-ids/01-install-the-compiler-and-the-aarch64-emulator.log) | `ffba1fef7bbe3ed27586415b9fd9be6f06e06cd6f0ce6d80fb431745c6c236a4` |
+| Install the pinned packages and Bitwuzla | 0 | 30.9 | [log](review/logs/attempt-ids/02-install-the-pinned-packages-and-bitwuzla.log) | `327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e` |
+| The tests of the review are in the file byte for byte as they came | 0 | 0.1 | [log](review/logs/attempt-ids/03-the-tests-of-the-review-are-in-the-file-byte-for-byte-as-the.log) | `1ad659e5e9ad2c86a5467cade71a510613892f50be04e55e2ca14679928bbf6f` |
+| Before: the 97 tests of the review on 7c97046b, in a checkout of its own. 96 have to fail, and the valid retry has to pass | 0 | 33.2 | [log](review/logs/attempt-ids/04-before-the-97-tests-of-the-review-on-7c97046b-in-a-checkout-.log) | `8c69b686b171e34f5d6ac14d91cd74bb9f158d940c4c36176a31d73db5471f70` |
+| After: the same 97 tests on this commit | 0 | 22.6 | [log](review/logs/attempt-ids/05-after-the-same-97-tests-on-this-commit.log) | `f0c85c19d4bf57ef5b0b60523900f6814cf9ef906c3350e94a8ade26ff132be7` |
+| Get the saved runs of our own tool, which the report needs | 0 | 1.7 | [log](review/logs/attempt-ids/06-get-the-saved-runs-of-our-own-tool-which-the-report-needs.log) | `e858bee5e6b9909e814a8c5e53fdd2148f0b2e96b0ddf589bf09c20c14f99301` |
+| 1. python -m pytest -q tests/test_parity_checker.py tests/test_parity_report.py | 0 | 927.6 | [log](review/logs/attempt-ids/07-1-python-m-pytest-q-tests-test-parity-checker-py-tests-test-.log) | `427be7867cc0c0978db9c62df8e4713718848535e82a055439c3f41da4134c43` |
+| 2. python parity/checker.py check | 0 | 7.4 | [log](review/logs/attempt-ids/08-2-python-parity-checker-py-check.log) | `03a863bc8b1de29622050156c85f65d69f901cb1de855ec4e4363cbc3a0f2dc6` |
+| 3. python parity/report.py --check | 0 | 840.2 | [log](review/logs/attempt-ids/09-3-python-parity-report-py-check.log) | `352eeef4ecf375739a5abf4edadc72c3dd20147250d7226307c5bf035f3a4208` |
+| 4. git diff --exit-code, from the reviewed commit to this one, for the files with the evidence | 0 | 0.1 | [log](review/logs/attempt-ids/10-4-git-diff-exit-code-from-the-reviewed-commit-to-this-one-fo.log) | `fc3c9071ae9a3277f7a5e4982cb3692914db2db517ffbd3eafb8f4f81a67c743` |
+| 76 different launches, 59 results, nothing pending, three proofs, and the other 56 results as in the reviewed commit | 0 | 9.6 | [log](review/logs/attempt-ids/11-76-different-launches-59-results-nothing-pending-three-proof.log) | `593e13c1a1fed87c3521e410ea3175f39e2f45de6819dba9fc75437bf20ea6e5` |
+| The finding on both commits: the 97 tests and the 34 about its neighbours, with a row for each test and each parameter | 0 | 43.8 | [log](review/logs/attempt-ids/12-the-finding-on-both-commits-the-97-tests-and-the-34-about-it.log) | `946e0f78f28b13f2a61018b017739db87ac9d1e6e0bf7f45eeab546d73befda4` |
+| Nothing in the checkout has changed | 0 | 0.7 | [log](review/logs/attempt-ids/13-nothing-in-the-checkout-has-changed.log) | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 
-`final/artifacts.tar.xz`: 993,168 bytes, SHA-256 `3b04f4e371f9c617d904d615fc9f233c84eba93e0612753e3babbe87c8cf75af`
+## The complete workflow
 
-`final/tests.xml`: 4,588,079 bytes, SHA-256 `4f3c1b34b958cfd895b19cc2c5b2a5aa553f694f4739448ac5e676d1c03e8fe4`
-
-`final/tests.json`: 856,116 bytes, SHA-256 `c26da48e64bd2ec4dcb11ef936af1c884315d203e00d8fe50cedc1e317008aeb`
-
-`final/summary.json`: 21,413 bytes, SHA-256 `d8aa329a9eea1472bdd530dfdc6ef17757289817cfe4fbd4ca0eeb6f8537da8f`
+This page has the job for the review. All other jobs run on the same commit after it, and their logs will take the place of this page. On `7c97046b`, the commit before the repair, [all of them passed](https://github.com/windtf/InvVexAlign/blob/4ade4a8af07669b39609a0ba4e2b6185c141e05b85ff72fc026319c5f34a8e36/README.md). Since then, `src/` and the runs of our own tool have not changed.
 
 ## Do it again
 
-    runner/quiet.sh pr5 7c97046bed7c1447b70b3f9ccc5f9188cf43d299cdb64ae1541de578263f60ee \
+    runner/quiet.sh pr5 e0bf1912f2059a83971deb7df9d860e94017d0f0da36786723a07e1b9154f7c6 \
         3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34 \
-        pr5.json verify recheck records original-40 import
+        pr5.json attempt-ids
 
-It needs Docker and the two images from the files in [runner](runner), as for [PR 2](https://github.com/windtf/invexalign/blob/3b7094cf985a026558ea5f5943a707fc1e42eec58f3837af9b8bfbdfd9cef369/pr2/README.md#do-it-again). [pr5.json](runner/pr5.json) has the jobs beside the workflow. The records and logs come into a folder `clean/pr5` beside `runner`.
+It needs Docker and the two images from the files in [runner](runner), as for [PR 2](https://github.com/windtf/InvVexAlign/blob/3b7094cf985a026558ea5f5943a707fc1e42eec58f3837af9b8bfbdfd9cef369/pr2/README.md#do-it-again). [pr5.json](runner/pr5.json) has this job under `attempt-ids`, with every command as it ran.

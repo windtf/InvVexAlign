@@ -1,4 +1,0 @@
-.venv/bin/ruff check .
-All checks passed!
-.venv/bin/ruff format --check .
-182 files already formatted

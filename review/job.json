@@ -1,0 +1,145 @@
+{
+ "job": "attempt-ids",
+ "started": "2026-12-30T22:54:38.760Z",
+ "ended": "2026-12-30T23:26:58.861Z",
+ "passed": true,
+ "failed steps": [],
+ "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+ "checkout": {
+  "commit": "e0bf1912f2059a83971deb7df9d860e94017d0f0da36786723a07e1b9154f7c6",
+  "changed files before the first step": [],
+  "changed files after the last step": []
+ },
+ "steps": [
+  {
+   "step": "Install the compiler and the AArch64 emulator",
+   "in the workflow": false,
+   "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+   "started": "2026-12-30T22:54:45.193Z",
+   "exit status": 0,
+   "seconds": 14.4,
+   "log": "logs/attempt-ids/01-install-the-compiler-and-the-aarch64-emulator.log",
+   "sha256": "ffba1fef7bbe3ed27586415b9fd9be6f06e06cd6f0ce6d80fb431745c6c236a4"
+  },
+  {
+   "step": "Install the pinned packages and Bitwuzla",
+   "in the workflow": false,
+   "script": "make setup",
+   "started": "2026-12-30T22:54:59.642Z",
+   "exit status": 0,
+   "seconds": 30.9,
+   "log": "logs/attempt-ids/02-install-the-pinned-packages-and-bitwuzla.log",
+   "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+  },
+  {
+   "step": "The tests of the review are in the file byte for byte as they came",
+   "in the workflow": false,
+   "script": "python3 - <<'PYTHON'\nimport hashlib, pathlib\ntext = pathlib.Path(\"tests/test_parity_checker.py\").read_text()\nstart = text.index('\\nIDENTITY_READERS = (')\nend = text.index('assert row[\"reference\"][\"answer\"] == \"equivalent\"\\n', start) + len('assert row[\"reference\"][\"answer\"] == \"equivalent\"\\n')\nblock = text[start:end]\ndigest = hashlib.sha256(block.encode()).hexdigest()\nprint(len(block.splitlines()), \"lines, sha256\", digest)\nassert digest == \"48e9c71052fb921fa96b4d762a06817159a8961d7c7a1d01d784fece204a894c\"\npathlib.Path(\"runs\").mkdir(exist_ok=True)\npathlib.Path(\"runs/tests-of-the-review.txt\").write_text(block)\nPYTHON",
+   "started": "2026-12-30T22:55:30.599Z",
+   "exit status": 0,
+   "seconds": 0.1,
+   "log": "logs/attempt-ids/03-the-tests-of-the-review-are-in-the-file-byte-for-byte-as-the.log",
+   "sha256": "1ad659e5e9ad2c86a5467cade71a510613892f50be04e55e2ca14679928bbf6f"
+  },
+  {
+   "step": "Before: the 97 tests of the review on 7c97046b, in a checkout of its own. 96 have to fail, and the valid retry has to pass",
+   "in the workflow": false,
+   "script": ". .venv/bin/activate\ngit worktree add --quiet --detach runs/before 7c97046bed7c1447b70b3f9ccc5f9188cf43d299cdb64ae1541de578263f60ee\ncat runs/tests-of-the-review.txt >> runs/before/tests/test_parity_checker.py\ncd runs/before\ngit rev-parse HEAD\ngit diff --stat\nstatus=0\nPYTHONPATH=$PWD/src python -m pytest -vv tests/test_parity_checker.py -k archive_identity --junitxml=../before.xml || status=$?\necho \"exit status $status\"\npython - <<'PYTHON'\nimport xml.etree.ElementTree as ElementTree\nends = {test.get(\"name\"): \"failed\" if test.find(\"failure\") is not None else \"other\" if len([e for e in test if e.tag in (\"error\", \"skipped\")]) else \"passed\" for test in ElementTree.parse(\"../before.xml\").iter(\"testcase\")}\nfailed, passed, other = ([name for name, end in ends.items() if end == kind] for kind in (\"failed\", \"passed\", \"other\"))\nprint(len(failed), \"failed,\", len(passed), \"passed:\", *passed)\nassert len(failed) == 96 and all(name.startswith(\"test_archive_identity[\") for name in failed)\nassert passed == [\"test_archive_identity_valid_retry\"] and not other\nPYTHON\ntest $status = 1",
+   "started": "2026-12-30T22:55:30.757Z",
+   "exit status": 0,
+   "seconds": 33.2,
+   "log": "logs/attempt-ids/04-before-the-97-tests-of-the-review-on-7c97046b-in-a-checkout-.log",
+   "sha256": "8c69b686b171e34f5d6ac14d91cd74bb9f158d940c4c36176a31d73db5471f70"
+  },
+  {
+   "step": "After: the same 97 tests on this commit",
+   "in the workflow": false,
+   "script": ". .venv/bin/activate\ngit rev-parse HEAD\ngit status --short\npython -m pytest -vv tests/test_parity_checker.py -k archive_identity --junitxml=runs/after.xml",
+   "started": "2026-12-30T22:56:04.112Z",
+   "exit status": 0,
+   "seconds": 22.6,
+   "log": "logs/attempt-ids/05-after-the-same-97-tests-on-this-commit.log",
+   "sha256": "f0c85c19d4bf57ef5b0b60523900f6814cf9ef906c3350e94a8ade26ff132be7"
+  },
+  {
+   "step": "Get the saved runs of our own tool, which the report needs",
+   "in the workflow": false,
+   "script": "make parity-fetch",
+   "started": "2026-12-30T22:56:26.767Z",
+   "exit status": 0,
+   "seconds": 1.7,
+   "log": "logs/attempt-ids/06-get-the-saved-runs-of-our-own-tool-which-the-report-needs.log",
+   "sha256": "e858bee5e6b9909e814a8c5e53fdd2148f0b2e96b0ddf589bf09c20c14f99301"
+  },
+  {
+   "step": "1. python -m pytest -q tests/test_parity_checker.py tests/test_parity_report.py",
+   "in the workflow": false,
+   "script": ". .venv/bin/activate\npython -m pytest -q tests/test_parity_checker.py tests/test_parity_report.py",
+   "started": "2026-12-30T22:56:28.597Z",
+   "exit status": 0,
+   "seconds": 927.6,
+   "log": "logs/attempt-ids/07-1-python-m-pytest-q-tests-test-parity-checker-py-tests-test-.log",
+   "sha256": "427be7867cc0c0978db9c62df8e4713718848535e82a055439c3f41da4134c43"
+  },
+  {
+   "step": "2. python parity/checker.py check",
+   "in the workflow": false,
+   "script": ". .venv/bin/activate\npython parity/checker.py check",
+   "started": "2026-12-30T23:11:56.230Z",
+   "exit status": 0,
+   "seconds": 7.4,
+   "log": "logs/attempt-ids/08-2-python-parity-checker-py-check.log",
+   "sha256": "03a863bc8b1de29622050156c85f65d69f901cb1de855ec4e4363cbc3a0f2dc6"
+  },
+  {
+   "step": "3. python parity/report.py --check",
+   "in the workflow": false,
+   "script": ". .venv/bin/activate\npython parity/report.py --check",
+   "started": "2026-12-30T23:12:03.675Z",
+   "exit status": 0,
+   "seconds": 840.2,
+   "log": "logs/attempt-ids/09-3-python-parity-report-py-check.log",
+   "sha256": "352eeef4ecf375739a5abf4edadc72c3dd20147250d7226307c5bf035f3a4208"
+  },
+  {
+   "step": "4. git diff --exit-code, from the reviewed commit to this one, for the files with the evidence",
+   "in the workflow": false,
+   "script": "git diff --exit-code 7c97046bed7c1447b70b3f9ccc5f9188cf43d299cdb64ae1541de578263f60ee HEAD -- parity/attempts parity/frozen.json parity/report.json docs/parity.md\necho \"exit status $?\"\ngit status --short -- parity docs",
+   "started": "2026-12-30T23:26:04.035Z",
+   "exit status": 0,
+   "seconds": 0.1,
+   "log": "logs/attempt-ids/10-4-git-diff-exit-code-from-the-reviewed-commit-to-this-one-fo.log",
+   "sha256": "fc3c9071ae9a3277f7a5e4982cb3692914db2db517ffbd3eafb8f4f81a67c743"
+  },
+  {
+   "step": "76 different launches, 59 results, nothing pending, three proofs, and the other 56 results as in the reviewed commit",
+   "in the workflow": false,
+   "script": ". .venv/bin/activate\npython - <<'PYTHON'\nimport collections, json, pathlib, subprocess, sys, tarfile\nsys.path.insert(0, \"parity\")\nimport checker\nnames = {}\nfor path in sorted(pathlib.Path(\"parity/attempts\").glob(\"*.tar.xz\")):\n    with tarfile.open(path) as tar:\n        names[path.name] = json.load(tar.extractfile(\"request.json\"))[\"attempt\"]\nprint(len(names), \"archives,\", len(set(names.values())), \"different launches inside\")\nassert len(names) == len(set(names.values())) == 76 and all(file == attempt + \".tar.xz\" for file, attempt in names.items())\nnow = checker.ledger()\nmain, pending = now[\"summary\"][\"main\"], now[\"summary\"][\"pending\"]\nproved = sorted(name for name, row in main.items() if row[\"answer\"] == \"equivalent\")\nprint(now[\"summary\"][\"attempted\"], \"counted,\", len(pending), \"pending, proved:\", *proved)\nassert now[\"summary\"][\"attempted\"] == len(main) == 59 and pending == [] and proved == [\"aplas17\", \"paper_example\", \"strlen\"]\ndef reviewed(path):\n    return json.loads(subprocess.run([\"git\", \"show\", \"7c97046bed7c1447b70b3f9ccc5f9188cf43d299cdb64ae1541de578263f60ee:\" + path], capture_output=True, check=True).stdout)\nthen = reviewed(\"parity/attempts/ledger.json\")\nassert now == then, \"the ledger that follows from the archives is another one\"\nrows = {row[\"attempt\"]: row for row in now[\"attempts\"]}\nold = {row[\"id\"]: row[\"reference\"] for row in reviewed(\"parity/report.json\")[\"rows\"]}\nfor name, row in main.items():\n    mine = rows[row[\"attempt\"]]\n    shown = [mine.get(\"answer\") or mine[\"state\"], mine.get(\"reason\", \"\")]\n    assert (row[\"attempt\"], mine[\"state\"], mine.get(\"answer\"), mine.get(\"reason\")) == (old[name][\"attempt\"], old[name][\"state\"], old[name].get(\"answer\"), old[name].get(\"reason\")), name\n    print(f\"{name:16} {row['attempt']:44} {' '.join(shown)}\")\nothers = collections.Counter(main[name][\"answer\"] or main[name][\"state\"] for name in main if name not in proved)\nprint(\"the other\", sum(others.values()), \"as in the reviewed commit:\", dict(others))\nassert sum(others.values()) == 56\nPYTHON",
+   "started": "2026-12-30T23:26:04.231Z",
+   "exit status": 0,
+   "seconds": 9.6,
+   "log": "logs/attempt-ids/11-76-different-launches-59-results-nothing-pending-three-proof.log",
+   "sha256": "593e13c1a1fed87c3521e410ea3175f39e2f45de6819dba9fc75437bf20ea6e5"
+  },
+  {
+   "step": "The finding on both commits: the 97 tests and the 34 about its neighbours, with a row for each test and each parameter",
+   "in the workflow": false,
+   "script": "make review FINDING=IDENTITY",
+   "started": "2026-12-30T23:26:13.940Z",
+   "exit status": 0,
+   "seconds": 43.8,
+   "log": "logs/attempt-ids/12-the-finding-on-both-commits-the-97-tests-and-the-34-about-it.log",
+   "sha256": "946e0f78f28b13f2a61018b017739db87ac9d1e6e0bf7f45eeab546d73befda4"
+  },
+  {
+   "step": "Nothing in the checkout has changed",
+   "in the workflow": false,
+   "script": "git worktree remove --force runs/before\ngit status --short\ntest -z \"$(git status --porcelain)\"",
+   "started": "2026-12-30T23:26:57.857Z",
+   "exit status": 0,
+   "seconds": 0.7,
+   "log": "logs/attempt-ids/13-nothing-in-the-checkout-has-changed.log",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ]
+}
