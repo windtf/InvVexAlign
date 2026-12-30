@@ -223,13 +223,21 @@ def test_a_walk_consumes_both_runs_of_every_pair(bitwuzla):
 
 
 def test_a_graph_that_a_held_out_run_refutes_is_not_tried(bitwuzla):
-    """Learned from even lengths, every graph misses the odd one that was kept back. The record says so, for each of them."""
+    """Learned from even lengths, every graph misses the odd one that was kept back. The record says so, for each of them.
+
+    Then only the list of all runs in the tests is left, and it is no proof. But by its gaps the solver can show an input that the tests had
+    missed. If the search may start again, it learns from that one, and not from the run that was kept back.
+    """
     plan = TestPlan(training=(0, 2, 4, 8), held_out=(5,))
-    outcome = verify(toy.problem(), Settings(bitwuzla, plan=plan))
-    assert outcome.verdict == UNDECIDED and outcome.attempt is None and outcome.kind == "alignment"
+    outcome = verify(toy.problem(), Settings(bitwuzla, plan=plan, limits=Limits(rounds=1), steps=1))
     said = Counter(re.sub(r"held-out-5-\S+ gets stuck at .*", "a held-out run gets stuck", c.outcome) for c in outcome.candidates)
     assert said["rejected by a held-out run: a held-out run gets stuck"] > 1
-    assert not [c for c in outcome.candidates if not c.outcome.startswith("rejected")]
+    *others, last = outcome.candidates
+    assert all(c.outcome.startswith("rejected") for c in others) and last.predicate is None and last.outcome.startswith("not proved: ")
+    assert outcome.verdict == UNDECIDED and [step.tried for step in outcome.steps] == [1]
+    whole = verify(toy.problem(), Settings(bitwuzla, plan=plan))
+    assert whole.verdict == EQUIVALENT and [(step.rounds, step.tried) for step in whole.steps] == [(2, 2)]
+    assert {pair.sample.split for pair in whole.pairs} == {TRAINING, HELD_OUT, BLIND, FOUND}
 
 
 # --------------------------------------------------- 8.1.6, facts at the nodes
@@ -289,8 +297,8 @@ def test_facts_come_in_every_shape_and_what_only_the_tests_say_is_dropped(bitwuz
         "R.p = 0 (mod 4)",
         "R.r is even",
     }
-    # No test has more than sixteen words. The contract allows more, so none of this may stay.
-    assert {gone.fact.text for gone in refined.dropped} == {"N <= 16", "L.i <= 16", "R.r <= 8"}
+    # No test from which it learns has more than 32 words. The contract allows more, so none of this may stay.
+    assert {gone.fact.text for gone in refined.dropped} == {"N <= 32", "L.i <= 32", "R.r <= 32"}
 
 
 # ----------------------------------------- 1.3, what the search may not look at
