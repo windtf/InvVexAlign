@@ -337,7 +337,7 @@ def standing(name: str = PLAN["series"], places: Places = USUAL, only: Iterable[
         budget, answer = entry.budget or (_budget(entry.folder) if entry.folder else ""), dict(seen.answer)
         # When somebody checked it is on that record alone. It is only worth something if the rest of the record is right.
         day = {"checked": record.rows[entry.attempt]["checked"]} if seen.found and entry.attempt not in disputed else {}
-        rows.append({"attempt": entry.attempt, "comparison": entry.comparison, "budget": budget, **_record(entry), **answer, **day})
+        rows.append({"attempt": entry.attempt, "comparison": entry.comparison, "budget": budget, **_record(entry), **seen.said, **answer, **day})
         answers.setdefault(entry.comparison, []).append((entry.attempt, budget, {**answer, "once recorded": once} if once else answer))
     wrong = {one: [*disputed.get(one, ()), *(today[one].apart if one in today else ())] for one in dict.fromkeys((*disputed, *today))}
     decisions = {}
@@ -372,7 +372,7 @@ def _apart(name: str, past: History) -> str:
     return f"the series {name} was frozen for something else than what is here: {', '.join(past.apart)}"
 
 
-#: What a run says about itself, in a row of the ledger. No decision rests on it.
+#: What a run says about itself, in a row of the ledger. No decision rests on it, and ``standing`` shows what the packed file says instead.
 SAID = ("commit", "used", "counters", "abstract operations", "kinds of facts", "never entered")
 
 
@@ -401,6 +401,8 @@ class Seen:
     whole: bool = False
     #: Where its row in the ledger does not say what the packed file says.
     apart: tuple[str, ...] = ()
+    #: What the packed file says about the run itself, such as its time and the operations without a meaning.
+    said: Mapping = dataclasses.field(default_factory=dict)
 
 
 def _today(entry: Entry, past: History, record: Record, places: Places) -> Seen:
@@ -860,7 +862,7 @@ def _afresh(entry: Entry, folder: pathlib.Path, frozen: Mapping, keep: pathlib.P
         path = asked["case file"]["path"]
         apart.append(f"transfer.json says that {path} asks for all that the authors claim. {entry.attempt} shows that it does not: {less}")
     shutil.rmtree(work)
-    return Seen({key: value for key, value in answer.items() if key != "check"}, found, whole, tuple(apart))
+    return Seen({key: value for key, value in answer.items() if key != "check"}, found, whole, tuple(apart), said)
 
 
 def _disputed(record: Record, past: History, today: Mapping[str, Seen]) -> dict[str, list[str]]:

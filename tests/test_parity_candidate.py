@@ -799,6 +799,31 @@ def test_a_ledger_that_somebody_wrote_does_not_survive_a_fresh_judgement(attempt
     assert checked(published)["problems"] == [f"{of(attempts, PROVED)} is on record as finished DIFFERENT, and now it is finished EQUIVALENT"]
 
 
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("used", {"wall seconds": 0.1}),
+        ("counters", {"obligations": 1000}),
+        ("abstract operations", ["int32-to-float32"]),
+        ("kinds of facts", {"heap": 5}),
+        ("never entered", {"left": [], "right": ["0x0"]}),
+    ],
+)
+def test_the_page_shows_what_the_packed_file_says_about_a_run(attempts, published, key, value):
+    """The ledger repeats it. If somebody changes it there, the change is named, and it is shown nowhere."""
+
+    def shown():
+        found = candidate.standing("one", published)
+        [row] = [row for row in found["attempts"] if row["comparison"] == PROVED]
+        return row, found["problems"], found["decisions"][PROVED]["counts"]
+
+    genuine, problems, counts = shown()
+    assert problems == [] and counts == of(attempts, PROVED) and genuine[key] != value
+    edited(published.ledger("one"), lambda found: next(r for r in found["attempts"] if r["comparison"] == PROVED).update({key: value}))
+    named = [f"the ledger has another {key!r} for {of(attempts, PROVED)} than its packed file"]
+    assert shown() == (genuine, named, counts) and checked(published)["problems"] == named
+
+
 def test_a_check_that_somebody_wrote_does_not_survive_a_fresh_one(attempts, published):
     """The report believes the record of a check. A new check says where that record is wrong."""
     [path] = published.validated.iterdir()
