@@ -90,14 +90,15 @@ def test_only_the_end_of_a_test_is_compared_with_the_record():
 
 def test_the_old_commits_get_what_they_need_of_a_newer_python(tmp_path, monkeypatch):
     """Without it their search would stop with a TypeError, and the tests would fail for that and not for the finding."""
-    needy = review.NEED_BATCHED
-    for commit in needy:
-        old = subprocess.run(["git", "-C", str(review.ROOT), "grep", "-c", "strict=False", commit, "--", "src/invexalign/search.py"], check=False)
-        assert old.returncode == 0
+    needy, all_of_them = review.NEED_BATCHED, set()
+    for finding in review.plan().values():
+        all_of_them |= {finding["before"], *finding.get("also", []), finding.get("at", finding["before"])}
+    calls = ["git", "-C", str(review.ROOT), "grep", "-q", "-E", r"batched\(.*strict="]
+    assert {commit for commit in all_of_them if subprocess.run([*calls, commit, "--", "src"], check=False).returncode == 0} == {*needy}
     monkeypatch.setattr(review.sys, "version_info", (3, 12, 3))
-    assert [review.added(commit) for commit in needy] == [{review.ADDED: review.BATCHED}] * 2 and review.added("0" * 64) == {}
+    assert [review.added(commit) for commit in needy] == [{review.ADDED: review.BATCHED}] * 3 and review.added("0" * 64) == {}
     monkeypatch.setattr(review.sys, "version_info", (3, 13, 0))
-    assert [review.added(commit) for commit in needy] == [{}, {}]
+    assert [review.added(commit) for commit in needy] == [{}] * 3
     (tmp_path / "sitecustomize.py").write_text(review.BATCHED)
     asked = "from itertools import batched; print(list(batched('abc', 2, strict=False)), list(batched('ab', 2, strict=True)))"
     done = subprocess.run([sys.executable, "-c", asked], env={"PYTHONPATH": str(tmp_path)}, capture_output=True, text=True, check=True)

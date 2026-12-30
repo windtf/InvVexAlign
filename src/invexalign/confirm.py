@@ -8,18 +8,25 @@ missing or gives up leaves the question open.
 
 An engine that sees something else than the lifted code, or that contradicts itself, is
 more than that. It is a conflict, and it blocks this input for good. No other engine can
-make up for it, and neither can another try that goes better. A different input can still
-show the difference, but then the conflict stays on record next to it.
+make up for it, and neither can another try that goes better or the same input under
+another name. A different input can still show the difference, but then the conflict stays
+on record next to it.
 
 A fault that stops only one function is worth knowing, but there are no two results then.
 So it is a finding of its own. It is confirmed in the same way, by the same signal at the
 same instruction, and it never makes a verdict.
+
+A saved difference comes with a row for each of these runs, and so does a saved finding.
+Whoever reads it holds every row against the output that the file gives for that side,
+before anything runs again. The rows have to agree among themselves, whichever engines are
+at hand today.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
+from signal import Signals
 
 from .contract import HISTORICAL, Problem
 from .machine import Fault
@@ -27,6 +34,13 @@ from .traces import Contrast, Ending, Mismatch, Sample, contrasted, extent, firs
 
 AGREES, DISAGREES, SKIPPED = "agrees", "disagrees", "skipped"
 SIDES = ("left", "right")
+#: Every engine, and whether it reads the machine code by itself. This is a fact about the engine, and no file can change it.
+INDEPENDENT = {"lifted": False, "unicorn": True, "native": True}
+#: All that there is to say about an engine that did not run.
+_NOTHING_RAN = {"engine", "side", "result", "detail", "independent"}
+#: The number that x86-64 has for the exception behind each signal that the lifted code speaks about: a division without a result,
+#: and a protection fault, such as one by a misaligned operand.
+EXCEPTIONS: dict[int, int] = {Signals.SIGFPE: 0, Signals.SIGSEGV: 13}
 
 
 @dataclass(frozen=True)
@@ -88,19 +102,98 @@ def doubt(problem: Problem, sample: Sample, found: Mismatch | Contrast, replays:
     return ""
 
 
+def replays_in(saved: Mapping) -> list[Replay]:
+    """The rows of a saved counterexample. Whether an engine is independent is not up to the file."""
+    return [Replay(r["engine"], r["side"], r["result"], r["detail"], INDEPENDENT.get(r["engine"], False), record=r) for r in saved["replayed on"]]
+
+
 def recorded(saved: Mapping) -> str:
     """What the replays in a saved counterexample leave in doubt, or nothing if they bear the difference out.
 
     This goes by what each engine did, and not by the words "confirmed" and "agrees" that somebody wrote next to it.
     """
-    replays = [Replay(r["engine"], r["side"], r["result"], r["detail"], r["independent"], record=r) for r in saved["replayed on"]]
+    if wrong := next(disorder(saved), ""):
+        return wrong
+    replays = replays_in(saved)
     if against := conflict(replays):
         return against
     for side in SIDES:
-        good = (r for r in replays if r.side == side and r.independent and r.result == AGREES)
-        if not any(r.record.get("output") == saved[side]["output"] for r in good):
+        if not any(r.side == side and r.independent and r.result == AGREES for r in replays):
             return f"no independent engine has left the {side} function's output on record"
     return ""
+
+
+def disorder(saved: Mapping) -> Iterator[str]:
+    """What is wrong with the rows of a saved counterexample, one line for each row that has something wrong.
+
+    An engine that agrees has nothing to complain about, and has left behind all that its side has on record: every byte of
+    each buffer, every other byte that counts, and the return value. Or the same signal has stopped it at the same instruction,
+    and its own words say so, too. One row that says something else is enough, whatever the other rows say, and whether or not
+    its engine runs again today.
+    """
+    for row in saved["replayed on"]:
+        engine, side, result = row["engine"], row["side"], row["result"]
+        if engine not in INDEPENDENT or side not in SIDES or result not in (AGREES, DISAGREES, SKIPPED):
+            yield f"no run leaves a row with the engine {engine!r}, the side {side!r} and the result {result!r}"
+            continue
+        where = f"the record of {engine} about the {side} function"
+        if row["independent"] is not INDEPENDENT[engine]:
+            yield f"{where} has {row['independent']!r} for 'independent', and this engine is {'' if INDEPENDENT[engine] else 'not '}independent"
+        elif result == SKIPPED:
+            if more := sorted(row.keys() - _NOTHING_RAN):
+                yield f"{where} says that it was skipped, and still has {more[0]!r}"
+        elif result == AGREES and "conflict" not in row and (wrong := unlike(row.get("output"), saved[side]["output"]) or _objection(row)):
+            yield f"{where} says that it agrees, but {wrong}"
+
+
+def _objection(row: Mapping) -> str:
+    """What an engine that agrees still has to say. If the function came back, that is nothing, and if a signal stopped it, it is which one and where."""
+    output, said = row["output"], row["detail"]
+    if "stopped by" not in output:
+        return said
+    fault = Fault(Signals[output["stopped by"]], output["at"])
+    if row["engine"] == "lifted":  # It goes on with the reason.
+        fits = said.startswith(f"the processor faults at {fault.at}: ")
+    elif row["engine"] == "unicorn":
+        fits = said == f"it was stopped by {fault}"
+    else:
+        place = int(row["entry point"], 16) + int(fault.at, 16)
+        fits = said == f"it was ended by signal {fault.signal.value} at {place:#x}, exception {EXCEPTIONS[fault.signal]}"
+    return "" if fits else f"it says {said!r}, and its output is {fault}"
+
+
+def unlike(output: object, wanted: Mapping, whose: str = "the output of the function") -> str:
+    """The first place where an output, as :func:`shown` writes it, is not the one that it should be."""
+    if not isinstance(output, Mapping):
+        return "it has no output"
+    for name in dict.fromkeys((*wanted, *output)):
+        if name not in output:
+            return f"its output has nothing for {name!r}"
+        if name not in wanted:
+            return f"its output has {name!r}, which the function did not leave behind"
+        if output[name] != wanted[name]:
+            what, here, there = _apart(name, output[name], wanted[name])
+            return f"{what} is {here} in its output, and {there} in {whose}"
+    return ""
+
+
+def _apart(name: str, here: object, there: object) -> tuple[str, object, object]:
+    """Where two entries of an output are not the same: the first byte that differs, or the whole entry if it does not stand for bytes."""
+    try:
+        ours, theirs = _bytes(here), _bytes(there)
+    except (ValueError, TypeError):
+        return name, here, there
+    if name == "return value" or ours == theirs:
+        return name, here, there
+    place = min(a for a in ours.keys() | theirs.keys() if ours.get(a) != theirs.get(a))
+    what = f"the byte at {place:#x}" if isinstance(there, Mapping) else f"byte {place} of {name}"
+    return what, *(f"{found[place]:#04x}" if place in found else "missing" for found in (ours, theirs))  # type: ignore[return-value]
+
+
+def _bytes(entry: object) -> dict[int, int]:
+    """The bytes that an entry stands for: those of a buffer in order, or those at some addresses."""
+    listed = entry if isinstance(entry, Mapping) else {"0": entry}
+    return {int(first, 16) + i: b for first, data in listed.items() for i, b in enumerate(bytes.fromhex(data))}
 
 
 def unwatched(replays: Sequence[Replay]) -> list[str]:
@@ -158,6 +251,6 @@ def replay_to_json(problem: Problem, sample: Sample, replay: Replay) -> dict:
 
 
 __all__ = [
-    "AGREES", "DISAGREES", "SIDES", "SKIPPED", "Replay", "Replayer", "conflict", "doubt", "recorded", "replay_to_json", "retold", "shown",
-    "unwatched",
+    "AGREES", "DISAGREES", "EXCEPTIONS", "INDEPENDENT", "SIDES", "SKIPPED", "Replay", "Replayer", "conflict", "disorder", "doubt", "recorded",
+    "replay_to_json", "replays_in", "retold", "shown", "unlike", "unwatched",
 ]  # fmt: skip

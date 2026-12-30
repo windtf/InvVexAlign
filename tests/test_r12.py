@@ -152,16 +152,11 @@ def test_r12_1_the_published_series_is_the_reviewed_one(tell, fresh):
 def test_r12_1_the_make_commands_do_the_same(tell, fresh):
     """``make parity-recheck`` after ``collect``. It checks every published series and the current one."""
     made = fresh()
-    # A series about all 59 comparisons would take a quarter of an hour. test_r12_elsewhere.py is about those.
-    large = [path.stem for path in sorted((made.root / LEDGERS).glob("*.json")) if len(made.rows(path.stem)) > 10]
-    for series in large:
-        made.forget(series)
-    made.commit("Leave out the large series")
     before = {series: record(made, series) for series in ("control", "m3b")}
     collected = made.candidate("collect")
     checked = made.make("parity-recheck")
     after = {series: record(made, series) for series in before}
-    changed = f"nothing. The clone has the published ledgers and no run of its own, and nothing about {' and '.join(large) or 'a large series'}"
+    changed = "nothing. The clone has the published ledgers and no run of its own, and nothing about a series with all 59 comparisons"
     tell(row="R12.1", changed=changed, fixed=FIXED, **commands(collected, checked))
     tell(records={series: shown(before[series], after[series]) for series in before}, expected="exit status 0, with every published run in the list")
     missed = [one for old in before.values() for one in old.rows if one not in checked.said]

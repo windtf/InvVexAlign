@@ -170,7 +170,7 @@ def recheck(
         report.problems.append("the verdict is DIFFERENT, but there is no counterexample")
     for name in bundle.examples:
         _example(bundle, name, engines, report)
-    if (bundle.folder / FAULT).is_file():
+    if FAULT in bundle.inputs:
         _contrast(bundle, engines, report)
     return report
 
@@ -215,8 +215,7 @@ def _identity(bundle: Bundle) -> Iterator[str]:
         if binary.is_file() and digest(binary) != named[side]:
             yield f"functions/{side}.bin is not the binary that case.json names"
     if bundle.result["verdict"] == EQUIVALENT:
-        there = [*bundle.examples, *([FAULT] if (bundle.folder / FAULT).is_file() else [])]
-        yield from (f"the verdict is EQUIVALENT, but there is a {name}" for name in there)
+        yield from (f"the verdict is EQUIVALENT, but there is a {name}" for name in bundle.inputs)
 
 
 def _misfiled(bundle: Bundle) -> list[str]:

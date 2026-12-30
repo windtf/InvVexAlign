@@ -48,6 +48,7 @@ from .traces import (
     observe,
     plan_samples,
     rounder,
+    same_start,
     smaller,
     stopped,
 )
@@ -371,22 +372,19 @@ def _examples(
 ) -> list[Counterexample]:
     """Runs that show something, up to the first one that other engines confirm.
 
-    An input that is in doubt is not tried a second time, because a try that goes well would not explain the first one.
+    An input that is in doubt is not tried a second time, whatever it is called then. What has gone wrong on it once is not
+    explained by a try that goes well.
     """
     problem, found = outcome.problem, list[Counterexample]()
-    before = [_state(e.pair.sample) for e in (outcome.contrast, *outcome.unconfirmed) if e is not None]
+    tried = [e.pair.sample for e in (outcome.contrast, *outcome.unconfirmed) if e is not None]
     for pair in pairs:
         if len(found) == REPLAYS or (found and not found[-1].doubt):
             break
-        if (shows := look(problem, pair)) and _state(pair.sample) not in before:
+        if (shows := look(problem, pair)) and not any(same_start(problem, pair.sample, before) for before in tried):
             replays = replay(problem, pair.sample) if replay else []
             found.append(Counterexample(pair, shows, replays, doubt(problem, pair.sample, shows, replays)))
+            tried.append(pair.sample)
     return found
-
-
-def _state(sample: Sample) -> tuple:
-    """Everything that both runs start from, whatever the sample is called."""
-    return tuple(getattr(sample, part) for part in ("seed", "inputs", "contents", "registers", "cells", "background", "stacks"))
 
 
 def _on_the_fault(example: Counterexample, besides: str = "") -> tuple[str, str]:

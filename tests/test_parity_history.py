@@ -303,6 +303,7 @@ def test_a_packed_file_that_nobody_can_get_is_named(book, tmp_path):
     there = Places(other / "work", other / "ledgers", book.places.published, book.places.validated, book.places.pins, other)
     said = history.fetch(entries, there)
     assert [line.split(" cannot be had from ")[0] for line in said] == [f"the packed file of {one}" for one in (FIRST, SECOND, THIRD)]
+    assert history.fetch(entries, there, only=[SECOND]) == [said[1]], "whoever needs one of them hears nothing about the others"
 
 
 # -------------------------------------------------------------- publishing

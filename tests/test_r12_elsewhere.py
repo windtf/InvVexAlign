@@ -69,6 +69,9 @@ def fresh(checkout, tmp_path):
     def another(origin):
         made.append(clone(checkout.root.as_uri(), tmp_path / f"clone-{len(made)}", "--depth", "1"))
         made[-1].git("remote", "set-url", "origin", pathlib.Path(origin).as_uri())
+        # Every test makes the checks that it needs. With those of this checkout, the report would judge all 64 runs once more.
+        for path in (made[-1].root / "parity" / "validated").glob("*.json"):
+            path.unlink()
         assert made[-1].local() == [] and not any(name.endswith(f"-{SERIES}.tar.xz") for name in made[-1].packs())
         return made[-1]
 

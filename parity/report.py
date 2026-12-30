@@ -3,15 +3,19 @@
 
     python3 parity/report.py              write docs/parity.md and parity/report.json
     python3 parity/report.py --check      change nothing, fail if either is out of date
+    python3 parity/report.py --at-once 3  judge three runs at a time
 
-Nothing runs here, and nothing here decides whether a gate passes. The page and the data come
+No comparison runs here, and nothing here decides whether a gate passes. The page and the data come
 from the same rows, and the rows from the manifest, the ledger of the authors' checker, the
 record of the old tool, the ledger of today's tool, and the acceptance matrix. What has not run
 is called pending. It is not a failure, and never counts as one.
 
 Which attempts of today's tool count is not for this program to say. ``candidate.standing``
 says it, and gives the reason for each one that does not. ``run --pending`` asks the same
-question, so it runs exactly the comparisons that are unsettled here.
+question, so it runs exactly the comparisons that are unsettled here. It judges every packed
+file again, so writing this page takes a few seconds for each run. What an earlier check has
+written down is only compared with that. If the two do not agree, the page says so and has the
+new answer, and the exit status is 1.
 
 The tables speak of the current series alone. Runs of earlier versions of the tool have a
 section of their own, with what each one said then and what a check by today's rules found.
@@ -334,7 +338,8 @@ def page(found: dict) -> str:
         "12,000,000 KiB of address space. *Close to its memory limit* means that it crashed there without a reason, so the limit is only a guess.",
         "*Before* is InvVexAlign at the start of this work. *Fixed arrays* means that its contracts had no way to speak of several arrays",
         "at fixed addresses, and *reads anywhere* that they only allowed reads from a buffer.",
-        "*Now* is the present version. A proof counts if it is automatic, and if two fresh checks accept it.",
+        "*Now* is the present version. A proof counts if it is automatic, if two fresh checks accept it, and if the solver has just said that",
+        "the authors' claim follows from it.",
         "",
         "The last two columns are claims of our own, and no theorem of the paper makes them. *Memory* says that every access stays in the memory",
         "that the contract names, and that nothing faults. *Return* says that both functions return. *Open* is the number of obligations without",
@@ -431,7 +436,8 @@ def _runs(found: dict) -> list[str]:
         f"The series is `{found['now']['series']}`. Before its first run, a file in `parity/series` said what each run has to be: the comparison and its",
         "contract, the two programs, the source of the tool, the solver, the limits and the whole command. `parity/judge.py` holds every run against that",
         "file, and lets two new processes check the evidence, one without any installed package and one from the programs themselves.",
-        "It believes nothing that a run says about itself. `make parity-recheck` repeats all of this from the packed files.",
+        "It believes nothing that a run says about itself. This page was written from the packed files, and each of them was judged once more for it.",
+        "What earlier checks have found stands in `parity/validated`. It is only compared with that, and gives no run any credit.",
         "`parity/history.py` knows every run that was started or published, so none of them can disappear from this list.",
         "",
         *(f"**Something is wrong with the records:** {problem}.\n" for problem in found["now"]["problems"]),
@@ -462,8 +468,8 @@ def _archive(found: dict) -> list[str]:
         "## Runs of earlier versions",
         "",
         "These runs belong to earlier series. Since then the tool or its plan has changed. They stay as they were, and none counts in the tables above. *It",
-        "said* is only what the run itself put on record on that day. *Today's check* comes from two new processes with today's rules, which start from the",
-        "packed file.",
+        "said* is only what the run itself put on record on that day. *Today's check* comes from two new processes with today's rules, which started from the",
+        "packed file when this page was written.",
         "",
     ]
     for one in found["archive"]:
@@ -515,7 +521,9 @@ def stale(written: dict[pathlib.Path, str] | None = None) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--at-once", type=int, default=candidate.AT_ONCE, metavar="N", help="judge this many runs at a time")
     options = parser.parse_args()
+    candidate.AT_ONCE = options.at_once
     try:
         written = texts()
     except NotRecorded as problem:
@@ -527,8 +535,10 @@ def main() -> int:
         print(f"report: the packed files of {len(away)} runs are not here, so they do not count. `candidate.py fetch` gets them")
     if options.check:
         old = stale(written)
+        for problem in problems:
+            print(f"report: {problem}")
         print(f"report: {'out of date: ' + ', '.join(old) if old else 'up to date'}")
-        return 1 if old else 0
+        return 1 if old or problems else 0
     for path, text in written.items():
         path.write_text(text)
     total, now, reference = len(found["rows"]), found["now"], found["reference"]

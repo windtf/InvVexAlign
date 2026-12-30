@@ -13,6 +13,7 @@ from collections import Counter
 
 import candidate
 import contracts
+import history
 import pytest
 import series
 
@@ -119,14 +120,14 @@ def test_the_longest_run_cannot_lose_the_last_round_of_its_loop(bitwuzla):
 
 def test_it_has_run_for_the_record_like_all_others():
     """The limits were frozen before the first run, and they are the same for everyone. Only this comparison may stay undecided, and it did not need to."""
-    standing = candidate.standing()
-    frozen = series.frozen(standing["series"])
-    runs = {row["comparison"]: row for row in standing["attempts"]}
-    assert len(standing["attempts"]) == len(runs) == len(contracts.names()) + len(contracts.variants())
+    standing = candidate.standing(only=["s351-gcc"])
+    frozen, ledger = series.frozen(standing["series"]), history.gather(standing["series"]).ledger
+    runs = {row["comparison"]: row for row in ledger["attempts"]}
+    assert len(ledger["attempts"]) == len(runs) == len(contracts.names()) + len(contracts.variants())
     # The first budget of the plan was enough each time, and no comparison has a budget or a command of its own.
     assert {row["budget"] for row in runs.values()} == {frozen["plan"]["order"][0]}
     assert not {"budget", "command", "limits"} & {key for entry in frozen["comparisons"].values() for key in entry}
-    mine = runs["s351-gcc"]
+    [mine] = standing["attempts"]
     assert (mine["state"], mine["verdict"], standing["decisions"]["s351-gcc"]["counts"]) == ("finished", "EQUIVALENT", mine["attempt"])
     cases = json.loads((CASE.parents[1] / "manifest.json").read_text())["cases"]
     assert [name for name, case in cases.items() if not case["required"]] == ["s351-gcc"]

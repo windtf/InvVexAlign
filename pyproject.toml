@@ -37,7 +37,7 @@ addopts = "-q"
 line-length = 160
 target-version = "py312"
 # This script is the reviewers', and stays as they wrote it.
-extend-exclude = ["tests/unaligned/check_empty_alignment.py"]
+extend-exclude = ["tests/unaligned/check_empty_alignment.py", "tests/witness/check_saved_evidence.py", "tests/witness/check_sibling_replay.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]

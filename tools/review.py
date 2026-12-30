@@ -8,8 +8,8 @@
 docs/review.toml says for each finding which commits had the fault and which tests are about it. The old source is
 unpacked into an empty folder. Then today's version of those tests goes in, with the files that they need and that the
 old commit did not have. A control has to pass on both sides. So a failure on the old side is about the finding, not
-about a test that cannot run there. Two of the old commits need a function of Python 3.13. An older Python gets it from
-one file that is added to the unpacked source. No file of an old commit is changed.
+about a test that cannot run there. Three of these commits need a function of Python 3.13. An older Python gets it from
+one file that is added to the unpacked source. No file of a commit is changed.
 
 Later changes can teach a test words that the old code does not know. A finding then names the commit that has the
 repair and the tests as they were, and that commit takes the place of today's code.
@@ -36,6 +36,7 @@ import tarfile
 import tempfile
 import tomllib
 import xml.etree.ElementTree as ElementTree
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PLAN = ROOT / "docs" / "review.toml"
@@ -44,9 +45,13 @@ ROWS = ROOT / "runs" / "review"
 PASSED = "passed"
 #: As much of a failure's message as the record keeps.
 WIDTH = 200
-#: Both commits call ``itertools.batched`` with ``strict``, which only Python 3.13 has. The project promises 3.12, and there
-#: their search ends with a TypeError before a test gets to its point.
-NEED_BATCHED = ("fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac", "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f")
+#: These commits call ``itertools.batched`` with ``strict``, which only Python 3.13 has. The project promises 3.12, and there
+#: their search ends with a TypeError before a test gets to its point. The last one has the repair of some findings, but not this one.
+NEED_BATCHED = (
+    "fe53001a7e744fb21da99cdc18e7711d003f881523d5bc3bce30f9816c8a05ac",
+    "b49470e3f1b737ee591e775efa38e1f14859d17f68ffab46ed2e0ff50e49dd5f",
+    "722acaf62d596bc5aea011aec7b0e2652861e7a61f58f4436e0dd102083f1142",
+)
 #: Python runs a file with this name before anything else.
 ADDED = "src/sitecustomize.py"
 BATCHED = '''"""tools/review.py added this file. It gives an older Python the itertools.batched of Python 3.13."""
@@ -151,7 +156,7 @@ def run(commit: str, folder: pathlib.Path, tests: list[str], report: pathlib.Pat
     found = cases(report)
     return Side(
         commit,
-        " ".join(["python", *command[1:7], *tests]),
+        " ".join(["python", *command[1:8], *tests]),
         {test: said(case) for test, case in sorted(found.items())},
         {test: told(case) for test, case in found.items()},
         {test: float(case.get("time", 0)) for test, case in found.items()},
@@ -167,15 +172,16 @@ def place(commit: str, folder: pathlib.Path) -> pathlib.Path:
 
 
 def sides(finding: dict) -> tuple[list[Side], Side]:
-    """How the tests of a finding end on each commit that had the fault, and on the code with the repair."""
+    """How the tests of a finding end on each commit that had the fault, and on the code with the repair. All of them run at the same time."""
     with tempfile.TemporaryDirectory() as scratch:
         new = place(finding["at"], pathlib.Path(scratch) / "new") if "at" in finding else ROOT
-        olds = []
-        for commit in (finding["before"], *finding.get("also", [])):
-            old = place(commit, pathlib.Path(scratch) / commit[:8])
+        places = {commit: place(commit, pathlib.Path(scratch) / commit[:8]) for commit in (finding["before"], *finding.get("also", []))}
+        for old in places.values():
             bring(finding["take"], new, old)
-            olds.append(run(commit, old, finding["tests"], pathlib.Path(scratch) / f"{commit[:8]}.xml"))
-        return olds, run(finding.get("at") or git("rev-parse", "HEAD"), new, finding["tests"], pathlib.Path(scratch) / "after.xml")
+        with ThreadPoolExecutor() as at_once:
+            olds = [at_once.submit(run, commit, old, finding["tests"], old.with_suffix(".xml")) for commit, old in places.items()]
+            now = at_once.submit(run, finding.get("at") or git("rev-parse", "HEAD"), new, finding["tests"], pathlib.Path(scratch) / "after.xml")
+            return [side.result() for side in olds], now.result()
 
 
 def is_control(finding: dict, test: str) -> bool:
@@ -244,13 +250,15 @@ def rows(finding: dict, olds: list[Side], now: Side) -> list[dict]:
         gaps += [f"the control does not pass on {old.commit[:8]}" for old in failed if control]
         note = "a control, which passes on both sides" if control else "" if failed else "it passes on the old code as well, so it shows no old failure"
         known = {fact for part in PARTS.values() for fact in part} | {"row"}
-        before = {
-            old.commit: {
+        before = {}
+        for old in olds:
+            then = old.facts.get(test, {})
+            before[old.commit] = {
                 "ended": old.ends.get(test, "did not run"),
-                **{fact: old.facts[test][fact] for fact in ("command", "exit status", "said", "reached") if fact in old.facts.get(test, {})},
+                **{fact: then[fact] for fact in ("command", "exit status", "said", "reached") if fact in then},
+                # Whatever else came out in another way there.
+                **{fact: value for fact, value in then.items() if fact not in known and value != facts.get(fact)},
             }
-            for old in olds
-        }
         found.append(
             {
                 "identity": {"row": facts.get("row", ""), "test": name, "parameter": parameter.removesuffix("]")},

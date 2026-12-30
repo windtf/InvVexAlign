@@ -211,7 +211,7 @@ A misspelt setting is an error. [`cases/invalid.toml`](cases/invalid.toml) shows
 
 - The contract, that each image is loaded at the address in the evidence, and that the processor has the features named there, such as AVX2.
 - That valid memory can be read and written without a fault, that nobody else touches it, and that code does not change.
-- That the lifted semantics are right, and so are Bitwuzla and the 16,000 lines of Python here.
+- That the lifted semantics are right, and so are Bitwuzla and the 17,000 lines of Python here.
 
 **What a proof leaves out**
 
