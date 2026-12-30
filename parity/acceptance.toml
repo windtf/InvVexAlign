@@ -1095,6 +1095,8 @@ checks = [
     "tests/test_saved_witness.py::test_a5_the_rule_for_the_stack_is_the_one_on_record",
     "tests/test_saved_witness.py::test_a5_another_input_still_decides",
     "tests/test_saved_witness.py::test_the_script_of_the_review_finds_no_fault",
+    "tests/test_scored_witness.py::test_a6_the_intact_witness_counts",
+    "tests/test_scored_witness.py::test_a6_a_witness_that_contradicts_itself_counts_for_nothing",
 ]
 
 [conditions."9.3-bundle"]
@@ -1599,6 +1601,7 @@ checks = [
     "tests/test_saved_answers.py::test_b3_a_verdict_whose_check_failed_gets_no_credit",
     "tests/test_saved_answers.py::test_b3_swapped_judgments_help_nobody",
     "tests/test_saved_answers.py::test_a_wrong_record_stays_and_a_right_one_comes_beside_it",
+    "tests/test_scored_witness.py::test_a6_a_witness_that_contradicts_itself_counts_for_nothing",
     "tests/test_requested_scope.py::test_c1_a_complete_series_does_not_hide_the_gap",
     "tests/test_requested_scope.py::test_c2_a_proof_of_one_comparison_says_nothing_about_another",
     "tests/test_requested_scope.py::test_c4_a_run_that_was_out_of_time_is_an_outcome",
