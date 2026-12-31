@@ -1,8 +1,8 @@
 """A6 of the third review: a witness that contradicts itself counts for nothing in the benchmark, even if all digests around it fit.
 
 ``tests/test_saved_witness.py`` has the other rows of finding A, which are about the commands of the verifier. The judge of the
-benchmark believes these commands, and it never asks for the processor. So a saved run on the processor that says "agrees" next to
-another result passed there, and the mutant was settled by it.
+benchmark believes these commands, and at the time of the review it never asked for the processor. So a saved run on the processor
+that says "agrees" next to another result passed there, and the mutant was settled by it.
 
 The series here has one comparison, a variant with a wrong sum. Its frozen command has ``--native``, so its witness has a row of
 Unicorn and one of the processor for each function. A test submits it as it is, or with one bit of a saved result changed and
@@ -32,12 +32,12 @@ INTACT = "test_a6_the_intact_witness_counts"
 
 def witnessed(folder):
     """One genuine run of the comparison. It is not on record yet."""
-    made = clone(ROOT, folder)
+    made, end = clone(ROOT, folder), '"--jobs", "{jobs}"]'
     plan = made.root / "parity" / "plan.toml"
-    text, end = plan.read_text(), '"--jobs", "{jobs}"]'
-    assert text.count(end) == 1
-    plan.write_text(text.replace(end, end.replace("]", ', "--native"]')))
+    # The plan has the word since the series m5c. The versions of the review did not have it yet.
+    plan.write_text(plan.read_text().replace(end, end.replace("]", ', "--native"]')))
     disposable.freeze(made, SERIES, [DIFFERENCE])
+    assert made.read(f"parity/series/{SERIES}.json")["commands"]["verify"][-1] == "--native"
     ran = made.candidate("run", *named(DIFFERENCE))
     assert ran.status == 0, ran
 

@@ -1554,6 +1554,7 @@ checks = [
   "tests/test_parity_wider.py::test_a_mistake_in_one_lane_is_found_and_confirmed[mix-lanes-lanes-again-wrong-arm]",
   "tests/test_parity_wider.py::test_a_mistake_in_one_lane_is_found_and_confirmed[dot-lanes-lanes-again-wrong-x86]",
   "tests/test_parity_wider.py::test_a_mistake_in_one_lane_is_found_and_confirmed[dot-lanes-lanes-again-wrong-arm]",
+  "tests/test_parity_further.py::test_this_processor_confirms_what_unicorn_gets_wrong[as in the plan]",
 ]
 missing = "the runs on record of all eight proofs and all twelve wrong versions"
 
@@ -1827,6 +1828,7 @@ checks = [
     "tests/test_sibling_replay.py::test_a5a_a_fresh_agreement_does_not_settle_a_recorded_conflict",
     "tests/test_sibling_replay.py::test_a5a_another_input_is_confirmed_next_to_the_conflict",
     "tests/test_sibling_replay.py::test_a5b_a_row_there_that_no_run_can_leave_behind",
+    "tests/test_parity_further.py::test_this_processor_confirms_what_unicorn_gets_wrong",
 ]
 
 [conditions."N10"]

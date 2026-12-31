@@ -302,12 +302,16 @@ def _last(log: pathlib.Path) -> str:
     return (log.read_text(errors="replace").strip().splitlines()[-1:] or ["no output"])[0]
 
 
-def ask(bundle: pathlib.Path, case: pathlib.Path, out: pathlib.Path, solver: str, jobs: int, seconds: float) -> dict:
-    """Both checks of some evidence, one after the other in new processes, and what each of them reported."""
+def ask(bundle: pathlib.Path, case: pathlib.Path, out: pathlib.Path, solver: str, jobs: int, seconds: float, native: bool = False) -> dict:
+    """Both checks of some evidence, one after the other in new processes, and what each of them reported.
+
+    With ``native``, a difference is also replayed on this processor. The run had to do so, too, or its evidence would not say it.
+    """
     commands = {
         CHECKS[0]: [sys.executable, "-I", "-S", "-c", ALONE, str(SOURCES), "recheck", str(bundle), "--case", str(case), "--jobs", str(jobs)],
         CHECKS[1]: [sys.executable, "-m", "invexalign.cli", "recheck", str(bundle), "--regenerate", "--case", str(case), "--jobs", str(jobs)],
     }
+    commands[CHECKS[1]] += ["--native"] if native else []
     found = {}
     for name, words in commands.items():
         report, log = out / f"{name}.json", out / f"{name}.log"
@@ -358,11 +362,11 @@ def checked(folder: pathlib.Path, seal: str, frozen: Mapping, solver: pathlib.Pa
         return earlier
     record, name = load_json(folder / "record.json"), name_of(folder)
     limits, entry = frozen["plan"]["budgets"][record["budget"]], series.entries(frozen)[name]
-    case, kept = case_file(entry), place / _stamp()
+    case, kept, native = case_file(entry), place / _stamp(), "--native" in frozen["commands"]["verify"]
     with tempfile.TemporaryDirectory() as scratch:
         out = pathlib.Path(scratch) / "check"
         out.mkdir()
-        found = {"identity": identity, "checks": ask(folder / "bundle", case, out, str(solver), limits["jobs"], limits["seconds"])}
+        found = {"identity": identity, "checks": ask(folder / "bundle", case, out, str(solver), limits["jobs"], limits["seconds"], native)}
         if entry["expected"] == UNKNOWN and record["run"]["exit status"] == STATUS[UNKNOWN]:
             found[AGAIN] = repeated(name, limits, frozen, out, str(solver))
         (out / "check.json").write_text(json.dumps(found, indent=1) + "\n")

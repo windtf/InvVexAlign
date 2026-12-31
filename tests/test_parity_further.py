@@ -25,6 +25,8 @@ from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED
 FROZEN = series.now(series.TRIAL)
 #: Where a function can read outside its memory, there is nothing to prove and nothing to refute.
 OUTSIDE = "strlen-strict-any-address"
+#: One function adds its lanes with "phaddd %xmm0, %xmm0", and there Unicorn takes the wrong ones.
+SAME_REGISTER_TWICE = "dot-lanes-lanes-again-wrong-x86"
 #: What each case with the strict contract is about, as an answer. test_parity_strlen.py shows that these answers are right.
 STRICT = {
     "strlen-strict": EQUIVALENT,
@@ -144,6 +146,26 @@ def test_one_of_each_kind_runs_and_is_judged_like_the_59(tmp_path, name):
     assert candidate.decided([name], FROZEN, places)[name] == {"counts": folder.name, "why": "", "excluded": {}}
     # Only where the right answer is UNKNOWN does the judge need a second run of the tool.
     assert found.get(judge.AGAIN) == (judge.SAME if name == OUTSIDE else None)
+
+
+@pytest.mark.parametrize("asked", [True, False], ids=["as in the plan", "without this processor"])
+def test_this_processor_confirms_what_unicorn_gets_wrong(monkeypatch, tmp_path, asked):
+    """A difference needs a run of both functions that has nothing to do with the lifter. The command of the series m5b had no way to get one here."""
+    [*command, last] = series.PLAN["commands"]["verify"]
+    assert last == "--native"
+    monkeypatch.setitem(series.PLAN["commands"], "verify", [*command, last] if asked else command)
+    frozen, places = series.now(series.TRIAL), Places(work=tmp_path)
+    folder, entry = candidate.attempt(SAME_REGISTER_TWICE, "standard", frozen, places, lambda _: None), frozen["further"][SAME_REGISTER_TWICE]
+    found = candidate.judged(folder, frozen, places)
+    assert (found["state"], found.get("verdict"), judge.counts(found, entry)) == (judge.FINISHED, DIFFERENT if asked else UNDECIDED, asked)
+    if not asked:
+        assert "no independent engine has run the left function (unicorn was skipped, unicorn takes the wrong lanes" in found["reason"]
+        return
+    # The check has asked the engines again. It does not go by what the evidence says about them.
+    [check] = (tmp_path / "checks").rglob("from the programs.json")
+    replays = [line for line in json.loads(check.read_text())["replays"] if line["independent"]]
+    agree = {side: {line["engine"] for line in replays if line["side"] == side and line["result"] == "agrees"} for side in ("left", "right")}
+    assert agree == {"left": {"native"}, "right": {"unicorn", "native"}}
 
 
 def test_a_file_cannot_show_that_the_tool_has_no_answer(monkeypatch, tmp_path):

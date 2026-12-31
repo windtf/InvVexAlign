@@ -9,8 +9,8 @@
 # before. "memory_mb" is what each solver process may use. It is the default of the command line tool.
 
 schema = 1
-version = 7
-series = "m5b"
+version = 8
+series = "m5c"
 order = ["standard", "long"]
 
 # What the series has to answer, written down before its first attempt. "public", "paper",
@@ -45,5 +45,10 @@ sha256 = "050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33"
 # What an attempt runs, from the root of the checkout. {python} is the interpreter, {attempt} the
 # folder of the attempt, {case} the case file, and the others come from the budget. The command does
 # not say which answer is expected, and it has no option that could be a hint.
+#
+# With --native a difference is also replayed on this processor, or in QEMU if the code is for
+# another one. Both are only for programs that one trusts, and these are ours or the authors'. The
+# series m5b ran without it. Two of its wrong functions stayed UNKNOWN: Unicorn takes the wrong lanes
+# in "phaddd %xmm0, %xmm0" (X59 in docs/exceptions.md), so nobody but the lifter had run that code.
 [commands]
-verify = ["{python}", "-m", "invexalign.cli", "verify", "{case}", "--out", "{attempt}/bundle", "--timeout", "{query_seconds}", "--steps", "{steps}", "--jobs", "{jobs}"]
+verify = ["{python}", "-m", "invexalign.cli", "verify", "{case}", "--out", "{attempt}/bundle", "--timeout", "{query_seconds}", "--steps", "{steps}", "--jobs", "{jobs}", "--native"]
