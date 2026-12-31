@@ -1,5 +1,6 @@
 from pathlib import Path
 from subprocess import CompletedProcess
+from types import SimpleNamespace
 
 import frozen
 import inventory as inv
@@ -31,6 +32,7 @@ def small(tmp_path, monkeypatch):
     monkeypatch.setattr(inv, "HANDLED", 2)
     monkeypatch.setattr(inv, "PINS", tmp_path / "frozen.json")
     inv.save(inv.PINS, {})
+    inv.save(tmp_path / "beyond/reference.json", {})
     out = tmp_path / "inventory"
     inv.extract(tmp_path / "stoke", support, out)
     return out
@@ -74,8 +76,12 @@ def measured(small, monkeypatch):
     assert (small / "probes.s").read_text().count(inv.FLIP) == 5
     (small / "probes.so").write_bytes(b"test")
     monkeypatch.setattr(inv, "validate_library", lambda path, probes: None)
-    monkeypatch.setattr(inv.subprocess, "run", checker)
-    inv.probe_reference(small / "probes.so", small, jobs=2)
+    fake = small / "probes.so"
+    monkeypatch.setattr(inv, "pinned_checker_sha256", lambda: inv.sha(fake))
+    monkeypatch.setattr(inv, "find_bitwuzla", lambda: SimpleNamespace(version=inv.PINNED_BITWUZLA, path=fake))
+    with monkeypatch.context() as patch:
+        patch.setattr(inv.subprocess, "run", checker)
+        inv.probe_reference(fake, small, jobs=2)
     return small
 
 
@@ -93,7 +99,7 @@ def test_reference_needs_working_controls(measured):
 def test_score_requires_frozen_inputs(measured, filename):
     with pytest.raises(ValueError, match="not frozen"):
         inv.score(measured)
-    inv.freeze(measured)
+    inv.freeze(measured, update_frozen_json=True)
     inv.frozen_inputs(measured)
     path = measured / filename
     path.write_bytes(path.read_bytes() + b" ")
@@ -101,30 +107,194 @@ def test_score_requires_frozen_inputs(measured, filename):
         inv.score(measured)
 
 
-@pytest.mark.parametrize("damage", ["wrong_verdict", "replay_confirmed", "rechecked", "obligations", "column"])
-def test_separate_proof_and_replay_results(measured, monkeypatch, damage):
+def test_checkout_and_query_identity(small, monkeypatch):
+    checkout = small.parent / "stoke"
+    (checkout / ".git").mkdir()
+    revisions = inv.revisions()
+    monkeypatch.setattr(inv.subprocess, "check_output", lambda args, **kw: revisions["stoke_revision" if args[2] == str(checkout) else "x64asm_revision"])
+    inv.verify_checkout(checkout)
+    for name in revisions:
+        with monkeypatch.context() as patch, pytest.raises(ValueError, match=name):
+            patch.setattr(inv, "revisions", lambda name=name: revisions | {name: "0" * 40})
+            inv.verify_checkout(checkout)
+    assert inv.read(small / "catalog.json")["inputs"]["supported.tsv"] == inv.sha(small.parent / "supported.tsv")
+    for kind in ("MOFFS_64", "MM", "ST"):
+        assert inv.unhandled({"operands": [kind]}) == "operand kind not queried"
+
+
+def test_memory_forms_and_flag_outputs(small):
+    catalog = inv.read(small / "catalog.json")
+    first = catalog["entries"][0]
+    first.update(
+        opcode="SHR_M16_ONE",
+        operation="shr",
+        att="shrw",
+        width=16,
+        operands=["M_16", "ONE"],
+        immediate="const-1",
+        addressing="reg-indirect",
+        encoding="66d12f",
+        asm="shrw $0x1, (%rdi)",
+        flags={"reads": [], "writes": ["cf", "of", "sf", "zf", "pf"], "undef": ["pf"]},
+        maybe_undef=["sf"],
+    )
+    catalog["entries"][:1] = inv.forms(first)
+    probes = inv.probes_for(catalog)
+    for mode in inv.MEMORY_MODES:
+        row = probes["x86_64:SHR_M16_ONE:" + mode]
+        assert row["after"] == ["sete 0x13(%rdi)"]
+        assert ("movl $0x10, %esi" in row["before"]) == (mode == "sib")
+    catalog["entries"].pop(1)
+    with pytest.raises(ValueError, match="addressing"):
+        inv.validate_catalog(catalog)
+
+
+@pytest.mark.parametrize(
+    "opcode,asm,encoding,setup",
+    [
+        ("bsr", "bsrq (%rdi), %rdx", "480fbd17", "orb $0x1, (%rdi)"),
+        ("bsf", "bsfq %rcx, %rdx", "480fbcd1", "orq $0x1, %rcx"),
+    ],
+)
+def test_bit_scans_write_the_return_register(small, opcode, asm, encoding, setup):
+    entry = inv.read(small / "catalog.json")["entries"][1]
+    entry.update(operation=opcode, att=opcode + "q", asm=asm, encoding=encoding)
+    probe = inv.probe(entry, inv.decoder())
+    assert setup in probe["before"]
+    assert ", %rax # OPC=" in probe["stoke_target"]
+    (target,) = inv.decoder().disasm(bytes.fromhex(probe["target"]), 0)
+    assert target.op_str.startswith("rax, ") and all("%rdx" not in line for line in probe["after"])
+
+
+def test_reference_needs_pinned_checker(measured):
+    assert inv.pinned_checker_sha256() != inv.sha(measured / "probes.s")
+    with pytest.raises(ValueError, match="checker digest"):
+        inv.probe_reference(measured / "probes.s", measured)
+    path = measured / "reference.json"
+    inv.verified_inputs(measured)
+    inv.save(path, inv.read(path) | {"stoke_bin_sha256": "0" * 64})
+    with pytest.raises(ValueError, match="checker digest"):
+        inv.freeze(measured)
+
+
+TIMEOUT = dict(status="timeout", exit_code=None, diagnostic="", timeout_seconds=10)
+REFUSED = dict(status="unsupported", exit_code=1, diagnostic="Instruction addl %ecx, %edx is unsupported.")
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        dict(status="error", exit_code=0, diagnostic="Equivalent: no"),
+        dict(status="error", exit_code=1, diagnostic="FATAL ERROR: Reads from an undefined location"),
+        REFUSED | {"diagnostic": "Instruction movdqu (%rdi), %xmm0 is unsupported."},
+        {k: v for k, v in TIMEOUT.items() if k != "timeout_seconds"},
+        TIMEOUT | {"timeout_seconds": 0},
+    ],
+)
+def test_reference_must_measure_the_target(measured, bad):
+    path = measured / "reference.json"
+    inv.verified_inputs(measured)
+    data = inv.read(path)
+    data["results"]["x86_64:ADD_R32_R32"] = bad
+    inv.save(path, data)
+    with pytest.raises(ValueError, match=r"reference error|addl|timeout budget"):
+        inv.freeze(measured)
+
+
+def test_inventory_pin_is_mandatory(measured):
+    inv.freeze(measured)
+    for action in (inv.score, inv.check):
+        with pytest.raises(ValueError, match="inventory pin"):
+            action(measured)
+    inv.freeze(measured, update_frozen_json=True)
+    inv.frozen_inputs(measured)
+    path = measured / "reference.json"
+    path.write_bytes(path.read_bytes() + b" ")
+    with pytest.raises(ValueError, match="replace frozen"):
+        inv.freeze(measured)
+
+
+@pytest.fixture
+def ready(measured, monkeypatch):
     answer = dict(verdict="EQUIVALENT", obligations=2, rechecked=True, wrong_verdict="DIFFERENT", replay_confirmed=True, replayed_on=["unicorn"])
     monkeypatch.setattr(inv, "batch", lambda out, digest, rows: {k: answer for k, _ in rows})
-    inv.freeze(measured)
-    inv.score(measured)
-    inv.check(measured)
-    scores = inv.read(measured / "invexalign.json")
-    results = scores["results"]
-    if damage != "column":
-        row = results["x86_64:ADD_R32_R32"]
-        if damage == "wrong_verdict":
-            row.pop(damage)
-        elif damage == "replay_confirmed":
-            row.update(replay_confirmed=False, replayed_on=[])
-        else:
-            row[damage] = 0
-        inv.save(measured / "invexalign.json", scores)
-    report = inv.report(inv.read(measured / "reference.json")["results"], results)
+    inv.freeze(measured, update_frozen_json=True)
+    return measured
+
+
+@pytest.fixture
+def scored(ready):
+    inv.score(ready)
+    return ready
+
+
+@pytest.mark.parametrize("name", inv.SCORES)
+def test_no_freeze_after_scoring(scored, name):
+    (scored / name).unlink()
+    with pytest.raises(ValueError, match="after scoring"):
+        inv.freeze(scored)
+
+
+def test_review_pins_cover_both_gates(scored, monkeypatch):
+    with pytest.raises(ValueError, match="score pin"):
+        inv.check(scored)
+    inv.pin_scores(scored)
+    inv.check(scored)
+    monkeypatch.setattr(frozen, "HERE", scored.parent)
+    monkeypatch.setattr(frozen, "PINS", inv.read(inv.PINS))
+    assert frozen.inventories() == []
+    for name in frozen.PINS["inventory"]:
+        path = scored.parent / name
+        original = path.read_bytes()
+        path.write_bytes(original + b" ")
+        assert frozen.inventories() == [f"{name} is not the pinned file"]
+        with pytest.raises(ValueError, match="pin"):
+            inv.check(scored)
+        path.write_bytes(original)
+
+
+@pytest.mark.parametrize(
+    "damage", ["wrong_verdict", "replay_confirmed", "rechecked", "obligations", "column", "solver_sha256", "solver_version", "source_digest"]
+)
+def test_separate_proof_and_replay_results(scored, damage):
+    scores = inv.read(scored / "invexalign.json")
+    results = scores.pop("results")
+    row = results["x86_64:ADD_R32_R32"]
+    if damage == "wrong_verdict":
+        row.pop(damage)
+    elif damage == "replay_confirmed":
+        row.update(replay_confirmed=False, replayed_on=[])
+    elif damage in scores:
+        scores[damage] = "0" * 64
+    elif damage != "column":
+        row[damage] = 0
+    inv.save(scored / "invexalign.json", dict(**scores, results=results))
+    report = inv.report(inv.read(scored / "reference.json")["results"], results, scores)
     if damage == "column":
         report["forms"]["x86_64:ADD_R32_R32"].pop("authors_checker")
-    inv.save(measured / "report.json", report)
-    with pytest.raises(ValueError, match=r"parity gaps|separate results|missing proof or replay"):
-        inv.check(measured)
+    inv.save(scored / "report.json", report)
+    with pytest.raises(ValueError, match=r"parity gaps|separate results|missing proof or replay|solver|verifier"):
+        inv.pin_scores(scored)
+
+
+@pytest.mark.parametrize("reference", [TIMEOUT, REFUSED])
+def test_every_form_needs_proof_even_without_reference_support(measured, monkeypatch, reference):
+    path = measured / "reference.json"
+    data = inv.read(path)
+    data["results"]["x86_64:ADD_R32_R32"] = reference
+    inv.save(path, data)
+    inv.freeze(measured, update_frozen_json=True)
+    answer = dict(verdict="EQUIVALENT", obligations=2, rechecked=True, wrong_verdict="DIFFERENT", replay_confirmed=True, replayed_on=["unicorn"])
+    monkeypatch.setattr(inv, "batch", lambda out, digest, rows: {k: answer | {"verdict": "UNKNOWN"} if "R32" in k else answer for k, _ in rows})
+    inv.score(measured)
+    with pytest.raises(ValueError, match="parity gaps"):
+        inv.pin_scores(measured)
+
+
+def test_partial_score_is_not_a_complete_inventory(ready):
+    inv.score(ready, limit=1)
+    with pytest.raises(ValueError, match="missing score"):
+        inv.pin_scores(ready)
 
 
 def test_frozen_inventory():
@@ -132,44 +302,50 @@ def test_frozen_inventory():
     inv.check()
     entries = inv.read(inv.OUT / "catalog.json")["entries"]
     included = [e for e in entries if e["status"] == "included"]
-    assert len(entries) == 3873 and len(included) > 1500
+    assert len({e["opcode"] for e in entries}) == 3873 and len(included) > 1500
     for op in ("add", "mov", "shl", "cmp", "paddd", "vaddpd", "cmove", "setne"):
         assert len({tuple(e["operands"]) for e in included if e["operation"] == op}) >= 2
     assert {e["width"] for e in included if e["operation"] == "add"} == {8, 16, 32, 64}
-    assert {"reg-indirect", "disp", "sib"} <= {e["addressing"] for e in included}
+    probes = inv.read(inv.OUT / "probes.json")["probes"]
+    memory = {}
+    for entry in included:
+        if any(kind.startswith("M_") for kind in entry["operands"]):
+            memory.setdefault(entry["opcode"], set()).add(entry["addressing"])
+        if entry["addressing"] == "sib":
+            before = probes[entry["id"]]["before"]
+            assert "movl $0x10, %esi" in before and "xorl %esi, %esi" not in before
+    assert memory and all(modes == {"reg-indirect", "disp", "sib"} for modes in memory.values())
 
 
-def test_live_inventory_sample(bitwuzla):
+def live(bitwuzla, names):
     probes = inv.read(inv.OUT / "probes.json")["probes"]
     digest = inv.sha(inv.OUT / "probes.so")
     with inv.cached_binaries():
-        for name in ("SETNE_R8", "SHL_R16_CL", "ADD_M32_IMM8", "CMOVE_R64_M64", "PADDD_XMM_XMM"):
+        for name in names:
             probe = probes["x86_64:" + name]
-            measured = inv.measure(inv.OUT, digest, probe["symbol"], bitwuzla)
+            measured = inv.measure(inv.OUT, digest, probe["symbol"], bitwuzla, probe["engines"], jobs=4)
             assert inv.passed(measured), (name, measured)
 
 
-def test_review_pins_cover_both_gates(measured, monkeypatch):
-    top = measured.parent
-    monkeypatch.setattr(inv, "HERE", top)
-    beyond = top / "beyond/reference.json"
-    inv.save(beyond, {"example": True})
-    inv.freeze(measured, update_frozen_json=True)
-    monkeypatch.setattr(frozen, "HERE", top)
-    monkeypatch.setattr(frozen, "PINS", inv.read(inv.PINS))
-    assert frozen.inventories() == []
-    for path in (beyond, measured / "frozen.json"):
-        original = path.read_bytes()
-        path.write_bytes(original + b" ")
-        assert frozen.inventories() == [f"{path.relative_to(top)} is not the pinned file"]
-        with pytest.raises(ValueError, match="pin"):
-            inv.score(measured)
-        path.write_bytes(original)
+def test_live_inventory_sample(bitwuzla):
+    live(bitwuzla, ("SETNE_R8", "SHL_R16_CL", "ADD_M32_IMM8:sib", "CMOVE_R64_M64:disp", "PADDD_XMM_XMM"))
 
 
-def test_partial_score_is_not_a_complete_inventory(measured, monkeypatch):
-    monkeypatch.setattr(inv, "batch", lambda out, digest, rows: {k: {} for k, _ in rows})
-    inv.freeze(measured)
-    inv.score(measured, limit=1)
-    with pytest.raises(ValueError, match="missing score"):
-        inv.check(measured)
+@pytest.mark.slow
+def test_live_inventory_across_modes_and_extensions(bitwuzla):
+    live(
+        bitwuzla,
+        (
+            "SHR_M16_ONE:reg-indirect",
+            "SAR_RH_ONE",
+            "BSR_R64_M64:sib",
+            "RCL_RH_ONE",
+            "XADD_M32_R32:disp",
+            "PSLLD_XMM_M128:sib",
+            "PUNPCKLWD_XMM_M128:reg-indirect",
+            "VADDPD_YMM_YMM_M256:disp",
+            "VPADDD_YMM_YMM_YMM",
+            "BEXTR_R32_M32_R32:sib",
+            "SHLX_R64_R64_R64",
+        ),
+    )

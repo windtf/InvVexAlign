@@ -31,10 +31,16 @@ def test_refusal_requires_the_instruction_and_a_control(tmp_path, monkeypatch):
     refusal = dict(status="unsupported", exit_code=1, diagnostic="Instruction lzcntq %rdi, %rax is unsupported.")
     monkeypatch.setattr(inventory, "reference_run", lambda binary, probe: refusal if probe == probes[beyond.TARGET] else success)
     beyond.cases(write=True)
+    with pytest.raises(ValueError, match="checker digest"):
+        beyond.probe_reference(beyond.BINARY)
+    monkeypatch.setattr(inventory, "pinned_checker_sha256", lambda: inventory.sha(beyond.BINARY))
     beyond.probe_reference(beyond.BINARY)
     beyond.check()
     path = tmp_path / "reference.json"
     reference = inventory.read(path)
+    inventory.save(path, reference | {"stoke_bin_sha256": "0" * 64})
+    with pytest.raises(ValueError, match="checker digest"):
+        beyond.check()
     reference["results"][beyond.TARGET]["diagnostic"] = "Instruction popcntq %rdi, %rax is unsupported."
     inventory.save(path, reference)
     with pytest.raises(ValueError, match="lzcntq"):

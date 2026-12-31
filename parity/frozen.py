@@ -87,13 +87,10 @@ def inventories() -> list[str]:
         found.append("attempts/published.json is not the pinned file")
     if "inventory" in PINS:
         pinned = PINS["inventory"]
-        for name in sorted({"inventory/frozen.json", "beyond/reference.json", *pinned}):
+        expected = {"inventory/frozen.json", "beyond/reference.json", "inventory/invexalign.json", "inventory/report.json"}
+        for name in sorted(expected | pinned.keys()):
             path = HERE / name
-            if (
-                name not in ("inventory/frozen.json", "beyond/reference.json")
-                or not path.is_file()
-                or hashlib.sha256(path.read_bytes()).hexdigest() != pinned.get(name)
-            ):
+            if name not in expected or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != pinned.get(name):
                 found.append(f"{name} is not the pinned file")
     return found
 

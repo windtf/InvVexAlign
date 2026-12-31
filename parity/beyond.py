@@ -69,16 +69,17 @@ def programs():
 
 def verify(reference, probes):
     inventory.require(reference["binary_sha256"] == inventory.sha(BINARY) and reference["probes"] == probes, "reference uses different code")
-    inventory.require(re.fullmatch("[0-9a-f]{64}", reference["stoke_bin_sha256"]), "missing checker digest")
+    inventory.require(reference["stoke_bin_sha256"] == inventory.pinned_checker_sha256(), "wrong STOKE checker digest")
     inventory.require(set(reference["results"]) == {TARGET, SCALAR}, "missing working control or target")
     inventory.validate_answer(reference["results"][SCALAR], "yes")
-    inventory.validate_answer(reference["results"][TARGET], "unsupported")
+    inventory.validate_answer(reference["results"][TARGET], "unsupported", "lzcntq")
 
 
 def probe_reference(binary):
+    digest = inventory.checker_digest(binary)
     probes = programs()
     results = {name: inventory.reference_run(binary, probe) for name, probe in probes.items()}
-    reference = dict(stoke_bin_sha256=inventory.sha(binary), binary_sha256=inventory.sha(BINARY), probes=probes, results=results)
+    reference = dict(stoke_bin_sha256=digest, binary_sha256=inventory.sha(BINARY), probes=probes, results=results)
     verify(reference, probes)
     inventory.save(CASES / "reference.json", reference)
 

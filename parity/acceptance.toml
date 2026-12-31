@@ -1485,6 +1485,7 @@ due = "M4"
 needs = "A command extracts the inventory from the authors' source, and every entry has an ID or a reason for leaving it out."
 checks = [
     "tests/test_parity_inventory.py::test_every_opcode_has_an_id_or_a_reason",
+    "tests/test_parity_inventory.py::test_checkout_and_query_identity",
     "tests/test_parity_inventory.py::test_frozen_inventory",
 ]
 
@@ -1494,6 +1495,7 @@ due = "M4"
 needs = "Forms are split by operation, width, operands, addressing, immediates, flags and mode, never by mnemonic alone."
 checks = [
     "tests/test_parity_inventory.py::test_forms_cannot_collapse_to_a_mnemonic",
+    "tests/test_parity_inventory.py::test_memory_forms_and_flag_outputs",
     "tests/test_parity_inventory.py::test_frozen_inventory",
 ]
 
@@ -1503,6 +1505,9 @@ due = "M5"
 needs = "The support of each form is measured on the authors' checker with a working control."
 checks = [
     "tests/test_parity_inventory.py::test_reference_needs_working_controls",
+    "tests/test_parity_inventory.py::test_reference_must_measure_the_target",
+    "tests/test_parity_inventory.py::test_reference_needs_pinned_checker",
+    "tests/test_parity_inventory.py::test_bit_scans_write_the_return_register",
     "tests/test_parity_inventory.py::test_frozen_inventory",
 ]
 
@@ -1512,6 +1517,8 @@ due = "M5"
 needs = "The inventory, the probes and the reference's answers are frozen before our own score."
 checks = [
     "tests/test_parity_inventory.py::test_score_requires_frozen_inputs",
+    "tests/test_parity_inventory.py::test_inventory_pin_is_mandatory",
+    "tests/test_parity_inventory.py::test_no_freeze_after_scoring",
     "tests/test_parity_inventory.py::test_review_pins_cover_both_gates",
     "tests/test_parity_inventory.py::test_frozen_inventory",
 ]
@@ -1525,6 +1532,8 @@ checks = [
     "tests/test_parity_inventory.py::test_partial_score_is_not_a_complete_inventory",
     "tests/test_parity_inventory.py::test_frozen_inventory",
     "tests/test_parity_inventory.py::test_live_inventory_sample",
+    "tests/test_parity_inventory.py::test_every_form_needs_proof_even_without_reference_support",
+    "tests/test_parity_inventory.py::test_live_inventory_across_modes_and_extensions",
 ]
 
 [conditions."E01"]
