@@ -240,7 +240,23 @@ def x86_64() -> Iterator[Sample]:
     ):
         yield s(about, *code, short=True)
 
-    yield s("push", "push rdx", "push 5", "push -5", "push qword ptr [rdi]", "push rsp", "pop rax", "pop rcx", "pop r9", "pop qword ptr [rdi + 8]", "pop r11")
+    yield s(
+        "push",
+        "push rdx",
+        "push 5",
+        "push -5",
+        "push 0x12345678",
+        "push -0x1000",
+        "push qword ptr [rdi]",
+        "push rsp",
+        "pop rax",
+        "pop rcx",
+        "pop r8",
+        "pop r9",
+        "pop r10",
+        "pop qword ptr [rdi + 8]",
+        "pop r11",
+    )
     yield s("pop", "push rdx", "push rcx", "pop qword ptr [rsp]", "pop rax")
     yield s("push", "push dx", "push word ptr [rdi]", "push r9w", "pop ax", "pop word ptr [rdi + 8]", "pop r11w")
     yield s("push", ".byte 0x66, 0x68, 0x34, 0x92", ".byte 0x66, 0x6a, 0xfe", "pop ax", "pop cx")

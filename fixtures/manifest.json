@@ -860,7 +860,7 @@
     "aarch64/samples.so": {
       "sha256": "6063e46108968c4c3c25d3d59a772040216e334e29e30c453f1c8b0790a20c26",
       "source": "../samples.py",
-      "source_sha256": "19db2b75326a7577d39ef54d7cdf9e82c3fe6dedd2f45c9d187f6fd2f28668fb"
+      "source_sha256": "2db0fb747b28dba1a5e598b6672feab70495a4dffb21d1bfc7f803e6ec6c55d4"
     },
     "aarch64/signed.so": {
       "sha256": "c67abc21591396b69f2f13fafcbd804ffa243f43525001923183ac0e91001844",
@@ -2583,9 +2583,9 @@
       }
     },
     "x86_64/samples.so": {
-      "sha256": "4a232c89c6c10437786a131498ef9dda8b7beccf8171bcecd5c479fe1d2a6e6b",
+      "sha256": "be5cf59b69773da283ba389ed686ceb1cabe10db6b8dcf6d6e25bdf0ba039fa9",
       "source": "../samples.py",
-      "source_sha256": "19db2b75326a7577d39ef54d7cdf9e82c3fe6dedd2f45c9d187f6fd2f28668fb"
+      "source_sha256": "2db0fb747b28dba1a5e598b6672feab70495a4dffb21d1bfc7f803e6ec6c55d4"
     },
     "x86_64/signed.so": {
       "sha256": "92c55eeb309c126cbf082a637241cb73f7d93ba5c621a39d86b728a414af3589",
