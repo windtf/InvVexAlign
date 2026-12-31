@@ -16,7 +16,9 @@ old one. So the second question then has the same answer as the original.
 In the second question, what is known to be equal also has one name: variables that are said
 to be equal, and an operation with its operands in either order, where the question has a law that
 makes them equal. If both programs then store the same formula at the same place, nothing is left
-to compare. Without this, a solver can spend minutes on long sums of floating-point numbers.
+to compare. Without this, a solver can spend minutes on long sums of floating-point numbers. The
+law itself stays in the question. The solver may need it for a term that is equal to one of the two
+in another way, as ``x - 1`` is to ``x + -1``.
 
 Where a layout comes from does not matter. It is read off models that the solver
 returns, and a wrong one makes the first question fail.
@@ -171,8 +173,13 @@ class Equals:
     said: frozenset[Assertion] = frozenset()
     #: For each such variable the one that stands for it.
     names: Mapping[Term, Term] = MappingProxyType({})
-    #: Applications of functions whose last two arguments may change places.
-    either_way: frozenset[Term] = frozenset()
+    #: Equations between two applications of a function that only differ in the order of the last two arguments.
+    turned: frozenset[Term] = frozenset()
+
+    @property
+    def either_way(self) -> frozenset[Term]:
+        """The applications whose last two arguments may change places."""
+        return frozenset(side for equation in self.turned for side in equation.args)
 
 
 def equals(assertions: Collection[Assertion]) -> Equals:
@@ -184,13 +191,13 @@ def equals(assertions: Collection[Assertion]) -> Equals:
         together.update(dict.fromkeys(everyone, everyone))
     names = {variable: min(same, key=lambda v: ("." in str(v.param), str(v.param))) for variable, same in together.items()}
     facts = {part for a in assertions for part in (a.term.args if a.term.op == "and" else (a.term,))}
-    either_way: set[Term] = set()
+    turned: set[Term] = set()
     for fact in facts:
         # One of these holds, and all but one are ruled out.
         left = [part for part in (fact.args if fact.op == "or" else (fact,)) if not_(part) not in facts]
         if len(left) == 1 and left[0].op == "=" and _turned(*left[0].args):
-            either_way.update(left[0].args)
-    return Equals(said, names, frozenset(either_way))
+            turned.add(left[0])
+    return Equals(said, names, frozenset(turned))
 
 
 def _turned(one: Term, other: Term) -> bool:
@@ -210,7 +217,7 @@ class _Resolver:
             self._first.setdefault(group, base)
         self._differ = differ
         self._done: dict[Term, Term] = {ZERO: ZERO, **equal.names}
-        self._either_way = equal.either_way
+        self._turned, self._either_way = equal.turned, equal.either_way
         #: The order in which the new terms came up.
         self._number: dict[Term, int] = {}
         #: The places of the rewritten addresses.
@@ -226,6 +233,9 @@ class _Resolver:
                 new = store(args[0], self._address(self._place(term.args[1])), args[2])
             elif term.op == "=" and args[0].op == args[1].op == "select" and args[0].args[1] is args[1].args[1]:
                 new = self._same_byte(args[0].args[0], args[1].args[0], args[0].args[1])
+            elif term in self._turned:
+                # It stays an equation. Something else may be equal to one of the two, and only the solver can tell.
+                new = eq(*(rebuild(side, tuple(self._done[a] for a in side.args)) for side in term.args))
             else:
                 if term in self._either_way:
                     args = (*args[:-2], *sorted(args[-2:], key=self._turn))
@@ -311,7 +321,7 @@ def split(obligation: Obligation, layout: Layout) -> tuple[Obligation, Obligatio
     )
     equal = equals([*obligation.known, *obligation.run]) if layout.one_name else Equals()
     resolve = _Resolver(bases, layout.places, layout.differ, equal)
-    # What gives a variable its name stays as it is. Everything else then only speaks of that name.
+    # What makes two things equal stays, so the question has the same answer. Everything else then only speaks of one of them.
     known, run = (tuple(a if a in equal.said else Assertion(resolve(a.term), a.note) for a in part) for part in (obligation.known, obligation.run))
     placed = tuple(Assertion(term, f"layout: shown in {where.id}") for term in conditions)
     goal = obligation.goal and Assertion(resolve(obligation.goal.term), obligation.goal.note)

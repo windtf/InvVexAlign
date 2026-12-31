@@ -278,6 +278,33 @@ def test_equal_sums_in_equal_places_leave_nothing_to_compare(bitwuzla):
     assert not [name for name in others if name.startswith("R.") and name != "R.sseround"]
 
 
+def less_one(added):
+    """``a[k] = v*w - n`` on one side and ``a[k] = v*w + q`` on the other, where n is 1.0 and q is ``added``."""
+    one, other = (low(var(f"{side}.{name}", 64), 32) for side, name in (("L", "n"), ("R", "q")))
+    facts = [eq(low(N, 32), bv(0x3F800000, 32)), eq(low(Q, 32), bv(added, 32)), *SAME, SAME_MEMORY]
+    mode, ends = bv(0, 2), {}
+    for side, operation, number in (("L", "x86.sub32", one), ("R", "x86.add32", other)):
+        product = apply("x86.mul32", mode, low(OWN[f"{side}.v"], 32), low(OWN[f"{side}.w"], 32))
+        ends[side] = select(write(HEAPS[side], OWN[f"{side}.p"], apply(operation, mode, product, number)), WITNESS)
+        if operation == "x86.add32":
+            facts.append(floats.at_most_one_nan(product, number))
+    return with_laws(question(facts, [], ne(ends["L"], ends["R"])))
+
+
+@pytest.mark.parametrize(("added", "expected"), [(0xBF800000, UNSAT), (0xBF800001, SAT)])
+def test_a_law_that_gives_a_name_stays_for_the_solver(bitwuzla, added, expected):
+    """One compiler writes ``x - 1``, and another one ``x + -1``.
+
+    A law says that ``x - 1`` is ``x + -(1)``, and that sum is in neither program. So only the solver can see that it is the
+    other one. If the question has ``-1 + x`` for that, it needs the law about the order of two summands as well.
+    """
+    asked = less_one(added)
+    layout = find_layout(asked, bitwuzla, Budget())
+    where, rewritten = split(asked, layout)
+    assert rewritten.goal.term is not FALSE
+    assert [bitwuzla.run_text(part.text(), Budget()).status for part in (where, rewritten, asked)] == [UNSAT, expected, expected]
+
+
 def test_two_nans_keep_the_order_of_the_operands(bitwuzla):
     """If two numbers may both be NaNs, their order decides which one comes out. Then the two sums have two names."""
     asked = sums()
