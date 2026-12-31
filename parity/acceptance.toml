@@ -1532,7 +1532,6 @@ checks = [
   "tests/test_parity_wider.py::test_a_mistake_in_one_lane_is_found_and_confirmed[mix-words-lanes-wrong-arm]",
   "tests/test_parity_wider.py::test_a_mistake_in_one_lane_is_found_and_confirmed[dot-words-lanes-wrong-arm]",
 ]
-missing = "the runs on record of all eight proofs and all twelve wrong versions"
 
 [conditions."E03"]
 gate = "E"
@@ -1554,7 +1553,6 @@ checks = [
   "tests/test_parity_wider.py::test_a_mistake_in_one_lane_is_found_and_confirmed[dot-lanes-lanes-wrong-arm]",
   "tests/test_parity_further.py::test_one_of_each_kind_runs_and_is_judged_like_the_59[mix-lanes-lanes-wrong-x86]",
 ]
-missing = "the runs on record of all eight proofs and all twelve wrong versions"
 
 [conditions."E04"]
 gate = "E"
@@ -1580,7 +1578,6 @@ checks = [
   "tests/test_parity_wider.py::test_a_mistake_in_one_lane_is_found_and_confirmed[dot-lanes-lanes-again-wrong-arm]",
   "tests/test_parity_further.py::test_this_processor_confirms_what_unicorn_gets_wrong[as in the plan]",
 ]
-missing = "the runs on record of all eight proofs and all twelve wrong versions"
 
 [conditions."10.3-blind"]
 gate = "R"

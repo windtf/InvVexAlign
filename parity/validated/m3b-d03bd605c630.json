@@ -1,0 +1,308 @@
+{
+ "schema": 1,
+ "series": "m3b",
+ "frozen sha256": "c14f6ff1d420c27c664acd6bf756405fc63ce131ebc789f34d7086f16da6a908",
+ "policy sha256": "d03bd605c6309689c1fa662d2b289891ce8117b9e82b7188b9132a08fdb2271a",
+ "checker": {
+  "commit": "b32b554f7c81bdfd972e6b8e99c94adf059760d22ffe4d521810bef80237a2b1",
+  "changed since": false,
+  "source sha256": "0b9936e82e72aa737c200dcc1a56046033cb9dcd73219d3a1219c676a6223b85",
+  "solver": {
+   "name": "bitwuzla",
+   "version": "0.11.1",
+   "sha256": "050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33"
+  },
+  "python": "3.12.3",
+  "packages": {
+   "angr": "10.0.10",
+   "pyvex": "10.0.10",
+   "archinfo": "10.0.10",
+   "cle": "10.0.10",
+   "capstone": "5.0.9"
+  }
+ },
+ "requested": [
+  "s000-gcc",
+  "s000-gcc-wrong-lane"
+ ],
+ "expected": [
+  "20261229T123341Z-s000-gcc-wrong-lane-m3b",
+  "20261229T123357Z-s000-gcc-m3b"
+ ],
+ "checked": [
+  "20261229T123341Z-s000-gcc-wrong-lane-m3b",
+  "20261229T123357Z-s000-gcc-m3b"
+ ],
+ "rejected": [],
+ "unavailable": [],
+ "never published": [],
+ "without an outcome": {},
+ "problems": [],
+ "attempts": {
+  "20261229T123341Z-s000-gcc-wrong-lane-m3b": {
+   "comparison": "s000-gcc-wrong-lane",
+   "pack sha256": "c9b048f453e56c7ffd42be19ea28aaf0a8615674be4af918abf7e934d2efbf8f",
+   "producer": {
+    "commit": "e786493ff5f255232ca8b5c1b918ba13b652a2ee0d2b754f8faa142a81c13ba1",
+    "source sha256": "394d90adf57f282bdb046564ef1dd97645c367b8269740ed304f63d527de4f8c"
+   },
+   "checked": "2026-12-31T20:31:45+00:00",
+   "answer": {
+    "state": "finished",
+    "verdict": "DIFFERENT",
+    "reason": "with Rdi = 12, Rsi = 0x1f167ae02b6dedad, Rdx = 0x1767247af3b89a24, Rcx = 0x8e59f3d249e04173, byte 12 of a is 0x7c on the left and 0x7b on the right",
+    "claims": [],
+    "open": {},
+    "obligations": 7,
+    "assistance": "automatic"
+   },
+   "checks": {
+    "without packages": {
+     "exit status": 2,
+     "accepted": true,
+     "verdict": "DIFFERENT",
+     "claims": [],
+     "queries": 7,
+     "reproduced": 7,
+     "discharged": 7,
+     "structure": {},
+     "obligations": {
+      "equivalence": {
+       "required": 7,
+       "discharged": 7
+      }
+     },
+     "held against a case": true,
+     "lifted again": false,
+     "problems": [],
+     "doubt": "no independent engine has run the left function (there is no engine for it)",
+     "open": [],
+     "replays": [
+      {
+       "engine": "lifted",
+       "side": "left",
+       "result": "agrees",
+       "independent": false,
+       "detail": "",
+       "conflict": ""
+      },
+      {
+       "engine": "lifted",
+       "side": "right",
+       "result": "agrees",
+       "independent": false,
+       "detail": "",
+       "conflict": ""
+      }
+     ],
+     "lacking": {
+      "equivalence": 1,
+      "safety": 1,
+      "termination": 1
+     }
+    },
+    "from the programs": {
+     "exit status": 0,
+     "accepted": true,
+     "verdict": "DIFFERENT",
+     "claims": [],
+     "queries": 7,
+     "reproduced": 7,
+     "discharged": 7,
+     "structure": {},
+     "obligations": {
+      "equivalence": {
+       "required": 7,
+       "discharged": 7
+      }
+     },
+     "held against a case": true,
+     "lifted again": true,
+     "problems": [],
+     "doubt": "",
+     "open": [],
+     "replays": [
+      {
+       "engine": "lifted",
+       "side": "left",
+       "result": "agrees",
+       "independent": false,
+       "detail": "",
+       "conflict": ""
+      },
+      {
+       "engine": "unicorn",
+       "side": "left",
+       "result": "agrees",
+       "independent": true,
+       "detail": "",
+       "conflict": ""
+      },
+      {
+       "engine": "lifted",
+       "side": "right",
+       "result": "agrees",
+       "independent": false,
+       "detail": "",
+       "conflict": ""
+      },
+      {
+       "engine": "unicorn",
+       "side": "right",
+       "result": "agrees",
+       "independent": true,
+       "detail": "",
+       "conflict": ""
+      }
+     ],
+     "lacking": {
+      "equivalence": 1,
+      "safety": 1,
+      "termination": 1
+     }
+    }
+   },
+   "checker": {
+    "commit": "b32b554f7c81bdfd972e6b8e99c94adf059760d22ffe4d521810bef80237a2b1",
+    "changed since": false,
+    "python": "3.12.3",
+    "packages": {
+     "angr": "10.0.10",
+     "pyvex": "10.0.10",
+     "archinfo": "10.0.10",
+     "cle": "10.0.10",
+     "capstone": "5.0.9"
+    }
+   }
+  },
+  "20261229T123357Z-s000-gcc-m3b": {
+   "comparison": "s000-gcc",
+   "pack sha256": "0b89b60908d027f96a60275023ce7bfdf4a7e694159e4cae6788cc7d3ad99331",
+   "producer": {
+    "commit": "e786493ff5f255232ca8b5c1b918ba13b652a2ee0d2b754f8faa142a81c13ba1",
+    "source sha256": "394d90adf57f282bdb046564ef1dd97645c367b8269740ed304f63d527de4f8c"
+   },
+   "checked": "2026-12-31T20:31:46+00:00",
+   "answer": {
+    "state": "finished",
+    "verdict": "EQUIVALENT",
+    "reason": "all 86 obligations hold",
+    "claims": [
+     "equivalence",
+     "safety",
+     "termination"
+    ],
+    "open": {},
+    "obligations": 91,
+    "assistance": "automatic",
+    "authors' claim": "the contract of s000-gcc is not the one that was frozen"
+   },
+   "checks": {
+    "without packages": {
+     "exit status": 0,
+     "accepted": true,
+     "verdict": "EQUIVALENT",
+     "claims": [
+      "equivalence",
+      "safety",
+      "termination"
+     ],
+     "queries": 91,
+     "reproduced": 86,
+     "discharged": 91,
+     "structure": {
+      "nodes": 3,
+      "edges": 4,
+      "faults": []
+     },
+     "obligations": {
+      "equivalence": {
+       "required": 67,
+       "discharged": 67
+      },
+      "safety": {
+       "required": 22,
+       "discharged": 22
+      },
+      "termination": {
+       "required": 2,
+       "discharged": 2
+      }
+     },
+     "held against a case": true,
+     "lifted again": false,
+     "problems": [],
+     "doubt": "",
+     "open": [],
+     "replays": [],
+     "lacking": {
+      "equivalence": 0,
+      "safety": 0,
+      "termination": 0
+     }
+    },
+    "from the programs": {
+     "exit status": 0,
+     "accepted": true,
+     "verdict": "EQUIVALENT",
+     "claims": [
+      "equivalence",
+      "safety",
+      "termination"
+     ],
+     "queries": 91,
+     "reproduced": 86,
+     "discharged": 91,
+     "structure": {
+      "nodes": 3,
+      "edges": 4,
+      "faults": []
+     },
+     "obligations": {
+      "equivalence": {
+       "required": 67,
+       "discharged": 67
+      },
+      "safety": {
+       "required": 22,
+       "discharged": 22
+      },
+      "termination": {
+       "required": 2,
+       "discharged": 2
+      }
+     },
+     "held against a case": true,
+     "lifted again": true,
+     "problems": [],
+     "doubt": "",
+     "open": [],
+     "replays": [],
+     "lacking": {
+      "equivalence": 0,
+      "safety": 0,
+      "termination": 0
+     }
+    }
+   },
+   "not as in the ledger": {
+    "obligations": [
+     86,
+     91
+    ]
+   },
+   "checker": {
+    "commit": "b32b554f7c81bdfd972e6b8e99c94adf059760d22ffe4d521810bef80237a2b1",
+    "changed since": false,
+    "python": "3.12.3",
+    "packages": {
+     "angr": "10.0.10",
+     "pyvex": "10.0.10",
+     "archinfo": "10.0.10",
+     "cle": "10.0.10",
+     "capstone": "5.0.9"
+    }
+   }
+  }
+ }
+}
