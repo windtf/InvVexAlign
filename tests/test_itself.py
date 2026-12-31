@@ -29,12 +29,13 @@ from invexalign.cli import main
 from invexalign.contract import HISTORICAL, Contract, Party, Problem, Region
 from invexalign.graph import Edge, make_graph
 from invexalign.lift import IMAGE_BASES, lift, lift_symbol, open_binary
-from invexalign.machine import PUBLIC, Access, Function
+from invexalign.machine import CONSTANTS_KEY, PUBLIC, Access, Function
 from invexalign.recheck import recheck
 from invexalign.rules import EQUIVALENCE, Rules, claim_of
 from invexalign.run import run
+from invexalign.smtlib import Assertion
 from invexalign.solver import SAT, UNSAT, Budget
-from invexalign.terms import FALSE, TRUE, bv, evaluate, var
+from invexalign.terms import FALSE, TRUE, and_, bv, eq, evaluate, not_, var
 from invexalign.traces import FOUND
 from invexalign.verify import EQUIVALENT, UNDECIDED
 
@@ -250,7 +251,6 @@ def test_a_rare_store_over_its_own_code_is_a_question_of_its_own(rare, what):
     [question] = questions_about_code(lifted(rare(what)))
     assert (question.kind, question.expect, question.refs["side"], question.refs["instruction"]) == ("code", UNSAT, "L", RARE[what][3])
     assert claim_of(question.kind, HISTORICAL) == EQUIVALENCE
-    assert "L: private stack is disjoint from the code image" in {a.note for a in question.known}
 
     def happens(number):
         return all(evaluate(a.term, {"L.rdi": number}) for a in question.situation)
@@ -351,15 +351,45 @@ def test_a_constant_outside_of_the_image_is_kept_apart_from_the_memory_as_well()
     assert f"L: private stack is disjoint from its constants at {elsewhere:#x}" in conditions
 
 
-def test_the_question_takes_no_more_for_granted_than_it_needs():
-    """A historical contract says nothing about how a caller aligns anything. A function that only changes itself for odd addresses would get away with it."""
-    problem = anywhere(with_a_constant(), Region("buffer", var("P", 64), var("N", 32), 4, 4))
-    assert {a.note for a in problem.assumptions()} - {a.note for a in problem.away_from_code()} == {
-        "contract: buffer is 4-byte aligned",
-        *(f"{side}: stack pointer is 8 modulo 16 at entry" for side in "LR"),
-        *(f"{side}: buffer is disjoint from the private stack" for side in "LR"),
-    }
-    assert {a.note for a in problem.away_from_code()} < {a.note for a in problem.assumptions()}
+def storing_at(pointer, *regions):
+    """The question about the store of a function that writes where X points to, without any condition on its inputs."""
+    problem = anywhere(with_a_constant(), *regions)
+    store = Access(0, "+0x0", "store", PUBLIC, pointer, 4, TRUE)
+    left = problem.parties[0]
+    return and_(problem.overwrites(left, store), not_(problem.handed_over(left, store)))
+
+
+def test_only_the_buffer_of_the_store_itself_excuses_it():
+    """Another region says nothing about the store, not even where it goes on at the first address after the last one."""
+    code, x, y = with_a_constant().address, var("X", 64), var("Y", 64)
+    unrelated = storing_at(x, Region("unrelated", y, bv(1, 32), 1, 1))
+    assert all(evaluate(unrelated, {"X": code, "Y": place}) for place in (0, code, 2**64 - 1))
+    buffer = storing_at(x, Region("buffer", x, bv(1, 32), 4, 4))
+    assert not any(evaluate(buffer, {"X": place}) for place in (code, code + 1, 2**64 - 4))
+    assert evaluate(storing_at(x, Region("buffer", x, bv(1, 32), 4, 4, writable=False)), {"X": code})
+
+
+def test_a_store_through_a_pointer_is_refused_whatever_another_region_does(bitwuzla):
+    """A caller can hand over the address of the return instruction in X. The other region reaches over the end of memory then."""
+    case = described((X86, "places.so", "double_with_a_note"), (X86, "places.so", "double_without_a_note"), {"X": 64, "Y": 64}, [], returns=64)
+    case["contract"] |= {"profile": "historical", "memory": "ignored", "regions": [{"name": "unrelated", "base": "Y", "count": 1, "stride": 1}]}
+    [question] = questions_about_code(lifted(from_mapping(case, ROOT)))
+    pinned = [Assertion(eq(var("Y", 64), bv(2**64 - 1, 64)))]
+    assert bitwuzla.check([*question.assertions, *pinned], Budget()).status == SAT
+
+
+@KINDS_OF_RARE
+@pytest.mark.parametrize("pinned", [False, True], ids=["the bundle alone", "with the case"])
+def test_evidence_cannot_leave_out_what_a_function_must_not_change(rare, older, bitwuzla, tmp_path, what, pinned):
+    """Without its code or its constants there would be nothing that a store could hit."""
+    case = rare(what)
+    folder = proved(older, bitwuzla, case, tmp_path / "bundle")
+    edit("functions/left.json", lambda function: function.pop({"code": "code", "constants": CONSTANTS_KEY}[what]))(folder)
+    for schema in (1, 5, bundle.SCHEMA):
+        edit("result.json", lambda result, schema=schema: result.update(schema=schema))(folder)
+        reseal(folder)
+        report = recheck(folder, bitwuzla, jobs=1, case=case if pinned else None)
+        assert not report.accepted and "cannot read the evidence" in report.problems[0], schema
 
 
 @pytest.mark.parametrize(("distance", "allowed"), [(-8, True), (-7, False), (0, False)])

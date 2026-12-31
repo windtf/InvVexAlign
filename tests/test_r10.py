@@ -415,6 +415,7 @@ def newest(name, folder, solver):
     shutil.copytree(ROOT / UNALIGNED / name, made)
     added = {"schema": bundle.SCHEMA, "unconfirmed": [], "abstract operations": []}
     evidence.edit("result.json", lambda result: result.update(added))(made)
+    evidence.list_constants(made)
     evidence.ask_what_is_missing(made, solver)
     evidence.reseal(made)
     return made

@@ -15,6 +15,7 @@ from invexalign import bundle
 from invexalign.aliasing import split
 from invexalign.contract import HISTORICAL
 from invexalign.graph import graph_checks, make_graph
+from invexalign.machine import CONSTANTS_KEY
 from invexalign.outcome import EQUIVALENT, UNDECIDED, Attempt, Checked, Outcome, Settings
 from invexalign.refine import Refined
 from invexalign.rules import EQUIVALENCE, Rules
@@ -88,6 +89,12 @@ class Memory:
         if text not in self.answers:
             self.answers[text] = self.real.run_text(text, budget)
         return self.answers[text]
+
+
+def list_constants(folder):
+    """Say of each function that it reads no constants, if an older format has left that out."""
+    for side in ("left", "right"):
+        edit(f"functions/{side}.json", lambda function: function.setdefault(CONSTANTS_KEY, []))(folder)
 
 
 def ask_what_is_missing(folder, solver):

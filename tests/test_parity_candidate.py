@@ -194,7 +194,7 @@ AT_ODDS = {
         lambda f: (_result(f, verdict=DIFFERENT), _run(f, **{"exit status": 1})),
         "the log does not show the verdict",
     ),
-    "an older format of the evidence": (lambda f: _result(f, schema=3), "the evidence has format 3, and this version of the tool writes 5"),
+    "an older format of the evidence": (lambda f: _result(f, schema=3), f"the evidence has format 3, and this version of the tool writes {bundle.SCHEMA}"),
     "evidence that somebody replaced": (lambda f: _run(f, **{"manifest sha256": "0" * 64}), "not the one that the run left behind"),
     "other settings of the search": (_another_case, "or about one with other settings: search"),
     "a longer search than planned": (_more_steps, "the search had other limits than the budget"),

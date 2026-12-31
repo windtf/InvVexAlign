@@ -6,11 +6,13 @@ knows them.
 """
 
 import json
+import pathlib
 import re
 
 import acceptance
 import candidate
 import contracts
+import history
 import judge
 import pytest
 import series
@@ -132,6 +134,29 @@ def test_one_false_verdict_blocks_a_comparison_that_has_no_answer(name, verdict,
     found = candidate.decision(name, FROZEN, [("1", first, says(verdict)[way]), ("2", later, RIGHT)])
     assert (found["counts"], found["why"]) == (None, f"{candidate.FALSE_VERDICT}: 1 came to {verdict}")
     assert "2" not in found["excluded"]
+
+
+@pytest.mark.parametrize("corrected", [False, True], ids=["the last check", "a check that a later one corrects"])
+def test_a_check_does_not_forget_a_false_verdict(monkeypatch, tmp_path, corrected):
+    """The evidence shows the right answer today. An earlier check by the same rules has found something else, and that stays."""
+    entry = history.Entry("1", OUTSIDE, "standard", row={"state": judge.FINISHED, "verdict": UNDECIDED, "reason": RIGHT["reason"], "pack": {"sha256": "0"}})
+    past = history.History("one", FROZEN, [OUTSIDE], False, {"1": entry}, [], ledger={"attempts": []})
+    monkeypatch.setattr(candidate, "solver_here", lambda: pathlib.Path("no solver"))
+    monkeypatch.setattr(history, "gather", lambda *_: past)
+    monkeypatch.setattr(history, "packed", lambda *_: b"")
+    monkeypatch.setattr(history, "unpack", lambda *_: tmp_path)
+    monkeypatch.setattr(candidate, "_afresh", lambda *_: candidate.Seen(RIGHT, whole=True))
+    places = Places(validated=tmp_path)
+    checks = [EQUIVALENT, UNDECIDED] if corrected else [EQUIVALENT]
+    for number, verdict in enumerate(checks, start=1):
+        row = {**{key: kind() for key, kind in candidate.CHECKED.items()}, "answer": {**RIGHT, "verdict": verdict}, "pack sha256": "0"}
+        head = {"frozen sha256": series.digest(FROZEN), "policy sha256": judge.policy(), "checker": {"solver": FROZEN["solver"]}}
+        name = f"one-{judge.policy()[:12]}{'' if number == 1 else f'.{number}'}.json"
+        (tmp_path / name).write_text(json.dumps({**head, "attempts": {"1": row}}))
+    found = candidate.check("one", [OUTSIDE], places, fetch=False, say=lambda _: None)
+    why = f"{candidate.FALSE_VERDICT}: 1 came to {EQUIVALENT}"
+    assert (found["decisions"][OUTSIDE]["counts"], found["decisions"][OUTSIDE]["why"]) == (None, why)
+    assert f"{OUTSIDE} is open, because {why}" in found["problems"]
 
 
 def test_every_false_verdict_is_named_where_there_is_no_answer():

@@ -19,6 +19,7 @@ the processor's manual leaves open.
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass, field
@@ -34,6 +35,9 @@ ENTRY, EXIT = "entry", "exit"
 PUBLIC, STACK = "public", "stack"
 #: The tables that a function has in its own image. Nothing writes there, and each side has its own.
 CONSTANTS = "constants"
+
+#: Where a saved function lists the constants that it reads.
+CONSTANTS_KEY = "read from the image"
 
 #: Two of the ``!`` locations stand for a condition that has to be ruled out.
 #: The others name something that the lifter does not support.
@@ -226,6 +230,14 @@ class Refusal:
         return Refusal(*about, data.get("detail", ""), tuple(data["lifted"]))
 
 
+CONSTANT_NOTE = re.compile(r"reads \d+ constant bytes of its own image at 0x[0-9a-f]+")
+
+
+def note_on_constant(address: int, data: bytes) -> str:
+    """What the notes of a function say about each constant that it reads."""
+    return f"reads {len(data)} constant bytes of its own image at {address:#x}"
+
+
 @dataclass(frozen=True)
 class Function:
     isa: str
@@ -261,6 +273,11 @@ class Function:
     def covered_by_image(self, place: range) -> bool:
         first, end = self.image
         return first <= place.start and place.stop <= end
+
+    @property
+    def unexplained_constants(self) -> set[str]:
+        """Notes about constants that are not on the list, and the other way round. A constant that somebody takes off the list still has its note."""
+        return {note for note in self.notes if CONSTANT_NOTE.fullmatch(note)} ^ {note_on_constant(at, data) for at, data in self.constants}
 
     def overwritten(self, address: int, size: int) -> str:
         """Which of these a store of that many bytes would change, or nothing."""
@@ -329,7 +346,7 @@ class Function:
             **({"processor features": list(self.features)} if self.features else {}),
             "notes": list(self.notes),
             **({"never written": [list(place) for place in self.fixed]} if self.fixed else {}),
-            **({"read from the image": [[first, data.hex()] for first, data in self.constants]} if self.constants else {}),
+            CONSTANTS_KEY: [[first, data.hex()] for first, data in self.constants],
             **({"tables": [[first, data.hex()] for first, data in self.tables]} if self.tables else {}),
             **({"refused": self.refused()} if self.refusals else {}),
             "blocks": {name: _block_to_json(b) for name, b in self.blocks.items()},
@@ -345,7 +362,7 @@ class Function:
             address=data["address"],
             notes=tuple(data["notes"]),
             fixed=tuple((first, end) for first, end in data.get("never written", ())),
-            constants=tuple((first, bytes.fromhex(contents)) for first, contents in data.get("read from the image", ())),
+            constants=tuple((first, bytes.fromhex(contents)) for first, contents in data.get(CONSTANTS_KEY, ())),
             tables=tuple((first, bytes.fromhex(contents)) for first, contents in data.get("tables", ())),
             code=bytes.fromhex(data.get("code", "")),
             refusals=tuple(map(Refusal.from_json, data.get("refused", ()))),

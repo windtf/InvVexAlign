@@ -16,6 +16,7 @@ import re
 import shutil
 
 import disposable
+import evidence
 import pytest
 from disposable import LEDGERS, ROOT, clone
 from records import digest
@@ -713,6 +714,7 @@ def empty(folder):
     empty = json.loads(path.read_text())
     newest = {key: value for key, value in genuine.items() if key not in empty} | {"schema": bundle.SCHEMA}
     path.write_text(json.dumps(empty | newest, indent=1, ensure_ascii=False) + "\n")
+    evidence.list_constants(folder / "bundle")
 
 
 def contradicted(folder):

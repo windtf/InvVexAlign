@@ -123,6 +123,14 @@ def test_a_list_of_runs_that_the_limit_keeps_out_says_so(bitwuzla):
     assert [c.outcome for c in outcome.candidates if c.usable and c.uncut] == ["not tried: the limit of 1 graphs was reached"]
 
 
+def test_the_list_of_every_run_gets_its_turn_in_the_next_step(bitwuzla):
+    """The first step has room for one graph only. The list of all five runs waits, and then it is the first one to be tried."""
+    plan = TestPlan(training=(0, 2), held_out=())
+    outcome = decide(bitwuzla, problem=toy.problem(assume=AT_MOST_FOUR), plan=plan, limits=Limits(candidates=1), learn_from_failures=False)
+    assert outcome.verdict == EQUIVALENT and outcome.attempt.candidate.uncut and len(outcome.attempt.graph.edges) == 5
+    assert [step.tried for step in outcome.steps] == [1, 1]
+
+
 class Slow:
     """Takes its time for long questions: whoever does not wait long enough gets no answer."""
 

@@ -596,7 +596,7 @@ The full check had a hole of its own. An earlier version of the lifter began mor
 
 The tests alone were not enough. A function that writes over itself for one number out of 2^32 was still proved equal, because no test had that number. So now the solver also has to rule out every such store, in each proof under a historical contract and in each check of one. `test_nobody_proves_a_function_that_rarely_writes_over_its_own_code` has such a function.
 
-One assumption is left, and [contracts.md](contracts.md) names it: the regions and the stacks lie apart from the program.
+One assumption is left, and [contracts.md](contracts.md) names it: no caller hands over the code itself as a buffer or as a common stack.
 
 **Evidence.** Commit `aa2adef`. On `f11a3531` all pass. On `aa64ed73`, 76 of 111 tests fail. The programs are in `fixtures/src/itself.c`. They have five ways to such a store, on x86-64 and on AArch64, once with a function that writes the same 1 again and once with one that makes it a 2. In `test_there_is_no_proof`, the old code proves the 16 functions that get to the store in one of the last four ways, all under the historical contract. The other 24 rows have a strict contract, or the address right before the store, and pass on both sides. `test_a_border_in_the_evidence_hides_nothing` is about forged evidence, and the old check accepts it in all eight rows.
 

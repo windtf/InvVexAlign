@@ -163,6 +163,11 @@ class Region:
         a = zext(address, self.width)
         return and_(ule(first, a), ule(add(a, bv(size, self.width)), end))
 
+    def contains_around(self, address: Term, size: int) -> Term:
+        """The same if the region may reach over the end of the address space. Distances from its base are counted around it."""
+        distance = zext(sub(address, self.base), self.width)
+        return ule(add(distance, bv(size, self.width)), self.size)
+
     def avoids(self, start: Term, stop: Term) -> Term:
         """No byte of the region is in ``[start, stop)``. An empty region avoids all."""
         first, end = self.bounds()
@@ -400,18 +405,12 @@ class Problem:
             if region.align > 1:
                 bits = region.align.bit_length() - 1
                 found.append(Assertion(eq(low(region.base, bits), bv(0, bits)), f"contract: {region.name} is {region.align}-byte aligned"))
-            found.append(_does_not_wrap(region))
+            _, end = region.bounds()
+            found.append(Assertion(ult(end, bv(1 << 64, region.width)), f"contract: {region.name} does not wrap around the address space"))
         for one, other in contract.apart:
             found.append(Assertion(_apart(contract.region(one), contract.region(other)), f"contract: {one} and {other} do not overlap"))
         for party in self.parties:
             found += self._environment(party)
-        return [a for a in found if a.term is not TRUE]
-
-    def away_from_code(self) -> list[Assertion]:
-        """Those of them that keep the named memory and the stacks away from what each function has in its image. A historical proof needs no others."""
-        found = [*self.premises(), *map(_does_not_wrap, self.contract.regions)]
-        for party in self.parties:
-            found += [self._stack_does_not_wrap(party), *(apart for _, apart in self._apart_from_image(party))]
         return [a for a in found if a.term is not TRUE]
 
     def premises(self) -> list[Assertion]:
@@ -424,10 +423,12 @@ class Problem:
 
     def _environment(self, party: Party) -> Iterator[Assertion]:
         residue, side = party.abi.stack_residue, party.label
+        depth, slot = self.contract.stack, self.frame(party, writes=False)[1]
+        fits = and_(ule(bv(depth, 64), party.stack0), ule(party.stack0, bv(-1 - slot, 64)))
         lowest, highest = self._stack_extent(party)
         apart = list(self._apart_from_image(party))
         yield Assertion(eq(bvand(party.stack0, bv(15, 64)), bv(residue, 64)), f"{side}: stack pointer is {residue} modulo 16 at entry")
-        yield self._stack_does_not_wrap(party)
+        yield Assertion(fits, f"{side}: {depth} bytes of private stack below the stack pointer do not wrap")
         yield from (assertion for region, assertion in apart if region is None)
         for region in self.contract.regions:
             if not _lies_in_image(region, party.function):
@@ -437,11 +438,6 @@ class Problem:
     def _stack_extent(self, party: Party) -> tuple[Term, Term]:
         """The first byte of a function's stack, and the one past the last that it may read."""
         return add(party.stack0, bv(-self.contract.stack, 64)), add(party.stack0, bv(self.frame(party, writes=False)[1], 64))
-
-    def _stack_does_not_wrap(self, party: Party) -> Assertion:
-        depth, slot = self.contract.stack, self.frame(party, writes=False)[1]
-        fits = and_(ule(bv(depth, 64), party.stack0), ule(party.stack0, bv(-1 - slot, 64)))
-        return Assertion(fits, f"{party.label}: {depth} bytes of private stack below the stack pointer do not wrap")
 
     def _apart_from_image(self, party: Party) -> Iterator[tuple[Region | None, Assertion]]:
         """That the stack, which stands as None, and each region lie apart from the image of a function.
@@ -590,16 +586,20 @@ class Problem:
 
         return or_(*(touches(place) for place in merged(place for _, place in party.function.granted)))
 
+    def handed_over(self, party: Party, access: Access) -> Term:
+        """Whether an access lies in memory that the caller chose: a buffer that a function may write, or a stack that both functions share.
+
+        A historical claim takes for granted that no caller hands over the code itself. This says so for one access, and leaves out no input.
+        A buffer may go on at the first address after the last one, because such a contract does not rule that out.
+        """
+        inside = [r.contains_around(access.address, access.size) for r in self.contract.regions if r.place is None and r.writable]
+        return or_(*inside, *([self.in_frame(party, access)] if self.contract.shared_stack else []))
+
     def outside_changed(self, before: Term, after: Term) -> Term:
         """Some byte outside the writable public regions is different."""
         changed = ne(select(before, WITNESS), select(after, WITNESS))
         inside = [area.contains(WITNESS, 1) for area in self.contract.areas("store")]
         return and_(*(not_(i) for i in inside), changed)
-
-
-def _does_not_wrap(region: Region) -> Assertion:
-    _, end = region.bounds()
-    return Assertion(ult(end, bv(1 << 64, region.width)), f"contract: {region.name} does not wrap around the address space")
 
 
 def _lies_in_image(region: Region, function: Function) -> bool:

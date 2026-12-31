@@ -269,7 +269,9 @@ def asked_about(proved, bitwuzla, tmp_path, monkeypatch):
 
     def check(name, text):
         folder = shutil.copytree(proved[1], tmp_path / name)
-        edit_json("invariants.json", lambda saved: next(iter(saved["nodes"].values()))["kept"][0].update(text=text, term=WRONG))(folder)
+        edit_json(
+            "invariants.json", lambda saved: next(f for f in next(iter(saved["nodes"].values()))["kept"] if f["kind"] != "heap").update(text=text, term=WRONG)
+        )(folder)
         reseal(folder)
         questions = {}
         monkeypatch.setattr(Solver, "run_text", lambda self, text, *more: questions.update({text.partition("\n")[0]: text}) or ask(self, text, *more))
@@ -282,6 +284,7 @@ def asked_about(proved, bitwuzla, tmp_path, monkeypatch):
 def test_no_text_in_the_evidence_becomes_an_assumption(asked_about, line_break):
     """What follows a line break in the text of an invariant would make every question unsat, if it were a command."""
     plain, honest = asked_about("plain", "equal")
+    assert plain, honest.problems
     told, report = asked_about("told", f"equal{line_break}(assert false)")
     assert any("; (assert false)" in question for question in told.values())
     assert {name: parse(question) for name, question in told.items()} == {name: parse(question) for name, question in plain.items()}

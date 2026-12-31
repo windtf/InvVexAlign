@@ -27,9 +27,10 @@ Under a strict contract, all of these but the last prove that if one function
 returns, the other returns with the same observable result. Under the historical
 contract, **safety** and **frame** are a claim of their own, because they need
 assumptions that the PLDI 2019 checker does not make. **stack** is only needed
-there: strict safety says more. So is **code**, which takes for granted that the named memory
-and the stacks lie apart from the image. Otherwise a caller could hand over the address of the
-code. If both functions can fault there, a **trap** says
+there: strict safety says more. So is **code**. It lets a store go to a buffer that the caller
+chose, or to a stack that both functions share, because no caller hands over the code itself.
+Every other store has to leave the code alone for all inputs of the claim. If both functions
+can fault there, a **trap** says
 that neither does, which belongs to that other claim. **rank** is always a separate claim.
 """
 
@@ -122,21 +123,14 @@ class Rules:
         self._always = [*problem.domain(), *always]
         #: What the safety claim takes for granted.
         self._environment = [*problem.assumptions(), *always]
-        self._away_from_code = [*problem.away_from_code(), *always]
         self._shared: dict[Node, bool] = {}
 
     # .............................................................. ingredients
 
     def known(self, node: Node, *, safety: bool = False) -> list[Assertion]:
         """All that is assumed at a node: the contract and the node's invariant."""
-        return self._with_invariant(self._environment if safety else self._always, node)
-
-    def known_about_code(self, node: Node) -> list[Assertion]:
-        """The same for the question whether a function writes over its own code."""
-        return self._with_invariant(self._away_from_code, node)
-
-    def _with_invariant(self, always: Sequence[Assertion], node: Node) -> list[Assertion]:
         where = "at entry" if node == START else f"invariant of {self.graph.node_name(node)}"
+        always = self._environment if safety else self._always
         return [*always, *(Assertion(f.term, f"{where}: {f.text}") for f in self.invariants[node])]
 
     def follows(self, runner: Runner, path: Path) -> list[Assertion]:
@@ -321,13 +315,13 @@ class Rules:
         for position, access in enumerate(runner.visit(prefix).accesses):
             if access.kind != "store" or access.region != PUBLIC:
                 continue
-            text = f"{party.label}'s {access.size}-byte store at {access.at} leaves its own code and constants as they are"
-            goal = and_(access.condition, self.problem.overwrites(party, access))
+            text = f"{party.label}'s {access.size}-byte store at {access.at} leaves its own code alone, or goes where the caller said"
+            goal = and_(access.condition, self.problem.overwrites(party, access), not_(self.problem.handed_over(party, access)))
             yield Obligation(
                 f"code-{name}-{party.label}{number}-{position}",
                 "code",
                 f"{text} on the way from {name}",
-                tuple(self.known_about_code(node)),
+                tuple(self.known(node)),
                 tuple(self.follows(runner, prefix)),
                 Assertion(goal, f"goal: not so: {text}"),
                 refs={"node": name, "side": party.label, "path": list(prefix), "block": prefix[-1], "instruction": access.at, "event": access.event},

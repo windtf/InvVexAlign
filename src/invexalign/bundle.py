@@ -34,7 +34,7 @@ from .confirm import SIDES, conflict, replay_to_json, shown, unwatched
 from .contract import ASSUMED, HISTORICAL, STRICT, Contract, Fact, Problem
 from .graph import END, START, Edge, Graph, Node, explore, make_graph
 from .journal import digest, source_digest
-from .machine import STACK, Check, Function, Open
+from .machine import CONSTANTS_KEY, STACK, Check, Function, Open
 from .outcome import DIFFERENT, EQUIVALENT, Attempt, Checked, Counterexample, Outcome, Proof
 from .picture import draw
 from .rules import EQUIVALENCE, SAFETY, TERMINATION, Invariants, Obligation, Rank, Rules
@@ -49,6 +49,7 @@ SCHEMA = 6
 #: Only since version 4 does a verdict other than EQUIVALENT say which inputs were left in doubt, also if there is none.
 #: Only since version 5 does a bundle list the operations without a meaning, and the steps of the search.
 SCHEMAS = (1, 2, 3, 4, 5, 6)
+FIRST_SCHEMA_WITH_HISTORICAL_CONTRACTS, FIRST_SCHEMA_THAT_ALWAYS_LISTS_CONSTANTS = 2, 6
 
 #: The input that the verdict rests on, if the two functions leave different results, and one that a fault ends on one side only.
 COUNTEREXAMPLE, FAULT = "counterexample.json", "fault.json"
@@ -593,11 +594,18 @@ def _read(folder: pathlib.Path) -> Bundle:
         return load_json(folder / name)
 
     case = from_mapping(data("case.json"), folder)
-    functions = [Function.from_json(data(f"functions/{s}.json"), getattr(case, s).abi.registers) for s in SIDES]
+    saved_functions = {s: data(f"functions/{s}.json") for s in SIDES}
+    functions = [Function.from_json(saved, getattr(case, s).abi.registers) for s, saved in saved_functions.items()]
     problem = case.problem(*functions)
     result = data("result.json")
     if result["schema"] not in SCHEMAS:
         raise ValueError(f"it has schema {result['schema']}, and this version reads {', '.join(map(str, SCHEMAS[:-1]))} and {SCHEMAS[-1]}")
+    if problem.contract.profile == HISTORICAL and result["schema"] < FIRST_SCHEMA_WITH_HISTORICAL_CONTRACTS:
+        raise ValueError(f"it has schema {result['schema']}, which had no historical contracts")
+    if result["schema"] >= FIRST_SCHEMA_THAT_ALWAYS_LISTS_CONSTANTS and (silent := [s for s, saved in saved_functions.items() if CONSTANTS_KEY not in saved]):
+        raise ValueError(f"functions/{silent[0]}.json does not say which constants the function reads")
+    if result["schema"] > 1 and (odd := [note for function in functions for note in sorted(function.unexplained_constants)]):
+        raise ValueError(f"the notes and the list of constants do not agree: {odd[0]}")
     if result["schema"] > 1 and (bare := [p.function.symbol for p in problem.parties if not p.function.code]):
         raise ValueError(f"there is no machine code for {' and '.join(bare)}")
     if (result.get("contract profile", STRICT) if result["schema"] == 1 else result["contract profile"]) != problem.contract.profile:

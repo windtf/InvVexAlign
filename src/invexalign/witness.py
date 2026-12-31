@@ -89,8 +89,7 @@ def entry_samples(problem: Problem, graph: Graph, obligation: Obligation, solver
         return None
     rules = Rules(problem, graph, {})
     regions = problem.contract.regions
-    known = rules.known_about_code if obligation.kind == "code" else rules.known
-    entry = [*known(START), *(a for r in regions for a in _at_most(r, LARGEST // r.stride))]
+    entry = [*rules.known(START), *(a for r in regions for a in _at_most(r, LARGEST // r.stride))]
     questions = []
     for walk in walks(graph, obligation.node):
         if walk is None:

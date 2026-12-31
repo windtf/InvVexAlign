@@ -27,7 +27,7 @@ from . import undecoded
 from .case import CaseError
 from .contract import HISTORICAL, Contract
 from .isa import FLAGS_AS_THEY_ARE, Abi, place
-from .machine import ENTRY, Block, Exit, Function, Refusal, entry_block
+from .machine import ENTRY, Block, Exit, Function, Refusal, entry_block, note_on_constant
 from .semantics import Effect, Refused, execute, location
 from .terms import TRUE, Term
 
@@ -177,7 +177,7 @@ class _Lifter:
             blocks={ENTRY: entry_block(first)} | {self._name(a): self._block(a, blocks[a], effects.get(a)) for a in sorted(blocks)},
             image=(self.image.min_addr, self.image.max_addr + 1),
             address=self.code.start,
-            notes=tuple(f"reads {len(data)} constant bytes of its own image at {at:#x}" for at, data in sorted(self.constants.items())),
+            notes=tuple(note_on_constant(at, data) for at, data in sorted(self.constants.items())),
             fixed=self.fixed if self.memory or self.elsewhere else (),
             constants=tuple(sorted(self.constants.items())),
             tables=tuple((place.start, self._bytes(place.start, len(place))) for place in sorted(self.used, key=lambda place: place.start)),

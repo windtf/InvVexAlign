@@ -183,6 +183,8 @@ class _Search:
         self.best: Attempt | None = None
         #: What these training runs have led to so far: predicates and graphs, and for each graph that was tried the last step and whether time was short.
         self.memory: dict = {}
+        #: The list of every run, if the limit of an earlier step or round has kept it from its attempt.
+        self.postponed: Candidate | None = None
         self.tried: dict[tuple[Edge, ...], tuple[Step, bool]] = {}
 
     @property
@@ -234,6 +236,16 @@ class _Search:
         outcome.candidates = []
         asked: set[tuple] = set()
         turns = 0
+        if (postponed := self.postponed) is not None:
+            outcome.candidates.append(postponed)
+            step.proposed += 1
+            if not self._kept_out(step, postponed):
+                self.postponed = None
+                attempt = self._attempt(step, postponed)
+                if attempt.proved or self._settled_by(attempt, settings, asked):
+                    return True
+                if self.news:
+                    return False
         proposals = candidates(self.problem, self.training, self.held_out, limits, settings.given, step.left_out, self.memory)
         while True:
             with self.clock("alignment"):
@@ -258,10 +270,13 @@ class _Search:
                 if judge(outcome, more, self.replay, but_not=UNFINISHED):
                     outcome.attempt = failed[0]
                     return True
-                if every and not self._known(step, every) and not self._kept_out(step, every):
-                    failed.insert(0, self._attempt(step, every))
-                    if failed[0].proved:
-                        return True
+                if every and not self._known(step, every):
+                    if self._kept_out(step, every):
+                        self.postponed = every
+                    else:
+                        failed.insert(0, self._attempt(step, every))
+                        if failed[0].proved:
+                            return True
             if any(self._settled_by(attempt, settings, asked) for attempt in failed):
                 return True
             if self.news:

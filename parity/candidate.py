@@ -312,6 +312,10 @@ def decision(name: str, frozen: Mapping, answers: Iterable[tuple[str, str, Mappi
             if said in (EQUIVALENT, DIFFERENT):
                 definite.setdefault(said, one)
     excluded = {one: why for one, _, answer in rows if (why := _why_not(answer, entry))}
+    if entry["expected"] == UNKNOWN:
+        for one, _, answer in rows:
+            for said in answer.get("ever recorded", ()):
+                definite.setdefault(said, one)
     if entry["expected"] == UNKNOWN and definite:
         false = " and ".join(f"{one} came to {said}" for said, one in definite.items())
         return {"counts": None, "why": f"{FALSE_VERDICT}: {false}", "excluded": excluded}
@@ -356,12 +360,12 @@ def standing(name: str = PLAN["series"], places: Places = USUAL, only: Iterable[
     disputed = _disputed(record, past, {one: seen for one, seen in today.items() if seen.found or seen.answer["state"] == UNCHECKED})
     rows, answers = [], {}
     for entry in mine:
-        seen, once = today[entry.attempt], record.verdict(entry.attempt)
+        seen = today[entry.attempt]
         budget, answer = entry.budget or (_budget(entry.folder) if entry.folder else ""), dict(seen.answer)
         # When somebody checked it is on that record alone. It is only worth something if the rest of the record is right.
         day = {"checked": record.rows[entry.attempt]["checked"]} if seen.found and entry.attempt not in disputed else {}
         rows.append({"attempt": entry.attempt, "comparison": entry.comparison, "budget": budget, **_record(entry), **seen.said, **answer, **day})
-        answers.setdefault(entry.comparison, []).append((entry.attempt, budget, {**answer, "once recorded": once} if once else answer))
+        answers.setdefault(entry.comparison, []).append((entry.attempt, budget, _with_the_past(answer, entry, record)))
     wrong = {one: [*disputed.get(one, ()), *(today[one].apart if one in today else ())] for one in dict.fromkeys((*disputed, *today))}
     decisions = {}
     for one in names:
@@ -378,6 +382,14 @@ def standing(name: str = PLAN["series"], places: Places = USUAL, only: Iterable[
         "attempts": rows,
         "decisions": decisions,
     }
+
+
+def _with_the_past(answer: Mapping, entry: Entry, record: Record) -> dict:
+    """An answer of today, next to what was on record about the attempt before: by the last check, and by the ledger or any check at all."""
+    ledgers = [row.get("verdict") for row in (entry.published, entry.row) if row]
+    ever = [said for said in dict.fromkeys([*ledgers, *record.verdicts(entry.attempt)]) if said in (EQUIVALENT, DIFFERENT)]
+    once = record.verdict(entry.attempt)
+    return {**answer, **({"once recorded": once} if once else {}), **({"ever recorded": ever} if ever else {})}
 
 
 def _stale(name: str, past: History) -> str:
@@ -658,6 +670,8 @@ class Record:
     path: pathlib.Path
     table: Mapping | None = None
     problems: tuple[str, ...] = ()
+    #: The records that this one corrects, the first one first.
+    corrected: tuple[Record, ...] = ()
 
     @property
     def rows(self) -> Mapping[str, Mapping]:
@@ -667,6 +681,10 @@ class Record:
         """The verdict that such a check wrote down."""
         answer = self.rows[attempt]["answer"] if attempt in self.rows else {}
         return answer.get("verdict") if answer.get("state") == FINISHED else None
+
+    def verdicts(self, attempt: str) -> list[str]:
+        """The verdict of every such check, also of one that a later check has corrected."""
+        return [said for record in (*self.corrected, self) if (said := record.verdict(attempt))]
 
     def checkers(self) -> dict | None:
         """The rules of these checks, and each version of the tool that made some of them."""
@@ -682,7 +700,11 @@ CHECKED = {"comparison": str, "pack sha256": str, "producer": dict, "checked": s
 
 def record_of(name: str, frozen: Mapping, places: Places = USUAL) -> Record:
     """The record of the checks by exactly today's rules. One by other rules, or for another frozen record, says nothing."""
-    path = _validation_file(name, places)
+    *corrected, newest = (_record_in(path, name, frozen) for path in _validation_files(name, places))
+    return dataclasses.replace(newest, corrected=tuple(corrected))
+
+
+def _record_in(path: pathlib.Path, name: str, frozen: Mapping) -> Record:
     if name == TRIAL or not path.is_file():
         return Record(path)
     try:
@@ -829,8 +851,9 @@ def check(
     earlier = record_of(name, past.frozen, places)
     disputed = [*earlier.problems, *(line for lines in _disputed(earlier, past, today).values() for line in lines)]
     problems += disputed
-    decisions = {one: decision(one, past.frozen, [(e.attempt, e.budget, today[e.attempt].answer) for e in mine if e.comparison == one]) for one in asked}
-    problems += [f"{one} is open, because {row['why']}" for one, row in decisions.items() if row["why"].startswith(CONTRARY)]
+    answers = {e.attempt: _with_the_past(today[e.attempt].answer, e, earlier) for e in mine}
+    decisions = {one: decision(one, past.frozen, [(e.attempt, e.budget, answers[e.attempt]) for e in mine if e.comparison == one]) for one in asked}
+    problems += [f"{one} is open, because {row['why']}" for one, row in decisions.items() if row["why"].startswith((CONTRARY, FALSE_VERDICT))]
     outcomes = {one: sorted(e.attempt for e in mine if e.comparison == one and _shows_an_outcome(today[e.attempt])) for one in asked}
     uncovered = {one: {e.attempt: _why(today[e.attempt].answer) for e in mine if e.comparison == one} for one, shown in outcomes.items() if not shown}
     problems += [_nothing_to_show(name, one, attempts) for one, attempts in uncovered.items() if attempts]

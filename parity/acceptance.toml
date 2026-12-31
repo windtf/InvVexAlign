@@ -43,6 +43,7 @@ checks = [
     "tests/test_bundle.py::test_a_contradicting_second_solver_blocks_acceptance",
     "tests/test_parity_further.py::test_one_false_verdict_blocks_a_comparison_that_has_no_answer",
     "tests/test_parity_further.py::test_every_false_verdict_is_named_where_there_is_no_answer",
+    "tests/test_parity_further.py::test_a_check_does_not_forget_a_false_verdict",
     "tests/test_parity_further.py::test_where_there_is_an_answer_the_wrong_verdict_never_counts",
 ]
 missing = "a release command that turns a release down for omitted behaviour or for an open discrepancy. So far each check only blocks its own comparison"
@@ -1129,6 +1130,7 @@ checks = [
     "tests/test_steps.py::test_a_predicate_beyond_the_limit_gets_its_turn_in_the_next_step",
     "tests/test_steps.py::test_a_graph_beyond_the_limit_gets_its_turn_in_the_next_step",
     "tests/test_steps.py::test_no_step_makes_more_attempts_than_its_limit",
+    "tests/test_steps.py::test_the_list_of_every_run_gets_its_turn_in_the_next_step",
     "tests/test_steps.py::test_a_graph_whose_proof_lacked_time_is_tried_again_with_more",
     "tests/test_steps.py::test_what_was_learned_in_the_last_round_of_a_step_counts_in_the_next",
     "tests/test_steps.py::test_the_search_stops_when_there_is_nothing_left_to_try",
@@ -1755,6 +1757,8 @@ checks = [
     "tests/test_itself.py::test_a_rare_store_over_its_own_code_is_found_without_a_test",
     "tests/test_itself.py::test_nobody_proves_a_function_that_rarely_writes_over_its_own_code",
     "tests/test_itself.py::test_the_check_refuses_older_evidence_about_such_a_function",
+    "tests/test_itself.py::test_a_store_through_a_pointer_is_refused_whatever_another_region_does",
+    "tests/test_itself.py::test_evidence_cannot_leave_out_what_a_function_must_not_change",
     "tests/test_itself.py::test_which_bytes_count",
     "tests/test_memory.py::test_an_access_that_is_skipped_neither_happens_nor_faults",
     "tests/test_memory.py::test_a_later_check_does_not_excuse_an_earlier_load",
