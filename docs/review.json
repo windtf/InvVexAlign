@@ -1733,5 +1733,28 @@
    "tests/test_parity_checker.py::test_what_a_file_about_the_launches_says_twice_it_does_not_say[ledger.json]": "failure: Failed: DID NOT RAISE SystemExit",
    "tests/test_parity_checker.py::test_what_a_file_about_the_launches_says_twice_it_does_not_say[published.json]": "failure: Failed: DID NOT RAISE SystemExit"
   }
+ },
+ "PRESERVE": {
+  "before": "e0bf1912f2059a83971deb7df9d860e94017d0f0da36786723a07e1b9154f7c6",
+  "on the old code": {
+   "tests/test_parity_checker.py::test_a_folder_that_agrees_with_its_pack_changes_nothing[as it was]": "passed",
+   "tests/test_parity_checker.py::test_a_folder_that_agrees_with_its_pack_changes_nothing[with a file of the Finder]": "passed",
+   "tests/test_parity_checker.py::test_a_folder_that_agrees_with_its_pack_changes_nothing[with its request written in another way]": "passed",
+   "tests/test_parity_checker.py::test_a_folder_that_agrees_with_its_pack_changes_nothing[without one of its records]": "passed",
+   "tests/test_parity_checker.py::test_a_folder_that_contradicts_its_pack_stops_every_collect[another answer]": "failure: Failed: DID NOT RAISE SystemExit",
+   "tests/test_parity_checker.py::test_a_folder_that_contradicts_its_pack_stops_every_collect[another launch]": "failure: Failed: DID NOT RAISE SystemExit",
+   "tests/test_parity_checker.py::test_a_folder_that_contradicts_its_pack_stops_every_collect[another reason]": "failure: Failed: DID NOT RAISE SystemExit",
+   "tests/test_parity_checker.py::test_a_folder_that_contradicts_its_pack_stops_every_collect[no request]": "failure: Failed: DID NOT RAISE SystemExit",
+   "tests/test_parity_checker.py::test_a_pack_that_somebody_exchanged_stops_collect_before_it_writes": "failure: AssertionError: assert ['attempts/20...-main.tar.xz'] == [] Left contains one more item: 'attempts/20270101T000001Z-paper_example-main.tar.xz' Use -v to get more diff",
+   "tests/test_parity_checker.py::test_a_place_that_is_taken_stays_as_it_is[a folder]": "failure: IsADirectoryError: [Errno 21] Is a directory: '/tmp/pytest-of-root/pytest-343/test_a_place_that_is_taken_sta3/attempts/20270101T000001Z-paper_example-main.tar.xz'",
+   "tests/test_parity_checker.py::test_a_place_that_is_taken_stays_as_it_is[a link to a published launch]": "failure: AssertionError: assert ['attempts/20...-main.tar.xz'] == [] Left contains 2 more items, first extra item: 'attempts/20261228T124103Z-paper_example-main.tar.xz' Use -v to get more diff",
+   "tests/test_parity_checker.py::test_a_place_that_is_taken_stays_as_it_is[a link to nothing]": "failure: AssertionError: assert ['attempts/20...mpts/nowhere'] == [] Left contains 3 more items, first extra item: 'attempts/20270101T000001Z-paper_example-main.tar.xz' Use -v to get more diff",
+   "tests/test_parity_checker.py::test_a_place_that_is_taken_stays_as_it_is[an empty file]": "failure: AssertionError: assert ['attempts/20.../ledger.json'] == [] Left contains 2 more items, first extra item: 'attempts/20270101T000001Z-paper_example-main.tar.xz' Use -v to get more diff",
+   "tests/test_parity_checker.py::test_a_place_that_is_taken_stays_as_it_is[the file of a published launch]": "failure: AssertionError: assert ['attempts/20...-main.tar.xz'] == [] Left contains 2 more items, first extra item: 'attempts/20261228T124103Z-paper_example-main.tar.xz' Use -v to get more diff",
+   "tests/test_parity_checker.py::test_a_place_that_is_taken_stays_as_it_is[the same pack]": "failure: AssertionError: assert ['attempts/ledger.json'] == [] Left contains one more item: 'attempts/ledger.json' Use -v to get more diff",
+   "tests/test_parity_checker.py::test_collect_preserves_archive_created_after_scan": "failure: AssertionError: assert b'\\xfd7zXZ\\x0...x00\\x00\\x04YZ' == b'\\xfd7zXZ\\x0...x00\\x00\\x04YZ' At index 28 diff: b'(' != b'*' Use -v to get more diff",
+   "tests/test_parity_checker.py::test_one_place_is_taken_and_two_are_free": "failure: Failed: DID NOT RAISE SystemExit",
+   "tests/test_parity_checker.py::test_somebody_takes_the_place_at_the_very_last_moment": "failure: AssertionError: assert ['attempts/20.../ledger.json'] == [] Left contains 2 more items, first extra item: 'attempts/20270101T000001Z-paper_example-main.tar.xz' Use -v to get more diff"
+  }
  }
 }

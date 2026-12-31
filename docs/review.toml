@@ -520,3 +520,21 @@ control = [
     "tests/test_parity_checker.py::test_a_ledger_with_two_rows_of_one_launch_is_not_written_over[last]",
     "tests/test_parity_checker.py::test_every_launch_of_this_repository_says_its_own_name",
 ]
+
+[PRESERVE]
+title = "Collecting can write over an archive that is there already"
+before = "e0bf1912f2059a83971deb7df9d860e94017d0f0da36786723a07e1b9154f7c6"
+repaired = ["9c626dd302608c2ab717bf5c95daa0c1bb6b75782f8393eed650dd83d9cdcb59"]
+tests = [
+    "tests/test_parity_checker.py::test_collect_preserves_archive_created_after_scan",
+    "tests/test_parity_checker.py::test_a_place_that_is_taken_stays_as_it_is",
+    "tests/test_parity_checker.py::test_somebody_takes_the_place_at_the_very_last_moment",
+    "tests/test_parity_checker.py::test_one_place_is_taken_and_two_are_free",
+    "tests/test_parity_checker.py::test_a_folder_that_contradicts_its_pack_stops_every_collect",
+    "tests/test_parity_checker.py::test_a_pack_that_somebody_exchanged_stops_collect_before_it_writes",
+    "tests/test_parity_checker.py::test_a_folder_that_agrees_with_its_pack_changes_nothing",
+]
+take = ["tests/test_parity_checker.py"]
+control = [
+    "tests/test_parity_checker.py::test_a_folder_that_agrees_with_its_pack_changes_nothing",
+]

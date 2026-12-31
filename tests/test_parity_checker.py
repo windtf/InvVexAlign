@@ -1,17 +1,22 @@
 """A run of the authors' checker counts only if its records are whole, unchanged, and fit together."""
 
+import errno
 import functools
 import hashlib
 import io
 import json
 import lzma
+import os
 import pathlib
 import random
 import re
+import resource
 import shlex
 import shutil
+import subprocess
 import sys
 import tarfile
+import time
 from collections import Counter
 
 import checker
@@ -862,3 +867,310 @@ def test_every_launch_of_this_repository_says_its_own_name():
     summary = json.loads((checker.PACKS / "ledger.json").read_text())["summary"]
     assert (summary["attempted"], len(summary["main"]), summary["pending"]) == (59, 59, [])
     assert {name for name, row in summary["main"].items() if row["answer"] == "equivalent"} == {"paper_example", "strlen", "aplas17"}
+
+
+def trial_folder(records, attempt):
+    folder = checker.WORK / "attempts" / attempt
+    folder.mkdir()
+    for name, data in records.items():
+        (folder / name).write_bytes(data)
+    return folder
+
+
+def test_collect_preserves_published_archive_on_case_collision(small):
+    trial = "20270101T000000Z-paper_example-trial"
+    original = small / f"{trial}.tar.xz"
+    alternate = trial.replace("-trial", "-TRIAL")
+    other = small / f"{alternate}.tar.xz"
+    source = PACK.parent / "20261228T124045Z-paper_example-trial.tar.xz"
+    files = checker.unpack(source.read_bytes())
+    request = json.loads(files["request.json"])
+    request["attempt"] = trial
+    first = checker.pack(sealed({**files, "request.json": json.dumps(request).encode()}))
+    original.write_bytes(first)
+    assert said("collect") == 0
+    assert said("publish") == 0
+    assert said("check") == 0
+    assert checker.published()[trial]["state"] == "timed_out"
+    records = checker.unpack(original.read_bytes())
+    request = json.loads(records["request.json"])
+    request.update(attempt=alternate, series="TRIAL")
+    fresh = sealed({**records, "request.json": json.dumps(request).encode()})
+    assert checker.judge(fresh)["state"] == "timed_out"
+    trial_folder(fresh, alternate)
+    before = identity_files(small.parent)
+    if other.exists():
+        assert other.samefile(original)
+        try:
+            with pytest.raises(SystemExit) as stopped:
+                said("collect")
+        finally:
+            assert identity_files(small.parent) == before
+        assert alternate in str(stopped.value)
+    else:
+        assert said("collect") == 0
+        assert original.read_bytes() == first
+        assert other.read_bytes() == checker.pack(fresh)
+
+
+def test_collect_preserves_archive_created_after_scan(small, monkeypatch):
+    attempt = "20270102T000000Z-paper_example-main"
+    first = named(attempt)
+    second = named(attempt, stdout_xz=lzma.compress(LOG.replace("Equivalent: yes", "Equivalent: no").encode()))
+    assert checker.judge(checker.unpack(first))["answer"] == "equivalent"
+    assert checker.judge(checker.unpack(second))["answer"] == "not_proved"
+    pending = trial_folder(checker.unpack(second), attempt)
+    target = small / f"{attempt}.tar.xz"
+    read = checker.read_folder
+    inserted = []
+
+    def competing_writer(folder):
+        records = read(folder)
+        if folder == pending and not inserted:
+            with target.open("xb") as output:
+                output.write(first)
+            inserted.append(target)
+        return records
+
+    monkeypatch.setattr(checker, "read_folder", competing_writer)
+    before = identity_files(small.parent)
+    try:
+        with pytest.raises(SystemExit) as stopped:
+            said("collect")
+    finally:
+        assert inserted == [target]
+        assert target.read_bytes() == first
+        assert identity_files(small.parent) == {**before, target.relative_to(small.parent): first}
+    assert attempt in str(stopped.value)
+
+
+# The two tests above came with the review of e0bf1912, and stay as they came. What follows are their neighbours.
+NOT_PROVED = lzma.compress(LOG.replace("Equivalent: yes", "Equivalent: no").encode())
+
+
+def everything(folder):
+    """What lies in a folder: every file, every folder, and every link with the place that it leads to."""
+    return {path: (os.readlink(path) if path.is_symlink() else "", path.read_bytes() if path.is_file() else None) for path in folder.rglob("*")}
+
+
+def touched(before, folder):
+    """The names of all that is new, gone or different since then."""
+    after = everything(folder)
+    return sorted(str(path.relative_to(folder)) for path in {*before, *after} if before.get(path) != after.get(path))
+
+
+def after_the_scan(monkeypatch, folder, act):
+    """Do something once, after collect has seen which packs are there, and before it writes a new one."""
+    read, done = checker.read_folder, []
+
+    def reading(one):
+        records = read(one)
+        if one == folder and not done:
+            done.append(act())
+        return records
+
+    monkeypatch.setattr(checker, "read_folder", reading)
+
+
+def waiting(attempt, **records):
+    """A launch that has ended on this machine and has no pack."""
+    return trial_folder(checker.unpack(named(attempt, **records)), attempt)
+
+
+TAKEN = {
+    "the file of a published launch": lambda place, pack: os.link(pack, place),
+    "a link to a published launch": lambda place, pack: place.symlink_to(pack.name),
+    "a link to nothing": lambda place, pack: place.symlink_to("nowhere"),
+    "a folder": lambda place, pack: place.mkdir(),
+    "an empty file": lambda place, pack: place.touch(),
+    "the same pack": lambda place, pack: place.write_bytes(named(OTHER)),
+}
+
+
+@pytest.mark.parametrize("take", TAKEN.values(), ids=TAKEN)
+def test_a_place_that_is_taken_stays_as_it_is(small, monkeypatch, take):
+    """The first of these is what a Mac does with two names that differ only in capitals: both are one file. This works on every file system."""
+    place, before = small / f"{OTHER}.tar.xz", {}
+
+    def somebody():
+        take(place, small / f"{THREE[1]}.tar.xz")
+        before.update(everything(small.parent))
+
+    after_the_scan(monkeypatch, waiting(OTHER), somebody)
+    try:
+        with pytest.raises(SystemExit) as stopped:
+            said("collect")
+    finally:
+        assert touched(before, small.parent) == []
+    assert stopped.value.code == f"checker: {OTHER} is not packed, because its place is taken. Whatever is at {place.name} stays as it is"
+
+
+def test_a_write_that_is_cut_off_is_no_pack(small):
+    """A full disk does the same. A part of a pack counts for nothing, every command names it, and only a person may remove it."""
+    waiting(OTHER)
+    place, before = small / f"{OTHER}.tar.xz", everything(small.parent)
+    soft, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
+    resource.setrlimit(resource.RLIMIT_FSIZE, (4096, hard))
+    try:
+        with pytest.raises(SystemExit) as stopped:
+            said("collect")
+    finally:
+        resource.setrlimit(resource.RLIMIT_FSIZE, (soft, hard))
+    problem = f"[Errno {errno.EFBIG}] {os.strerror(errno.EFBIG)}"
+    assert stopped.value.code == f"checker: {OTHER} is not packed: {problem}. If {place.name} is there now, it is a part of a pack, and has to go first"
+    assert touched(before, small.parent) == [f"attempts/{place.name}"]
+    for words in (["collect"], ["check"], ["publish"], ["run", "--pending"]):
+        with pytest.raises(SystemExit, match=f"^checker: {place.name} does not say which launch it is of: LZMAError"):
+            said(*words)
+    assert touched(before, small.parent) == [f"attempts/{place.name}"]
+    place.unlink()
+    assert said("collect") == 0
+    assert place.read_bytes() == named(OTHER)
+
+
+def test_one_place_is_taken_and_two_are_free(small, monkeypatch):
+    """The launch before it is packed for good, and the one after it later. The ledger waits until all of them are."""
+    first, second, third = (f"2027010{day}T000001Z-paper_example-main" for day in "123")
+    folders, place = [waiting(name) for name in (first, second, third)], small / f"{second}.tar.xz"
+    before = everything(small.parent)
+    after_the_scan(monkeypatch, folders[-1], lambda: place.write_bytes(b"somebody else needs this place"))
+    with pytest.raises(SystemExit, match=f"^checker: {second} is not packed, because its place is taken"):
+        said("collect")
+    assert touched(before, small.parent) == [f"attempts/{name}.tar.xz" for name in (first, second)]
+    assert (small / f"{first}.tar.xz").read_bytes() == named(first)
+    assert place.read_bytes() == b"somebody else needs this place"
+    place.unlink()
+    assert said("collect") == 0
+    assert touched(before, small.parent) == [f"attempts/{name}.tar.xz" for name in (first, second, third)] + ["attempts/ledger.json"]
+    assert {row["attempt"] for row in checker.ledger()["attempts"]} == {*THREE, first, second, third}
+    assert said("publish") == 0 and said("check") == 0
+
+
+CONTRARY = {
+    "another answer": (THREE[1], {"stdout.xz": NOT_PROVED}, "answer, automaton, proof"),
+    "another reason": (CUT_OFF, {"lost": b"its answer was not the right one\n"}, "reason"),
+    "another launch": (THREE[1], {"request.json": REQUEST.replace(THREE[1].encode(), OTHER.encode())}, "attempt"),
+    "no request": (THREE[1], {"request.json": b"{}"}, "what was asked for"),
+}
+
+
+@pytest.mark.parametrize("launch, records, about", CONTRARY.values(), ids=CONTRARY)
+def test_a_folder_that_contradicts_its_pack_stops_every_collect(small, launch, records, about):
+    """So it is after somebody else was faster with another pack. Later, too, nobody may take the one and forget the other."""
+    files = {**checker.unpack((small / f"{launch}.tar.xz").read_bytes()), **records}
+    folder = trial_folder(sealed(files) if "complete" in files else files, launch)
+    waiting(OTHER)  # Before this is settled, no other launch is packed.
+    before = everything(small.parent)
+    for _ in range(2):
+        with pytest.raises(SystemExit) as stopped:
+            said("collect")
+        assert stopped.value.code == f"checker: {launch} has a pack already, and its folder on this machine says something else about {about}"
+        assert touched(before, small.parent) == []
+    folder.rename(small.parent / "set aside")
+    assert said("collect") == 0
+    assert (small / f"{OTHER}.tar.xz").read_bytes() == named(OTHER)
+    assert all((small / f"{name}.tar.xz").read_bytes() == before[small / f"{name}.tar.xz"][1] for name in THREE)
+
+
+def test_a_pack_that_somebody_exchanged_stops_collect_before_it_writes(small):
+    (small / f"{THREE[1]}.tar.xz").write_bytes(named(THREE[1], stdout_xz=NOT_PROVED))
+    waiting(OTHER)
+    before = everything(small.parent)
+    with pytest.raises(SystemExit) as stopped:
+        said("collect")
+    assert touched(before, small.parent) == []
+    assert stopped.value.code == f"checker: sealed launches were changed or removed: {THREE[1]}"
+
+
+SAME = {
+    "as it was": {},
+    "with a file of the Finder": {".DS_Store": b"\0"},
+    "without one of its records": {"memory": None},
+    "with its request written in another way": checker.unpack(named(THREE[1])),
+}
+
+
+@pytest.mark.parametrize("records", SAME.values(), ids=SAME)
+def test_a_folder_that_agrees_with_its_pack_changes_nothing(small, records):
+    trial_folder({name: data for name, data in {**REAL, **records}.items() if data is not None}, THREE[1])
+    before = everything(small.parent)
+    assert said("collect") == 0 and said("collect") == 0 and said("check") == 0
+    assert touched(before, small.parent) == []
+
+
+COLLECTOR = """
+import os, pathlib, sys, time
+import checker
+checker.PACKS, checker.WORK, *rest = map(pathlib.Path, sys.argv[1:])
+checker.LEDGER = checker.PACKS / "ledger.json"
+"""
+
+
+def collector(program, *places):
+    """A process of its own that collects. The program says what happens meanwhile, and knows the places from the third one on as ``rest``."""
+    around = {**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, sys.path))}
+    words = [sys.executable, "-c", f"{COLLECTOR}{program}sys.exit(checker.collect())\n", *places]
+    return subprocess.Popen(words, env=around, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+
+LAST_MOMENT = """
+place, other = rest
+taken = []
+def somebody(event, details):
+    asked = {"open": details[:1], "os.link": details[1:2], "os.rename": details[1:2]}.get(event, ())
+    if place in map(pathlib.Path, map(str, asked)) and not taken and (event != "open" or details[2] & (os.O_WRONLY | os.O_RDWR)):
+        taken.append(event)
+        place.write_bytes(other.read_bytes())
+        print("somebody else was here")
+sys.addaudithook(somebody)
+"""
+
+
+def test_somebody_takes_the_place_at_the_very_last_moment(small, tmp_path):
+    """Right before the call that gives a new file its name, whichever call that is. No look beforehand is late enough for this."""
+    waiting(OTHER)
+    place, other = small / f"{OTHER}.tar.xz", tmp_path / "of somebody else"
+    other.write_bytes(named(OTHER, stdout_xz=NOT_PROVED))
+    before = {**everything(tmp_path), place: ("", other.read_bytes())}
+    running = collector(LAST_MOMENT, small, checker.WORK, place, other)
+    shown, message = running.communicate(timeout=120)
+    assert "somebody else was here" in shown
+    assert touched(before, tmp_path) == []
+    assert (message, running.returncode) == (f"checker: {OTHER} is not packed, because its place is taken. Whatever is at {place.name} stays as it is\n", 1)
+
+
+AT_ONCE = """
+ready, start = rest
+read = checker.read_folder
+def wait(folder):
+    records = read(folder)
+    ready.touch()
+    while not start.exists():
+        time.sleep(0.001)
+    return records
+checker.read_folder = wait
+"""
+
+
+def test_several_collect_at_once_and_one_gets_the_place(small, tmp_path, monkeypatch):
+    """Each of them has seen that the place is free. They have different records of one launch."""
+    start, running, packs = tmp_path / "start", [], []
+    for number in range(4):
+        monkeypatch.setattr(checker, "WORK", tmp_path / f"machine {number}")
+        (checker.WORK / "attempts").mkdir(parents=True)
+        records = checker.unpack(named(OTHER, stderr_xz=lzma.compress(f"machine {number}\n".encode())))
+        trial_folder(records, OTHER)
+        packs.append(checker.pack(records))
+        running.append(collector(AT_ONCE, small, checker.WORK, tmp_path / f"ready {number}", start))
+    try:
+        while len(list(tmp_path.glob("ready *"))) < 4:
+            assert not any(one.poll() for one in running), "it ended before the others were there"
+            time.sleep(0.01)
+    finally:
+        start.touch()
+        ended = [(*one.communicate(timeout=120), one.returncode) for one in running]
+    [winner] = [number for number, (_, _, status) in enumerate(ended) if status == 0]
+    assert (small / f"{OTHER}.tar.xz").read_bytes() == packs[winner]
+    refusal = f"checker: {OTHER} is not packed, because its place is taken. Whatever is at {OTHER}.tar.xz stays as it is\n"
+    assert all((message, status) == (refusal, 1) for number, (_, message, status) in enumerate(ended) if number != winner)
+    assert checker.ledger() == json.loads(checker.LEDGER.read_text())
