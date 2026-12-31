@@ -538,3 +538,21 @@ take = ["tests/test_parity_checker.py"]
 control = [
     "tests/test_parity_checker.py::test_a_folder_that_agrees_with_its_pack_changes_nothing",
 ]
+
+[PRESERVE-OWN]
+title = "Collecting our own runs has the same fault"
+before = "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06"
+repaired = ["54bcf996a218c94fd04a18368df09a4f193ac667cfefc9f185d5448d4a5c82af", "8d001a2d3fb55e9c022fc4ce3926c1b1944c2e3be93857981a633211a6fae3f3"]
+tests = [
+    "tests/test_r12_places.py::test_a_place_that_is_taken_stays_as_it_is",
+    "tests/test_r12_places.py::test_when_the_place_is_free_again_both_runs_are_collected",
+    "tests/test_r12_places.py::test_somebody_takes_the_place_at_the_last_moment",
+    "tests/test_r12_places.py::test_somebody_else_has_packed_the_same_run_at_the_last_moment",
+    "tests/test_r12_places.py::test_after_a_stop_the_archives_that_are_there_stay",
+    "tests/test_r12_places.py::test_a_run_that_is_collected_meanwhile_stays_on_record",
+    "tests/test_r12_places.py::test_the_clone_has_two_runs_that_wait",
+]
+take = ["tests/test_r12_places.py", "tests/disposable.py", "tests/telling.py", "tests/spying"]
+control = [
+    "tests/test_r12_places.py::test_the_clone_has_two_runs_that_wait",
+]

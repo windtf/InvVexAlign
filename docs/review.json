@@ -1756,5 +1756,25 @@
    "tests/test_parity_checker.py::test_one_place_is_taken_and_two_are_free": "failure: Failed: DID NOT RAISE SystemExit",
    "tests/test_parity_checker.py::test_somebody_takes_the_place_at_the_very_last_moment": "failure: AssertionError: assert ['attempts/20.../ledger.json'] == [] Left contains 2 more items, first extra item: 'attempts/20270101T000001Z-paper_example-main.tar.xz' Use -v to get more diff"
   }
+ },
+ "PRESERVE-OWN": {
+  "before": "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06",
+  "on the old code": {
+   "tests/test_r12_places.py::test_a_place_that_is_taken_stays_as_it_is[a folder]": "failure: AssertionError: [('parity/attempts/candidate/.20261231T022110Z-vdotr-gcc-wrong-sum-places.tar.xz.16908', '83266cc98d39638361a79f3656b0...261231T022108Z-vdotr-gcc-wrong-sum-places.tar.xz', '84",
+   "tests/test_r12_places.py::test_a_place_that_is_taken_stays_as_it_is[a link to a published archive]": "failure: AssertionError: [('parity/attempts/candidate/20261231T022108Z-vdotr-gcc-wrong-sum-places.tar.xz', '843ddf2b9caa2266792b75dc4342e81afbc...('parity/validated/places-8a503105175d.json', '67c9477",
+   "tests/test_r12_places.py::test_a_place_that_is_taken_stays_as_it_is[a link to nothing]": "failure: AssertionError: [('parity/attempts/candidate/20261231T022108Z-vdotr-gcc-wrong-sum-places.tar.xz', '843ddf2b9caa2266792b75dc4342e81afbc...('parity/validated/places-8a503105175d.json', '4c00620",
+   "tests/test_r12_places.py::test_a_place_that_is_taken_stays_as_it_is[a part of the same archive]": "failure: AssertionError: [('parity/attempts/candidate/20261231T022108Z-vdotr-gcc-wrong-sum-places.tar.xz', '843ddf2b9caa2266792b75dc4342e81afbc...('parity/validated/places-8a503105175d.json', 'c951758",
+   "tests/test_r12_places.py::test_a_place_that_is_taken_stays_as_it_is[a published archive]": "failure: AssertionError: [('parity/attempts/candidate/20261231T022108Z-vdotr-gcc-wrong-sum-places.tar.xz', '843ddf2b9caa2266792b75dc4342e81afbc...('parity/validated/places-8a503105175d.json', '0d65580",
+   "tests/test_r12_places.py::test_a_place_that_is_taken_stays_as_it_is[an empty file]": "failure: AssertionError: [('parity/attempts/candidate/20261231T022108Z-vdotr-gcc-wrong-sum-places.tar.xz', '843ddf2b9caa2266792b75dc4342e81afbc...('parity/validated/places-8a503105175d.json', 'c951758",
+   "tests/test_r12_places.py::test_a_place_that_is_taken_stays_as_it_is[another answer]": "failure: AssertionError: [('parity/attempts/candidate/20261231T022108Z-vdotr-gcc-wrong-sum-places.tar.xz', '843ddf2b9caa2266792b75dc4342e81afbc...('parity/validated/places-8a503105175d.json', '4f8793f",
+   "tests/test_r12_places.py::test_a_place_that_is_taken_stays_as_it_is[one more file]": "failure: AssertionError: [('parity/attempts/candidate/20261231T022108Z-vdotr-gcc-wrong-sum-places.tar.xz', '843ddf2b9caa2266792b75dc4342e81afbc...('parity/validated/places-8a503105175d.json', '640bbf5",
+   "tests/test_r12_places.py::test_a_run_that_is_collected_meanwhile_stays_on_record": "failure: AssertionError: on record are ['20261231T022044Z-vdotr-gcc-wrong-sum-places', '20261231T022046Z-vdotr-gcc-wrong-sum-places', '20261231T022108Z-vdotr-gcc-wrong-sum-places'] assert False + wher",
+   "tests/test_r12_places.py::test_after_a_stop_the_archives_that_are_there_stay": "failure: AssertionError: an archive was written over assert {'20261229T10...0\\x04YZ', ...} == {'20261229T10...0\\x04YZ', ...} Omitting 13 identical items, use -vv to show Differing items: {'20261231T02",
+   "tests/test_r12_places.py::test_somebody_else_has_packed_the_same_run_at_the_last_moment": "failure: AssertionError: the other archive is gone assert b'\\xfd7zXZ\\x0...x00\\x00\\x04YZ' == b'\\xfd7zXZ\\x0...x00\\x00\\x04YZ' At index 24 diff: b'\\xe5' != b'\\xe4' Use -v to get more diff",
+   "tests/test_r12_places.py::test_somebody_takes_the_place_at_the_last_moment[the first run]": "failure: AssertionError: the other archive is gone assert b'\\xfd7zXZ\\x0...x00\\x00\\x04YZ' == b'\\xfd7zXZ\\x0...x00\\x00\\x04YZ' At index 24 diff: b'\\xe0' != b'\\xe4' Use -v to get more diff",
+   "tests/test_r12_places.py::test_somebody_takes_the_place_at_the_last_moment[the second run]": "failure: AssertionError: the other archive is gone assert b'\\xfd7zXZ\\x0...x00\\x00\\x04YZ' == b'\\xfd7zXZ\\x0...x00\\x00\\x04YZ' At index 24 diff: b'\\xe5' != b'\\xe0' Use -v to get more diff",
+   "tests/test_r12_places.py::test_the_clone_has_two_runs_that_wait": "passed",
+   "tests/test_r12_places.py::test_when_the_place_is_free_again_both_runs_are_collected": "failure: AssertionError: candidate: the packed file of 20261231T022110Z-vdotr-gcc-wrong-sum-places is not here candidate: the series places, published in commit c8f2d3fcecb3285fafec6a77de93acf247489a7"
+  }
  }
 }

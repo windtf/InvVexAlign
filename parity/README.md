@@ -121,7 +121,7 @@ The ledger of a series, `attempts/candidate/SERIES.json`, has one row per run. B
 - **What was published.** `published/SERIES.json` lists the comparisons that somebody asked for, every run with its outcome and the digest of its packed file, and the commit that has these files. `frozen.json` has the digest of this inventory.
 - **What was asked.** The frozen record names the comparisons that the series has to answer, from before its first run.
 
-`python parity/candidate.py collect` puts new runs next to the ones on record. It takes nothing away. If a run is gone that was started or published, if one name stands for two different runs, or if a packed file has other bytes than on record, it says so and leaves the ledger alone. When something cuts it off, the old ledger is still there. If nothing is left of a run but its line in the log, `collect --lost NAME` puts it on record as lost.
+`python parity/candidate.py collect` puts new runs next to the ones on record. It takes nothing away. If a run is gone that was started or published, if one name stands for two different runs, or if a packed file has other bytes than on record, it says so and leaves the ledger alone. It never writes over an archive either: if something else is at the place of a new one, it stops and names the run. When something cuts it off, the old ledger is still there, and the next try uses the archives that it finds. Only one process at a time does this for a series. If nothing is left of a run but its line in the log, `collect --lost NAME` puts it on record as lost.
 
 `python parity/candidate.py publish --series NAME --ledger-at COMMIT --packs-at COMMIT` writes the inventory and pins it. A later inventory of the same series can only add runs.
 
