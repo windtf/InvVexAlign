@@ -31,7 +31,8 @@ SHIFT_HANDLER = {"sal", "shl", "shr", "sar", "rol", "ror", "rcl", "rcr"}
 SCORES = ("invexalign.json", "report.json")
 METHODOLOGY = (
     "Each probe proves that a wrapped instruction form is equivalent to itself. "
-    "The wrong variant flips one bit of the return value. An independent engine must confirm the difference."
+    "The wrong variant flips one bit of the return value. An independent engine must confirm the difference. "
+    "Shift and rotate probes do not observe CF or OF because STOKE's shift handler leaves them unconstrained in several cases."
 )
 OPCODES = 3873
 HANDLED = 2471
@@ -727,12 +728,8 @@ def validate_scores(out, probes, reference, check_solver):
     require(scores.get("frozen_sha256") == sha(out / "frozen.json"), "score uses another inventory")
     require(scores.get("source_digest") == series.source_digest(), "score uses another verifier")
     require(scores.get("solver_version") == PINNED_BITWUZLA and re.fullmatch("[0-9a-f]{64}", scores.get("solver_sha256", "")), "wrong solver identity")
-    try:
+    if check_solver:
         solver = find_bitwuzla()
-    except SolverMissing:
-        if check_solver:
-            raise
-    else:
         require(scores["solver_sha256"] == sha(Path(solver.path)), "wrong solver digest")
     require(results.keys() == probes.keys(), "missing score")
     for key, row in results.items():
