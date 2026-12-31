@@ -180,7 +180,7 @@ def _x86_opcode(instruction: Instruction) -> str:
 def _x86_has_stray_prefix(instruction: Instruction) -> bool:
     """Whether it only differs from a tested form in the prefixes. Both decoders read past some that the processor does not take (X63)."""
     bare = functools.partial(re.sub, r"\[((66|f0|f2|f3) )+", "[")
-    return bare(form("x86_64", instruction)) in map(bare, FORMS["x86_64"].get(instruction.mnemonic, ()))
+    return (actual := form("x86_64", instruction)) != (stripped := bare(actual)) and stripped in map(bare, FORMS["x86_64"].get(instruction.mnemonic, ()))
 
 
 def _x86_trap(instruction: Instruction) -> str | None:

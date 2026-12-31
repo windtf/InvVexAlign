@@ -402,7 +402,10 @@ def test_v06_a_difference_needs_the_engine_for_machine_code(difference):
     assert "UNCONFIRMED" in alone[1] and alone[0]["exit status"] == 2 and "no independent engine has run the" in alone[0]["doubt"]
     assert again[0]["exit status"] == 0 and not again[0]["doubt"] and again[0]["open"] == []
     ran = {(r["engine"], r["side"], r["result"]) for r in again[0]["replays"] if r["independent"]}
-    assert ran == {("unicorn", "left", "agrees"), ("unicorn", "right", "agrees")}
+    expected = {("unicorn", "left", "agrees"), ("unicorn", "right", "agrees")}
+    if "--native" in FROZEN["commands"]["verify"]:
+        expected |= {("native", "left", "agrees"), ("native", "right", "agrees")}
+    assert ran == expected
 
 
 def test_v06_a_difference_without_a_list_of_loads_and_stores_does_not_count(difference):
