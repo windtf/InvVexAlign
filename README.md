@@ -1,6 +1,18 @@
-# PR 5 at `aa64ed73`: the evidence for the second review, about archives that `collect` wrote over
+# PR 5 at `aa64ed73`: the evidence
 
-The second review of PR 5 found that `checker.py collect` could replace an archive that is there already. This page has what the review asks for.
+Everything here is about PR 5, *Run the authors' own checker on all 59 comparisons, and pin the list of its launches*:
+
+| | |
+| --- | --- |
+| Commit | [`aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06`](https://github.com/windtf/InvVexAlign/commit/aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06) |
+| Base | `3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34`, the last commit of PR 4. `main` has the same files |
+| Checkout | a new clone from GitHub for each job, with no changed or extra file before the first step. After the last step, `docs/benchmark.md` differs in the job `original-40`, where `make report` wrote down the times of its own run. So do the eight files of `parity/validated` in the job `records`, which made its own record of each check. They differ from the committed ones only in the commit that checked and in the time |
+
+**Everything that the two reviews of this pull request ask for passes on this commit, and so does the whole workflow.** The verifier is the one of PR 4: no file in `src/` differs. There was no Mac here. [The review of `e0bf1912`](#the-review-of-e0bf1912), below, says what ran in its place.
+
+## The review of `e0bf1912`
+
+The second review of PR 5 found that `checker.py collect` could replace an archive that is there already.
 
 | | |
 | --- | --- |
@@ -11,7 +23,7 @@ The second review of PR 5 found that `checker.py collect` could replace an archi
 
 **On the reviewed commit, the second test fails on the usual file system, and both tests fail where capitals do not count. On the fixed commit, both pass in both places.**
 
-## The two tests, before and after
+### The two tests, before and after
 
 The command is `python -m pytest -vv tests/test_parity_checker.py -k test_collect_preserves`, each time with the block of the review as it came: 75 lines, SHA-256 `0b7247fad813142453387f4e9d0c97e08ab5ad7ec20b9710d631e612e11f336e` ([check](follow-up/logs/preserve/03-the-two-tests-of-the-second-review-are-in-the-file-byte-for-.log), [the block](follow-up/tests-of-the-review.txt)).
 
@@ -58,7 +70,7 @@ ran   912     assert original.read_bytes() == first
 ran   913     assert other.read_bytes() == checker.pack(fresh)
 ```
 
-## The other commands
+### The other commands
 
 | What the review asks for | What came out | Log |
 | --- | --- | --- |
@@ -71,7 +83,7 @@ ran   913     assert other.read_bytes() == checker.pack(fresh)
 
 Nothing ran again that takes a launch or a benchmark. No test expectation and no result has changed.
 
-## What the repair does
+### What the repair does
 
 `collect` makes each new archive with `open("xb")`. The file system creates a file or refuses, whatever is at the place: a file, a link or a folder. If it refuses, `collect` stops with status 1:
 
@@ -86,7 +98,7 @@ Two neighbours of the fault are closed as well:
 
 If the disk is full, a part of an archive can stay behind, as before. It counts for nothing: every command stops and names it, and the message says that the file has to go.
 
-## What the new tests add
+### What the new tests add
 
 | Test | What it does |
 | --- | --- |
@@ -103,41 +115,138 @@ If the disk is full, a part of an archive can stay behind, as before. It counts 
 
 ## The complete workflow
 
-This page has the two jobs for the follow-up. The other jobs run on the same commit after them, and their logs will take the place of this page. On `e0bf1912`, the commit before the repair, [every job passed](https://github.com/windtf/InvVexAlign/blob/4fee3f82a7a512d2c0ba3a8b43e479a85c4b13c413993ee8f8b7f7df4c874ce3/README.md), with 6,153 of 6,153 tests. Since then, `src/` and the runs of our own tool have not changed.
+| What was asked for | What came out | Log |
+| --- | --- | --- |
+| Setup, Appendix A, fixtures, lint | all end with status 0 | [final](#final) |
+| All tests | 6,177 ran, 6,177 passed, none was skipped. 4,010 seconds | [log](final/logs/verify/06-test.log), [each test with its time](final/tests.json), [JUnit](final/tests.xml), [the names that pytest collects](final/logs/verify/10-the-names-of-all-tests.log) |
+| Each extra package in an environment of its own | status 0 | [log](final/logs/verify/07-try-each-extra-in-an-environment-of-its-own.log) |
+| The demonstration of the tool | status 0 | [log](final/logs/verify/08-run-the-demonstration.log) |
+| The new and the committed bit-flip proofs, checked on a second system that has only Python and the solver | all four are accepted: 119, 89, 101 and 77 obligations hold | [log](final/logs/recheck/02-check-the-saved-proofs-again.log) |
+| Every launch of the authors' checker, judged again from its sealed record, and held against the ledger and the pinned list | 76 launches, 59 of the 59 comparisons attempted, none pending | [log](final/logs/import/06-every-launch-of-the-authors-checker-judged-again-from-its-se.log) |
+| All 202 published runs of this tool, judged afresh | all hold, as in PR 4 | [log](final/logs/records/06-every-published-run-unpacked-judged-afresh-and-held-against-.log) |
+| The review of `7c97046b`, about two archives with one attempt ID: its 97 tests on that commit and on this one, and its other checks | on `7c97046b`, 96 fail and the control passes. Here, all 97 pass. Each of the 131 rows about it says PASS | [before](final/logs/attempt-ids/04-before-the-97-tests-of-the-review-on-7c97046b-in-a-checkout-.log), [after](final/logs/attempt-ids/05-after-the-same-97-tests-on-this-commit.log), [76 launches and their results](final/logs/attempt-ids/11-76-different-launches-59-results-nothing-pending-three-proof.log), [the rows](final/review/IDENTITY.json). [The page for `e0bf1912`](https://github.com/windtf/InvVexAlign/blob/4fee3f82a7a512d2c0ba3a8b43e479a85c4b13c413993ee8f8b7f7df4c874ce3/README.md) says more about them |
+| The project's own 40 cases | compared name by name, 40 of 40 give the outcome that they gave before this work | [log](final/logs/original-40/04-compare-their-outcomes-name-by-name-with-those-from-before-t.log) |
+| The import made again, P01 to P06, and the 59 comparisons with the tool as it was before | no difference | [import](final/logs/import/03-make-the-import-again-build-the-programs-again-with-the-old-.log) |
+
+## What the other tests of this pull request show
+
+They stand beside the ones of the two reviews in [`tests/test_parity_checker.py`](https://github.com/windtf/invexalign/blob/aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06/tests/test_parity_checker.py), and `7c97046b` had them already. Each works on a copy of the ledger, the list and the records.
+
+| Test | What it does | What has to happen |
+| --- | --- | --- |
+| `test_every_comparison_has_a_measured_run` | reads the ledger | each of the 59 has one main run that ended by itself or at one of its two limits, and the three examples are the ones that are proved |
+| `test_a_launch_that_was_cut_off_does_not_stand_in_for_a_run`, for four comparisons | leaves only the launch that a stop of the machine cut off | the comparison is pending again |
+| `test_every_launch_of_this_repository_is_published` | compares the list, the ledger and the packed files | the same 76 launches in each |
+| `test_a_launch_that_was_published_cannot_go`, for three launches | takes a launch out, and writes a ledger that fits what is left | `check`, `collect`, `publish`, `run --pending` and the report stop and name it |
+| `test_a_launch_that_was_published_cannot_change` | puts in another record, sealed anew, with a ledger that fits it | the commands stop and name what differs |
+| `test_the_rules_cannot_change_how_a_published_launch_ended` | has the rules give another outcome | the same |
+| `test_the_inventory_itself_has_a_pin` | takes a launch out of the list, too, and then the whole list | its digest in `parity/frozen.json` does not fit |
+| `test_a_launch_that_turns_up_later_does_not_come_before_a_published_one` | puts in a run with an earlier time, which would count as the first | the published one still counts, and nobody can publish the new one |
+| `test_a_new_launch_is_added_and_nothing_else_changes` | puts in a later run | the control: it is added, and all others stay as they are |
+| `test_the_ledger_has_to_be_right_before_anything_is_published` | publishes with a ledger that does not know the new run | it is refused |
+
+## final
+
+| Job | Step | Exit status | Seconds | Log |
+| --- | --- | --- | --- | --- |
+| `verify` | Install the compiler and the AArch64 emulator | 0 | 15.7 | [log](final/logs/verify/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `verify` | Install the pinned packages and Bitwuzla | 0 | 28.6 | [log](final/logs/verify/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `verify` | Run both cases of Appendix A | 0 | 0.2 | [log](final/logs/verify/03-run-both-cases-of-appendix-a.log) |
+| `verify` | Rebuild the fixtures and compare | 0 | 4.4 | [log](final/logs/verify/04-rebuild-the-fixtures-and-compare.log) |
+| `verify` | Lint | 0 | 0.3 | [log](final/logs/verify/05-lint.log) |
+| `verify` | Test | 0 | 4009.6 | [log](final/logs/verify/06-test.log) |
+| `verify` | Try each extra in an environment of its own | 0 | 77.7 | [log](final/logs/verify/07-try-each-extra-in-an-environment-of-its-own.log) |
+| `verify` | Run the demonstration | 0 | 42.9 | [log](final/logs/verify/08-run-the-demonstration.log) |
+| `verify` | What this job ran on (added) | 0 | 0.8 | [log](final/logs/verify/09-what-this-job-ran-on.log) |
+| `verify` | The names of all tests (added) | 0 | 11.2 | [log](final/logs/verify/10-the-names-of-all-tests.log) |
+| `recheck` | Make sure that angr and Z3 are absent | 0 | 0.3 | [log](final/logs/recheck/01-make-sure-that-angr-and-z3-are-absent.log) |
+| `recheck` | Check the saved proofs again | 0 | 21.4 | [log](final/logs/recheck/02-check-the-saved-proofs-again.log) |
+| `recheck` | What this job ran on (added) | 0 | 0.3 | [log](final/logs/recheck/03-what-this-job-ran-on.log) |
+| `attempt-ids` | Install the compiler and the AArch64 emulator (added) | 0 | 44.2 | [log](final/logs/attempt-ids/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `attempt-ids` | Install the pinned packages and Bitwuzla (added) | 0 | 35.0 | [log](final/logs/attempt-ids/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `attempt-ids` | The tests of the review are in the file byte for byte as they came (added) | 0 | 0.2 | [log](final/logs/attempt-ids/03-the-tests-of-the-review-are-in-the-file-byte-for-byte-as-the.log) |
+| `attempt-ids` | Before: the 97 tests of the review on 7c97046b, in a checkout of its own. 96 have to fail, and the valid retry has to pass (added) | 0 | 32.4 | [log](final/logs/attempt-ids/04-before-the-97-tests-of-the-review-on-7c97046b-in-a-checkout-.log) |
+| `attempt-ids` | After: the same 97 tests on this commit (added) | 0 | 22.2 | [log](final/logs/attempt-ids/05-after-the-same-97-tests-on-this-commit.log) |
+| `attempt-ids` | Get the saved runs of our own tool, which the report needs (added) | 0 | 1.9 | [log](final/logs/attempt-ids/06-get-the-saved-runs-of-our-own-tool-which-the-report-needs.log) |
+| `attempt-ids` | 1. python -m pytest -q tests/test_parity_checker.py tests/test_parity_report.py (added) | 0 | 1096.5 | [log](final/logs/attempt-ids/07-1-python-m-pytest-q-tests-test-parity-checker-py-tests-test-.log) |
+| `attempt-ids` | 2. python parity/checker.py check (added) | 0 | 8.8 | [log](final/logs/attempt-ids/08-2-python-parity-checker-py-check.log) |
+| `attempt-ids` | 3. python parity/report.py --check (added) | 0 | 947.0 | [log](final/logs/attempt-ids/09-3-python-parity-report-py-check.log) |
+| `attempt-ids` | 4. git diff --exit-code, from the reviewed commit to this one, for the files with the evidence (added) | 0 | 0.1 | [log](final/logs/attempt-ids/10-4-git-diff-exit-code-from-the-reviewed-commit-to-this-one-fo.log) |
+| `attempt-ids` | 76 different launches, 59 results, nothing pending, three proofs, and the other 56 results as in the reviewed commit (added) | 0 | 9.3 | [log](final/logs/attempt-ids/11-76-different-launches-59-results-nothing-pending-three-proof.log) |
+| `attempt-ids` | The finding on both commits: the 97 tests and the 34 about its neighbours, with a row for each test and each parameter (added) | 0 | 51.0 | [log](final/logs/attempt-ids/12-the-finding-on-both-commits-the-97-tests-and-the-34-about-it.log) |
+| `attempt-ids` | Nothing in the checkout has changed (added) | 0 | 9.1 | [log](final/logs/attempt-ids/13-nothing-in-the-checkout-has-changed.log) |
+| `records` | Install the compiler and the AArch64 emulator (added) | 0 | 14.6 | [log](final/logs/records/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `records` | Install the pinned packages and Bitwuzla (added) | 0 | 30.8 | [log](final/logs/records/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `records` | The files that the second and the third review pin, against their digests (added) | 0 | 0.2 | [log](final/logs/records/03-the-files-that-the-second-and-the-third-review-pin-against-t.log) |
+| `records` | The report agrees with the records (added) | 0 | 621.3 | [log](final/logs/records/04-the-report-agrees-with-the-records.log) |
+| `records` | Get the packed files from the other branches, each by its commit and its digest (added) | 0 | 2.1 | [log](final/logs/records/05-get-the-packed-files-from-the-other-branches-each-by-its-com.log) |
+| `records` | Every published run, unpacked, judged afresh, and held against the record of the last check (added) | 0 | 658.3 | [log](final/logs/records/06-every-published-run-unpacked-judged-afresh-and-held-against-.log) |
+| `records` | The commands of the review for R12, on the series m4 in this clone (added) | 0 | 658.1 | [log](final/logs/records/07-the-commands-of-the-review-for-r12-on-the-series-m4-in-this-.log) |
+| `original-40` | Install the compiler and the AArch64 emulator (added) | 0 | 44.2 | [log](final/logs/original-40/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `original-40` | Install the pinned packages and Bitwuzla (added) | 0 | 32.8 | [log](final/logs/original-40/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `original-40` | Run the project's own 40 cases (added) | 0 | 2220.6 | [log](final/logs/original-40/03-run-the-project-s-own-40-cases.log) |
+| `original-40` | Compare their outcomes, name by name, with those from before this work (added) | 0 | 0.2 | [log](final/logs/original-40/04-compare-their-outcomes-name-by-name-with-those-from-before-t.log) |
+| `import` | Install the compiler and the AArch64 emulator (added) | 0 | 14.1 | [log](final/logs/import/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `import` | Install the pinned packages and Bitwuzla (added) | 0 | 31.7 | [log](final/logs/import/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `import` | Make the import again, build the programs again with the old compilers, and run P01 to P06 (added) | 0 | 1257.8 | [log](final/logs/import/03-make-the-import-again-build-the-programs-again-with-the-old-.log) |
+| `import` | P01 to P06, test by test (added) | 0 | 4.4 | [log](final/logs/import/04-p01-to-p06-test-by-test.log) |
+| `import` | The 59 comparisons with the tool as it was before this work (added) | 0 | 33.2 | [log](final/logs/import/05-the-59-comparisons-with-the-tool-as-it-was-before-this-work.log) |
+| `import` | Every launch of the authors' checker, judged again from its sealed record, and held against the ledger and the pinned list (added) | 0 | 7.8 | [log](final/logs/import/06-every-launch-of-the-authors-checker-judged-again-from-its-se.log) |
+| `import` | How many of the 59 runs of the authors' checker are here, and what is pending (added) | 0 | 0.5 | [log](final/logs/import/07-how-many-of-the-59-runs-of-the-authors-checker-are-here-and-.log) |
+| `preserve` | Install the compiler and the AArch64 emulator (added) | 0 | 12.8 | [log](final/logs/preserve/01-install-the-compiler-and-the-aarch64-emulator.log) |
+| `preserve` | Install the pinned packages and Bitwuzla (added) | 0 | 29.9 | [log](final/logs/preserve/02-install-the-pinned-packages-and-bitwuzla.log) |
+| `preserve` | The two tests of the second review are in the file byte for byte as they came (added) | 0 | 0.1 | [log](final/logs/preserve/03-the-two-tests-of-the-second-review-are-in-the-file-byte-for-.log) |
+| `preserve` | This file system: capitals count, so the first test cannot meet the collision here (added) | 0 | 0.1 | [log](final/logs/preserve/04-this-file-system-capitals-count-so-the-first-test-cannot-mee.log) |
+| `preserve` | Before: python -m pytest -vv tests/test_parity_checker.py -k test_collect_preserves, on e0bf1912 with the block of the review. The second test has to fail (added) | 0 | 57.3 | [log](final/logs/preserve/05-before-python-m-pytest-vv-tests-test-parity-checker-py-k-tes.log) |
+| `preserve` | After: the same command on this commit (added) | 0 | 2.5 | [log](final/logs/preserve/06-after-the-same-command-on-this-commit.log) |
+| `preserve` | Get the saved runs of our own tool, which the report needs (added) | 0 | 1.4 | [log](final/logs/preserve/07-get-the-saved-runs-of-our-own-tool-which-the-report-needs.log) |
+| `preserve` | 1. The tests of the checker and of the report (added) | 0 | 959.7 | [log](final/logs/preserve/08-1-the-tests-of-the-checker-and-of-the-report.log) |
+| `preserve` | 2. python parity/checker.py check (added) | 0 | 9.2 | [log](final/logs/preserve/09-2-python-parity-checker-py-check.log) |
+| `preserve` | 3. python parity/report.py --check (added) | 0 | 922.3 | [log](final/logs/preserve/10-3-python-parity-report-py-check.log) |
+| `preserve` | 4. git diff --exit-code e0bf1912 HEAD -- parity/attempts parity/frozen.json parity/report.json docs/parity.md (added) | 0 | 0.1 | [log](final/logs/preserve/11-4-git-diff-exit-code-e0bf1912-head-parity-attempts-parity-fr.log) |
+| `preserve` | The finding on both commits, with a row for each test and each parameter (added) | 0 | 63.2 | [log](final/logs/preserve/12-the-finding-on-both-commits-with-a-row-for-each-test-and-eac.log) |
+| `preserve` | Nothing in the checkout has changed (added) | 0 | 0.4 | [log](final/logs/preserve/13-nothing-in-the-checkout-has-changed.log) |
+| `capitals` | Install the pinned packages and Bitwuzla (added) | 0 | 29.6 | [log](final/logs/capitals/01-install-the-pinned-packages-and-bitwuzla.log) |
+| `capitals` | The two tests of the second review are in the file byte for byte as they came (added) | 0 | 0.1 | [log](final/logs/capitals/02-the-two-tests-of-the-second-review-are-in-the-file-byte-for-.log) |
+| `capitals` | A file system where capitals do not count, as on a Mac: ciopfs from Ubuntu (added) | 0 | 6.7 | [log](final/logs/capitals/03-a-file-system-where-capitals-do-not-count-as-on-a-mac-ciopfs.log) |
+| `capitals` | Before: the two tests of the review on e0bf1912, with their folders on this file system. Both have to fail (added) | 0 | 129.3 | [log](final/logs/capitals/04-before-the-two-tests-of-the-review-on-e0bf1912-with-their-fo.log) |
+| `capitals` | After: the same on this commit (added) | 0 | 2.4 | [log](final/logs/capitals/05-after-the-same-on-this-commit.log) |
+| `capitals` | All tests of the checker on this commit, with their folders on this file system (added) | 0 | 57.4 | [log](final/logs/capitals/06-all-tests-of-the-checker-on-this-commit-with-their-folders-o.log) |
+| `capitals` | Nothing in the checkout has changed (added) | 0 | 0.4 | [log](final/logs/capitals/07-nothing-in-the-checkout-has-changed.log) |
+
+`final/artifacts.tar.xz`: 1,225,584 bytes, SHA-256 `45bbd76695c1ca0677bfc7793f84f8de7b3a0950204ea8bb50c43e3afa9beeda`
+
+`final/tests.xml`: 4,608,260 bytes, SHA-256 `e90ad64182d18632afeb947de971aeef65db29a2f58afd170e7388ea5fb89d03`
+
+`final/tests.json`: 879,034 bytes, SHA-256 `0b5622ac68028c35e1fa202376d3e7477ffd6d0d9a34546a8fa14997321f58ae`
+
+`final/summary.json`: 50,662 bytes, SHA-256 `198b1299917901070d2f9f1f47f2ba00b7609cceb00ebeb0a2d4d80e90694934`
+
+## Where it ran
+
+Ubuntu 24.04.5 LTS in new containers, on Linux 6.18.44 with an Intel Xeon at 2.10 GHz, four cores, and 16 GB of memory. Python 3.12.3, clang, lld and llvm 18.1.3, GCC 13.3.0, qemu-user 8.2.2, Unicorn 2.1.4, Bitwuzla 0.11.1. Processes can be watched (`ptrace`), and the debug registers work. [The log](final/logs/verify/09-what-this-job-ran-on.log) has all packages with their versions, the processor's features and what the kernel allows.
+
+| | SHA-256 |
+| --- | --- |
+| `requirements.lock` | `17a5221b2fed21b9fe51f08b3d2ee7c31d86a5f6fc4bf0c5de025f84fa08d814` |
+| The program Bitwuzla 0.11.1 | `050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33` |
+
+The jobs `capitals` and `preserve` came first. Then `verify`, `recheck` and `attempt-ids` ran one after another, and the last three jobs next to each other. Trials and tests for the later pull requests ran on the same machine at the same time, with a smaller share of its processors.
+
+The runs of the authors' checker themselves are not part of this. They took 27.7 hours, in a container of their own with the authors' image, one core for each. `parity/attempts` has the sealed record of each, and `parity/checker/` says how to start one.
+
+## How it differs from GitHub's own run
+
+GitHub has not run any step of PR 5, because it refuses to start jobs until the account's billing is settled. So [clean_run.py](runner/clean_run.py) reads the workflow of the commit and runs every step of it as it stands. The differences are the ones that [PR 2's page](https://github.com/windtf/invexalign/blob/3b7094cf985a026558ea5f5943a707fc1e42eec58f3837af9b8bfbdfd9cef369/pr2/README.md#how-it-differs-from-githubs-own-run) lists.
 
 ## Do it again
 
-    runner/quiet.sh pr5 aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06 \
+    runner/quiet.sh pr5d aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06 \
         3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34 \
-        pr5.json preserve
+        pr5.json preserve verify recheck attempt-ids records,original-40,import
 
-It needs Docker and the two images from the files in [runner](runner), as for [PR 2](https://github.com/windtf/InvVexAlign/blob/3b7094cf985a026558ea5f5943a707fc1e42eec58f3837af9b8bfbdfd9cef369/pr2/README.md#do-it-again). [pr5.json](runner/pr5.json) has every command as it ran. The job on ciopfs has to mount a file system, so [clean_run_fuse.py](runner/clean_run_fuse.py) starts the same runner, and gives its containers `/dev/fuse` and the right to mount.
+It needs Docker and the two images from the files in [runner](runner), as for [PR 2](https://github.com/windtf/invexalign/blob/3b7094cf985a026558ea5f5943a707fc1e42eec58f3837af9b8bfbdfd9cef369/pr2/README.md#do-it-again). [pr5.json](runner/pr5.json) has the jobs beside the workflow. The records and logs come into a folder `clean/pr5d` beside `runner`. The job on ciopfs has to mount a file system, so [clean_run_fuse.py](runner/clean_run_fuse.py) starts the same runner, and gives its containers `/dev/fuse` and the right to mount:
 
     python3 runner/clean_run_fuse.py aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06 \
         3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34 \
-        FOLDER --extra pr5.json --only capitals
-
-## Every step of the two jobs
-
-| Job | Step | Exit status | Seconds | Log | SHA-256 |
-| --- | --- | --- | --- | --- | --- |
-| preserve | Install the compiler and the AArch64 emulator | 0 | 12.8 | [log](follow-up/logs/preserve/01-install-the-compiler-and-the-aarch64-emulator.log) | `ecb8ecb345fc74966f7930beba61a65085b7cd693f3ee29c44359503a993068c` |
-| preserve | Install the pinned packages and Bitwuzla | 0 | 29.9 | [log](follow-up/logs/preserve/02-install-the-pinned-packages-and-bitwuzla.log) | `327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e` |
-| preserve | The two tests of the second review are in the file byte for byte as they came | 0 | 0.1 | [log](follow-up/logs/preserve/03-the-two-tests-of-the-second-review-are-in-the-file-byte-for-.log) | `ef60199bc13aeb9b02878d25a4a26bbc57d77653e4bebe7296ff7127c85ca1e4` |
-| preserve | This file system: capitals count, so the first test cannot meet the collision here | 0 | 0.1 | [log](follow-up/logs/preserve/04-this-file-system-capitals-count-so-the-first-test-cannot-mee.log) | `24dca65a42a47fddc0cbed5a37d1e1a383be417ca71956e319ad0bb00ed26fe5` |
-| preserve | Before: python -m pytest -vv tests/test_parity_checker.py -k test_collect_preserves, on e0bf1912 with the block of the review. The second test has to fail | 0 | 57.3 | [log](follow-up/logs/preserve/05-before-python-m-pytest-vv-tests-test-parity-checker-py-k-tes.log) | `aa740e36e7287b3c47e95267295358adef8c50cd84b1815954d37c77633e0eae` |
-| preserve | After: the same command on this commit | 0 | 2.5 | [log](follow-up/logs/preserve/06-after-the-same-command-on-this-commit.log) | `e248dfbb04a8e9305b87fdc1143881056e5962d651ab922262a5b7167280e7ce` |
-| preserve | Get the saved runs of our own tool, which the report needs | 0 | 1.4 | [log](follow-up/logs/preserve/07-get-the-saved-runs-of-our-own-tool-which-the-report-needs.log) | `e858bee5e6b9909e814a8c5e53fdd2148f0b2e96b0ddf589bf09c20c14f99301` |
-| preserve | 1. The tests of the checker and of the report | 0 | 959.7 | [log](follow-up/logs/preserve/08-1-the-tests-of-the-checker-and-of-the-report.log) | `ef97758699219a6a56a3db981e22a8a79167c517f08ca1625c36fb50ffc13bed` |
-| preserve | 2. python parity/checker.py check | 0 | 9.2 | [log](follow-up/logs/preserve/09-2-python-parity-checker-py-check.log) | `03a863bc8b1de29622050156c85f65d69f901cb1de855ec4e4363cbc3a0f2dc6` |
-| preserve | 3. python parity/report.py --check | 0 | 922.3 | [log](follow-up/logs/preserve/10-3-python-parity-report-py-check.log) | `352eeef4ecf375739a5abf4edadc72c3dd20147250d7226307c5bf035f3a4208` |
-| preserve | 4. git diff --exit-code e0bf1912 HEAD -- parity/attempts parity/frozen.json parity/report.json docs/parity.md | 0 | 0.1 | [log](follow-up/logs/preserve/11-4-git-diff-exit-code-e0bf1912-head-parity-attempts-parity-fr.log) | `fc3c9071ae9a3277f7a5e4982cb3692914db2db517ffbd3eafb8f4f81a67c743` |
-| preserve | The finding on both commits, with a row for each test and each parameter | 0 | 63.2 | [log](follow-up/logs/preserve/12-the-finding-on-both-commits-with-a-row-for-each-test-and-eac.log) | `fba3169348b35789121225bc73dd845ef7dc034df084c0bcd248225770881d9e` |
-| preserve | Nothing in the checkout has changed | 0 | 0.4 | [log](follow-up/logs/preserve/13-nothing-in-the-checkout-has-changed.log) | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
-| capitals | Install the pinned packages and Bitwuzla | 0 | 29.6 | [log](follow-up/logs/capitals/01-install-the-pinned-packages-and-bitwuzla.log) | `327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e` |
-| capitals | The two tests of the second review are in the file byte for byte as they came | 0 | 0.1 | [log](follow-up/logs/capitals/02-the-two-tests-of-the-second-review-are-in-the-file-byte-for-.log) | `ef60199bc13aeb9b02878d25a4a26bbc57d77653e4bebe7296ff7127c85ca1e4` |
-| capitals | A file system where capitals do not count, as on a Mac: ciopfs from Ubuntu | 0 | 6.7 | [log](follow-up/logs/capitals/03-a-file-system-where-capitals-do-not-count-as-on-a-mac-ciopfs.log) | `5cce2e959a20caba1179403c285cdc067cd4922d4436d33fd742e2c586c168dd` |
-| capitals | Before: the two tests of the review on e0bf1912, with their folders on this file system. Both have to fail | 0 | 129.3 | [log](follow-up/logs/capitals/04-before-the-two-tests-of-the-review-on-e0bf1912-with-their-fo.log) | `03f520bbbca427856c5e84c2cd9b018c71a0f27e5c561d887a92c15386d963cc` |
-| capitals | After: the same on this commit | 0 | 2.4 | [log](follow-up/logs/capitals/05-after-the-same-on-this-commit.log) | `ac61b522033be6912670105a6b24e555bba723055b6a44a0a3c0d0b070e3b29e` |
-| capitals | All tests of the checker on this commit, with their folders on this file system | 0 | 57.4 | [log](follow-up/logs/capitals/06-all-tests-of-the-checker-on-this-commit-with-their-folders-o.log) | `e0ed299bd24a598bf5bf4e7848f74129fda6c5615ccea823594ee478b426a913` |
-| capitals | Nothing in the checkout has changed | 0 | 0.4 | [log](follow-up/logs/capitals/07-nothing-in-the-checkout-has-changed.log) | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+        clean/pr5d --extra pr5.json --only capitals

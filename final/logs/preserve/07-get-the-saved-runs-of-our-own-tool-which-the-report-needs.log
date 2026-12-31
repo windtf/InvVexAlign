@@ -1,0 +1,3 @@
+Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python parity/candidate.py fetch  
+candidate: every packed file of the series m3, m3b, m3c, m3d, m3e, m4, m4b, m4c is here

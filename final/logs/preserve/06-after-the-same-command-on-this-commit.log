@@ -1,0 +1,29 @@
+aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0 -- /home/runner/work/InvVexAlign/InvVexAlign/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/InvVexAlign/InvVexAlign
+configfile: pyproject.toml
+plugins: platformdirs-4.16.0, xdist-3.9.0
+collecting ... collected 223 items / 221 deselected / 2 selected
+
+tests/test_parity_checker.py::test_collect_preserves_published_archive_on_case_collision PASSED [ 50%]
+tests/test_parity_checker.py::test_collect_preserves_archive_created_after_scan PASSED [100%]
+
+- generated xml file: /home/runner/work/InvVexAlign/InvVexAlign/runs/after.xml -
+=========== the end of the first test of the review: which lines ran ===========
+ran   902     if other.exists():
+      903         assert other.samefile(original)
+      904         try:
+      905             with pytest.raises(SystemExit) as stopped:
+      906                 said("collect")
+      907         finally:
+      908             assert identity_files(small.parent) == before
+      909         assert alternate in str(stopped.value)
+      910     else:
+ran   911         assert said("collect") == 0
+ran   912         assert original.read_bytes() == first
+ran   913         assert other.read_bytes() == checker.pack(fresh)
+====================== 2 passed, 221 deselected in 1.61s =======================
+PASSED test_collect_preserves_published_archive_on_case_collision
+PASSED test_collect_preserves_archive_created_after_scan

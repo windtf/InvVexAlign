@@ -1,0 +1,4 @@
+ciopfs	0.4-0ubuntu4
+ciopfs /tmp/capitals/here fuse.ciopfs rw,nosuid,nodev,relatime,user_id=0,group_id=0,allow_other 0 0
+/tmp/capitals/here/probe | in the folder: Trial | TRIAL exists: True | it is the file of Trial: True
+/tmp/capitals/usual | in the folder: Trial | TRIAL exists: False | it is the file of Trial: False

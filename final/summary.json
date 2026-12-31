@@ -1,0 +1,791 @@
+{
+ "revision": "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06",
+ "base": "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34",
+ "the base is an ancestor": true,
+ "runner": "7f5a8244df383f47e718a58c81963874bd9957698477963bff995b25a7849b21",
+ "started": "2026-12-31T01:53:38.366Z",
+ "jobs": [
+  {
+   "job": "verify",
+   "started": "2026-12-31T02:28:27.667Z",
+   "ended": "2026-12-31T03:38:27.981Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": true,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-31T02:28:35.189Z",
+     "exit status": 0,
+     "seconds": 15.7,
+     "log": "logs/verify/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "5e87dfbbc3c618ab1374e9c2e80096fbfbd35545c4e4315f6f3ee460b13ca1f9"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": true,
+     "script": "make setup",
+     "started": "2026-12-31T02:28:50.978Z",
+     "exit status": 0,
+     "seconds": 28.6,
+     "log": "logs/verify/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "Run both cases of Appendix A",
+     "in the workflow": true,
+     "script": "make appendix",
+     "started": "2026-12-31T02:29:19.701Z",
+     "exit status": 0,
+     "seconds": 0.2,
+     "log": "logs/verify/03-run-both-cases-of-appendix-a.log",
+     "sha256": "d277f4b4923c543de72ce44641daad435026850c809bc736b547228118bde2e5"
+    },
+    {
+     "step": "Rebuild the fixtures and compare",
+     "in the workflow": true,
+     "script": "make check-fixtures",
+     "started": "2026-12-31T02:29:19.954Z",
+     "exit status": 0,
+     "seconds": 4.4,
+     "log": "logs/verify/04-rebuild-the-fixtures-and-compare.log",
+     "sha256": "83b765143da80363ac9adc0d8e782fbf320397e7a3c42cf973f2d47984711715"
+    },
+    {
+     "step": "Lint",
+     "in the workflow": true,
+     "script": "make lint",
+     "started": "2026-12-31T02:29:24.461Z",
+     "exit status": 0,
+     "seconds": 0.3,
+     "log": "logs/verify/05-lint.log",
+     "sha256": "2977e2441a0b193dcf8aa888b28e4e72fb80ce2c1ed277dcee9328fb2a208a17"
+    },
+    {
+     "step": "Test",
+     "in the workflow": true,
+     "script": "make test",
+     "started": "2026-12-31T02:29:24.816Z",
+     "exit status": 0,
+     "seconds": 4009.6,
+     "log": "logs/verify/06-test.log",
+     "sha256": "42cb5f2ec30de8ae63196e17272d0002ff6076a69403e4c2c767a7fa71a0742b"
+    },
+    {
+     "step": "Try each extra in an environment of its own",
+     "in the workflow": true,
+     "script": "make extras",
+     "started": "2026-12-31T03:36:14.523Z",
+     "exit status": 0,
+     "seconds": 77.7,
+     "log": "logs/verify/07-try-each-extra-in-an-environment-of-its-own.log",
+     "sha256": "85c4ff92245e3205ae27414d59c42568f3b5a353d5b6626ee7297626c46faca6"
+    },
+    {
+     "step": "Run the demonstration",
+     "in the workflow": true,
+     "script": "make demo",
+     "started": "2026-12-31T03:37:32.374Z",
+     "exit status": 0,
+     "seconds": 42.9,
+     "log": "logs/verify/08-run-the-demonstration.log",
+     "sha256": "9ed9697c61289cb9684cc422f9c465387e3c4272f7e7c21d2415d8fc557ac646"
+    },
+    {
+     "step": "What this job ran on",
+     "in the workflow": false,
+     "script": "echo \"system: $(. /etc/os-release; echo \"$PRETTY_NAME\")\"\necho \"kernel: $(uname -srm)\"\necho \"processor: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs), $(nproc) of $(grep -c ^processor /proc/cpuinfo) cores for this job\"\necho \"processor features: $(grep -m1 ^flags /proc/cpuinfo | cut -d: -f2 | tr ' ' '\\n' | grep -x -E 'sse4_2|popcnt|avx|avx2|bmi1|bmi2|fma|f16c|avx512f' | tr '\\n' ' ')\"\necho \"memory: $(grep MemTotal /proc/meminfo | awk '{print $2, $3}')\"\necho \"virtualisation: $(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) $(grep -q hypervisor /proc/cpuinfo && echo hypervisor), in a container\"\necho \"ptrace_scope: $(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null || echo 'no yama')\"\necho \"seccomp: $(grep Seccomp: /proc/self/status | awk '{print $2}')\"\necho \"user: $(id)\"\necho \"python: $(python3 --version 2>&1)\"\nfor tool in git make gcc clang-18 ld.lld-18 llvm-objdump-18 qemu-aarch64 qemu-x86_64; do\n  command -v $tool >/dev/null && echo \"$tool: $($tool --version 2>/dev/null | head -1)\"\ndone\nif [ -x .venv/bin/python ]; then\n  echo \"python of the tests: $(.venv/bin/python --version)\"\n  .venv/bin/python -m pip list --format=freeze --disable-pip-version-check | sed 's/^/package: /'\nfi\necho \"requirements.lock: $(sha256sum requirements.lock | cut -d' ' -f1)\"\nif [ -x .tools/bitwuzla/bin/bitwuzla ]; then\n  echo \"bitwuzla: $(.tools/bitwuzla/bin/bitwuzla --version)\"\n  echo \"bitwuzla program: $(sha256sum .tools/bitwuzla/bin/bitwuzla | cut -d' ' -f1)\"\nfi\n\nif [ -x .venv/bin/python ] && [ -f src/invexalign/tracing.py ]; then\n  PYTHONPATH=src .venv/bin/python - <<'PYTHON'\nimport ctypes, os, signal\n# A child that stops itself, and an execution breakpoint in a debug register of that child.\nlibc = ctypes.CDLL(None, use_errno=True)\nlibc.ptrace.argtypes = [ctypes.c_long] * 4\nlibc.ptrace.restype = ctypes.c_long\nchild = os.fork()\nif child == 0:\n    libc.ptrace(0, 0, 0, 0)\n    os.kill(os.getpid(), signal.SIGSTOP)\n    os._exit(0)\nos.waitpid(child, 0)\nprint(\"ptrace: works\")\nOFFSET = 848  # offsetof(struct user, u_debugreg)\nwrote = libc.ptrace(6, child, OFFSET, 0x1000), libc.ptrace(6, child, OFFSET + 56, 1)\nprint(\"debug registers:\", \"work\" if wrote == (0, 0) else f\"refused, errno {ctypes.get_errno()}\")\nos.kill(child, signal.SIGKILL)\nos.waitpid(child, 0)\nPYTHON\nfi",
+     "started": "2026-12-31T03:38:15.492Z",
+     "exit status": 0,
+     "seconds": 0.8,
+     "log": "logs/verify/09-what-this-job-ran-on.log",
+     "sha256": "c3d575b171bf1ad4c8a3bf9e3494116202a27d742caa866be0859b94e83c93c5"
+    },
+    {
+     "step": "The names of all tests",
+     "in the workflow": false,
+     "script": ".venv/bin/python -m pytest --collect-only -q -o addopts=",
+     "started": "2026-12-31T03:38:16.333Z",
+     "exit status": 0,
+     "seconds": 11.2,
+     "log": "logs/verify/10-the-names-of-all-tests.log",
+     "sha256": "45317b3a42dd6203159c5a5e36edea0ca4a4d971f7405709c285a42f8a855fa1"
+    }
+   ]
+  },
+  {
+   "job": "recheck",
+   "started": "2026-12-31T03:38:40.799Z",
+   "ended": "2026-12-31T03:39:16.337Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:59b9af699644054e344148949efaeda457df82a3a877c7b304aa159fd0451006",
+   "checkout": {
+    "commit": "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Make sure that angr and Z3 are absent",
+     "in the workflow": true,
+     "script": "for package in angr claripy pyvex z3 unicorn; do\n  if python3 -c \"import $package\" 2>/dev/null; then echo \"$package is installed\"; exit 1; fi\ndone\nif command -v z3; then echo \"z3 is installed\"; exit 1; fi",
+     "started": "2026-12-31T03:38:53.265Z",
+     "exit status": 0,
+     "seconds": 0.3,
+     "log": "logs/recheck/01-make-sure-that-angr-and-z3-are-absent.log",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "step": "Check the saved proofs again",
+     "in the workflow": true,
+     "script": "python3 tools/get_bitwuzla.py\nfor run in runs/bitflip-x86 runs/bitflip-cross proofs/bitflip-x86 proofs/bitflip-cross; do\n  PYTHONPATH=src python3 -m invexalign.cli recheck \"$run\" --case \"cases/${run#*/}.toml\"\ndone",
+     "started": "2026-12-31T03:38:53.712Z",
+     "exit status": 0,
+     "seconds": 21.4,
+     "log": "logs/recheck/02-check-the-saved-proofs-again.log",
+     "sha256": "40cd3a98c475f293121078cdac01682aad6626e7220d0597bc91dd6292cf9827"
+    },
+    {
+     "step": "What this job ran on",
+     "in the workflow": false,
+     "script": "echo \"system: $(. /etc/os-release; echo \"$PRETTY_NAME\")\"\necho \"kernel: $(uname -srm)\"\necho \"processor: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs), $(nproc) of $(grep -c ^processor /proc/cpuinfo) cores for this job\"\necho \"processor features: $(grep -m1 ^flags /proc/cpuinfo | cut -d: -f2 | tr ' ' '\\n' | grep -x -E 'sse4_2|popcnt|avx|avx2|bmi1|bmi2|fma|f16c|avx512f' | tr '\\n' ' ')\"\necho \"memory: $(grep MemTotal /proc/meminfo | awk '{print $2, $3}')\"\necho \"virtualisation: $(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) $(grep -q hypervisor /proc/cpuinfo && echo hypervisor), in a container\"\necho \"ptrace_scope: $(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null || echo 'no yama')\"\necho \"seccomp: $(grep Seccomp: /proc/self/status | awk '{print $2}')\"\necho \"user: $(id)\"\necho \"python: $(python3 --version 2>&1)\"\nfor tool in git make gcc clang-18 ld.lld-18 llvm-objdump-18 qemu-aarch64 qemu-x86_64; do\n  command -v $tool >/dev/null && echo \"$tool: $($tool --version 2>/dev/null | head -1)\"\ndone\nif [ -x .venv/bin/python ]; then\n  echo \"python of the tests: $(.venv/bin/python --version)\"\n  .venv/bin/python -m pip list --format=freeze --disable-pip-version-check | sed 's/^/package: /'\nfi\necho \"requirements.lock: $(sha256sum requirements.lock | cut -d' ' -f1)\"\nif [ -x .tools/bitwuzla/bin/bitwuzla ]; then\n  echo \"bitwuzla: $(.tools/bitwuzla/bin/bitwuzla --version)\"\n  echo \"bitwuzla program: $(sha256sum .tools/bitwuzla/bin/bitwuzla | cut -d' ' -f1)\"\nfi",
+     "started": "2026-12-31T03:39:15.281Z",
+     "exit status": 0,
+     "seconds": 0.3,
+     "log": "logs/recheck/03-what-this-job-ran-on.log",
+     "sha256": "2d2044ada6ed6776bb167feac34b6e43461514d6204d063557db62359f32c9d5"
+    }
+   ]
+  },
+  {
+   "job": "attempt-ids",
+   "started": "2026-12-31T03:39:24.799Z",
+   "ended": "2026-12-31T04:17:14.279Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-31T03:39:34.306Z",
+     "exit status": 0,
+     "seconds": 44.2,
+     "log": "logs/attempt-ids/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "0c1c1b1dd758144f81a8004674709615fd3b131e5839c35f35e2f906b71faaab"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-31T03:40:18.650Z",
+     "exit status": 0,
+     "seconds": 35.0,
+     "log": "logs/attempt-ids/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "The tests of the review are in the file byte for byte as they came",
+     "in the workflow": false,
+     "script": "python3 - <<'PYTHON'\nimport hashlib, pathlib\ntext = pathlib.Path(\"tests/test_parity_checker.py\").read_text()\nstart = text.index('\\nIDENTITY_READERS = (')\nend = text.index('assert row[\"reference\"][\"answer\"] == \"equivalent\"\\n', start) + len('assert row[\"reference\"][\"answer\"] == \"equivalent\"\\n')\nblock = text[start:end]\ndigest = hashlib.sha256(block.encode()).hexdigest()\nprint(len(block.splitlines()), \"lines, sha256\", digest)\nassert digest == \"48e9c71052fb921fa96b4d762a06817159a8961d7c7a1d01d784fece204a894c\"\npathlib.Path(\"runs\").mkdir(exist_ok=True)\npathlib.Path(\"runs/tests-of-the-review.txt\").write_text(block)\nPYTHON",
+     "started": "2026-12-31T03:40:53.817Z",
+     "exit status": 0,
+     "seconds": 0.2,
+     "log": "logs/attempt-ids/03-the-tests-of-the-review-are-in-the-file-byte-for-byte-as-the.log",
+     "sha256": "1ad659e5e9ad2c86a5467cade71a510613892f50be04e55e2ca14679928bbf6f"
+    },
+    {
+     "step": "Before: the 97 tests of the review on 7c97046b, in a checkout of its own. 96 have to fail, and the valid retry has to pass",
+     "in the workflow": false,
+     "script": ". .venv/bin/activate\ngit worktree add --quiet --detach runs/before 7c97046bed7c1447b70b3f9ccc5f9188cf43d299cdb64ae1541de578263f60ee\ncat runs/tests-of-the-review.txt >> runs/before/tests/test_parity_checker.py\ncd runs/before\ngit rev-parse HEAD\ngit diff --stat\nstatus=0\nPYTHONPATH=$PWD/src python -m pytest -vv tests/test_parity_checker.py -k archive_identity --junitxml=../before.xml || status=$?\necho \"exit status $status\"\npython - <<'PYTHON'\nimport xml.etree.ElementTree as ElementTree\nends = {test.get(\"name\"): \"failed\" if test.find(\"failure\") is not None else \"other\" if len([e for e in test if e.tag in (\"error\", \"skipped\")]) else \"passed\" for test in ElementTree.parse(\"../before.xml\").iter(\"testcase\")}\nfailed, passed, other = ([name for name, end in ends.items() if end == kind] for kind in (\"failed\", \"passed\", \"other\"))\nprint(len(failed), \"failed,\", len(passed), \"passed:\", *passed)\nassert len(failed) == 96 and all(name.startswith(\"test_archive_identity[\") for name in failed)\nassert passed == [\"test_archive_identity_valid_retry\"] and not other\nPYTHON\ntest $status = 1",
+     "started": "2026-12-31T03:40:54.089Z",
+     "exit status": 0,
+     "seconds": 32.4,
+     "log": "logs/attempt-ids/04-before-the-97-tests-of-the-review-on-7c97046b-in-a-checkout-.log",
+     "sha256": "c6b7844048444fd58f33a4a03678c3a47f92343bb833694546b51a86cae3ebf7"
+    },
+    {
+     "step": "After: the same 97 tests on this commit",
+     "in the workflow": false,
+     "script": ". .venv/bin/activate\ngit rev-parse HEAD\ngit status --short\npython -m pytest -vv tests/test_parity_checker.py -k archive_identity --junitxml=runs/after.xml",
+     "started": "2026-12-31T03:41:26.610Z",
+     "exit status": 0,
+     "seconds": 22.2,
+     "log": "logs/attempt-ids/05-after-the-same-97-tests-on-this-commit.log",
+     "sha256": "5b6d9d7e10cdfc2bb62f669b71ca81883db71245c18f2141f083538144e2ec2b"
+    },
+    {
+     "step": "Get the saved runs of our own tool, which the report needs",
+     "in the workflow": false,
+     "script": "make parity-fetch",
+     "started": "2026-12-31T03:41:48.970Z",
+     "exit status": 0,
+     "seconds": 1.9,
+     "log": "logs/attempt-ids/06-get-the-saved-runs-of-our-own-tool-which-the-report-needs.log",
+     "sha256": "e858bee5e6b9909e814a8c5e53fdd2148f0b2e96b0ddf589bf09c20c14f99301"
+    },
+    {
+     "step": "1. python -m pytest -q tests/test_parity_checker.py tests/test_parity_report.py",
+     "in the workflow": false,
+     "script": ". .venv/bin/activate\npython -m pytest -q tests/test_parity_checker.py tests/test_parity_report.py",
+     "started": "2026-12-31T03:41:50.992Z",
+     "exit status": 0,
+     "seconds": 1096.5,
+     "log": "logs/attempt-ids/07-1-python-m-pytest-q-tests-test-parity-checker-py-tests-test-.log",
+     "sha256": "ef97758699219a6a56a3db981e22a8a79167c517f08ca1625c36fb50ffc13bed"
+    },
+    {
+     "step": "2. python parity/checker.py check",
+     "in the workflow": false,
+     "script": ". .venv/bin/activate\npython parity/checker.py check",
+     "started": "2026-12-31T04:00:07.722Z",
+     "exit status": 0,
+     "seconds": 8.8,
+     "log": "logs/attempt-ids/08-2-python-parity-checker-py-check.log",
+     "sha256": "03a863bc8b1de29622050156c85f65d69f901cb1de855ec4e4363cbc3a0f2dc6"
+    },
+    {
+     "step": "3. python parity/report.py --check",
+     "in the workflow": false,
+     "script": ". .venv/bin/activate\npython parity/report.py --check",
+     "started": "2026-12-31T04:00:16.655Z",
+     "exit status": 0,
+     "seconds": 947.0,
+     "log": "logs/attempt-ids/09-3-python-parity-report-py-check.log",
+     "sha256": "352eeef4ecf375739a5abf4edadc72c3dd20147250d7226307c5bf035f3a4208"
+    },
+    {
+     "step": "4. git diff --exit-code, from the reviewed commit to this one, for the files with the evidence",
+     "in the workflow": false,
+     "script": "git diff --exit-code 7c97046bed7c1447b70b3f9ccc5f9188cf43d299cdb64ae1541de578263f60ee HEAD -- parity/attempts parity/frozen.json parity/report.json docs/parity.md\necho \"exit status $?\"\ngit status --short -- parity docs",
+     "started": "2026-12-31T04:16:03.794Z",
+     "exit status": 0,
+     "seconds": 0.1,
+     "log": "logs/attempt-ids/10-4-git-diff-exit-code-from-the-reviewed-commit-to-this-one-fo.log",
+     "sha256": "fc3c9071ae9a3277f7a5e4982cb3692914db2db517ffbd3eafb8f4f81a67c743"
+    },
+    {
+     "step": "76 different launches, 59 results, nothing pending, three proofs, and the other 56 results as in the reviewed commit",
+     "in the workflow": false,
+     "script": ". .venv/bin/activate\npython - <<'PYTHON'\nimport collections, json, pathlib, subprocess, sys, tarfile\nsys.path.insert(0, \"parity\")\nimport checker\nnames = {}\nfor path in sorted(pathlib.Path(\"parity/attempts\").glob(\"*.tar.xz\")):\n    with tarfile.open(path) as tar:\n        names[path.name] = json.load(tar.extractfile(\"request.json\"))[\"attempt\"]\nprint(len(names), \"archives,\", len(set(names.values())), \"different launches inside\")\nassert len(names) == len(set(names.values())) == 76 and all(file == attempt + \".tar.xz\" for file, attempt in names.items())\nnow = checker.ledger()\nmain, pending = now[\"summary\"][\"main\"], now[\"summary\"][\"pending\"]\nproved = sorted(name for name, row in main.items() if row[\"answer\"] == \"equivalent\")\nprint(now[\"summary\"][\"attempted\"], \"counted,\", len(pending), \"pending, proved:\", *proved)\nassert now[\"summary\"][\"attempted\"] == len(main) == 59 and pending == [] and proved == [\"aplas17\", \"paper_example\", \"strlen\"]\ndef reviewed(path):\n    return json.loads(subprocess.run([\"git\", \"show\", \"7c97046bed7c1447b70b3f9ccc5f9188cf43d299cdb64ae1541de578263f60ee:\" + path], capture_output=True, check=True).stdout)\nthen = reviewed(\"parity/attempts/ledger.json\")\nassert now == then, \"the ledger that follows from the archives is another one\"\nrows = {row[\"attempt\"]: row for row in now[\"attempts\"]}\nold = {row[\"id\"]: row[\"reference\"] for row in reviewed(\"parity/report.json\")[\"rows\"]}\nfor name, row in main.items():\n    mine = rows[row[\"attempt\"]]\n    shown = [mine.get(\"answer\") or mine[\"state\"], mine.get(\"reason\", \"\")]\n    assert (row[\"attempt\"], mine[\"state\"], mine.get(\"answer\"), mine.get(\"reason\")) == (old[name][\"attempt\"], old[name][\"state\"], old[name].get(\"answer\"), old[name].get(\"reason\")), name\n    print(f\"{name:16} {row['attempt']:44} {' '.join(shown)}\")\nothers = collections.Counter(main[name][\"answer\"] or main[name][\"state\"] for name in main if name not in proved)\nprint(\"the other\", sum(others.values()), \"as in the reviewed commit:\", dict(others))\nassert sum(others.values()) == 56\nPYTHON",
+     "started": "2026-12-31T04:16:04.059Z",
+     "exit status": 0,
+     "seconds": 9.3,
+     "log": "logs/attempt-ids/11-76-different-launches-59-results-nothing-pending-three-proof.log",
+     "sha256": "593e13c1a1fed87c3521e410ea3175f39e2f45de6819dba9fc75437bf20ea6e5"
+    },
+    {
+     "step": "The finding on both commits: the 97 tests and the 34 about its neighbours, with a row for each test and each parameter",
+     "in the workflow": false,
+     "script": "make review FINDING=IDENTITY",
+     "started": "2026-12-31T04:16:13.492Z",
+     "exit status": 0,
+     "seconds": 51.0,
+     "log": "logs/attempt-ids/12-the-finding-on-both-commits-the-97-tests-and-the-34-about-it.log",
+     "sha256": "946e0f78f28b13f2a61018b017739db87ac9d1e6e0bf7f45eeab546d73befda4"
+    },
+    {
+     "step": "Nothing in the checkout has changed",
+     "in the workflow": false,
+     "script": "git worktree remove --force runs/before\ngit status --short\ntest -z \"$(git status --porcelain)\"",
+     "started": "2026-12-31T04:17:04.600Z",
+     "exit status": 0,
+     "seconds": 9.1,
+     "log": "logs/attempt-ids/13-nothing-in-the-checkout-has-changed.log",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ]
+  },
+  {
+   "job": "records",
+   "started": "2026-12-31T04:17:31.442Z",
+   "ended": "2026-12-31T04:51:05.144Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06",
+    "changed files before the first step": [],
+    "changed files after the last step": [
+     " M parity/validated/m3-8a503105175d.json",
+     " M parity/validated/m3b-8a503105175d.json",
+     " M parity/validated/m3c-8a503105175d.json",
+     " M parity/validated/m3d-8a503105175d.json",
+     " M parity/validated/m3e-8a503105175d.json",
+     " M parity/validated/m4-8a503105175d.json",
+     " M parity/validated/m4b-8a503105175d.json",
+     " M parity/validated/m4c-8a503105175d.json"
+    ]
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-31T04:17:55.901Z",
+     "exit status": 0,
+     "seconds": 14.6,
+     "log": "logs/records/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "9ee3c8212622e3e81b3579bc9a52d62c7bd2a12839181c5a18ff4351b689191a"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-31T04:18:10.577Z",
+     "exit status": 0,
+     "seconds": 30.8,
+     "log": "logs/records/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "The files that the second and the third review pin, against their digests",
+     "in the workflow": false,
+     "script": "sha256sum --check <<'PINS'\n6d4c0fdec69996692e5af825bfaaaa3935f53e36873b24afbc9bb02c76c5ab51  parity/series/m3b.json\n7706e834c7ac41575964e3861584f242d83bf11d30e6eff31eae649d36c9e7a3  parity/attempts/candidate/m3b.json\n3dbdc3fb07f1e76a777e22cf5c1f4d00c7d4e18e2fc510730cac00c01725d3d9  parity/series/m3c.json\nd0b7ea6a56498756c316cbd54b37b747f428a786cb426f36ac4bfd4cb44b5936  parity/attempts/candidate/m3c.json\nc826466d6d062ad117cb95392e947251894ae37a7fd45ba9c4064d5886e5a10c  parity/published/m3c.json\n1fc795b7074829d793c85ef4d773c9b99dfbcff40aacfb37029fcd0400f56a5e  parity/series/m4.json\n67624afba7a02215a1eff90d69faf0d742793b0a52d82bed22b23f895b264e7c  parity/attempts/candidate/m4.json\nPINS",
+     "started": "2026-12-31T04:18:41.889Z",
+     "exit status": 0,
+     "seconds": 0.2,
+     "log": "logs/records/03-the-files-that-the-second-and-the-third-review-pin-against-t.log",
+     "sha256": "48ad60335d28648968b325052dd60efcbd02b5a2c912e05849c5a30e35c0aa5d"
+    },
+    {
+     "step": "The report agrees with the records",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/report.py --check --at-once 3",
+     "started": "2026-12-31T04:18:42.408Z",
+     "exit status": 0,
+     "seconds": 621.3,
+     "log": "logs/records/04-the-report-agrees-with-the-records.log",
+     "sha256": "352eeef4ecf375739a5abf4edadc72c3dd20147250d7226307c5bf035f3a4208"
+    },
+    {
+     "step": "Get the packed files from the other branches, each by its commit and its digest",
+     "in the workflow": false,
+     "script": "make parity-fetch",
+     "started": "2026-12-31T04:29:04.248Z",
+     "exit status": 0,
+     "seconds": 2.1,
+     "log": "logs/records/05-get-the-packed-files-from-the-other-branches-each-by-its-com.log",
+     "sha256": "e858bee5e6b9909e814a8c5e53fdd2148f0b2e96b0ddf589bf09c20c14f99301"
+    },
+    {
+     "step": "Every published run, unpacked, judged afresh, and held against the record of the last check",
+     "in the workflow": false,
+     "script": "make parity-recheck ARGS='--record --keep runs/recheck --at-once 3'",
+     "started": "2026-12-31T04:29:06.627Z",
+     "exit status": 0,
+     "seconds": 658.3,
+     "log": "logs/records/06-every-published-run-unpacked-judged-afresh-and-held-against-.log",
+     "sha256": "bf7eb61d79bf299bc65c15bc11435fba7973a8d9778694ad49ddabf89533d5dc"
+    },
+    {
+     "step": "The commands of the review for R12, on the series m4 in this clone",
+     "in the workflow": false,
+     "script": "ledger=parity/attempts/candidate/m4.json\nsha256sum $ledger\n.venv/bin/python parity/candidate.py collect --series m4; echo \"collect exit $?\"\nsha256sum $ledger\n.venv/bin/python parity/candidate.py check --series m4; echo \"check exit $?\"\ngit status --short",
+     "started": "2026-12-31T04:40:05.331Z",
+     "exit status": 0,
+     "seconds": 658.1,
+     "log": "logs/records/07-the-commands-of-the-review-for-r12-on-the-series-m4-in-this-.log",
+     "sha256": "50dc9a6f6854e362a1c310b4538b3893fb8cbb52ca75b74966882ed695b17c07"
+    }
+   ]
+  },
+  {
+   "job": "original-40",
+   "started": "2026-12-31T04:17:31.389Z",
+   "ended": "2026-12-31T04:56:15.472Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06",
+    "changed files before the first step": [],
+    "changed files after the last step": [
+     " M docs/benchmark.md"
+    ]
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-31T04:17:53.242Z",
+     "exit status": 0,
+     "seconds": 44.2,
+     "log": "logs/original-40/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "c9873ce2dac84151954fe473967f4649adc670627fa5ddba6f66131c34b94e50"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-31T04:18:37.716Z",
+     "exit status": 0,
+     "seconds": 32.8,
+     "log": "logs/original-40/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "Run the project's own 40 cases",
+     "in the workflow": false,
+     "script": "make report",
+     "started": "2026-12-31T04:19:12.076Z",
+     "exit status": 0,
+     "seconds": 2220.6,
+     "log": "logs/original-40/03-run-the-project-s-own-40-cases.log",
+     "sha256": "c7c0ec553e4da05f4e408f255201d36d1a5aa020e4cd10c50f2a254d04dacbf9"
+    },
+    {
+     "step": "Compare their outcomes, name by name, with those from before this work",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/suite.py",
+     "started": "2026-12-31T04:56:12.803Z",
+     "exit status": 0,
+     "seconds": 0.2,
+     "log": "logs/original-40/04-compare-their-outcomes-name-by-name-with-those-from-before-t.log",
+     "sha256": "4046ccb22987b4c14d8f2425b66fceffd8981942c3f866304ca0bdacca3aa069"
+    }
+   ]
+  },
+  {
+   "job": "import",
+   "started": "2026-12-31T04:17:31.479Z",
+   "ended": "2026-12-31T04:40:22.468Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-31T04:17:48.426Z",
+     "exit status": 0,
+     "seconds": 14.1,
+     "log": "logs/import/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "96a818c0dc41cbd4f12aafe2158c8e3143a4833d826c6439b009c652500aea82"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-31T04:18:02.734Z",
+     "exit status": 0,
+     "seconds": 31.7,
+     "log": "logs/import/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "25147d2dfe59a73c97bdd044f2ed156a691962037134139589158709bd1b80e6"
+    },
+    {
+     "step": "Make the import again, build the programs again with the old compilers, and run P01 to P06",
+     "in the workflow": false,
+     "script": "make parity-prepare",
+     "started": "2026-12-31T04:18:34.687Z",
+     "exit status": 0,
+     "seconds": 1257.8,
+     "log": "logs/import/03-make-the-import-again-build-the-programs-again-with-the-old-.log",
+     "sha256": "ea48af738ec06bcd693e030a157b3e3d9fd427d52533f9a599ca4b64416f55ee"
+    },
+    {
+     "step": "P01 to P06, test by test",
+     "in the workflow": false,
+     "script": ".venv/bin/python -m pytest -o addopts= -v tests/test_parity_listing.py",
+     "started": "2026-12-31T04:39:33.418Z",
+     "exit status": 0,
+     "seconds": 4.4,
+     "log": "logs/import/04-p01-to-p06-test-by-test.log",
+     "sha256": "a2ef70b501b51f3a9567693306498f3f21794ae0cdf48c978b5957ea39a9386c"
+    },
+    {
+     "step": "The 59 comparisons with the tool as it was before this work",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/baseline.py --check",
+     "started": "2026-12-31T04:39:38.444Z",
+     "exit status": 0,
+     "seconds": 33.2,
+     "log": "logs/import/05-the-59-comparisons-with-the-tool-as-it-was-before-this-work.log",
+     "sha256": "dffe7af5a0e766b928830572f843e6bb4c84ae1a7c8f9eed011470f444ef4db5"
+    },
+    {
+     "step": "Every launch of the authors' checker, judged again from its sealed record, and held against the ledger and the pinned list",
+     "in the workflow": false,
+     "script": ".venv/bin/python parity/checker.py check",
+     "started": "2026-12-31T04:40:11.946Z",
+     "exit status": 0,
+     "seconds": 7.8,
+     "log": "logs/import/06-every-launch-of-the-authors-checker-judged-again-from-its-se.log",
+     "sha256": "03a863bc8b1de29622050156c85f65d69f901cb1de855ec4e4363cbc3a0f2dc6"
+    },
+    {
+     "step": "How many of the 59 runs of the authors' checker are here, and what is pending",
+     "in the workflow": false,
+     "script": "python3 - <<'PYTHON'\nimport json\nfound = json.load(open('parity/attempts/ledger.json'))['summary']\nprint(found['attempted'], 'of 59 attempted:', ' '.join(found['main']))\nprint(len(found['pending']), 'pending:', ' '.join(found['pending']))\nassert found['attempted'] + len(found['pending']) == 59 and not set(found['main']) & set(found['pending'])\nPYTHON",
+     "started": "2026-12-31T04:40:21.145Z",
+     "exit status": 0,
+     "seconds": 0.5,
+     "log": "logs/import/07-how-many-of-the-59-runs-of-the-authors-checker-are-here-and-.log",
+     "sha256": "44575beb81c30c2ed824fe971e2d7fa0956f232380ad9f800a9fc672fc0f8ca3"
+    }
+   ]
+  },
+  {
+   "job": "preserve",
+   "started": "2026-12-31T01:53:38.366Z",
+   "ended": "2026-12-31T02:28:04.881Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the compiler and the AArch64 emulator",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+     "started": "2026-12-31T01:53:44.695Z",
+     "exit status": 0,
+     "seconds": 12.8,
+     "log": "logs/preserve/01-install-the-compiler-and-the-aarch64-emulator.log",
+     "sha256": "ecb8ecb345fc74966f7930beba61a65085b7cd693f3ee29c44359503a993068c"
+    },
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-31T01:53:57.547Z",
+     "exit status": 0,
+     "seconds": 29.9,
+     "log": "logs/preserve/02-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "The two tests of the second review are in the file byte for byte as they came",
+     "in the workflow": false,
+     "script": "python3 - <<'PYTHON'\nimport hashlib, pathlib\ntext = pathlib.Path(\"tests/test_parity_checker.py\").read_text()\nlast = \"    assert attempt in str(stopped.value)\\n\"\nstart = text.index(\"\\n\\ndef trial_folder(records, attempt):\\n\")\nend = text.index(last, start) + len(last)\nblock = text[start:end]\ndigest = hashlib.sha256(block.encode()).hexdigest()\nprint(len(block.splitlines()), \"lines, sha256\", digest)\nassert digest == \"0b7247fad813142453387f4e9d0c97e08ab5ad7ec20b9710d631e612e11f336e\"\npathlib.Path(\"runs\").mkdir(exist_ok=True)\npathlib.Path(\"runs/tests-of-the-review.txt\").write_text(block)\nPYTHON\ncat > runs/which_branch.py <<'PYTHON'\n\"\"\"Shows which branch of the first test of the review ran. For that it notes each line of the test that is executed, and changes nothing.\"\"\"\n\nimport inspect\nimport sys\n\nimport pytest\n\nNAME = \"test_collect_preserves_published_archive_on_case_collision\"\nshown = []\n\n\n@pytest.hookimpl(wrapper=True)\ndef pytest_pyfunc_call(pyfuncitem):\n    if pyfuncitem.name != NAME:\n        return (yield)\n    code, ran = pyfuncitem.function.__code__, set()\n\n    def follow(frame, event, argument):\n        if frame.f_code is code:\n            ran.add(frame.f_lineno)\n            return follow\n\n    before = sys.gettrace()\n    sys.settrace(follow)\n    try:\n        return (yield)\n    finally:\n        sys.settrace(before)\n        lines, first = inspect.getsourcelines(pyfuncitem.function)\n        start = next(number for number, line in enumerate(lines) if \"if other.exists():\" in line)\n        shown.extend(f\"{'ran' if number in ran else '   '} {number:5} {line.rstrip()}\" for number, line in enumerate(lines[start:], first + start))\n\n\ndef pytest_terminal_summary(terminalreporter):\n    terminalreporter.section(\"the end of the first test of the review: which lines ran\")\n    for line in shown:\n        terminalreporter.write_line(line)\nPYTHON",
+     "started": "2026-12-31T01:54:27.520Z",
+     "exit status": 0,
+     "seconds": 0.1,
+     "log": "logs/preserve/03-the-two-tests-of-the-second-review-are-in-the-file-byte-for-.log",
+     "sha256": "ef60199bc13aeb9b02878d25a4a26bbc57d77653e4bebe7296ff7127c85ca1e4"
+    },
+    {
+     "step": "This file system: capitals count, so the first test cannot meet the collision here",
+     "in the workflow": false,
+     "script": "cat > runs/capitals.py <<'PYTHON'\n\"\"\"What this file system makes of two names that differ only in capitals.\"\"\"\nimport pathlib, sys\nfolder = pathlib.Path(sys.argv[1])\nfolder.mkdir(parents=True)\n(folder / \"Trial\").write_bytes(b\"first\")\nother = folder / \"TRIAL\"\nprint(folder, \"| in the folder:\", *[path.name for path in folder.iterdir()], \"| TRIAL exists:\", other.exists(), \"| it is the file of Trial:\", other.exists() and other.samefile(folder / \"Trial\"))\nPYTHON\npython3 runs/capitals.py /tmp/capitals-here\ndf --output=fstype,target /tmp | tail -1",
+     "started": "2026-12-31T01:54:27.668Z",
+     "exit status": 0,
+     "seconds": 0.1,
+     "log": "logs/preserve/04-this-file-system-capitals-count-so-the-first-test-cannot-mee.log",
+     "sha256": "24dca65a42a47fddc0cbed5a37d1e1a383be417ca71956e319ad0bb00ed26fe5"
+    },
+    {
+     "step": "Before: python -m pytest -vv tests/test_parity_checker.py -k test_collect_preserves, on e0bf1912 with the block of the review. The second test has to fail",
+     "in the workflow": false,
+     "script": ". .venv/bin/activate\ngit worktree add --quiet --detach runs/before e0bf1912f2059a83971deb7df9d860e94017d0f0da36786723a07e1b9154f7c6\ncat runs/tests-of-the-review.txt >> runs/before/tests/test_parity_checker.py\nexport PYTEST_PLUGINS=which_branch PYTHONPATH=$PWD/runs\ncd runs/before\ngit rev-parse HEAD\ngit diff --stat\nstatus=0\nPYTHONPATH=$PWD/src:$PYTHONPATH python -m pytest -vv tests/test_parity_checker.py -k test_collect_preserves --junitxml=../before.xml || status=$?\necho \"exit status $status\"\npython - <<'PYTHON' | tee ../before.txt\nimport xml.etree.ElementTree as ElementTree\nfor test in ElementTree.parse(\"../before.xml\").iter(\"testcase\"):\n    print(\"FAILED\" if test.find(\"failure\") is not None else \"ERROR\" if test.find(\"error\") is not None else \"PASSED\", test.get(\"name\"))\nPYTHON\nprintf '%s\\n' 'PASSED test_collect_preserves_published_archive_on_case_collision' 'FAILED test_collect_preserves_archive_created_after_scan' | diff ../before.txt -\ntest $status = 1",
+     "started": "2026-12-31T01:54:27.815Z",
+     "exit status": 0,
+     "seconds": 57.3,
+     "log": "logs/preserve/05-before-python-m-pytest-vv-tests-test-parity-checker-py-k-tes.log",
+     "sha256": "aa740e36e7287b3c47e95267295358adef8c50cd84b1815954d37c77633e0eae"
+    },
+    {
+     "step": "After: the same command on this commit",
+     "in the workflow": false,
+     "script": ". .venv/bin/activate\nexport PYTEST_PLUGINS=which_branch PYTHONPATH=$PWD/runs\ngit rev-parse HEAD\ngit status --short\npython -m pytest -vv tests/test_parity_checker.py -k test_collect_preserves --junitxml=runs/after.xml\npython - <<'PYTHON' | tee runs/after.txt\nimport xml.etree.ElementTree as ElementTree\nfor test in ElementTree.parse(\"runs/after.xml\").iter(\"testcase\"):\n    print(\"FAILED\" if test.find(\"failure\") is not None else \"ERROR\" if test.find(\"error\") is not None else \"PASSED\", test.get(\"name\"))\nPYTHON\nprintf '%s\\n' 'PASSED test_collect_preserves_published_archive_on_case_collision' 'PASSED test_collect_preserves_archive_created_after_scan' | diff runs/after.txt -",
+     "started": "2026-12-31T01:55:25.176Z",
+     "exit status": 0,
+     "seconds": 2.5,
+     "log": "logs/preserve/06-after-the-same-command-on-this-commit.log",
+     "sha256": "e248dfbb04a8e9305b87fdc1143881056e5962d651ab922262a5b7167280e7ce"
+    },
+    {
+     "step": "Get the saved runs of our own tool, which the report needs",
+     "in the workflow": false,
+     "script": "make parity-fetch",
+     "started": "2026-12-31T01:55:27.706Z",
+     "exit status": 0,
+     "seconds": 1.4,
+     "log": "logs/preserve/07-get-the-saved-runs-of-our-own-tool-which-the-report-needs.log",
+     "sha256": "e858bee5e6b9909e814a8c5e53fdd2148f0b2e96b0ddf589bf09c20c14f99301"
+    },
+    {
+     "step": "1. The tests of the checker and of the report",
+     "in the workflow": false,
+     "script": ". .venv/bin/activate\npython -m pytest -q tests/test_parity_checker.py tests/test_parity_report.py",
+     "started": "2026-12-31T01:55:29.167Z",
+     "exit status": 0,
+     "seconds": 959.7,
+     "log": "logs/preserve/08-1-the-tests-of-the-checker-and-of-the-report.log",
+     "sha256": "ef97758699219a6a56a3db981e22a8a79167c517f08ca1625c36fb50ffc13bed"
+    },
+    {
+     "step": "2. python parity/checker.py check",
+     "in the workflow": false,
+     "script": ". .venv/bin/activate\npython parity/checker.py check",
+     "started": "2026-12-31T02:11:29.094Z",
+     "exit status": 0,
+     "seconds": 9.2,
+     "log": "logs/preserve/09-2-python-parity-checker-py-check.log",
+     "sha256": "03a863bc8b1de29622050156c85f65d69f901cb1de855ec4e4363cbc3a0f2dc6"
+    },
+    {
+     "step": "3. python parity/report.py --check",
+     "in the workflow": false,
+     "script": ". .venv/bin/activate\npython parity/report.py --check",
+     "started": "2026-12-31T02:11:38.450Z",
+     "exit status": 0,
+     "seconds": 922.3,
+     "log": "logs/preserve/10-3-python-parity-report-py-check.log",
+     "sha256": "352eeef4ecf375739a5abf4edadc72c3dd20147250d7226307c5bf035f3a4208"
+    },
+    {
+     "step": "4. git diff --exit-code e0bf1912 HEAD -- parity/attempts parity/frozen.json parity/report.json docs/parity.md",
+     "in the workflow": false,
+     "script": "git diff --exit-code e0bf1912f2059a83971deb7df9d860e94017d0f0da36786723a07e1b9154f7c6 HEAD -- parity/attempts parity/frozen.json parity/report.json docs/parity.md\necho \"exit status $?\"\ngit status --short -- parity docs",
+     "started": "2026-12-31T02:27:00.770Z",
+     "exit status": 0,
+     "seconds": 0.1,
+     "log": "logs/preserve/11-4-git-diff-exit-code-e0bf1912-head-parity-attempts-parity-fr.log",
+     "sha256": "fc3c9071ae9a3277f7a5e4982cb3692914db2db517ffbd3eafb8f4f81a67c743"
+    },
+    {
+     "step": "The finding on both commits, with a row for each test and each parameter",
+     "in the workflow": false,
+     "script": "make review FINDING=PRESERVE",
+     "started": "2026-12-31T02:27:00.927Z",
+     "exit status": 0,
+     "seconds": 63.2,
+     "log": "logs/preserve/12-the-finding-on-both-commits-with-a-row-for-each-test-and-eac.log",
+     "sha256": "fba3169348b35789121225bc73dd845ef7dc034df084c0bcd248225770881d9e"
+    },
+    {
+     "step": "Nothing in the checkout has changed",
+     "in the workflow": false,
+     "script": "git worktree remove --force runs/before\ngit status --short\ntest -z \"$(git status --porcelain)\"",
+     "started": "2026-12-31T02:28:04.213Z",
+     "exit status": 0,
+     "seconds": 0.4,
+     "log": "logs/preserve/13-nothing-in-the-checkout-has-changed.log",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ]
+  },
+  {
+   "job": "capitals",
+   "started": "2026-12-31T01:53:47.477Z",
+   "ended": "2026-12-31T01:57:40.181Z",
+   "passed": true,
+   "failed steps": [],
+   "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+   "checkout": {
+    "commit": "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06",
+    "changed files before the first step": [],
+    "changed files after the last step": []
+   },
+   "steps": [
+    {
+     "step": "Install the pinned packages and Bitwuzla",
+     "in the workflow": false,
+     "script": "make setup",
+     "started": "2026-12-31T01:53:53.483Z",
+     "exit status": 0,
+     "seconds": 29.6,
+     "log": "logs/capitals/01-install-the-pinned-packages-and-bitwuzla.log",
+     "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+    },
+    {
+     "step": "The two tests of the second review are in the file byte for byte as they came",
+     "in the workflow": false,
+     "script": "python3 - <<'PYTHON'\nimport hashlib, pathlib\ntext = pathlib.Path(\"tests/test_parity_checker.py\").read_text()\nlast = \"    assert attempt in str(stopped.value)\\n\"\nstart = text.index(\"\\n\\ndef trial_folder(records, attempt):\\n\")\nend = text.index(last, start) + len(last)\nblock = text[start:end]\ndigest = hashlib.sha256(block.encode()).hexdigest()\nprint(len(block.splitlines()), \"lines, sha256\", digest)\nassert digest == \"0b7247fad813142453387f4e9d0c97e08ab5ad7ec20b9710d631e612e11f336e\"\npathlib.Path(\"runs\").mkdir(exist_ok=True)\npathlib.Path(\"runs/tests-of-the-review.txt\").write_text(block)\nPYTHON\ncat > runs/which_branch.py <<'PYTHON'\n\"\"\"Shows which branch of the first test of the review ran. For that it notes each line of the test that is executed, and changes nothing.\"\"\"\n\nimport inspect\nimport sys\n\nimport pytest\n\nNAME = \"test_collect_preserves_published_archive_on_case_collision\"\nshown = []\n\n\n@pytest.hookimpl(wrapper=True)\ndef pytest_pyfunc_call(pyfuncitem):\n    if pyfuncitem.name != NAME:\n        return (yield)\n    code, ran = pyfuncitem.function.__code__, set()\n\n    def follow(frame, event, argument):\n        if frame.f_code is code:\n            ran.add(frame.f_lineno)\n            return follow\n\n    before = sys.gettrace()\n    sys.settrace(follow)\n    try:\n        return (yield)\n    finally:\n        sys.settrace(before)\n        lines, first = inspect.getsourcelines(pyfuncitem.function)\n        start = next(number for number, line in enumerate(lines) if \"if other.exists():\" in line)\n        shown.extend(f\"{'ran' if number in ran else '   '} {number:5} {line.rstrip()}\" for number, line in enumerate(lines[start:], first + start))\n\n\ndef pytest_terminal_summary(terminalreporter):\n    terminalreporter.section(\"the end of the first test of the review: which lines ran\")\n    for line in shown:\n        terminalreporter.write_line(line)\nPYTHON",
+     "started": "2026-12-31T01:54:23.180Z",
+     "exit status": 0,
+     "seconds": 0.1,
+     "log": "logs/capitals/02-the-two-tests-of-the-second-review-are-in-the-file-byte-for-.log",
+     "sha256": "ef60199bc13aeb9b02878d25a4a26bbc57d77653e4bebe7296ff7127c85ca1e4"
+    },
+    {
+     "step": "A file system where capitals do not count, as on a Mac: ciopfs from Ubuntu",
+     "in the workflow": false,
+     "script": "sudo apt-get update --quiet > /dev/null 2>&1\nsudo apt-get install --yes --quiet --no-install-recommends ciopfs fuse > /dev/null 2>&1\ndpkg-query --show ciopfs\nmkdir -p /tmp/capitals/data /tmp/capitals/here\nsudo ciopfs -o use_ino,allow_other /tmp/capitals/data /tmp/capitals/here\nsudo chmod 777 /tmp/capitals/here\ngrep ciopfs /proc/mounts\ncat > runs/capitals.py <<'PYTHON'\n\"\"\"What this file system makes of two names that differ only in capitals.\"\"\"\nimport pathlib, sys\nfolder = pathlib.Path(sys.argv[1])\nfolder.mkdir(parents=True)\n(folder / \"Trial\").write_bytes(b\"first\")\nother = folder / \"TRIAL\"\nprint(folder, \"| in the folder:\", *[path.name for path in folder.iterdir()], \"| TRIAL exists:\", other.exists(), \"| it is the file of Trial:\", other.exists() and other.samefile(folder / \"Trial\"))\nPYTHON\npython3 runs/capitals.py /tmp/capitals/here/probe\npython3 runs/capitals.py /tmp/capitals/usual",
+     "started": "2026-12-31T01:54:23.341Z",
+     "exit status": 0,
+     "seconds": 6.7,
+     "log": "logs/capitals/03-a-file-system-where-capitals-do-not-count-as-on-a-mac-ciopfs.log",
+     "sha256": "5cce2e959a20caba1179403c285cdc067cd4922d4436d33fd742e2c586c168dd"
+    },
+    {
+     "step": "Before: the two tests of the review on e0bf1912, with their folders on this file system. Both have to fail",
+     "in the workflow": false,
+     "script": ". .venv/bin/activate\ngit worktree add --quiet --detach runs/before e0bf1912f2059a83971deb7df9d860e94017d0f0da36786723a07e1b9154f7c6\ncat runs/tests-of-the-review.txt >> runs/before/tests/test_parity_checker.py\nexport PYTEST_PLUGINS=which_branch PYTHONPATH=$PWD/runs\ncd runs/before\ngit rev-parse HEAD\ngit diff --stat\nstatus=0\nPYTHONPATH=$PWD/src:$PYTHONPATH python -m pytest -vv tests/test_parity_checker.py -k test_collect_preserves --junitxml=../before.xml --basetemp=/tmp/capitals/here/before || status=$?\necho \"exit status $status\"\npython - <<'PYTHON' | tee ../before.txt\nimport xml.etree.ElementTree as ElementTree\nfor test in ElementTree.parse(\"../before.xml\").iter(\"testcase\"):\n    print(\"FAILED\" if test.find(\"failure\") is not None else \"ERROR\" if test.find(\"error\") is not None else \"PASSED\", test.get(\"name\"))\nPYTHON\nprintf '%s\\n' 'FAILED test_collect_preserves_published_archive_on_case_collision' 'FAILED test_collect_preserves_archive_created_after_scan' | diff ../before.txt -\ntest $status = 1",
+     "started": "2026-12-31T01:54:30.134Z",
+     "exit status": 0,
+     "seconds": 129.3,
+     "log": "logs/capitals/04-before-the-two-tests-of-the-review-on-e0bf1912-with-their-fo.log",
+     "sha256": "03f520bbbca427856c5e84c2cd9b018c71a0f27e5c561d887a92c15386d963cc"
+    },
+    {
+     "step": "After: the same on this commit",
+     "in the workflow": false,
+     "script": ". .venv/bin/activate\nexport PYTEST_PLUGINS=which_branch PYTHONPATH=$PWD/runs\ngit rev-parse HEAD\ngit status --short\npython -m pytest -vv tests/test_parity_checker.py -k test_collect_preserves --junitxml=runs/after.xml --basetemp=/tmp/capitals/here/after\npython - <<'PYTHON' | tee runs/after.txt\nimport xml.etree.ElementTree as ElementTree\nfor test in ElementTree.parse(\"runs/after.xml\").iter(\"testcase\"):\n    print(\"FAILED\" if test.find(\"failure\") is not None else \"ERROR\" if test.find(\"error\") is not None else \"PASSED\", test.get(\"name\"))\nPYTHON\nprintf '%s\\n' 'PASSED test_collect_preserves_published_archive_on_case_collision' 'PASSED test_collect_preserves_archive_created_after_scan' | diff runs/after.txt -",
+     "started": "2026-12-31T01:56:39.570Z",
+     "exit status": 0,
+     "seconds": 2.4,
+     "log": "logs/capitals/05-after-the-same-on-this-commit.log",
+     "sha256": "ac61b522033be6912670105a6b24e555bba723055b6a44a0a3c0d0b070e3b29e"
+    },
+    {
+     "step": "All tests of the checker on this commit, with their folders on this file system",
+     "in the workflow": false,
+     "script": ". .venv/bin/activate\npython -m pytest -q tests/test_parity_checker.py --basetemp=/tmp/capitals/here/all --junitxml=runs/all.xml",
+     "started": "2026-12-31T01:56:42.094Z",
+     "exit status": 0,
+     "seconds": 57.4,
+     "log": "logs/capitals/06-all-tests-of-the-checker-on-this-commit-with-their-folders-o.log",
+     "sha256": "e0ed299bd24a598bf5bf4e7848f74129fda6c5615ccea823594ee478b426a913"
+    },
+    {
+     "step": "Nothing in the checkout has changed",
+     "in the workflow": false,
+     "script": "git worktree remove --force runs/before\ngit status --short\ntest -z \"$(git status --porcelain)\"",
+     "started": "2026-12-31T01:57:39.590Z",
+     "exit status": 0,
+     "seconds": 0.4,
+     "log": "logs/capitals/07-nothing-in-the-checkout-has-changed.log",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ]
+  }
+ ],
+ "ended": "2026-12-31T04:56:26.541Z",
+ "interrupted": [],
+ "done again": [],
+ "tests": {
+  "tests": 6177,
+  "passed": 6177,
+  "failure": 0,
+  "error": 0,
+  "skipped": 0,
+  "not passed": []
+ }
+}
