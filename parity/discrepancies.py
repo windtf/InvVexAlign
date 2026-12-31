@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import pathlib
+import re
 import shlex
 import shutil
 import tomllib
@@ -31,22 +32,38 @@ def _text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
-def _repository_path(value, root):
+def _repository_path(value, root, *, regular_file=False):
     try:
         path = (root / value).resolve()
     except (OSError, ValueError):
         return False
-    return path.is_relative_to(root.resolve()) and path.exists()
+    return path.is_relative_to(root.resolve()) and (path.is_file() if regular_file else path.exists())
 
 
 def _reproducer_exists(value, root):
-    if _repository_path(value, root):
+    if _repository_path(value, root, regular_file=True):
         return True
     try:
         command = shlex.split(value)
     except ValueError:
         return False
-    return len(command) > 1 and bool(shutil.which(command[0]) or _repository_path(command[0], root))
+    if not command:
+        return False
+    executable, *arguments = command
+    if executable == "make":
+        makefile = root / "Makefile"
+        if not makefile.is_file():
+            return False
+        targets = re.findall(r"^([a-zA-Z0-9_][a-zA-Z0-9_.-]*):(?!=)", makefile.read_text(), re.MULTILINE)
+        return bool(arguments) and all(target in targets for target in arguments)
+
+    values = (argument.partition("=")[2] if argument.startswith("-") else argument for argument in arguments)
+    paths = [value.partition("::")[0] for value in values if value]
+    files = [path for path in paths if "/" in path or pathlib.Path(path).suffix or _repository_path(path, root, regular_file=True)]
+    local_executable = _repository_path(executable, root, regular_file=True)
+    if not local_executable and not (files and shutil.which(executable)):
+        return False
+    return all(_repository_path(path, root, regular_file=True) for path in files)
 
 
 def _problems(entries, root):

@@ -4,7 +4,9 @@ import hashlib
 import io
 import json
 import re
+from collections import defaultdict
 from contextlib import redirect_stderr, redirect_stdout
+from itertools import pairwise, product
 
 from elftools.elf.elffile import ELFFile
 from elftools.elf.sections import SymbolTableSection
@@ -13,35 +15,94 @@ from invexalign.case import load
 from invexalign.cli import STATUS, UNDECIDED_STATUS, main
 from invexalign.outcome import DIFFERENT
 
+PRIVATE_SYMBOLS = {"STT_FILE", "STT_FUNC", "STT_OBJECT"}
+NEUTRAL_CHARACTERS = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+
+
+def _symbol_names(program):
+    elf = ELFFile(io.BytesIO(program))
+    spans = defaultdict(dict)
+    private, retained = set(), set()
+    for table in elf.iter_sections():
+        if not isinstance(table, SymbolTableSection):
+            continue
+        strings = elf.get_section(table["sh_link"])
+        for symbol in table.iter_symbols():
+            if not symbol.name:
+                continue
+            start = strings["sh_offset"] + symbol["st_name"]
+            end = program.index(b"\0", start)
+            name = program[start:end]
+            spans[end][start] = name
+            if symbol["st_shndx"] != "SHN_UNDEF" and symbol["st_info"]["type"] in PRIVATE_SYMBOLS:
+                private.add(name)
+            else:
+                retained.add(name)
+    return spans, private, retained
+
+
+def _neutral_name(name, suffix, reserved):
+    for prefix in product(NEUTRAL_CHARACTERS, repeat=len(name) - len(suffix)):
+        replacement = bytes(prefix) + suffix
+        if replacement not in reserved:
+            return replacement
+    raise ValueError(f"no unused name fits the ELF symbol {name!r}")
+
+
+def _suffixes(spans):
+    suffixes = defaultdict(set)
+    for aliases in spans.values():
+        names = sorted(aliases.values(), key=len)
+        for shorter, longer in pairwise(names):
+            suffixes[longer].add(shorter)
+    return suffixes
+
+
+def _keep_suffixes(names, fixed, suffixes):
+    for name in sorted(names, key=len, reverse=True):
+        if name not in fixed:
+            continue
+        for shorter in suffixes[name]:
+            ending = fixed[name][-len(shorter) :]
+            if fixed.setdefault(shorter, ending) != ending:
+                raise ValueError(f"the ELF names {name!r} and {shorter!r} share bytes that must differ")
+
 
 def _renamed_elf(program, old, new):
     old_bytes, new_bytes = old.encode(), new.encode()
     if old == new or len(old_bytes) != len(new_bytes) or not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_]*", new):
         raise ValueError(f"{new!r} must be a new ELF symbol name of {len(old_bytes)} bytes")
 
-    elf = ELFFile(io.BytesIO(program))
-    renamed = bytearray(program)
-    offsets = set()
-    for table in elf.iter_sections():
-        if not isinstance(table, SymbolTableSection):
-            continue
-        strings = elf.get_section(table["sh_link"])
-        symbols = list(table.iter_symbols())
-        if any(symbol.name == new for symbol in symbols):
-            raise ValueError(f"the ELF already has a symbol named {new}")
-        for symbol in symbols:
-            if symbol.name != old:
-                continue
-            start = symbol["st_name"]
-            end = start + len(old_bytes)
-            if any(start < other["st_name"] < end for other in symbols):
-                raise ValueError(f"another symbol shares the end of {old}")
-            offsets.add(strings["sh_offset"] + start)
+    spans, private, retained = _symbol_names(program)
+    names = private | retained
+    if old_bytes not in private:
+        raise ValueError(f"the ELF has no defined symbol named {old}")
+    if new_bytes in names:
+        raise ValueError(f"the ELF already has a symbol named {new}")
 
-    if not offsets:
-        raise ValueError(f"the ELF has no symbol named {old}")
-    for offset in offsets:
-        renamed[offset : offset + len(old_bytes)] = new_bytes
+    suffixes = _suffixes(spans)
+    fixed = {name: name for name in retained}
+    fixed[old_bytes] = new_bytes
+    _keep_suffixes(names, fixed, suffixes)
+    fixed_private = {fixed[name] for name in private & fixed.keys()}
+    if fixed_private & names or len(fixed_private) != len(private & fixed.keys()):
+        raise ValueError("the ELF shares a private name with another symbol")
+
+    reserved = names | fixed_private
+    replacements = dict(fixed)
+    for name in sorted(private - fixed.keys(), key=lambda name: (len(name), name)):
+        suffix = max(suffixes[name], key=len, default=b"")
+        replacement = _neutral_name(name, replacements.get(suffix, b""), reserved)
+        replacements[name] = replacement
+        reserved.add(replacement)
+
+    renamed = bytearray(program)
+    for end, aliases in spans.items():
+        start = min(aliases)
+        replacement = replacements[aliases[start]]
+        if any(not replacement.endswith(replacements[name]) for name in aliases.values()):
+            raise ValueError(f"the ELF cannot rename all aliases of {aliases[start]!r}")
+        renamed[start:end] = replacement
     return bytes(renamed)
 
 

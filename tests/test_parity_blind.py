@@ -8,6 +8,8 @@ import tomllib
 
 import pytest
 from blind import blind_copy, verify_blind
+from elftools.elf.elffile import ELFFile
+from elftools.elf.sections import SymbolTableSection
 
 from invexalign.case import load
 from invexalign.outcome import DIFFERENT, EQUIVALENT
@@ -16,6 +18,17 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 PARITY_CASE = "parity/cases/s000-gcc.toml"
 STEP_CASE = "cases/step-x86.toml"
 WRONG_MASK_CASE = "cases/wrong-mask.toml"
+
+
+def local_names(binary):
+    with binary.open("rb") as program:
+        return {
+            symbol.name
+            for table in ELFFile(program).iter_sections()
+            if isinstance(table, SymbolTableSection)
+            for symbol in table.iter_symbols()
+            if symbol.name and symbol["st_info"]["type"] in {"STT_FILE", "STT_FUNC", "STT_OBJECT"} and symbol["st_shndx"] != "SHN_UNDEF"
+        }
 
 
 def renamed_case(original, directory, symbols):
@@ -30,7 +43,18 @@ def renamed_case(original, directory, symbols):
     assert data["name"] == "orchard"
     assert (data["left"]["binary"], data["right"]["binary"]) == ("alpha.bin", "beta.bin")
     assert (data["left"]["symbol"], data["right"]["symbol"]) == symbols
+    names = local_names(case.left.binary) | local_names(case.right.binary)
+    identifying_bytes = {name.lower().encode() for name in names if len(name) >= 4} | {b"bitflip", b"mutant", b"flip_pairs", b"s000"}
+    for blind_file in (renamed, directory / "alpha.bin", directory / "beta.bin"):
+        payload = blind_file.read_bytes().lower()
+        assert not {name for name in identifying_bytes if name in payload}, blind_file
+    for binary in (directory / "alpha.bin", directory / "beta.bin"):
+        assert not local_names(binary) & names
     return renamed
+
+
+def test_bitflip_copy_hides_both_targets_and_source_file(tmp_path):
+    renamed_case(ROOT / "cases/bitflip-x86.toml", tmp_path, ("north_gate", "south_gate"))
 
 
 @pytest.mark.parametrize(

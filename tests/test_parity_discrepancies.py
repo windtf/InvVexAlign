@@ -46,6 +46,11 @@ def test_open_discrepancy_blocks_release(tmp_path):
         ("resolution", None),
         ("evidence", ["parity/missing-evidence.txt"]),
         ("reproducer", "parity/missing-reproducer.py"),
+        ("reproducer", "python3 parity/missing.py"),
+        ("reproducer", "python3 parity/erratum.py --input=parity/missing.txt"),
+        ("reproducer", "."),
+        ("reproducer", "echo hello"),
+        ("reproducer", "make missing-target"),
         ("status", "closed"),
         ("title", " "),
     ],
@@ -66,3 +71,9 @@ def test_duplicate_id_is_reported():
     entries = discrepancies.load()
     assert discrepancies.problems(entries) == []
     assert discrepancies.problems([*entries, entries[0]]) == ["D01 occurs more than once"]
+
+
+@pytest.mark.parametrize("command", ["python3 parity/erratum.py check", "make parity-recheck", "python3 -m pytest tests/test_parity_erratum.py"])
+def test_reproducer_command_names_an_existing_file_or_target(command):
+    entry = dict(discrepancies.load()[0], reproducer=command)
+    assert discrepancies.problems([entry]) == []
