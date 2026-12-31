@@ -1,10 +1,10 @@
 """Encodings that no assembler writes, although both decoders read them. The programs are in fixtures/src/stray.c.
 
 The processor stops at an instruction with a VEX prefix if a byte 0x66, 0xf2 or 0xf3 stands before it. Capstone and VEX
-read past such a byte, so the lifted code goes on, and a proof about it is about another program. They also read past 0x66
-before a jump. Intel's processors do the same, but AMD's jump to an address of 16 bits then. And Arm's manual leaves open
-what comes of a load that puts its number where the address is, and moves the address on as well. VEX refuses most of
-these, but it reads the six that extend a sign.
+read past such a byte, so the lifted code goes on, and a proof about it is about another program. The same goes for a lock
+prefix, 0xf0, before a movq from one register to another. They also read past 0x66 before a jump. Intel's processors do the
+same, but AMD's jump to an address of 16 bits then. And Arm's manual leaves open what comes of a load that puts its number
+where the address is, and moves the address on as well. VEX refuses most of these, but it reads the six that extend a sign.
 
 A form of an instruction now names the prefixes of its opcode. So the lifter takes a prefix only where an assembler has
 put it in a tested sample. And it refuses every load and store that moves on what it loads or stores.
@@ -130,9 +130,9 @@ def lines():
     return list(found.values())
 
 
-@pytest.mark.parametrize("extra", [0x66, 0xF2, 0xF3])
+@pytest.mark.parametrize("extra", [0x66, 0xF0, 0xF2, 0xF3])
 def test_a_prefix_that_changes_nothing_is_refused(lines, extra):
-    """If Capstone reads the same with and without it, no assembler has put it there."""
+    """If Capstone reads the same with and without it, no assembler has put it there. It refuses 0xf0 before a VEX prefix itself."""
     decoder, seen = archinfo.ArchAMD64().capstone, collections.Counter()
     for code in lines:
         [line] = decoder.disasm(code, 0)
@@ -141,7 +141,7 @@ def test_a_prefix_that_changes_nothing_is_refused(lines, extra):
             if (other.size, other.mnemonic, other.op_str) == (len(code) + 1, line.mnemonic, line.op_str) and line.mnemonic != "push":
                 assert listing.refusal(X86, other) == f"{line.mnemonic}-with-prefix", other
                 seen["VEX" if code[0] in (0xC4, 0xC5) else "legacy"] += 1
-    assert seen["VEX"] > 500 and seen["legacy"] > 100, "the decoder does not read past it any more"
+    assert (seen["VEX"] > 500 or extra == 0xF0) and seen["legacy"] > 100, "the decoder does not read past it any more"
 
 
 RET = bytes.fromhex("c0035fd6")

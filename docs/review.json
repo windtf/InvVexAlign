@@ -1944,9 +1944,10 @@
   "before": "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06",
   "on the old code": {
    "tests/test_stray.py::test_a_load_or_store_that_moves_what_it_loads_is_refused": "failure: AssertionError: assert ['0x38808400'... '0xb8808c00'] == [] Left contains 6 more items, first extra item: '0x38808400' Use -v to get more diff",
-   "tests/test_stray.py::test_a_prefix_that_changes_nothing_is_refused[102]": "failure: AssertionError: <CsInsn 0x0 [6600d0]: add al, dl> assert None == 'add-with-prefix' + where None = <function refusal at 0x7fcb1d045c60>('x86_64', <CsInsn 0x0 [6600d0]: add al, dl>) + where <fu",
-   "tests/test_stray.py::test_a_prefix_that_changes_nothing_is_refused[242]": "failure: AssertionError: <CsInsn 0x0 [f200d0]: add al, dl> assert None == 'add-with-prefix' + where None = <function refusal at 0x7fcb1d045c60>('x86_64', <CsInsn 0x0 [f200d0]: add al, dl>) + where <fu",
-   "tests/test_stray.py::test_a_prefix_that_changes_nothing_is_refused[243]": "failure: AssertionError: <CsInsn 0x0 [f300d0]: add al, dl> assert None == 'add-with-prefix' + where None = <function refusal at 0x7fcb1d045c60>('x86_64', <CsInsn 0x0 [f300d0]: add al, dl>) + where <fu",
+   "tests/test_stray.py::test_a_prefix_that_changes_nothing_is_refused[102]": "failure: AssertionError: <CsInsn 0x0 [6600d0]: add al, dl> assert None == 'add-with-prefix' + where None = <function refusal at 0x7f4835c49c60>('x86_64', <CsInsn 0x0 [6600d0]: add al, dl>) + where <fu",
+   "tests/test_stray.py::test_a_prefix_that_changes_nothing_is_refused[240]": "failure: AssertionError: <CsInsn 0x0 [f066f30fb8c2]: popcnt ax, dx> assert None == 'popcnt-with-prefix' + where None = <function refusal at 0x7f4835c49c60>('x86_64', <CsInsn 0x0 [f066f30fb8c2]: popcnt",
+   "tests/test_stray.py::test_a_prefix_that_changes_nothing_is_refused[242]": "failure: AssertionError: <CsInsn 0x0 [f200d0]: add al, dl> assert None == 'add-with-prefix' + where None = <function refusal at 0x7f4835c49c60>('x86_64', <CsInsn 0x0 [f200d0]: add al, dl>) + where <fu",
+   "tests/test_stray.py::test_a_prefix_that_changes_nothing_is_refused[243]": "failure: AssertionError: <CsInsn 0x0 [f300d0]: add al, dl> assert None == 'add-with-prefix' + where None = <function refusal at 0x7f4835c49c60>('x86_64', <CsInsn 0x0 [f300d0]: add al, dl>) + where <fu",
    "tests/test_stray.py::test_the_full_check_turns_an_older_proof_down[byte_and_on]": "failure: assert (0 == 1)",
    "tests/test_stray.py::test_the_full_check_turns_an_older_proof_down[copy_after_f2]": "failure: assert (0 == 1)",
    "tests/test_stray.py::test_the_full_check_turns_an_older_proof_down[copy_after_f3]": "failure: assert (0 == 1)",
