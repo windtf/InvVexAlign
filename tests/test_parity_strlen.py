@@ -48,7 +48,9 @@ def verdicts(bitwuzla):
 
     def verdict(name):
         if name not in found:
-            found[name] = run(transfer.load(strict.CASES / f"{name}.toml"), bitwuzla, jobs=3)
+            # The test runs alone show what is wrong with these two. If they did not, a search for a proof would take half an hour.
+            limits = {"steps": 1, "timeout_ms": 2000} if name in (SHORT, SKIPPED) else {}
+            found[name] = run(transfer.load(strict.CASES / f"{name}.toml"), bitwuzla, jobs=3, **limits)
         return found[name]
 
     return verdict
