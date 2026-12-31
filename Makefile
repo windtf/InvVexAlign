@@ -3,7 +3,9 @@
 #   make setup       pinned Python packages in .venv, pinned Bitwuzla in .tools
 #   make fixtures    rebuild the example binaries for both ISAs, and record how
 #   make appendix    ask Bitwuzla the two memory checks from the brief
-#   make test        every test, including the brief's matrix T01 to T12, on all cores or on JOBS of them
+#   make test-fast   the quick tests, for everyday development. They never settle a condition for a release
+#   make test        every test, including the brief's matrix T01 to T12, on all cores or on JOBS of them.
+#                    This is the full gate for a release
 #   make demo        the final demonstration, evidence in runs/
 #   make report      run every case and rewrite docs/benchmark.md
 #   make mutants     break one function bit by bit and rewrite docs/mutants.md
@@ -28,6 +30,7 @@
 # SERIES=NAME names another series than the current one, and SERIES=trial is for runs that never
 # count. ARGS=... goes to parity/candidate.py or parity/report.py, as in make parity-paper
 # ARGS=--dry-run, which only lists what would run. ARGS='--at-once 4' judges four runs at a time.
+# While you still change the code, use SERIES=trial. Do not freeze a full series for every edit.
 #
 # Needs Python 3.12 or later. Rebuilding the fixtures needs clang, lld and llvm
 # (version 18). Running the AArch64 fixtures needs qemu-user, or an AArch64 host.
@@ -38,7 +41,7 @@ VENV := .venv
 BIN := $(VENV)/bin
 READY := $(VENV)/ready
 
-.PHONY: setup solver fixtures check-fixtures appendix lint test demo report mutants proofs extras exceptions review parity-prepare parity-baseline parity-case parity-public parity-paper parity-collect parity-fetch parity-recheck parity-report lock
+.PHONY: setup solver fixtures check-fixtures appendix lint test test-fast demo report mutants proofs extras exceptions review parity-prepare parity-baseline parity-case parity-public parity-paper parity-collect parity-fetch parity-recheck parity-report lock
 
 setup: $(READY) solver
 
@@ -72,6 +75,9 @@ lint: $(READY)
 
 test: setup
 	$(BIN)/python -m pytest -n $(JOBS) --dist loadgroup --junitxml=runs/tests.xml
+
+test-fast: setup
+	$(BIN)/python -m pytest -n $(JOBS) --dist loadgroup -m "not forensic and not instructions and not report and not slow"
 
 demo: setup
 	$(BIN)/python tools/demo.py

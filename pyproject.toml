@@ -32,6 +32,13 @@ where = ["src"]
 testpaths = ["tests"]
 pythonpath = ["src", "tests", "fixtures", "tools", "parity"]
 addopts = "-q"
+markers = [
+    "xdist_group: Group tests onto one pytest-xdist worker when they share expensive setup.",
+    "forensic: Historical review-forensics suites (disposable git-clone harnesses and archived review replays).",
+    "instructions: Exhaustive hardware/emulator instruction sampling sweep.",
+    "report: Full historical parity report staleness check (re-judges all published series).",
+    "slow: Slow end-to-end solver or multi-minute integration tests outside the fast dev loop.",
+]
 
 [tool.ruff]
 line-length = 160

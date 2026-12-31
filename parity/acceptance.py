@@ -5,21 +5,24 @@
     python3 parity/acceptance.py [RESULTS...]        show which conditions hold and which are open
     python3 parity/acceptance.py --gate B [...]      the same for one gate, with the reasons
 
-RESULTS are files that pytest wrote with ``--junitxml``. A condition holds only if each of its
-checks ran and passed in one of them. A test that is missing, skipped, expected to fail or failed
-leaves it open, and so does an empty list of checks. Without RESULTS everything is open.
+RESULTS are files that pytest wrote with ``--junitxml``. A condition holds only if every test of
+each of its checks ran and passed in one of them. Pytest says which tests there are, so a part of them,
+such as the tests of ``make test-fast`` or a choice with ``-k``, does not count for the whole. A test
+that is missing, skipped, expected to fail or failed leaves the condition open, and so does an empty
+list of checks. Without RESULTS everything is open.
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import pathlib
 import subprocess
 import sys
 import tomllib
 import xml.etree.ElementTree as ElementTree
-from collections import defaultdict
-from collections.abc import Iterable, Mapping
+from collections import Counter, defaultdict
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -69,6 +72,11 @@ def _test(name: str) -> str:
     return name.partition("[")[0]
 
 
+def _selected_by(check: str, test: str) -> bool:
+    """A check is one test, a function with all its parameters, or a whole file."""
+    return check in (test, _test(test), test.partition("::")[0])
+
+
 def results(files: Iterable[pathlib.Path]) -> dict[str, str]:
     """The outcome of each test by its ID, from pytest's own files. The worse of two outcomes counts."""
     order = ("passed", "skipped", "failed")
@@ -88,20 +96,25 @@ def results(files: Iterable[pathlib.Path]) -> dict[str, str]:
     return found
 
 
-def problem(check: str, outcomes: Mapping[str, str]) -> str:
-    """Why a check does not show anything, or an empty text if it passed as a whole."""
-    chosen = [outcome for test, outcome in outcomes.items() if check in (test, _test(test), test.partition("::")[0])]
-    if not chosen:
+def problem(check: str, outcomes: Mapping[str, str], known: Collection[str] | None = None) -> str:
+    """Why a check does not show anything, or an empty text if it passed as a whole.
+
+    ``known`` has every test that exists. Without it, nobody notices a test that did not run.
+    """
+    ends = Counter(outcome for test, outcome in outcomes.items() if _selected_by(check, test))
+    ends["did not run"] = sum(test not in outcomes and _selected_by(check, test) for test in known or ())
+    selected = ends.total()
+    if not selected:
         return f"{check} did not run"
-    bad = [outcome for outcome in chosen if outcome != "passed"]
-    return f"{check}: {len(bad)} of {len(chosen)} {max(bad)}" if bad else ""
+    bad = [f"{ends[end]} of {selected} {end}" for end in ("failed", "skipped", "did not run") if ends[end]]
+    return f"{check}: {', '.join(bad)}" if bad else ""
 
 
-def open_because(condition: Condition, outcomes: Mapping[str, str]) -> list[str]:
-    """What keeps a condition open. An empty list means that it holds."""
+def open_because(condition: Condition, outcomes: Mapping[str, str], known: Collection[str] | None = None) -> list[str]:
+    """What keeps a condition open. An empty list means that it holds. ``known`` is the same as for ``problem``."""
     if not condition.checks:
         return ["nothing checks it yet"]
-    reasons = [text for check in condition.checks if (text := problem(check, outcomes))]
+    reasons = [text for check in condition.checks if (text := problem(check, outcomes, known))]
     return reasons + ([f"not shown yet: {condition.missing}"] if condition.missing else [])
 
 
@@ -111,7 +124,8 @@ def open_because(condition: Condition, outcomes: Mapping[str, str]) -> list[str]
 def collected() -> set[str]:
     """Every test that pytest finds, by its ID."""
     command = [sys.executable, "-m", "pytest", "--collect-only", "-q", "-o", "addopts="]
-    done = subprocess.run(command, cwd=HERE.parent, capture_output=True, text=True)
+    without_options_of_the_user = {name: value for name, value in os.environ.items() if name != "PYTEST_ADDOPTS"}
+    done = subprocess.run(command, cwd=HERE.parent, env=without_options_of_the_user, capture_output=True, text=True)
     if done.returncode:
         raise MatrixError(f"pytest cannot collect the tests: {done.stdout[-2000:]}{done.stderr[-2000:]}")
     return {row for row in done.stdout.splitlines() if "::" in row}
@@ -144,9 +158,10 @@ def main() -> int:
         print(f"acceptance: {len(matrix)} conditions, {checked} with checks, {len(found)} checks that do not exist")
         return 1 if found else 0
     outcomes = results(options.results)
+    known = collected() if options.results else None
     by_gate = defaultdict(list)
     for entry in matrix.values():
-        by_gate[entry.gate].append((entry, open_because(entry, outcomes)))
+        by_gate[entry.gate].append((entry, open_because(entry, outcomes, known)))
     for gate in GATES if options.gate is None else (options.gate,):
         rows = by_gate[gate]
         if options.gate:
