@@ -246,6 +246,16 @@ class Function:
         """Where its blocks begin, counted from its first byte."""
         return sorted(int(name, 16) for name in self.blocks if name != ENTRY)
 
+    @cached_property
+    def _granted(self) -> tuple[tuple[str, range], ...]:
+        """What the blocks take from the file as if nobody could change it: the machine code, and the constants."""
+        places = (("code", self.address, self.code), *(("constants", at, data) for at, data in (*self.constants, *self.tables)))
+        return tuple((kind, range(at, at + len(data))) for kind, at, data in places if data)
+
+    def overwritten(self, address: int, size: int) -> str:
+        """Which of these a store of that many bytes would change, or nothing."""
+        return next((kind for kind, place in self._granted if address < place.stop and place.start < address + size), "")
+
     def successors(self, location: str) -> tuple[str, ...]:
         block = self.blocks.get(location)
         return tuple(leave.target for leave in block.exits) if block else ()
@@ -688,6 +698,9 @@ def run(
                 kind = "load" if isinstance(event, Load) else "store"
                 trace.status, trace.strayed = UNSAFE, event.region
                 trace.detail = f"{kind} of {event.size} bytes at {event.at} touches {_outside(layout, event, address):#x}, outside the {event.region} region"
+                return trace
+            if active and event.region == PUBLIC and isinstance(event, Store) and (own := function.overwritten(address, event.size)):
+                trace.status, trace.detail = UNSUPPORTED, f"store-to-its-own-{own} at {event.at}"
                 return trace
             if active:
                 trace.touches.append(Touch(event.at, event.region, isinstance(event, Store), address, event.size))

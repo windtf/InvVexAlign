@@ -80,6 +80,7 @@ LIBRARIES = {
     "lanes_again": ["lanes.c", "-Oz", "-mno-outline", "-mllvm", "-regalloc=basic"],
     "flags": ["flags.c"],
     "signed": ["signed.c"],
+    "itself": ["itself.c"],
 }
 #: Programs that lie where a linker script puts them.
 FIXED = {"fixed": ("fixed.c", "fixed.ld")}

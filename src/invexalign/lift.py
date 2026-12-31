@@ -60,6 +60,23 @@ def lift_symbol(project: angr.Project, symbol: str, abi: Abi, contract: Contract
     return _Lifter(project, symbol, abi, contract or Contract(()), cuts).function()
 
 
+def lift_again(binary: pathlib.Path, symbol: str, abi: Abi, base: int, contract: Contract, saved: Function) -> Function:
+    """Read a function again that somebody has read before, so that the two can be compared.
+
+    An earlier version of this program began more blocks. That does not change what a function does, so if the saved one
+    is not what this version makes of the file by itself, each block may also begin where the saved one has it. But a
+    border can hide why this version refuses an instruction. Whether a store goes to a fixed address, for example, may
+    only show from the instruction before it. So what this version refuses by itself, the other reading has to refuse.
+    """
+    project = open_binary(binary, abi, base)
+    alone = lift_symbol(project, symbol, abi, contract)
+    if alone.to_json() == saved.to_json():
+        return alone
+    alike = lift_symbol(project, symbol, abi, contract, saved.beginnings())
+    refused, too = ({(r.address, r.reason) for r in function.refusals} for function in (alone, alike))
+    return alike if refused <= too else alone
+
+
 def versions() -> dict[str, str]:
     """The versions of everything that decides what the semantics look like."""
     packages = ("angr", "pyvex", "archinfo", "cle", "capstone")

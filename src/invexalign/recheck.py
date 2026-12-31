@@ -14,6 +14,9 @@ A saved difference is run again as well, and so is a fault that ended only one o
 runs. Without an engine that reads the machine code by itself they stay unconfirmed, and the
 report says so.
 
+A proof takes the code and its constants for what the file says. Under a historical contract, a function
+may still write there, and the proof is about another program then. So the tests of the case run again.
+
 Evidence of an older version is judged by today's rules. If one of them asks for something
 that nobody asked when the evidence was written, the checker asks now, and says so.
 """
@@ -33,12 +36,13 @@ from .case import Case, CaseError
 from .confirm import SIDES, Replay
 from .contract import HISTORICAL
 from .graph import graph_checks
-from .machine import Function
+from .machine import PUBLIC, UNSUPPORTED, Function, Store
 from .outcome import DIFFERENT, EQUIVALENT, UNDECIDED, Checked, Proof
 from .replay import rerun
 from .rules import EQUIVALENCE, Obligation, Rules, claim_of
 from .smtlib import SyntaxProblem, read_script
 from .solver import SAT, UNSAT, Answer, Budget, Solver, in_parallel
+from .traces import observe, plan_samples
 
 
 @dataclass
@@ -171,6 +175,8 @@ def recheck(
         _proof(bundle, ask, report)
     else:
         _listing(bundle, ask, report)
+    if report.verdict == EQUIVALENT and not report.problems:
+        report.problems += _overwritten(bundle, case or bundle.case, pinned=case is not None)
     if report.verdict == DIFFERENT and COUNTEREXAMPLE not in bundle.examples:
         report.problems.append("the verdict is DIFFERENT, but there is no counterexample")
     for name in bundle.examples:
@@ -178,6 +184,30 @@ def recheck(
     if FAULT in bundle.inputs:
         _contrast(bundle, engines, report)
     return report
+
+
+def _overwritten(bundle: Bundle, case: Case, pinned: bool) -> Iterator[str]:
+    """The first test in which a function writes over its own code or constants, if there is one.
+
+    A strict contract keeps every store away from there, and the proof shows it. A historical one says nothing about it.
+    So the tests of the case run again, one after another, until each store of the two functions has had its turn.
+    """
+    if case.contract.profile != HISTORICAL:
+        return
+    problem = bundle.problem
+    waiting = {(p.label, e.at) for p in problem.parties for b in p.function.blocks.values() for e in b.events if isinstance(e, Store) and e.region == PUBLIC}
+    # Some cases take entry states from a file. Whoever has only the bundle does not have that file.
+    plan = case.tests if pinned else replace(case.tests, states=None)
+    for sample in plan_samples(problem, plan) if waiting else ():
+        if not waiting:
+            return
+        if (pair := observe(problem, sample, plan.limit)) is None:
+            continue
+        for party, trace in zip(problem.parties, (pair.left, pair.right), strict=True):
+            if trace.status == UNSUPPORTED:
+                yield f"the proof is about the code in the file, and in the test {sample.id} {party.function.symbol} runs into a {trace.detail}"
+                return
+            waiting -= {(party.label, touch.at) for touch in trace.touches if touch.writes}
 
 
 def _example(bundle: Bundle, name: str, engines: Sequence[str], report: Report) -> None:
@@ -264,8 +294,9 @@ def _changed(saved: Function, fresh: Function) -> str:
     ours, theirs = saved.to_json(), fresh.to_json()
     if ours == theirs:
         return ""
-    if parts := [name for name in dict.fromkeys((*ours, *theirs)) if name != "blocks" and ours.get(name) != theirs.get(name)]:
-        return f"another {parts[0]}"
+    # What is refused comes first, because then the other parts differ as well.
+    if parts := [name for name in dict.fromkeys(("refused", *ours, *theirs)) if name != "blocks" and ours.get(name) != theirs.get(name)]:
+        return f"another {'list of refused instructions' if parts[0] == 'refused' else parts[0]}"
     if gone := sorted(ours["blocks"].keys() ^ theirs["blocks"].keys()):
         return f"the block {gone[0]} is only in one of the two"
     name = next(name for name, block in ours["blocks"].items() if block != theirs["blocks"][name])

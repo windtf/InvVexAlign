@@ -107,6 +107,8 @@ A condition about one way through the code starts with what tells this way from 
 
 `"historical"` is the contract of the 2019 checker. It takes nothing for granted but the conditions on the inputs. All of memory is compared, and each function has a stack of its own. What a function does to memory that no region describes is no error. Whether it stays inside the regions is a separate claim.
 
+Every proof takes the code of the two functions, and the constants that they read, for what the file says. A strict contract keeps all stores away from there, and the proof shows it. A historical one does not, so the tool has to look out for programs that write over themselves. The lifter refuses such a store if it knows the address. If a function writes there in a test run, the verdict is `UNKNOWN`. And a recheck runs the tests of a proof again, until each store has had its turn. What remains is an assumption: that no caller hands over an address in the code. [`tests/test_itself.py`](../tests/test_itself.py) shows five ways to such a store.
+
 Only a historical contract can also say these things. Each changes the claim, so each stands among the assumptions in `result.json`:
 
 | Setting | Meaning |

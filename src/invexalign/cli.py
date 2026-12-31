@@ -163,15 +163,14 @@ def _recheck(options: argparse.Namespace) -> int:
     lifter = None
     if options.regenerate:
         try:
-            from .lift import IMAGE_BASES, lift
+            from .lift import IMAGE_BASES, lift_again
         except ImportError as problem:
             raise LiftMissing(f"--regenerate needs angr ({problem})") from problem
 
         def lifter(bundle, side):  # type: ignore[no-untyped-def]
-            entry, base = getattr(bundle.case, side), IMAGE_BASES[side == "right"]
-            # Another version may have begun more blocks than this one would. That does not change what the function does.
-            saved = bundle.problem.parties[side == "right"].function
-            return lift(bundle.folder / "functions" / f"{side}.bin", entry.symbol, entry.abi, base, bundle.case.contract, saved.beginnings())
+            entry, right = getattr(bundle.case, side), side == "right"
+            binary, saved = bundle.folder / "functions" / f"{side}.bin", bundle.problem.parties[right].function
+            return lift_again(binary, entry.symbol, entry.abi, IMAGE_BASES[right], bundle.case.contract, saved)
 
     engines = _engines(options) if options.regenerate or options.native else ["lifted"]
     asked = load(options.case) if options.case else None
