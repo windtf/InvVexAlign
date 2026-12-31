@@ -29,6 +29,7 @@ import json
 import os
 import pathlib
 import re
+import secrets
 import subprocess
 import tarfile
 from collections.abc import Iterable, Iterator, Mapping, Sequence
@@ -124,15 +125,36 @@ def table(path: pathlib.Path) -> dict:
     return data
 
 
+@contextlib.contextmanager
+def _complete(path: pathlib.Path, data: bytes) -> Iterator[pathlib.Path]:
+    """All of a new file, under a name of its own next to its place. That name is gone afterwards."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    scratch = path.with_name(f".{path.name}.{secrets.token_hex(8)}")
+    try:
+        with scratch.open("xb") as out:
+            out.write(data)
+            out.flush()
+            os.fsync(out.fileno())
+        yield scratch
+    finally:
+        scratch.unlink(missing_ok=True)
+
+
 def put(path: pathlib.Path, data: bytes) -> None:
     """Write a file so that a reader finds the old one or the new one, and never a part of it."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    scratch = path.with_name(f".{path.name}.{os.getpid()}")
-    with scratch.open("wb") as out:
-        out.write(data)
-        out.flush()
-        os.fsync(out.fileno())
-    os.replace(scratch, path)
+    with _complete(path, data) as scratch:
+        os.replace(scratch, path)
+
+
+def create(path: pathlib.Path, data: bytes) -> None:
+    """Write a file where there is none. A reader finds all of it or nothing.
+
+    If the place is taken, the answer is FileExistsError, and whatever is there stays as it is. That holds however late
+    it came there, because the file system itself refuses a second file of the same name. A renaming, as in ``put``,
+    would replace it.
+    """
+    with _complete(path, data) as scratch:
+        os.link(scratch, path)
 
 
 @contextlib.contextmanager

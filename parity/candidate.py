@@ -49,6 +49,7 @@ import dataclasses
 import datetime
 import importlib.metadata
 import json
+import lzma
 import os
 import pathlib
 import platform
@@ -57,6 +58,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tarfile
 import tempfile
 import threading
 import time
@@ -544,24 +546,49 @@ def collect(name: str = PLAN["series"], places: Places = USUAL, packs: pathlib.P
         rows[one] = {"attempt": one, "comparison": entry.comparison, "budget": entry.budget, "state": LOST, "reason": said, "commit": entry.launch["commit"]}  # type: ignore[index]
         new.append(one)
     mine = [entry for entry in past.entries.values() if entry.row is None and entry.folder is not None]
+    for entry in mine:
+        if os.path.lexists(path := folder / f"{entry.attempt}.tar.xz"):
+            _taken(entry, path, "nothing was written")
     with concurrent.futures.ThreadPoolExecutor(AT_ONCE) as crew:
         for entry, answer in zip(mine, crew.map(lambda entry: judged(entry.folder, past.frozen, places), mine), strict=True):
             check = places.work / "checks" / entry.attempt / answer["check"] if "check" in answer else None
-            data = history.pack(entry.folder, check, places.work)
+            data = _packed(entry, folder / f"{entry.attempt}.tar.xz", history.pack(entry.folder, check, places.work))
             start = {"commit": entry.launch["commit"]} if entry.launch else {}
             row = {"attempt": entry.attempt, "comparison": entry.comparison, "budget": entry.budget, **outcome(entry.folder)}
             rows[entry.attempt] = {**row, **start, **_said_by(entry.folder), "pack": {"sha256": sha256(data), "bytes": len(data)}}
             checks["attempts"][entry.attempt] = _signed(_found(entry.folder, rows[entry.attempt], answer, check), checks)
-            history.put(folder / f"{entry.attempt}.tar.xz", data)
             new.append(entry.attempt)
     left = [e.attempt for e in past.entries.values() if e.row is None and e.folder is None and e.attempt not in lost]
     found = before
     if new:
-        # The ledger comes last. If something stops this before, the old one still stands, and the next try writes the same files.
+        # The ledger comes last. If something stops this before, the old one still stands, and the next try finds the packed files.
         history.put(_validation_file(name, places), _text({**checks, "attempts": dict(sorted(checks["attempts"].items()))}))
         found = {"schema": 2, "series": name, "frozen sha256": series.digest(past.frozen), "attempts": [rows[one] for one in sorted(rows)]}
         history.put(places.ledger(name), _text(found))
     return {"ledger": found or {"attempts": []}, "new": sorted(new), "open": left}
+
+
+def _packed(entry: Entry, path: pathlib.Path, data: bytes) -> bytes:
+    """Put a packed file at its place, and say which one is there now. Nothing is ever written over."""
+    try:
+        history.create(path, data)
+    except FileExistsError:
+        return _taken(entry, path, "the ledger stays as it was")
+    return data
+
+
+def _taken(entry: Entry, path: pathlib.Path, so_far: str) -> bytes:
+    """The packed file that is at a place already.
+
+    An earlier ``collect`` may have been stopped before it came to the ledger, or another one is just as far. Then the
+    file has this very attempt, byte for byte, and stays. Anything else is not for this program to judge or to remove.
+    """
+    try:
+        if path.is_file() and not path.is_symlink() and history.same(entry.folder, data := path.read_bytes()):  # type: ignore[arg-type]
+            return data
+    except (OSError, EOFError, ValueError, lzma.LZMAError, tarfile.TarError):
+        pass  # It is no packed file.
+    raise HistoryError(f"{so_far}. {entry.attempt} is not packed, because its place is taken. Whatever is at {path} stays as it is")
 
 
 def _text(data: Mapping) -> bytes:

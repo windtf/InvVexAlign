@@ -7,7 +7,8 @@ disk would. It changes nothing else.
 ``INVEXALIGN_STOP``  "starting WORD": the process is killed right before it starts a command that has this word.
                      "writing NAME": it is killed when the first hundred bytes of a file are written that is NAME, or a
                      scratch copy of it. "renaming NAME": it is killed when a scratch copy is complete and is about to
-                     take the place of NAME.
+                     take the place of NAME. "taking NAME": it goes on, but somebody else is faster. Right before the
+                     call that puts a file at the place of NAME, whichever call that is, INVEXALIGN_OTHER is copied there.
 """
 
 import json
@@ -15,6 +16,15 @@ import os
 import resource
 import signal
 import sys
+
+
+def _place(event, arguments):
+    """Where a call is about to put a file, if it is one that does."""
+    if event in ("os.rename", "os.link"):
+        return os.fsdecode(arguments[1])
+    if event == "open" and isinstance(arguments[0], (str, os.PathLike)) and arguments[2] & os.O_ACCMODE:
+        return os.fspath(arguments[0])
+    return None
 
 
 def _install(log, action, name):
@@ -42,6 +52,10 @@ def _install(log, action, name):
                 resource.setrlimit(resource.RLIMIT_FSIZE, (100, resource.getrlimit(resource.RLIMIT_FSIZE)[1]))
         elif event == "os.rename" and action == "renaming" and os.path.basename(arguments[1]) == name:
             kill()
+        if action == "taking" and (place := _place(event, arguments)) and os.path.basename(place) == name:
+            busy.append(event)  # It happens once.
+            with open(os.environ["INVEXALIGN_OTHER"], "rb") as source, open(place, "wb") as out:
+                out.write(source.read())
 
     sys.addaudithook(hook)
 
