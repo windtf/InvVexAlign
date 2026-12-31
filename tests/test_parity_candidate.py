@@ -942,6 +942,22 @@ def test_a_series_is_frozen_once(tmp_path, monkeypatch, capsys):
     assert series.main() == 1 and "is frozen already" in capsys.readouterr().err
 
 
+def test_a_series_is_never_frozen_over_another_one(tmp_path, monkeypatch, capsys):
+    """Another process writes a record of the same name while this one is at work. The file system refuses the second one."""
+    monkeypatch.setattr(series, "SERIES", tmp_path / "series")
+    monkeypatch.setattr("sys.argv", ["series.py", "freeze", "one"])
+    real, theirs = pathlib.Path.mkdir, tmp_path / "series" / "one.json"
+
+    def mkdir(folder, *words, **named):
+        real(folder, *words, **named)
+        if folder == theirs.parent:
+            theirs.write_text("the record of somebody else\n")
+
+    monkeypatch.setattr(pathlib.Path, "mkdir", mkdir)
+    assert series.main() == 1 and "is frozen already" in capsys.readouterr().err
+    assert theirs.read_text() == "the record of somebody else\n"
+
+
 def test_a_frozen_series_has_to_agree_with_the_records(tmp_path, monkeypatch):
     monkeypatch.setattr(series, "SERIES", tmp_path)
     monkeypatch.setitem(series.PLAN, "series", "one")

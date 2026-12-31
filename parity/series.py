@@ -246,12 +246,13 @@ def main() -> int:
         return 1 if found else 0
     record = now(options.name)
     if options.action == "freeze":
-        path = path_of(options.name)
-        if path.exists():
+        SERIES.mkdir(exist_ok=True)
+        try:
+            with path_of(options.name).open("x") as out:  # so the file system itself refuses a name that is taken
+                out.write(json.dumps(record, indent=1) + "\n")
+        except FileExistsError:
             print(f"series: {options.name} is frozen already. Another version of the tool needs another name", file=sys.stderr)
             return 1
-        SERIES.mkdir(exist_ok=True)
-        path.write_text(json.dumps(record, indent=1) + "\n")
     print(f"series: {options.name}, {len(entries(record))} comparisons, source {record['tool']['source sha256'][:12]}, record {digest(record)[:12]}")
     return 0
 

@@ -9,6 +9,7 @@ import json
 import subprocess
 import tarfile
 
+import candidate
 import history
 import pytest
 import series
@@ -105,8 +106,42 @@ def test_a_log_of_launches_that_somebody_changed_is_noticed(book, change, words)
 
 
 def test_an_attempt_that_starts_twice_is_noticed(book):
-    history.launch(NAME, RECORD, book.launched(FIRST), book.places)
+    """The second line is made here, because ``launch`` refuses to write it."""
+    path = book.places.launches(NAME)
+    lines = path.read_bytes().splitlines()
+    again = {**book.launched(FIRST), "frozen sha256": series.digest(RECORD), "after": series.sha256(lines[-1])}
+    path.write_bytes(b"\n".join([*lines, json.dumps(again).encode()]) + b"\n")
     assert book.problems() == [f"{FIRST} was started twice"]
+
+
+def test_nothing_starts_under_a_name_that_is_taken(book):
+    before = book.places.launches(NAME).read_bytes()
+    with pytest.raises(FileExistsError, match=f"^{FIRST} was started already$"):
+        history.launch(NAME, RECORD, book.launched(FIRST), book.places)
+    assert book.places.launches(NAME).read_bytes() == before and book.problems() == []
+
+
+def test_two_that_start_in_the_same_second_get_two_names(book, monkeypatch):
+    """The name of an attempt has the time to the second. Another process takes it right before this one writes its line."""
+    seconds, first, real = iter(["20270101T000009Z", "20270101T000010Z"]), [], history.launch
+
+    def later(name, frozen, entry, places):
+        if not first:
+            first.append(entry["attempt"])
+            real(name, frozen, entry, places)
+            (places.work / "attempts" / entry["attempt"]).mkdir()
+        real(name, frozen, entry, places)
+
+    def run(command, log, environment, limit):
+        log.write_text("UNKNOWN: nobody has looked\n")
+        return {"command": command, "wall seconds": 0.0, "exit status": 2}
+
+    for name, stand_in in (("_stamp", lambda: next(seconds)), ("measured", run)):
+        monkeypatch.setattr(candidate, name, stand_in)
+    monkeypatch.setattr(history, "launch", later)
+    folder = candidate.attempt("strlen", "standard", RECORD, book.places, say=lambda _: None)
+    assert [*first, folder.name] == [f"20270101T0000{second}Z-strlen-{NAME}" for second in ("09", "10")]
+    assert book.problems() == [] and [p.name for p in history.folders(NAME, book.places)][-2:] == [*first, folder.name]
 
 
 def test_the_end_of_a_log_is_protected_once_the_series_is_published(book):

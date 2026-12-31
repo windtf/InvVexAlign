@@ -173,9 +173,16 @@ LAUNCH = {"attempt": str, "comparison": str, "budget": str, "commit": str, "froz
 
 
 def launch(name: str, frozen: Mapping, entry: Mapping[str, str], places: Places = USUAL) -> None:
-    """Write down that an attempt is about to start. This comes before its process, so nothing can start without a line."""
+    """Write down that an attempt is about to start. This comes before its process, so nothing can start without a line.
+
+    If the name is taken, the answer is FileExistsError, and nothing is written. Nobody can take a line back, so a second
+    one with the same name would stay a contradiction for good.
+    """
     with locked(places.launches(name)) as log:
-        lines = log.read().splitlines()
+        written = log.read()
+        if json.dumps(entry["attempt"]).encode() in written:
+            raise FileExistsError(f"{entry['attempt']} was started already")
+        lines = written.splitlines()
         line = {**entry, "frozen sha256": series.digest(frozen), "after": sha256(lines[-1]) if lines else series.digest(frozen)}
         log.write(json.dumps(line).encode() + b"\n")
         log.flush()

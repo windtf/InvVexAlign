@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import contextlib
 import dataclasses
 import datetime
 import importlib.metadata
@@ -198,12 +199,8 @@ def changed() -> bool:
 
 def attempt(name: str, budget: str, frozen: Mapping, places: Places = USUAL, say: Callable[[str], None] = print) -> pathlib.Path:
     """One comparison from the case file to its evidence, in a new folder."""
-    while (folder := places.work / "attempts" / f"{_stamp()}-{name}-{frozen['series']}").exists():
-        time.sleep(0.1)
     solver, limits, commit = solver_here(), frozen["plan"]["budgets"][budget], _said("git", "rev-parse", "HEAD")
-    if frozen["series"] != TRIAL:
-        history.launch(frozen["series"], frozen, {"attempt": folder.name, "comparison": name, "budget": budget, "commit": commit}, places)
-    folder.mkdir(parents=True)
+    folder = _started(name, budget, frozen, commit, places)
     judge.begin(folder)
     today = series.now(frozen["series"])
     record = {
@@ -234,6 +231,19 @@ def attempt(name: str, budget: str, frozen: Mapping, places: Places = USUAL, say
     say(f"  exit status {run['exit status']} after {run['wall seconds']} s. {verdict[:150]}")
     say(f"  evidence: {folder.relative_to(ROOT) if folder.is_relative_to(ROOT) else folder}")
     return folder
+
+
+def _started(name: str, budget: str, frozen: Mapping, commit: str, places: Places) -> pathlib.Path:
+    """The new folder of an attempt, after its line among the launches. If another process took the name in this very second, the next one has another."""
+    while True:
+        folder = places.work / "attempts" / f"{_stamp()}-{name}-{frozen['series']}"
+        with contextlib.suppress(FileExistsError):
+            if not folder.exists():
+                if frozen["series"] != TRIAL:
+                    history.launch(frozen["series"], frozen, {"attempt": folder.name, "comparison": name, "budget": budget, "commit": commit}, places)
+                folder.mkdir(parents=True)
+                return folder
+        time.sleep(0.1)
 
 
 def _stamp() -> str:
