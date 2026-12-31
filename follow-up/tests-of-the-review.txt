@@ -1,0 +1,75 @@
+
+
+def trial_folder(records, attempt):
+    folder = checker.WORK / "attempts" / attempt
+    folder.mkdir()
+    for name, data in records.items():
+        (folder / name).write_bytes(data)
+    return folder
+
+
+def test_collect_preserves_published_archive_on_case_collision(small):
+    trial = "20270101T000000Z-paper_example-trial"
+    original = small / f"{trial}.tar.xz"
+    alternate = trial.replace("-trial", "-TRIAL")
+    other = small / f"{alternate}.tar.xz"
+    source = PACK.parent / "20261228T124045Z-paper_example-trial.tar.xz"
+    files = checker.unpack(source.read_bytes())
+    request = json.loads(files["request.json"])
+    request["attempt"] = trial
+    first = checker.pack(sealed({**files, "request.json": json.dumps(request).encode()}))
+    original.write_bytes(first)
+    assert said("collect") == 0
+    assert said("publish") == 0
+    assert said("check") == 0
+    assert checker.published()[trial]["state"] == "timed_out"
+    records = checker.unpack(original.read_bytes())
+    request = json.loads(records["request.json"])
+    request.update(attempt=alternate, series="TRIAL")
+    fresh = sealed({**records, "request.json": json.dumps(request).encode()})
+    assert checker.judge(fresh)["state"] == "timed_out"
+    trial_folder(fresh, alternate)
+    before = identity_files(small.parent)
+    if other.exists():
+        assert other.samefile(original)
+        try:
+            with pytest.raises(SystemExit) as stopped:
+                said("collect")
+        finally:
+            assert identity_files(small.parent) == before
+        assert alternate in str(stopped.value)
+    else:
+        assert said("collect") == 0
+        assert original.read_bytes() == first
+        assert other.read_bytes() == checker.pack(fresh)
+
+
+def test_collect_preserves_archive_created_after_scan(small, monkeypatch):
+    attempt = "20270102T000000Z-paper_example-main"
+    first = named(attempt)
+    second = named(attempt, stdout_xz=lzma.compress(LOG.replace("Equivalent: yes", "Equivalent: no").encode()))
+    assert checker.judge(checker.unpack(first))["answer"] == "equivalent"
+    assert checker.judge(checker.unpack(second))["answer"] == "not_proved"
+    pending = trial_folder(checker.unpack(second), attempt)
+    target = small / f"{attempt}.tar.xz"
+    read = checker.read_folder
+    inserted = []
+
+    def competing_writer(folder):
+        records = read(folder)
+        if folder == pending and not inserted:
+            with target.open("xb") as output:
+                output.write(first)
+            inserted.append(target)
+        return records
+
+    monkeypatch.setattr(checker, "read_folder", competing_writer)
+    before = identity_files(small.parent)
+    try:
+        with pytest.raises(SystemExit) as stopped:
+            said("collect")
+    finally:
+        assert inserted == [target]
+        assert target.read_bytes() == first
+        assert identity_files(small.parent) == {**before, target.relative_to(small.parent): first}
+    assert attempt in str(stopped.value)

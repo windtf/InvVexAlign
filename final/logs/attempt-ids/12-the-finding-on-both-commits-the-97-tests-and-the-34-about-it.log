@@ -1,3 +1,0 @@
-Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
-.venv/bin/python tools/review.py IDENTITY
-review: IDENTITY on 7c97046b 128 of 131 tests fail. Today all pass.

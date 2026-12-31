@@ -1,0 +1,3 @@
+Bitwuzla 0.11.1 is already at /home/runner/work/InvVexAlign/InvVexAlign/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python tools/review.py PRESERVE
+review: PRESERVE on e0bf1912 14 of 18 tests fail. Today all pass.

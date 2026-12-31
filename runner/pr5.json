@@ -150,5 +150,99 @@
     "python3 - <<'PYTHON'\nimport json\nfound = json.load(open('parity/attempts/ledger.json'))['summary']\nprint(found['attempted'], 'of 59 attempted:', ' '.join(found['main']))\nprint(len(found['pending']), 'pending:', ' '.join(found['pending']))\nassert found['attempted'] + len(found['pending']) == 59 and not set(found['main']) & set(found['pending'])\nPYTHON"
    ]
   ]
+ },
+ "preserve": {
+  "keep": [
+   "runs"
+  ],
+  "steps": [
+   [
+    "Install the compiler and the AArch64 emulator",
+    "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user"
+   ],
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "The two tests of the second review are in the file byte for byte as they came",
+    "python3 - <<'PYTHON'\nimport hashlib, pathlib\ntext = pathlib.Path(\"tests/test_parity_checker.py\").read_text()\nlast = \"    assert attempt in str(stopped.value)\\n\"\nstart = text.index(\"\\n\\ndef trial_folder(records, attempt):\\n\")\nend = text.index(last, start) + len(last)\nblock = text[start:end]\ndigest = hashlib.sha256(block.encode()).hexdigest()\nprint(len(block.splitlines()), \"lines, sha256\", digest)\nassert digest == \"0b7247fad813142453387f4e9d0c97e08ab5ad7ec20b9710d631e612e11f336e\"\npathlib.Path(\"runs\").mkdir(exist_ok=True)\npathlib.Path(\"runs/tests-of-the-review.txt\").write_text(block)\nPYTHON\ncat > runs/which_branch.py <<'PYTHON'\n\"\"\"Shows which branch of the first test of the review ran. For that it notes each line of the test that is executed, and changes nothing.\"\"\"\n\nimport inspect\nimport sys\n\nimport pytest\n\nNAME = \"test_collect_preserves_published_archive_on_case_collision\"\nshown = []\n\n\n@pytest.hookimpl(wrapper=True)\ndef pytest_pyfunc_call(pyfuncitem):\n    if pyfuncitem.name != NAME:\n        return (yield)\n    code, ran = pyfuncitem.function.__code__, set()\n\n    def follow(frame, event, argument):\n        if frame.f_code is code:\n            ran.add(frame.f_lineno)\n            return follow\n\n    before = sys.gettrace()\n    sys.settrace(follow)\n    try:\n        return (yield)\n    finally:\n        sys.settrace(before)\n        lines, first = inspect.getsourcelines(pyfuncitem.function)\n        start = next(number for number, line in enumerate(lines) if \"if other.exists():\" in line)\n        shown.extend(f\"{'ran' if number in ran else '   '} {number:5} {line.rstrip()}\" for number, line in enumerate(lines[start:], first + start))\n\n\ndef pytest_terminal_summary(terminalreporter):\n    terminalreporter.section(\"the end of the first test of the review: which lines ran\")\n    for line in shown:\n        terminalreporter.write_line(line)\nPYTHON"
+   ],
+   [
+    "This file system: capitals count, so the first test cannot meet the collision here",
+    "cat > runs/capitals.py <<'PYTHON'\n\"\"\"What this file system makes of two names that differ only in capitals.\"\"\"\nimport pathlib, sys\nfolder = pathlib.Path(sys.argv[1])\nfolder.mkdir(parents=True)\n(folder / \"Trial\").write_bytes(b\"first\")\nother = folder / \"TRIAL\"\nprint(folder, \"| in the folder:\", *[path.name for path in folder.iterdir()], \"| TRIAL exists:\", other.exists(), \"| it is the file of Trial:\", other.exists() and other.samefile(folder / \"Trial\"))\nPYTHON\npython3 runs/capitals.py /tmp/capitals-here\ndf --output=fstype,target /tmp | tail -1"
+   ],
+   [
+    "Before: python -m pytest -vv tests/test_parity_checker.py -k test_collect_preserves, on e0bf1912 with the block of the review. The second test has to fail",
+    ". .venv/bin/activate\ngit worktree add --quiet --detach runs/before e0bf1912f2059a83971deb7df9d860e94017d0f0da36786723a07e1b9154f7c6\ncat runs/tests-of-the-review.txt >> runs/before/tests/test_parity_checker.py\nexport PYTEST_PLUGINS=which_branch PYTHONPATH=$PWD/runs\ncd runs/before\ngit rev-parse HEAD\ngit diff --stat\nstatus=0\nPYTHONPATH=$PWD/src:$PYTHONPATH python -m pytest -vv tests/test_parity_checker.py -k test_collect_preserves --junitxml=../before.xml || status=$?\necho \"exit status $status\"\npython - <<'PYTHON' | tee ../before.txt\nimport xml.etree.ElementTree as ElementTree\nfor test in ElementTree.parse(\"../before.xml\").iter(\"testcase\"):\n    print(\"FAILED\" if test.find(\"failure\") is not None else \"ERROR\" if test.find(\"error\") is not None else \"PASSED\", test.get(\"name\"))\nPYTHON\nprintf '%s\\n' 'PASSED test_collect_preserves_published_archive_on_case_collision' 'FAILED test_collect_preserves_archive_created_after_scan' | diff ../before.txt -\ntest $status = 1"
+   ],
+   [
+    "After: the same command on this commit",
+    ". .venv/bin/activate\nexport PYTEST_PLUGINS=which_branch PYTHONPATH=$PWD/runs\ngit rev-parse HEAD\ngit status --short\npython -m pytest -vv tests/test_parity_checker.py -k test_collect_preserves --junitxml=runs/after.xml\npython - <<'PYTHON' | tee runs/after.txt\nimport xml.etree.ElementTree as ElementTree\nfor test in ElementTree.parse(\"runs/after.xml\").iter(\"testcase\"):\n    print(\"FAILED\" if test.find(\"failure\") is not None else \"ERROR\" if test.find(\"error\") is not None else \"PASSED\", test.get(\"name\"))\nPYTHON\nprintf '%s\\n' 'PASSED test_collect_preserves_published_archive_on_case_collision' 'PASSED test_collect_preserves_archive_created_after_scan' | diff runs/after.txt -"
+   ],
+   [
+    "Get the saved runs of our own tool, which the report needs",
+    "make parity-fetch"
+   ],
+   [
+    "1. The tests of the checker and of the report",
+    ". .venv/bin/activate\npython -m pytest -q tests/test_parity_checker.py tests/test_parity_report.py"
+   ],
+   [
+    "2. python parity/checker.py check",
+    ". .venv/bin/activate\npython parity/checker.py check"
+   ],
+   [
+    "3. python parity/report.py --check",
+    ". .venv/bin/activate\npython parity/report.py --check"
+   ],
+   [
+    "4. git diff --exit-code e0bf1912 HEAD -- parity/attempts parity/frozen.json parity/report.json docs/parity.md",
+    "git diff --exit-code e0bf1912f2059a83971deb7df9d860e94017d0f0da36786723a07e1b9154f7c6 HEAD -- parity/attempts parity/frozen.json parity/report.json docs/parity.md\necho \"exit status $?\"\ngit status --short -- parity docs"
+   ],
+   [
+    "The finding on both commits, with a row for each test and each parameter",
+    "make review FINDING=PRESERVE"
+   ],
+   [
+    "Nothing in the checkout has changed",
+    "git worktree remove --force runs/before\ngit status --short\ntest -z \"$(git status --porcelain)\""
+   ]
+  ]
+ },
+ "capitals": {
+  "keep": [
+   "runs"
+  ],
+  "steps": [
+   [
+    "Install the pinned packages and Bitwuzla",
+    "make setup"
+   ],
+   [
+    "The two tests of the second review are in the file byte for byte as they came",
+    "python3 - <<'PYTHON'\nimport hashlib, pathlib\ntext = pathlib.Path(\"tests/test_parity_checker.py\").read_text()\nlast = \"    assert attempt in str(stopped.value)\\n\"\nstart = text.index(\"\\n\\ndef trial_folder(records, attempt):\\n\")\nend = text.index(last, start) + len(last)\nblock = text[start:end]\ndigest = hashlib.sha256(block.encode()).hexdigest()\nprint(len(block.splitlines()), \"lines, sha256\", digest)\nassert digest == \"0b7247fad813142453387f4e9d0c97e08ab5ad7ec20b9710d631e612e11f336e\"\npathlib.Path(\"runs\").mkdir(exist_ok=True)\npathlib.Path(\"runs/tests-of-the-review.txt\").write_text(block)\nPYTHON\ncat > runs/which_branch.py <<'PYTHON'\n\"\"\"Shows which branch of the first test of the review ran. For that it notes each line of the test that is executed, and changes nothing.\"\"\"\n\nimport inspect\nimport sys\n\nimport pytest\n\nNAME = \"test_collect_preserves_published_archive_on_case_collision\"\nshown = []\n\n\n@pytest.hookimpl(wrapper=True)\ndef pytest_pyfunc_call(pyfuncitem):\n    if pyfuncitem.name != NAME:\n        return (yield)\n    code, ran = pyfuncitem.function.__code__, set()\n\n    def follow(frame, event, argument):\n        if frame.f_code is code:\n            ran.add(frame.f_lineno)\n            return follow\n\n    before = sys.gettrace()\n    sys.settrace(follow)\n    try:\n        return (yield)\n    finally:\n        sys.settrace(before)\n        lines, first = inspect.getsourcelines(pyfuncitem.function)\n        start = next(number for number, line in enumerate(lines) if \"if other.exists():\" in line)\n        shown.extend(f\"{'ran' if number in ran else '   '} {number:5} {line.rstrip()}\" for number, line in enumerate(lines[start:], first + start))\n\n\ndef pytest_terminal_summary(terminalreporter):\n    terminalreporter.section(\"the end of the first test of the review: which lines ran\")\n    for line in shown:\n        terminalreporter.write_line(line)\nPYTHON"
+   ],
+   [
+    "A file system where capitals do not count, as on a Mac: ciopfs from Ubuntu",
+    "sudo apt-get update --quiet > /dev/null 2>&1\nsudo apt-get install --yes --quiet --no-install-recommends ciopfs fuse > /dev/null 2>&1\ndpkg-query --show ciopfs\nmkdir -p /tmp/capitals/data /tmp/capitals/here\nsudo ciopfs -o use_ino,allow_other /tmp/capitals/data /tmp/capitals/here\nsudo chmod 777 /tmp/capitals/here\ngrep ciopfs /proc/mounts\ncat > runs/capitals.py <<'PYTHON'\n\"\"\"What this file system makes of two names that differ only in capitals.\"\"\"\nimport pathlib, sys\nfolder = pathlib.Path(sys.argv[1])\nfolder.mkdir(parents=True)\n(folder / \"Trial\").write_bytes(b\"first\")\nother = folder / \"TRIAL\"\nprint(folder, \"| in the folder:\", *[path.name for path in folder.iterdir()], \"| TRIAL exists:\", other.exists(), \"| it is the file of Trial:\", other.exists() and other.samefile(folder / \"Trial\"))\nPYTHON\npython3 runs/capitals.py /tmp/capitals/here/probe\npython3 runs/capitals.py /tmp/capitals/usual"
+   ],
+   [
+    "Before: the two tests of the review on e0bf1912, with their folders on this file system. Both have to fail",
+    ". .venv/bin/activate\ngit worktree add --quiet --detach runs/before e0bf1912f2059a83971deb7df9d860e94017d0f0da36786723a07e1b9154f7c6\ncat runs/tests-of-the-review.txt >> runs/before/tests/test_parity_checker.py\nexport PYTEST_PLUGINS=which_branch PYTHONPATH=$PWD/runs\ncd runs/before\ngit rev-parse HEAD\ngit diff --stat\nstatus=0\nPYTHONPATH=$PWD/src:$PYTHONPATH python -m pytest -vv tests/test_parity_checker.py -k test_collect_preserves --junitxml=../before.xml --basetemp=/tmp/capitals/here/before || status=$?\necho \"exit status $status\"\npython - <<'PYTHON' | tee ../before.txt\nimport xml.etree.ElementTree as ElementTree\nfor test in ElementTree.parse(\"../before.xml\").iter(\"testcase\"):\n    print(\"FAILED\" if test.find(\"failure\") is not None else \"ERROR\" if test.find(\"error\") is not None else \"PASSED\", test.get(\"name\"))\nPYTHON\nprintf '%s\\n' 'FAILED test_collect_preserves_published_archive_on_case_collision' 'FAILED test_collect_preserves_archive_created_after_scan' | diff ../before.txt -\ntest $status = 1"
+   ],
+   [
+    "After: the same on this commit",
+    ". .venv/bin/activate\nexport PYTEST_PLUGINS=which_branch PYTHONPATH=$PWD/runs\ngit rev-parse HEAD\ngit status --short\npython -m pytest -vv tests/test_parity_checker.py -k test_collect_preserves --junitxml=runs/after.xml --basetemp=/tmp/capitals/here/after\npython - <<'PYTHON' | tee runs/after.txt\nimport xml.etree.ElementTree as ElementTree\nfor test in ElementTree.parse(\"runs/after.xml\").iter(\"testcase\"):\n    print(\"FAILED\" if test.find(\"failure\") is not None else \"ERROR\" if test.find(\"error\") is not None else \"PASSED\", test.get(\"name\"))\nPYTHON\nprintf '%s\\n' 'PASSED test_collect_preserves_published_archive_on_case_collision' 'PASSED test_collect_preserves_archive_created_after_scan' | diff runs/after.txt -"
+   ],
+   [
+    "All tests of the checker on this commit, with their folders on this file system",
+    ". .venv/bin/activate\npython -m pytest -q tests/test_parity_checker.py --basetemp=/tmp/capitals/here/all --junitxml=runs/all.xml"
+   ],
+   [
+    "Nothing in the checkout has changed",
+    "git worktree remove --force runs/before\ngit status --short\ntest -z \"$(git status --porcelain)\""
+   ]
+  ]
  }
 }

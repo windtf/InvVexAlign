@@ -1,0 +1,85 @@
+{
+ "job": "capitals",
+ "started": "2026-12-31T01:53:47.477Z",
+ "ended": "2026-12-31T01:57:40.181Z",
+ "passed": true,
+ "failed steps": [],
+ "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+ "checkout": {
+  "commit": "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06",
+  "changed files before the first step": [],
+  "changed files after the last step": []
+ },
+ "steps": [
+  {
+   "step": "Install the pinned packages and Bitwuzla",
+   "in the workflow": false,
+   "script": "make setup",
+   "started": "2026-12-31T01:53:53.483Z",
+   "exit status": 0,
+   "seconds": 29.6,
+   "log": "logs/capitals/01-install-the-pinned-packages-and-bitwuzla.log",
+   "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+  },
+  {
+   "step": "The two tests of the second review are in the file byte for byte as they came",
+   "in the workflow": false,
+   "script": "python3 - <<'PYTHON'\nimport hashlib, pathlib\ntext = pathlib.Path(\"tests/test_parity_checker.py\").read_text()\nlast = \"    assert attempt in str(stopped.value)\\n\"\nstart = text.index(\"\\n\\ndef trial_folder(records, attempt):\\n\")\nend = text.index(last, start) + len(last)\nblock = text[start:end]\ndigest = hashlib.sha256(block.encode()).hexdigest()\nprint(len(block.splitlines()), \"lines, sha256\", digest)\nassert digest == \"0b7247fad813142453387f4e9d0c97e08ab5ad7ec20b9710d631e612e11f336e\"\npathlib.Path(\"runs\").mkdir(exist_ok=True)\npathlib.Path(\"runs/tests-of-the-review.txt\").write_text(block)\nPYTHON\ncat > runs/which_branch.py <<'PYTHON'\n\"\"\"Shows which branch of the first test of the review ran. For that it notes each line of the test that is executed, and changes nothing.\"\"\"\n\nimport inspect\nimport sys\n\nimport pytest\n\nNAME = \"test_collect_preserves_published_archive_on_case_collision\"\nshown = []\n\n\n@pytest.hookimpl(wrapper=True)\ndef pytest_pyfunc_call(pyfuncitem):\n    if pyfuncitem.name != NAME:\n        return (yield)\n    code, ran = pyfuncitem.function.__code__, set()\n\n    def follow(frame, event, argument):\n        if frame.f_code is code:\n            ran.add(frame.f_lineno)\n            return follow\n\n    before = sys.gettrace()\n    sys.settrace(follow)\n    try:\n        return (yield)\n    finally:\n        sys.settrace(before)\n        lines, first = inspect.getsourcelines(pyfuncitem.function)\n        start = next(number for number, line in enumerate(lines) if \"if other.exists():\" in line)\n        shown.extend(f\"{'ran' if number in ran else '   '} {number:5} {line.rstrip()}\" for number, line in enumerate(lines[start:], first + start))\n\n\ndef pytest_terminal_summary(terminalreporter):\n    terminalreporter.section(\"the end of the first test of the review: which lines ran\")\n    for line in shown:\n        terminalreporter.write_line(line)\nPYTHON",
+   "started": "2026-12-31T01:54:23.180Z",
+   "exit status": 0,
+   "seconds": 0.1,
+   "log": "logs/capitals/02-the-two-tests-of-the-second-review-are-in-the-file-byte-for-.log",
+   "sha256": "ef60199bc13aeb9b02878d25a4a26bbc57d77653e4bebe7296ff7127c85ca1e4"
+  },
+  {
+   "step": "A file system where capitals do not count, as on a Mac: ciopfs from Ubuntu",
+   "in the workflow": false,
+   "script": "sudo apt-get update --quiet > /dev/null 2>&1\nsudo apt-get install --yes --quiet --no-install-recommends ciopfs fuse > /dev/null 2>&1\ndpkg-query --show ciopfs\nmkdir -p /tmp/capitals/data /tmp/capitals/here\nsudo ciopfs -o use_ino,allow_other /tmp/capitals/data /tmp/capitals/here\nsudo chmod 777 /tmp/capitals/here\ngrep ciopfs /proc/mounts\ncat > runs/capitals.py <<'PYTHON'\n\"\"\"What this file system makes of two names that differ only in capitals.\"\"\"\nimport pathlib, sys\nfolder = pathlib.Path(sys.argv[1])\nfolder.mkdir(parents=True)\n(folder / \"Trial\").write_bytes(b\"first\")\nother = folder / \"TRIAL\"\nprint(folder, \"| in the folder:\", *[path.name for path in folder.iterdir()], \"| TRIAL exists:\", other.exists(), \"| it is the file of Trial:\", other.exists() and other.samefile(folder / \"Trial\"))\nPYTHON\npython3 runs/capitals.py /tmp/capitals/here/probe\npython3 runs/capitals.py /tmp/capitals/usual",
+   "started": "2026-12-31T01:54:23.341Z",
+   "exit status": 0,
+   "seconds": 6.7,
+   "log": "logs/capitals/03-a-file-system-where-capitals-do-not-count-as-on-a-mac-ciopfs.log",
+   "sha256": "5cce2e959a20caba1179403c285cdc067cd4922d4436d33fd742e2c586c168dd"
+  },
+  {
+   "step": "Before: the two tests of the review on e0bf1912, with their folders on this file system. Both have to fail",
+   "in the workflow": false,
+   "script": ". .venv/bin/activate\ngit worktree add --quiet --detach runs/before e0bf1912f2059a83971deb7df9d860e94017d0f0da36786723a07e1b9154f7c6\ncat runs/tests-of-the-review.txt >> runs/before/tests/test_parity_checker.py\nexport PYTEST_PLUGINS=which_branch PYTHONPATH=$PWD/runs\ncd runs/before\ngit rev-parse HEAD\ngit diff --stat\nstatus=0\nPYTHONPATH=$PWD/src:$PYTHONPATH python -m pytest -vv tests/test_parity_checker.py -k test_collect_preserves --junitxml=../before.xml --basetemp=/tmp/capitals/here/before || status=$?\necho \"exit status $status\"\npython - <<'PYTHON' | tee ../before.txt\nimport xml.etree.ElementTree as ElementTree\nfor test in ElementTree.parse(\"../before.xml\").iter(\"testcase\"):\n    print(\"FAILED\" if test.find(\"failure\") is not None else \"ERROR\" if test.find(\"error\") is not None else \"PASSED\", test.get(\"name\"))\nPYTHON\nprintf '%s\\n' 'FAILED test_collect_preserves_published_archive_on_case_collision' 'FAILED test_collect_preserves_archive_created_after_scan' | diff ../before.txt -\ntest $status = 1",
+   "started": "2026-12-31T01:54:30.134Z",
+   "exit status": 0,
+   "seconds": 129.3,
+   "log": "logs/capitals/04-before-the-two-tests-of-the-review-on-e0bf1912-with-their-fo.log",
+   "sha256": "03f520bbbca427856c5e84c2cd9b018c71a0f27e5c561d887a92c15386d963cc"
+  },
+  {
+   "step": "After: the same on this commit",
+   "in the workflow": false,
+   "script": ". .venv/bin/activate\nexport PYTEST_PLUGINS=which_branch PYTHONPATH=$PWD/runs\ngit rev-parse HEAD\ngit status --short\npython -m pytest -vv tests/test_parity_checker.py -k test_collect_preserves --junitxml=runs/after.xml --basetemp=/tmp/capitals/here/after\npython - <<'PYTHON' | tee runs/after.txt\nimport xml.etree.ElementTree as ElementTree\nfor test in ElementTree.parse(\"runs/after.xml\").iter(\"testcase\"):\n    print(\"FAILED\" if test.find(\"failure\") is not None else \"ERROR\" if test.find(\"error\") is not None else \"PASSED\", test.get(\"name\"))\nPYTHON\nprintf '%s\\n' 'PASSED test_collect_preserves_published_archive_on_case_collision' 'PASSED test_collect_preserves_archive_created_after_scan' | diff runs/after.txt -",
+   "started": "2026-12-31T01:56:39.570Z",
+   "exit status": 0,
+   "seconds": 2.4,
+   "log": "logs/capitals/05-after-the-same-on-this-commit.log",
+   "sha256": "ac61b522033be6912670105a6b24e555bba723055b6a44a0a3c0d0b070e3b29e"
+  },
+  {
+   "step": "All tests of the checker on this commit, with their folders on this file system",
+   "in the workflow": false,
+   "script": ". .venv/bin/activate\npython -m pytest -q tests/test_parity_checker.py --basetemp=/tmp/capitals/here/all --junitxml=runs/all.xml",
+   "started": "2026-12-31T01:56:42.094Z",
+   "exit status": 0,
+   "seconds": 57.4,
+   "log": "logs/capitals/06-all-tests-of-the-checker-on-this-commit-with-their-folders-o.log",
+   "sha256": "e0ed299bd24a598bf5bf4e7848f74129fda6c5615ccea823594ee478b426a913"
+  },
+  {
+   "step": "Nothing in the checkout has changed",
+   "in the workflow": false,
+   "script": "git worktree remove --force runs/before\ngit status --short\ntest -z \"$(git status --porcelain)\"",
+   "started": "2026-12-31T01:57:39.590Z",
+   "exit status": 0,
+   "seconds": 0.4,
+   "log": "logs/capitals/07-nothing-in-the-checkout-has-changed.log",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ]
+}

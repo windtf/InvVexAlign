@@ -1,0 +1,145 @@
+{
+ "job": "preserve",
+ "started": "2026-12-31T01:53:38.366Z",
+ "ended": "2026-12-31T02:28:04.881Z",
+ "passed": true,
+ "failed steps": [],
+ "image": "sha256:24976ce9f7b3f2a34439647c29a12a0b36e58407bcd25e318c68fc2db4b6141e",
+ "checkout": {
+  "commit": "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06",
+  "changed files before the first step": [],
+  "changed files after the last step": []
+ },
+ "steps": [
+  {
+   "step": "Install the compiler and the AArch64 emulator",
+   "in the workflow": false,
+   "script": "sudo apt-get update --quiet\nsudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user",
+   "started": "2026-12-31T01:53:44.695Z",
+   "exit status": 0,
+   "seconds": 12.8,
+   "log": "logs/preserve/01-install-the-compiler-and-the-aarch64-emulator.log",
+   "sha256": "ecb8ecb345fc74966f7930beba61a65085b7cd693f3ee29c44359503a993068c"
+  },
+  {
+   "step": "Install the pinned packages and Bitwuzla",
+   "in the workflow": false,
+   "script": "make setup",
+   "started": "2026-12-31T01:53:57.547Z",
+   "exit status": 0,
+   "seconds": 29.9,
+   "log": "logs/preserve/02-install-the-pinned-packages-and-bitwuzla.log",
+   "sha256": "327bf6c9a9be33435cec7b9fed922a111ff839e7e954152b131af0beef4be00e"
+  },
+  {
+   "step": "The two tests of the second review are in the file byte for byte as they came",
+   "in the workflow": false,
+   "script": "python3 - <<'PYTHON'\nimport hashlib, pathlib\ntext = pathlib.Path(\"tests/test_parity_checker.py\").read_text()\nlast = \"    assert attempt in str(stopped.value)\\n\"\nstart = text.index(\"\\n\\ndef trial_folder(records, attempt):\\n\")\nend = text.index(last, start) + len(last)\nblock = text[start:end]\ndigest = hashlib.sha256(block.encode()).hexdigest()\nprint(len(block.splitlines()), \"lines, sha256\", digest)\nassert digest == \"0b7247fad813142453387f4e9d0c97e08ab5ad7ec20b9710d631e612e11f336e\"\npathlib.Path(\"runs\").mkdir(exist_ok=True)\npathlib.Path(\"runs/tests-of-the-review.txt\").write_text(block)\nPYTHON\ncat > runs/which_branch.py <<'PYTHON'\n\"\"\"Shows which branch of the first test of the review ran. For that it notes each line of the test that is executed, and changes nothing.\"\"\"\n\nimport inspect\nimport sys\n\nimport pytest\n\nNAME = \"test_collect_preserves_published_archive_on_case_collision\"\nshown = []\n\n\n@pytest.hookimpl(wrapper=True)\ndef pytest_pyfunc_call(pyfuncitem):\n    if pyfuncitem.name != NAME:\n        return (yield)\n    code, ran = pyfuncitem.function.__code__, set()\n\n    def follow(frame, event, argument):\n        if frame.f_code is code:\n            ran.add(frame.f_lineno)\n            return follow\n\n    before = sys.gettrace()\n    sys.settrace(follow)\n    try:\n        return (yield)\n    finally:\n        sys.settrace(before)\n        lines, first = inspect.getsourcelines(pyfuncitem.function)\n        start = next(number for number, line in enumerate(lines) if \"if other.exists():\" in line)\n        shown.extend(f\"{'ran' if number in ran else '   '} {number:5} {line.rstrip()}\" for number, line in enumerate(lines[start:], first + start))\n\n\ndef pytest_terminal_summary(terminalreporter):\n    terminalreporter.section(\"the end of the first test of the review: which lines ran\")\n    for line in shown:\n        terminalreporter.write_line(line)\nPYTHON",
+   "started": "2026-12-31T01:54:27.520Z",
+   "exit status": 0,
+   "seconds": 0.1,
+   "log": "logs/preserve/03-the-two-tests-of-the-second-review-are-in-the-file-byte-for-.log",
+   "sha256": "ef60199bc13aeb9b02878d25a4a26bbc57d77653e4bebe7296ff7127c85ca1e4"
+  },
+  {
+   "step": "This file system: capitals count, so the first test cannot meet the collision here",
+   "in the workflow": false,
+   "script": "cat > runs/capitals.py <<'PYTHON'\n\"\"\"What this file system makes of two names that differ only in capitals.\"\"\"\nimport pathlib, sys\nfolder = pathlib.Path(sys.argv[1])\nfolder.mkdir(parents=True)\n(folder / \"Trial\").write_bytes(b\"first\")\nother = folder / \"TRIAL\"\nprint(folder, \"| in the folder:\", *[path.name for path in folder.iterdir()], \"| TRIAL exists:\", other.exists(), \"| it is the file of Trial:\", other.exists() and other.samefile(folder / \"Trial\"))\nPYTHON\npython3 runs/capitals.py /tmp/capitals-here\ndf --output=fstype,target /tmp | tail -1",
+   "started": "2026-12-31T01:54:27.668Z",
+   "exit status": 0,
+   "seconds": 0.1,
+   "log": "logs/preserve/04-this-file-system-capitals-count-so-the-first-test-cannot-mee.log",
+   "sha256": "24dca65a42a47fddc0cbed5a37d1e1a383be417ca71956e319ad0bb00ed26fe5"
+  },
+  {
+   "step": "Before: python -m pytest -vv tests/test_parity_checker.py -k test_collect_preserves, on e0bf1912 with the block of the review. The second test has to fail",
+   "in the workflow": false,
+   "script": ". .venv/bin/activate\ngit worktree add --quiet --detach runs/before e0bf1912f2059a83971deb7df9d860e94017d0f0da36786723a07e1b9154f7c6\ncat runs/tests-of-the-review.txt >> runs/before/tests/test_parity_checker.py\nexport PYTEST_PLUGINS=which_branch PYTHONPATH=$PWD/runs\ncd runs/before\ngit rev-parse HEAD\ngit diff --stat\nstatus=0\nPYTHONPATH=$PWD/src:$PYTHONPATH python -m pytest -vv tests/test_parity_checker.py -k test_collect_preserves --junitxml=../before.xml || status=$?\necho \"exit status $status\"\npython - <<'PYTHON' | tee ../before.txt\nimport xml.etree.ElementTree as ElementTree\nfor test in ElementTree.parse(\"../before.xml\").iter(\"testcase\"):\n    print(\"FAILED\" if test.find(\"failure\") is not None else \"ERROR\" if test.find(\"error\") is not None else \"PASSED\", test.get(\"name\"))\nPYTHON\nprintf '%s\\n' 'PASSED test_collect_preserves_published_archive_on_case_collision' 'FAILED test_collect_preserves_archive_created_after_scan' | diff ../before.txt -\ntest $status = 1",
+   "started": "2026-12-31T01:54:27.815Z",
+   "exit status": 0,
+   "seconds": 57.3,
+   "log": "logs/preserve/05-before-python-m-pytest-vv-tests-test-parity-checker-py-k-tes.log",
+   "sha256": "aa740e36e7287b3c47e95267295358adef8c50cd84b1815954d37c77633e0eae"
+  },
+  {
+   "step": "After: the same command on this commit",
+   "in the workflow": false,
+   "script": ". .venv/bin/activate\nexport PYTEST_PLUGINS=which_branch PYTHONPATH=$PWD/runs\ngit rev-parse HEAD\ngit status --short\npython -m pytest -vv tests/test_parity_checker.py -k test_collect_preserves --junitxml=runs/after.xml\npython - <<'PYTHON' | tee runs/after.txt\nimport xml.etree.ElementTree as ElementTree\nfor test in ElementTree.parse(\"runs/after.xml\").iter(\"testcase\"):\n    print(\"FAILED\" if test.find(\"failure\") is not None else \"ERROR\" if test.find(\"error\") is not None else \"PASSED\", test.get(\"name\"))\nPYTHON\nprintf '%s\\n' 'PASSED test_collect_preserves_published_archive_on_case_collision' 'PASSED test_collect_preserves_archive_created_after_scan' | diff runs/after.txt -",
+   "started": "2026-12-31T01:55:25.176Z",
+   "exit status": 0,
+   "seconds": 2.5,
+   "log": "logs/preserve/06-after-the-same-command-on-this-commit.log",
+   "sha256": "e248dfbb04a8e9305b87fdc1143881056e5962d651ab922262a5b7167280e7ce"
+  },
+  {
+   "step": "Get the saved runs of our own tool, which the report needs",
+   "in the workflow": false,
+   "script": "make parity-fetch",
+   "started": "2026-12-31T01:55:27.706Z",
+   "exit status": 0,
+   "seconds": 1.4,
+   "log": "logs/preserve/07-get-the-saved-runs-of-our-own-tool-which-the-report-needs.log",
+   "sha256": "e858bee5e6b9909e814a8c5e53fdd2148f0b2e96b0ddf589bf09c20c14f99301"
+  },
+  {
+   "step": "1. The tests of the checker and of the report",
+   "in the workflow": false,
+   "script": ". .venv/bin/activate\npython -m pytest -q tests/test_parity_checker.py tests/test_parity_report.py",
+   "started": "2026-12-31T01:55:29.167Z",
+   "exit status": 0,
+   "seconds": 959.7,
+   "log": "logs/preserve/08-1-the-tests-of-the-checker-and-of-the-report.log",
+   "sha256": "ef97758699219a6a56a3db981e22a8a79167c517f08ca1625c36fb50ffc13bed"
+  },
+  {
+   "step": "2. python parity/checker.py check",
+   "in the workflow": false,
+   "script": ". .venv/bin/activate\npython parity/checker.py check",
+   "started": "2026-12-31T02:11:29.094Z",
+   "exit status": 0,
+   "seconds": 9.2,
+   "log": "logs/preserve/09-2-python-parity-checker-py-check.log",
+   "sha256": "03a863bc8b1de29622050156c85f65d69f901cb1de855ec4e4363cbc3a0f2dc6"
+  },
+  {
+   "step": "3. python parity/report.py --check",
+   "in the workflow": false,
+   "script": ". .venv/bin/activate\npython parity/report.py --check",
+   "started": "2026-12-31T02:11:38.450Z",
+   "exit status": 0,
+   "seconds": 922.3,
+   "log": "logs/preserve/10-3-python-parity-report-py-check.log",
+   "sha256": "352eeef4ecf375739a5abf4edadc72c3dd20147250d7226307c5bf035f3a4208"
+  },
+  {
+   "step": "4. git diff --exit-code e0bf1912 HEAD -- parity/attempts parity/frozen.json parity/report.json docs/parity.md",
+   "in the workflow": false,
+   "script": "git diff --exit-code e0bf1912f2059a83971deb7df9d860e94017d0f0da36786723a07e1b9154f7c6 HEAD -- parity/attempts parity/frozen.json parity/report.json docs/parity.md\necho \"exit status $?\"\ngit status --short -- parity docs",
+   "started": "2026-12-31T02:27:00.770Z",
+   "exit status": 0,
+   "seconds": 0.1,
+   "log": "logs/preserve/11-4-git-diff-exit-code-e0bf1912-head-parity-attempts-parity-fr.log",
+   "sha256": "fc3c9071ae9a3277f7a5e4982cb3692914db2db517ffbd3eafb8f4f81a67c743"
+  },
+  {
+   "step": "The finding on both commits, with a row for each test and each parameter",
+   "in the workflow": false,
+   "script": "make review FINDING=PRESERVE",
+   "started": "2026-12-31T02:27:00.927Z",
+   "exit status": 0,
+   "seconds": 63.2,
+   "log": "logs/preserve/12-the-finding-on-both-commits-with-a-row-for-each-test-and-eac.log",
+   "sha256": "fba3169348b35789121225bc73dd845ef7dc034df084c0bcd248225770881d9e"
+  },
+  {
+   "step": "Nothing in the checkout has changed",
+   "in the workflow": false,
+   "script": "git worktree remove --force runs/before\ngit status --short\ntest -z \"$(git status --porcelain)\"",
+   "started": "2026-12-31T02:28:04.213Z",
+   "exit status": 0,
+   "seconds": 0.4,
+   "log": "logs/preserve/13-nothing-in-the-checkout-has-changed.log",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ]
+}
