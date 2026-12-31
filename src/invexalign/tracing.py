@@ -66,6 +66,8 @@ _SILENT = frozenset(
     "clzero enter int int1 int3 into iret iretd iretq lcall maskmovdqu maskmovq monitor monitorx popf pushf retf retfq "
     "syscall sysenter sysexit sysret vmaskmovdqu xlatb".split()
 )
+#: On AMD CPUs, hardware data watchpoints only fire on the lower 8 bytes of these 16-byte SSE loads (the upper half is unused).
+_AMD_HALF_WATCH = frozenset("psllw pslld psllq psrlw psrld psrlq psraw psrad punpcklbw punpcklwd punpckldq punpcklqdq unpcklps unpcklpd".split())
 _LONGEST = 15
 _WORD = (1 << 64) - 1
 
@@ -200,7 +202,7 @@ class _Tracer:
                 at = registers["rip"]
                 instruction = _decoded(os.pread(memory.fileno(), _LONGEST, at), at)
                 step = Step(at, instruction.size, tuple(accesses(instruction, registers)))
-                questions = _questions(step.accesses)
+                questions = _questions(step.accesses, instruction.mnemonic)
                 self.rounds = max(self.rounds, -(-len(questions) // WATCHED))
                 asked = questions[WATCHED * self.number : WATCHED * (self.number + 1)]
                 self._watch(process.pid, [(address, kind) for address, kind, _ in asked])
@@ -264,13 +266,24 @@ class _Tracer:
         self.watched = places
 
 
-def _questions(touched: Sequence[Access]) -> list[tuple[int, int, bool]]:
+@functools.cache
+def _is_amd() -> bool:
+    try:
+        with open("/proc/cpuinfo") as cpuinfo:
+            return "AuthenticAMD" in cpuinfo.read()
+    except OSError:
+        return False
+
+
+def _questions(touched: Sequence[Access], mnemonic: str = "") -> list[tuple[int, int, bool]]:
     """Which bytes to watch, for what, and whether the instruction should do it."""
+    half = _is_amd() and mnemonic in _AMD_HALF_WATCH
     found = {}
     for kind in (_TOUCH, _STORE):
         places = [range(address, address + size) for writes, address, size in touched if writes or kind == _TOUCH]
-        for _, address, size in touched:
-            for at in (address, address + size - 1, *((address - 1, address + size) if kind == _TOUCH else ())):
+        for writes, address, size in touched:
+            last = address + 7 if half and not writes and size == 16 else address + size - 1
+            for at in (address, last, *((address - 1, address + size) if kind == _TOUCH else ())):
                 found[at, kind] = any(at in place for place in places)
     return [(at, kind, expected) for (at, kind), expected in found.items()]
 

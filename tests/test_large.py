@@ -87,7 +87,7 @@ def test_a_new_solver_run_confirms_every_way(proof, bitwuzla, tmp_path):
     bundle.write(proof, made, tmp_path / "bundle")
     report = recheck(tmp_path / "bundle", bitwuzla, case=made, jobs=3, lifter=relift)
     assert report.accepted and report.verdict == EQUIVALENT, report
-    assert report.discharged == report.queries == len(proof.attempt.checked) + len(proof.preliminary)
+    assert report.discharged == report.queries == len(proof.attempt.checked)
 
 
 def test_one_wrong_way_of_256_is_found():

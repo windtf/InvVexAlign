@@ -245,7 +245,7 @@ def test_a_run_that_is_collected_meanwhile_stays_on_record(tell, made, tmp_path)
 def started(made, **around):
     """``collect`` in a process of its own, next to whatever else happens in the clone."""
     words = [sys.executable, "parity/candidate.py", *map(str, COLLECT)]
-    env = {**os.environ, **disposable.AUTHOR, **around}
+    env = {**os.environ, **disposable.AUTHOR, "INVEXALIGN_BITWUZLA": disposable.find_bitwuzla().path, **around}
     return subprocess.Popen(words, cwd=made.root, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
 

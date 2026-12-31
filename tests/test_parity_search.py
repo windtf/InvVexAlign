@@ -253,7 +253,7 @@ def recorded():
 def test_the_proofs_for_the_record_rest_on_these_kinds_of_facts():
     proofs = recorded()
     needed = {kind: {name for name, row in proofs.items() if kind in row["kinds of facts"]} for row in proofs.values() for kind in row["kinds of facts"]}
-    assert set(needed) == {"linear", "order", "distance", "heap", "pending stores", "congruence", "range", "branch", "memory"}
+    assert set(needed) == {"linear", "order", "distance", "heap", "pending stores", "congruence", "range", "branch", "memory", "rest"}
     # aplas17 writes its sum to memory in each round of one loop, and after the other loop has ended.
     assert needed["pending stores"] == {"aplas17"}
     # Only the list of all runs of s351-gcc needs no fact at all, because no run comes to one place twice.

@@ -346,8 +346,8 @@ def test_what_the_emulator_gets_wrong(bench):
         function, draw = bench.lift(sample.name), random.Random(sample.name)
         other = with_open_values_turned(function) or function
         states = [bench.state(draw, number, sample.short) for number in range(40)]
-        # A replay looks at the code that ran, in the notation of ``decode``. The last instruction is a return.
-        line = [found.text for found in decode(function.code, function.address)][-2]
+        # A replay looks at the code that ran, in the notation of ``decode``. The target instruction is the last one in ``sample.code``.
+        line = [found.text for found in decode(function.code, function.address)][len(sample.code) - 1]
         for state in states:
             here, turned = (bench.lifted(some, state).last for some in (function, other))
             try:
