@@ -1,0 +1,26 @@
+schema = 2
+name = "beyond-lzcnt-wrong"
+
+[left]
+binary = "../../fixtures/build/x86_64/beyond.so"
+sha256 = "18c040caf5db7552da9b672ebedb242ee4d080170684f775dc83905820b64f26"
+symbol = "clz64_lzcnt"
+isa = "x86_64"
+abi = "sysv"
+arguments = { X = "rdi" }
+
+[right]
+binary = "../../fixtures/build/x86_64/beyond.so"
+sha256 = "18c040caf5db7552da9b672ebedb242ee4d080170684f775dc83905820b64f26"
+symbol = "clz64_wrong"
+isa = "x86_64"
+abi = "sysv"
+arguments = { X = "rdi" }
+
+[contract]
+inputs = { X = 64 }
+returns = 64
+
+[tests]
+samples = 8
+values = { X = [0, 1, 2, 255, 65536, 4294967296] }
