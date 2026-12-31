@@ -559,3 +559,48 @@ def test_demo_requires_every_gate_script_for_a_real_run(monkeypatch, tmp_path):
     monkeypatch.setattr(demo, "ROOT", tmp_path)
     assert demo.run_step(5, "Check gates", [], {}, True)["passed"]
     assert not demo.run_step(5, "Check gates", [], {}, False)["passed"]
+
+
+def test_run_make_mutants_leaves_checkout_clean_and_valid(checkout):
+    (checkout / ".gitignore").write_text("runs/\n")
+    (checkout / "docs").mkdir()
+    (checkout / "docs/mutants.md").write_text("committed\n")
+    (checkout / "Makefile").write_text("mutants:\n\tmkdir -p $$(dirname $(or $(OUT),docs/mutants.md))\n\techo 'elapsed' > $(or $(OUT),docs/mutants.md)\n")
+    release.git("add", ".gitignore", "docs/mutants.md", "Makefile", checkout=checkout)
+    release.git("commit", "-m", "add mutants target", checkout=checkout)
+    xml = checkout / "runs/make.xml"
+    assert release.run_make(["mutants"], xml, checkout) == 0
+    assert not release.run_state(checkout)[1]
+    assert (checkout / "docs/mutants.md").read_text() == "committed\n"
+    assert (checkout / "runs/mutants.md").read_text() == "elapsed\n"
+    assert release.test_results([xml], checkout)[0] == {"make mutants": "passed"}
+
+
+def test_check_scripts_are_protected():
+    for path in ("tools/mutants.py", "tools/extras.py", "fixtures/build.py", "parity/importer.py", "parity/manifest.py"):
+        assert release.protected(path), path
+
+
+def test_dirty_checkout_after_clean_run_blocks_release(checkout, monkeypatch):
+    import types
+
+    (checkout / "notes.txt").write_text("clean\n")
+    release.git("add", "notes.txt", checkout=checkout)
+    release.git("commit", "-m", "add notes", checkout=checkout)
+    (checkout / "notes.txt").write_text("modified after test run\n")
+    pins = release.load_pins()
+    monkeypatch.setattr(release, "comparisons", lambda *a, **kw: ([], []))
+    monkeypatch.setattr(release, "prior_problems", lambda *a, **kw: [])
+    monkeypatch.setattr(release, "ledger", lambda *a, **kw: [{"id": "D01", "status": "resolved"}])
+    monkeypatch.setattr(release, "inventory_results", lambda *a, **kw: {"parity_gaps": [], "frozen_ok": True})
+    opts = types.SimpleNamespace(
+        check_policy_against="HEAD",
+        review=None,
+        series=None,
+        no_recheck=False,
+        discrepancies=None,
+        inventory_dir=None,
+    )
+    decision = release.evaluate_checkout(opts, pins, {}, set(), checkout)
+    assert not decision.passed
+    assert any("uncommitted changes" in p for p in decision.problems)

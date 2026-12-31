@@ -54,6 +54,11 @@ PROTECTED = frozenset(
         "parity/beyond.py",
         "parity/beyond/reference.json",
         "parity/further.toml",
+        "parity/importer.py",
+        "parity/manifest.py",
+        "fixtures/build.py",
+        "tools/mutants.py",
+        "tools/extras.py",
         "pyproject.toml",
         "Makefile",
     }
@@ -262,7 +267,7 @@ def run_make(targets, out, checkout=ROOT):
     commands = []
     failures = 0
     for target in targets:
-        args = ["make", target]
+        args = ["make", target, "OUT=runs/mutants.md"] if target == "mutants" else ["make", target]
         commands.append(shlex.join(args))
         status = subprocess.run(args, cwd=checkout).returncode
         case = ET.SubElement(suite, "testcase", classname="make", name=target)
@@ -669,6 +674,8 @@ def evaluate_checkout(options, pins, outcomes, known, checkout: Path = ROOT):
         inventory=inventory_results(options.inventory_dir or here / "inventory", pins),
         policy_changes=changes,
     )
+    if run_state(checkout)[1]:
+        decision.block("R", "12.2-policy", "checkout has uncommitted changes")
     for name, reason in dict.fromkeys([*issues, *prior_problems(pins, checkout)]):
         decision.block("R", name, reason)
     return decision
