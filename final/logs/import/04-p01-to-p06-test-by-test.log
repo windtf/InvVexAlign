@@ -1,0 +1,42 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0 -- /tmp/work/review2/clean/pr5c/work/import/repo/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/work/review2/clean/pr5c/work/import/repo
+configfile: pyproject.toml
+plugins: platformdirs-4.16.0, xdist-3.9.0
+collecting ... collected 32 items
+
+tests/test_parity_listing.py::test_the_unchanged_sides_agree PASSED      [  3%]
+tests/test_parity_listing.py::test_p01_all_archived_sides_are_our_code PASSED [  6%]
+tests/test_parity_listing.py::test_p02_a_constant_with_the_same_low_byte_is_another_constant PASSED [  9%]
+tests/test_parity_listing.py::test_p03_a_missing_return_is_noticed PASSED [ 12%]
+tests/test_parity_listing.py::test_p03_an_extra_instruction_in_the_listing_is_noticed PASSED [ 15%]
+tests/test_parity_listing.py::test_p03_an_extra_instruction_inside_the_symbol_is_noticed PASSED [ 18%]
+tests/test_parity_listing.py::test_p03_a_symbol_that_ends_inside_an_instruction_is_refused PASSED [ 21%]
+tests/test_parity_listing.py::test_p04_changed_code_is_noticed_whatever_the_saved_text_and_hash_say PASSED [ 25%]
+tests/test_parity_listing.py::test_p05_every_part_of_an_instruction_counts[branch destination-77e2-77e3-branch target] PASSED [ 28%]
+tests/test_parity_listing.py::test_p05_every_part_of_an_instruction_counts[register-31d2-31c9-register] PASSED [ 31%]
+tests/test_parity_listing.py::test_p05_every_part_of_an_instruction_counts[base register-0f298070106000-0f298170106000-base register] PASSED [ 34%]
+tests/test_parity_listing.py::test_p05_every_part_of_an_instruction_counts[scale-8d04fd00000000-8d04bd00000000-scale] PASSED [ 37%]
+tests/test_parity_listing.py::test_p05_every_part_of_an_instruction_counts[displacement-660f6f8080126000-660f6f8084126000-displacement] PASSED [ 40%]
+tests/test_parity_listing.py::test_p05_every_part_of_an_instruction_counts[operand width-4883c010-4083c010-width] PASSED [ 43%]
+tests/test_parity_listing.py::test_p05_every_part_of_an_instruction_counts[address of a constant-660f6f0dbae9ffff-660f6f0dcae9ffff-relative address] PASSED [ 46%]
+tests/test_parity_listing.py::test_p05_the_bytes_of_a_constant_count PASSED [ 50%]
+tests/test_parity_listing.py::test_p06_a_negative_constant_is_accepted_only_in_its_own_spelling[$0xfc] PASSED [ 53%]
+tests/test_parity_listing.py::test_p06_a_negative_constant_is_accepted_only_in_its_own_spelling[$0xfffffffb] PASSED [ 56%]
+tests/test_parity_listing.py::test_p06_a_negative_constant_is_accepted_only_in_its_own_spelling[$0x4] PASSED [ 59%]
+tests/test_parity_listing.py::test_p06_a_negative_constant_is_accepted_only_in_its_own_spelling[$0x1fffffffc] PASSED [ 62%]
+tests/test_parity_listing.py::test_p06_padding_is_accepted_only_with_all_its_bytes PASSED [ 65%]
+tests/test_parity_listing.py::test_p06_moved_code_is_accepted_only_if_everything_it_refers_to_stays PASSED [ 68%]
+tests/test_parity_listing.py::test_a_row_outside_the_notation_is_refused[movl $0x0 %eax] PASSED [ 71%]
+tests/test_parity_listing.py::test_a_row_outside_the_notation_is_refused[movl %eax, %zax] PASSED [ 75%]
+tests/test_parity_listing.py::test_a_row_outside_the_notation_is_refused[movl 0x4(%eax), %eax] PASSED [ 78%]
+tests/test_parity_listing.py::test_a_row_outside_the_notation_is_refused[frob %eax] PASSED [ 81%]
+tests/test_parity_listing.py::test_a_row_outside_the_notation_is_refused[movl $-0x4, %eax] PASSED [ 84%]
+tests/test_parity_listing.py::test_a_row_outside_the_notation_is_refused[movl 0x4(%rax,%rcx,3), %eax] PASSED [ 87%]
+tests/test_parity_listing.py::test_a_row_outside_the_notation_is_refused[movl (), %eax] PASSED [ 90%]
+tests/test_parity_listing.py::test_a_row_outside_the_notation_is_refused[jne 0x40] PASSED [ 93%]
+tests/test_parity_listing.py::test_the_image_reader_refuses_what_it_cannot_vouch_for PASSED [ 96%]
+tests/test_parity_listing.py::test_the_manifest_names_what_it_found PASSED [100%]
+
+============================== 32 passed in 2.66s ==============================

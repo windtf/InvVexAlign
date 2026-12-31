@@ -1,0 +1,26 @@
+Bitwuzla 0.11.1 is already at /tmp/work/review2/clean/pr5c/work/import/repo/.tools/bitwuzla/bin/bitwuzla
+.venv/bin/python parity/frozen.py
+frozen: 14 pinned files, 2 revisions, 9 inventories, 0 problems
+.venv/bin/python parity/importer.py --check
+importer: 84 files, 0 differ
+.venv/bin/python parity/rebuild.py --check
+build: 17 files, 0 differ
+.venv/bin/python parity/contracts.py --check
+contracts: 59 commands compared with the authors' scripts, 0 differences
+.venv/bin/python parity/states.py --check
+states: tsvc.json has 128 states, as before
+.venv/bin/python parity/cases.py --check
+cases: 64 files, 0 differ
+.venv/bin/python parity/transfer.py --check
+transfer: 59 of 59 claims carry over, 236 questions
+.venv/bin/python parity/manifest.py --check
+manifest: 59 cases, 114 sides compared with archived listings, 118 with the reference's inputs, 0 problems
+.venv/bin/python parity/erratum.py check
+erratum: version 2226da8 on the same pair: Equivalent: yes
+erratum: version 2226da8 on the wrong pair: Equivalent: yes
+erratum: version 2e7707b on the same pair: Equivalent: yes
+erratum: version 2e7707b on the wrong pair: Equivalent: no
+.venv/bin/python -m pytest tests/test_parity_listing.py tests/test_parity_contracts.py tests/test_parity.py
+........................................................................ [ 50%]
+.......................................................................  [100%]
+143 passed in 1086.95s (0:18:06)

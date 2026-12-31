@@ -1,0 +1,86 @@
+67624afba7a02215a1eff90d69faf0d742793b0a52d82bed22b23f895b264e7c  parity/attempts/candidate/m4.json
+candidate: the ledger of the series m4 has 64 attempts, and 0 of them are new
+candidate: 64 of 64 comparisons that were asked for are settled
+collect exit 0
+67624afba7a02215a1eff90d69faf0d742793b0a52d82bed22b23f895b264e7c  parity/attempts/candidate/m4.json
+candidate: the series m4, published in commit 68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65: 64 comparisons asked for, 64 attempts known
+  1fc795b7074829d793c85ef4d773c9b99dfbcff40aacfb37029fcd0400f56a5e  parity/series/m4.json
+  d9508740fb6abec49f5bc691b7a0240bc48d6bf3414055b778f1d8f23e7f1977  parity/published/m4.json
+  67624afba7a02215a1eff90d69faf0d742793b0a52d82bed22b23f895b264e7c  parity/attempts/candidate/m4.json
+  run by the tool with the source e63bf2e7ea28, checked by the one with 6211c42835b4 and the rules 8a503105175d
+  20261229T145727Z-s000-gcc-wrong-lane-m4: finished, DIFFERENT
+  20261229T145737Z-s000-gcc-m4: finished, EQUIVALENT
+  20261229T145749Z-paper_example-m4: finished, EQUIVALENT
+  20261229T145825Z-strlen-m4: finished, EQUIVALENT
+  20261229T145839Z-aplas17-m4: finished, EQUIVALENT
+  20261229T145904Z-s000-llvm-m4: finished, EQUIVALENT
+  20261229T145915Z-s1112-gcc-m4: finished, EQUIVALENT
+  20261229T145927Z-s1112-llvm-m4: finished, EQUIVALENT
+  20261229T145938Z-s112-gcc-m4: finished, EQUIVALENT
+  20261229T145953Z-s112-llvm-m4: finished, EQUIVALENT
+  20261229T150012Z-s121-gcc-m4: finished, EQUIVALENT
+  20261229T150025Z-s121-llvm-m4: finished, EQUIVALENT
+  20261229T150038Z-s1221-gcc-m4: finished, EQUIVALENT
+  20261229T150049Z-s1221-llvm-m4: finished, EQUIVALENT
+  20261229T150100Z-s122-gcc-m4: finished, EQUIVALENT
+  20261229T150115Z-s122-llvm-m4: finished, EQUIVALENT
+  20261229T150132Z-s1251-gcc-m4: finished, EQUIVALENT
+  20261229T150147Z-s1251-llvm-m4: finished, EQUIVALENT
+  20261229T150206Z-s127-gcc-m4: finished, EQUIVALENT
+  20261229T150221Z-s127-llvm-m4: finished, EQUIVALENT
+  20261229T150237Z-s1281-gcc-m4: finished, EQUIVALENT
+  20261229T150255Z-s1281-llvm-m4: finished, EQUIVALENT
+  20261229T150313Z-s1351-gcc-m4: finished, EQUIVALENT
+  20261229T150326Z-s1351-llvm-m4: finished, EQUIVALENT
+  20261229T150341Z-s162-gcc-m4: finished, EQUIVALENT
+  20261229T150353Z-s162-llvm-m4: finished, EQUIVALENT
+  20261229T150407Z-s173-gcc-m4: finished, EQUIVALENT
+  20261229T150418Z-s173-llvm-m4: finished, EQUIVALENT
+  20261229T150430Z-s176-gcc-m4: finished, EQUIVALENT
+  20261229T150535Z-s176-llvm-m4: finished, EQUIVALENT
+  20261229T150608Z-s2244-gcc-m4: finished, EQUIVALENT
+  20261229T150622Z-s2244-llvm-m4: finished, EQUIVALENT
+  20261229T150641Z-s243-gcc-m4: finished, EQUIVALENT
+  20261229T150707Z-s243-llvm-m4: finished, EQUIVALENT
+  20261229T150725Z-s251-gcc-m4: finished, EQUIVALENT
+  20261229T150739Z-s251-llvm-m4: finished, EQUIVALENT
+  20261229T150752Z-s3251-gcc-m4: finished, EQUIVALENT
+  20261229T150814Z-s3251-llvm-m4: finished, EQUIVALENT
+  20261229T150842Z-s351-gcc-m4: finished, EQUIVALENT
+  20261229T151217Z-s351-llvm-m4: finished, EQUIVALENT
+  20261229T151228Z-s452-gcc-m4: finished, EQUIVALENT
+  20261229T151242Z-s452-llvm-m4: finished, EQUIVALENT
+  20261229T151303Z-s453-gcc-m4: finished, EQUIVALENT
+  20261229T151315Z-s453-llvm-m4: finished, EQUIVALENT
+  20261229T151334Z-sum1d-gcc-m4: finished, EQUIVALENT
+  20261229T151344Z-sum1d-llvm-m4: finished, EQUIVALENT
+  20261229T151354Z-vdotr-gcc-m4: finished, EQUIVALENT
+  20261229T151404Z-vdotr-llvm-m4: finished, EQUIVALENT
+  20261229T151414Z-vpvpv-gcc-m4: finished, EQUIVALENT
+  20261229T151426Z-vpvpv-llvm-m4: finished, EQUIVALENT
+  20261229T151437Z-vpv-gcc-m4: finished, EQUIVALENT
+  20261229T151447Z-vpv-llvm-m4: finished, EQUIVALENT
+  20261229T151458Z-vpvts-gcc-m4: finished, EQUIVALENT
+  20261229T151510Z-vpvts-llvm-m4: finished, EQUIVALENT
+  20261229T151522Z-vpvtv-gcc-m4: finished, EQUIVALENT
+  20261229T151533Z-vpvtv-llvm-m4: finished, EQUIVALENT
+  20261229T151545Z-vtv-gcc-m4: finished, EQUIVALENT
+  20261229T151557Z-vtv-llvm-m4: finished, EQUIVALENT
+  20261229T151607Z-vtvtv-gcc-m4: finished, EQUIVALENT
+  20261229T151618Z-vtvtv-llvm-m4: finished, EQUIVALENT
+  20261229T151633Z-vdotr-gcc-sum-m4: finished, EQUIVALENT
+  20261229T151644Z-vdotr-gcc-wrong-sum-m4: finished, DIFFERENT
+  20261229T151649Z-vdotr-llvm-sum-m4: finished, EQUIVALENT
+  20261229T151659Z-vdotr-llvm-wrong-sum-m4: finished, DIFFERENT
+candidate: 64 of 64 attempts of the series m4 were judged afresh: 61 proofs, 3 differences, 0 without an answer, 0 rejected
+candidate: of 64 comparisons that were asked for, 64 have an outcome that was checked just now
+candidate: 64 of 64 comparisons are settled, and there are 0 problems
+check exit 0
+ M parity/validated/m3-8a503105175d.json
+ M parity/validated/m3b-8a503105175d.json
+ M parity/validated/m3c-8a503105175d.json
+ M parity/validated/m3d-8a503105175d.json
+ M parity/validated/m3e-8a503105175d.json
+ M parity/validated/m4-8a503105175d.json
+ M parity/validated/m4b-8a503105175d.json
+ M parity/validated/m4c-8a503105175d.json
