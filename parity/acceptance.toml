@@ -1855,6 +1855,13 @@ checks = [
     "tests/test_parity_checker.py::test_an_archive_that_does_not_say_which_launch_it_is_of_stops_everything",
     "tests/test_parity_checker.py::test_what_a_file_about_the_launches_says_twice_it_does_not_say",
     "tests/test_parity_checker.py::test_sets_of_archives_at_random",
+    "tests/test_parity_checker.py::test_collect_preserves_published_archive_on_case_collision",
+    "tests/test_parity_checker.py::test_collect_preserves_archive_created_after_scan",
+    "tests/test_parity_checker.py::test_a_place_that_is_taken_stays_as_it_is",
+    "tests/test_parity_checker.py::test_somebody_takes_the_place_at_the_very_last_moment",
+    "tests/test_parity_checker.py::test_several_collect_at_once_and_one_gets_the_place",
+    "tests/test_parity_checker.py::test_a_write_that_is_cut_off_is_no_pack",
+    "tests/test_parity_checker.py::test_a_folder_that_contradicts_its_pack_stops_every_collect",
 ]
 
 [conditions."12.2-evaluator"]
