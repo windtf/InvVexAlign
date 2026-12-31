@@ -11,10 +11,13 @@ was out of time after a second, and one with the answer DIFFERENT. The archives 
 not by the tool. Nothing from here goes into a score.
 """
 
+import dataclasses
 import io
 import json
+import os
 import pathlib
 import shutil
+import signal
 import subprocess
 import sys
 import tarfile
@@ -138,7 +141,7 @@ def test_a_place_that_is_taken_stays_as_it_is(tell, made, what):
 
 
 def test_when_the_place_is_free_again_both_runs_are_collected(tell, made):
-    """The control. The other archive goes, and nothing else has to be mended."""
+    """The way out. The other archive goes, and nothing else has to be mended."""
     early, late = waiting(made)
     path = made.root / LEDGERS / f"{late}.tar.xz"
     path.write_bytes(another_answer(made, early, late))
@@ -175,7 +178,7 @@ def spied(made, other, one):
     path = f"{made.root / 'src'}:{made.root / 'tests' / 'spying'}"
     around = {"PYTHONPATH": path, "INVEXALIGN_STOP": f"taking {one}.tar.xz", "INVEXALIGN_OTHER": str(other)}
     done = made.do(sys.executable, "parity/candidate.py", *COLLECT, **around)
-    return disposable.dataclasses.replace(done, command=done.command.replace(path, "src:tests/spying").replace(str(other), "OTHER"))
+    return dataclasses.replace(done, command=done.command.replace(path, "src:tests/spying").replace(str(other), "OTHER"))
 
 
 def test_somebody_else_has_packed_the_same_run_at_the_last_moment(tell, made, tmp_path):
@@ -208,15 +211,42 @@ def test_after_a_stop_the_archives_that_are_there_stay(tell, made):
 def test_two_collect_at_once_and_agree(tell, made):
     """Both pack the same runs at the same time. Whoever is second takes the archive of the first."""
     early, late = waiting(made)
-    around = {**disposable.os.environ, **disposable.AUTHOR, "PYTHONPATH": str(made.root / "src")}
-    words = [sys.executable, "parity/candidate.py", *map(str, COLLECT)]
-    crew = [subprocess.Popen(words, cwd=made.root, env=around, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for _ in range(2)]
+    crew = [started(made, PYTHONPATH=str(made.root / "src")) for _ in range(2)]
     said = [one.communicate()[0] for one in crew]
     checked = made.candidate("check", "--series", SERIES)
     tell(changed="two processes collect the same runs at once", exit_status=[one.returncode for one in crew], said=[one.splitlines() for one in said])
     tell(expected="both end well, each row of the ledger names the archive that is there, and the check passes", check=checked.lines)
     assert [one.returncode for one in crew] == [0, 0] and complete(made, early, late), said
     assert checked.status == 0, checked.said
+
+
+def test_a_run_that_is_collected_meanwhile_stays_on_record(tell, made, tmp_path):
+    """One ``collect`` has read the ledger and is about to write the new one. Then another one adds a run that has just ended."""
+    early, late = waiting(made)
+    (made.root / LOCAL / late).rename(tmp_path / late)
+    path = f"{made.root / 'src'}:{made.root / 'tests' / 'spying'}"
+    slow = started(made, PYTHONPATH=path, INVEXALIGN_STOP=f"pausing {SERIES}.json")
+    assert os.WIFSTOPPED(os.waitpid(slow.pid, os.WUNTRACED)[1])
+    (tmp_path / late).rename(made.root / LOCAL / late)
+    fast = started(made, PYTHONPATH=str(made.root / "src"))
+    try:
+        said = [fast.communicate(timeout=20)[0]]
+    except subprocess.TimeoutExpired:
+        said = []  # It waits for the other one.
+    os.kill(slow.pid, signal.SIGCONT)
+    said += [one.communicate()[0] for one in ([slow] if said else [slow, fast])]
+    checked = made.candidate("check", "--series", SERIES)
+    tell(changed=f"{late} ends and is collected while another collect is about to write the ledger", said=[one.splitlines() for one in said])
+    tell(expected="both runs on record, and a check that passes", check=checked.lines, exit_status=[slow.returncode, fast.returncode, checked.status])
+    assert complete(made, early, late), f"on record are {sorted(made.rows(SERIES))}"
+    assert fast.returncode == checked.status == 0, checked.said
+
+
+def started(made, **around):
+    """``collect`` in a process of its own, next to whatever else happens in the clone."""
+    words = [sys.executable, "parity/candidate.py", *map(str, COLLECT)]
+    env = {**os.environ, **disposable.AUTHOR, **around}
+    return subprocess.Popen(words, cwd=made.root, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
 
 def test_the_clone_has_two_runs_that_wait(tell, made):

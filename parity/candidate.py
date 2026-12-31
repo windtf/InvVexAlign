@@ -521,8 +521,14 @@ def collect(name: str = PLAN["series"], places: Places = USUAL, packs: pathlib.P
     """Add the attempts of this machine to the ledger of their series, and pack them. Whatever is in the ledger stays as it is.
 
     The answer has the ledger, the attempts that are new in it, and what is still open. If any record of the past does
-    not fit, nothing is written.
+    not fit, nothing is written. Another process that collects the same series waits until this one is done. If both
+    read the old ledger, whoever writes last would take out what the other one has added.
     """
+    with history.locked(places.work / f"{name}.lock"):
+        return _collect_alone(name, places, packs, lost)
+
+
+def _collect_alone(name: str, places: Places, packs: pathlib.Path | None, lost: Sequence[str]) -> dict:
     past = history.gather(name, places)
     if wrong := [*past.problems, *(problem for entry in past.entries.values() for problem in entry.problems)]:
         raise HistoryError(f"nothing was written. {wrong[0]}")
