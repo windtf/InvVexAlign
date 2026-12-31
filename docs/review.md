@@ -1,6 +1,6 @@
 # The reviews of PRs 1 to 5
 
-The first review found nine faults, R1 to R9, and the second one found three more, R10 to R12. The third one found three records that were believed too easily, and calls them A, B and C. A follow-up found two more ways past the repair of A. They belong to row A5 of that review, so this page calls them A5. It says for each one what was wrong, what holds now, and which evidence there is. A finding has its section here once its repair is in this branch. The second review also speaks of what PR 4 adds, such as AVX, signals and packed files on another branch. So R10, R11 and R12 have a second section each, `R10-M4` to `R12-M4`, and there the old commit is the PR 4 that was reviewed. `B-CLAIM` is in no review. It turned up when we looked in PR 4 for more faults like B. `IDENTITY` and `PRESERVE` come from the two reviews of PR 5, and they are about the runs of the authors' checker. The last one, `PRESERVE-OWN`, is in no review either. It is what turned up when we looked for `PRESERVE` in the rest of the code.
+The first review found nine faults, R1 to R9, and the second one found three more, R10 to R12. The third one found three records that were believed too easily, and calls them A, B and C. A follow-up found two more ways past the repair of A. They belong to row A5 of that review, so this page calls them A5. It says for each one what was wrong, what holds now, and which evidence there is. A finding has its section here once its repair is in this branch. The second review also speaks of what PR 4 adds, such as AVX, signals and packed files on another branch. So R10, R11 and R12 have a second section each, `R10-M4` to `R12-M4`, and there the old commit is the PR 4 that was reviewed. `B-CLAIM` is in no review. It turned up when we looked in PR 4 for more faults like B. `IDENTITY` and `PRESERVE` come from the two reviews of PR 5, and they are about the runs of the authors' checker. The last three are in no review either. `PRESERVE-OWN` is what turned up when we looked for `PRESERVE` in the rest of the code. `OWN-CODE` and `MADE-UP` showed when thousands of small programs went through both checks for the first time. With each of these two, the tool could give a wrong verdict.
 
 `make review` repeats the evidence. For each finding it unpacks two commits, the one that had the fault and one with the repair. It puts the tests of the second into the first, and runs them in both. [review.toml](review.toml) names the commits, the tests and the files that the old commit needs to run them. [review.json](review.json) keeps how each test ended on the old code, with its complaint. A *control* is a genuine case that has to pass on both sides. It shows that the others fail because of the finding, and not because they cannot run there. For each test and each parameter, `runs/review/` then says what was changed and what was not, what each side did, what was expected, and which control goes with it.
 
@@ -585,3 +585,35 @@ And only one process at a time collects a series. Another one waits for it, and 
 `test_the_clone_has_two_runs_that_wait` passes on both sides and is the control: both runs are packed, and a second `collect` changes nothing. One more test is in the file and not on this list. In `test_two_collect_at_once_and_agree`, two processes start at the same moment, and on the old code chance decides whether the ledger fits the archives.
 
     make review FINDING=PRESERVE-OWN
+
+## OWN-CODE: A program that writes over its own code is proved equal
+
+**What was wrong.** A proof takes the code of a function, and the constants that it reads, for what the file says. A strict contract keeps all stores away from there, and that is a part of the proof. A historical contract says nothing about it. So the lifter has to refuse such a store, and it did, if it knew the address. But it follows an address only within a block. If a jump came between the instruction that sets the address and the one that stores there, or if the address took a detour through the stack, nobody noticed. A function that turns its own `return 1` into `return 2` before it gets there was proved equal to a function that returns 1.
+
+The full check had a hole of its own. An earlier version of the lifter began more blocks, and its evidence still counts. So the check began its blocks where the evidence has them. A border right before the store hid it, even where the lifter by itself would have refused the function. So forged evidence passed the check, and genuine evidence about some of these functions did not.
+
+**What holds now.** The lifter's own reading of the file decides what is refused, wherever the evidence begins its blocks. And if a test run stores into the code or the constants of its function, that is unsupported behaviour, and the verdict is `UNKNOWN`. A check of a saved proof runs the tests again, until every store has had its turn. So it also rejects a proof from a version that did not look.
+
+One assumption is left, and [contracts.md](contracts.md) names it: no caller hands over an address in the code.
+
+**Evidence.** Commit `aa2adef`. On `aa64ed73`, 76 of 111 tests fail. The programs are in `fixtures/src/itself.c`. They have five ways to such a store, on x86-64 and on AArch64, once with a function that writes the same 1 again and once with one that makes it a 2. In `test_there_is_no_proof`, the old code proves the 16 functions that get to the store in one of the last four ways, all under the historical contract. The other 24 rows have a strict contract, or the address right before the store, and pass on both sides. `test_a_border_in_the_evidence_hides_nothing` is about forged evidence, and the old check accepts it in all eight rows.
+
+`test_what_they_do_where_a_program_may_change_its_code` passes on both sides and is the control. In an emulator that lets a program change its code, the functions with a 2 really return 2.
+
+    make review FINDING=OWN-CODE
+
+## MADE-UP: A value that the lifted code makes up counts as confirmed
+
+**What was wrong.** The manual of x86-64 leaves a few values to the processor. It says how far the estimates of `rcpps` and `rsqrtps` may be off, but not what they are. If `bsfl` or `bsrl` finds no bit, some older processors clear the upper half of the register, and all others leave it alone. Older editions of the manual left all of that register open, and also what a shift by more than 16 gives for two registers of 16 bits. A proof takes such a value for anything at all, and that is right. But when the lifted code runs, it has to put something there. Unicorn has to do so as well, and it takes the same value. The tool took that for a confirmation by an independent engine.
+
+So it called functions `DIFFERENT` that give the same on the usual processors of today. One of them asks whether the estimate of 1/3 has all 24 bits of that number, which is never the case. Another one looks for the first bit of zero, and Unicorn does then what only the older processors did. With `--native`, the processor contradicted the other two. That kept the wrong verdict away, but it also blocked right ones.
+
+**What holds now.** Each run keeps track of what comes of a value that the lifted code has made up: registers, bytes in memory, and the way through the function. If something that the contract compares comes of one, no engine is asked, and the input stays open. Such inputs are tried last, and others can still show the difference. If the value gets lost on the way, everything counts as before.
+
+This has a price. Two functions can differ in an estimate so that only ordinary numbers show it, as with 1/x and 1/2x. No engine can confirm that, so the verdict is `UNKNOWN`.
+
+**Evidence.** Commit `d1464af`. On `aa64ed73`, 24 of 42 tests fail. The programs are in `fixtures/src/guesses.c`. In `test_functions_that_are_equal_there_are_not_called_different` there are seven pairs that give the same on this processor. The old code calls all seven `DIFFERENT`. With the processor as a third engine it finds a contradiction. The other tests that fail are about a division by zero that no processor makes, about a difference that only ordinary numbers show, and about one that a zero shows, too.
+
+Three tests pass on both sides and are controls. `test_the_emulator_makes_up_the_same_value` runs both functions of each pair in all three engines. The lifted code and Unicorn agree about the first one, and the processor gives something else, namely what the second one gives. In `test_a_value_that_gets_lost_does_no_harm`, another number takes the place of the made-up one, and the difference is confirmed. `test_equal_functions_are_still_proved` has three proofs about functions with such values.
+
+    make review FINDING=MADE-UP

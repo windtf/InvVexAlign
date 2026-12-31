@@ -556,3 +556,39 @@ take = ["tests/test_r12_places.py", "tests/disposable.py", "tests/telling.py", "
 control = [
     "tests/test_r12_places.py::test_the_clone_has_two_runs_that_wait",
 ]
+
+[OWN-CODE]
+title = "A program that writes over its own code is proved equal"
+before = "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06"
+repaired = ["aa2adef08c6eddcd5748c9d3d5c2872e43eb4dc9570c9880ed36bca82d9cc4ff"]
+tests = [
+    "tests/test_itself.py::test_what_they_do_where_a_program_may_change_its_code",
+    "tests/test_itself.py::test_there_is_no_proof",
+    "tests/test_itself.py::test_the_full_check_takes_the_genuine_evidence",
+    "tests/test_itself.py::test_a_border_in_the_evidence_hides_nothing",
+    "tests/test_itself.py::test_a_proof_from_a_version_that_did_not_look",
+]
+take = ["tests/test_itself.py", "fixtures/build/*/itself.so"]
+control = [
+    "tests/test_itself.py::test_what_they_do_where_a_program_may_change_its_code",
+]
+
+[MADE-UP]
+title = "A value that the lifted code makes up counts as confirmed"
+before = "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06"
+repaired = ["d1464afcd9d359b78d4d09c367bef4d7ad83e16aad89b3242265a93d0f72f2e3"]
+tests = [
+    "tests/test_guesses.py::test_the_emulator_makes_up_the_same_value",
+    "tests/test_guesses.py::test_functions_that_are_equal_there_are_not_called_different",
+    "tests/test_guesses.py::test_a_fault_that_comes_of_an_estimate_is_not_confirmed",
+    "tests/test_guesses.py::test_a_difference_that_only_other_numbers_show_stays_open",
+    "tests/test_guesses.py::test_a_zero_shows_that_two_functions_differ",
+    "tests/test_guesses.py::test_a_value_that_gets_lost_does_no_harm",
+    "tests/test_guesses.py::test_equal_functions_are_still_proved",
+]
+take = ["tests/test_guesses.py", "fixtures/build/*/guesses.so"]
+control = [
+    "tests/test_guesses.py::test_the_emulator_makes_up_the_same_value",
+    "tests/test_guesses.py::test_a_value_that_gets_lost_does_no_harm",
+    "tests/test_guesses.py::test_equal_functions_are_still_proved",
+]
