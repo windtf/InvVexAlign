@@ -29,6 +29,7 @@ import argparse
 import json
 import pathlib
 import sys
+from collections import Counter
 
 import acceptance
 import candidate
@@ -263,6 +264,15 @@ def _ended(run: dict) -> str:
     return ending + (f", {_time(run['wall seconds'])}" if "wall seconds" in run else "")
 
 
+def _without_an_answer(rows: list[dict]) -> list[str]:
+    """How the runs of the authors' checker ended that proved nothing, in the words of the table, the most frequent first."""
+    runs = [row["reference"] for row in rows if row["reference"]["state"] != "not_run" and row["reference"].get("answer") != "equivalent"]
+    endings = Counter(_ended({key: value for key, value in run.items() if key != "wall seconds"}) for run in runs)
+    if not endings:
+        return []
+    return [f"  How the other {len(runs)} ended: " + ", ".join(f"*{ending}* {count}" for ending, count in endings.most_common()) + "."]
+
+
 def _shown(run: dict) -> str:
     """What today's tool has to show for a comparison, in a few words."""
     if run == NOT_RUN:
@@ -310,6 +320,7 @@ def page(found: dict) -> str:
         f"  and the old proof leaves it out. Its contracts could not state the other {total - 1} at all.",
         f"- **The authors' checker, run here:** {reference['attempted']} of {total} attempted, "
         f"{len(reference['proved'])} proved, {len(reference['pending'])} pending.",
+        *_without_an_answer(found["rows"]),
         "",
         "## The six decisions",
         "",
@@ -370,7 +381,8 @@ def page(found: dict) -> str:
         "## Every launch of the authors' checker",
         "",
         "Only the series `main` counts. The *early* launches came before the limits were enforced and recorded,",
-        "and the *trial* ones tested the recording itself.",
+        "and the *trial* ones tested the recording itself. [published.json](../parity/attempts/published.json) names every",
+        "launch of this table, and `parity/frozen.json` has its digest, so none of them can go missing or change without a word.",
         "",
         *_older_contracts(found["launches"]),
         "| Launch | How it ended | Peak resident memory |",

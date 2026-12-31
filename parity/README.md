@@ -15,7 +15,7 @@ The paper [*Semantic Program Alignment for Equivalence Checking*](https://theory
 | `provenance/` | the same programs built in two other ways, to explain where they differ from the authors' | `rebuild.py` |
 | `manifest.json` | one record per comparison: both functions, their code, where it comes from, and how it agrees with the authors' evidence | `manifest.py` |
 | `checker/` | scripts that build and run the authors' checker, and the exact files that it reads | `checker.py` |
-| `attempts/` | every launch of the authors' checker, sealed, and the ledger that follows from them | `checker.py`, `success.py` |
+| `attempts/` | every launch of the authors' checker, sealed, the ledger that follows from them, and the inventory of what was published | `checker.py`, `success.py` |
 | `cases/` | the same 59 comparisons as case files of this project's tool, and five variants | `cases.py` |
 | `plan.toml`, `series/` | how this project's tool runs on them, and what each run of a series has to be | hand, frozen by `series.py` |
 | `attempts/candidate/` | the runs of this project's tool that the results rest on, and for each series a ledger and a log of what was started | `candidate.py`, `judge.py`, `history.py` |
@@ -63,9 +63,17 @@ Records can fit together and still answer another question. So a run is also hel
 
 *Equivalent: yes* is one line at the end of a log, and one line is easily copied. `success.py` reads the rest: the alignment that the log ends with, and the solver's answer to each question about it. Every edge must lead through the two programs. Every step must have its answer, given after the last change to what was known at its start. And the entry and the exit must say what the theorem says. Their tool goes on without an answer in two cases, after an error of its solver, and when one fact takes the place of another that failed. Such steps are counted and shown in the report.
 
+A pile of sealed runs cannot say which ones are missing. So `attempts/published.json` names each launch that was published, with its outcome and the digest of its record, and `frozen.json` has the digest of that file. A launch that is gone or changed stops every command of `checker.py`, and the report as well. One that turns up later with an earlier time never comes before a published one. `checker.py publish` adds new launches at the end, and it changes nothing else.
+
+Every archive also says which launch it is of, in the request that it holds. `checker.py` goes by that name, and not by the name of the file. If two archives are of one launch, nobody can tell which of them is right, even if the list agrees with one. Then `checker.py` collects, checks, publishes and launches nothing, and there is no report. The message has the name of the launch and of each file. The same happens if a file is not called exactly after its launch, or if its archive does not say which launch it is of. All this comes before anything is counted, compared, launched or written. A second launch of the same comparison has a name of its own. So it stays beside the first one, and the first one still counts.
+
+Nothing ever writes over an archive. `checker.py collect` makes each new one in a way that the file system refuses if anything is at its place. So it does not matter who took the place, or when, or whether capitals count on this machine. Then `collect` stops, names the launch, and leaves everything that is there as it is. If a launch has its archive already, its folder on this machine has to say the same. If it says something else, `collect` stops as well, each time, until somebody has found out which of the two is right.
+
 A crash is reported with its signal. If the process was close to its memory limit, the report says so, but the limit is then only a guess.
 
 The series `main` has one core, one hour and 12,000,000 KiB of address space. Other limits go into other series, which never count for the main one.
+
+All 59 comparisons have run in it, and `docs/parity.md` says how each run ended. A run without an answer says nothing about what their tool can prove. The authors let a pool of cloud machines check the steps of a proof, with two solvers and two ways to model memory (section 5.1 of the paper). Here one core has an hour for everything. What the paper reports is in the column *Paper*.
 
 ## Runs of this project's tool
 

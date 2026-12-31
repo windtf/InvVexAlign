@@ -1,24 +1,8 @@
 {
   "schema": 1,
   "summary": {
-    "attempted": 44,
-    "pending": [
-      "s452-gcc",
-      "s452-llvm",
-      "s453-gcc",
-      "s453-llvm",
-      "sum1d-gcc",
-      "sum1d-llvm",
-      "vdotr-gcc",
-      "vdotr-llvm",
-      "vpvpv-llvm",
-      "vpv-llvm",
-      "vpvts-gcc",
-      "vpvts-llvm",
-      "vpvtv-llvm",
-      "vtv-llvm",
-      "vtvtv-llvm"
-    ],
+    "attempted": 59,
+    "pending": [],
     "main": {
       "paper_example": {
         "attempt": "20261228T124103Z-paper_example-main",
@@ -215,13 +199,73 @@
         "state": "timed_out",
         "answer": null
       },
+      "s452-gcc": {
+        "attempt": "20261229T084726Z-s452-gcc-main",
+        "state": "timed_out",
+        "answer": null
+      },
+      "s452-llvm": {
+        "attempt": "20261229T094729Z-s452-llvm-main",
+        "state": "crashed",
+        "answer": null
+      },
+      "s453-gcc": {
+        "attempt": "20261229T095607Z-s453-gcc-main",
+        "state": "timed_out",
+        "answer": null
+      },
+      "s453-llvm": {
+        "attempt": "20261229T105614Z-s453-llvm-main",
+        "state": "crashed",
+        "answer": null
+      },
+      "sum1d-gcc": {
+        "attempt": "20261229T111618Z-sum1d-gcc-main",
+        "state": "crashed",
+        "answer": null
+      },
+      "sum1d-llvm": {
+        "attempt": "20261229T113139Z-sum1d-llvm-main",
+        "state": "crashed",
+        "answer": null
+      },
+      "vdotr-gcc": {
+        "attempt": "20261229T123334Z-vdotr-gcc-main",
+        "state": "timed_out",
+        "answer": null
+      },
+      "vdotr-llvm": {
+        "attempt": "20261229T142008Z-vdotr-llvm-main",
+        "state": "timed_out",
+        "answer": null
+      },
       "vpvpv-gcc": {
         "attempt": "20261228T164302Z-vpvpv-gcc-main",
         "state": "out_of_memory",
         "answer": null
       },
+      "vpvpv-llvm": {
+        "attempt": "20261229T152014Z-vpvpv-llvm-main",
+        "state": "crashed",
+        "answer": null
+      },
       "vpv-gcc": {
         "attempt": "20261228T163659Z-vpv-gcc-main",
+        "state": "crashed",
+        "answer": null
+      },
+      "vpv-llvm": {
+        "attempt": "20261229T154242Z-vpv-llvm-main",
+        "state": "crashed",
+        "answer": null
+      },
+      "vpvts-gcc": {
+        "attempt": "20261229T155827Z-vpvts-gcc-main",
+        "state": "crashed",
+        "answer": null
+      },
+      "vpvts-llvm": {
+        "attempt": "20261229T161122Z-vpvts-llvm-main",
         "state": "crashed",
         "answer": null
       },
@@ -230,13 +274,28 @@
         "state": "crashed",
         "answer": null
       },
+      "vpvtv-llvm": {
+        "attempt": "20261229T165922Z-vpvtv-llvm-main",
+        "state": "crashed",
+        "answer": null
+      },
       "vtv-gcc": {
         "attempt": "20261228T165914Z-vtv-gcc-main",
         "state": "timed_out",
         "answer": null
       },
+      "vtv-llvm": {
+        "attempt": "20261229T172011Z-vtv-llvm-main",
+        "state": "timed_out",
+        "answer": null
+      },
       "vtvtv-gcc": {
         "attempt": "20261228T175921Z-vtvtv-gcc-main",
+        "state": "crashed",
+        "answer": null
+      },
+      "vtvtv-llvm": {
+        "attempt": "20261229T182018Z-vtvtv-llvm-main",
         "state": "crashed",
         "answer": null
       }
@@ -2871,6 +2930,780 @@
       },
       "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
       "record sha256": "96bb825bf8e76ba2015805d6401a6658345769c5dcdc36e1eeaf9b3afbbd1ab6"
+    },
+    {
+      "attempt": "20261229T084726Z-s452-gcc-main",
+      "case": "s452-gcc",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "9dbe569a1aa8e51b25c31398b676f105fd6a70362b7f295ee1f75c5f43d49a18"
+      },
+      "contract today": {
+        "version": 2,
+        "sha256": "f1ff03c9fb24924acced44852ac822eee6b8cae32c9a00238ee36afe905de9ec"
+      },
+      "reworded since": [
+        "addresses"
+      ],
+      "state": "timed_out",
+      "reason": "stopped after 3600 seconds",
+      "seed": {
+        "asked": 0,
+        "used": 18446744073709551547
+      },
+      "exit status": 124,
+      "started": "2026-12-29T08:47:28.179Z",
+      "finished": "2026-12-29T09:47:28.570Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "user seconds": 101.62,
+      "system seconds": 32.11,
+      "wall seconds": 3600.0,
+      "peak resident kB": 5174572,
+      "major page faults": 50,
+      "peak address space kB, sampled": 7275188,
+      "peak resident kB, sampled": 5174572,
+      "peak swap kB, sampled": 0,
+      "inputs": {
+        "baseline/s452.s": "e8b04c9e380b123e1249d3c93159806fae31f180960f2442bc3a8ade16a1e552",
+        "gcc/s452.s": "c422ec47c25cbc14aacdc11f8763c6e578d5f96e19f81eb5fb3bcdd418070e6f",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb",
+        "rodata": "804328ea7e223d098f1b46be3be19cee6fce11b5fc14d401508a470450444a33"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "7e7e842506d738f125b2743a20179984b16d2f8018f034d112bfe1ef95aef5ff"
+    },
+    {
+      "attempt": "20261229T094729Z-s452-llvm-main",
+      "case": "s452-llvm",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "f6dbcf81818633a2ed6a0f980d5f641484091914c1526770c181d739fa979874"
+      },
+      "contract today": {
+        "version": 2,
+        "sha256": "f6687d9f8a5506a5e6eb4bbcf353b8220ccf03400f9df2f9e153e0715f8fd583"
+      },
+      "reworded since": [
+        "addresses"
+      ],
+      "state": "crashed",
+      "reason": "signal 6, at most 11,584,844 of 12,000,000 kB in use. terminate called after throwing an instance of 'z3::exception'",
+      "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+      "seed": {
+        "asked": 0,
+        "used": 18446744073709529151
+      },
+      "exit status": 134,
+      "started": "2026-12-29T09:47:31.733Z",
+      "finished": "2026-12-29T09:56:03.026Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "signal": 6,
+      "user seconds": 430.16,
+      "system seconds": 43.24,
+      "wall seconds": 511.28,
+      "peak resident kB": 11410040,
+      "major page faults": 104,
+      "peak address space kB, sampled": 11584844,
+      "peak resident kB, sampled": 11123652,
+      "peak swap kB, sampled": 0,
+      "inputs": {
+        "baseline/s452.s": "e8b04c9e380b123e1249d3c93159806fae31f180960f2442bc3a8ade16a1e552",
+        "llvm/s452.s": "43c7f5eb6326dcc5caf8674fa948c934be1a38997b410ab167c37090f9cdfe1e",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb",
+        "rodata": "804328ea7e223d098f1b46be3be19cee6fce11b5fc14d401508a470450444a33"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "e008dd614806c2e6d9e1e0ceea927b7e3f70e5ebdf963aeddaf1193990184f2e"
+    },
+    {
+      "attempt": "20261229T095607Z-s453-gcc-main",
+      "case": "s453-gcc",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "3a436fb6216044d92306d0728854c7dfff08eef09cf76697b0c7d37557799778"
+      },
+      "contract today": {
+        "version": 2,
+        "sha256": "7d2307615503e953969a75447fdc3b07a7242c708690e8411dba499e16edc6ff"
+      },
+      "reworded since": [
+        "addresses"
+      ],
+      "state": "timed_out",
+      "reason": "stopped after 3600 seconds",
+      "seed": {
+        "asked": 0,
+        "used": 18446744073709546858
+      },
+      "exit status": 124,
+      "started": "2026-12-29T09:56:09.733Z",
+      "finished": "2026-12-29T10:56:10.243Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "user seconds": 3416.33,
+      "system seconds": 29.49,
+      "wall seconds": 3600.0,
+      "peak resident kB": 8792264,
+      "major page faults": 61,
+      "peak address space kB, sampled": 8989540,
+      "peak resident kB, sampled": 8792264,
+      "peak swap kB, sampled": 0,
+      "inputs": {
+        "baseline/s453.s": "6fa4c07b54d695254ddac3fe9a8f6bb13dde0b9f32ae3a9790306198c47e98e1",
+        "gcc/s453.s": "b6fc8e84433c56c87e8c09c0964b76dae6a39d6d8881498d32a8de20fd2344c5",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb",
+        "rodata": "804328ea7e223d098f1b46be3be19cee6fce11b5fc14d401508a470450444a33"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "be811ecc1966f72b40ce2d2b9776bff25b0225ebc032687df16df939325ebb65"
+    },
+    {
+      "attempt": "20261229T105614Z-s453-llvm-main",
+      "case": "s453-llvm",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "f9bba2eaa700891a8e452d70f359e45cd92cbcde28f82b9716fce2b2b57b280c"
+      },
+      "contract today": {
+        "version": 2,
+        "sha256": "67f75b76877c5a0e60d50dbdf0305873f8faac6501c5172dcb86e636f45e40bd"
+      },
+      "reworded since": [
+        "addresses"
+      ],
+      "state": "crashed",
+      "reason": "signal 11, at most 11,809,620 of 12,000,000 kB in use.",
+      "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+      "seed": {
+        "asked": 0,
+        "used": 18446744073709551548
+      },
+      "exit status": 139,
+      "started": "2026-12-29T10:56:16.536Z",
+      "finished": "2026-12-29T11:09:20.900Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "signal": 11,
+      "user seconds": 594.85,
+      "system seconds": 151.58,
+      "wall seconds": 784.35,
+      "peak resident kB": 11809620,
+      "major page faults": 56,
+      "peak address space kB, sampled": 10230820,
+      "peak resident kB, sampled": 10041680,
+      "peak swap kB, sampled": 0,
+      "inputs": {
+        "baseline/s453.s": "6fa4c07b54d695254ddac3fe9a8f6bb13dde0b9f32ae3a9790306198c47e98e1",
+        "llvm/s453.s": "54081e6936bf9706b74e96dd25a629ba1ebe5ef75d3afa84eb428de3cca8f6ea",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb",
+        "rodata": "804328ea7e223d098f1b46be3be19cee6fce11b5fc14d401508a470450444a33"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "d35bf51afdf01c0fe0167dc173030c5ab833728e519582a9b0bf9ff6b24fde5e"
+    },
+    {
+      "attempt": "20261229T110923Z-sum1d-gcc-main",
+      "case": "sum1d-gcc",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "0c8fdf177316ab910815507578d77cdf90989d38e5f4f2673f23ed6c89fb9700"
+      },
+      "contract today": {
+        "version": 2,
+        "sha256": "951aba3e1328cba363606270477c2177779c8e0043264d510ac5e57da10fcd75"
+      },
+      "reworded since": [
+        "addresses"
+      ],
+      "state": "interrupted",
+      "reason": "the cloud machine restarted, and all its programs ended",
+      "inputs": {
+        "baseline/sum1d.s": "187687a1826dca2ab13f6f47cdb8ba0fee4cf335ab50a59210a1a5d091ead4c5",
+        "gcc/sum1d.s": "1481c7b9e3182309f5975abd09eafd41a04fdc1fd9e88dfb154327cfa884c36e",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "0c6be86bbd2498cebfd6c76c53c3e367a5f3bfbbafa007ae5f87de0ed4fd2d9e"
+    },
+    {
+      "attempt": "20261229T111618Z-sum1d-gcc-main",
+      "case": "sum1d-gcc",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "0c8fdf177316ab910815507578d77cdf90989d38e5f4f2673f23ed6c89fb9700"
+      },
+      "contract today": {
+        "version": 2,
+        "sha256": "951aba3e1328cba363606270477c2177779c8e0043264d510ac5e57da10fcd75"
+      },
+      "reworded since": [
+        "addresses"
+      ],
+      "state": "crashed",
+      "reason": "signal 11, at most 11,883,688 of 12,000,000 kB in use.",
+      "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+      "seed": {
+        "asked": 0,
+        "used": 18446744073701576514
+      },
+      "exit status": 139,
+      "started": "2026-12-29T11:16:21.223Z",
+      "finished": "2026-12-29T11:31:37.582Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "signal": 11,
+      "user seconds": 698.84,
+      "system seconds": 13.46,
+      "wall seconds": 916.35,
+      "peak resident kB": 11811112,
+      "major page faults": 164,
+      "peak address space kB, sampled": 11883688,
+      "peak resident kB, sampled": 11694808,
+      "peak swap kB, sampled": 0,
+      "inputs": {
+        "baseline/sum1d.s": "187687a1826dca2ab13f6f47cdb8ba0fee4cf335ab50a59210a1a5d091ead4c5",
+        "gcc/sum1d.s": "1481c7b9e3182309f5975abd09eafd41a04fdc1fd9e88dfb154327cfa884c36e",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "5318a0627966ce3e0971a61c1e281be059c0f3ca9bd37c916cc688d416761cfe"
+    },
+    {
+      "attempt": "20261229T113139Z-sum1d-llvm-main",
+      "case": "sum1d-llvm",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "dea1bfb245fb90db29d2ed174bd449d3e7c9915b191513498c540cdb7beb4efb"
+      },
+      "contract today": {
+        "version": 2,
+        "sha256": "1b9c288b96734a930de7db8eacd5bb03c329c631974b720b11ad0362eb77b7cb"
+      },
+      "reworded since": [
+        "addresses"
+      ],
+      "state": "crashed",
+      "reason": "signal 11, at most 11,818,272 of 12,000,000 kB in use.",
+      "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+      "seed": {
+        "asked": 0,
+        "used": 18446744073709551493
+      },
+      "exit status": 139,
+      "started": "2026-12-29T11:31:40.955Z",
+      "finished": "2026-12-29T11:43:28.707Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "signal": 11,
+      "user seconds": 342.16,
+      "system seconds": 28.07,
+      "wall seconds": 707.74,
+      "peak resident kB": 11809820,
+      "major page faults": 102,
+      "peak address space kB, sampled": 11818272,
+      "peak resident kB, sampled": 11628140,
+      "peak swap kB, sampled": 0,
+      "inputs": {
+        "baseline/sum1d.s": "187687a1826dca2ab13f6f47cdb8ba0fee4cf335ab50a59210a1a5d091ead4c5",
+        "llvm/sum1d.s": "40315ba3243c5297c2bf19f25cc2faf06fd58bda2ed70bbf1076f2260e9b459d",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "8c4ca1ebfb7fb6fbb127208a78a038c3878cfef3d2f287a02e997b11ed1a9fa0"
+    },
+    {
+      "attempt": "20261229T114332Z-vdotr-gcc-main",
+      "case": "vdotr-gcc",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "15a82100de86a1bfed6e2efe39ea3aa1f7bf38ff5d2d5edf00c008a03a10f15c"
+      },
+      "contract today": {
+        "version": 2,
+        "sha256": "2d62409775b74f06f127572c8d613d9f1f477ec95604fb7d42094ad5132c0e26"
+      },
+      "reworded since": [
+        "addresses"
+      ],
+      "state": "interrupted",
+      "reason": "the cloud machine restarted, and all its programs ended",
+      "inputs": {
+        "baseline/vdotr.s": "075c39582bced5310579339c810628e486cf80844e16ad89459d1a40fbac9eea",
+        "gcc/vdotr.s": "822e28904aa6cb42615486e75794192e1a1e447616f149c2b784e35363c150ad",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "63942a395e42494a4fde7a2f374154d7cddce61fd7a4ffcf79e9f0593507e805"
+    },
+    {
+      "attempt": "20261229T123334Z-vdotr-gcc-main",
+      "case": "vdotr-gcc",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "15a82100de86a1bfed6e2efe39ea3aa1f7bf38ff5d2d5edf00c008a03a10f15c"
+      },
+      "contract today": {
+        "version": 2,
+        "sha256": "2d62409775b74f06f127572c8d613d9f1f477ec95604fb7d42094ad5132c0e26"
+      },
+      "reworded since": [
+        "addresses"
+      ],
+      "state": "timed_out",
+      "reason": "stopped after 3600 seconds",
+      "seed": {
+        "asked": 0,
+        "used": 18446744073709551512
+      },
+      "exit status": 124,
+      "started": "2026-12-29T12:33:36.333Z",
+      "finished": "2026-12-29T13:33:36.720Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "user seconds": 3051.59,
+      "system seconds": 18.84,
+      "wall seconds": 3600.0,
+      "peak resident kB": 10170660,
+      "major page faults": 67,
+      "peak address space kB, sampled": 10362132,
+      "peak resident kB, sampled": 10170684,
+      "peak swap kB, sampled": 0,
+      "inputs": {
+        "baseline/vdotr.s": "075c39582bced5310579339c810628e486cf80844e16ad89459d1a40fbac9eea",
+        "gcc/vdotr.s": "822e28904aa6cb42615486e75794192e1a1e447616f149c2b784e35363c150ad",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "8a7c586ea2ce85a9241268e092debcb9c8804f873c253ed19bcead6909dc65f3"
+    },
+    {
+      "attempt": "20261229T133338Z-vdotr-llvm-main",
+      "case": "vdotr-llvm",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "c6d203fabb991727a4920c8b792a97e4ead3751da39136f6a1198d850979667f"
+      },
+      "contract today": {
+        "version": 2,
+        "sha256": "0577bc4f5fb44f5b8d687805b19fdd0ec65d45c3b2856b539136d17b338f0ecb"
+      },
+      "reworded since": [
+        "addresses"
+      ],
+      "state": "interrupted",
+      "reason": "the cloud machine restarted, and all its programs ended",
+      "inputs": {
+        "baseline/vdotr.s": "075c39582bced5310579339c810628e486cf80844e16ad89459d1a40fbac9eea",
+        "llvm/vdotr.s": "dba11c31847b29ae525457c4848f22b0f44568a77b5e19e8a9b58af4d774975b",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "1d16e0e8f9dafb8a760cad99ac5cb6af3ca0a22db6f4919e675f5186c0394103"
+    },
+    {
+      "attempt": "20261229T142008Z-vdotr-llvm-main",
+      "case": "vdotr-llvm",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "c6d203fabb991727a4920c8b792a97e4ead3751da39136f6a1198d850979667f"
+      },
+      "contract today": {
+        "version": 2,
+        "sha256": "0577bc4f5fb44f5b8d687805b19fdd0ec65d45c3b2856b539136d17b338f0ecb"
+      },
+      "reworded since": [
+        "addresses"
+      ],
+      "state": "timed_out",
+      "reason": "stopped after 3600 seconds",
+      "seed": {
+        "asked": 0,
+        "used": 18446744073709538060
+      },
+      "exit status": 124,
+      "started": "2026-12-29T14:20:11.485Z",
+      "finished": "2026-12-29T15:20:11.890Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "user seconds": 2015.93,
+      "system seconds": 35.56,
+      "wall seconds": 3600.0,
+      "peak resident kB": 9416716,
+      "major page faults": 68,
+      "peak address space kB, sampled": 9611308,
+      "peak resident kB, sampled": 9416852,
+      "peak swap kB, sampled": 0,
+      "inputs": {
+        "baseline/vdotr.s": "075c39582bced5310579339c810628e486cf80844e16ad89459d1a40fbac9eea",
+        "llvm/vdotr.s": "dba11c31847b29ae525457c4848f22b0f44568a77b5e19e8a9b58af4d774975b",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "ce8c269825f5c6be3dcdc3354c4204ef810633bc3c68cabef908f7615c5e6ec9"
+    },
+    {
+      "attempt": "20261229T152014Z-vpvpv-llvm-main",
+      "case": "vpvpv-llvm",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "aa7c7b3c247e2491d59baf83169ebb3b1be6487c1c603a42a7599500291e037d"
+      },
+      "contract today": {
+        "version": 2,
+        "sha256": "c3e0c16d0ce890497bfc1e601b26c0442432dccb384faed3c97551b8d804728a"
+      },
+      "reworded since": [
+        "addresses"
+      ],
+      "state": "crashed",
+      "reason": "signal 11, at most 11,812,420 of 12,000,000 kB in use.",
+      "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+      "seed": {
+        "asked": 0,
+        "used": 18446744072943512660
+      },
+      "exit status": 139,
+      "started": "2026-12-29T15:20:18.949Z",
+      "finished": "2026-12-29T15:42:41.345Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "signal": 11,
+      "user seconds": 427.01,
+      "system seconds": 46.5,
+      "wall seconds": 1342.38,
+      "peak resident kB": 11812420,
+      "major page faults": 53,
+      "peak address space kB, sampled": 11807096,
+      "peak resident kB, sampled": 11619640,
+      "peak swap kB, sampled": 0,
+      "inputs": {
+        "baseline/vpvpv.s": "afb612a785c63b78a86e3ca591380fd8f086224ea1e5d819aeced2d94ccc1a15",
+        "llvm/vpvpv.s": "44920cf21d6afd71693ea6699f9378e0fba6123c27049c9a769470645eeee593",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "b6ed0a4e60cc5988e2b3ffe2ab35b696f6c988d3e0f51a7efbfa8f3af966861e"
+    },
+    {
+      "attempt": "20261229T154242Z-vpv-llvm-main",
+      "case": "vpv-llvm",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "3cd75996cb3495f690613d221b9a2c56f656873057fd1cf08e20d7a170318209"
+      },
+      "contract today": {
+        "version": 2,
+        "sha256": "b5e888013e26450b827bfc01aa144d4f046705138a6630843c8a8e38c43873e1"
+      },
+      "reworded since": [
+        "addresses"
+      ],
+      "state": "crashed",
+      "reason": "signal 11, at most 11,811,932 of 12,000,000 kB in use.",
+      "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+      "seed": {
+        "asked": 0,
+        "used": 18446744073709546260
+      },
+      "exit status": 139,
+      "started": "2026-12-29T15:42:45.345Z",
+      "finished": "2026-12-29T15:58:26.569Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "signal": 11,
+      "user seconds": 426.34,
+      "system seconds": 28.66,
+      "wall seconds": 941.21,
+      "peak resident kB": 11811932,
+      "major page faults": 54,
+      "peak address space kB, sampled": 11809712,
+      "peak resident kB, sampled": 11621456,
+      "peak swap kB, sampled": 0,
+      "inputs": {
+        "baseline/vpv.s": "0329c0957de672dff367cd45f027b8504e0fe3545e46b5506a5db507262393c8",
+        "llvm/vpv.s": "a676d84782192d3bb7704898bb2dca47eabd44061fcab570f6e8cf85eabb09cb",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "557ecca49156abca12a3c454cb9b184196ffaeae185d278606418012810fb106"
+    },
+    {
+      "attempt": "20261229T155827Z-vpvts-gcc-main",
+      "case": "vpvts-gcc",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "0209f0f6c0ed70c0d828cc5d2aa8653c2ea85c0725f85699ea8ac18fe4820a66"
+      },
+      "contract today": {
+        "version": 2,
+        "sha256": "3fae114e653b840ab250647c1111d6f8a6bb9f3a1809a52c2c8d389b3e0c03fb"
+      },
+      "reworded since": [
+        "addresses"
+      ],
+      "state": "crashed",
+      "reason": "signal 11, at most 11,741,704 of 12,000,000 kB in use.",
+      "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+      "seed": {
+        "asked": 0,
+        "used": 18446744073709528076
+      },
+      "exit status": 139,
+      "started": "2026-12-29T15:58:30.363Z",
+      "finished": "2026-12-29T16:11:16.921Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "signal": 11,
+      "user seconds": 545.47,
+      "system seconds": 9.48,
+      "wall seconds": 766.55,
+      "peak resident kB": 11441308,
+      "major page faults": 71638,
+      "peak address space kB, sampled": 11741704,
+      "peak resident kB, sampled": 11180708,
+      "peak swap kB, sampled": 896076,
+      "inputs": {
+        "baseline/vpvts.s": "6415577adf0504d5c3d7ab00e638d348be08ac83bcad215585ac7bc5fb7c1c5f",
+        "gcc/vpvts.s": "37eabd537e6047acebca66e20f1ebfec99f737c4db24b58aeeb7f2c991833915",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "90e8120dff226f2d106c4f564499e3d1ac3818944877b1066372aa55cddf80a4"
+    },
+    {
+      "attempt": "20261229T161122Z-vpvts-llvm-main",
+      "case": "vpvts-llvm",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "3d8c8b63b7e1f0090b3c1931767fb731b805cd355c1c937a9437703bc65944f6"
+      },
+      "contract today": {
+        "version": 2,
+        "sha256": "ce949c31b905cf6a96ad30c65f834da688dee63eef2dccd18a20cdb8731af674"
+      },
+      "reworded since": [
+        "addresses"
+      ],
+      "state": "crashed",
+      "reason": "signal 11, at most 11,740,804 of 12,000,000 kB in use.",
+      "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+      "seed": {
+        "asked": 0,
+        "used": 18446744071767944478
+      },
+      "exit status": 139,
+      "started": "2026-12-29T16:11:24.948Z",
+      "finished": "2026-12-29T16:59:20.163Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "signal": 11,
+      "user seconds": 834.28,
+      "system seconds": 58.66,
+      "wall seconds": 2875.18,
+      "peak resident kB": 11511664,
+      "major page faults": 56425,
+      "peak address space kB, sampled": 11740804,
+      "peak resident kB, sampled": 11252172,
+      "peak swap kB, sampled": 710784,
+      "inputs": {
+        "baseline/vpvts.s": "6415577adf0504d5c3d7ab00e638d348be08ac83bcad215585ac7bc5fb7c1c5f",
+        "llvm/vpvts.s": "1368b5ed910101f1b228e91c572e4dea4462aa1e188cd73bf2cad686f97c31b3",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "2eb29346a5e811d673074f9400b4e7ca668e49253297378ad18af717d63e2d60"
+    },
+    {
+      "attempt": "20261229T165922Z-vpvtv-llvm-main",
+      "case": "vpvtv-llvm",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "b6530c44f2752d79e993a0792b264783c8fae79c043f81041e32e2a682749510"
+      },
+      "contract today": {
+        "version": 2,
+        "sha256": "a6ce46eb22ba17e94f364e72936258bc398195bf6cf01e23ac88cec6b296418a"
+      },
+      "reworded since": [
+        "addresses"
+      ],
+      "state": "crashed",
+      "reason": "signal 11, at most 11,833,520 of 12,000,000 kB in use.",
+      "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+      "seed": {
+        "asked": 0,
+        "used": 18446744073709547323
+      },
+      "exit status": 139,
+      "started": "2026-12-29T16:59:25.348Z",
+      "finished": "2026-12-29T17:20:10.049Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "signal": 11,
+      "user seconds": 530.07,
+      "system seconds": 26.68,
+      "wall seconds": 1244.68,
+      "peak resident kB": 11812972,
+      "major page faults": 63,
+      "peak address space kB, sampled": 11833520,
+      "peak resident kB, sampled": 11646320,
+      "peak swap kB, sampled": 0,
+      "inputs": {
+        "baseline/vpvtv.s": "ccd3f7c3f6ac5bc0fda767f2c5f24406e8212648c52bef0a75db8b9bb1905ab6",
+        "llvm/vpvtv.s": "21e69ee093588fe9bd1bf5aa98ec86596e5af7b2107e483ef4411ae40d678e6e",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "9122dccb2afd90d2a992ffdcfb15dd8813413798ed5b0dd2944ae676d230bc47"
+    },
+    {
+      "attempt": "20261229T172011Z-vtv-llvm-main",
+      "case": "vtv-llvm",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "6026ccd11fd70a0622353205345bc18a2386a14f6e71de6b8df8f87a4122cebc"
+      },
+      "contract today": {
+        "version": 2,
+        "sha256": "f9ef1804ba3c322a255b5c04d9577fccf19b4b47c01b1c1e4946b3953876b73a"
+      },
+      "reworded since": [
+        "addresses"
+      ],
+      "state": "timed_out",
+      "reason": "stopped after 3600 seconds",
+      "seed": {
+        "asked": 0,
+        "used": 18446744073709551562
+      },
+      "exit status": 124,
+      "started": "2026-12-29T17:20:14.456Z",
+      "finished": "2026-12-29T18:20:15.070Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "user seconds": 2736.85,
+      "system seconds": 28.35,
+      "wall seconds": 3600.0,
+      "peak resident kB": 9419436,
+      "major page faults": 210,
+      "peak address space kB, sampled": 9627252,
+      "peak resident kB, sampled": 9419456,
+      "peak swap kB, sampled": 0,
+      "inputs": {
+        "baseline/vtv.s": "8df16a3b246267cde963f8f8916eb10ea3961a8c20c0fd60f43ef28b0458f3c0",
+        "llvm/vtv.s": "7ccb62e74527d88649101ed019d2d76594ac9e4700c45ee9be117492d105da03",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "c7f406462965ac8375f947cab2ada903a983a306b315fce9cf0168b27584a54e"
+    },
+    {
+      "attempt": "20261229T182018Z-vtvtv-llvm-main",
+      "case": "vtvtv-llvm",
+      "series": "main",
+      "contract": {
+        "version": 1,
+        "sha256": "1144b46f3333dbf997cfba5c26ad4b6f0d88b3342115a14a7a2ba61326c30e50"
+      },
+      "contract today": {
+        "version": 2,
+        "sha256": "f51546a40f142ec94c62a3cdc9a073259a439f198ffff02423bb47c41868fb9a"
+      },
+      "reworded since": [
+        "addresses"
+      ],
+      "state": "crashed",
+      "reason": "signal 11, at most 11,774,860 of 12,000,000 kB in use.",
+      "suspected": "no memory left. It was close to its limit, and said nothing about the reason",
+      "seed": {
+        "asked": 0,
+        "used": 18446744073709551560
+      },
+      "exit status": 139,
+      "started": "2026-12-29T18:20:21.892Z",
+      "finished": "2026-12-29T18:53:16.560Z",
+      "limits": {
+        "address space kB": 12000000,
+        "seconds": 3600,
+        "core": 3
+      },
+      "signal": 11,
+      "user seconds": 445.35,
+      "system seconds": 11.67,
+      "wall seconds": 1974.64,
+      "peak resident kB": 11327788,
+      "major page faults": 3363,
+      "peak address space kB, sampled": 11774860,
+      "peak resident kB, sampled": 11327788,
+      "peak swap kB, sampled": 245264,
+      "inputs": {
+        "baseline/vtvtv.s": "b46e356a37726390777ed2de3ed90138c36539ae075786c3e61b4eb9009e0388",
+        "llvm/vtvtv.s": "6597e6d72dd201839c5eee81b1f1d010b788c53989fe71b2ff71950eedde6057",
+        "testcases/256": "ca5c56bda71985554c63afc0d47758cf516675efe9356d1deb8db96047d64cfb"
+      },
+      "identity sha256": "f4d566deb46bd89a3b6ac871a6b84bc306f52ef606096f50821e0a4242d0937e",
+      "record sha256": "9ee392464b7ac268dbcfe427cf59a9f552e00fa37ffee4cfd0d43b7c1292b306"
     }
   ]
 }

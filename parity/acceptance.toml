@@ -299,7 +299,10 @@ checks = [
 gate = "R"
 due = "M4"
 needs = "The authors' checker has a measured outcome for all 59 comparisons."
-checks = []
+checks = [
+  "tests/test_parity_checker.py::test_every_comparison_has_a_measured_run",
+  "tests/test_parity_checker.py::test_a_launch_that_was_cut_off_does_not_stand_in_for_a_run",
+]
 
 [conditions."3.4.5"]
 gate = "R"
@@ -1840,6 +1843,25 @@ checks = [
     "tests/test_parity_history.py::test_a_series_is_on_the_list_as_long_as_any_record_has_a_run_of_it",
     "tests/test_parity_candidate.py::test_a_record_names_the_version_behind_each_check",
     "tests/test_r12_elsewhere.py::test_r12_1_collecting_in_a_clean_clone_loses_none_of_the_64_runs",
+    "tests/test_parity_checker.py::test_every_launch_of_this_repository_is_published",
+    "tests/test_parity_checker.py::test_a_launch_that_was_published_cannot_go",
+    "tests/test_parity_checker.py::test_a_launch_that_was_published_cannot_change",
+    "tests/test_parity_checker.py::test_the_rules_cannot_change_how_a_published_launch_ended",
+    "tests/test_parity_checker.py::test_the_inventory_itself_has_a_pin",
+    "tests/test_parity_checker.py::test_a_launch_that_turns_up_later_does_not_come_before_a_published_one",
+    "tests/test_parity_checker.py::test_a_new_launch_is_added_and_nothing_else_changes",
+    "tests/test_parity_checker.py::test_archive_identity",
+    "tests/test_parity_checker.py::test_archive_identity_valid_retry",
+    "tests/test_parity_checker.py::test_an_archive_that_does_not_say_which_launch_it_is_of_stops_everything",
+    "tests/test_parity_checker.py::test_what_a_file_about_the_launches_says_twice_it_does_not_say",
+    "tests/test_parity_checker.py::test_sets_of_archives_at_random",
+    "tests/test_parity_checker.py::test_collect_preserves_published_archive_on_case_collision",
+    "tests/test_parity_checker.py::test_collect_preserves_archive_created_after_scan",
+    "tests/test_parity_checker.py::test_a_place_that_is_taken_stays_as_it_is",
+    "tests/test_parity_checker.py::test_somebody_takes_the_place_at_the_very_last_moment",
+    "tests/test_parity_checker.py::test_several_collect_at_once_and_one_gets_the_place",
+    "tests/test_parity_checker.py::test_a_write_that_is_cut_off_is_no_pack",
+    "tests/test_parity_checker.py::test_a_folder_that_contradicts_its_pack_stops_every_collect",
 ]
 
 [conditions."12.2-evaluator"]

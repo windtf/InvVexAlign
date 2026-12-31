@@ -1,6 +1,6 @@
-# The reviews of PRs 1 to 4
+# The reviews of PRs 1 to 5
 
-The first review found nine faults, R1 to R9, and the second one found three more, R10 to R12. The third one found three records that were believed too easily, and calls them A, B and C. A follow-up found two more ways past the repair of A. They belong to row A5 of that review, so this page calls them A5. It says for each one what was wrong, what holds now, and which evidence there is. A finding has its section here once its repair is in this branch. The second review also speaks of what PR 4 adds, such as AVX, signals and packed files on another branch. So R10, R11 and R12 have a second section each, `R10-M4` to `R12-M4`, and there the old commit is the PR 4 that was reviewed. The last fault on this page, `B-CLAIM`, is in no review. It turned up when we looked in PR 4 for more faults like B.
+The first review found nine faults, R1 to R9, and the second one found three more, R10 to R12. The third one found three records that were believed too easily, and calls them A, B and C. A follow-up found two more ways past the repair of A. They belong to row A5 of that review, so this page calls them A5. It says for each one what was wrong, what holds now, and which evidence there is. A finding has its section here once its repair is in this branch. The second review also speaks of what PR 4 adds, such as AVX, signals and packed files on another branch. So R10, R11 and R12 have a second section each, `R10-M4` to `R12-M4`, and there the old commit is the PR 4 that was reviewed. `B-CLAIM` is in no review. It turned up when we looked in PR 4 for more faults like B. The last two, `IDENTITY` and `PRESERVE`, come from the two reviews of PR 5, and they are about the runs of the authors' checker.
 
 `make review` repeats the evidence. For each finding it unpacks two commits, the one that had the fault and one with the repair. It puts the tests of the second into the first, and runs them in both. [review.toml](review.toml) names the commits, the tests and the files that the old commit needs to run them. [review.json](review.json) keeps how each test ended on the old code, with its complaint. A *control* is a genuine case that has to pass on both sides. It shows that the others fail because of the finding, and not because they cannot run there. For each test and each parameter, `runs/review/` then says what was changed and what was not, what each side did, what was expected, and which control goes with it.
 
@@ -523,3 +523,47 @@ A test also lists every file that a decision opens. Two of them hold saved answe
 **Evidence.** Commit `031d813`. On `1f89bfed`, 11 of 17 tests fail. In ten of them somebody edits the saved answer about the smaller case file, in one of two ways, and one of the five consumers gives the credit. The last one looks for the solver's answer in the record of a check, and finds none. The controls are `test_b_the_solver_says_yes_again_for_the_real_case_file`, where the same edit is about the real case file and the run counts as before, and `test_b_a_decision_reads_no_other_saved_answer`.
 
     make review FINDING=B-CLAIM
+
+## IDENTITY: Two archives of one launch, and each table counts another one
+
+**What was wrong.** Each launch of the authors' checker is sealed in an archive under `parity/attempts`. The request inside says which launch it is, but nobody compared that with the name of the file or with the other archives. So somebody could put a second archive of a published launch beside the first, with another answer and a seal that fits. The check against the published list kept the last archive of a launch. The summary and the report counted the first one. If the copy came first, every command was content, and nobody agreed: the published list said `equivalent`, and the report said `not_proved`, about one launch.
+
+**What holds now.** `ledger()` in `checker.py` opens every archive and reads which launch it is of. If two are of one launch, it stops, even if both are the same and even if neither has the right name. Then every file has to be called exactly after its launch. Only after that does anything judge, compare, count or plan, and it works with the bytes that were checked. The commands `collect`, `check`, `publish` and `run` start there, and so does the report. A second launch of the same comparison has a name of its own. It stays beside the first one, and the first one still gives the result.
+
+The fault had neighbours, and they are closed as well:
+
+- An archive can fail to name its launch, or name two. Such an archive stops everything.
+- A file that ends with `.TAR.XZ` was passed over without a word. Now it is an archive with a wrong name.
+- `collect` wrote the archives of new launches first and looked at them afterwards. Now it looks first.
+- `checker.py run` with the name of a case did not look at the archives at all.
+- If the old ledger had two rows for one launch, `collect` compared only the last one with the archives.
+- `published.json`, `ledger.json` and `frozen.json` could say something twice, and the last word won.
+
+The runs of our own tool do not have this gap. A packed file is found by the name of its attempt and by its digest, and what it holds has to be of that attempt. A second row, a second start or a second entry is refused, and `tests/test_parity_history.py` has tests for that.
+
+**Evidence.** Commit `d4259b9`. On `7c97046b`, 128 of 131 tests fail. The review came with 97 of them, and they are in the file as they came. `test_archive_identity` reads eight bad sets of archives in six ways, each with the ledger as it was and with one that fits the bad set. On the old code, 41 of these 96 work through the bad set to the end, 28 start a launch or judge the runs of our own tool, 8 write into the folder with the evidence, and 19 stop for another reason, for example because the ledger does not fit the archives. Of the others, `test_sets_of_archives_at_random` holds 250 random sets against a second opinion about which of them are sound.
+
+Three tests pass on both sides and are controls. In `test_archive_identity_valid_retry`, a second launch with a name of its own is collected and published, and the first one still counts. `test_every_launch_of_this_repository_says_its_own_name` reads the 76 archives without `checker.py`. And in `test_a_ledger_with_two_rows_of_one_launch_is_not_written_over[last]`, the wrong row happens to be the one that the old `collect` looked at.
+
+    make review FINDING=IDENTITY
+
+## PRESERVE: Collecting can write over an archive that is there already
+
+**What was wrong.** `checker.py collect` gives each launch that has ended an archive of its own. It read which names were in the folder, and then wrote an archive for each launch whose name was missing. But such a list is out of date as soon as it is made, and it has names, not files. On a Mac, a name that ends with `-trial.tar.xz` and one that ends with `-TRIAL.tar.xz` belong to one file. So the record of a second launch took the place of a published one, and the message about a wrong name came after that. And if somebody else put an archive there after the list was made, `collect` replaced it, and said that all was well.
+
+**What holds now.** The file system decides, because only the file system knows. `collect` makes each new archive with `open("xb")`. That creates a file or fails, whether a file, a link or a folder is at the place. If it fails, `collect` stops and names the launch that it could not pack. The other archive, the ledger, the published list and the frozen digests stay as they are. `collect` never opens an archive for writing a second time, and never removes one.
+
+The fault had two neighbours, and they are closed as well:
+
+- After such a stop, the next `collect` found an archive with the right name. It took this one, and did not look at the folder of this machine that says something else. Now both have to give the same row of the ledger. If they do not, `collect` stops each time, until somebody has found out which of the two is right.
+- The comparison with the old ledger came after the new archives were written. Now it comes before, and so does the one with the folders.
+
+If the disk is full, a part of an archive can stay behind, as before. It counts for nothing, because every command reads all archives first and stops at this one. The message says that the file has to go. `collect` does not remove it, because nobody can tell for sure whose file that would be.
+
+**Evidence.** Commit `9c626dd`. On `e0bf1912`, 14 of 18 tests fail. `test_collect_preserves_archive_created_after_scan` came with the review, and it is in the file as it came. In `test_a_place_that_is_taken_stays_as_it_is`, six different things turn up at the place after `collect` has looked. One of them is a second name for the file of a published launch. That is what a Mac makes of two names that differ only in capitals, so this row shows the fault of the Mac on every system. In `test_somebody_takes_the_place_at_the_very_last_moment`, the other archive appears right before the call that makes the new file, whichever call that is. A repair that only looks once more before it writes passes the test of the review, and fails this one.
+
+The four rows of `test_a_folder_that_agrees_with_its_pack_changes_nothing` pass on both sides and are controls. They collect a launch again that has its archive already. The folder is as it was, or has one file more or less, or has its request written in another way.
+
+Three more tests are in the file and not on this list. How `test_collect_preserves_published_archive_on_case_collision` from the review ends on the old code depends on the file system: it fails where capitals do not count, and passes where they do. In `test_several_collect_at_once_and_one_gets_the_place`, four processes start at the same moment. Now exactly one of them gets the place, and on the old code chance decides what they leave behind. And `test_a_write_that_is_cut_off_is_no_pack` looks at what the full disk leaves.
+
+    make review FINDING=PRESERVE
