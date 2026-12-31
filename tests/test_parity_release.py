@@ -7,6 +7,7 @@ import tomllib
 from dataclasses import replace
 
 import acceptance
+import judge
 import pytest
 import release
 
@@ -30,7 +31,24 @@ def proof(name, programs):
         "verdict": "EQUIVALENT",
         "transfer_holds": True,
         "obligations": 7,
-        "verified_checks": {name: {"accepted": True, "verdict": "EQUIVALENT", "queries": 7} for name in release.CHECKS},
+        "claims": ["equivalence"],
+        "verified_checks": {
+            name: {
+                "accepted": True,
+                "verdict": "EQUIVALENT",
+                "queries": 7,
+                "discharged": 7,
+                "open": [],
+                "replays": [],
+                "held against a case": True,
+                "lifted again": name == "from the programs",
+                "problems": [],
+                "claims": ["equivalence"],
+                "obligations": {"equivalence": {"required": 7, "discharged": 7}},
+                "lacking": {"equivalence": 0},
+            }
+            for name in release.CHECKS
+        },
     }
 
 
@@ -50,7 +68,12 @@ def control(pins):
     decision = release.evaluate(**inputs)
     assert decision.passed and decision.problems == [] and decision.offending_ids == []
     assert all(decision.gates[gate]["status"] == "PASS" for gate in acceptance.GATES)
-    assert decision.summary == {"proved": 59, "required_proved": 58, "public_proved": 20}
+    assert decision.summary == {
+        "proved": 59,
+        "required_proved": 58,
+        "public_proved": 20,
+        "pending_human_reviews": {row.id: row.review for row in pins.conditions.values() if row.review},
+    }
     return inputs
 
 
@@ -91,6 +114,7 @@ def test_a_difference_needs_independent_replay(control):
     row["verdict"] = "DIFFERENT"
     for check in row["verified_checks"].values():
         check["verdict"] = "DIFFERENT"
+    row["verified_checks"]["from the programs"]["replays"] = [{"side": side, "independent": True, "result": "agrees"} for side in ("left", "right")]
     row["independent_replay"] = True
     assert list(release.proof_problems(row)) == []
     row["independent_replay"] = False
@@ -126,9 +150,12 @@ def test_swapped_ids(control, field):
 
 
 def test_only_s351_can_be_unknown(control):
-    case(control, OPTIONAL)["verdict"] = "UNKNOWN"
+    optional = case(control, OPTIONAL)
+    optional["verdict"] = "UNKNOWN"
+    for check in optional["verified_checks"].values():
+        check["verdict"] = "UNKNOWN"
     assert release.evaluate(**control).passed
-    case(control, OPTIONAL)["verdict"] = "EQUIVALENT"
+    optional.update(proof(OPTIONAL, control["pins"].cases[OPTIONAL]))
     case(control)["verdict"] = "UNKNOWN"
     rejected(control, PUBLIC, "expected EQUIVALENT", "BC")
 
@@ -193,7 +220,7 @@ def test_open_discrepancy(control, defect):
     rejected(control, "D-1", "open discrepancy", "R")
 
 
-def test_evidence_record(tmp_path, pins, monkeypatch):
+def test_evidence_record(tmp_path, pins, monkeypatch, checkout):
     tests = ["tests/test_parity_acceptance.py::test_check" + str(i) for i in range(4)]
     monkeypatch.setattr(acceptance, "collected", lambda: set(tests))
     xml, output = tmp_path / "tests.xml", tmp_path / "evidence.json"
@@ -205,8 +232,9 @@ def test_evidence_record(tmp_path, pins, monkeypatch):
         )
         + "</testsuite>"
     )
-    revision = release.git("rev-parse", "HEAD")
-    record = release.build_evidence_record([xml], revision=revision, command="make test", out_path=output)
+    revision = release.git("rev-parse", "HEAD", checkout=checkout)
+    release.write_junit_metadata(xml, "make test", checkout)
+    record = release.build_evidence_record([xml], revision=revision, command="make test", out_path=output, checkout=checkout)
     assert json.loads(output.read_text()) == record
     rows = {row["id"]: row for row in record["conditions"]}
     assert len(rows) == len(record["conditions"]) == 171 and rows.keys() == pins.conditions.keys()
@@ -216,7 +244,8 @@ def test_evidence_record(tmp_path, pins, monkeypatch):
         assert row["gate"] == condition.gate and row["due"] == condition.due
         assert row["tests"] == list(condition.checks)
         assert row["inputs"]["junit"] == [str(xml)] and row["inputs"]["pins"]
-        assert row["expected"] == release.EXPECTED and row["location"] == str(output)
+        assert row["expected"] == release.EXPECTED and row["location"] == str(xml)
+        assert row["review"] == condition.review
         assert row["exit_status"] == int(row["seen"]["status"] != "PASS")
     seen = rows["1.1-matrix"]["seen"]
     assert [seen[key] for key in ("passed", "failed", "skipped", "missing")] == [1, 1, 1, 1]
@@ -273,6 +302,8 @@ def test_commands_explain_errors(args, message):
 
 def test_pr_traceability(pins):
     prs = json.loads((ROOT / "docs/prs.json").read_text())["prs"]
+    assert prs[8]["branch"] == "parity/gate-r-release"
+    assert "m5b to m5f" in prs[6]["scope"]
     assert [row["pr"] for row in prs] == list(range(1, 10))
     assert [row["milestone"] for row in prs] == ["M1", "M2", "M3", "M4", "M4", "M5", "M5", "M5", "M6"]
     assert {category for row in prs for category in row["categories"]} == {"import", "infrastructure", "verifier", "results"}
@@ -298,29 +329,73 @@ def test_protected_policy(control, path):
     rejected(control, path, "without external review", "R")
 
 
-def test_policy_diff_and_external_review(tmp_path, monkeypatch):
-    checkout = tmp_path / "checkout"
-    checkout.mkdir()
-    monkeypatch.setattr(release, "ROOT", checkout)
-    release.git("init", "-q")
+def checkout_at(checkout):
+    (checkout / "parity").mkdir(parents=True)
+    release.git("init", "-q", checkout=checkout)
+    (checkout / "parity/judge.py").write_text("before")
+    (checkout / "requirements.lock").write_text("before")
+    (checkout / "Makefile").write_text("check-fixtures:\n\t@true\nextras:\n\t@false\n")
+    release.git("add", ".", checkout=checkout)
+    release.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "-qm", "base", checkout=checkout)
+    return checkout
+
+
+@pytest.fixture
+def checkout(tmp_path):
+    return checkout_at(tmp_path / "candidate")
+
+
+def test_policy_diff_and_external_review(tmp_path, checkout):
     path = checkout / "requirements.lock"
-    path.write_text("before")
-    release.git("add", "requirements.lock")
-    release.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "-qm", "base")
-    base = release.git("rev-parse", "HEAD")
-    assert release.check_policy(base) == []
+    base = release.git("rev-parse", "HEAD", checkout=checkout)
+    assert release.check_policy(base, checkout=checkout) == []
     path.write_text("after")
-    assert release.check_policy(base) == ["requirements.lock"]
+    assert release.check_policy(base, checkout=checkout) == ["requirements.lock"]
     review = tmp_path / "review.json"
     review.write_text(json.dumps({"base": base, "reviewer": "Reviewer", "files": {path.name: release.digest(path.read_bytes())}}))
-    assert release.check_policy(base, review) == []
+    assert release.check_policy(base, review, checkout) == []
+    with pytest.raises(ValueError, match="outside"):
+        release.check_policy(base, checkout / "review.json", checkout)
     path.write_text("another change")
-    assert release.check_policy(base, review) == ["requirements.lock"]
+    assert release.check_policy(base, review, checkout) == ["requirements.lock"]
+
+
+def test_policy_uses_candidate_checkout(tmp_path, checkout):
+    other = checkout_at(tmp_path / "trusted")
+    assert release.check_policy("HEAD", checkout=other) == []
+    assert release.check_policy("HEAD", checkout=checkout) == []
+    (checkout / "parity/judge.py").write_text("different")
+    done = run("parity/release.py", "policy", "--checkout", str(checkout), "--base", "HEAD")
+    assert done.returncode == 1 and "parity/judge.py" in done.stdout
+    assert release.check_policy("HEAD", checkout=other) == []
+
+
+def test_every_rule_is_protected():
+    assert {f"parity/{name}" for name in judge.RULES} <= release.PROTECTED
+    for path in ("src/invexalign/recheck.py", "parity/cases.py", "parity/cases/sample.toml", "parity/transfer.py", "parity/discrepancies.toml"):
+        assert release.protected(path)
+
+
+def test_unchecked_policy(control):
+    del control["policy_changes"]
+    rejected(control, "12.2-policy", "policy not checked", "R")
+
+
+def test_empty_ledger(control):
+    control["discrepancies"] = []
+    rejected(control, "4.3-discrepancies", "missing ledger", "R")
+
+
+@pytest.mark.parametrize("field", ["accepted", "verdict", "queries", "discharged", "replays", "open", "lifted again", "held against a case"])
+def test_missing_check_field(control, field):
+    del case(control)["verified_checks"]["from the programs"][field]
+    rejected(control, PUBLIC, "bare verdict", "BC")
 
 
 def test_demo_dry_run(tmp_path):
     out = tmp_path / "demo"
-    done = run("parity/demo.py", "--dry-run", "--out", str(out))
+    xml, make = tmp_path / "pytest.xml", tmp_path / "make.xml"
+    done = run("parity/demo.py", "--dry-run", "--out", str(out), "--junit", str(xml), "--make-junit", str(make), "--base", "reviewed")
     assert done.returncode == 0, done.stdout + done.stderr
     report = json.loads(done.stdout)
     assert report["dry_run"] and report["passed"] and not out.exists()
@@ -330,16 +405,20 @@ def test_demo_dry_run(tmp_path):
     assert any("--regenerate" in cmd and "--case" in cmd for cmd in commands)
     assert any("replay" in cmd for cmd in commands)
     assert commands[-1][1:3] == ["parity/release.py", "evaluate"]
+    assert commands[-1][3:8] == ["--junit", str(xml.resolve()), str(make.resolve()), "--check-policy-against", "reviewed"]
 
 
-def test_release_command_names_the_wrong_case(control, monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", ["parity/release.py", "evaluate", "--json"])
+def test_release_command_names_the_wrong_case(control, monkeypatch, capsys, checkout):
+    monkeypatch.setattr(sys, "argv", ["parity/release.py", "evaluate", "--json", "--checkout", str(checkout)])
     monkeypatch.setattr(release, "load_pins", lambda path: control["pins"])
-    monkeypatch.setattr(release, "test_results", lambda paths: (control["test_outcomes"], control["known_tests"]))
+    monkeypatch.setattr(release, "test_results", lambda *args: (control["test_outcomes"], control["known_tests"], []))
     monkeypatch.setattr(release, "comparisons", lambda *args: (control["evidence"], []))
-    monkeypatch.setattr(release, "ledger", lambda path: control["discrepancies"])
+    monkeypatch.setattr(release, "ledger", lambda *args: control["discrepancies"])
     monkeypatch.setattr(release, "inventory_results", lambda *args: control["inventory"])
-    monkeypatch.setattr(release, "prior_problems", lambda pins: [])
+    monkeypatch.setattr(release, "prior_problems", lambda *args: [])
+    assert release.main() == 1
+    assert json.loads(capsys.readouterr().out)["offending_ids"] == ["12.2-policy"]
+    sys.argv.extend(["--check-policy-against", "HEAD"])
     assert release.main() == 0
     assert json.loads(capsys.readouterr().out)["passed"]
     del case(control)["verified_checks"]
@@ -396,3 +475,87 @@ def test_recheck_must_cover_every_equivalence_obligation(control):
     assert release.evaluate(**control).passed
     counts["discharged"] -= 1
     rejected(control, PUBLIC, "omitted behaviour", "BC")
+
+
+def test_make_runs_record_success_and_failure(checkout, tmp_path, monkeypatch):
+    assert set(release.make_targets()) == {"parity-prepare", "check-fixtures", "extras", "mutants"}
+    out = tmp_path / "make.xml"
+    assert release.run_make(["check-fixtures", "extras"], out, checkout) == 1
+    metadata = release.read(release.metadata_path(out))
+    assert metadata["command"] == "make check-fixtures\nmake extras"
+    assert metadata["revision"] == release.git("rev-parse", "HEAD", checkout=checkout)
+    assert metadata["dirty"] is False
+    assert metadata["junit_sha256"] == release.digest(out.read_bytes())
+    monkeypatch.setattr(acceptance, "collected", set)
+    outcomes, _, _ = release.test_results([out], checkout)
+    assert outcomes == {"make check-fixtures": "passed", "make extras": "failed"}
+
+
+def test_record_uses_the_run_that_supplied_each_check(checkout, tmp_path, monkeypatch):
+    xml, make, output = (tmp_path / name for name in ("tests.xml", "make.xml", "evidence.json"))
+    xml.write_text('<testsuite><testcase classname="tests.test_parity_acceptance" name="test_ok"/></testsuite>')
+    make.write_text('<testsuite><testcase classname="make" name="parity-prepare"/></testsuite>')
+    release.write_junit_metadata(xml, "python -m pytest", checkout)
+    release.write_junit_metadata(make, "make parity-prepare", checkout)
+    monkeypatch.setattr(acceptance, "collected", lambda: {"tests/test_parity_acceptance.py::test_ok"})
+    args = ["parity/release.py", "record", "--checkout", str(checkout), "--junit", str(xml), str(make), "--out", str(output)]
+    monkeypatch.setattr(sys, "argv", args)
+    assert release.main() == 0
+    rows = {row["id"]: row for row in release.read(output)["conditions"]}
+    for name, path, command in (("1.1-matrix", xml, "python -m pytest"), ("5.3-prepare", make, "make parity-prepare")):
+        row = rows[name]
+        assert row["exit_status"] == 0 and row["location"] == str(path)
+        assert row["command"] == command and row["revision"] == release.git("rev-parse", "HEAD", checkout=checkout)
+
+
+def test_invalid_run_metadata_blocks_record_and_evaluate(checkout, tmp_path, monkeypatch, capsys):
+    xml = tmp_path / "tests.xml"
+    xml.write_text('<testsuite><testcase classname="tests.test_parity_acceptance" name="test_ok"/></testsuite>')
+    metadata = release.write_junit_metadata(xml, "make test", checkout)
+    marker = release.metadata_path(xml)
+    monkeypatch.setattr(acceptance, "collected", set)
+    assert release.test_results([xml], checkout)[0] == {"tests/test_parity_acceptance.py::test_ok": "passed"}
+    output = tmp_path / "result.json"
+    for defect, message in [
+        ({"revision": "old"}, "stale"),
+        ({"dirty": True}, "dirty"),
+        ({"junit_sha256": "wrong"}, "SHA-256"),
+        ({"junit_file": "other.xml"}, "JUnit file"),
+        ({"command": ""}, "no test command"),
+        (None, "missing"),
+    ]:
+        if defect is None:
+            marker.unlink()
+        else:
+            marker.write_text(json.dumps(metadata | defect))
+        for action in (["record", "--out", str(output)], ["evaluate"]):
+            monkeypatch.setattr(sys, "argv", ["parity/release.py", *action, "--checkout", str(checkout), "--junit", str(xml)])
+            assert release.main() == 1
+            assert message in capsys.readouterr().err
+            assert not output.exists()
+
+
+def test_a_dirty_run_cannot_pass_after_cleanup(checkout, tmp_path):
+    xml = tmp_path / "tests.xml"
+    xml.write_text("<testsuite/>")
+    file = checkout / "requirements.lock"
+    file.write_text("changed")
+    assert release.write_junit_metadata(xml, "make test", checkout)["dirty"]
+    file.write_text("before")
+    with pytest.raises(ValueError, match="dirty"):
+        release.test_results([xml], checkout)
+
+
+def test_demo_identifies_missing_test_runs_before_verification(tmp_path):
+    done = run("parity/demo.py", "--base", "HEAD", "--junit", str(tmp_path / "missing.xml"), "--make-junit", str(tmp_path / "missing-make.xml"))
+    assert done.returncode == 1
+    assert "run-tests" in done.stderr and "run-make" in done.stderr
+    assert "missing.xml" in done.stderr and "missing-make.xml" in done.stderr
+
+
+def test_demo_requires_every_gate_script_for_a_real_run(monkeypatch, tmp_path):
+    from parity import demo
+
+    monkeypatch.setattr(demo, "ROOT", tmp_path)
+    assert demo.run_step(5, "Check gates", [], {}, True)["passed"]
+    assert not demo.run_step(5, "Check gates", [], {}, False)["passed"]

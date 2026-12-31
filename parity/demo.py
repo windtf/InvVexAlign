@@ -1,4 +1,8 @@
-"""Run six review steps after make setup. Use --dry-run to inspect the commands."""
+"""Run six review steps after make setup.
+
+Use parity/release.py run-tests and parity/release.py run-make to collect results.
+Pass the reviewed revision with --base. Use --dry-run to inspect the commands.
+"""
 
 from __future__ import annotations
 
@@ -19,7 +23,7 @@ CLI = (PYTHON, "-m", "invexalign.cli")
 ISOLATED = (PYTHON, "-I", "-S", "-c", "import sys, runpy; sys.path.insert(0, 'src'); runpy.run_module('invexalign.cli', run_name='__main__')")
 PROOF = "cases/bitflip-x86.toml"
 MUTANT = "cases/wrong-mask.toml"
-OPTIONAL = (("parity/inventory.py", "check"), ("parity/beyond.py", "check"), ("parity/discrepancies.py", "--check"))
+GATE_CHECKS = (("parity/inventory.py", "check"), ("parity/beyond.py", "check"), ("parity/discrepancies.py", "--check"))
 
 
 @dataclass(frozen=True)
@@ -29,11 +33,10 @@ class Command:
     verdict: str = ""
 
 
-def steps(out):
+def steps(out, junit, make_junit, base):
     proof, wrong = str(out / "proof"), str(out / "wrong")
-    checks = [Command((PYTHON, script, option)) for script, option in OPTIONAL if (ROOT / script).is_file()]
-    junit = ROOT / "runs/tests.xml"
-    results = ("--junit", str(junit)) if junit.is_file() else ()
+    checks = [Command((PYTHON, script, option)) for script, option in GATE_CHECKS if (ROOT / script).is_file()]
+    results = ("--junit", str(junit), str(make_junit), "--check-policy-against", base)
     return [
         (
             "Check pinned inputs and inventories",
@@ -76,7 +79,9 @@ def inputs():
 def run_step(number, title, commands, env, dry_run):
     step = {"step": number, "title": title, "commands": [], "passed": True}
     if number == 5:
-        step["unavailable"] = [script for script, _ in OPTIONAL if not (ROOT / script).is_file()]
+        step["unavailable"] = [script for script, _ in GATE_CHECKS if not (ROOT / script).is_file()]
+        if not dry_run and step["unavailable"]:
+            step["passed"] = False
     for command in commands:
         args = command.args
         if dry_run:
@@ -105,6 +110,9 @@ def main():
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--out", type=Path, default=ROOT / "runs")
     parser.add_argument("--solver-path", type=Path)
+    parser.add_argument("--junit", type=Path, default=ROOT / "runs/tests.xml")
+    parser.add_argument("--make-junit", type=Path, default=ROOT / "runs/make.xml")
+    parser.add_argument("--base", help="the reviewed base revision for the policy check")
     options = parser.parse_args()
     env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
     try:
@@ -117,10 +125,18 @@ def main():
                 raise ValueError(f"missing input {path}")
         out = options.out.resolve()
         if not options.dry_run:
+            missing = []
+            for path, action in ((options.junit, "run-tests"), (options.make_junit, "run-make")):
+                if not path.is_file() or not Path(f"{path}.meta.json").is_file():
+                    missing.append(f"Missing {path} or its .meta.json file. Run {PYTHON} parity/release.py {action} --out {path}")
+            if not options.base:
+                missing.append("Use --base to specify the reviewed revision")
+            if missing:
+                raise ValueError("\n".join(missing))
             out.mkdir(parents=True, exist_ok=True)
             out = Path(tempfile.mkdtemp(prefix="review-", dir=out))
         results = []
-        for number, (title, commands) in enumerate(steps(out), 1):
+        for number, (title, commands) in enumerate(steps(out, options.junit.resolve(), options.make_junit.resolve(), options.base or "REVIEWED_BASE"), 1):
             result = run_step(number, title, commands, env, options.dry_run)
             results.append(result)
             if not result["passed"] and number < 5 and not options.dry_run:

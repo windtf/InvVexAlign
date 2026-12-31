@@ -224,7 +224,7 @@
         "results"
       ],
       "branch": "parity/search",
-      "scope": "Check nested and vector loops, E02 through E04 and soundness repairs. Publish series m5f.",
+      "scope": "Check nested and vector loops, E02 through E04 and soundness repairs. Publish series m5b to m5f.",
       "conditions": [
         "1.2-s351",
         "4.3-sums",
@@ -266,6 +266,7 @@
     },
     {
       "pr": 9,
+      "branch": "parity/gate-r-release",
       "milestone": "M6",
       "categories": [
         "infrastructure",
