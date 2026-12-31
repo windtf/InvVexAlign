@@ -11,9 +11,10 @@
 
 Every launch gets a folder of its own under .tools/parity/checker/attempts, named after its
 time, case and series. When it has ended, ``collect`` packs the folder into attempts/ and
-never touches the pack again. The ledger holds only what follows from the packs. A launch that
-was cut off, by a restart of the machine for example, is packed too. It has no answer and does
-not count, and everybody can see that it happened.
+never touches the pack again. If anything is at the place of a new pack already, it stays as it
+is, and ``collect`` stops. The ledger holds only what follows from the packs. A launch that was
+cut off, by a restart of the machine for example, is packed too. It has no answer and does not
+count, and everybody can see that it happened.
 
 Which launch a pack is of, the request inside it says. Its file has to have the same name, and no
 two packs may be of one launch. Nobody could tell which of the two is the right one. So collect,
@@ -497,6 +498,25 @@ def identified(packs: Mapping[str, bytes]) -> list[Sealed]:
     return found
 
 
+def install(name: str, data: bytes) -> None:
+    """Write a new pack to its place, if nothing is there. Otherwise this stops, and whatever is there stays as it is.
+
+    Only the file system knows whether a place is free, and only at the moment when it makes the file. A look beforehand does
+    not help. Somebody else can write a file right after it, and where capitals do not count, two names are one file. Nothing
+    is removed here, either, because nobody can tell for sure whose file that would be.
+    """
+    launch = name.removesuffix(".tar.xz")
+    try:
+        with (PACKS / name).open("xb") as file:
+            file.write(data)
+            file.flush()
+            os.fsync(file.fileno())
+    except FileExistsError:
+        raise SystemExit(f"checker: {launch} is not packed, because its place is taken. Whatever is at {name} stays as it is") from None
+    except OSError as problem:
+        raise SystemExit(f"checker: {launch} is not packed: {problem}. If {name} is there now, it is a part of a pack, and has to go first") from problem
+
+
 # ------------------------------------------------------------------ the ledger
 
 
@@ -526,6 +546,19 @@ def entry(files: Mapping[str, bytes], packed: bytes) -> dict:
         "identity sha256": _sha256(files.get("identity", b"")),
         "record sha256": _sha256(packed),
     }
+
+
+def at_odds(files: Mapping[str, bytes], one: Sealed) -> list[str]:
+    """What the folder of a launch says in another way than its pack. If only one of the two has a record, that says nothing against the other."""
+    both = {name: files.get(name, data) for name, data in one.records.items()}
+    if both == one.records:
+        return []
+    row = entry(one.records, one.data)
+    try:
+        other = entry(both, one.data)
+    except (KeyError, TypeError, ValueError):
+        return ["what was asked for"]
+    return [key for key in {**row, **other} if row.get(key) != other.get(key)]
 
 
 def eligible(row: Mapping) -> bool:
@@ -621,25 +654,31 @@ def lost(name: str, reason: str) -> int:
 
 
 def collect() -> int:
-    """Pack what has ended and has no pack yet, then write the ledger. The new packs, too, have to be of launches of their own before one is written."""
+    """Pack what has ended and has no pack yet, then write the ledger. The packs, the folders and the old ledger have to agree before a pack is written."""
     PACKS.mkdir(exist_ok=True)
-    there, new = stored(), {}
-    identified(there)
+    there, new, contrary = stored(), {}, []
+    sealed = {one.file: one for one in identified(there)}
     for folder in sorted((WORK / "attempts").iterdir()):
         name = f"{folder.name}.tar.xz"
         if not (folder / "complete").exists() and not (folder / "lost").exists():
             print(f"checker: {folder.name:44} has not ended")
-        elif name not in there:
-            new[name] = pack(read_folder(folder))
-    identified({**there, **new})
-    for name, data in new.items():
-        (PACKS / name).write_bytes(data)
-    found = ledger()
+            continue
+        records = read_folder(folder)
+        if name not in there:
+            new[name] = pack(records)
+        elif other := at_odds(records, sealed[name]):
+            contrary.append(f"checker: {folder.name} has a pack already, and its folder on this machine says something else about {', '.join(other)}")
+    every = identified({**there, **new})
     if LEDGER.exists():
-        after = {(row["attempt"], row["record sha256"]) for row in found["attempts"]}
+        after = {(one.attempt, _sha256(one.data)) for one in every}
         before = _table(LEDGER.read_text(), LEDGER.name)["attempts"]
         if changed := sorted({row["attempt"] for row in before if (row["attempt"], row["record sha256"]) not in after}):
             sys.exit(f"checker: sealed launches were changed or removed: {', '.join(changed)}")
+    if contrary:  # One of the two is not what ran, and nobody can tell which.
+        sys.exit("\n".join(contrary))
+    for name, data in new.items():
+        install(name, data)
+    found = ledger()
     LEDGER.write_text(json.dumps(found, indent=2) + "\n")
     return show(found)
 
