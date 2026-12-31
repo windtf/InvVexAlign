@@ -1,0 +1,38 @@
+stray.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000000001320 <shift>:
+    1320:      	shlxl	%esi, %edi, %eax
+    1325:      	retq
+
+0000000000001326 <shift_after_66>:
+    1326:      	shlxl	%esi, %edi, %eax
+    132c:      	retq
+
+000000000000132d <copy>:
+    132d:      	vmovd	%edi, %xmm0
+    1331:      	vmovups	%xmm0, %xmm1
+    1335:      	vmovd	%xmm1, %eax
+    1339:      	retq
+
+000000000000133a <copy_after_f2>:
+    133a:      	vmovd	%edi, %xmm0
+    133e:      	repne		vmovups	%xmm0, %xmm1
+    1343:      	vmovd	%xmm1, %eax
+    1347:      	retq
+
+0000000000001348 <copy_after_f3>:
+    1348:      	vmovd	%edi, %xmm0
+    134c:      	rep		vmovups	%xmm0, %xmm1
+    1351:      	vmovd	%xmm1, %eax
+    1355:      	retq
+
+0000000000001356 <unchanged>:
+    1356:      	movl	%edi, %eax
+    1358:      	retq
+
+0000000000001359 <unchanged_after_a_jump>:
+    1359:      	movl	%edi, %eax
+    135b:      	jmp	0x135e <unchanged_after_a_jump+0x5>
+    135e:      	retq

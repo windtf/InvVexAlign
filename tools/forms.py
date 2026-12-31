@@ -31,8 +31,8 @@ HEADER = '''"""The forms of instructions that have been tested. Written by tools
 
 For each name, the kinds of its operands: ``r32`` for a register, ``m32`` for memory, with the
 number of bits, and ``i`` for a constant. On AArch64, an address is spelled out. The opcode is
-in brackets. ``/3`` is the field that completes it, and ``W`` and ``L`` are two bits of a VEX prefix.
-On AArch64, it is the highest byte of the instruction.
+in brackets, after its prefixes. ``/3`` is the field that completes it, and ``W`` and ``L`` are two
+bits of a VEX prefix. On AArch64, it is the highest byte of the instruction.
 """
 
 # fmt: off

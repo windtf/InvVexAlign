@@ -82,6 +82,7 @@ LIBRARIES = {
     "signed": ["signed.c"],
     "itself": ["itself.c"],
     "guesses": ["guesses.c"],
+    "stray": ["stray.c"],
 }
 #: Programs that lie where a linker script puts them.
 FIXED = {"fixed": ("fixed.c", "fixed.ld")}

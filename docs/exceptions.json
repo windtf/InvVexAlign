@@ -518,6 +518,32 @@
     "semantics.py"
    ]
   },
+  "X62": {
+   "example": "ldrsw x0, [x0], #8",
+   "library": "the address",
+   "judge": "anything",
+   "ours": "refuses it",
+   "for": [
+    "ldrsb",
+    "ldrsh",
+    "ldrsw"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X63": {
+   "example": "shlxl %ecx, %esi, %eax",
+   "library": "it goes on",
+   "judge": "SIGILL",
+   "ours": "refuses it: shlx-with-prefix",
+   "for": [
+    "every instruction"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
   "X21": {
    "example": "pushq %rsi",
    "library": "nothing",

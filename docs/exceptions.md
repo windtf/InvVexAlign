@@ -1,7 +1,7 @@
 # Where we do not follow a library
 
 This project leaves the reading of machine code to libraries ([what comes from them](reuse.md)). Sometimes a
-library is wrong, or has nothing to say, or says it in a way that a proof cannot use. This page lists all 61
+library is wrong, or has nothing to say, or says it in a way that a proof cannot use. This page lists all 63
 such places. For each there is a smallest example and a question about it, and three parties answer: the
 library with nothing of ours, somebody who can judge it, and our code. The library's answer is always another
 one than the judge's. Ours is the judge's, or we refuse to answer.
@@ -41,6 +41,8 @@ VEX turns machine code into simple statements, and everything that the lifter kn
 | X18 | `cvtsi2ssq %rsi, %xmm0` | What is 2^62 + 2^38 + 1 as a number of 32 bits? | 0x5e800000 | 0x5e800001 (the processor) | the same |
 | X19 | `ldr x0, [sp]` | What happens if sp is 8 more than a multiple of 16? | it goes on | a fault (Arm's manual) | the same |
 | X20 | `xchgl %eax, (%rdi)` | Can it run again before the next instruction does? | yes | no (the processor) | the same |
+| X62 | `ldrsw x0, [x0], #8` | Is the number that it loads in x0 afterwards, or the new address? | the address | anything (Arm's manual) | refuses it |
+| X63 | `shlxl %ecx, %esi, %eax` | What happens if a byte 0x66 comes first? | it goes on | SIGILL (the processor) | refuses it |
 
 * **X01.** It cannot decode `lea` into a register of 16 bits. `undecoded.py` writes the statements, in VEX's own language. They are audited, executed and tested like those of VEX.
   * For `lea`, in `undecoded.py`.
@@ -102,6 +104,12 @@ VEX turns machine code into simple statements, and everything that the lifter kn
 * **X20.** It writes an exchange with memory as a loop that starts again if another thread was faster. No other thread is part of the model. The lifter takes it for a load and a store.
   * For `xchg`, in `semantics.py`.
   * It can go when the model has several threads, or VEX has another way to say it.
+* **X62.** It takes a load that puts the loaded number where the address is, and moves the address on as well. It refuses most of the kind, but not all. The lifter refuses every load and store of this kind.
+  * For `ldrsb`, `ldrsh`, `ldrsw`, in `instructions.py`.
+  * It can go when VEX refuses them as well, or the manual says what comes out.
+* **X63.** It reads past a prefix that has no business there, and so does Capstone. The processor takes none of these before a VEX prefix. The form of an instruction names the prefixes of its opcode. The lifter takes only those that an assembler has written in a tested example.
+  * For every instruction, in `instructions.py`.
+  * It can go when VEX and Capstone refuse what the processor refuses.
 
 ## Capstone
 

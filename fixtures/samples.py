@@ -309,6 +309,12 @@ def x86_64() -> Iterator[Sample]:
         ("lock-xadd", "lock xadd dword ptr [rdi], eax"),
         ("bit-of-the-stack-pointer", "bt rsp, rdx"),
         ("bit-of-the-stack-pointer", "bts rdx, rsp"),
+        # Prefixes that have no business there. Both decoders read past them, and the processor takes none of the first three.
+        ("shlx-with-prefix", ".byte 0x66", "shlx eax, edx, ecx"),
+        ("vaddps-with-prefix", ".byte 0xf3", "vaddps xmm0, xmm0, xmm1"),
+        ("vpaddd-with-prefix", ".byte 0x66", "vpaddd ymm0, ymm0, ymm1"),
+        ("shld-with-prefix", ".byte 0xf2", "shld eax, edx, 3"),
+        ("add-with-prefix", ".byte 0x66", "add rax, rdx"),
         ("pdep", "pdep eax, edx, ecx"),
         ("undecodable", "xlatb"),  # VEX does not know it
         ("rep-stosb", "xor ecx, ecx", "rep stosb"),
@@ -896,12 +902,18 @@ def aarch64() -> Iterator[Sample]:
         ("load-from-fixed-address", "adrp x9, cell", "ldr x9, [x9, :lo12:cell]"),
         ("store-to-fixed-address", "adrp x9, cell", "str x3, [x9, :lo12:cell]"),
         ("brk", "brk #0"),
-        # VEX does not decode these. The architecture leaves the last five open.
+        # The architecture leaves these open, and VEX decodes them.
+        ("ldrsw-over-its-own-address", ".inst 0xb8808400"),  # ldrsw x0, [x0], #8
+        ("ldrsw-over-its-own-address", ".inst 0xb8808c00"),  # ldrsw x0, [x0, #8]!
+        ("ldrsh-over-its-own-address", ".inst 0x78808400"),  # ldrsh x0, [x0], #8
+        ("ldrsb-over-its-own-address", ".inst 0x38808c00"),  # ldrsb x0, [x0, #8]!
+        # VEX does not decode these. The architecture leaves the last six open.
         ("undecodable", ".inst 0x00000000"),
         ("undecodable", "ldr x9, [x0, x1, sxtx]"),
         ("undecodable", ".inst 0xf8408400"),  # ldr x0, [x0], #8
         ("undecodable", ".inst 0xf8008400"),  # str x0, [x0], #8
         ("undecodable", ".inst 0xb84047bd"),  # ldr w29, [x29], #4
+        ("undecodable", ".inst 0x9b447869"),  # smulh x9, x3, x4, with x30 where the manual asks for ones
         ("undecodable", ".inst 0xa8c10400"),  # ldp x0, x1, [x0], #16
         ("undecodable", ".inst 0xa9400c03"),  # ldp x3, x3, [x0]
         ("undefined-flag-NZCV", "cset w9, eq"),

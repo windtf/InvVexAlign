@@ -740,6 +740,12 @@ checks = [
     "tests/test_constants.py::test_a_constant_load_ends_as_it_does_on_the_processor",
     "tests/test_constants.py::test_a_fault_that_only_vex_knows_of_is_refused",
     "tests/test_constants.py::test_a_function_that_always_faults_is_not_proved_equivalent",
+    "tests/test_stray.py::test_there_is_no_proof",
+    "tests/test_stray.py::test_the_twin_is_still_equal_to_itself",
+    "tests/test_stray.py::test_the_processor_stops_at_the_prefix",
+    "tests/test_stray.py::test_a_prefix_that_changes_nothing_is_refused",
+    "tests/test_stray.py::test_a_load_or_store_that_moves_what_it_loads_is_refused",
+    "tests/test_stray.py::test_the_same_with_another_base_is_accepted",
 ]
 
 [conditions."6.1.3"]
@@ -1459,6 +1465,7 @@ checks = [
     "tests/test_itself.py::test_a_border_in_the_evidence_hides_nothing",
     "tests/test_itself.py::test_what_is_refused_once_is_refused_again",
     "tests/test_itself.py::test_more_borders_alone_change_nothing",
+    "tests/test_stray.py::test_the_full_check_turns_an_older_proof_down",
     "tests/test_parity_s000.py::test_v06_a_difference_needs_the_engine_for_machine_code",
     "tests/test_r12.py::test_r12_9_a_complete_series_holds_in_a_fresh_checkout",
 ]

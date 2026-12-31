@@ -15,7 +15,7 @@ product through its command line. The failure has to come out as a failure. That
 that no older code takes over quietly.
 
 Sometimes a library is wrong, or has nothing to say. [Another page](exceptions.md) lists every place
-where we do not follow one, 61 of them, with the smallest example, the answer of an independent
+where we do not follow one, 63 of them, with the smallest example, the answer of an independent
 judge, and what has to change in the library before our own way can go. Numbers such as X07 stand
 for its rows, here and in the code.
 
@@ -169,6 +169,6 @@ offers a strict reader and a printer whose output depends on the formula alone.
 | `native.py`, 590 lines. Runs a function on the real processor, or in QEMU, from given registers and memory. | Unicorn 2.1.4 has no AVX, and does not notice some faults (X52 to X55). It spoils the upper half of a register in `pshufb`, and computes `phaddw` wrongly if both operands are the same register. An independent judge has to start from any state at any address, and we know of no package that does. | Unicorn is built from a newer QEMU, with AVX. |
 | `tracing.py`, 372 lines. Runs a function one instruction at a time and lists its loads and stores. | Unicorn lists them too, but it is not the processor. Valgrind reads code with VEX, as our lifter does, so both would make the same mistake. DynamoRIO and Pin are programs that would have to be installed first. python-ptrace wraps the system call, which is 20 of these lines. | Such a program comes as a Python package. |
 | `picture.py`, 235 lines. Draws an alignment graph as SVG. | Every bundle has the picture, and Graphviz is a program that would have to be installed first. NetworkX can place nodes, but not route the edges of nested loops around boxes of text. | Somebody wants pictures of graphs with dozens of nodes. |
-| `instructions.py`, 619 lines. What Capstone says about an instruction, made exact. | Capstone recognizes an instruction, but does not say which flags are undefined after a shift by zero, or which memory operand has to be aligned. The Intel and Arm manuals do. Each of its tables corrects a row from X05 to X40, and `test_exceptions.py` fails if an entry changes nothing. | Capstone's metadata has these facts. The same test says so, row by row. |
+| `instructions.py`, 644 lines. What Capstone says about an instruction, made exact. | Capstone recognizes an instruction, but does not say which flags are undefined after a shift by zero, or which memory operand has to be aligned. The Intel and Arm manuals do. Each of its tables corrects a row from X05 to X40, and `test_exceptions.py` fails if an entry changes nothing. | Capstone's metadata has these facts. The same test says so, row by row. |
 | `parity/checker`. Runs the authors' tool under enforced limits. | Docker, `prlimit` and `taskset` do the enforcing. What is ours is the record of it. | |
 | `parity/listing.py`. The notation of a tool from 2019. | Nobody else reads it. | |

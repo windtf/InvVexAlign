@@ -32,6 +32,7 @@ Where Capstone or VEX is known to be wrong, a comment has the number of the row 
 from __future__ import annotations
 
 import functools
+import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -130,6 +131,10 @@ _X86_SHORT = 0x66
 _X86_SEGMENTS = (0x64, 0x65)
 #: The prefixes from before AVX, without REX.
 _X86_PREFIXES = bytes((0xF0, 0xF2, 0xF3, 0x2E, 0x36, 0x3E, 0x26, 0x64, 0x65, _X86_SHORT, 0x67))
+#: Those of them that can be a part of the opcode.
+_X86_OF_OPCODE = (0xF0, 0xF2, 0xF3, _X86_SHORT)
+#: Padding may carry any prefix, and the second is a plain ret.
+_X86_PADDING = ("nop", "repz ret")
 #: Opcodes of one and of two bytes whose last three bits name a register.
 _X86_WITH_REGISTER = {1: (0x50, 0x58, 0x90, 0xB0, 0xB8), 2: (0xC8,)}
 #: Opcodes that share a byte. A field of the next byte tells them apart.
@@ -153,8 +158,10 @@ def _x86_kinds(instruction: Instruction) -> list[str]:
 
 
 def _x86_opcode(instruction: Instruction) -> str:
-    """The opcode with everything that belongs to it, but without prefixes that the name or the kinds of the operands show."""
-    code = bytes(instruction.bytes).lstrip(_X86_PREFIXES)
+    """The opcode with everything that belongs to it, and before it the prefixes that can change what it means."""
+    whole = bytes(instruction.bytes)
+    code = whole.lstrip(_X86_PREFIXES)
+    before = "" if instruction.mnemonic in _X86_PADDING else "".join(f"{one:02x} " for one in sorted(whole[: -len(code)]) if one in _X86_OF_OPCODE)
     marks = ""
     if code[0] in (0xC4, 0xC5):  # a VEX prefix, which names the table of the opcode
         table, wide, code = (1, 0, code[1:]) if code[0] == 0xC5 else (code[1] & 31, code[2] >> 7, code[2:])
@@ -167,20 +174,29 @@ def _x86_opcode(instruction: Instruction) -> str:
         if code[size - 1] & 0xF8 in _X86_WITH_REGISTER.get(size, ()):
             code = bytes((*code[: size - 1], code[size - 1] & 0xF8))
         found, digit = code[:size].hex(), code[size : size + 1]
-    return found + (f"/{digit[0] >> 3 & 7}" if found in _X86_GROUPS else "") + marks
+    return before + found + (f"/{digit[0] >> 3 & 7}" if found in _X86_GROUPS else "") + marks
+
+
+def _x86_has_stray_prefix(instruction: Instruction) -> bool:
+    """Whether it only differs from a tested form in the prefixes. Both decoders read past some that the processor does not take (X63)."""
+    bare = functools.partial(re.sub, r"\[((66|f0|f2|f3) )+", "[")
+    return bare(form("x86_64", instruction)) in map(bare, FORMS["x86_64"].get(instruction.mnemonic, ()))
 
 
 def _x86_trap(instruction: Instruction) -> str | None:
     name = instruction.mnemonic
-    if name in ("nop", "repz ret"):  # padding may carry any prefix, and the second is a plain ret
+    if name in _X86_PADDING:
         return None
     if " " in name:  # lock, rep and the like
         return name.replace(" ", "-")
-    lock_or_repeat, segment, _, address_size = instruction.prefix
+    _, segment, _, address_size = instruction.prefix
     if any(o.type == _MEMORY for o in instruction.operands):
         address_size = 0  # an address of 32 bits, which the lifted code shows
         segment = 0 if segment in _X86_SEGMENTS else segment  # the same goes for the start of a segment
-    if (tested("x86_64", instruction) or name in ("mov", "lea")) and (lock_or_repeat or segment or address_size):
+    known = tested("x86_64", instruction)
+    if (segment or address_size) and (known or name in ("mov", "lea")):
+        return f"{name}-with-prefix"
+    if not known and _x86_has_stray_prefix(instruction):
         return f"{name}-with-prefix"
     kinds = _x86_kinds(instruction)
     if "special" in kinds and name == "mov":
@@ -374,7 +390,16 @@ def _constant_name(module: Any, prefix: str, value: int) -> str:
 def _arm_trap(instruction: Instruction) -> str | None:
     if "special" in "".join(_arm_kinds(instruction)):
         return f"{instruction.mnemonic}-with-special-register"
+    if instruction.writeback and _arm_moves_what_it_loads(instruction):
+        return f"{instruction.mnemonic}-over-its-own-address"
     return None
+
+
+def _arm_moves_what_it_loads(instruction: Instruction) -> bool:
+    """Whether the register that holds the address gets a new address, and is loaded or stored as well. Arm's manual leaves the outcome open (X62)."""
+    place = next(i for i, operand in enumerate(instruction.operands) if operand.type == _MEMORY)
+    moved = _arm_name(instruction, instruction.operands[place].mem.base)
+    return any(_arm_name(instruction, other.reg).replace("w", "x") == moved for other in instruction.operands[:place])
 
 
 def _arm_writes(instruction: Instruction) -> set[int]:

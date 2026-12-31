@@ -301,6 +301,20 @@ def _stack_pointer() -> Answers:
     return Answers(fault if checks else "it goes on", fault, fault if any(MISALIGNED_STACK in leave.target for leave in exits) else "it goes on")
 
 
+def _own_address() -> Answers:
+    import angr
+    from parties import BUILD
+
+    [line, _] = lines("ldrsw", ARM)
+    project = angr.Project(str(BUILD / ARM / "exceptions.so"), auto_load_libs=False, main_opts={"base_addr": IMAGE_BASES[0]})
+    state = project.factory.blank_state(addr=line.address)
+    state.regs.x0 = BUFFER
+    state.memory.store(BUFFER, (5).to_bytes(4, "little"))
+    ways = project.factory.successors(state, num_inst=1).flat_successors
+    raw = {BUFFER + 8: "the address", 5: "the number"}[ways[0].solver.eval(ways[0].regs.x0)] if ways else REFUSES
+    return Answers(raw, ANYTHING, REFUSES if listing.refusal(ARM, line) else raw)
+
+
 def _exchange() -> Answers:
     line = lines("xchgl")[0]
     again = any(statement.dst.value == line.address for _, _, statement in vex(line).exit_statements)
@@ -693,6 +707,18 @@ ROWS: dict[str, Row] = {
         "xchgl", "Can it run again before the next instruction does?", PROCESSOR, _exchange,
         "The lifter takes it for a load and a store.", "The model has several threads, or VEX has another way to say it.",
         lambda: names(lambda line: any(s.tag == "Ist_CAS" for s in vex(line).statements)),
+    ),
+    "X62": Row(
+        VEX, "It takes a load that puts the loaded number where the address is, and moves the address on as well. It refuses most of the kind, but not all.",
+        "ldrsw", "Is the number that it loads in x0 afterwards, or the new address?", "Arm's manual", _own_address,
+        "The lifter refuses every load and store of this kind.", "VEX refuses them as well, or the manual says what comes out.",
+        lambda: ["ldrsb", "ldrsh", "ldrsw"], isa=ARM,
+    ),
+    "X63": Row(
+        VEX, "It reads past a prefix that has no business there, and so does Capstone. The processor takes none of these before a VEX prefix.",
+        "shlxl", "What happens if a byte 0x66 comes first?", PROCESSOR, lambda: afterwards("shlxl", _goes_on),
+        "The form of an instruction names the prefixes of its opcode. The lifter takes only those that an assembler has written in a tested example.",
+        "VEX and Capstone refuse what the processor refuses.", lambda: ["every instruction"],
     ),
     # Capstone's account is held against VEX's statements, so an error in it can let a wrong one through.
     "X21": Row(

@@ -206,7 +206,7 @@ A misspelt setting is an error. [`cases/invalid.toml`](cases/invalid.toml) shows
 
 - ELF files that a linker has made: shared libraries and executable programs. An object file has no addresses yet, so link it first, for example with `ld.lld -shared -o code.so code.o`. [Raw machine code](docs/contracts.md#programs-in-other-files) becomes such a file with two more lines.
 - Leaf functions that work on integers, on vectors (SSE, AVX, AVX2 and NEON) and on floating-point numbers (SSE, AVX and FMA). They may use any number of memory regions and their own stack frame. No calls, system calls, indirect jumps, atomics, AVX-512 or x87, and on AArch64 no division and no floating-point arithmetic.
-- 633 instruction names on x86-64 and 237 on AArch64, in 2,624 and 1,824 forms, listed in [`forms.py`](src/invexalign/forms.py). Anything else is refused. A refused instruction only matters if it can be reached.
+- 633 instruction names on x86-64 and 237 on AArch64, in 2,625 and 1,824 forms, listed in [`forms.py`](src/invexalign/forms.py). Anything else is refused. A refused instruction only matters if it can be reached.
 - Code that tests a flag which the instruction set leaves undefined, or which the caller left behind, is refused.
 - Floating-point arithmetic is not looked into. Two functions agree if they do the same operations on the same numbers. The tool knows two laws. A sum or a product does not depend on the order of its two operands, unless both are NaNs. And taking a number away is the same as adding it with the other sign, unless it is a NaN.
 - Constants can be read from the binary, also through an index, if they lie in a part that nothing may write. Other fixed addresses need a region in the contract, unless its profile is `"historical"`.
