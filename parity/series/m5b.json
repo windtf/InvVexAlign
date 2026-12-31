@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "series": "m5",
+ "series": "m5b",
  "requested": [
   "paper_example",
   "strlen",
@@ -125,7 +125,7 @@
   }
  },
  "tool": {
-  "source sha256": "e62506855ed5ae998a878b3d1930c1928cfab3943d3709d3ac0e50885c93ff4e",
+  "source sha256": "e72b4627f2156a9e3e8a1bb9bc992537381d060287431527c1acc7b69688bb85",
   "requirements sha256": "17a5221b2fed21b9fe51f08b3d2ee7c31d86a5f6fc4bf0c5de025f84fa08d814",
   "packages": {
    "angr": "10.0.10",

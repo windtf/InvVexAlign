@@ -10,7 +10,7 @@
 
 schema = 1
 version = 7
-series = "m5"
+series = "m5b"
 order = ["standard", "long"]
 
 # What the series has to answer, written down before its first attempt. "public", "paper",

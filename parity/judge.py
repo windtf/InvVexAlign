@@ -253,7 +253,7 @@ def evidence_of(folder: pathlib.Path, record: Mapping, frozen: Mapping) -> dict:
     solver, packages = frozen["solver"], frozen["tool"]["packages"]
     said = {"name": solver["name"], "version": solver["version"], "options": []}
     need((index["solver"], index["second solver"]) == (said, None), "the evidence names another solver, or other options for it")
-    if "steps" in budget:  # Before the series m5 a search had one step, and neither the plan nor the evidence speaks of it.
+    if "steps" in budget:  # Before the series m5b a search had one step, and neither the plan nor the evidence speaks of it.
         need(result["search"]["at most"] == {"steps": budget["steps"]}, "the search had other limits than the budget")
     allowed = [Budget(1000 * budget["query_seconds"], budget["memory_mb"]).grown(GROWTH**step) for step in range(budget.get("steps", 1))]
     need(index["budget"] in map(dataclasses.asdict, allowed), "the questions had other limits than any step of the search may have")
