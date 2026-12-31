@@ -592,3 +592,23 @@ control = [
     "tests/test_guesses.py::test_a_value_that_gets_lost_does_no_harm",
     "tests/test_guesses.py::test_equal_functions_are_still_proved",
 ]
+
+[STRAY]
+title = "Both decoders overlook a byte that the processor does not take"
+before = "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06"
+repaired = ["de22a448d53793f1f7d1e75602b072d211c1cf46e13dfb580dfcd407612c3a44"]
+tests = [
+    "tests/test_stray.py::test_there_is_no_proof",
+    "tests/test_stray.py::test_the_twin_is_still_equal_to_itself",
+    "tests/test_stray.py::test_the_processor_stops_at_the_prefix",
+    "tests/test_stray.py::test_the_full_check_turns_an_older_proof_down",
+    "tests/test_stray.py::test_a_prefix_that_changes_nothing_is_refused",
+    "tests/test_stray.py::test_a_load_or_store_that_moves_what_it_loads_is_refused",
+    "tests/test_stray.py::test_the_same_with_another_base_is_accepted",
+]
+take = ["tests/test_stray.py", "fixtures/build/*/stray.so"]
+control = [
+    "tests/test_stray.py::test_the_twin_is_still_equal_to_itself",
+    "tests/test_stray.py::test_the_processor_stops_at_the_prefix",
+    "tests/test_stray.py::test_the_same_with_another_base_is_accepted",
+]

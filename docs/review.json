@@ -1939,5 +1939,42 @@
    "tests/test_guesses.py::test_the_emulator_makes_up_the_same_value[root_has_every_bit]": "passed",
    "tests/test_guesses.py::test_the_emulator_makes_up_the_same_value[word_by_the_bit]": "passed"
   }
+ },
+ "STRAY": {
+  "before": "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06",
+  "on the old code": {
+   "tests/test_stray.py::test_a_load_or_store_that_moves_what_it_loads_is_refused": "failure: AssertionError: assert ['0x38808400'... '0xb8808c00'] == [] Left contains 6 more items, first extra item: '0x38808400' Use -v to get more diff",
+   "tests/test_stray.py::test_a_prefix_that_changes_nothing_is_refused[102]": "failure: AssertionError: <CsInsn 0x0 [6600d0]: add al, dl> assert None == 'add-with-prefix' + where None = <function refusal at 0x7fcb1d045c60>('x86_64', <CsInsn 0x0 [6600d0]: add al, dl>) + where <fu",
+   "tests/test_stray.py::test_a_prefix_that_changes_nothing_is_refused[242]": "failure: AssertionError: <CsInsn 0x0 [f200d0]: add al, dl> assert None == 'add-with-prefix' + where None = <function refusal at 0x7fcb1d045c60>('x86_64', <CsInsn 0x0 [f200d0]: add al, dl>) + where <fu",
+   "tests/test_stray.py::test_a_prefix_that_changes_nothing_is_refused[243]": "failure: AssertionError: <CsInsn 0x0 [f300d0]: add al, dl> assert None == 'add-with-prefix' + where None = <function refusal at 0x7fcb1d045c60>('x86_64', <CsInsn 0x0 [f300d0]: add al, dl>) + where <fu",
+   "tests/test_stray.py::test_the_full_check_turns_an_older_proof_down[byte_and_on]": "failure: assert (0 == 1)",
+   "tests/test_stray.py::test_the_full_check_turns_an_older_proof_down[copy_after_f2]": "failure: assert (0 == 1)",
+   "tests/test_stray.py::test_the_full_check_turns_an_older_proof_down[copy_after_f3]": "failure: assert (0 == 1)",
+   "tests/test_stray.py::test_the_full_check_turns_an_older_proof_down[half_and_on]": "failure: assert (0 == 1)",
+   "tests/test_stray.py::test_the_full_check_turns_an_older_proof_down[on_and_byte]": "failure: assert (0 == 1)",
+   "tests/test_stray.py::test_the_full_check_turns_an_older_proof_down[on_and_half]": "failure: assert (0 == 1)",
+   "tests/test_stray.py::test_the_full_check_turns_an_older_proof_down[on_and_word]": "failure: assert (0 == 1)",
+   "tests/test_stray.py::test_the_full_check_turns_an_older_proof_down[shift_after_66]": "failure: assert (0 == 1)",
+   "tests/test_stray.py::test_the_full_check_turns_an_older_proof_down[unchanged_after_a_jump]": "failure: assert (0 == 1)",
+   "tests/test_stray.py::test_the_full_check_turns_an_older_proof_down[word_and_on]": "failure: assert (0 == 1)",
+   "tests/test_stray.py::test_the_processor_stops_at_the_prefix[copy_after_f2]": "passed",
+   "tests/test_stray.py::test_the_processor_stops_at_the_prefix[copy_after_f3]": "passed",
+   "tests/test_stray.py::test_the_processor_stops_at_the_prefix[shift_after_66]": "passed",
+   "tests/test_stray.py::test_the_same_with_another_base_is_accepted": "passed",
+   "tests/test_stray.py::test_the_twin_is_still_equal_to_itself[aarch64-moved_on]": "passed",
+   "tests/test_stray.py::test_the_twin_is_still_equal_to_itself[x86_64-copy]": "passed",
+   "tests/test_stray.py::test_the_twin_is_still_equal_to_itself[x86_64-shift]": "passed",
+   "tests/test_stray.py::test_the_twin_is_still_equal_to_itself[x86_64-unchanged]": "passed",
+   "tests/test_stray.py::test_there_is_no_proof[byte_and_on]": "failure: AssertionError: assert ('EQUIVALENT', 'proof') == ('UNKNOWN', 'unsupported') At index 0 diff: 'EQUIVALENT' != 'UNKNOWN' Use -v to get more diff",
+   "tests/test_stray.py::test_there_is_no_proof[copy_after_f2]": "failure: AssertionError: assert ('EQUIVALENT', 'proof') == ('UNKNOWN', 'unsupported') At index 0 diff: 'EQUIVALENT' != 'UNKNOWN' Use -v to get more diff",
+   "tests/test_stray.py::test_there_is_no_proof[copy_after_f3]": "failure: AssertionError: assert ('EQUIVALENT', 'proof') == ('UNKNOWN', 'unsupported') At index 0 diff: 'EQUIVALENT' != 'UNKNOWN' Use -v to get more diff",
+   "tests/test_stray.py::test_there_is_no_proof[half_and_on]": "failure: AssertionError: assert ('EQUIVALENT', 'proof') == ('UNKNOWN', 'unsupported') At index 0 diff: 'EQUIVALENT' != 'UNKNOWN' Use -v to get more diff",
+   "tests/test_stray.py::test_there_is_no_proof[on_and_byte]": "failure: AssertionError: assert ('EQUIVALENT', 'proof') == ('UNKNOWN', 'unsupported') At index 0 diff: 'EQUIVALENT' != 'UNKNOWN' Use -v to get more diff",
+   "tests/test_stray.py::test_there_is_no_proof[on_and_half]": "failure: AssertionError: assert ('EQUIVALENT', 'proof') == ('UNKNOWN', 'unsupported') At index 0 diff: 'EQUIVALENT' != 'UNKNOWN' Use -v to get more diff",
+   "tests/test_stray.py::test_there_is_no_proof[on_and_word]": "failure: AssertionError: assert ('EQUIVALENT', 'proof') == ('UNKNOWN', 'unsupported') At index 0 diff: 'EQUIVALENT' != 'UNKNOWN' Use -v to get more diff",
+   "tests/test_stray.py::test_there_is_no_proof[shift_after_66]": "failure: AssertionError: assert ('EQUIVALENT', 'proof') == ('UNKNOWN', 'unsupported') At index 0 diff: 'EQUIVALENT' != 'UNKNOWN' Use -v to get more diff",
+   "tests/test_stray.py::test_there_is_no_proof[unchanged_after_a_jump]": "failure: AssertionError: assert ('EQUIVALENT', 'proof') == ('UNKNOWN', 'unsupported') At index 0 diff: 'EQUIVALENT' != 'UNKNOWN' Use -v to get more diff",
+   "tests/test_stray.py::test_there_is_no_proof[word_and_on]": "failure: AssertionError: assert ('EQUIVALENT', 'proof') == ('UNKNOWN', 'unsupported') At index 0 diff: 'EQUIVALENT' != 'UNKNOWN' Use -v to get more diff"
+  }
  }
 }
