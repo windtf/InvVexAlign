@@ -12,6 +12,7 @@ from invexalign import bundle
 from invexalign.case import from_mapping
 from invexalign.cli import main
 from invexalign.recheck import recheck
+from invexalign.smtlib import parse
 from invexalign.solver import Budget, Solver
 from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED, Settings, verify
 
@@ -258,8 +259,37 @@ def test_a_forged_bundle_is_rejected_even_with_a_matching_manifest(proved, bitwu
     assert any(reason in p for p in report.problems), report.problems
 
 
+WRONG = "(= L.a R.n)"
+
+
+@pytest.fixture
+def asked_about(proved, bitwuzla, tmp_path, monkeypatch):
+    """Every question of a check after somebody has put a wrong invariant with some text into the evidence, and the report."""
+    ask = Solver.run_text
+
+    def check(name, text):
+        folder = shutil.copytree(proved[1], tmp_path / name)
+        edit_json("invariants.json", lambda saved: next(iter(saved["nodes"].values()))["kept"][0].update(text=text, term=WRONG))(folder)
+        reseal(folder)
+        questions = {}
+        monkeypatch.setattr(Solver, "run_text", lambda self, text, *more: questions.update({text.partition("\n")[0]: text}) or ask(self, text, *more))
+        return questions, recheck(folder, bitwuzla)
+
+    return check
+
+
+@pytest.mark.parametrize("line_break", ["\n", "\r", "\r\n", "\u2028"], ids=["LF", "CR", "CRLF", "LS"])
+def test_no_text_in_the_evidence_becomes_an_assumption(asked_about, line_break):
+    """What follows a line break in the text of an invariant would make every question unsat, if it were a command."""
+    plain, honest = asked_about("plain", "equal")
+    told, report = asked_about("told", f"equal{line_break}(assert false)")
+    assert any("; (assert false)" in question for question in told.values())
+    assert {name: parse(question) for name, question in told.items()} == {name: parse(question) for name, question in plain.items()}
+    assert not report.accepted and report.lacking["equivalence"] and report.discharged == honest.discharged < honest.queries
+
+
 OTHER_FORMATS = {
-    "a later version": (edit_json("result.json", lambda d: d.update(schema=6)), "it has schema 6, and this version reads 1, 2, 3, 4 and 5"),
+    "a later version": (edit_json("result.json", lambda d: d.update(schema=7)), "it has schema 7, and this version reads 1, 2, 3, 4, 5 and 6"),
     "no version": (edit_json("result.json", lambda d: d.pop("schema")), "KeyError"),
     "no machine code": (edit_json("functions/left.json", lambda d: d.pop("code")), "there is no machine code for words"),
     "no profile": (edit_json("result.json", lambda d: d.pop("contract profile")), "KeyError"),

@@ -152,7 +152,7 @@ spare us anything, though, for three reasons.
 The four obligations per proof whose files declare fewer variables are harmless: its simplifier
 removes variables that do not matter.
 
-What stays is therefore `terms.py`, 899 lines, and `smtlib.py`, 375 lines. Evaluating a term with
+What stays is therefore `terms.py`, 899 lines, and `smtlib.py`, 380 lines. Evaluating a term with
 concrete values is part of the first. It has a purpose of its own: a counterexample is replayed on
 the semantics during a clean recheck, where no emulator is present.
 

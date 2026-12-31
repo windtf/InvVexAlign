@@ -40,7 +40,12 @@ def branch(condition, then, otherwise, after=0, **registers):
 
 def function(symbol, *blocks):
     table = {b.location: b for b in (entry_block("+0"), *blocks)}
-    return Function("toy", symbol, table, code=symbol.encode())  # evidence has to hold the machine code, and this machine has none
+    return Function("toy", symbol, table, **stand_in(symbol))
+
+
+def stand_in(text):
+    """Evidence has to hold the machine code, and this machine has none. The text lies at address 0, and is all that there is of an image."""
+    return {"code": text.encode(), "image": (0, len(text))}
 
 
 def words():
@@ -160,7 +165,7 @@ def paper_f():
         Block("entry", exits=go("q2", i=bv(0, 64))),
         Block("q2", events=body, exits=(Exit(more, "q2", {"i": add(I, bv(1, 64))}, 2), Exit(not_(more), EXIT, {"pc": RA}, 0))),
     ]
-    return Function("toy", "f", {b.location: b for b in blocks}, code=b"f")
+    return Function("toy", "f", {b.location: b for b in blocks}, **stand_in("f"))
 
 
 def paper_g():
@@ -175,7 +180,7 @@ def paper_g():
         Block("b'", exits=go("q2")),
         Block("q2", events=body, exits=(Exit(not_(done), "q2", step, 2), Exit(done, EXIT, {"pc": RA}, 0))),
     ]
-    return Function("toy", "g", {b.location: b for b in blocks}, code=b"g")
+    return Function("toy", "g", {b.location: b for b in blocks}, **stand_in("g"))
 
 
 def confirm(problem, sample):

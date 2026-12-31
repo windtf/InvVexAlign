@@ -14,7 +14,7 @@ import json
 import re
 
 import pytest
-from building import ARM, ROOT, X86, altered, described, relift
+from building import ARM, ROOT, X86, above_the_code, altered, described, few, relift
 
 from invexalign import bundle
 from invexalign.case import CaseError, MemoryPlan, from_mapping
@@ -59,13 +59,15 @@ def numbers(name, nans="at most one", places=TWO):
     return pair(name, f"{name}_again", places, 64, nans=nans)
 
 
-def sums(nans="at most one", right="add_floats_at_once"):
+def sums(nans="at most one", right="add_floats_at_once", regions=()):
     places = {"P": "rdi", "I": "rsi", "N": "edx"}
-    return pair("add_floats", right, places, inputs={"P": 64, "I": 64, "N": 32}, nans=nans)
+    data = pair("add_floats", right, places, inputs={"P": 64, "I": 64, "N": 32}, nans=nans)
+    data["contract"]["regions"] = [*regions]
+    return data
 
 
-def helped(predicate, left="sum_down", right="sum_down_again", places=None, returns=64, **search):
-    return pair(left, right, places or {"X": "rdi"}, returns, search={"predicate": predicate, **search})
+def helped(predicate, left="sum_down", right="sum_down_again", places=None, returns=64, assume=None, **search):
+    return pair(left, right, places or {"X": "rdi"}, returns, search={"predicate": predicate, **search}, assume=assume or {})
 
 
 FILL = ("fill", "fill_by_index", {"P": "rdi", "N": "rsi", "V": "rdx"}, None)
@@ -81,10 +83,10 @@ PROVED = {
     "both promises": summed(indices=NACL, rounds=2),
     "a sum in either order": numbers("add_doubles"),
     "a product in either order": numbers("multiply_doubles"),
-    "sums at once and in the other order": sums(),
+    "sums at once and in the other order": sums(regions=[{"name": "sums", "base": "P", "count": "N", "stride": 16}]),
     "a run that never returns": pair("two_at_five", "stuck_at_five", {"X": "rdi"}, 32, rounds=2),
     "a predicate from somebody else": helped("(= L.rdi R.rcx)"),
-    "a predicate with memory": helped(SAME_ELEMENT, *FILL, predicate_with_memory=True),
+    "a predicate with memory": helped(SAME_ELEMENT, *FILL, assume={**above_the_code("P"), **few("N")}, predicate_with_memory=True),
 }
 
 DIFFER = {

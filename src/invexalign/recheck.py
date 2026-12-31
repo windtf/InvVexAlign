@@ -15,7 +15,8 @@ runs. Without an engine that reads the machine code by itself they stay unconfir
 report says so.
 
 A proof takes the code and its constants for what the file says. Under a historical contract, a function
-may still write there, and the proof is about another program then. So the tests of the case run again.
+may still write there, and the proof is about another program then. So the solver has to rule that out for each
+store, also if the evidence is from before anybody asked. The tests of the case run again as well.
 
 Evidence of an older version is judged by today's rules. If one of them asks for something
 that nobody asked when the evidence was written, the checker asks now, and says so.
@@ -129,9 +130,14 @@ def _told(replays: Sequence[Replay]) -> list[dict]:
 Lifter = Callable[[Bundle, str], Function]
 
 
+FIRST_SCHEMA_THAT_ASKS_ABOUT_OWN_CODE = 6
+
+
 def newer(schema: int, obligation: Obligation, profile: str) -> bool:
     """Whether the rules asked this otherwise, or not at all, when evidence of some version was written."""
     if schema == 1 and obligation.id == "entry-output":
+        return True
+    if schema < FIRST_SCHEMA_THAT_ASKS_ABOUT_OWN_CODE and obligation.kind == "code":
         return True
     # Since version 3, a historical contract allows a fault if it stops both functions alike. That nothing faults is another question.
     return schema < 3 and profile == HISTORICAL and obligation.kind in ("fault", "trap")

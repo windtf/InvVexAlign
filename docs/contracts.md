@@ -107,7 +107,14 @@ A condition about one way through the code starts with what tells this way from 
 
 `"historical"` is the contract of the 2019 checker. It takes nothing for granted but the conditions on the inputs. All of memory is compared, and each function has a stack of its own. What a function does to memory that no region describes is no error. Whether it stays inside the regions is a separate claim.
 
-Every proof takes the code of the two functions, and the constants that they read, for what the file says. A strict contract keeps all stores away from there, and the proof shows it. A historical one does not, so the tool has to look out for programs that write over themselves. The lifter refuses such a store if it knows the address. If a function writes there in a test run, the verdict is `UNKNOWN`. And a recheck runs the tests of a proof again, until each store has had its turn. What remains is an assumption: that no caller hands over an address in the code. [`tests/test_itself.py`](../tests/test_itself.py) shows five ways to such a store.
+Every proof takes the code of the two functions, and the constants that they read, for what the file says. A strict contract keeps all stores away from there, and the proof shows it. A historical contract does not, so the tool asks about it. For each store to public memory, the solver has to show that it changes neither the code nor a constant of its own function. Without that answer there is no `EQUIVALENT`. A recheck asks the same, also for a proof from a version that did not ask. The lifter refuses such a store before that if it knows the address. If a function writes there in a test run, the verdict is `UNKNOWN` at once. [`tests/test_itself.py`](../tests/test_itself.py) shows five ways to such a store, and one that only a single input out of 2^32 takes.
+
+One assumption remains: the regions and the stacks lie apart from the image of the program. It is among the assumptions about memory in `result.json`. The tool cannot assume this for memory that no region names. So if a function stores through a pointer from its caller, name that memory as a region, or add a condition that keeps the pointer away from the code:
+
+```toml
+[contract.assume]
+"P is above the code" = "(bvuge P #x0000000100000000)"
+```
 
 Only a historical contract can also say these things. Each changes the claim, so each stands among the assumptions in `result.json`:
 

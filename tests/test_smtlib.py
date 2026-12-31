@@ -61,6 +61,45 @@ def test_long_store_chains_do_not_exhaust_the_stack():
     assert read_script(script(query)).assertions == [query[0].term]
 
 
+BREAKS = {
+    "a line feed": "\n", "a carriage return": "\r", "both": "\r\n", "a line separator": "\u2028", "a paragraph separator": "\u2029",
+    "a next line": "\x85", "a form feed": "\f", "several": "\n\r\n\n",
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("line_break", BREAKS.values(), ids=BREAKS.keys())
+def test_a_remark_is_never_a_command(line_break):
+    """A label in a case file or a text in saved evidence can hold anything, and it may not turn sat into unsat."""
+    remark = f"equal{line_break}(assert false)"
+    query = Assertion(t.eq(t.var("x", 8), t.bv(5, 8)), remark)
+    text = script([query], comments=[remark, f"{remark}{line_break}", line_break, ""])
+    commands = [line for line in text.splitlines() if not line.startswith(";")]
+    assert commands == ["(set-logic QF_BV)", "(declare-const x (_ BitVec 8))", "(assert (= x #x05))", "(check-sat)"]
+    assert text.count("; (assert false)") == 3
+    assert ["assert", "false"] not in parse(text) and len(parse(text)) == len(commands)
+    assert read_script(text).assertions == [query.term]
+
+
+def test_no_remark_changes_an_answer(bitwuzla):
+    remarks = [f"equal{line_break}(assert false)" for line_break in BREAKS.values()]
+    queries = [script([Assertion(t.eq(t.var("x", 8), t.bv(5, 8)), remark)], comments=[remark]) for remark in remarks]
+    assert [bitwuzla.run_text(query, Budget()).status for query in queries] == [SAT] * len(BREAKS)
+
+
+def test_a_remark_on_one_line_stays_as_it_is():
+    text = script([Assertion(t.TRUE, "a note ")], comments=["a title ", ""])
+    assert text.splitlines() == ["; a title", ";", "(set-logic QF_BV)", "; a note ", "(assert true)", "(check-sat)"]
+
+
+def test_a_name_with_a_line_break_stays_one_name():
+    name = "x\n(assert false)"
+    text = script([Assertion(t.var(name, t.BOOL))])
+    assert parse(text) == [["set-logic", "QF_BV"], ["declare-const", name, "Bool"], ["assert", name], ["check-sat"]]
+    for broken in ("x| (assert false) |y", "x\\"):
+        with pytest.raises(SyntaxProblem):
+            script([Assertion(t.var(broken, t.BOOL))])
+
+
 MALFORMED = {
     "an integer": "(set-logic QF_BV)(declare-const x Int)(check-sat)",
     "a real": "(set-logic QF_BV)(declare-const x Real)(check-sat)",

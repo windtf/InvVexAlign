@@ -97,7 +97,6 @@ def test_an_earlier_series_has_none_of_them():
         (OUTSIDE, finished(UNDECIDED, "no alignment was found"), "UNKNOWN: no alignment was found"),
         (OUTSIDE, finished(UNDECIDED, "a load is outside the public region", again=""), "nobody has asked the tool again"),
         (OUTSIDE, finished(UNDECIDED, "a load is outside the public region", again="today the tool says EQUIVALENT"), "today the tool says EQUIVALENT"),
-        (OUTSIDE, finished(EQUIVALENT, "a load is outside the public region"), "EQUIVALENT: a load is outside the public region"),
         (OUTSIDE, {"state": "timed_out", "reason": "outside the public region"}, "timed_out: outside the public region"),
         ("strlen-strict", finished(UNDECIDED, "a load is outside the public region"), "UNKNOWN: a load is outside the public region"),
         ("strlen-strict", finished(EQUIVALENT), ""),
@@ -108,6 +107,47 @@ def test_an_earlier_series_has_none_of_them():
 def test_unknown_counts_only_where_it_is_right_and_only_for_its_reason(name, answer, why):
     found = candidate.decision(name, FROZEN, [("1", "standard", answer)])
     assert found == {"counts": None if why else "1", "why": why, "excluded": {"1": why} if why else {}}
+
+
+RIGHT = finished(UNDECIDED, "a load is outside the public region")
+
+
+def says(verdict):
+    """Each way in which an attempt can have come to a verdict: it holds today, a run once said so and nobody can check it now, or an earlier check found it."""
+    return {
+        "finished": finished(verdict, "all 278 obligations hold"),
+        "reported": {"state": judge.UNCHECKED, "reason": "nobody has checked it by today's rules", "reported": verdict},
+        "once recorded": {**RIGHT, "once recorded": verdict},
+    }
+
+
+@pytest.mark.parametrize("budgets", [("standard", "standard"), ("standard", "long"), ("long", "standard")], ids=" then ".join)
+@pytest.mark.parametrize("way", says(EQUIVALENT))
+@pytest.mark.parametrize("verdict", [EQUIVALENT, DIFFERENT])
+@pytest.mark.parametrize("name", [name for name, answer in STRICT.items() if answer == UNDECIDED])
+def test_one_false_verdict_blocks_a_comparison_that_has_no_answer(name, verdict, way, budgets):
+    """The later attempt is right, and would count alone. But a tool that has once given a verdict here has been wrong."""
+    first, later = budgets
+    assert candidate.decision(name, FROZEN, [("2", later, RIGHT)]) == {"counts": "2", "why": "", "excluded": {}}
+    found = candidate.decision(name, FROZEN, [("1", first, says(verdict)[way]), ("2", later, RIGHT)])
+    assert (found["counts"], found["why"]) == (None, f"{candidate.FALSE_VERDICT}: 1 came to {verdict}")
+    assert "2" not in found["excluded"]
+
+
+def test_every_false_verdict_is_named_where_there_is_no_answer():
+    rows = [("1", "standard", finished(EQUIVALENT)), ("2", "standard", finished(DIFFERENT)), ("3", "long", RIGHT)]
+    found = candidate.decision(OUTSIDE, FROZEN, rows)
+    assert (found["counts"], found["why"]) == (None, f"{candidate.FALSE_VERDICT}: 1 came to {EQUIVALENT} and 2 came to {DIFFERENT}")
+
+
+@pytest.mark.parametrize("name", ["strlen-strict", "strlen-strict-one-short"])
+def test_where_there_is_an_answer_the_wrong_verdict_never_counts(name):
+    """Alone it is the wrong answer, and next to the right one it is a contradiction."""
+    right, wrong = (STRICT[name], EQUIVALENT if STRICT[name] == DIFFERENT else DIFFERENT)
+    alone = candidate.decision(name, FROZEN, [("1", "standard", finished(wrong, "it says so"))])
+    assert (alone["counts"], alone["why"]) == (None, f"{wrong}: it says so")
+    both = candidate.decision(name, FROZEN, [("1", "standard", finished(wrong)), ("2", "standard", finished(right))])
+    assert (both["counts"], both["why"]) == (None, f"{candidate.CONTRARY}: 1 and 2")
 
 
 def test_nobody_asks_whether_the_authors_claim_follows_from_such_a_proof():

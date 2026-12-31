@@ -397,15 +397,21 @@ class Problem:
         contract = self.contract
         found = self.premises()
         for region in contract.regions:
-            _, end = region.bounds()
             if region.align > 1:
                 bits = region.align.bit_length() - 1
                 found.append(Assertion(eq(low(region.base, bits), bv(0, bits)), f"contract: {region.name} is {region.align}-byte aligned"))
-            found.append(Assertion(ult(end, bv(1 << 64, region.width)), f"contract: {region.name} does not wrap around the address space"))
+            found.append(_does_not_wrap(region))
         for one, other in contract.apart:
             found.append(Assertion(_apart(contract.region(one), contract.region(other)), f"contract: {one} and {other} do not overlap"))
         for party in self.parties:
             found += self._environment(party)
+        return [a for a in found if a.term is not TRUE]
+
+    def away_from_code(self) -> list[Assertion]:
+        """Those of them that keep the named memory and the stacks away from what each function has in its image. A historical proof needs no others."""
+        found = [*self.premises(), *map(_does_not_wrap, self.contract.regions)]
+        for party in self.parties:
+            found += [self._stack_does_not_wrap(party), *(apart for _, apart in self._apart_from_image(party))]
         return [a for a in found if a.term is not TRUE]
 
     def premises(self) -> list[Assertion]:
@@ -417,25 +423,42 @@ class Problem:
         return self.premises() if self.contract.profile == HISTORICAL else self.assumptions()
 
     def _environment(self, party: Party) -> Iterator[Assertion]:
-        abi, stack0, side = party.abi, party.stack0, party.label
-        depth, slot = self.contract.stack, self.frame(party, writes=False)[1]
-        yield Assertion(eq(bvand(stack0, bv(15, 64)), bv(abi.stack_residue, 64)), f"{side}: stack pointer is {abi.stack_residue} modulo 16 at entry")
-        yield Assertion(
-            and_(ule(bv(depth, 64), stack0), ule(stack0, bv(-1 - slot, 64))),
-            f"{side}: {depth} bytes of private stack below the stack pointer do not wrap",
-        )
-        lowest, highest = add(stack0, bv(-depth, 64)), add(stack0, bv(slot, 64))
-        first, last = party.function.image
-        if last > first:
-            outside = or_(ule(highest, bv(first, 64)), ule(bv(last, 64), lowest))
-            yield Assertion(outside, f"{side}: private stack is disjoint from the code image")
+        residue, side = party.abi.stack_residue, party.label
+        lowest, highest = self._stack_extent(party)
+        apart = list(self._apart_from_image(party))
+        yield Assertion(eq(bvand(party.stack0, bv(15, 64)), bv(residue, 64)), f"{side}: stack pointer is {residue} modulo 16 at entry")
+        yield self._stack_does_not_wrap(party)
+        yield from (assertion for region, assertion in apart if region is None)
         for region in self.contract.regions:
-            place = region.place
-            if place is not None and first <= place.start and place.stop <= last:
-                continue  # inside the image, so the line above covers it
-            yield Assertion(region.avoids(lowest, highest), f"{side}: {region.name} is disjoint from the private stack")
-            if last > first:
-                yield Assertion(region.avoids(bv(first, 64), bv(last, 64)), f"{side}: {region.name} is disjoint from the code image")
+            if not _lies_in_image(region, party.function):
+                yield Assertion(region.avoids(lowest, highest), f"{side}: {region.name} is disjoint from the private stack")
+            yield from (assertion for other, assertion in apart if other is region)
+
+    def _stack_extent(self, party: Party) -> tuple[Term, Term]:
+        """The first byte of a function's stack, and the one past the last that it may read."""
+        return add(party.stack0, bv(-self.contract.stack, 64)), add(party.stack0, bv(self.frame(party, writes=False)[1], 64))
+
+    def _stack_does_not_wrap(self, party: Party) -> Assertion:
+        depth, slot = self.contract.stack, self.frame(party, writes=False)[1]
+        fits = and_(ule(bv(depth, 64), party.stack0), ule(party.stack0, bv(-1 - slot, 64)))
+        return Assertion(fits, f"{party.label}: {depth} bytes of private stack below the stack pointer do not wrap")
+
+    def _apart_from_image(self, party: Party) -> Iterator[tuple[Region | None, Assertion]]:
+        """That the stack, which stands as None, and each region lie apart from the image of a function.
+
+        Memory at a fixed address can be a variable in the image. Such a region only has to leave the code and the constants alone.
+        """
+        function, side = party.function, party.label
+        lowest, highest = self._stack_extent(party)
+        own = [(place, f"its {kind} at {place.start:#x}") for kind, place in function.granted]
+        image = range(*function.image)
+        whole = [*([(image, "the code image")] if image else []), *((place, what) for place, what in own if not function.covered_by_image(place))]
+        for place, what in whole:
+            outside = or_(ule(highest, bv(place.start, 64)), ule(bv(place.stop, 64), lowest))
+            yield None, Assertion(outside, f"{side}: private stack is disjoint from {what}")
+        for region in self.contract.regions:
+            for place, what in own if _lies_in_image(region, function) else whole:
+                yield region, Assertion(region.avoids(bv(place.start, 64), bv(place.stop, 64)), f"{side}: {region.name} is disjoint from {what}")
 
     def halved(self) -> list[Input]:
         """The inputs of 64 bits of which a function takes the lower half alone, as it does with a C ``int``."""
@@ -558,11 +581,29 @@ class Problem:
         offset = sub(access.address, add(party.stack0, bv(below, 64)))
         return ule(offset, bv(above - below - access.size, 64)) if access.size <= above - below else FALSE
 
+    def overwrites(self, party: Party, access: Access) -> Term:
+        """Whether an access touches a byte of the code or of the constants that the proof takes from the function's file."""
+
+        def touches(place: range) -> Term:
+            first_that_reaches_it = bv(place.start - access.size + 1, 64)
+            return ult(sub(access.address, first_that_reaches_it), bv(len(place) + access.size - 1, 64))
+
+        return or_(*(touches(place) for place in merged(place for _, place in party.function.granted)))
+
     def outside_changed(self, before: Term, after: Term) -> Term:
         """Some byte outside the writable public regions is different."""
         changed = ne(select(before, WITNESS), select(after, WITNESS))
         inside = [area.contains(WITNESS, 1) for area in self.contract.areas("store")]
         return and_(*(not_(i) for i in inside), changed)
+
+
+def _does_not_wrap(region: Region) -> Assertion:
+    _, end = region.bounds()
+    return Assertion(ult(end, bv(1 << 64, region.width)), f"contract: {region.name} does not wrap around the address space")
+
+
+def _lies_in_image(region: Region, function: Function) -> bool:
+    return region.place is not None and function.covered_by_image(region.place)
 
 
 def _held(party: Party) -> Term:

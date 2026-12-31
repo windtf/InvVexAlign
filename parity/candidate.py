@@ -82,6 +82,7 @@ from invexalign.smtlib import operations
 #: Nobody can say what became of an attempt, or only that nothing is left of it, or its packed file is not here.
 MISSING, LOST, UNAVAILABLE = "missing", "lost", "unavailable"
 CONTRARY = "two attempts contradict each other"
+FALSE_VERDICT = "there is no answer to this comparison"
 #: Files in parity/ that only keep what came out. A change in one of them does not change any attempt.
 OUTPUTS = ("parity/attempts", "parity/validated", "parity/published", "parity/frozen.json", "parity/report.json")
 #: How many attempts this process judges at a time. The command line can say something else.
@@ -299,8 +300,9 @@ def decision(name: str, frozen: Mapping, answers: Iterable[tuple[str, str, Mappi
     The first one that counts is reported, in the order of the budgets and then of time. But two answers that contradict
     each other settle nothing, whatever came first. That also holds for an answer that is on record and cannot be
     checked now, because its packed file is gone or damaged, and for one that an earlier check has recorded and that the
-    evidence does not show today. Such an answer never counts, but it can stand against others. And nothing is settled as
-    long as nobody can say what became of an attempt.
+    evidence does not show today. Such an answer never counts, but it can stand against others. Where UNKNOWN is right,
+    every other verdict is false, so one of them alone stands against all attempts. And nothing is settled as long as
+    nobody can say what became of an attempt.
     """
     entry, order = series.entries(frozen)[name], frozen["plan"]["order"]
     rows = sorted(answers, key=lambda row: (order.index(row[1]) if row[1] in order else len(order), row[0]))
@@ -310,6 +312,9 @@ def decision(name: str, frozen: Mapping, answers: Iterable[tuple[str, str, Mappi
             if said in (EQUIVALENT, DIFFERENT):
                 definite.setdefault(said, one)
     excluded = {one: why for one, _, answer in rows if (why := _why_not(answer, entry))}
+    if entry["expected"] == UNKNOWN and definite:
+        false = " and ".join(f"{one} came to {said}" for said, one in definite.items())
+        return {"counts": None, "why": f"{FALSE_VERDICT}: {false}", "excluded": excluded}
     if len(definite) > 1:
         who = sorted(set(definite.values()))
         why = f"{CONTRARY}: {' and '.join(who)}" if len(who) > 1 else f"two checks of {who[0]} contradict each other"

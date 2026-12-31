@@ -13,7 +13,7 @@ import json
 import re
 
 import pytest
-from building import ARM, ROOT, X86, altered, described, relift
+from building import ARM, ROOT, X86, altered, away_from_the_code, described, relift
 
 from invexalign import bundle
 from invexalign.case import CaseError, MemoryPlan, from_mapping
@@ -68,6 +68,7 @@ REVERSED = {f"lane {n} is lane {3 - n}": LANES.format(32 * n + 31, 32 * n, 127 -
 VECTORS = {"inputs": {"A": 128, "B": 128}, "places": [{"A": "xmm0", "B": "xmm1"}] * 2}
 
 MEMORY = {"inputs": {"P": 64, "V": 32}, "memory": "ignored", "profile": "historical"}
+MEMORY_AWAY_FROM_THE_CODE = {**MEMORY, "assume": away_from_the_code("P")}
 ONE_WORD_MORE = {"the right one has written a word more": f"(= {written('L.public', '(bvadd P #x0000000000000004)', 'V')} R.public)"}
 
 BOTH_LEAVE = "(and (= L.edx #x00000001) (= R.edx #x00000001))"
@@ -96,7 +97,7 @@ PROVED = {
     ),
     "lanes in the other order": pair("add_lanes", "add_lanes_backwards", REVERSED, **VECTORS),
     **{f"a loop, {on}": in_proportion("count_ones", "count_fours", on, **FOUR, **COUNT) for on in ON},
-    **{f"memory but for one word, {on}": pair("write_one", "write_two", ONE_WORD_MORE, on, **MEMORY) for on in ("x86-64", "AArch64")},
+    **{f"memory but for one word, {on}": pair("write_one", "write_two", ONE_WORD_MORE, on, **MEMORY_AWAY_FROM_THE_CODE) for on in ("x86-64", "AArch64")},
     "one pass through two loops": pair("pass_by_index", "pass_by_pointer", AT_THE_HEAD, places=[{}, {}], **PASS),
     "a value on the private stack": pair("push_it", "move_it", SAVED, clobbers=["rsp"], **BEFORE),
     "a value on the private stack of AArch64": pair(

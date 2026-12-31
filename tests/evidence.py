@@ -5,6 +5,7 @@ one that the solver gave. So only a check of the proof itself can turn such a bu
 """
 
 import dataclasses
+import functools
 import json
 import pathlib
 
@@ -87,6 +88,27 @@ class Memory:
         if text not in self.answers:
             self.answers[text] = self.real.run_text(text, budget)
         return self.answers[text]
+
+
+def ask_what_is_missing(folder, solver):
+    """Put the questions of today that an older proof lacks into its evidence, each with the solver's own answer."""
+    saved = bundle.read(folder)
+    there = {row["id"] for row in saved.index["obligations"]}
+    for obligation in Rules(saved.problem, saved.graph, saved.invariants).all(saved.ranks):
+        if {obligation.id, f"{obligation.id}-layout"} & there:
+            continue
+        text = obligation.text()
+        row = bundle.described(obligation, text)
+        (folder / "obligations" / row["file"]).write_text(text)
+        row["actual"] = solver.run_text(text, Budget()).status
+        edit("obligations/index.json", lambda index, row=row: index["obligations"].append(row))(folder)
+        edit("result.json", functools.partial(_count, row))(folder)
+
+
+def _count(row, result):
+    counters = result["counters"]
+    counters["obligations"][row["kind"]] = counters["obligations"].get(row["kind"], 0) + 1
+    counters["obligations that hold"] += row["actual"] == row["expected"]
 
 
 # ------------------------------------------------------------------ changing it

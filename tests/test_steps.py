@@ -80,12 +80,47 @@ def test_a_predicate_beyond_the_limit_gets_its_turn_in_the_next_step(bitwuzla):
 
 @pytest.mark.usefixtures("one_graph")
 def test_a_graph_beyond_the_limit_gets_its_turn_in_the_next_step(bitwuzla):
-    """The first step tries one graph, and the second one does not try it again, because there was an answer to everything."""
+    """The first step tries one graph, and leaves out the next one and the list of the runs.
+
+    The second one does not try the first graph again, because there was an answer to everything.
+    """
     outcome = decide(bitwuzla, limits=Limits(candidates=1))
     assert outcome.verdict == EQUIVALENT and len(outcome.attempt.graph.edges) == 5
     first, second = outcome.steps
-    assert first.left_out[GRAPHS] == 1 and "1 graph or more" in first.ended
+    assert (first.tried, first.left_out[GRAPHS]) == (1, 2) and "2 graph or more" in first.ended
     assert (second.tried, second.known) == (1, 1)
+
+
+@pytest.mark.parametrize("learn", [True, False], ids=["learning", "not learning"])
+@pytest.mark.parametrize("most", [1, 2, 3])
+def test_no_step_makes_more_attempts_than_its_limit(bitwuzla, monkeypatch, most, learn):
+    """Every proof fails here. After the first graph comes the list of all five runs, and the list of the runs in the tests comes last. Both count."""
+    limits_of_the_attempts = []
+
+    def attempt(problem, candidate, settings, *others):
+        limits_of_the_attempts.append(settings.limits.candidates)
+        found = real(problem, candidate, settings, *others)
+        found.checks["this test"] = ["it fails"]
+        return found
+
+    real = verifier.attempt_proof
+    monkeypatch.setattr(verifier, "attempt_proof", attempt)
+    plan = TestPlan(training=(0, 2), held_out=())
+    outcome = decide(bitwuzla, problem=toy.problem(assume=AT_MOST_FOUR), plan=plan, limits=Limits(candidates=most), learn_from_failures=learn)
+    assert outcome.verdict == UNDECIDED
+    for step in outcome.steps:
+        limit = step.settings.limits.candidates
+        assert step.tried == limits_of_the_attempts.count(limit) <= limit
+    first, _ = outcome.steps
+    assert first.tried == (most if learn else min(most, 2))
+    assert (first.left_out[GRAPHS] > 0) == (first.tried == most and (learn or most == 1))
+
+
+def test_a_list_of_runs_that_the_limit_keeps_out_says_so(bitwuzla):
+    plan = TestPlan(training=(0, 2), held_out=())
+    outcome = decide(bitwuzla, problem=toy.problem(assume=AT_MOST_FOUR), plan=plan, limits=Limits(candidates=1), learn_from_failures=False, steps=1)
+    assert outcome.verdict == UNDECIDED
+    assert [c.outcome for c in outcome.candidates if c.usable and c.uncut] == ["not tried: the limit of 1 graphs was reached"]
 
 
 class Slow:
@@ -101,7 +136,7 @@ class Slow:
         return self.run_text(script(assertions, want=want), budget)
 
     def run_text(self, text, budget, proof=False):
-        if len(text) > 3000 and budget.timeout_ms < self.needs:
+        if len(text) > 3500 and budget.timeout_ms < self.needs:
             return Answer(UNKNOWN, budget.timeout_ms / 1000, "time limit")
         return self.solver.run_text(text, budget, proof)
 

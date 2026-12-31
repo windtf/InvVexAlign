@@ -7,24 +7,35 @@ be wrong wherever a program may change its code.
 
 The lifter refuses such a store if it knows where it goes. That can depend on where a block begins. So a check of saved
 evidence must not take the borders from the evidence, or else a border hides the store. If only a run shows where the
-store goes, the tests find it, and the check runs them again.
+store goes, the tests may find it, and the check runs them again. A store for one input out of 2**32 escapes the tests. So
+the solver has to rule out every such store, in a proof and in every check of one.
 """
+
+import hashlib
+import re
+from dataclasses import replace
 
 import pytest
 import unicorn
 import unicorn.x86_const
 from building import ARM, BUILD, ROOT, X86, described
+from evidence import edit, reseal
 
 import invexalign.lift
 import invexalign.run
 from invexalign import bundle, image, isa
-from invexalign.case import from_mapping
+from invexalign.case import from_mapping, load
 from invexalign.cli import main
-from invexalign.contract import Contract
+from invexalign.contract import HISTORICAL, Contract, Party, Problem, Region
+from invexalign.graph import Edge, make_graph
 from invexalign.lift import IMAGE_BASES, lift, lift_symbol, open_binary
-from invexalign.machine import Function
+from invexalign.machine import PUBLIC, Access, Function
 from invexalign.recheck import recheck
+from invexalign.rules import EQUIVALENCE, Rules, claim_of
 from invexalign.run import run
+from invexalign.solver import SAT, UNSAT, Budget
+from invexalign.terms import FALSE, TRUE, bv, evaluate, var
+from invexalign.traces import FOUND
 from invexalign.verify import EQUIVALENT, UNDECIDED
 
 #: How the function gets to the address, and what the tool calls the store then. The lifter sees only the first one by itself.
@@ -52,11 +63,13 @@ def full_check(folder, capsys):
 
 @pytest.fixture
 def older(monkeypatch):
-    """The tool as it was when it did not look at where the stores of a test run go."""
+    """The tool as it was when it asked nobody where a store goes, and did not look at the stores of a test run either."""
 
     def use(borders=()):
         with monkeypatch.context() as here:
             here.setattr(Function, "overwritten", lambda *_: "", raising=False)
+            here.setattr(Rules, "_intact", lambda *_: iter(()), raising=False)
+            here.setattr(bundle, "SCHEMA", 5)
             here.setattr(invexalign.run, "lift_symbol", lambda project, symbol, abi, contract: lift_symbol(project, symbol, abi, contract, borders))
             yield
 
@@ -124,6 +137,13 @@ def test_a_border_in_the_evidence_hides_nothing(on, name, borders, older, bitwuz
     assert "lifting the left binary again gives different block semantics: another list of refused instructions" in said
 
 
+def refuted(report):
+    """The questions about its own code that the solver answers with sat. The check has nothing else to say against the evidence."""
+    found = [re.fullmatch(r"(code-\S+) needs unsat and got sat, so there is no proof of (\w+)", problem) for problem in report.problems]
+    assert all(found), report.problems
+    return {match[1] for match in found if match[2] == EQUIVALENCE}
+
+
 @BOTH
 @pytest.mark.parametrize("pinned", [False, True], ids=["the bundle alone", "with the case"])
 @pytest.mark.parametrize("name", [name for name in NAMES if not name.endswith("at_once")])
@@ -133,8 +153,221 @@ def test_a_proof_from_a_version_that_did_not_look(on, name, pinned, older, bitwu
     folder = proved(older, bitwuzla, case, tmp_path / "bundle")
     report = recheck(folder, bitwuzla, jobs=1, case=case if pinned else None)
     assert not report.accepted and report.verdict == EQUIVALENT
+    assert refuted(report) and refuted(report) <= {*report.added}
+
+
+@BOTH
+@pytest.mark.parametrize("pinned", [False, True], ids=["the bundle alone", "with the case"])
+@pytest.mark.parametrize("name", [name for name in NAMES if not name.endswith("at_once")])
+def test_the_tests_of_a_proof_find_it_without_the_solver(on, name, pinned, older, bitwuzla, tmp_path, monkeypatch):
+    case = compared(on, name)
+    folder = proved(older, bitwuzla, case, tmp_path / "bundle")
+    monkeypatch.setattr(Rules, "_intact", lambda *_: iter(()))
+    report = recheck(folder, bitwuzla, jobs=1, case=case if pinned else None)
+    assert not report.accepted and report.verdict == EQUIVALENT
     [said] = report.problems
     assert said.startswith("the proof is about the code in the file") and f"{WAYS[name[4:]]} at +0x" in said
+
+
+# ----------------------------------------------------- a store that no test meets
+
+MAGIC = 0x1BADB002
+COMPARE_AND_SKIP = bytes.fromhex("81ff") + MAGIC.to_bytes(4, "little")
+#: The function that gets other instructions, how many bytes from its start on stay, the new ones, and where the store is then.
+RARE = {
+    "code": ("two_after_a_jump", 7, COMPARE_AND_SKIP + bytes.fromhex("7504 c6420102"), "+0xf"),
+    "constants": ("two_as_a_constant", 7, COMPARE_AND_SKIP + bytes.fromhex("7503 c60202"), "+0xf"),
+}
+IGNORED = {"historical": {"memory": "ignored"}, "strict": {}}
+KINDS_OF_RARE = pytest.mark.parametrize("what", RARE)
+
+
+@pytest.fixture
+def rare(tmp_path):
+    """A function that returns 1, unless EDI is the magic number. Then it changes the 1 to a 2 first, in its code or in the constant that it reads.
+
+    The instructions fill exactly the place of other ones, in a copy of the library. So no fixture has to be built.
+    """
+
+    def make(what, profile="historical"):
+        name, kept, instructions, _ = RARE[what]
+        data = bytearray((BUILD / X86 / "itself.so").read_bytes())
+        file = image.load(bytes(data))
+        function = file.symbol(name)
+        segment = file.segment(function.address)
+        first = segment.offset + function.address - segment.address + kept
+        data[first : first + len(instructions)] = instructions
+        library = tmp_path / f"rare-{what}.so"
+        library.write_bytes(data)
+        case = described((X86, "itself.so", name), (X86, "itself.so", "one"), {"N": 32}, [], returns=32, profile=profile, **IGNORED[profile])
+        case["left"] |= {"binary": str(library), "sha256": hashlib.sha256(data).hexdigest()}
+        return from_mapping(case, ROOT)
+
+    return make
+
+
+def lifted(case):
+    sides = zip((case.left, case.right), IMAGE_BASES, strict=True)
+    return case.problem(*(lift(side.binary, side.symbol, side.abi, base, case.contract) for side, base in sides))
+
+
+def questions_about_code(problem):
+    """All of them for a graph that lists every way through both functions."""
+    left, right = (ways_through(party.function) for party in problem.parties)
+    rules = Rules(problem, make_graph(Edge(one, other) for one in left for other in right), {})
+    return [o for o in rules.all() if o.kind == "code"]
+
+
+def ways_through(function, path=("entry",)):
+    following = function.successors(path[-1])
+    return [way for location in following for way in ways_through(function, (*path, location))] if following else [path]
+
+
+@KINDS_OF_RARE
+def test_the_rare_function_is_what_it_should_be(rare, what):
+    """An emulator that lets a program change its code. Only the magic number makes a difference."""
+    case = rare(what)
+    file, machine = image.load(case.left.binary.read_bytes()), unicorn.Uc(unicorn.UC_ARCH_X86, unicorn.UC_MODE_64)
+    base, back, stack = IMAGE_BASES[0], 0x100000, 0x200000
+    for start, size in ((base, 0x10000), (back, 0x1000), (stack, 0x1000)):
+        machine.mem_map(start, size, unicorn.UC_PROT_ALL)
+    results = {}
+    for number in (0, 1, MAGIC - 1, MAGIC + 1, MAGIC):
+        for segment in file.segments:
+            machine.mem_write(base + segment.address, segment.contents)
+        machine.ctl_remove_cache(base, base + 0x10000)
+        machine.mem_write(stack + 0x800, back.to_bytes(8, "little"))
+        machine.reg_write(unicorn.x86_const.UC_X86_REG_RSP, stack + 0x800)
+        machine.reg_write(unicorn.x86_const.UC_X86_REG_EDI, number)
+        machine.emu_start(base + file.symbol(case.left.symbol).address, back)
+        results[number] = machine.reg_read(unicorn.x86_const.UC_X86_REG_EAX)
+    assert results == {0: 1, 1: 1, MAGIC - 1: 1, MAGIC + 1: 1, MAGIC: 2}
+
+
+@KINDS_OF_RARE
+def test_a_rare_store_over_its_own_code_is_a_question_of_its_own(rare, what):
+    """The question belongs to the claim of equivalence. What it calls impossible happens for the magic number, and for no other."""
+    [question] = questions_about_code(lifted(rare(what)))
+    assert (question.kind, question.expect, question.refs["side"], question.refs["instruction"]) == ("code", UNSAT, "L", RARE[what][3])
+    assert claim_of(question.kind, HISTORICAL) == EQUIVALENCE
+    assert "L: private stack is disjoint from the code image" in {a.note for a in question.known}
+
+    def happens(number):
+        return all(evaluate(a.term, {"L.rdi": number}) for a in question.situation)
+
+    assert [n for n in (0, 1, 2, MAGIC - 1, MAGIC, MAGIC + 1, 2**32 - 1) if happens(n)] == [MAGIC]
+
+
+@KINDS_OF_RARE
+def test_a_rare_store_over_its_own_code_is_found_without_a_test(rare, bitwuzla, what):
+    [question] = questions_about_code(lifted(rare(what)))
+    answer = bitwuzla.check(question.assertions, Budget(), want=[var("N", 32)])
+    assert (answer.status, answer.values) == (SAT, (MAGIC,))
+
+
+@KINDS_OF_RARE
+@pytest.mark.parametrize("profile", ["historical", "strict"])
+def test_nobody_proves_a_function_that_rarely_writes_over_its_own_code(rare, bitwuzla, what, profile):
+    outcome = run(rare(what, profile), bitwuzla, jobs=1)
+    assert outcome.verdict == UNDECIDED, outcome.reason
+    planned = [pair for pair in outcome.pairs if pair.sample.split != FOUND]
+    assert planned and all(pair.sample.inputs["N"] != MAGIC for pair in planned)
+    if profile == "historical":
+        assert outcome.kind == "unsupported"
+        assert f"with N = {MAGIC:#x}: store-to-its-own-{what} at {RARE[what][3]}" in outcome.reason
+
+
+@KINDS_OF_RARE
+@pytest.mark.parametrize("pinned", [False, True], ids=["the bundle alone", "with the case"])
+def test_the_check_refuses_older_evidence_about_such_a_function(rare, older, bitwuzla, tmp_path, capsys, what, pinned):
+    """Its tests show nothing, and so an earlier version accepted it. The evidence is genuine, and only lacks a question."""
+    case = rare(what)
+    folder = proved(older, bitwuzla, case, tmp_path / "bundle")
+    for _ in older():
+        assert recheck(folder, bitwuzla, jobs=1).accepted
+    report = recheck(folder, bitwuzla, jobs=1, case=case if pinned else None)
+    [question] = report.added
+    assert not report.accepted and question.startswith("code-")
+    assert refuted(report) == {question}
+    status, said = full_check(folder, capsys)
+    assert status == 1 and report.problems[0] in said
+
+
+def test_evidence_of_today_may_not_leave_the_question_out(rare, older, bitwuzla, tmp_path):
+    folder = proved(older, bitwuzla, rare("code"), tmp_path / "bundle")
+    edit("result.json", lambda result: result.update(schema=bundle.SCHEMA))(folder)
+    reseal(folder)
+    problems = recheck(folder, bitwuzla, jobs=1).problems
+    assert any(re.fullmatch("the obligation code-.* is missing", problem) for problem in problems), problems
+
+
+@pytest.mark.parametrize("name", ["paper_example", "s000-gcc", "s122-llvm"])
+def test_the_comparisons_of_the_paper_leave_their_code_alone(name, bitwuzla):
+    """The array of the first one can be anywhere, as far as the claim of its authors goes. The other two have arrays at fixed addresses."""
+    outcome = run(load(ROOT / "parity" / "cases" / f"{name}.toml"), bitwuzla)
+    assert outcome.verdict == EQUIVALENT, outcome.reason
+    asked = [c for c in outcome.attempt.checked if c.obligation.kind == "code"]
+    assert {c.obligation.refs["side"] for c in asked} == {"L", "R"} and all(c.holds for c in asked)
+
+
+# ------------------------------------------------------ what counts as its own
+
+
+def anywhere(function, *regions):
+    contract = Contract((), regions=regions, returns=32, profile=HISTORICAL)
+    return Problem(contract, Party("L", function, isa.SYSV, {}), Party("R", function, isa.SYSV, {}))
+
+
+def with_a_constant():
+    return lift_symbol(open_binary(BUILD / X86 / "itself.so", isa.SYSV, IMAGE_BASES[0]), "two_as_a_constant", isa.SYSV)
+
+
+def test_the_question_and_the_tests_mean_the_same_bytes():
+    function = with_a_constant()
+    problem, [(number, data)] = anywhere(function), function.constants
+    ends = [function.address, function.address + len(function.code), number, number + len(data)]
+    for size in (1, 4, 16):
+        for address in {end + distance for end in ends for distance in range(-size - 1, size + 2)}:
+            touched = problem.overwrites(problem.parties[0], Access(0, "+0x0", "store", PUBLIC, bv(address, 64), size, TRUE))
+            assert touched.value == bool(function.overwritten(address, size)), hex(address)
+
+
+@BOTH
+def test_a_lifted_function_has_all_of_it_in_its_image(on):
+    abi = isa.SYSV if on == X86 else isa.AAPCS64
+    project = open_binary(BUILD / on / "itself.so", abi, IMAGE_BASES[0])
+    for name in NAMES:
+        function = lift_symbol(project, name, abi)
+        assert function.granted and all(function.covered_by_image(place) for _, place in function.granted)
+
+
+def test_a_constant_outside_of_the_image_is_kept_apart_from_the_memory_as_well():
+    function, elsewhere = with_a_constant(), 0x900000
+    function = replace(function, constants=((elsewhere, bytes(4)),))
+    problem = anywhere(function, Region("buffer", var("P", 64), bv(8, 32), 1, 1))
+    conditions = {a.note: a.term for a in problem.assumptions()}
+    apart = conditions[f"L: buffer is disjoint from its constants at {elsewhere:#x}"]
+    assert [evaluate(apart, {"P": elsewhere + distance}) for distance in (-8, -7, 3, 4)] == [True, False, False, True]
+    assert f"L: private stack is disjoint from its constants at {elsewhere:#x}" in conditions
+
+
+def test_the_question_takes_no_more_for_granted_than_it_needs():
+    """A historical contract says nothing about how a caller aligns anything. A function that only changes itself for odd addresses would get away with it."""
+    problem = anywhere(with_a_constant(), Region("buffer", var("P", 64), var("N", 32), 4, 4))
+    assert {a.note for a in problem.assumptions()} - {a.note for a in problem.away_from_code()} == {
+        "contract: buffer is 4-byte aligned",
+        *(f"{side}: stack pointer is 8 modulo 16 at entry" for side in "LR"),
+        *(f"{side}: buffer is disjoint from the private stack" for side in "LR"),
+    }
+    assert {a.note for a in problem.away_from_code()} < {a.note for a in problem.assumptions()}
+
+
+@pytest.mark.parametrize(("distance", "allowed"), [(-8, True), (-7, False), (0, False)])
+def test_no_contract_can_name_the_code_as_memory(distance, allowed):
+    """The lifter refuses such a case. Evidence could still speak of one, and then its contract allows nothing."""
+    function = with_a_constant()
+    place = Region("table", bv(function.constants[0][0] + distance, 64), bv(8, 32), 1, 1)
+    assert (FALSE in [a.term for a in anywhere(function, place).assumptions()]) == (not allowed)
 
 
 @pytest.mark.parametrize(

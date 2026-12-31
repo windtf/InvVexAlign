@@ -22,7 +22,9 @@ SLOW_MODULES = frozenset({
     "test_parity_report", "test_parity_search", "test_promises", "test_proof", "test_release", "test_tracing",
 })  # fmt: skip
 REPORT_TESTS = frozenset({"test_the_report_is_up_to_date"})
-SLOW_TESTS = frozenset({"test_the_proofs_for_the_record_rest_on_these_kinds_of_facts"})
+SLOW_TESTS = frozenset({
+    "test_the_comparisons_of_the_paper_leave_their_code_alone", "test_the_proofs_for_the_record_rest_on_these_kinds_of_facts",
+})  # fmt: skip
 
 TIERS_BY_MODULE = {"forensic": FORENSIC_MODULES, "instructions": INSTRUCTIONS_MODULES, "slow": SLOW_MODULES}
 TIERS_BY_TEST = {"report": REPORT_TESTS, "slow": SLOW_TESTS}

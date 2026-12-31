@@ -3,6 +3,7 @@
 import random
 from collections import Counter
 from dataclasses import replace
+from itertools import permutations
 
 import pytest
 
@@ -61,6 +62,19 @@ def wide(side, size):
     """A value of that many bytes."""
     v, w = OWN[f"{side}.v"], OWN[f"{side}.w"]
     return low(v, 8 * size) if size <= 8 else concat(w, v)
+
+
+def test_the_first_address_of_a_group_is_always_known_before_the_others():
+    """A group takes its name from its first address. The questions are rewritten in the order in which the addresses were found, so it is there in time."""
+    pointer = read(HEAPS["R"], OWN["R.p"], 8)
+    loads = [select(HEAPS["L"], base) for base in (OWN["L.p"], add(OWN["L.q"], OWN["L.n"]), pointer)]
+    zero = bv(0, 8)
+    for one, *others in permutations([eq(load, zero) for load in loads]):
+        asked = question([one], others[:1], others[1])
+        bases = addresses([a.term for a in asked.assertions])
+        _, rewritten = split(asked, Layout(tuple((0, 8 * number) for number in range(len(bases)))))
+        found = {t.args[1] for a in (*rewritten.known, *rewritten.run[:1], rewritten.goal) for t in postorder(a.term) if t.op == "select"}
+        assert found and all(address is bases[0] or address.args[0] is bases[0] for address in found)
 
 
 # ------------------------------------------------------------- random programs

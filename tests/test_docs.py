@@ -132,7 +132,7 @@ def test_the_readme_shows_the_minimal_case():
 def test_the_page_about_contracts_shows_valid_settings():
     """Each block of the page fits into a case, and each setting that it explains exists."""
     page, known = text("docs/contracts.md"), text("src/invexalign/case.py")
-    ends, conditions, unseen, final, step, search = map(tomllib.loads, fences("docs/contracts.md", "toml"))
+    ends, conditions, unseen, final, step, apart, search = map(tomllib.loads, fences("docs/contracts.md", "toml"))
     whole = tomllib.loads(text("cases/minimal.toml")) | {"schema": 2}
     unusual = whole | {"left": whole["left"] | ends["left"], "right": whole["right"] | ends["left"], "contract": ends["contract"]}
     assert case.from_mapping(unusual, ROOT / "cases").contract.outputs
@@ -141,6 +141,7 @@ def test_the_page_about_contracts_shows_valid_settings():
     stated = {"inputs": {"P": 64, "N": 64}, "profile": "historical", **conditions["contract"]}
     assert len(case.from_mapping(whole | sides | {"contract": stated} | search, ROOT / "cases").contract.assume) == 2
     assert len(case.from_mapping(whole | sides | {"contract": stated | final["contract"]}, ROOT / "cases").contract.ensure) == 2
+    assert len(case.from_mapping(whole | sides | {"contract": stated | apart["contract"]}, ROOT / "cases").contract.assume) == 1
     looking = {side: whole[side] | {"arguments": {"S": "rdi"}} for side in ("left", "right")}
     assert [i.name for i in case.from_mapping(whole | looking | {"contract": unseen["contract"] | {"returns": 64}}, ROOT / "cases").contract.passed] == ["S"]
     alone = {side: whole[side] | {"arguments": {}} for side in ("left", "right")}

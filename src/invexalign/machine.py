@@ -253,14 +253,18 @@ class Function:
         return sorted(int(name, 16) for name in self.blocks if name != ENTRY)
 
     @cached_property
-    def _granted(self) -> tuple[tuple[str, range], ...]:
+    def granted(self) -> tuple[tuple[str, range], ...]:
         """What the blocks take from the file as if nobody could change it: the machine code, and the constants."""
         places = (("code", self.address, self.code), *(("constants", at, data) for at, data in (*self.constants, *self.tables)))
         return tuple((kind, range(at, at + len(data))) for kind, at, data in places if data)
 
+    def covered_by_image(self, place: range) -> bool:
+        first, end = self.image
+        return first <= place.start and place.stop <= end
+
     def overwritten(self, address: int, size: int) -> str:
         """Which of these a store of that many bytes would change, or nothing."""
-        return next((kind for kind, place in self._granted if address < place.stop and place.start < address + size), "")
+        return next((kind for kind, place in self.granted if address < place.stop and place.start < address + size), "")
 
     def successors(self, location: str) -> tuple[str, ...]:
         block = self.blocks.get(location)

@@ -118,6 +118,11 @@ class Printer:
         return self._text[root]
 
 
+def comment_lines(text: str) -> list[str]:
+    """A remark, which no line break in it can turn into a command. A name in a case file or in saved evidence can hold any character."""
+    return [f"; {line}" for line in text.splitlines() or [""]]
+
+
 LOGICS = ("QF_BV", "QF_ABV", "QF_UFBV", "QF_AUFBV")
 
 
@@ -134,7 +139,7 @@ def script(assertions: Sequence[Assertion], *, comments: Iterable[str] = (), wan
     """Print a query. ``want`` asks for the values of some terms if it is sat."""
     roots = in_pieces([a.term for a in assertions] + list(want))
     terms = list(postorder(*roots))
-    lines = [f"; {line}".rstrip() for line in comments]
+    lines = [line.rstrip() for comment in comments for line in comment_lines(comment)]
     if want:
         lines.append("(set-option :produce-models true)")
     lines.append(f"(set-logic {_logic(terms)})")
@@ -147,7 +152,7 @@ def script(assertions: Sequence[Assertion], *, comments: Iterable[str] = (), wan
         lines += printer.definitions[shown:]
         shown = len(printer.definitions)
         if assertion.note:
-            lines.append(f"; {assertion.note}")
+            lines += comment_lines(assertion.note)
         lines.append(f"(assert {body})")
     wanted = [printer.text(term) for term in roots[len(assertions) :]]
     lines += printer.definitions[shown:]

@@ -14,7 +14,7 @@ import shutil
 from signal import SIGFPE, SIGSEGV
 
 import pytest
-from building import ARM, ROOT, X86, described, words
+from building import ARM, ROOT, X86, above_the_code, away_from_the_code, described, few, words
 
 from invexalign import bundle
 from invexalign.case import from_mapping
@@ -56,29 +56,29 @@ def both(right, **more):
     return pair("load_then_divide", right, {"P": "rdi", "Y": "esi"}, 32, **more)
 
 
-ALIGNED = {"assume": {"P is aligned": "(= ((_ extract 3 0) P) #x0)", "Q is aligned": "(= ((_ extract 3 0) Q) #x0)"}}
+ALIGNED = {"assume": {"P is aligned": "(= ((_ extract 3 0) P) #x0)", "Q is aligned": "(= ((_ extract 3 0) Q) #x0)", **away_from_the_code("Q")}}
 
 #: With whether a fault can stop them.
 ALIKE = {
-    "two misaligned operands": (copied("copy_again"), True),
-    "the same in a loop": (copied_all("copy_all_by_pointer"), True),
+    "two misaligned operands": (copied("copy_again", assume=away_from_the_code("Q")), True),
+    "the same in a loop": (copied_all("copy_all_by_pointer", assume={**above_the_code("Q"), **few("N")}), True),
     "a division by zero": (divided("divide_wider"), True),
     "a signed quotient that does not fit": (divided("divide_signed", "divide_signed"), True),
     "one fault after the other": (both("load_then_divide_again"), True),
     "aligned by contract": (copied("copy_anything", **ALIGNED), False),
-    "a function that looks first": (copied("copy_if_aligned", "copy_if_aligned"), False),
+    "a function that looks first": (copied("copy_if_aligned", "copy_if_aligned", assume=away_from_the_code("Q")), False),
     "aligned by contract on both processors": (copied("copy", on=(X86, ARM), **ALIGNED), False),
     "a test for zero": (divided("divide_or_zero", "divide_or_zero"), False),
 }
 
 #: With the signal on each side.
 ONE_SIDED = {
-    "only the left one needs an aligned source": (copied("copy_from_anywhere"), SIGSEGV, 0),
-    "only the right one needs an aligned target": (copied("copy", "copy_to_anywhere"), 0, SIGSEGV),
-    "only one of them looks first": (copied("copy_if_aligned"), SIGSEGV, 0),
-    "only one of them in a loop": (copied_all("copy_all_from_anywhere"), SIGSEGV, 0),
+    "only the left one needs an aligned source": (copied("copy_from_anywhere", assume=away_from_the_code("Q")), SIGSEGV, 0),
+    "only the right one needs an aligned target": (copied("copy", "copy_to_anywhere", assume=away_from_the_code("Q")), 0, SIGSEGV),
+    "only one of them looks first": (copied("copy_if_aligned", assume=away_from_the_code("Q")), SIGSEGV, 0),
+    "only one of them in a loop": (copied_all("copy_all_from_anywhere", assume={**above_the_code("Q"), **few("N")}), SIGSEGV, 0),
     "only one divides by zero": (divided("divide_or_zero"), SIGFPE, 0),
-    "the other processor never stops": (copied("copy", on=(X86, ARM)), SIGSEGV, 0),
+    "the other processor never stops": (copied("copy", on=(X86, ARM), assume=away_from_the_code("Q")), SIGSEGV, 0),
     "the smallest number divided by -1": (divided("divide_signed_wider", "divide_signed"), SIGFPE, 0),
     "the other fault comes first": (both("divide_then_load"), SIGSEGV, SIGFPE),
     "a divisor in memory": (pair("divide_words", "divide_words_or_zero", {"P": "rdi"}, 32), SIGFPE, 0),

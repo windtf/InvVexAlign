@@ -561,6 +561,7 @@ control = [
 title = "A program that writes over its own code is proved equal"
 before = "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06"
 repaired = ["aa2adef08c6eddcd5748c9d3d5c2872e43eb4dc9570c9880ed36bca82d9cc4ff"]
+at = "f11a353188edc64aa6f0649a668e9e277b8f455e836422e9978dd61e145ebc22"
 tests = [
     "tests/test_itself.py::test_what_they_do_where_a_program_may_change_its_code",
     "tests/test_itself.py::test_there_is_no_proof",

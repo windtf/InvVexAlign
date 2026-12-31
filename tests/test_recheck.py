@@ -144,7 +144,7 @@ def busy(function):
 
 KINDS = {
     "strict": ("entry", "exits", "fault", "safety", "coverage", "preservation", "frame", "output", "rank"),
-    "historical": ("entry", "exits", "fault", "trap", "stack", "safety", "coverage", "preservation", "frame", "output", "rank"),
+    "historical": ("entry", "exits", "fault", "trap", "stack", "code", "safety", "coverage", "preservation", "frame", "output", "rank"),
 }
 
 

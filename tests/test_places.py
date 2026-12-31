@@ -14,7 +14,7 @@ import json
 import shutil
 
 import pytest
-from building import ARM, ROOT, X86, described
+from building import ARM, ROOT, X86, above_the_code, away_from_the_code, described
 
 import invexalign.verify as verify_module
 from invexalign import bundle, isa
@@ -129,7 +129,9 @@ PROVED = {
     "vectors": lanes("add_lanes_again"),
     "vectors on both processors": lanes("add_lanes", there={"A": "q0", "B": "q1"}, on=CROSS),
     "vectors of 256 bits": lanes("add_wide_lanes_again", "add_wide_lanes", WIDE, bits=256),
-    "memory that nobody looks at": pair(("double_with_a_note", TWO), ("double_without_a_note", TWO), XY, returns=64, memory="ignored", **ANY),
+    "memory that nobody looks at": pair(
+        ("double_with_a_note", TWO), ("double_without_a_note", TWO), XY, returns=64, memory="ignored", assume=away_from_the_code("X"), **ANY
+    ),
     "what the caller has on a common stack": framed("load_from_the_caller", "load_by_another_register", frames="shared"),
     "a word left in a private frame": framed("leave_a_word_below", "leave_nothing_below", ONE),
     "a word left on a common stack, which nobody looks at": framed("leave_a_word_below", "leave_nothing_below", ONE, frames="shared", memory="ignored"),
@@ -140,7 +142,7 @@ PROVED = {
     "a load from an address in the code on both processors": anywhere("load_global", "load_global", on=CROSS),
     "a store to an address in the code": anywhere("store_global", "store_global_in_halves", ONE, None),
     "a load by way of a segment": anywhere("load_by_fs", "load_by_fs_in_halves", {"P": 64}),
-    "a store by way of a segment": anywhere("store_by_gs", "store_by_gs_in_halves", {"P": 64, "X": 64}, None),
+    "a store by way of a segment": anywhere("store_by_gs", "store_by_gs_in_halves", {"P": 64, "X": 64}, None, assume=above_the_code("P")),
 }  # fmt: skip
 
 DIFFER = {

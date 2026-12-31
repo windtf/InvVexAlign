@@ -41,7 +41,11 @@ due = "M6"
 needs = "One false verdict, a contradiction between solvers, omitted behaviour or an open discrepancy blocks the release."
 checks = [
     "tests/test_bundle.py::test_a_contradicting_second_solver_blocks_acceptance",
+    "tests/test_parity_further.py::test_one_false_verdict_blocks_a_comparison_that_has_no_answer",
+    "tests/test_parity_further.py::test_every_false_verdict_is_named_where_there_is_no_answer",
+    "tests/test_parity_further.py::test_where_there_is_an_answer_the_wrong_verdict_never_counts",
 ]
+missing = "a release command that turns a release down for omitted behaviour or for an open discrepancy. So far each check only blocks its own comparison"
 
 [conditions."1.2-universe"]
 gate = "C"
@@ -111,7 +115,7 @@ checks = [
     "tests/test_substitutes.py::test_the_judge_does_not_take_it_for_the_comparison",
     "tests/test_substitutes.py::test_the_case_that_somebody_asked_about_tells_them_apart",
     "tests/test_proof.py::test_training_on_even_lengths_only_never_gives_a_proof",
-    "tests/test_proof.py::test_the_list_of_all_runs_is_tried_last_even_when_the_attempts_are_used_up",
+    "tests/test_proof.py::test_the_list_of_all_runs_proves_nothing_if_there_are_others",
     "tests/test_parity_s351.py::test_no_other_run_is_possible",
     "tests/test_parity_s351.py::test_a_missing_run_is_noticed",
 ]
@@ -1124,6 +1128,7 @@ checks = [
     "tests/test_steps.py::test_a_graph_that_was_too_large_gets_its_turn_in_the_next_step",
     "tests/test_steps.py::test_a_predicate_beyond_the_limit_gets_its_turn_in_the_next_step",
     "tests/test_steps.py::test_a_graph_beyond_the_limit_gets_its_turn_in_the_next_step",
+    "tests/test_steps.py::test_no_step_makes_more_attempts_than_its_limit",
     "tests/test_steps.py::test_a_graph_whose_proof_lacked_time_is_tried_again_with_more",
     "tests/test_steps.py::test_what_was_learned_in_the_last_round_of_a_step_counts_in_the_next",
     "tests/test_steps.py::test_the_search_stops_when_there_is_nothing_left_to_try",
@@ -1747,6 +1752,9 @@ checks = [
     "tests/test_memory.py::test_a_store_may_cross_into_the_next_array_but_not_into_constants",
     "tests/test_itself.py::test_there_is_no_proof",
     "tests/test_itself.py::test_a_proof_from_a_version_that_did_not_look",
+    "tests/test_itself.py::test_a_rare_store_over_its_own_code_is_found_without_a_test",
+    "tests/test_itself.py::test_nobody_proves_a_function_that_rarely_writes_over_its_own_code",
+    "tests/test_itself.py::test_the_check_refuses_older_evidence_about_such_a_function",
     "tests/test_itself.py::test_which_bytes_count",
     "tests/test_memory.py::test_an_access_that_is_skipped_neither_happens_nor_faults",
     "tests/test_memory.py::test_a_later_check_does_not_excuse_an_earlier_load",
@@ -1861,6 +1869,7 @@ due = "M3"
 needs = "A missing, extra or duplicate query, a changed polarity, exit or second access, a timeout and a reachable unknown helper are caught, also in a bundle with fresh hashes."
 checks = [
     "tests/test_bundle.py::test_a_forged_bundle_is_rejected_even_with_a_matching_manifest",
+    "tests/test_bundle.py::test_no_text_in_the_evidence_becomes_an_assumption",
     "tests/test_bundle.py::test_a_timeout_during_recheck_is_not_a_confirmation",
     "tests/test_bundle.py::test_a_contradicting_second_solver_blocks_acceptance",
     "tests/test_memory.py::test_another_place_for_the_second_access_is_noticed",

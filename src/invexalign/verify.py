@@ -233,7 +233,7 @@ class _Search:
         step.left_out.clear()
         outcome.candidates = []
         asked: set[tuple] = set()
-        attempts = 0
+        turns = 0
         proposals = candidates(self.problem, self.training, self.held_out, limits, settings.given, step.left_out, self.memory)
         while True:
             with self.clock("alignment"):
@@ -244,23 +244,21 @@ class _Search:
             step.proposed += 1
             if self._turned_down(step, candidate):
                 continue
-            if attempts >= limits.candidates or self.late:
-                candidate.outcome = f"{UNTRIED}: {LATE}" if self.late else f"{UNTRIED}: the limit of {limits.candidates} graphs was reached"
-                step.left_out[GRAPHS] += 1
+            if self._kept_out(step, candidate):
                 break
-            attempts += 1
+            turns += 1
             if self._known(step, candidate):
                 continue
             failed = [self._attempt(step, candidate)]
             if failed[0].proved:
                 return True
             # If there are only a few runs in all, the list of them needs nothing else to be found.
-            if attempts == 1 and settings.given is None:
+            if turns == 1 and settings.given is None:
                 every, more = self._every_run(step)
                 if judge(outcome, more, self.replay, but_not=UNFINISHED):
                     outcome.attempt = failed[0]
                     return True
-                if every and not self._known(step, every):
+                if every and not self._known(step, every) and not self._kept_out(step, every):
                     failed.insert(0, self._attempt(step, every))
                     if failed[0].proved:
                         return True
@@ -273,7 +271,7 @@ class _Search:
             listed = every_run_seen(self.problem, self.training, limits)
             outcome.candidates.append(listed)
             step.proposed += 1
-            if not self._turned_down(step, listed) and not self._known(step, listed):
+            if not self._turned_down(step, listed) and not self._known(step, listed) and not self._kept_out(step, listed):
                 attempt = self._attempt(step, listed)
                 return attempt.proved or self._settled_by(attempt, settings, asked)
         return False
@@ -289,6 +287,15 @@ class _Search:
             step.left_out[candidate.limited] += 1
         step.rejected += not candidate.usable
         return not candidate.usable
+
+    def _kept_out(self, step: Step, candidate: Candidate) -> bool:
+        """Whether the time or the limit on graphs keeps a graph from an attempt. The limit is for a whole step, whatever suggested the graph."""
+        limit = step.settings.limits.candidates
+        if not self.late and step.tried < limit:
+            return False
+        candidate.outcome = f"{UNTRIED}: {LATE}" if self.late else f"{UNTRIED}: the limit of {limit} graphs was reached"
+        step.left_out[GRAPHS] += 1
+        return True
 
     def _known(self, step: Step, candidate: Candidate) -> bool:
         """Whether there is no use in trying a graph again. That is so in one step, and in a later one if nothing there lacked time."""
@@ -701,7 +708,7 @@ def _inputs_from(attempt: Attempt, problem: Problem, settings: Settings, asked: 
 
 # ----------------------------------------------------------------- explaining
 
-_IMPORTANCE = ("entry", "exits", "fault", "trap", "safety", "stack", "coverage", "frame", "preservation", "output")
+_IMPORTANCE = ("entry", "exits", "fault", "trap", "safety", "stack", "code", "coverage", "frame", "preservation", "output")
 
 
 def explain(failures: Sequence[Checked], attempt: Attempt | None) -> tuple[str, str]:
@@ -722,6 +729,8 @@ def explain(failures: Sequence[Checked], attempt: Attempt | None) -> tuple[str, 
             return "successor", f"a successor is missing, it is not true that {obligation.purpose}"
         case "fault" | "safety" | "stack":
             return obligation.kind, f"safety failure, cannot show that {obligation.purpose}"
+        case "code":
+            return "unsupported", f"unsupported behaviour may be reached, cannot show that {obligation.purpose}"
         case "coverage":
             for side in ("left", "right"):
                 last = obligation.refs[side][-1]  # type: ignore[index]

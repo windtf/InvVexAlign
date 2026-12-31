@@ -43,12 +43,12 @@ from .solver import peak_memory
 from .terms import HeapValue, Term, show, var
 from .traces import BLIND, HELD_OUT, Contrast, Mismatch, ending_of, extent, memory_to_json, pair_to_json, public_memory, rule_to_json
 
-SCHEMA = 5
+SCHEMA = 6
 #: Older bundles can be read, too. Those of version 1 may lack the machine code of the functions, the contract's
 #: profile, and some of what a counterexample starts from. Those of version 2 do not say whether the search had help.
 #: Only since version 4 does a verdict other than EQUIVALENT say which inputs were left in doubt, also if there is none.
 #: Only since version 5 does a bundle list the operations without a meaning, and the steps of the search.
-SCHEMAS = (1, 2, 3, 4, 5)
+SCHEMAS = (1, 2, 3, 4, 5, 6)
 
 #: The input that the verdict rests on, if the two functions leave different results, and one that a fault ends on one side only.
 COUNTEREXAMPLE, FAULT = "counterexample.json", "fault.json"
