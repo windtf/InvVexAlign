@@ -294,12 +294,6 @@ def address(entry, cs):
         code = code[:i] + replacement + code[i + 1 :]
         text = text.replace("(%rdi)", operand)
     (insn,) = cs.disasm(code, 0)
-    if entry["operation"] in ("bsf", "bsr", "shld", "shrd") and text.endswith(("%dx", "%edx", "%rdx")):
-        destination_bits = 0x38 if entry["operation"] in ("bsf", "bsr") else 0x07
-        i = insn.modrm_offset
-        code = code[:i] + bytes([code[i] & ~destination_bits]) + code[i + 1 :]
-        text = text[:-2] + "ax"
-        (insn,) = cs.disasm(code, 0)
     require(insn.size == len(code) and not instructions.refusal(X86, insn), f"cannot decode {text}")
     return text, insn
 
@@ -334,8 +328,10 @@ def probe(entry, cs):
     if "CL" in entry["operands"]:
         before.append("andl $0x7, %ecx")
     for reg in sorted(set(re.findall(r"%[xy]mm\d+", text))):
-        move = "vmovdqu" if reg.startswith("%y") else "movdqu"
-        before.append(f"{move} {64 + 32 * int(reg[4:]):#x}(%rdi), {reg}")
+        use_ymm = reg.startswith("%y") or "M_256" in entry["operands"]
+        move = "vmovdqu" if use_ymm else "movdqu"
+        target_reg = f"%ymm{reg[4:]}" if use_ymm else reg
+        before.append(f"{move} {64 + 32 * int(reg[4:]):#x}(%rdi), {target_reg}")
     flags = instructions.flag_use(X86, insn)
     if flags.tests or "CL" in entry["operands"]:
         before.append("cmpq %rcx, %rdx")
@@ -351,7 +347,7 @@ def probe(entry, cs):
         after.append("movq %rdx, 0x8(%rdi)")
         if op in ("xadd", "xchg"):
             after.append("movq %rcx, 0x18(%rdi)")
-    elif text.endswith(("%dl", "%dh", "%dx", "%edx", "%rdx")):
+    elif text.endswith(("%dl", "%dh", "%dx", "%edx", "%rdx")) and entry["operation"] not in ("bsf", "bsr", "shld", "shrd"):
         after.append("movq %rdx, %rax")
     symbol = f"probe_{entry['number']}"
     if entry["addressing"] in MEMORY_MODES:

@@ -156,14 +156,14 @@ def test_memory_forms_and_flag_outputs(small):
         ("bsf", "bsfq %rcx, %rdx", "480fbcd1", "orq $0x1, %rcx"),
     ],
 )
-def test_bit_scans_write_the_return_register(small, opcode, asm, encoding, setup):
+def test_bit_scans_keep_live_out_defined(small, opcode, asm, encoding, setup):
     entry = inv.read(small / "catalog.json")["entries"][1]
     entry.update(operation=opcode, att=opcode + "q", asm=asm, encoding=encoding)
     probe = inv.probe(entry, inv.decoder())
     assert setup in probe["before"]
-    assert ", %rax # OPC=" in probe["stoke_target"]
+    assert ", %rdx # OPC=" in probe["stoke_target"]
     (target,) = inv.decoder().disasm(bytes.fromhex(probe["target"]), 0)
-    assert target.op_str.startswith("rax, ") and all("%rdx" not in line for line in probe["after"])
+    assert target.op_str.startswith("rdx, ") and all("%rdx" not in line for line in probe["after"])
 
 
 def test_reference_needs_pinned_checker(measured):
