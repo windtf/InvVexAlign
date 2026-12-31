@@ -651,9 +651,10 @@ ROWS: dict[str, Row] = {
         "The lifter writes only the lower 4 bytes.", "VEX writes 4 bytes.", lambda: ["movss"],
     ),
     "X14": Row(
-        VEX, "Intel's manual leaves the result open if the source is zero. VEX always picks the same one.",
+        VEX, "Older editions of Intel's manual leave the result open if the source is zero. The present one says that the register stays as it is, except that "
+        "some older processors clear its upper half after an operation on 32 bits. VEX always clears it.",
         "bsfl", "What is in rax if it was 2^32 and esi is 0?", PROCESSOR, lambda: afterwards("bsfl", register("rax"), Start({"rax": 1 << 32})),
-        "The result is an open value, and a proof takes it for anything at all.", "The manual says what the result is.", lambda: ["bsf", "bsr"],
+        "The result is an open value, and a proof takes it for anything at all.", "The older processors do not matter any more.", lambda: ["bsf", "bsr"],
     ),
     "X15": Row(
         VEX, "Intel's manual also leaves the result open if 16 bits are shifted by more than 16. VEX picks one.",
@@ -920,6 +921,14 @@ ROWS: dict[str, Row] = {
         lambda: _replayed("pshufb", BUFFER, still(7, "ymm0", 128, 128), Start({"ymm0": 7 << 128}), {"ymm0": 7 << 128}, ("ymm0", 256)),
         "Unicorn has no say about a run that has such an instruction if a result is wider than 128 bits.",
         "Unicorn is built from a newer QEMU.", lambda: names(lambda line: line.mnemonic == "pshufb"),
+    ),
+    "X61": Row(
+        EMULATOR, "It makes up a value where the manual leaves one to the processor.",
+        "bsfl", "What is in rax if it was 2^32 and esi is 0?", PROCESSOR,
+        lambda: _replayed("bsfl", BUFFER, register("rax"), Start({"rax": 1 << 32}), {"rax": 1 << 32, "rsi": 0}, ("rax", 64)),
+        "The lifted code has to make one up as well, and it takes the same. So a run keeps track of what comes of such a value, and nobody has a say about a "
+        "result that does. The processor has none either, because the manual allows another one to give another value.",
+        "the manual says what comes out.", lambda: ["every estimate and every undefined result, as in X14 and X15"],
     ),
     # Bitwuzla decides every question of a proof.
     "X56": Row(

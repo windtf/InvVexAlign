@@ -536,6 +536,17 @@
         }
       }
     },
+    "aarch64/guesses.so": {
+      "sha256": "944b147d4f68aef6db71f1bf6d100758db53932ff99c48bcd800c2eb2de3b56f",
+      "source": "guesses.c",
+      "source_sha256": "7521dbb0c42e3dce7533e9737f69c8ca626f50b2c972088bee2040eff7822e31",
+      "symbols": {
+        "no": {
+          "address": 66076,
+          "size": 8
+        }
+      }
+    },
     "aarch64/harness": {
       "sha256": "18966f8a013697d969ec54aa58a94e2075bb5fdbf5f6af18bbb6e2883fb9e533",
       "source": "harness.c bitflip.c bitflip_mutants.c mix.c"
@@ -1864,6 +1875,113 @@
         "twice_with_another_register": {
           "address": 4976,
           "size": 15
+        }
+      }
+    },
+    "x86_64/guesses.so": {
+      "sha256": "92d9bd26f0a746e71cf8c7772a8491539f598c867e287d2a8f3ae416db627128",
+      "source": "guesses.c",
+      "source_sha256": "7521dbb0c42e3dce7533e9737f69c8ca626f50b2c972088bee2040eff7822e31",
+      "symbols": {
+        "bit_or_32": {
+          "address": 6137,
+          "size": 12
+        },
+        "bit_or_33": {
+          "address": 6149,
+          "size": 12
+        },
+        "bit_or_33_by_a_jump": {
+          "address": 6161,
+          "size": 11
+        },
+        "bit_or_33_in_memory": {
+          "address": 6172,
+          "size": 18
+        },
+        "first_bit": {
+          "address": 6073,
+          "size": 14
+        },
+        "first_bit_if_any": {
+          "address": 6087,
+          "size": 18
+        },
+        "inverse_has_every_bit": {
+          "address": 5841,
+          "size": 32
+        },
+        "inverse_leaves_a_rest": {
+          "address": 5873,
+          "size": 38
+        },
+        "inverses": {
+          "address": 5752,
+          "size": 10
+        },
+        "inverses_doubled": {
+          "address": 5789,
+          "size": 13
+        },
+        "inverses_negated": {
+          "address": 5762,
+          "size": 27
+        },
+        "inverses_one_by_one": {
+          "address": 5802,
+          "size": 39
+        },
+        "last_bit": {
+          "address": 6105,
+          "size": 14
+        },
+        "last_bit_if_any": {
+          "address": 6119,
+          "size": 18
+        },
+        "no": {
+          "address": 6070,
+          "size": 3
+        },
+        "no_by_a_jump": {
+          "address": 6190,
+          "size": 32
+        },
+        "no_by_the_stack": {
+          "address": 6222,
+          "size": 32
+        },
+        "root_has_every_bit": {
+          "address": 6000,
+          "size": 32
+        },
+        "root_leaves_a_rest": {
+          "address": 6032,
+          "size": 38
+        },
+        "roots": {
+          "address": 5911,
+          "size": 10
+        },
+        "roots_doubled": {
+          "address": 5948,
+          "size": 13
+        },
+        "roots_negated": {
+          "address": 5921,
+          "size": 27
+        },
+        "roots_one_by_one": {
+          "address": 5961,
+          "size": 39
+        },
+        "word_by_a_test": {
+          "address": 6275,
+          "size": 11
+        },
+        "word_by_the_bit": {
+          "address": 6254,
+          "size": 21
         }
       }
     },

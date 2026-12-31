@@ -536,11 +536,26 @@ def replay_on(engines: Sequence[str], binaries: Sequence[pathlib.Path]) -> Repla
 def _replay(name: str, side: str, job: Job) -> Replay:
     engine = ENGINES[name]
     try:
+        if engine.independent and (what := _made_up(job)):
+            raise Skip(f"the manual leaves a value to the processor, the lifted code has made one up, and {what} depends on it")  # X61
         seen = engine.run(job)
     except Skip as reason:
         return Replay(name, side, SKIPPED, str(reason), engine.independent)
     difference = seen.conflict or _compare(job, lifted(job), seen)
     return Replay(name, side, DISAGREES if difference else AGREES, difference or seen.detail, engine.independent, seen.output, seen.record)
+
+
+def _made_up(job: Job) -> str:
+    """What the engines are compared by, and yet comes of a value that the lifted code had to make up. Nothing if they can be compared."""
+    guesses = job.trace.guesses
+    if guesses.way:
+        return "the way through the function"
+    if job.trace.status != RETURNED:
+        return ""
+    if registers := sorted((_compared(job) | {FLAG_WORD}) & guesses.registers):
+        return registers[0]
+    counts = (PUBLIC, STACK) if STACK in job.problem.contract.asked(job.party.label) else (PUBLIC,)
+    return next(("memory" if region == PUBLIC else "the stack" for region in counts if guesses.memory[region]), "")
 
 
 def _compared(job: Job) -> set[str]:

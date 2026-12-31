@@ -19,13 +19,14 @@ the processor's manual leaves open.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Mapping
+from collections import defaultdict
+from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass, field
 from functools import cached_property
 from signal import SIGFPE, SIGSEGV, Signals
 from typing import NamedTuple
 
-from .floats import meets_two_nans
+from .floats import estimates, makes_an_estimate, meets_two_nans
 from .smtlib import Printer, Reader, parse
 from .terms import BOOL, FALSE, HEAP, OPERATIONS, TRUE, HeapValue, Term, and_, evaluate, ite, not_, or_, postorder, read, substitute, var, variables, write
 
@@ -173,6 +174,11 @@ class Block:
     def arithmetic(self) -> tuple[Term, ...]:
         """The operations that it leaves open, such as sums of floating-point numbers."""
         return tuple(term for term in postorder(*self.terms) if term.op == "apply")
+
+    @cached_property
+    def guesses(self) -> bool:
+        """Whether a run may have to make up a value here, because the manual leaves it to the processor."""
+        return any(isinstance(event, Open) for event in self.events) or estimates(self.arithmetic)
 
 
 def merge_exits(exits: Iterable[Exit]) -> tuple[Exit, ...]:
@@ -619,6 +625,66 @@ class Fault:
         return f"{self.signal.name} at {self.at}"
 
 
+class Guesses:
+    """What comes of the values that a run had to make up, because the manual leaves them to the processor.
+
+    They are estimates, and results that the manual does not define. An emulator has to make them up, too, and it may well
+    take the same ones. So if it agrees about something that comes of one, this says nothing about any processor.
+    """
+
+    def __init__(self) -> None:
+        #: The registers that hold such a value now, and the bytes in each region.
+        self.registers: set[str] = set()
+        self.memory: dict[str, set[int]] = defaultdict(set)
+        #: Whether the way that the run took depends on one, or an address does.
+        self.way = False
+
+    def __bool__(self) -> bool:
+        return self.way or bool(self.registers) or any(self.memory.values())
+
+    def follow(self, block: Block, done: int, known: Mapping[int, object], taken: Exit | None = None) -> None:
+        """Go through the first events of a block, and through the exit that the run took after them. ``known`` has the values of all terms."""
+        unsure = set(self.registers)
+
+        def comes(*terms: Term) -> bool:
+            return any(_comes_of(term, unsure, known) for term in terms)
+
+        for event in block.events[:done]:
+            if isinstance(event, Open):
+                unsure.add(event.result.param)  # type: ignore[arg-type]
+            elif isinstance(event, Check):
+                self.way |= comes(event.condition)
+            else:
+                first, active, memory = known[id(event.address)], known[id(event.guard)], self.memory[event.region]
+                places = {(first + i) % 2**64 for i in range(event.size)}  # type: ignore[operator]
+                self.way |= comes(event.address, event.guard)
+                if isinstance(event, Store):
+                    if active:
+                        memory -= places
+                        memory |= places if comes(event.value) else set()
+                elif memory & places if active else comes(event.otherwise):  # type: ignore[arg-type]
+                    unsure.add(event.result.param)  # type: ignore[arg-type]
+            self.way |= comes(event.reached)
+        if taken is not None:
+            self.way |= comes(*(leave.guard for leave in block.exits if leave.after <= done))
+            self.registers = {name for name in self.registers if name not in taken.registers}
+            self.registers |= {name for name, value in taken.registers.items() if comes(value)}
+
+
+def _comes_of(term: Term, unsure: Collection[str], known: Mapping[int, object]) -> bool:
+    """Whether the value of a term comes of a made-up one. Of two terms that a condition picks from, only the chosen one counts."""
+    stack, seen = [term], set()
+    while stack:
+        t = stack.pop()
+        if id(t) in seen:
+            continue
+        seen.add(id(t))
+        if (t.op == "var" and t.param in unsure) or makes_an_estimate(t, known):
+            return True
+        stack += (t.args[0], t.args[1 if known[id(t.args[0])] else 2]) if t.op == "ite" else t.args
+    return False
+
+
 @dataclass
 class Trace:
     """One concrete run: a snapshot at every location visited, and how it ended."""
@@ -634,6 +700,8 @@ class Trace:
     fault: Fault | None = None
     #: Whether it added, subtracted, multiplied or divided two NaNs.
     two_nans: bool = False
+    #: What comes of the values that it had to make up, as far as the run went.
+    guesses: Guesses = field(default_factory=Guesses)
 
     @property
     def last(self) -> Snapshot:
@@ -684,6 +752,8 @@ def run(
                     else:
                         trace.status, trace.detail = FAULTED, f"the processor faults at {event.at}: {event.fault}"
                         trace.fault = Fault(event.signal, event.at)
+                    if block.guesses or trace.guesses:
+                        trace.guesses.follow(block, len(versions), known)
                     return trace
                 versions.append(versions[-1])
                 continue
@@ -723,6 +793,8 @@ def run(
         here = Snapshot(taken[0].target, {**here.registers, **changed}, versions[taken[0].after])  # type: ignore[dict-item]
         trace.snapshots.append(here)
         trace.two_nans |= any(meets_two_nans(term, known) for term in block.arithmetic)
+        if block.guesses or trace.guesses:
+            trace.guesses.follow(block, len(versions) - 1, known, taken[0])
         if here.location == EXIT:
             trace.status, trace.detail = RETURNED, ""
             if caller is not None and (goes_to := here.registers["pc"]) != caller:

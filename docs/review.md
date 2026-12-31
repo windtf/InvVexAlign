@@ -8,7 +8,7 @@ Three of the old commits, `fe53001a`, `b49470e3` and `722acaf6`, need Python 3.1
 
 Two things in the review are no faults, but questions. Their answers are elsewhere:
 
-- *Which library fails, how, and when can the workaround go?* [exceptions.md](exceptions.md) has 60 rows, one for each place where we do not follow a library. Each has the smallest example, what a judge says, and the condition for deleting our own way. The counts of 128 and 132 missing operations, which did not agree, are gone: 112 of the 233 operations with a meaning of our own turned out to be needless. angr lacks 50 of the other 121, and `tests/test_operations.py` counts them.
+- *Which library fails, how, and when can the workaround go?* [exceptions.md](exceptions.md) has 61 rows, one for each place where we do not follow a library. Each has the smallest example, what a judge says, and the condition for deleting our own way. The counts of 128 and 132 missing operations, which did not agree, are gone: 112 of the 233 operations with a meaning of our own turned out to be needless. angr lacks 50 of the other 121, and `tests/test_operations.py` counts them.
 - *What do the 16 rounds of `s351-gcc` measure?* They are [16 complete runs](../parity/README.md#the-16-runs-of-s351-gcc), one for each count from 0 to 15, and not rounds of a loop.
 
 ## R1: A changed label can hide an open question of a proof

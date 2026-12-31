@@ -629,11 +629,12 @@ def _shown(outcome: Outcome, pairs: Sequence[Pair], replay: Replayer | None, loo
     """The runs among these that show something, up to the first one that other engines confirm.
 
     An input that is in doubt is not tried a second time, whatever it is called then. What has gone wrong on it once is not
-    explained by a try that goes well.
+    explained by a try that goes well. If the manual leaves something open in a run, no other engine may be able to follow
+    it, so those runs come last.
     """
     problem, found = outcome.problem, list[Counterexample]()
     tried = [e.pair.sample for e in (outcome.contrast, *outcome.unconfirmed) if e is not None]
-    for pair in pairs:
+    for pair in sorted(pairs, key=lambda pair: bool(pair.left.guesses or pair.right.guesses)):
         if len(found) == REPLAYS or (found and not found[-1].doubt):
             break
         if (shows := look(problem, pair)) and not any(same_start(problem, pair.sample, before) for before in tried):

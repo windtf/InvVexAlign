@@ -1284,6 +1284,12 @@ checks = [
     "tests/test_saved_witness.py::test_a3_a_saved_result_that_is_not_complete",
     "tests/test_saved_witness_avx_and_signals.py::test_a2_with_avx_one_bit_of_the_only_witness",
     "tests/test_saved_witness_avx_and_signals.py::test_a3_a_signal_is_a_result_like_any_other",
+    "tests/test_guesses.py::test_what_comes_of_a_made_up_value",
+    "tests/test_guesses.py::test_it_is_followed_from_block_to_block",
+    "tests/test_guesses.py::test_the_emulator_makes_up_the_same_value",
+    "tests/test_guesses.py::test_nobody_has_a_say_about_an_estimate",
+    "tests/test_guesses.py::test_a_value_that_gets_lost_does_no_harm",
+    "tests/test_guesses.py::test_a_zero_shows_that_two_functions_differ",
 ]
 
 [conditions."9.2.4"]
@@ -1836,6 +1842,10 @@ checks = [
     "tests/test_sibling_replay.py::test_a5a_another_input_is_confirmed_next_to_the_conflict",
     "tests/test_sibling_replay.py::test_a5b_a_row_there_that_no_run_can_leave_behind",
     "tests/test_parity_further.py::test_this_processor_confirms_what_unicorn_gets_wrong",
+    "tests/test_guesses.py::test_functions_that_are_equal_there_are_not_called_different",
+    "tests/test_guesses.py::test_a_difference_that_only_other_numbers_show_stays_open",
+    "tests/test_guesses.py::test_a_fault_that_comes_of_an_estimate_is_not_confirmed",
+    "tests/test_guesses.py::test_older_evidence_of_such_a_difference_does_not_count",
 ]
 
 [conditions."N10"]

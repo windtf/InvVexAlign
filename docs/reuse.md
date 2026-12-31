@@ -15,7 +15,7 @@ product through its command line. The failure has to come out as a failure. That
 that no older code takes over quietly.
 
 Sometimes a library is wrong, or has nothing to say. [Another page](exceptions.md) lists every place
-where we do not follow one, 60 of them, with the smallest example, the answer of an independent
+where we do not follow one, 61 of them, with the smallest example, the answer of an independent
 judge, and what has to change in the library before our own way can go. Numbers such as X07 stand
 for its rows, here and in the code.
 
@@ -164,7 +164,7 @@ offers a strict reader and a printer whose output depends on the formula alone.
 | Part | Why no library does it | Look again when |
 | --- | --- | --- |
 | `modular.py`, 90 lines. All linear relations among samples modulo 2^64. | Elimination over the rationals or a field finds other relations: 2 has no inverse here, and "x is even" is a relation. Section 5.3 leaves this to us. `test_modular.py` has pivots without an inverse, narrow congruences and held-out samples. | A library offers Howell forms over `Z/2^k` without compiling a computer algebra system. |
-| `floats.py`, 489 lines. Two thirds are arithmetic on the bits of a number, in four rounding modes. | A counterexample is evaluated during the clean recheck. Python's own floats only round to nearest, and lose the bits of a NaN, which x86 and Arm choose differently. angr's have the same limits (X43 to X45). | Python can do both. |
+| `floats.py`, 502 lines. Two thirds are arithmetic on the bits of a number, in four rounding modes. | A counterexample is evaluated during the clean recheck. Python's own floats only round to nearest, and lose the bits of a NaN, which x86 and Arm choose differently. angr's have the same limits (X43 to X45). | Python can do both. |
 | `aliasing.py`, 443 lines. Asks first where addresses lie, and then what memory holds. | Bitwuzla runs out of time. Copying 32 bytes at once or 4 bytes eight times takes it five minutes as one question, and a hundredth of a second as two (X56). A question gets one minute. | Bitwuzla answers the question as it is in time. |
 | `native.py`, 590 lines. Runs a function on the real processor, or in QEMU, from given registers and memory. | Unicorn 2.1.4 has no AVX, and does not notice some faults (X52 to X55). It spoils the upper half of a register in `pshufb`, and computes `phaddw` wrongly if both operands are the same register. An independent judge has to start from any state at any address, and we know of no package that does. | Unicorn is built from a newer QEMU, with AVX. |
 | `tracing.py`, 372 lines. Runs a function one instruction at a time and lists its loads and stores. | Unicorn lists them too, but it is not the processor. Valgrind reads code with VEX, as our lifter does, so both would make the same mistake. DynamoRIO and Pin are programs that would have to be installed first. python-ptrace wraps the system call, which is 20 of these lines. | Such a program comes as a Python package. |

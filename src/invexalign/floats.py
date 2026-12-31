@@ -361,6 +361,19 @@ def meets_two_nans(term: Term, values: Mapping[int, object]) -> bool:
     return all(_format(a).is_nan(values[id(a)]) for a in term.args[1:])  # type: ignore[arg-type]
 
 
+def makes_an_estimate(term: Term, values: Mapping[int, object]) -> bool:
+    """Whether a term is an estimate that the manual leaves to the processor, for given values of its parts.
+
+    It says what comes out for zeros, infinities and NaNs. For any other number, the result here is the best estimate
+    that there could be, and no processor has to give that one.
+    """
+    if term.op != "apply" or term.param not in _ESTIMATES or id(term) not in values:
+        return False
+    x = values[id(term.args[1])]
+    assert isinstance(x, int)
+    return bool(x & ~F32.sign) and not F32.is_infinite(x) and not F32.is_nan(x)
+
+
 def widths(terms: Iterable[Term]) -> set[int]:
     """How wide the numbers are that some operations take."""
     return {_TAKEN[term.param] for term in terms if term.param in _TAKEN}  # type: ignore[index]

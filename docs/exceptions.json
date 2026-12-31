@@ -1374,6 +1374,18 @@
     "engines.py"
    ]
   },
+  "X61": {
+   "example": "bsfl %esi, %eax",
+   "library": "0x0",
+   "judge": "0x100000000",
+   "ours": "does not ask it",
+   "for": [
+    "every estimate and every undefined result, as in X14 and X15"
+   ],
+   "in": [
+    "engines.py"
+   ]
+  },
   "X56": {
    "example": "copy 32 bytes at once, or 4 bytes 8 times",
    "library": "no answer",

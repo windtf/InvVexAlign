@@ -1,7 +1,7 @@
 # Where we do not follow a library
 
 This project leaves the reading of machine code to libraries ([what comes from them](reuse.md)). Sometimes a
-library is wrong, or has nothing to say, or says it in a way that a proof cannot use. This page lists all 60
+library is wrong, or has nothing to say, or says it in a way that a proof cannot use. This page lists all 61
 such places. For each there is a smallest example and a question about it, and three parties answer: the
 library with nothing of ours, somebody who can judge it, and our code. The library's answer is always another
 one than the judge's. Ours is the judge's, or we refuse to answer.
@@ -81,9 +81,9 @@ VEX turns machine code into simple statements, and everything that the lifter kn
 * **X13.** In the encoding of a store it takes the other three numbers from xmm0, whatever the target is. The lifter writes only the lower 4 bytes.
   * For `movss`, in `instructions.py`, `semantics.py`.
   * It can go when VEX writes 4 bytes.
-* **X14.** Intel's manual leaves the result open if the source is zero. VEX always picks the same one. The result is an open value, and a proof takes it for anything at all.
+* **X14.** Older editions of Intel's manual leave the result open if the source is zero. The present one says that the register stays as it is, except that some older processors clear its upper half after an operation on 32 bits. VEX always clears it. The result is an open value, and a proof takes it for anything at all.
   * For `bsf`, `bsr`, in `instructions.py`, `semantics.py`.
-  * It can go when the manual says what the result is.
+  * It can go when the older processors do not matter any more.
 * **X15.** Intel's manual also leaves the result open if 16 bits are shifted by more than 16. VEX picks one. The result is an open value, and a proof takes it for anything at all.
   * For `shld`, `shrd`, in `instructions.py`, `semantics.py`.
   * It can go when the manual says what the result is.
@@ -265,6 +265,7 @@ Unicorn runs both functions again when the lifted code has found a difference. I
 | X58 | `bextrl %esi, %edi, %eax` | Which four bits from bit 30 on does it take out of rdi = 2^32 + 2^30? | 0x5 | 0x1 (the processor) | does not ask it |
 | X59 | `phaddw %xmm0, %xmm0` | What is in xmm0 if its eight numbers were 1, 2, 4, 8, 16, 32, 64 and 128? | 0x17f00ff00f0000f00c00030000c0003 | 0xc00030000c000300c00030000c0003 (the processor) | does not ask it |
 | X60 | `pshufb %xmm1, %xmm0` | Is the upper half of ymm0 still 7? | no | yes (the processor) | does not ask it |
+| X61 | `bsfl %esi, %eax` | What is in rax if it was 2^32 and esi is 0? | 0x0 | 0x100000000 (the processor) | does not ask it |
 
 * **X52.** It does not know AVX, and takes some instructions for older ones that do something else. A replay decodes every block that ran, and Unicorn has no say if one has such an instruction. The processor has one, with `--native`.
   * For every instruction with a VEX prefix, in `engines.py`.
@@ -290,6 +291,9 @@ Unicorn runs both functions again when the lifted code has found a difference. I
 * **X60.** It changes the upper half of the register, and leaves another number there each time. Unicorn has no say about a run that has such an instruction if a result is wider than 128 bits.
   * For `pshufb`, in `engines.py`.
   * It can go when Unicorn is built from a newer QEMU.
+* **X61.** It makes up a value where the manual leaves one to the processor. The lifted code has to make one up as well, and it takes the same. So a run keeps track of what comes of such a value, and nobody has a say about a result that does. The processor has none either, because the manual allows another one to give another value.
+  * For every estimate and every undefined result, as in X14 and X15, in `engines.py`.
+  * It can go when the manual says what comes out.
 
 ## Bitwuzla
 
