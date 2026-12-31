@@ -9,8 +9,8 @@
 # before. "memory_mb" is what each solver process may use. It is the default of the command line tool.
 
 schema = 1
-version = 11
-series = "m5f"
+version = 12
+series = "m5g"
 order = ["standard", "long"]
 
 # What the series has to answer, written down before its first attempt. "public", "paper",
