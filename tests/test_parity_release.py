@@ -1,0 +1,398 @@
+import ast
+import json
+import os
+import subprocess
+import sys
+import tomllib
+from dataclasses import replace
+
+import acceptance
+import pytest
+import release
+
+ROOT = release.ROOT
+PUBLIC = "paper_example"
+OPTIONAL = "s351-gcc"
+
+
+@pytest.fixture(scope="module")
+def pins():
+    return release.load_pins()
+
+
+def proof(name, programs):
+    return {
+        "id": name,
+        "bundle_case_id": name,
+        "evidence_case_id": name,
+        **programs,
+        "assistance": "automatic",
+        "verdict": "EQUIVALENT",
+        "transfer_holds": True,
+        "obligations": 7,
+        "verified_checks": {name: {"accepted": True, "verdict": "EQUIVALENT", "queries": 7} for name in release.CHECKS},
+    }
+
+
+@pytest.fixture
+def control(pins):
+    conditions = {name: replace(row, checks=(f"test::{name}",), missing="") for name, row in pins.conditions.items()}
+    tests = {row.checks[0]: "passed" for row in conditions.values()}
+    inputs = {
+        "pins": replace(pins, conditions=conditions),
+        "test_outcomes": tests,
+        "known_tests": set(tests),
+        "evidence": [proof(name, programs) for name, programs in pins.cases.items()],
+        "inventory": {"frozen": True, "gaps": []},
+        "discrepancies": [{"id": "D-1", "status": "resolved"}],
+        "policy_changes": [],
+    }
+    decision = release.evaluate(**inputs)
+    assert decision.passed and decision.problems == [] and decision.offending_ids == []
+    assert all(decision.gates[gate]["status"] == "PASS" for gate in acceptance.GATES)
+    assert decision.summary == {"proved": 59, "required_proved": 58, "public_proved": 20}
+    return inputs
+
+
+def rejected(inputs, name, reason, gates):
+    decision = release.evaluate(**inputs)
+    assert not decision.passed
+    assert name in decision.offending_ids
+    assert any(f" {name}:" in line and reason in line for line in decision.problems), decision.problems
+    for gate in gates:
+        assert decision.gates[gate]["status"] == "FAIL"
+    return decision
+
+
+def case(inputs, name=PUBLIC):
+    return next(row for row in inputs["evidence"] if row["id"] == name)
+
+
+def test_complete_evidence(control):
+    assert len(control["pins"].conditions) == 171
+    assert control["pins"].optional_unknown == {OPTIONAL}
+    assert control["pins"].public <= control["pins"].required
+
+
+@pytest.mark.parametrize("field", ["verified_checks", "transfer_holds", "obligations"])
+def test_bare_verdict(control, field):
+    del case(control)[field]
+    rejected(control, PUBLIC, "bare verdict", "BC")
+
+
+@pytest.mark.parametrize("name", release.CHECKS)
+def test_both_checks_must_accept(control, name):
+    case(control)["verified_checks"][name]["accepted"] = False
+    rejected(control, PUBLIC, "bare verdict", "BC")
+
+
+def test_a_difference_needs_independent_replay(control):
+    row = case(control)
+    row["verdict"] = "DIFFERENT"
+    for check in row["verified_checks"].values():
+        check["verdict"] = "DIFFERENT"
+    row["independent_replay"] = True
+    assert list(release.proof_problems(row)) == []
+    row["independent_replay"] = False
+    rejected(control, PUBLIC, "no independent replay", "BC")
+
+
+def test_assisted_result(control):
+    case(control)["assistance"] = "assisted"
+    rejected(control, PUBLIC, "assisted", "BC")
+
+
+def test_duplicate_id(control):
+    control["evidence"].append(case(control).copy())
+    rejected(control, PUBLIC, "duplicate", "BC")
+
+
+def test_unknown_id(control):
+    control["evidence"].append(proof("unlisted", control["pins"].cases[PUBLIC]))
+    rejected(control, "unlisted", "unknown", "C")
+
+
+@pytest.mark.parametrize("name", [OPTIONAL, PUBLIC])
+def test_missing_case_with_58_successes(control, name):
+    control["evidence"].remove(case(control, name))
+    assert rejected(control, name, "missing", "C").summary["proved"] == 58
+
+
+@pytest.mark.parametrize("field", ["bundle_case_id", "evidence_case_id", "left_sha256", "right_sha256"])
+def test_swapped_ids(control, field):
+    one, two = case(control), case(control, "strlen")
+    one[field], two[field] = two[field], one[field]
+    assert set(rejected(control, PUBLIC, "swapped", "BC").offending_ids) == {PUBLIC, "strlen"}
+
+
+def test_only_s351_can_be_unknown(control):
+    case(control, OPTIONAL)["verdict"] = "UNKNOWN"
+    assert release.evaluate(**control).passed
+    case(control, OPTIONAL)["verdict"] = "EQUIVALENT"
+    case(control)["verdict"] = "UNKNOWN"
+    rejected(control, PUBLIC, "expected EQUIVALENT", "BC")
+
+
+@pytest.mark.parametrize("gate", acceptance.GATES)
+def test_incomplete_gate_with_58_required_proofs(control, gate):
+    condition = next(row for row in control["pins"].conditions.values() if row.gate == gate)
+    del control["test_outcomes"][condition.checks[0]]
+    decision = rejected(control, condition.id, "did not run", gate)
+    assert decision.summary["required_proved"] == 58
+
+
+def test_a_missing_note_keeps_a_gate_open(control):
+    conditions = control["pins"].conditions
+    conditions["N12"] = replace(conditions["N12"], missing="no proof")
+    rejected(control, "N12", "no proof", "R")
+
+
+def test_inventory_gap(control):
+    control["inventory"]["gaps"].append("ADD-32")
+    rejected(control, "ADD-32", "parity gap", "D")
+
+
+def test_inventory_freeze_is_required(control):
+    control["inventory"]["frozen"] = False
+    rejected(control, "10.1.4", "missing inventory freeze", "D")
+
+
+@pytest.mark.parametrize(
+    "defect,reason",
+    [
+        ({"false_verdict": True}, "false verdict"),
+        ({"prior_runs": [{"verdict": "DIFFERENT"}]}, "false verdict"),
+        ({"solver_contradiction": True}, "solver contradiction"),
+        ({"solver_disagreement": True}, "solver contradiction"),
+        ({"omitted_behaviour": True}, "omitted behaviour"),
+        ({"unexplained_refusal": True}, "omitted behaviour"),
+        ({"dropped_obligation": True}, "omitted behaviour"),
+        ({"coverage_complete": False}, "omitted behaviour"),
+    ],
+)
+def test_release_blockers(control, defect, reason):
+    case(control).update(defect)
+    rejected(control, PUBLIC, reason, "BCR")
+
+
+def test_solver_reports_disagree(control):
+    case(control)["verified_checks"]["from the programs"]["verdict"] = "DIFFERENT"
+    rejected(control, PUBLIC, "solver contradiction", "BC")
+
+
+def test_a_previous_false_verdict_on_an_expected_unknown():
+    run = {"verdict": "UNKNOWN"}
+    assert not list(release.blockers(run, "UNKNOWN"))
+    run["ever recorded"] = ["EQUIVALENT"]
+    assert list(release.blockers(run, "UNKNOWN")) == ["false verdict"]
+
+
+@pytest.mark.parametrize("defect", [{"status": "open"}, {"problem": "invalid ledger entry"}])
+def test_open_discrepancy(control, defect):
+    control["discrepancies"][0].update(defect)
+    rejected(control, "D-1", "open discrepancy", "R")
+
+
+def test_evidence_record(tmp_path, pins, monkeypatch):
+    tests = ["tests/test_parity_acceptance.py::test_check" + str(i) for i in range(4)]
+    monkeypatch.setattr(acceptance, "collected", lambda: set(tests))
+    xml, output = tmp_path / "tests.xml", tmp_path / "evidence.json"
+    xml.write_text(
+        "<testsuite>"
+        + "".join(
+            f'<testcase classname="tests.test_parity_acceptance" name="test_check{i}">{status}</testcase>'
+            for i, status in enumerate(("", "<failure/>", "<skipped/>"))
+        )
+        + "</testsuite>"
+    )
+    revision = release.git("rev-parse", "HEAD")
+    record = release.build_evidence_record([xml], revision=revision, command="make test", out_path=output)
+    assert json.loads(output.read_text()) == record
+    rows = {row["id"]: row for row in record["conditions"]}
+    assert len(rows) == len(record["conditions"]) == 171 and rows.keys() == pins.conditions.keys()
+    for name, row in rows.items():
+        condition = pins.conditions[name]
+        assert row["revision"] == revision and row["command"] == "make test"
+        assert row["gate"] == condition.gate and row["due"] == condition.due
+        assert row["tests"] == list(condition.checks)
+        assert row["inputs"]["junit"] == [str(xml)] and row["inputs"]["pins"]
+        assert row["expected"] == release.EXPECTED and row["location"] == str(output)
+        assert row["exit_status"] == int(row["seen"]["status"] != "PASS")
+    seen = rows["1.1-matrix"]["seen"]
+    assert [seen[key] for key in ("passed", "failed", "skipped", "missing")] == [1, 1, 1, 1]
+    assert seen["status"] == "FAIL"
+
+
+def test_negative_checks_exist(pins):
+    ids = [f"N{i:02}" for i in range(1, 16)] + [f"P{i:02}" for i in range(2, 7)]
+    conditions = {name: pins.conditions[name] for name in ids}
+    paths = {test.partition("::")[0] for row in conditions.values() for test in row.checks}
+    tests = {
+        f"{path}::{node.name}"
+        for path in paths
+        for node in ast.parse((ROOT / path).read_text()).body
+        if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")
+    }
+    assert acceptance.dangling(conditions, tests, []) == []
+
+
+def run(*args):
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+    return subprocess.run([sys.executable, *args], cwd=ROOT, env=env, text=True, capture_output=True)
+
+
+def test_contract_commands():
+    targets = "setup solver fixtures check-fixtures appendix lint test test-fast demo report mutants proofs extras exceptions review lock".split()
+    parity = "prepare baseline case public paper collect fetch recheck report".split()
+    assert {f"make {name}" for name in targets} | {f"make parity-{name}" for name in parity} <= acceptance.targets()
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    assert project["project"]["scripts"]["aligncheck"] == "invexalign.cli:main"
+    help_text = run("-m", "invexalign.cli", "--help")
+    assert help_text.returncode == 0
+    assert all(command in help_text.stdout for command in ("verify", "recheck", "replay", "explain"))
+    scripts = "acceptance baseline candidate cases checker contracts demo erratum frozen importer manifest rebuild release"
+    scripts += " report series spoil states strict suite transfer wider"
+    for name in scripts.split():
+        source = (ROOT / "parity" / f"{name}.py").read_text()
+        assert 'if __name__ == "__main__":' in source and "main()" in source
+
+
+@pytest.mark.parametrize(
+    "args, message",
+    [
+        (["-m", "invexalign.cli", "verify", "absent.toml"], "absent.toml"),
+        (["-m", "invexalign.cli", "recheck", "absent", "--solver-path", "absent-solver"], "absent-solver"),
+        (["parity/release.py", "evaluate", "--junit", "absent.xml"], "absent.xml"),
+        (["parity/acceptance.py", "--gate", "absent"], "invalid choice"),
+    ],
+)
+def test_commands_explain_errors(args, message):
+    done = run(*args)
+    assert done.returncode != 0 and message in done.stderr
+
+
+def test_pr_traceability(pins):
+    prs = json.loads((ROOT / "docs/prs.json").read_text())["prs"]
+    assert [row["pr"] for row in prs] == list(range(1, 10))
+    assert [row["milestone"] for row in prs] == ["M1", "M2", "M3", "M4", "M4", "M5", "M5", "M5", "M6"]
+    assert {category for row in prs for category in row["categories"]} == {"import", "infrastructure", "verifier", "results"}
+    assert all(row["scope"] and row["categories"] and row["conditions"] for row in prs)
+    assert {name for row in prs for name in row["conditions"]} == pins.conditions.keys()
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "parity/acceptance.toml",
+        "parity/frozen.json",
+        "requirements.lock",
+        ".github/workflows/ci.yml",
+        "parity/release.py",
+        "parity/judge.py",
+        "parity/candidate.py",
+        "parity/acceptance.py",
+    ],
+)
+def test_protected_policy(control, path):
+    control["policy_changes"] = [path]
+    rejected(control, path, "without external review", "R")
+
+
+def test_policy_diff_and_external_review(tmp_path, monkeypatch):
+    checkout = tmp_path / "checkout"
+    checkout.mkdir()
+    monkeypatch.setattr(release, "ROOT", checkout)
+    release.git("init", "-q")
+    path = checkout / "requirements.lock"
+    path.write_text("before")
+    release.git("add", "requirements.lock")
+    release.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "-qm", "base")
+    base = release.git("rev-parse", "HEAD")
+    assert release.check_policy(base) == []
+    path.write_text("after")
+    assert release.check_policy(base) == ["requirements.lock"]
+    review = tmp_path / "review.json"
+    review.write_text(json.dumps({"base": base, "reviewer": "Reviewer", "files": {path.name: release.digest(path.read_bytes())}}))
+    assert release.check_policy(base, review) == []
+    path.write_text("another change")
+    assert release.check_policy(base, review) == ["requirements.lock"]
+
+
+def test_demo_dry_run(tmp_path):
+    out = tmp_path / "demo"
+    done = run("parity/demo.py", "--dry-run", "--out", str(out))
+    assert done.returncode == 0, done.stdout + done.stderr
+    report = json.loads(done.stdout)
+    assert report["dry_run"] and report["passed"] and not out.exists()
+    assert [step["step"] for step in report["steps"]] == list(range(1, 7))
+    commands = [row["command"] for step in report["steps"] for row in step["commands"]]
+    assert any(cmd[1:3] == ["-I", "-S"] and "recheck" in cmd for cmd in commands)
+    assert any("--regenerate" in cmd and "--case" in cmd for cmd in commands)
+    assert any("replay" in cmd for cmd in commands)
+    assert commands[-1][1:3] == ["parity/release.py", "evaluate"]
+
+
+def test_release_command_names_the_wrong_case(control, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["parity/release.py", "evaluate", "--json"])
+    monkeypatch.setattr(release, "load_pins", lambda path: control["pins"])
+    monkeypatch.setattr(release, "test_results", lambda paths: (control["test_outcomes"], control["known_tests"]))
+    monkeypatch.setattr(release, "comparisons", lambda *args: (control["evidence"], []))
+    monkeypatch.setattr(release, "ledger", lambda path: control["discrepancies"])
+    monkeypatch.setattr(release, "inventory_results", lambda *args: control["inventory"])
+    monkeypatch.setattr(release, "prior_problems", lambda pins: [])
+    assert release.main() == 0
+    assert json.loads(capsys.readouterr().out)["passed"]
+    del case(control)["verified_checks"]
+    assert release.main() == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["offending_ids"] == [PUBLIC]
+    assert any(PUBLIC in line and "bare verdict" in line for line in result["problems"])
+
+
+def test_the_saved_report_cannot_grant_a_release(tmp_path):
+    inventory = tmp_path / "inventory"
+    inventory.mkdir()
+    (inventory / "report.json").write_text(json.dumps({"parity_gaps": ["ADD-32"]}))
+    done = run("parity/release.py", "evaluate", "--no-recheck", "--json", "--inventory-dir", str(inventory), "--discrepancies", str(tmp_path / "missing.toml"))
+    assert done.returncode == 1, done.stderr
+    decision = json.loads(done.stdout)
+    assert not decision["passed"]
+    assert {"ADD-32", "10.1.4", "4.3-discrepancies"} <= set(decision["offending_ids"])
+    assert any("no fresh recheck" in problem for problem in decision["problems"])
+
+
+def test_external_pins_cannot_be_replaced_by_the_report(tmp_path, pins):
+    path = tmp_path / "pins.json"
+    data = {"benchmarks": release.read(ROOT / "parity/benchmarks.json"), "frozen": pins.frozen, "acceptance": acceptance.MATRIX.read_text()}
+    path.write_text(json.dumps(data))
+    assert release.load_pins(path).cases == pins.cases
+    data["benchmarks"]["public"][0] = "s351-gcc"
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match=r"benchmarks\.json"):
+        release.load_pins(path)
+
+
+def test_only_the_complete_set_of_tests_counts(control):
+    tests = control["test_outcomes"]
+    test = control["pins"].conditions["N12"].checks[0]
+    del tests[test]
+    tests.update({test + "[1]": "passed", test + "[2]": "passed"})
+    control["known_tests"] = set(tests)
+    assert release.evaluate(**control).passed
+    del tests[test + "[2]"]
+    rejected(control, "N12", "1 of 2 did not run", "R")
+
+
+def test_demo_explains_a_missing_solver(tmp_path):
+    missing = tmp_path / "no-solver"
+    done = run("parity/demo.py", "--dry-run", "--solver-path", str(missing))
+    assert done.returncode == 1 and str(missing) in done.stderr
+
+
+def test_recheck_must_cover_every_equivalence_obligation(control):
+    check = case(control)["verified_checks"]["from the programs"]
+    counts = {"required": 7, "discharged": 7}
+    check["obligations"] = {"equivalence": counts}
+    assert release.evaluate(**control).passed
+    counts["discharged"] -= 1
+    rejected(control, PUBLIC, "omitted behaviour", "BC")
