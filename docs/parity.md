@@ -44,60 +44,60 @@ a proof. Such a gap is a gap in that claim. It says nothing against the theorem,
 
 | Comparison | Paper | Authors' checker | Before | Now | Memory | Return |
 | --- | --- | --- | --- | --- | --- | --- |
-| paper_example \* | proved | proved, 9 s | proved under the old contract | proved, 7 s | yes | yes |
-| strlen \* | proved | proved, 5 min | cannot state it: reads anywhere | proved, 7 s | open: 27 | open: 2 |
-| aplas17 \* | proved | proved, 8 min | cannot state it: fixed arrays | proved, 15 s | yes | yes |
+| paper_example \* | proved | proved, 9 s | proved under the old contract | proved, 9 s | yes | yes |
+| strlen \* | proved | proved, 5 min | cannot state it: reads anywhere | proved, 8 s | open: 27 | open: 2 |
+| aplas17 \* | proved | proved, 8 min | cannot state it: fixed arrays | proved, 16 s | yes | yes |
 | s000-gcc \* | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | proved, 7 s | yes | yes |
-| s000-llvm \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | proved, 5 s | yes | yes |
+| s000-llvm \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | proved, 6 s | yes | yes |
 | s1112-gcc \* | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | proved, 7 s | yes | yes |
 | s1112-llvm | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | proved, 6 s | yes | yes |
 | s112-gcc | proved | crashed close to its memory limit, 20 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
 | s112-llvm | proved | crashed close to its memory limit, 4 min | cannot state it: fixed arrays | proved, 14 s | yes | yes |
 | s121-gcc \* | proved | out of memory, 6 min | cannot state it: fixed arrays | proved, 7 s | yes | yes |
-| s121-llvm \* | proved | crashed close to its memory limit, 41 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| s1221-gcc \* | proved | crashed close to its memory limit, 8 min | cannot state it: fixed arrays | proved, 7 s | yes | yes |
+| s121-llvm \* | proved | crashed close to its memory limit, 41 min | cannot state it: fixed arrays | proved, 7 s | yes | yes |
+| s1221-gcc \* | proved | crashed close to its memory limit, 8 min | cannot state it: fixed arrays | proved, 6 s | yes | yes |
 | s1221-llvm \* | proved | crashed close to its memory limit, 10 min | cannot state it: fixed arrays | proved, 7 s | yes | yes |
 | s122-gcc | proved | crashed close to its memory limit, 14 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
 | s122-llvm | proved | crashed close to its memory limit, 13 min | cannot state it: fixed arrays | proved, 14 s | open: 6 | yes |
 | s1251-gcc \* | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
 | s1251-llvm | proved | out of memory, 15 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
-| s127-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 5 s | yes | yes |
+| s127-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 6 s | yes | yes |
 | s127-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
-| s1281-gcc | proved | crashed close to its memory limit, 15 min | cannot state it: fixed arrays | proved, 14 s | yes | yes |
-| s1281-llvm | proved | crashed close to its memory limit, 18 min | cannot state it: fixed arrays | proved, 10 s | yes | yes |
+| s1281-gcc | proved | crashed close to its memory limit, 15 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
+| s1281-llvm | proved | crashed close to its memory limit, 18 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
 | s1351-gcc \* | proved | crashed close to its memory limit, 8 min | cannot state it: fixed arrays | proved, 7 s | yes | yes |
 | s1351-llvm \* | proved | crashed close to its memory limit, 34 min | cannot state it: fixed arrays | proved, 6 s | yes | yes |
 | s162-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 7 s | yes | yes |
-| s162-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
+| s162-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 7 s | yes | yes |
 | s173-gcc \* | proved | crashed close to its memory limit, 8 min | cannot state it: fixed arrays | proved, 5 s | yes | yes |
 | s173-llvm | proved | crashed close to its memory limit, 10 min | cannot state it: fixed arrays | proved, 6 s | yes | yes |
-| s176-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 29 s | yes | yes |
+| s176-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 28 s | yes | yes |
 | s176-llvm | proved | out of memory, 10 min | cannot state it: fixed arrays | proved, 23 s | yes | yes |
 | s2244-gcc \* | proved | crashed close to its memory limit, 10 min | cannot state it: fixed arrays | proved, 7 s | yes | yes |
 | s2244-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
 | s243-gcc | proved | crashed close to its memory limit, 5 min | cannot state it: fixed arrays | proved, 17 s | yes | yes |
-| s243-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 10 s | yes | yes |
+| s243-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 11 s | yes | yes |
 | s251-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 7 s | yes | yes |
 | s251-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 6 s | yes | yes |
 | s3251-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 12 s | yes | yes |
-| s3251-llvm | proved | crashed close to its memory limit, 15 min | cannot state it: fixed arrays | proved, 19 s | yes | yes |
-| s351-gcc | timed out | crashed, 28 min | cannot state it: fixed arrays | proved, 36 s | yes | yes |
+| s3251-llvm | proved | crashed close to its memory limit, 15 min | cannot state it: fixed arrays | proved, 20 s | yes | yes |
+| s351-gcc | timed out | crashed, 28 min | cannot state it: fixed arrays | proved, 37 s | yes | yes |
 | s351-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 6 s | yes | yes |
-| s452-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
-| s452-llvm | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | proved, 15 s | yes | yes |
+| s452-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 9 s | yes | yes |
+| s452-llvm | proved | crashed close to its memory limit, 9 min | cannot state it: fixed arrays | proved, 16 s | yes | yes |
 | s453-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 7 s | yes | yes |
-| s453-llvm | proved | crashed close to its memory limit, 13 min | cannot state it: fixed arrays | proved, 14 s | yes | yes |
+| s453-llvm | proved | crashed close to its memory limit, 13 min | cannot state it: fixed arrays | proved, 15 s | yes | yes |
 | sum1d-gcc | proved | crashed close to its memory limit, 15 min | cannot state it: fixed arrays | proved, 6 s | yes | yes |
-| sum1d-llvm | proved | crashed close to its memory limit, 12 min | cannot state it: fixed arrays | proved, 4 s | yes | yes |
+| sum1d-llvm | proved | crashed close to its memory limit, 12 min | cannot state it: fixed arrays | proved, 5 s | yes | yes |
 | vdotr-gcc | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 6 s | yes | yes |
 | vdotr-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 5 s | yes | yes |
-| vpvpv-gcc \* | proved | out of memory, 9 min | cannot state it: fixed arrays | proved, 6 s | yes | yes |
+| vpvpv-gcc \* | proved | out of memory, 9 min | cannot state it: fixed arrays | proved, 7 s | yes | yes |
 | vpvpv-llvm | proved | crashed close to its memory limit, 22 min | cannot state it: fixed arrays | proved, 6 s | yes | yes |
 | vpv-gcc \* | proved | crashed close to its memory limit, 6 min | cannot state it: fixed arrays | proved, 6 s | yes | yes |
 | vpv-llvm | proved | crashed close to its memory limit, 16 min | cannot state it: fixed arrays | proved, 5 s | yes | yes |
-| vpvts-gcc | proved | crashed close to its memory limit, 13 min | cannot state it: fixed arrays | proved, 7 s | yes | yes |
+| vpvts-gcc | proved | crashed close to its memory limit, 13 min | cannot state it: fixed arrays | proved, 8 s | yes | yes |
 | vpvts-llvm | proved | crashed close to its memory limit, 48 min | cannot state it: fixed arrays | proved, 6 s | yes | yes |
-| vpvtv-gcc \* | proved | crashed close to its memory limit, 7 min | cannot state it: fixed arrays | proved, 6 s | yes | yes |
+| vpvtv-gcc \* | proved | crashed close to its memory limit, 7 min | cannot state it: fixed arrays | proved, 7 s | yes | yes |
 | vpvtv-llvm | proved | crashed close to its memory limit, 21 min | cannot state it: fixed arrays | proved, 6 s | yes | yes |
 | vtv-gcc \* | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 6 s | yes | yes |
 | vtv-llvm | proved | no answer in time, 60 min | cannot state it: fixed arrays | proved, 6 s | yes | yes |
@@ -114,35 +114,35 @@ outside its memory, `UNKNOWN` is right. Then the run has to give that as its rea
 
 | Comparison | For | It needs | Now |
 | --- | --- | --- | --- |
-| strlen-strict | 4.3-strlen, 6.3-strlen, N04 | `EQUIVALENT` | proved, 10 s |
+| strlen-strict | 4.3-strlen, 6.3-strlen, N04 | `EQUIVALENT` | proved, 8 s |
 | strlen-strict-one-short | N04 | `DIFFERENT` | different, 2 s |
 | strlen-strict-skipped-zero | N04 | `DIFFERENT` | different, 2 s |
 | strlen-strict-any-address | 4.3-strlen, N04 | `UNKNOWN` | unknown, as it should be, 2 s |
 | strlen-strict-no-padding | 4.3-strlen, N04 | `UNKNOWN` | unknown, as it should be, 1 s |
-| mix-words-lanes | E02 | `EQUIVALENT` | proved, 42 s |
+| mix-words-lanes | E02 | `EQUIVALENT` | proved, 44 s |
 | mix-words-lanes-wrong-arm | E02 | `DIFFERENT` | different, 2 s |
 | dot-words-lanes | E02 | `EQUIVALENT` | proved, 32 s |
-| dot-words-lanes-wrong-arm | E02 | `DIFFERENT` | different, 2 s |
+| dot-words-lanes-wrong-arm | E02 | `DIFFERENT` | different, 1 s |
 | mix-lanes-lanes | E03 | `EQUIVALENT` | proved, 21 s |
-| mix-lanes-lanes-wrong-x86 | E03 | `DIFFERENT` | different, 2 s |
+| mix-lanes-lanes-wrong-x86 | E03 | `DIFFERENT` | different, 1 s |
 | mix-lanes-lanes-wrong-arm | E03 | `DIFFERENT` | different, 2 s |
 | dot-lanes-lanes | E03 | `EQUIVALENT` | proved, 12 s |
 | dot-lanes-lanes-wrong-x86 | E03 | `DIFFERENT` | different, 1 s |
 | dot-lanes-lanes-wrong-arm | E03 | `DIFFERENT` | different, 1 s |
 | mix-words-lanes-again | E02, E04 | `EQUIVALENT` | proved, 24 s |
-| mix-words-lanes-again-wrong-arm | E02, E04 | `DIFFERENT` | different, 1 s |
-| dot-words-lanes-again | E02, E04 | `EQUIVALENT` | proved, 56 s |
+| mix-words-lanes-again-wrong-arm | E02, E04 | `DIFFERENT` | different, 2 s |
+| dot-words-lanes-again | E02, E04 | `EQUIVALENT` | proved, 59 s |
 | dot-words-lanes-again-wrong-arm | E02, E04 | `DIFFERENT` | different, 1 s |
 | mix-lanes-lanes-again | E03, E04 | `EQUIVALENT` | proved, 18 s |
 | mix-lanes-lanes-again-wrong-x86 | E03, E04 | `DIFFERENT` | different, 1 s |
 | mix-lanes-lanes-again-wrong-arm | E03, E04 | `DIFFERENT` | different, 1 s |
-| dot-lanes-lanes-again | E03, E04 | `EQUIVALENT` | proved, 29 s |
+| dot-lanes-lanes-again | E03, E04 | `EQUIVALENT` | proved, 30 s |
 | dot-lanes-lanes-again-wrong-x86 | E03, E04 | `DIFFERENT` | different, 1 s |
 | dot-lanes-lanes-again-wrong-arm | E03, E04 | `DIFFERENT` | different, 1 s |
 
 ## Every run of InvVexAlign
 
-The series is `m5f`. Before its first run, a file in `parity/series` said what each run has to be: the comparison and its
+The series is `m5g`. Before its first run, a file in `parity/series` said what each run has to be: the comparison and its
 contract, the two programs, the source of the tool, the solver, the limits and the whole command. `parity/judge.py` holds every run against that
 file, and lets two new processes check the evidence, one without any installed package and one from the programs themselves.
 It believes nothing that a run says about itself. This page was written from the packed files, and each of them was judged once more for it.
@@ -151,95 +151,95 @@ What earlier checks have found stands in `parity/validated`. It is only compared
 
 | Run | Answer | Obligations | Time | Counts |
 | --- | --- | ---: | ---: | --- |
-| `20261231T202815Z-aplas17-m5f` | EQUIVALENT | 154 | 15 s | yes |
-| `20261231T202815Z-paper_example-m5f` | EQUIVALENT | 113 | 7 s | yes |
-| `20261231T202815Z-s000-gcc-m5f` | EQUIVALENT | 91 | 7 s | yes |
-| `20261231T202815Z-s000-llvm-m5f` | EQUIVALENT | 121 | 5 s | yes |
-| `20261231T202815Z-s1112-gcc-m5f` | EQUIVALENT | 91 | 7 s | yes |
-| `20261231T202815Z-s1112-llvm-m5f` | EQUIVALENT | 119 | 6 s | yes |
-| `20261231T202815Z-s112-gcc-m5f` | EQUIVALENT | 132 | 8 s | yes |
-| `20261231T202815Z-s112-llvm-m5f` | EQUIVALENT | 71 | 14 s | yes |
-| `20261231T202815Z-s121-gcc-m5f` | EQUIVALENT | 126 | 7 s | yes |
-| `20261231T202815Z-s121-llvm-m5f` | EQUIVALENT | 174 | 8 s | yes |
-| `20261231T202815Z-s122-gcc-m5f` | EQUIVALENT | 163 | 9 s | yes |
-| `20261231T202815Z-s122-llvm-m5f` | EQUIVALENT | 73 | 14 s | yes |
-| `20261231T202815Z-s1221-gcc-m5f` | EQUIVALENT | 98 | 7 s | yes |
-| `20261231T202815Z-s1221-llvm-m5f` | EQUIVALENT | 102 | 7 s | yes |
-| `20261231T202815Z-s1251-gcc-m5f` | EQUIVALENT | 118 | 8 s | yes |
-| `20261231T202815Z-s1251-llvm-m5f` | EQUIVALENT | 131 | 9 s | yes |
-| `20261231T202815Z-s127-gcc-m5f` | EQUIVALENT | 242 | 5 s | yes |
-| `20261231T202815Z-s127-llvm-m5f` | EQUIVALENT | 79 | 9 s | yes |
-| `20261231T202815Z-s1281-gcc-m5f` | EQUIVALENT | 126 | 14 s | yes |
-| `20261231T202815Z-s1281-llvm-m5f` | EQUIVALENT | 139 | 10 s | yes |
-| `20261231T202815Z-s1351-gcc-m5f` | EQUIVALENT | 89 | 7 s | yes |
-| `20261231T202815Z-s1351-llvm-m5f` | EQUIVALENT | 129 | 6 s | yes |
-| `20261231T202815Z-s162-gcc-m5f` | EQUIVALENT | 138 | 7 s | yes |
-| `20261231T202815Z-s162-llvm-m5f` | EQUIVALENT | 188 | 8 s | yes |
-| `20261231T202815Z-s173-gcc-m5f` | EQUIVALENT | 150 | 5 s | yes |
-| `20261231T202815Z-s173-llvm-m5f` | EQUIVALENT | 128 | 6 s | yes |
-| `20261231T202815Z-s176-gcc-m5f` | EQUIVALENT | 706 | 29 s | yes |
-| `20261231T202815Z-s176-llvm-m5f` | EQUIVALENT | 118 | 23 s | yes |
-| `20261231T202815Z-s2244-gcc-m5f` | EQUIVALENT | 161 | 7 s | yes |
-| `20261231T202815Z-s2244-llvm-m5f` | EQUIVALENT | 216 | 8 s | yes |
-| `20261231T202815Z-s243-gcc-m5f` | EQUIVALENT | 81 | 17 s | yes |
-| `20261231T202815Z-strlen-m5f` | EQUIVALENT | 288 | 7 s | yes |
-| `20261231T202823Z-s243-llvm-m5f` | EQUIVALENT | 187 | 10 s | yes |
-| `20261231T202824Z-s251-gcc-m5f` | EQUIVALENT | 95 | 7 s | yes |
-| `20261231T202824Z-s251-llvm-m5f` | EQUIVALENT | 137 | 6 s | yes |
-| `20261231T202824Z-s3251-gcc-m5f` | EQUIVALENT | 217 | 12 s | yes |
-| `20261231T202824Z-s3251-llvm-m5f` | EQUIVALENT | 85 | 19 s | yes |
-| `20261231T202824Z-s351-gcc-m5f` | EQUIVALENT | 1376 | 36 s | yes |
-| `20261231T202824Z-s351-llvm-m5f` | EQUIVALENT | 107 | 6 s | yes |
-| `20261231T202824Z-s452-gcc-m5f` | EQUIVALENT | 113 | 8 s | yes |
-| `20261231T202824Z-s452-llvm-m5f` | EQUIVALENT | 67 | 15 s | yes |
-| `20261231T202825Z-s453-gcc-m5f` | EQUIVALENT | 109 | 7 s | yes |
-| `20261231T202825Z-s453-llvm-m5f` | EQUIVALENT | 71 | 14 s | yes |
-| `20261231T202825Z-sum1d-gcc-m5f` | EQUIVALENT | 62 | 6 s | yes |
-| `20261231T202825Z-sum1d-llvm-m5f` | EQUIVALENT | 83 | 4 s | yes |
-| `20261231T202825Z-vdotr-gcc-m5f` | EQUIVALENT | 66 | 6 s | yes |
-| `20261231T202825Z-vdotr-llvm-m5f` | EQUIVALENT | 91 | 5 s | yes |
-| `20261231T202825Z-vpvpv-gcc-m5f` | EQUIVALENT | 95 | 6 s | yes |
-| `20261231T202826Z-vpv-gcc-m5f` | EQUIVALENT | 89 | 6 s | yes |
-| `20261231T202826Z-vpv-llvm-m5f` | EQUIVALENT | 125 | 5 s | yes |
-| `20261231T202826Z-vpvpv-llvm-m5f` | EQUIVALENT | 137 | 6 s | yes |
-| `20261231T202826Z-vpvts-gcc-m5f` | EQUIVALENT | 105 | 7 s | yes |
-| `20261231T202827Z-vpvts-llvm-m5f` | EQUIVALENT | 133 | 6 s | yes |
-| `20261231T202828Z-vpvtv-gcc-m5f` | EQUIVALENT | 95 | 6 s | yes |
-| `20261231T202829Z-vpvtv-llvm-m5f` | EQUIVALENT | 137 | 6 s | yes |
-| `20261231T202829Z-vtv-gcc-m5f` | EQUIVALENT | 89 | 6 s | yes |
-| `20261231T202831Z-vtv-llvm-m5f` | EQUIVALENT | 125 | 6 s | yes |
-| `20261231T202831Z-vtvtv-gcc-m5f` | EQUIVALENT | 95 | 7 s | yes |
-| `20261231T202832Z-vtvtv-llvm-m5f` | EQUIVALENT | 137 | 6 s | yes |
-| `20261231T202833Z-mix-words-lanes-m5f` | EQUIVALENT | 132 | 42 s | yes |
-| `20261231T202833Z-mix-words-lanes-wrong-arm-m5f` | DIFFERENT | 12 | 2 s | yes |
-| `20261231T202833Z-strlen-strict-any-address-m5f` | UNKNOWN | 19 | 2 s | yes |
-| `20261231T202833Z-strlen-strict-m5f` | EQUIVALENT | 278 | 10 s | yes |
-| `20261231T202833Z-strlen-strict-no-padding-m5f` | UNKNOWN | 19 | 1 s | yes |
-| `20261231T202833Z-strlen-strict-one-short-m5f` | DIFFERENT | 19 | 2 s | yes |
-| `20261231T202833Z-strlen-strict-skipped-zero-m5f` | DIFFERENT | 19 | 2 s | yes |
-| `20261231T202834Z-dot-words-lanes-m5f` | EQUIVALENT | 112 | 32 s | yes |
-| `20261231T202834Z-dot-words-lanes-wrong-arm-m5f` | DIFFERENT | 10 | 2 s | yes |
-| `20261231T202834Z-mix-lanes-lanes-m5f` | EQUIVALENT | 140 | 21 s | yes |
-| `20261231T202834Z-mix-lanes-lanes-wrong-x86-m5f` | DIFFERENT | 15 | 2 s | yes |
-| `20261231T202835Z-dot-lanes-lanes-m5f` | EQUIVALENT | 112 | 12 s | yes |
-| `20261231T202835Z-dot-lanes-lanes-wrong-arm-m5f` | DIFFERENT | 12 | 1 s | yes |
-| `20261231T202835Z-dot-lanes-lanes-wrong-x86-m5f` | DIFFERENT | 12 | 1 s | yes |
-| `20261231T202835Z-mix-lanes-lanes-wrong-arm-m5f` | DIFFERENT | 15 | 2 s | yes |
-| `20261231T202835Z-mix-words-lanes-again-m5f` | EQUIVALENT | 88 | 24 s | yes |
-| `20261231T202836Z-mix-words-lanes-again-wrong-arm-m5f` | DIFFERENT | 8 | 1 s | yes |
-| `20261231T202837Z-dot-lanes-lanes-again-m5f` | EQUIVALENT | 78 | 29 s | yes |
-| `20261231T202837Z-dot-words-lanes-again-m5f` | EQUIVALENT | 78 | 56 s | yes |
-| `20261231T202837Z-dot-words-lanes-again-wrong-arm-m5f` | DIFFERENT | 7 | 1 s | yes |
-| `20261231T202837Z-mix-lanes-lanes-again-m5f` | EQUIVALENT | 95 | 18 s | yes |
-| `20261231T202837Z-mix-lanes-lanes-again-wrong-arm-m5f` | DIFFERENT | 9 | 1 s | yes |
-| `20261231T202837Z-mix-lanes-lanes-again-wrong-x86-m5f` | DIFFERENT | 9 | 1 s | yes |
-| `20261231T202838Z-dot-lanes-lanes-again-wrong-arm-m5f` | DIFFERENT | 8 | 1 s | yes |
-| `20261231T202838Z-dot-lanes-lanes-again-wrong-x86-m5f` | DIFFERENT | 8 | 1 s | yes |
-| `20261231T203019Z-s000-gcc-wrong-lane-m5f` | DIFFERENT | 7 | 2 s | yes |
-| `20261231T203019Z-vdotr-gcc-sum-m5f` | EQUIVALENT | 72 | 5 s | yes |
-| `20261231T203019Z-vdotr-gcc-wrong-sum-m5f` | DIFFERENT | 7 | 2 s | yes |
-| `20261231T203019Z-vdotr-llvm-sum-m5f` | EQUIVALENT | 97 | 4 s | yes |
-| `20261231T203019Z-vdotr-llvm-wrong-sum-m5f` | DIFFERENT | 10 | 2 s | yes |
+| `20261231T225503Z-paper_example-m5g` | EQUIVALENT | 113 | 9 s | yes |
+| `20261231T225523Z-strlen-m5g` | EQUIVALENT | 288 | 8 s | yes |
+| `20261231T225534Z-aplas17-m5g` | EQUIVALENT | 154 | 16 s | yes |
+| `20261231T225553Z-s000-gcc-m5g` | EQUIVALENT | 91 | 7 s | yes |
+| `20261231T225602Z-s000-llvm-m5g` | EQUIVALENT | 121 | 6 s | yes |
+| `20261231T225612Z-s1112-gcc-m5g` | EQUIVALENT | 91 | 7 s | yes |
+| `20261231T225622Z-s1112-llvm-m5g` | EQUIVALENT | 119 | 6 s | yes |
+| `20261231T225631Z-s112-gcc-m5g` | EQUIVALENT | 132 | 8 s | yes |
+| `20261231T225642Z-s112-llvm-m5g` | EQUIVALENT | 71 | 14 s | yes |
+| `20261231T225658Z-s121-gcc-m5g` | EQUIVALENT | 126 | 7 s | yes |
+| `20261231T225707Z-s121-llvm-m5g` | EQUIVALENT | 174 | 7 s | yes |
+| `20261231T225717Z-s1221-gcc-m5g` | EQUIVALENT | 98 | 6 s | yes |
+| `20261231T225726Z-s1221-llvm-m5g` | EQUIVALENT | 102 | 7 s | yes |
+| `20261231T225736Z-s122-gcc-m5g` | EQUIVALENT | 163 | 9 s | yes |
+| `20261231T225748Z-s122-llvm-m5g` | EQUIVALENT | 73 | 14 s | yes |
+| `20261231T225804Z-s1251-gcc-m5g` | EQUIVALENT | 118 | 8 s | yes |
+| `20261231T225814Z-s1251-llvm-m5g` | EQUIVALENT | 131 | 9 s | yes |
+| `20261231T225828Z-s127-gcc-m5g` | EQUIVALENT | 242 | 6 s | yes |
+| `20261231T225836Z-s127-llvm-m5g` | EQUIVALENT | 79 | 9 s | yes |
+| `20261231T225848Z-s1281-gcc-m5g` | EQUIVALENT | 126 | 9 s | yes |
+| `20261231T225859Z-s1281-llvm-m5g` | EQUIVALENT | 139 | 9 s | yes |
+| `20261231T225912Z-s1351-gcc-m5g` | EQUIVALENT | 89 | 7 s | yes |
+| `20261231T225921Z-s1351-llvm-m5g` | EQUIVALENT | 129 | 6 s | yes |
+| `20261231T225931Z-s162-gcc-m5g` | EQUIVALENT | 138 | 7 s | yes |
+| `20261231T225940Z-s162-llvm-m5g` | EQUIVALENT | 188 | 7 s | yes |
+| `20261231T225950Z-s173-gcc-m5g` | EQUIVALENT | 150 | 5 s | yes |
+| `20261231T225958Z-s173-llvm-m5g` | EQUIVALENT | 128 | 6 s | yes |
+| `20261231T230007Z-s176-gcc-m5g` | EQUIVALENT | 706 | 28 s | yes |
+| `20261231T230043Z-s176-llvm-m5g` | EQUIVALENT | 118 | 23 s | yes |
+| `20261231T230108Z-s2244-gcc-m5g` | EQUIVALENT | 161 | 7 s | yes |
+| `20261231T230117Z-s2244-llvm-m5g` | EQUIVALENT | 216 | 8 s | yes |
+| `20261231T230128Z-s243-gcc-m5g` | EQUIVALENT | 81 | 17 s | yes |
+| `20261231T230148Z-s243-llvm-m5g` | EQUIVALENT | 187 | 11 s | yes |
+| `20261231T230203Z-s251-gcc-m5g` | EQUIVALENT | 95 | 7 s | yes |
+| `20261231T230213Z-s251-llvm-m5g` | EQUIVALENT | 137 | 6 s | yes |
+| `20261231T230224Z-s3251-gcc-m5g` | EQUIVALENT | 217 | 12 s | yes |
+| `20261231T230242Z-s3251-llvm-m5g` | EQUIVALENT | 85 | 20 s | yes |
+| `20261231T230304Z-s351-gcc-m5g` | EQUIVALENT | 1376 | 37 s | yes |
+| `20261231T230354Z-s351-llvm-m5g` | EQUIVALENT | 107 | 6 s | yes |
+| `20261231T230402Z-s452-gcc-m5g` | EQUIVALENT | 113 | 9 s | yes |
+| `20261231T230414Z-s452-llvm-m5g` | EQUIVALENT | 67 | 16 s | yes |
+| `20261231T230432Z-s453-gcc-m5g` | EQUIVALENT | 109 | 7 s | yes |
+| `20261231T230441Z-s453-llvm-m5g` | EQUIVALENT | 71 | 15 s | yes |
+| `20261231T230459Z-sum1d-gcc-m5g` | EQUIVALENT | 62 | 6 s | yes |
+| `20261231T230507Z-sum1d-llvm-m5g` | EQUIVALENT | 83 | 5 s | yes |
+| `20261231T230513Z-vdotr-gcc-m5g` | EQUIVALENT | 66 | 6 s | yes |
+| `20261231T230521Z-vdotr-llvm-m5g` | EQUIVALENT | 91 | 5 s | yes |
+| `20261231T230528Z-vpvpv-gcc-m5g` | EQUIVALENT | 95 | 7 s | yes |
+| `20261231T230537Z-vpvpv-llvm-m5g` | EQUIVALENT | 137 | 6 s | yes |
+| `20261231T230546Z-vpv-gcc-m5g` | EQUIVALENT | 89 | 6 s | yes |
+| `20261231T230555Z-vpv-llvm-m5g` | EQUIVALENT | 125 | 5 s | yes |
+| `20261231T230604Z-vpvts-gcc-m5g` | EQUIVALENT | 105 | 8 s | yes |
+| `20261231T230615Z-vpvts-llvm-m5g` | EQUIVALENT | 133 | 6 s | yes |
+| `20261231T230624Z-vpvtv-gcc-m5g` | EQUIVALENT | 95 | 7 s | yes |
+| `20261231T230633Z-vpvtv-llvm-m5g` | EQUIVALENT | 137 | 6 s | yes |
+| `20261231T230643Z-vtv-gcc-m5g` | EQUIVALENT | 89 | 6 s | yes |
+| `20261231T230652Z-vtv-llvm-m5g` | EQUIVALENT | 125 | 6 s | yes |
+| `20261231T230701Z-vtvtv-gcc-m5g` | EQUIVALENT | 95 | 7 s | yes |
+| `20261231T230710Z-vtvtv-llvm-m5g` | EQUIVALENT | 137 | 6 s | yes |
+| `20261231T230720Z-s000-gcc-wrong-lane-m5g` | DIFFERENT | 7 | 2 s | yes |
+| `20261231T230723Z-vdotr-gcc-sum-m5g` | EQUIVALENT | 72 | 5 s | yes |
+| `20261231T230730Z-vdotr-llvm-sum-m5g` | EQUIVALENT | 97 | 4 s | yes |
+| `20261231T230736Z-vdotr-gcc-wrong-sum-m5g` | DIFFERENT | 7 | 2 s | yes |
+| `20261231T230740Z-vdotr-llvm-wrong-sum-m5g` | DIFFERENT | 10 | 2 s | yes |
+| `20261231T230743Z-strlen-strict-m5g` | EQUIVALENT | 278 | 8 s | yes |
+| `20261231T230757Z-strlen-strict-one-short-m5g` | DIFFERENT | 19 | 2 s | yes |
+| `20261231T230801Z-strlen-strict-skipped-zero-m5g` | DIFFERENT | 19 | 2 s | yes |
+| `20261231T230804Z-strlen-strict-any-address-m5g` | UNKNOWN | 19 | 2 s | yes |
+| `20261231T230810Z-strlen-strict-no-padding-m5g` | UNKNOWN | 19 | 1 s | yes |
+| `20261231T230814Z-mix-words-lanes-m5g` | EQUIVALENT | 132 | 44 s | yes |
+| `20261231T230948Z-mix-words-lanes-wrong-arm-m5g` | DIFFERENT | 12 | 2 s | yes |
+| `20261231T230951Z-dot-words-lanes-m5g` | EQUIVALENT | 112 | 32 s | yes |
+| `20261231T231033Z-dot-words-lanes-wrong-arm-m5g` | DIFFERENT | 10 | 1 s | yes |
+| `20261231T231035Z-mix-lanes-lanes-m5g` | EQUIVALENT | 140 | 21 s | yes |
+| `20261231T231121Z-mix-lanes-lanes-wrong-x86-m5g` | DIFFERENT | 15 | 1 s | yes |
+| `20261231T231124Z-mix-lanes-lanes-wrong-arm-m5g` | DIFFERENT | 15 | 2 s | yes |
+| `20261231T231127Z-dot-lanes-lanes-m5g` | EQUIVALENT | 112 | 12 s | yes |
+| `20261231T231146Z-dot-lanes-lanes-wrong-x86-m5g` | DIFFERENT | 12 | 1 s | yes |
+| `20261231T231149Z-dot-lanes-lanes-wrong-arm-m5g` | DIFFERENT | 12 | 1 s | yes |
+| `20261231T231152Z-mix-words-lanes-again-m5g` | EQUIVALENT | 88 | 24 s | yes |
+| `20261231T231238Z-mix-words-lanes-again-wrong-arm-m5g` | DIFFERENT | 8 | 2 s | yes |
+| `20261231T231241Z-dot-words-lanes-again-m5g` | EQUIVALENT | 78 | 59 s | yes |
+| `20261231T231401Z-dot-words-lanes-again-wrong-arm-m5g` | DIFFERENT | 7 | 1 s | yes |
+| `20261231T231404Z-mix-lanes-lanes-again-m5g` | EQUIVALENT | 95 | 18 s | yes |
+| `20261231T231431Z-mix-lanes-lanes-again-wrong-x86-m5g` | DIFFERENT | 9 | 1 s | yes |
+| `20261231T231434Z-mix-lanes-lanes-again-wrong-arm-m5g` | DIFFERENT | 9 | 1 s | yes |
+| `20261231T231437Z-dot-lanes-lanes-again-m5g` | EQUIVALENT | 78 | 30 s | yes |
+| `20261231T231520Z-dot-lanes-lanes-again-wrong-x86-m5g` | DIFFERENT | 8 | 1 s | yes |
+| `20261231T231523Z-dot-lanes-lanes-again-wrong-arm-m5g` | DIFFERENT | 8 | 1 s | yes |
 
 Proofs that count: `paper_example`, `strlen`, `aplas17`, `s000-gcc`, `s000-llvm`, `s1112-gcc`, `s1112-llvm`, `s112-gcc`, `s112-llvm`, `s121-gcc`, `s121-llvm`, `s1221-gcc`, `s1221-llvm`, `s122-gcc`, `s122-llvm`, `s1251-gcc`, `s1251-llvm`, `s127-gcc`, `s127-llvm`, `s1281-gcc`, `s1281-llvm`, `s1351-gcc`, `s1351-llvm`, `s162-gcc`, `s162-llvm`, `s173-gcc`, `s173-llvm`, `s176-gcc`, `s176-llvm`, `s2244-gcc`, `s2244-llvm`, `s243-gcc`, `s243-llvm`, `s251-gcc`, `s251-llvm`, `s3251-gcc`, `s3251-llvm`, `s351-gcc`, `s351-llvm`, `s452-gcc`, `s452-llvm`, `s453-gcc`, `s453-llvm`, `sum1d-gcc`, `sum1d-llvm`, `vdotr-gcc`, `vdotr-llvm`, `vpvpv-gcc`, `vpvpv-llvm`, `vpv-gcc`, `vpv-llvm`, `vpvts-gcc`, `vpvts-llvm`, `vpvtv-gcc`, `vpvtv-llvm`, `vtv-gcc`, `vtv-llvm`, `vtvtv-gcc`, `vtvtv-llvm`, `vdotr-gcc-sum`, `vdotr-llvm-sum`, `strlen-strict`, `mix-words-lanes`, `dot-words-lanes`, `mix-lanes-lanes`, `dot-lanes-lanes`, `mix-words-lanes-again`, `dot-words-lanes-again`, `mix-lanes-lanes-again`, `dot-lanes-lanes-again`.
 Mistakes that were found and confirmed on both programs: `s000-gcc-wrong-lane`, `vdotr-gcc-wrong-sum`, `vdotr-llvm-wrong-sum`, `strlen-strict-one-short`, `strlen-strict-skipped-zero`, `mix-words-lanes-wrong-arm`, `dot-words-lanes-wrong-arm`, `mix-lanes-lanes-wrong-x86`, `mix-lanes-lanes-wrong-arm`, `dot-lanes-lanes-wrong-x86`, `dot-lanes-lanes-wrong-arm`, `mix-words-lanes-again-wrong-arm`, `dot-words-lanes-again-wrong-arm`, `mix-lanes-lanes-again-wrong-x86`, `mix-lanes-lanes-again-wrong-arm`, `dot-lanes-lanes-again-wrong-x86`, `dot-lanes-lanes-again-wrong-arm`.
@@ -250,42 +250,42 @@ These runs belong to earlier series. Since then the tool or its plan has changed
 said* is only what the run itself put on record on that day. *Today's check* comes from two new processes with today's rules, which started from the
 packed file when this page was written.
 
-**`m3`**, run by commit d9bf3bb2a977, published in 61b8c05b7389. Checked again on 2026-12-31 by commit b32b554f7c81, with the rules d03bd605c630.
+**`m3`**, run by commit d9bf3bb2a977, published in 61b8c05b7389. Checked again on 2026-12-31 by commit ef4a3e41fe3c, with the rules a2d43acdfcdb.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
 | `20261229T105418Z-s000-gcc-wrong-lane-m3` | DIFFERENT | holds, DIFFERENT |
 | `20261229T105428Z-s000-gcc-m3` | EQUIVALENT | holds, EQUIVALENT |
 
-**`m3b`**, run by commit e786493ff5f2, published in 61b8c05b7389. Checked again on 2026-12-31 by commit b32b554f7c81, with the rules d03bd605c630.
+**`m3b`**, run by commit e786493ff5f2, published in 61b8c05b7389. Checked again on 2026-12-31 by commit ef4a3e41fe3c, with the rules a2d43acdfcdb.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
 | `20261229T123341Z-s000-gcc-wrong-lane-m3b` | DIFFERENT | holds, DIFFERENT |
 | `20261229T123357Z-s000-gcc-m3b` | EQUIVALENT | holds, EQUIVALENT |
 
-**`m3c`**, run by commit f67422f6f1df, published in 28a84674bb5d. Checked again on 2026-12-31 by commit b32b554f7c81, with the rules d03bd605c630.
+**`m3c`**, run by commit f67422f6f1df, published in 28a84674bb5d. Checked again on 2026-12-31 by commit ef4a3e41fe3c, with the rules a2d43acdfcdb.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
 | `20261229T211708Z-s000-gcc-m3c` | EQUIVALENT | holds, EQUIVALENT |
 | `20261229T211723Z-s000-gcc-wrong-lane-m3c` | DIFFERENT | holds, DIFFERENT |
 
-**`m3d`**, run by commit d4869922e802, published in ba62ca39fafe. Checked again on 2026-12-31 by commit b32b554f7c81, with the rules d03bd605c630.
+**`m3d`**, run by commit d4869922e802, published in ba62ca39fafe. Checked again on 2026-12-31 by commit ef4a3e41fe3c, with the rules a2d43acdfcdb.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
 | `20261230T081658Z-s000-gcc-m3d` | EQUIVALENT | holds, EQUIVALENT |
 | `20261230T081710Z-s000-gcc-wrong-lane-m3d` | DIFFERENT | holds, DIFFERENT |
 
-**`m3e`**, run by commit 2acc7b68ef07, published in 1f829e62d562. Checked again on 2026-12-31 by commit b32b554f7c81, with the rules d03bd605c630.
+**`m3e`**, run by commit 2acc7b68ef07, published in 1f829e62d562. Checked again on 2026-12-31 by commit ef4a3e41fe3c, with the rules a2d43acdfcdb.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
 | `20261230T102224Z-s000-gcc-m3e` | EQUIVALENT | holds, EQUIVALENT |
 | `20261230T102242Z-s000-gcc-wrong-lane-m3e` | DIFFERENT | holds, DIFFERENT |
 
-**`m4`**, run by commit 80d92fc96523, published in 68883db19e65. Checked again on 2026-12-31 by commit b32b554f7c81, with the rules d03bd605c630.
+**`m4`**, run by commit 80d92fc96523, published in 68883db19e65. Checked again on 2026-12-31 by commit ef4a3e41fe3c, with the rules a2d43acdfcdb.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
@@ -354,7 +354,7 @@ packed file when this page was written.
 | `20261229T151649Z-vdotr-llvm-sum-m4` | EQUIVALENT | holds, EQUIVALENT |
 | `20261229T151659Z-vdotr-llvm-wrong-sum-m4` | DIFFERENT | holds, DIFFERENT |
 
-**`m4b`**, run by commit 470a692a2612, published in 4883d36d24bd. Checked again on 2026-12-31 by commit b32b554f7c81, with the rules d03bd605c630.
+**`m4b`**, run by commit 470a692a2612, published in 4883d36d24bd. Checked again on 2026-12-31 by commit ef4a3e41fe3c, with the rules a2d43acdfcdb.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
@@ -423,7 +423,7 @@ packed file when this page was written.
 | `20261230T022148Z-vdotr-gcc-wrong-sum-m4b` | DIFFERENT | holds, DIFFERENT |
 | `20261230T022153Z-vdotr-llvm-wrong-sum-m4b` | DIFFERENT | holds, DIFFERENT |
 
-**`m4c`**, run by commit 1e2a22915f98, published in 8d4584b5c5c1. Checked again on 2026-12-31 by commit b32b554f7c81, with the rules d03bd605c630.
+**`m4c`**, run by commit 1e2a22915f98, published in 8d4584b5c5c1. Checked again on 2026-12-31 by commit ef4a3e41fe3c, with the rules a2d43acdfcdb.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
@@ -492,7 +492,7 @@ packed file when this page was written.
 | `20261230T130938Z-vdotr-gcc-wrong-sum-m4c` | DIFFERENT | holds, DIFFERENT |
 | `20261230T130944Z-vdotr-llvm-wrong-sum-m4c` | DIFFERENT | holds, DIFFERENT |
 
-**`m5b`**, run by commit c3bacbade57f, published in d5317627978c. Checked again on 2026-12-31 by commit b32b554f7c81, with the rules d03bd605c630.
+**`m5b`**, run by commit c3bacbade57f, published in d5317627978c. Checked again on 2026-12-31 by commit ef4a3e41fe3c, with the rules a2d43acdfcdb.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
@@ -588,7 +588,7 @@ packed file when this page was written.
 | `20261231T052817Z-dot-lanes-lanes-again-wrong-arm-m5b` | UNKNOWN | holds, UNKNOWN |
 | `20261231T052823Z-dot-lanes-lanes-again-wrong-arm-m5b` | UNKNOWN | holds, UNKNOWN |
 
-**`m5c`**, run by commit eafb314d4f5e, published in 6a6d9f1760a7. Checked again on 2026-12-31 by commit b32b554f7c81, with the rules d03bd605c630.
+**`m5c`**, run by commit eafb314d4f5e, published in 6a6d9f1760a7. Checked again on 2026-12-31 by commit ef4a3e41fe3c, with the rules a2d43acdfcdb.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
@@ -682,7 +682,7 @@ packed file when this page was written.
 | `20261231T061942Z-dot-lanes-lanes-again-wrong-x86-m5c` | DIFFERENT | holds, DIFFERENT |
 | `20261231T061947Z-dot-lanes-lanes-again-wrong-arm-m5c` | DIFFERENT | holds, DIFFERENT |
 
-**`m5d`**, run by commit e1b40e37b7f9, published in fddcb4531b52. Checked again on 2026-12-31 by commit b32b554f7c81, with the rules d03bd605c630.
+**`m5d`**, run by commit e1b40e37b7f9, published in fddcb4531b52. Checked again on 2026-12-31 by commit ef4a3e41fe3c, with the rules a2d43acdfcdb.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
@@ -776,7 +776,7 @@ packed file when this page was written.
 | `20261231T080026Z-dot-lanes-lanes-again-wrong-x86-m5d` | DIFFERENT | holds, DIFFERENT |
 | `20261231T080031Z-dot-lanes-lanes-again-wrong-arm-m5d` | DIFFERENT | holds, DIFFERENT |
 
-**`m5e`**, run by commit b9d7703741bf, published in 3ef924164f34. Checked again on 2026-12-31 by commit b32b554f7c81, with the rules d03bd605c630.
+**`m5e`**, run by commit b9d7703741bf, published in 3ef924164f34. Checked again on 2026-12-31 by commit ef4a3e41fe3c, with the rules a2d43acdfcdb.
 
 | Run | It said | Today's check |
 | --- | --- | --- |
@@ -869,6 +869,100 @@ packed file when this page was written.
 | `20261231T090650Z-dot-lanes-lanes-again-m5e` | EQUIVALENT | holds, EQUIVALENT |
 | `20261231T090748Z-dot-lanes-lanes-again-wrong-x86-m5e` | DIFFERENT | holds, DIFFERENT |
 | `20261231T090752Z-dot-lanes-lanes-again-wrong-arm-m5e` | DIFFERENT | holds, DIFFERENT |
+
+**`m5f`**, run by commit 45d6e9764721, published in b32b554f7c81. Checked again on 2026-12-31 by commit ef4a3e41fe3c, with the rules a2d43acdfcdb.
+
+| Run | It said | Today's check |
+| --- | --- | --- |
+| `20261231T202815Z-aplas17-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-paper_example-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s000-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s000-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s1112-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s1112-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s112-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s112-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s121-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s121-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s122-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s122-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s1221-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s1221-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s1251-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s1251-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s127-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s127-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s1281-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s1281-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s1351-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s1351-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s162-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s162-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s173-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s173-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s176-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s176-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s2244-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s2244-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-s243-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202815Z-strlen-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202823Z-s243-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202824Z-s251-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202824Z-s251-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202824Z-s3251-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202824Z-s3251-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202824Z-s351-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202824Z-s351-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202824Z-s452-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202824Z-s452-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202825Z-s453-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202825Z-s453-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202825Z-sum1d-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202825Z-sum1d-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202825Z-vdotr-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202825Z-vdotr-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202825Z-vpvpv-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202826Z-vpv-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202826Z-vpv-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202826Z-vpvpv-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202826Z-vpvts-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202827Z-vpvts-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202828Z-vpvtv-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202829Z-vpvtv-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202829Z-vtv-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202831Z-vtv-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202831Z-vtvtv-gcc-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202832Z-vtvtv-llvm-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202833Z-mix-words-lanes-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202833Z-mix-words-lanes-wrong-arm-m5f` | DIFFERENT | holds, DIFFERENT |
+| `20261231T202833Z-strlen-strict-any-address-m5f` | UNKNOWN | holds, UNKNOWN |
+| `20261231T202833Z-strlen-strict-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202833Z-strlen-strict-no-padding-m5f` | UNKNOWN | holds, UNKNOWN |
+| `20261231T202833Z-strlen-strict-one-short-m5f` | DIFFERENT | holds, DIFFERENT |
+| `20261231T202833Z-strlen-strict-skipped-zero-m5f` | DIFFERENT | holds, DIFFERENT |
+| `20261231T202834Z-dot-words-lanes-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202834Z-dot-words-lanes-wrong-arm-m5f` | DIFFERENT | holds, DIFFERENT |
+| `20261231T202834Z-mix-lanes-lanes-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202834Z-mix-lanes-lanes-wrong-x86-m5f` | DIFFERENT | holds, DIFFERENT |
+| `20261231T202835Z-dot-lanes-lanes-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202835Z-dot-lanes-lanes-wrong-arm-m5f` | DIFFERENT | holds, DIFFERENT |
+| `20261231T202835Z-dot-lanes-lanes-wrong-x86-m5f` | DIFFERENT | holds, DIFFERENT |
+| `20261231T202835Z-mix-lanes-lanes-wrong-arm-m5f` | DIFFERENT | holds, DIFFERENT |
+| `20261231T202835Z-mix-words-lanes-again-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202836Z-mix-words-lanes-again-wrong-arm-m5f` | DIFFERENT | holds, DIFFERENT |
+| `20261231T202837Z-dot-lanes-lanes-again-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202837Z-dot-words-lanes-again-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202837Z-dot-words-lanes-again-wrong-arm-m5f` | DIFFERENT | holds, DIFFERENT |
+| `20261231T202837Z-mix-lanes-lanes-again-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T202837Z-mix-lanes-lanes-again-wrong-arm-m5f` | DIFFERENT | holds, DIFFERENT |
+| `20261231T202837Z-mix-lanes-lanes-again-wrong-x86-m5f` | DIFFERENT | holds, DIFFERENT |
+| `20261231T202838Z-dot-lanes-lanes-again-wrong-arm-m5f` | DIFFERENT | holds, DIFFERENT |
+| `20261231T202838Z-dot-lanes-lanes-again-wrong-x86-m5f` | DIFFERENT | holds, DIFFERENT |
+| `20261231T203019Z-s000-gcc-wrong-lane-m5f` | DIFFERENT | holds, DIFFERENT |
+| `20261231T203019Z-vdotr-gcc-sum-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T203019Z-vdotr-gcc-wrong-sum-m5f` | DIFFERENT | holds, DIFFERENT |
+| `20261231T203019Z-vdotr-llvm-sum-m5f` | EQUIVALENT | holds, EQUIVALENT |
+| `20261231T203019Z-vdotr-llvm-wrong-sum-m5f` | DIFFERENT | holds, DIFFERENT |
 
 ## What the archived logs show
 
