@@ -364,6 +364,8 @@ def test_only_the_buffer_of_the_store_itself_excuses_it():
     code, x, y = with_a_constant().address, var("X", 64), var("Y", 64)
     unrelated = storing_at(x, Region("unrelated", y, bv(1, 32), 1, 1))
     assert all(evaluate(unrelated, {"X": code, "Y": place}) for place in (0, code, 2**64 - 1))
+    fixed_base = storing_at(x, Region("fixed", bv(2**64 - 1, 64), x, 2, 1))
+    assert evaluate(fixed_base, {"X": code})
     buffer = storing_at(x, Region("buffer", x, bv(1, 32), 4, 4))
     assert not any(evaluate(buffer, {"X": place}) for place in (code, code + 1, 2**64 - 4))
     assert evaluate(storing_at(x, Region("buffer", x, bv(1, 32), 4, 4, writable=False)), {"X": code})
@@ -371,11 +373,15 @@ def test_only_the_buffer_of_the_store_itself_excuses_it():
 
 def test_a_store_through_a_pointer_is_refused_whatever_another_region_does(bitwuzla):
     """A caller can hand over the address of the return instruction in X. The other region reaches over the end of memory then."""
-    case = described((X86, "places.so", "double_with_a_note"), (X86, "places.so", "double_without_a_note"), {"X": 64, "Y": 64}, [], returns=64)
-    case["contract"] |= {"profile": "historical", "memory": "ignored", "regions": [{"name": "unrelated", "base": "Y", "count": 1, "stride": 1}]}
-    [question] = questions_about_code(lifted(from_mapping(case, ROOT)))
-    pinned = [Assertion(eq(var("Y", 64), bv(2**64 - 1, 64)))]
-    assert bitwuzla.check([*question.assertions, *pinned], Budget()).status == SAT
+    for region in (
+        {"name": "unrelated", "base": "Y", "count": 1, "stride": 1},
+        {"name": "fixed", "address": 2**64 - 1, "count": "X", "stride": 2},
+    ):
+        case = described((X86, "places.so", "double_with_a_note"), (X86, "places.so", "double_without_a_note"), {"X": 64, "Y": 64}, [], returns=64)
+        case["contract"] |= {"profile": "historical", "memory": "ignored", "regions": [region]}
+        [question] = questions_about_code(lifted(from_mapping(case, ROOT)))
+        pinned = [Assertion(eq(var("Y", 64), bv(2**64 - 1, 64)))]
+        assert bitwuzla.check([*question.assertions, *pinned], Budget()).status == SAT
 
 
 @KINDS_OF_RARE

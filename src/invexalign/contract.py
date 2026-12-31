@@ -592,7 +592,7 @@ class Problem:
         A historical claim takes for granted that no caller hands over the code itself. This says so for one access, and leaves out no input.
         A buffer may go on at the first address after the last one, because such a contract does not rule that out.
         """
-        inside = [r.contains_around(access.address, access.size) for r in self.contract.regions if r.place is None and r.writable]
+        inside = [r.contains_around(access.address, access.size) for r in self.contract.regions if not r.base.is_const and r.writable]
         return or_(*inside, *([self.in_frame(party, access)] if self.contract.shared_stack else []))
 
     def outside_changed(self, before: Term, after: Term) -> Term:

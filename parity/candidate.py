@@ -54,6 +54,7 @@ import lzma
 import os
 import pathlib
 import platform
+import re
 import shlex
 import shutil
 import signal
@@ -631,13 +632,20 @@ def _text(data: Mapping) -> bytes:
 # ----------------------------------------------------- what today's rules found
 
 
+def _validation_number(path: pathlib.Path, stem: str) -> int | None:
+    match = re.fullmatch(rf"{re.escape(stem)}\.([2-9]|[1-9]\d+)\.json", path.name)
+    return int(match.group(1)) if match else None
+
+
 def _validation_files(name: str, places: Places) -> list[pathlib.Path]:
     """Where the checks by today's rules are on record. A second file corrects the first one, which stays as it was, and so on."""
     first = places.validated / f"{name}-{judge.policy()[:12]}.json"
-    found = [first]
-    while (one := first.with_name(f"{first.stem}.{len(found) + 1}.json")).is_file():
-        found.append(one)
-    return found
+    numbered = []
+    if places.validated.is_dir():
+        for path in places.validated.glob(f"{first.stem}.*.json"):
+            if (number := _validation_number(path, first.stem)) is not None and path.is_file():
+                numbered.append((number, path))
+    return [first, *(path for _, path in sorted(numbered))]
 
 
 def _validation_file(name: str, places: Places) -> pathlib.Path:
@@ -875,7 +883,9 @@ def check(
         head, path, more = _head(name, past.frozen), earlier.path, {}
         if disputed:
             # The record that said something else stays as it is, for whoever wants to find out how that came about.
-            path = earlier.path.with_name(f"{_validation_files(name, places)[0].stem}.{len(_validation_files(name, places)) + 1}.json")
+            files = _validation_files(name, places)
+            next_number = max((_validation_number(one, files[0].stem) or 1 for one in files), default=1) + 1
+            path = earlier.path.with_name(f"{files[0].stem}.{next_number}.json")
             more = {"corrects": {"file": earlier.path.name, "sha256": sha256(earlier.path.read_bytes()), "because": disputed}}
         elif earlier.table and "corrects" in earlier.table:
             more = {"corrects": earlier.table["corrects"]}

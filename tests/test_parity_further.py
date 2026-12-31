@@ -136,8 +136,12 @@ def test_one_false_verdict_blocks_a_comparison_that_has_no_answer(name, verdict,
     assert "2" not in found["excluded"]
 
 
-@pytest.mark.parametrize("corrected", [False, True], ids=["the last check", "a check that a later one corrects"])
-def test_a_check_does_not_forget_a_false_verdict(monkeypatch, tmp_path, corrected):
+@pytest.mark.parametrize(
+    "checks",
+    [[(1, EQUIVALENT)], [(1, EQUIVALENT), (2, UNDECIDED)], [(1, UNDECIDED), (3, EQUIVALENT)]],
+    ids=["the last check", "a check that a later one corrects", "a check behind a missing file"],
+)
+def test_a_check_does_not_forget_a_false_verdict(monkeypatch, tmp_path, checks):
     """The evidence shows the right answer today. An earlier check by the same rules has found something else, and that stays."""
     entry = history.Entry("1", OUTSIDE, "standard", row={"state": judge.FINISHED, "verdict": UNDECIDED, "reason": RIGHT["reason"], "pack": {"sha256": "0"}})
     past = history.History("one", FROZEN, [OUTSIDE], False, {"1": entry}, [], ledger={"attempts": []})
@@ -147,8 +151,7 @@ def test_a_check_does_not_forget_a_false_verdict(monkeypatch, tmp_path, correcte
     monkeypatch.setattr(history, "unpack", lambda *_: tmp_path)
     monkeypatch.setattr(candidate, "_afresh", lambda *_: candidate.Seen(RIGHT, whole=True))
     places = Places(validated=tmp_path)
-    checks = [EQUIVALENT, UNDECIDED] if corrected else [EQUIVALENT]
-    for number, verdict in enumerate(checks, start=1):
+    for number, verdict in checks:
         row = {**{key: kind() for key, kind in candidate.CHECKED.items()}, "answer": {**RIGHT, "verdict": verdict}, "pack sha256": "0"}
         head = {"frozen sha256": series.digest(FROZEN), "policy sha256": judge.policy(), "checker": {"solver": FROZEN["solver"]}}
         name = f"one-{judge.policy()[:12]}{'' if number == 1 else f'.{number}'}.json"
@@ -157,6 +160,8 @@ def test_a_check_does_not_forget_a_false_verdict(monkeypatch, tmp_path, correcte
     why = f"{candidate.FALSE_VERDICT}: 1 came to {EQUIVALENT}"
     assert (found["decisions"][OUTSIDE]["counts"], found["decisions"][OUTSIDE]["why"]) == (None, why)
     assert f"{OUTSIDE} is open, because {why}" in found["problems"]
+    stood = candidate.standing("one", places, [OUTSIDE], past)
+    assert (stood["decisions"][OUTSIDE]["counts"], stood["decisions"][OUTSIDE]["why"]) == (None, why)
 
 
 def test_every_false_verdict_is_named_where_there_is_no_answer():
