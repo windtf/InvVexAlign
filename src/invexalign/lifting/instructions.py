@@ -218,6 +218,12 @@ def _x86_uses_selectors(instruction: Instruction, selectors: list[int]) -> bool:
     return sorted(selectors) == expected
 
 
+def x86_call_target(instruction: Instruction) -> int | None:
+    if instruction.mnemonic != "call" or _x86_has_stray_prefix(instruction) or _x86_kinds(instruction) != ["i"]:
+        return None
+    return instruction.operands[0].imm
+
+
 def _x86_trap(instruction: Instruction) -> str | None:
     name = instruction.mnemonic
     if " " in name and name != "repz ret" and name not in _X86_REP_STOS:

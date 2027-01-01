@@ -14,19 +14,20 @@ import logging
 import pathlib
 import platform
 from collections.abc import Collection, Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import zip_longest
 from typing import Any
 
 import angr
 import pyvex
+from cle.backends.elf.symbol_type import ELFSymbolType
 from cle.backends.symbol import SymbolType
 
 from ..model.case import CaseError
 from ..model.contract import HISTORICAL, Contract
-from ..model.isa import FLAGS_AS_THEY_ARE, Abi, place
-from ..model.machine import ENTRY, Block, Exit, Function, Refusal, entry_block, note_on_constant
-from ..smt.terms import TRUE, Term
+from ..model.isa import FLAGS_AS_THEY_ARE, SYSV, Abi, place
+from ..model.machine import ENTRY, PUBLIC, STACK, Block, Call, Exit, Function, Refusal, Store, entry_block, note_on_constant
+from ..smt.terms import TRUE, Term, add, bv, sub, var, variables
 from . import instructions as listing
 from . import undecoded
 from .semantics import Effect, Refused, execute, location
@@ -43,14 +44,18 @@ LARGEST_TABLE = 4096
 _ARCHITECTURES = {"x86_64": "AMD64", "aarch64": "AARCH64"}
 #: Two of the kinds of ELF files.
 OBJECT_FILE, LIBRARY = 1, 3
+_CALLER_SAVED = ("rax", *SYSV.arguments, "r10", "r11", *(f"ymm{n}" for n in range(16)))
+_CLONES = (".isra", ".constprop", ".part", ".cold")
 
 
-def lift(binary: pathlib.Path, symbol: str, abi: Abi, base: int = IMAGE_BASES[0], contract: Contract | None = None, cuts: Iterable[int] = ()) -> Function:
+def lift(
+    binary: pathlib.Path, symbol: str, abi: Abi, base: int = IMAGE_BASES[0], contract: Contract | None = None, cuts: Iterable[int] = (), *, calls: bool = False
+) -> Function:
     """Read one function from an ELF file."""
-    return lift_symbol(open_binary(binary, abi, base), symbol, abi, contract, cuts)
+    return lift_symbol(open_binary(binary, abi, base), symbol, abi, contract, cuts, calls=calls)
 
 
-def lift_symbol(project: angr.Project, symbol: str, abi: Abi, contract: Contract | None = None, cuts: Iterable[int] = ()) -> Function:
+def lift_symbol(project: angr.Project, symbol: str, abi: Abi, contract: Contract | None = None, cuts: Iterable[int] = (), *, calls: bool = False) -> Function:
     """Read one function from an image that is already open.
 
     Code that uses a fixed address is refused, unless the contract names the memory there
@@ -59,7 +64,9 @@ def lift_symbol(project: angr.Project, symbol: str, abi: Abi, contract: Contract
     A block begins wherever a branch leads, and also at each offset in ``cuts``. That changes
     how the function is written down, and not what it does.
     """
-    return _Lifter(project, symbol, abi, contract or Contract(()), cuts).function()
+    if calls and contract and contract.shared_stack:
+        raise CaseError("calls require a private stack")
+    return _Lifter(project, symbol, abi, contract or Contract(()), cuts, calls=calls).function()
 
 
 def lift_again(binary: pathlib.Path, symbol: str, abi: Abi, base: int, contract: Contract, saved: Function) -> Function:
@@ -121,10 +128,12 @@ class _Code:
     instructions: tuple[listing.Instruction, ...]
     irsb: Any = None
     targets: tuple[int, ...] = ()
+    callee: str | None = None
 
 
 class _Lifter:
-    def __init__(self, project: angr.Project, symbol: str, abi: Abi, contract: Contract, cuts: Iterable[int] = ()):
+    def __init__(self, project: angr.Project, symbol: str, abi: Abi, contract: Contract, cuts: Iterable[int], *, calls: bool):
+        self.calls = calls and abi.isa == SYSV.isa
         self.project = project
         self.memory = contract.fixed
         self.historical = contract.profile == HISTORICAL
@@ -172,6 +181,8 @@ class _Lifter:
                 self.elsewhere = False
                 continue
             break
+        if self.calls and any(block.callee for block in blocks.values()):
+            self._call_frames(effects)
         first = self._name(self.code.start)
         return Function(
             isa=self.abi.isa,
@@ -253,6 +264,11 @@ class _Lifter:
             # Two decoders have to agree on where every instruction begins.
             if line is None or at is None or line.address != at:
                 raise Refused("undecodable", at or line.address)
+            if self.calls and (target := listing.x86_call_target(line)) is not None:
+                if at != address:
+                    leaders.add(at)
+                    return self._decode(address, leaders)
+                return self._call(line, target)
             if reason := listing.refusal(self.abi.isa, line):
                 raise Refused(reason, at)
             code_of_line = irsb.statements[marks[number] : marks[number + 1] if number + 1 < len(marks) else None]
@@ -266,6 +282,20 @@ class _Lifter:
             leaders.add(end.address)
             return self._decode(address, leaders)
         return _Code(lines, irsb, tuple(dict.fromkeys(target for target in _ways_out(irsb) if target in self.code)))
+
+    def _call(self, line: listing.Instruction, target: int) -> _Code:
+        following = line.address + line.size
+        if target in self.code or following not in self.code:
+            raise Refused("call", line.address)
+        offset = target - self.image.mapped_base
+        symbols = self.image.symbols.irange_key(offset, offset)
+        names = {s.name for s in symbols if s.subtype == ELFSymbolType.STT_FUNC and not s.is_import}
+        if len(names) > 1:
+            raise Refused("call", line.address, "more than one function has this address")
+        callee = names.pop() if names else self.image.reverse_plt.get(target)
+        if not callee or callee == self.symbol or any(suffix in callee for suffix in _CLONES):
+            raise Refused("call", line.address)
+        return _Code((line,), targets=(following,), callee=callee)
 
     def _nothing(self, line: listing.Instruction) -> pyvex.IRSB:
         """What a return instruction does if the contract is only about what comes before it."""
@@ -293,15 +323,19 @@ class _Lifter:
         while waiting:
             address = waiting.pop()
             now = undefined[address]
-            if blocks[address].irsb is None:
+            block = blocks[address]
+            if block.callee:
+                now = listing.FLAGS[self.abi.isa]
+            elif block.irsb is None:
                 continue
-            for line in blocks[address].instructions:
-                use = listing.flag_use(self.abi.isa, line)
-                leaves = blocks[address].irsb.jumpkind == "Ijk_Ret" and line is blocks[address].instructions[-1]
-                if bad := (use.tests | returned if leaves else use.tests) & now:
-                    raise Refused(f"undefined-flag-{min(bad)}", line.address)
-                now = (now - use.sets) | use.spoils
-            for target in blocks[address].targets:
+            else:
+                for line in block.instructions:
+                    use = listing.flag_use(self.abi.isa, line)
+                    leaves = block.irsb.jumpkind == "Ijk_Ret" and line is block.instructions[-1]
+                    if bad := (use.tests | returned if leaves else use.tests) & now:
+                        raise Refused(f"undefined-flag-{min(bad)}", line.address)
+                    now = (now - use.sets) | use.spoils
+            for target in block.targets:
                 if not now <= undefined.get(target, frozenset()) or target not in undefined:
                     undefined[target] = undefined.get(target, frozenset()) | now
                     waiting.append(target)
@@ -320,22 +354,25 @@ class _Lifter:
         while waiting:
             address = waiting.pop()
             block = blocks[address]
-            if block.irsb is None:
+            if block.callee:
+                effect = self._call_effect(address, block.callee, block.targets[0])
+            elif block.irsb is None:
                 continue
-            effect = execute(
-                self.project,
-                self.abi,
-                block.irsb,
-                self.code,
-                self._constant,
-                operations[address],
-                ordinary=self._ordinary,
-                frame=None if self.shared_stack else frames[address],
-                corrections={i.address: listing.correction(self.abi.isa, i) for i in block.instructions},
-                tables=lambda value, known=near[address]: self._look_up(value, known),
-                indices=self._indices(block),
-                two_nans=self.two_nans,
-            )
+            else:
+                effect = execute(
+                    self.project,
+                    self.abi,
+                    block.irsb,
+                    self.code,
+                    self._constant,
+                    operations[address],
+                    ordinary=self._ordinary,
+                    frame=None if self.shared_stack else frames[address],
+                    corrections={i.address: listing.correction(self.abi.isa, i) for i in block.instructions},
+                    tables=lambda value, known=near[address]: self._look_up(value, known),
+                    indices=self._indices(block),
+                    two_nans=self.two_nans,
+                )
             effects[address] = effect
             for leave in effect.exits:
                 target = addresses.get(leave.target)
@@ -352,6 +389,51 @@ class _Lifter:
                     near[target] = near.get(target, frozenset()) | places
                     waiting.append(target)
         return effects
+
+    def _call_effect(self, address: int, callee: str, following: int) -> Effect:
+        at, target = self._name(address), self._name(following)
+        slot = sub(var(self.abi.stack_pointer, 64), bv(8, 64))
+        saved = Store(at, slot, bv(following, 64), STACK)
+        results = {name: var(f"call_reg_{name}", bits) for name, bits in self.abi.registers.items() if name in _CALLER_SAVED}
+        call = Call(at, callee, (), results, (PUBLIC,))
+        return Effect((saved, call), (Exit(TRUE, target, results, 2),), {target: frozenset({None})})
+
+    def _call_frames(self, effects: dict[int, Effect]) -> None:
+        addresses = {self._name(address): address for address in effects}
+        frames = {self.code.start: {self.abi.stack_pointer}}
+        waiting = [self.code.start]
+        while waiting:
+            address = waiting.pop()
+            before = frames[address]
+            for leave in effects[address].exits:
+                target = addresses.get(leave.target)
+                if target is None:
+                    continue
+                after = before - leave.registers.keys()
+                after.update(name for name, term in leave.registers.items() if variables(term).keys() & before)
+                if target not in frames or not after <= frames[target]:
+                    frames.setdefault(target, set()).update(after)
+                    waiting.append(target)
+
+        backlink = add(var(self.abi.stack_pointer, 64), bv(8, 64))
+        arguments = {}
+        escapes = False
+        for address, effect in effects.items():
+            frame = frames[address]
+            for event in effect.events:
+                if isinstance(event, Call):
+                    arguments[address] = tuple(name for name in SYSV.arguments if name in frame)
+                elif isinstance(event, Store):
+                    if address == self.code.start and event.region == STACK and event.value is backlink:
+                        continue
+                    escapes |= bool(variables(event.value).keys() & frame)
+
+        forgets = (PUBLIC, STACK) if escapes or any(arguments.values()) else (PUBLIC,)
+        for address, frame in arguments.items():
+            effect = effects[address]
+            saved, call = effect.events
+            assert isinstance(call, Call)
+            effects[address] = replace(effect, events=(saved, replace(call, frame=frame, forgets=forgets)))
 
     def _indices(self, block: _Code) -> dict[int, tuple[str, range]]:
         """The index registers that the contract makes a promise about, by the address of the instruction."""

@@ -66,7 +66,7 @@ from ..smt.terms import (
     zext,
 )  # fmt: skip
 from .isa import FLAG_WORD, FLAGS_AS_THEY_ARE, FLAGS_AT_ENTRY, Abi, Place
-from .machine import CONSTANTS, PUBLIC, STACK, Access, Function, Runner
+from .machine import CONSTANTS, PUBLIC, STACK, Access, Calls, Function, Runner
 
 #: The one address at which a goal about whole heaps is tested. It is free, so
 #: an unsatisfiable query rules out a difference at every address.
@@ -306,6 +306,7 @@ class Party:
     arguments: Mapping[str, str]
     #: The same for each result. One that is not listed is where the calling convention has the return value.
     results: Mapping[str, str] = field(default_factory=dict)
+    calls: Calls | None = None
 
     @property
     def moving(self) -> frozenset[str]:
@@ -384,7 +385,7 @@ class Problem:
     def __init__(self, contract: Contract, left: Party, right: Party):
         self.contract = contract
         self.parties = (left, right)
-        self.runners = tuple(Runner(p.function, p.label, p.abi.registers) for p in self.parties)
+        self.runners = tuple(Runner(p.function, p.label, p.abi.registers, p.calls) for p in self.parties)
         self.heaps = tuple(r.symbol(PUBLIC, HEAP) for r in self.runners)
         self.moving = left.moving | right.moving
         start = [fact for fact in self._entry_facts() if fact.term is not TRUE]

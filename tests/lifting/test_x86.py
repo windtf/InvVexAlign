@@ -4,10 +4,14 @@ import subprocess
 import pytest
 from emulator import Emulator
 
-from invexalign.lifting.lift import IMAGE_BASES, lift
+from invexalign.alignment.learn import live_registers
+from invexalign.lifting.lift import IMAGE_BASES, lift, lift_symbol, open_binary
+from invexalign.model import traces
+from invexalign.model.case import CaseError
+from invexalign.model.contract import Contract, Party, Problem
 from invexalign.model.isa import SYSV
-from invexalign.model.machine import PUBLIC, RETURNED, STACK, run
-from invexalign.smt.terms import HeapValue
+from invexalign.model.machine import ENTRY, PUBLIC, RETURNED, STACK, Call, Exit, Function, Runner, Store, Unsupported, run
+from invexalign.smt.terms import HEAP, TRUE, HeapValue, bv, sub, var
 
 
 def assemble(folder, functions):
@@ -52,3 +56,181 @@ def test_repeated_stores_match_unicorn(strings, suffix, width, count):
     assert {name: trace.last.registers[name] for name in registers} == real.registers
     assert bytes(trace.last.memory[PUBLIC][buffer + i] for i in range(len(data[buffer]))) == real.memory[buffer]
     assert [(t.address, t.size) for t in trace.touches if t.writes] == [(buffer + i * width, width) for i in range(count)]
+
+
+@pytest.fixture(scope="module")
+def callers(tmp_path_factory):
+    functions = {
+        "callee": "ret",
+        "direct": "call callee; ret",
+        "external": "call other@PLT; ret",
+        "indirect": "call *%rax; ret",
+        "through_memory": "call *(%rip); ret",
+        "recursive": "call recursive; ret",
+        "tail": "jmp callee",
+        "unknown": "call direct+1; ret",
+        "alias": ".type second, @function\nsecond: ret",
+        "ambiguous": "call alias; ret",
+        "flags": "cmp %rax,%rax; call callee; sete %al; ret",
+        "reset": "call callee; test %rax,%rax; sete %al; ret",
+        "argument": "lea -16(%rsp),%rdi; call callee; ret",
+        "spill": "lea -16(%rsp),%rax; mov %rax,-24(%rsp); mov -24(%rsp),%rdi; call callee; ret",
+        "bits": "mov %rsp,%rsi; or $1,%rsi; call callee; ret",
+        "backlink": "sub $8,%rsp; lea 16(%rsp),%rax; mov %rax,(%rsp); call callee; add $8,%rsp; ret",
+        "other_offset": "lea 16(%rsp),%rax; mov %rax,-8(%rsp); call callee; ret",
+        "public": "lea 8(%rsp),%rax; mov %rax,(%rdi); call callee; ret",
+        "later": "call callee; lea 8(%rsp),%rax; mov %rax,-8(%rsp); ret",
+        "twice": "call callee; mov %rsp,%r8; call callee; ret",
+        "loop": "1: call callee; mov %rsp,%r9; test %rax,%rax; jne 1b; ret",
+        "cleared": "mov %rsp,%rdi; jmp 1f; 1: xor %edi,%edi; call callee; ret",
+        "reload": "mov %rdi,%rbx; call callee; mov (%rbx),%rdx; movq $0,(%rbx); mov (%rbx),%rsi; ret",
+    }
+    for suffix in ("isra", "constprop", "part", "cold"):
+        functions[f"callee.{suffix}.0"] = "ret"
+        functions[suffix] = f"call callee.{suffix}.0; ret"
+    return assemble(tmp_path_factory.mktemp("calls"), functions)
+
+
+def calls_in(function):
+    assert not function.unsupported
+    return [event for block in function.blocks.values() for event in block.events if isinstance(event, Call)]
+
+
+def test_calls_are_opt_in(callers):
+    project = open_binary(callers, SYSV, IMAGE_BASES[0])
+    for name in ("callee", "direct"):
+        default = lift_symbol(project, name, SYSV)
+        assert default.to_json() == lift_symbol(project, name, SYSV, calls=False).to_json()
+        if name == "callee":
+            assert default.to_json() == lift_symbol(project, name, SYSV, calls=True).to_json()
+        else:
+            assert default.unsupported == ("call at +0x0",)
+    with pytest.raises(CaseError, match="private stack"):
+        lift_symbol(project, "direct", SYSV, Contract((), shared_stack=True), calls=True)
+
+
+@pytest.mark.parametrize(("name", "callee"), [("direct", "callee"), ("external", "other")])
+def test_direct_call_block(callers, name, callee):
+    function = lift(callers, name, SYSV, calls=True)
+    [call] = calls_in(function)
+    block = function.blocks["+0x0"]
+    saved = Store("+0x0", sub(var("rsp", 64), bv(8, 64)), bv(function.address + 5, 64), STACK)
+    assert block.events == (saved, call)
+    assert call.at == "+0x0" and call.callee == callee and call.frame == () and call.forgets == (PUBLIC,)
+    names = {"rax", "rcx", "rdx", "rdi", "rsi", "r8", "r9", "r10", "r11", *(f"ymm{n}" for n in range(16))}
+    assert call.results == {name: var(f"call_reg_{name}", SYSV.registers[name]) for name in names}
+    assert block.exits == (Exit(TRUE, "+0x5", call.results, 2),)
+    assert function.written() >= {PUBLIC, STACK, *names}
+
+
+@pytest.mark.parametrize("name", ["indirect", "through_memory", "recursive", "unknown", "ambiguous", "isra", "constprop", "part", "cold"])
+def test_calls_without_a_unique_supported_target_are_refused(callers, name):
+    assert lift(callers, name, SYSV, calls=True).unsupported == ("call at +0x0",)
+
+
+def test_tail_jumps_and_undefined_flags_stay_refused(callers):
+    assert lift(callers, "tail", SYSV, calls=True).unsupported == ("leaves-the-function at +0x0",)
+    assert lift(callers, "flags", SYSV, calls=True).unsupported == ("undefined-flag-ZF at +0x8",)
+    assert calls_in(lift(callers, "reset", SYSV, calls=True))
+
+
+@pytest.mark.parametrize(
+    ("name", "frames", "escapes"),
+    [
+        ("argument", [("rdi",)], True),
+        ("bits", [("rsi",)], True),
+        ("spill", [()], True),
+        ("backlink", [()], False),
+        ("other_offset", [()], True),
+        ("public", [()], True),
+        ("later", [()], True),
+        ("twice", [(), ("r8",)], True),
+        ("loop", [("r9",)], True),
+        ("cleared", [()], False),
+    ],
+)
+def test_frame_escape_applies_to_every_call(callers, name, frames, escapes):
+    function = lift(callers, name, SYSV, calls=True)
+    calls = calls_in(function)
+    assert [call.frame for call in calls] == frames
+    live = live_registers(Party("L", function, SYSV, {}), Contract(()))
+    for call in calls:
+        assert set(call.frame) <= live[call.at]
+        assert call.forgets == ((PUBLIC, STACK) if escapes else (PUBLIC,))
+
+
+class Stub:
+    def __init__(self):
+        self.arguments = []
+        self.numbers = []
+
+    def symbolic(self, runner, path, call):
+        before = runner.after(path)[1]
+        self.arguments.append({name: before.registers[name] for name in call.frame})
+        registers = {name: runner.symbol(f"result_{name}", term.sort) for name, term in call.results.items()}
+        return registers | {region: runner.symbol(f"after_{region}", HEAP) for region in call.forgets}
+
+    def concrete(self, call, number):
+        self.numbers.append(number)
+        return dict.fromkeys(call.results, 42 + number)
+
+
+def test_calls_require_a_handler_and_cannot_enter_saved_proofs(callers):
+    function = lift(callers, "direct", SYSV, calls=True)
+    with pytest.raises(Unsupported, match="call to callee"):
+        Runner(function, "L", SYSV.registers).visit((ENTRY, "+0x0"))
+    with pytest.raises(Unsupported, match="call to callee"):
+        run(function, {"rsp": 16}, {STACK: HeapValue()}, {STACK: ((0, 16, True),)}, 5)
+    with pytest.raises(Unsupported, match="call"):
+        function.to_json()
+    saved = lift(callers, "callee", SYSV).to_json()
+    for kind in ("call", "unknown"):
+        saved["blocks"]["+0x0"]["events"][0]["kind"] = kind
+        with pytest.raises(ValueError, match="unknown event kind"):
+            Function.from_json(saved, SYSV.registers)
+
+
+def test_call_handlers_see_inputs_before_results_replace_them(callers):
+    function = lift(callers, "argument", SYSV, calls=True)
+    handler = Stub()
+    left, right = (Party(label, function, SYSV, {}, calls=handler) for label in ("L", "R"))
+    problem = Problem(Contract(()), left, right)
+    runner = problem.runners[0]
+    [call] = calls_in(function)
+    path = (ENTRY, "+0x0", call.at)
+    visit = runner.visit(path)
+    assert handler.arguments == [{"rdi": sub(runner.symbol("rsp"), bv(16, 64))}]
+    [access] = visit.accesses
+    assert access.region == STACK and access.address is sub(runner.symbol("rsp"), bv(8, 64))
+    [(_, state)] = visit.exits.values()
+    assert state.memory == {region: runner.symbol(f"after_{region}", HEAP) for region in call.forgets}
+    assert all(state.registers[name] is runner.symbol(f"result_{name}", term.sort) for name, term in call.results.items())
+    assert state.registers["rsp"] is runner.symbol("rsp")
+    assert state.registers["rbx"] is runner.symbol("rbx")
+
+    setup = traces.prepare(problem, left, traces.Sample("call", traces.TRAINING, {}))
+    trace = traces.start(problem, left, setup, 10)
+    assert trace.status == RETURNED and handler.numbers == [0]
+    assert trace.last.memory[PUBLIC] is setup.memory[PUBLIC]
+    assert all(trace.last.registers[name] == 42 for name in call.results)
+    assert trace.guesses.registers >= set(call.results)
+    assert all(12345 in trace.guesses.memory[region] for region in call.forgets)
+
+
+def test_each_call_has_its_own_number(callers):
+    handler = Stub()
+    function = lift(callers, "twice", SYSV, calls=True)
+    trace = run(function, {"rsp": 16}, {STACK: HeapValue()}, {STACK: ((0, 24, True),)}, 10, calls=handler)
+    assert trace.status == RETURNED and handler.numbers == [0, 1]
+    assert trace.last.registers["rax"] == 43
+
+
+def test_stores_can_replace_unknown_bytes_after_a_call(callers):
+    function = lift(callers, "reload", SYSV, calls=True)
+    layout = {STACK: ((0, 24, True),), PUBLIC: ((32, 48, True),)}
+    memory = {STACK: HeapValue(), PUBLIC: HeapValue(background=1)}
+    trace = run(function, {"rsp": 16, "rdi": 32}, memory, layout, 10, calls=Stub())
+    assert trace.status == RETURNED
+    assert "rdx" in trace.guesses.registers and "rsi" not in trace.guesses.registers
+    assert 32 not in trace.guesses.memory[PUBLIC] and 40 in trace.guesses.memory[PUBLIC]
+    assert not trace.guesses.memory[STACK]
