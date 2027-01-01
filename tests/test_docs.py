@@ -18,7 +18,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROOFS = ["bitflip-x86", "bitflip-cross"]
 PAGES = [
     "README.md",
-    *(f"docs/{name}.md" for name in ("benchmark", "contracts", "exceptions", "mutants", "reuse", "review")),
+    *(f"docs/{name}.md" for name in ("benchmark", "contracts", "exceptions", "mutants", "reuse")),
     *(f"proofs/{name}.md" for name in PROOFS),
 ]
 FENCE = re.compile(r"^```(\w+)(?: from=(\S+))?\n(.*?)^```$", re.MULTILINE | re.DOTALL)

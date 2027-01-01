@@ -12,7 +12,6 @@
 #   make proofs      prove both bit-flip pairs again and replace proofs/
 #   make extras      install the package with one extra at a time, and do what that extra is for
 #   make exceptions  ask the libraries, the processor and our code again wherever we do not follow a library
-#   make review      run the tests for the findings of the review on the code before their repair and on today's
 #
 # Parity with the PLDI 2019 checker, see parity/README.md:
 #
@@ -41,7 +40,7 @@ VENV := .venv
 BIN := $(VENV)/bin
 READY := $(VENV)/ready
 
-.PHONY: setup solver fixtures check-fixtures appendix lint test test-fast demo report mutants proofs extras exceptions review parity-prepare parity-baseline parity-case parity-public parity-paper parity-collect parity-fetch parity-recheck parity-report lock
+.PHONY: setup solver fixtures check-fixtures appendix lint test test-fast demo report mutants proofs extras exceptions parity-prepare parity-baseline parity-case parity-public parity-paper parity-collect parity-fetch parity-recheck parity-report lock
 
 setup: $(READY) solver
 
@@ -77,7 +76,7 @@ test: setup
 	$(BIN)/python -m pytest -n $(JOBS) --dist loadgroup --junitxml=runs/tests.xml
 
 test-fast: setup
-	$(BIN)/python -m pytest -n $(JOBS) --dist loadgroup -m "not forensic and not instructions and not report and not slow"
+	$(BIN)/python -m pytest -n $(JOBS) --dist loadgroup -m "not slow and not instructions"
 
 demo: setup
 	$(BIN)/python tools/demo.py
@@ -101,10 +100,6 @@ extras: setup
 exceptions: setup
 	$(BIN)/python tools/exceptions.py --account $(if $(WRITE),--write)
 	$(BIN)/python tools/exceptions.py X56 $(if $(WRITE),--write)
-
-# FINDING=R5 repeats one finding. Without it all of them run.
-review: setup
-	$(BIN)/python tools/review.py $(FINDING)
 
 # Nothing here replaces a pinned file. Each step compares a fresh result with the committed one.
 parity-prepare: setup

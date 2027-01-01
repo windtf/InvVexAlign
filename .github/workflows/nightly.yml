@@ -1,0 +1,25 @@
+name: Nightly
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Install the compiler and the AArch64 emulator
+        run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user
+      - name: Install the pinned packages and Bitwuzla
+        run: make setup
+      - name: Run all tests
+        run: .venv/bin/python -m pytest -n auto --dist loadgroup
