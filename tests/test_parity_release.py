@@ -303,7 +303,7 @@ def test_commands_explain_errors(args, message):
 def test_pr_traceability(pins):
     prs = json.loads((ROOT / "docs/prs.json").read_text())["prs"]
     assert prs[8]["branch"] == "parity/gate-r-release"
-    assert "m5b to m5f" in prs[6]["scope"]
+    assert "m5b to m5g" in prs[6]["scope"]
     assert [row["pr"] for row in prs] == [1, 2, 3, 4, 5, 6, 7, 8, 10]
     assert [row["milestone"] for row in prs] == ["M1", "M2", "M3", "M4", "M4", "M5", "M5", "M5", "M6"]
     assert {category for row in prs for category in row["categories"]} == {"import", "infrastructure", "verifier", "results"}

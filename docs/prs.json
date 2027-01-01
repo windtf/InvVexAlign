@@ -224,7 +224,7 @@
         "results"
       ],
       "branch": "parity/search",
-      "scope": "Check nested and vector loops, E02 through E04 and soundness repairs. Publish series m5b to m5f.",
+      "scope": "Check nested and vector loops, E02 through E04 and soundness repairs. Publish series m5b to m5g.",
       "conditions": [
         "1.2-s351",
         "4.3-sums",

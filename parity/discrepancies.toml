@@ -36,7 +36,7 @@ evidence = ["parity/paper.json", "parity/cases/s351-gcc.toml", "docs/parity.md"]
 reproducer = "tests/test_parity_s351.py"
 resolution = """
 The authors' checker ran out of time on s351-gcc in Figure 10. InvVexAlign
-found a proof automatically in the m5f run series and checked it again.
+found a proof automatically in the m5g run series and checked it again.
 Keep the paper's timeout in the record and report the new proof for the
 case as specified.
 """
