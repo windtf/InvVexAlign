@@ -32,6 +32,23 @@ from ..smt.terms import evaluate, low, signed, sub, var, zext
 from .learn import Value, live_registers, loop_addresses, loose_bits, stack_slots
 from .loops import loop_by_loop, loop_locations, loops, nesting
 
+__all__ = [
+    "COEFFICIENTS",
+    "Candidate",
+    "LoopByLoop",
+    "Predicate",
+    "build",
+    "candidates",
+    "cuts",
+    "every_run",
+    "every_run_seen",
+    "matches",
+    "predicates",
+    "quantities",
+    "rejection",
+    "short_runs",
+]
+
 COEFFICIENTS = ((1, 1), (1, 2), (2, 1), (1, 4), (4, 1), (1, 8), (8, 1), (1, 16), (16, 1))
 WORD = 1 << 64
 #: How many graphs to build before choosing the one to try first.
@@ -532,7 +549,9 @@ def _loops_store(party: Party) -> bool:
     return any(isinstance(e, Store) and e.region == PUBLIC for block in blocks for e in block.events)
 
 
-def _proposals(problem: Problem, training: Sequence[Pair], limits: Limits, given: Given | None, left_out: Counter[str], memory: dict) -> Iterator[Candidate]:
+def _proposals(
+    problem: Problem, training: Sequence[Pair], limits: Limits, given: Given | None, left_out: Counter[str], memory: dict, heap: bool = True
+) -> Iterator[Candidate]:
     """A graph for every predicate worth trying.
 
     If both functions write to memory in their loops, equal memory alone already says
@@ -562,8 +581,8 @@ def _proposals(problem: Problem, training: Sequence[Pair], limits: Limits, given
     if given is not None:
         yield from (built_once(Candidate(given, 0.0, outer)) for outer in ways)
         return
-    plain = [Candidate(Predicate(None, None, 1, 1, 0, True), 0.0)] if all(_loops_store(p) for p in problem.parties) else []
-    for number, batch in enumerate(_batches(problem, training, limits, left_out, memory)):
+    plain = [Candidate(Predicate(None, None, 1, 1, 0, True), 0.0)] if heap and all(_loops_store(p) for p in problem.parties) else []
+    for number, batch in enumerate(_batches(problem, training, limits, left_out, memory, heap)):
         chosen = (*batch, *(plain if number == 0 else ()))
         built = [built_once(Candidate(c.predicate, c.score, outer)) for outer in ways for c in chosen]
         # The graph that takes the least to write down is the one that found the most in common.
@@ -617,7 +636,7 @@ def _runs(function: Function, rounds: int) -> list[Path]:
     return found
 
 
-def _batches(problem: Problem, training: Sequence[Pair], limits: Limits, left_out: Counter[str], memory: dict) -> Iterator[list[Candidate]]:
+def _batches(problem: Problem, training: Sequence[Pair], limits: Limits, left_out: Counter[str], memory: dict, heap: bool = True) -> Iterator[list[Candidate]]:
     """The best predicates with a claim about memory, then one for each loop, then the best without, then the next best with one, and so on.
 
     There are many without, so nobody looks for them before the first batch has failed.
@@ -629,7 +648,12 @@ def _batches(problem: Problem, training: Sequence[Pair], limits: Limits, left_ou
             memory[heap, inside] = predicates(problem, training, heap, inside)
         return memory[heap, inside]
 
-    waiting = [_best(ranked, limits, left_out, True), _loop_by_loop(problem, ranked, limits, left_out), _best(ranked, limits, left_out, False)]
+    heaps = (True, False) if heap else (False,)
+    waiting = [
+        _best(ranked, limits, left_out, heaps[0]),
+        _loop_by_loop(problem, ranked, limits, left_out, heaps),
+        *(_best(ranked, limits, left_out, each) for each in heaps[1:]),
+    ]
     while waiting:
         for source in tuple(waiting):
             if batch := list(islice(source, BATCH)):
@@ -644,7 +668,7 @@ def _best(ranked: Ranked, limits: Limits, left_out: Counter[str], heap: bool) ->
     left_out[PREDICATES] += max(0, len(found) - limits.predicates)
 
 
-def _loop_by_loop(problem: Problem, ranked: Ranked, limits: Limits, left_out: Counter[str]) -> Iterator[Candidate]:
+def _loop_by_loop(problem: Problem, ranked: Ranked, limits: Limits, left_out: Counter[str], heaps: Sequence[bool] = (True, False)) -> Iterator[Candidate]:
     """Every pair of loops with a predicate of its own, for two functions whose loops go together.
 
     The best ones come first, and then those that take the next best one for some loop. Each step away from the best counts.
@@ -652,7 +676,7 @@ def _loop_by_loop(problem: Problem, ranked: Ranked, limits: Limits, left_out: Co
     pairs = list(loop_by_loop(*problem.parties))
     if len(pairs) < 2:
         return
-    for heap in (True, False):
+    for heap in heaps:
 
         def best(n: int, needed: tuple[Predicate, ...], heap: bool = heap) -> list[tuple[float, Predicate]]:
             left, right, _ = pairs[n]
@@ -677,14 +701,15 @@ def _loop_by_loop(problem: Problem, ranked: Ranked, limits: Limits, left_out: Co
 
 def candidates(
     problem: Problem, training: Sequence[Pair], held_out: Sequence[Pair], limits: Limits, given: Given | None = None,
-    left_out: Counter[str] | None = None, memory: dict | None = None,
+    left_out: Counter[str] | None = None, memory: dict | None = None, heap: bool = True,
 ) -> Iterator[Candidate]:  # fmt: skip
     """Graphs in the order they should be tried, including the rejected ones.
 
-    ``left_out`` counts what the limits kept from being one. ``memory`` is for another search with the same runs and larger limits.
+    ``left_out`` counts what the limits kept from being one. ``memory`` is for another search with the same runs and the same or larger limits.
+    With ``heap=False``, generated predicates ignore public memory. A supplied ``given`` keeps its own setting.
     """
     seen: dict[tuple[Edge, ...], str] = {}
-    for candidate in _proposals(problem, training, limits, given, Counter() if left_out is None else left_out, {} if memory is None else memory):
+    for candidate in _proposals(problem, training, limits, given, Counter() if left_out is None else left_out, {} if memory is None else memory, heap):
         if candidate.graph is not None and candidate.usable:
             if candidate.graph.edges in seen:
                 candidate.outcome = f"rejected: same graph as {seen[candidate.graph.edges]}"

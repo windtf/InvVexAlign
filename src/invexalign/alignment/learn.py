@@ -70,6 +70,8 @@ from ..smt.terms import (
 from .loops import loop_locations
 from .modular import Relation, relations
 
+__all__ = ["Value", "Vocabulary", "candidate_facts", "facts_about_ends", "live_bits", "live_registers", "loop_addresses", "stack_slots", "states_at_nodes"]
+
 NUMBER, POINTER, FRAME = "number", "pointer", "stack pointer"
 #: Code multiplies by small numbers. A relation with a larger one is a coincidence between too few test runs.
 LARGEST_FACTOR = 1 << 16
@@ -218,10 +220,11 @@ def stack_slots(problem: Problem, index: int, pairs: Sequence[Pair]) -> list[Val
 class Vocabulary:
     """The values worth relating at each node: inputs, live registers, stack slots."""
 
-    def __init__(self, problem: Problem, pairs: Sequence[Pair]):
+    def __init__(self, problem: Problem, pairs: Sequence[Pair], *, data: bool = True):
         self.problem = problem
+        self.data = data
         self._live = [live_bits(p, problem.contract) for p in problem.parties]
-        self._widths = [lane_widths(p) for p in problem.parties]
+        self._widths = [lane_widths(p) for p in problem.parties] if data else [(), ()]
         self._slots = [stack_slots(problem, index, pairs) for index in (0, 1)]
         self._addresses = [loop_addresses(problem, index) for index in (0, 1)]
         # An input that neither function reads explains nothing.
@@ -233,7 +236,7 @@ class Vocabulary:
         #: Entry values of whatever the functions overwrite and must put back.
         self.saved = [v for index in (0, 1) for v in self._saved(index)]
         #: Every address that some loop reads or writes, also those that are just a register.
-        self._places = [loop_addresses(problem, index, plain=True) for index in (0, 1)]
+        self._places = [loop_addresses(problem, index, plain=True) for index in (0, 1)] if data else [[], []]
 
     def _saved(self, index: int) -> list[Value]:
         party = self.problem.parties[index]
@@ -330,14 +333,14 @@ def _last(relation: Relation) -> int | None:
 def candidate_facts(problem: Problem, vocabulary: Vocabulary, graph: Graph, node: Node, states: Sequence[Mapping[str, object]]) -> list[Fact]:
     """Everything the templates can say about a node of a graph that all its states satisfy."""
     left, right = vocabulary.at(node)
-    pending = _pending(problem, vocabulary.places(node), states)
+    pending = _pending(problem, vocabulary.places(node), states) if vocabulary.data else []
     words = _words(problem, pending)
     left, right = [*left, *words[0]], [*right, *words[1]]
     values = [*vocabulary.inputs, *left, *right]
     everything = [*vocabulary.saved, *values]
     full_table = _table(everything, states)
     table = [row[len(vocabulary.saved) :] for row in full_table]
-    facts = [problem.heaps_equal(), *_equal_but_for(problem, pending)]
+    facts = [problem.heaps_equal(), *_equal_but_for(problem, pending)] if vocabulary.data else []
     facts += _distances(vocabulary.addresses(node), (left, right), states)
     wide = vocabulary.lanes(node, 64)
     lanes = _table(wide, states)
@@ -353,7 +356,8 @@ def candidate_facts(problem: Problem, vocabulary: Vocabulary, graph: Graph, node
             parts = halves if width == 32 else [Value(_half(values[i].text, width), low(values[i].term, width)) for i in numbers]
             rows = [[*(x & mask(width) for x in row), *more] for row, more in zip(half_table, lanes, strict=True)]
             facts += _linear([*parts, *narrow], rows, width)
-            facts += _in_memory(problem, vocabulary.places(node), _unexplained([*parts, *narrow], rows, facts), states)
+            if vocabulary.data:
+                facts += _in_memory(problem, vocabulary.places(node), _unexplained([*parts, *narrow], rows, facts), states)
     for i, value in enumerate(values):
         if kinds[i] == NUMBER and all(row[i] < 1 << 32 for row in table):  # type: ignore[operator]
             facts.append(Fact("range", eq(extract(63, 32, value.term), bv(0, 32)), f"{value.text} < 2^32"))

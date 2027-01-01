@@ -11,20 +11,30 @@ proof does not reuse any answer from here: it asks every question afresh.
 
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from types import MappingProxyType
+from typing import Protocol
 
 from ..model.contract import Fact, Problem
 from ..model.graph import END, START, Edge, Exploration, Graph, Node
 from ..model.traces import Pair
 from ..proof.aliasing import settle
-from ..proof.rules import Obligation, Rank, Rules, loops_without_rank, with_laws
+from ..proof.rules import Invariants, Obligation, Rank, Rules, loops_without_rank, with_laws
 from ..smt.smtlib import Assertion
 from ..smt.solver import SAT, UNSAT, Budget, Solver, in_parallel
 from ..smt.terms import Term, evaluate, low, or_, sub, substitute
 from .learn import Value, Vocabulary
 from .loops import components
+
+__all__ = ["Dropped", "Refined", "Transitions", "find_ranks", "houdini", "minimise", "refine"]
+
+
+class Transitions(Protocol):
+    def known(self, node: Node) -> Sequence[Assertion]: ...
+    def along(self, edge: Edge) -> Sequence[Assertion]: ...
+    def after(self, edge: Edge) -> Mapping[str, Term]: ...
+
 
 #: What it says of a fact that was dropped although nothing speaks against it.
 UNANSWERED = "no answer in time for"
@@ -60,14 +70,33 @@ def refine(
     settled: Mapping[Node, Collection[Fact]] = MappingProxyType({}),
 ) -> Refined:
     """Find the largest set of candidate facts that proves itself. The ``settled`` ones do so without the others."""
+    return houdini(graph, candidates, lambda invariants: Rules(problem, graph, invariants), solver, budget, jobs, settled)
+
+
+def houdini(
+    graph: Graph,
+    candidates: Mapping[Node, Sequence[Fact]],
+    under: Callable[[Invariants], Transitions],
+    solver: Solver,
+    budget: Budget,
+    jobs: int,
+    settled: Mapping[Node, Collection[Fact]] = MappingProxyType({}),
+) -> Refined:
+    """Drop facts that a graph edge can break.
+
+    Once per round, ``under`` receives the live invariants. Worker threads share
+    the ``Transitions`` object it returns. Its methods must not change shared
+    state in a way that affects results. The survivors are inductive candidates.
+    Check all final proof obligations separately.
+    """
     result = Refined({n: tuple(candidates[n]) for n in graph.nodes if n not in (START, END)})
     inner = [e for e in graph.edges if e.target != END]
     pending = list(inner)
     while pending:
         result.rounds += 1
-        rules = Rules(problem, graph, result.invariants)
+        transitions = under(result.invariants)
         asked = [(e, part) for e in pending for part in _parts([f for f in result.invariants[e.target] if f not in settled.get(e.target, ())])]
-        answers = in_parallel(jobs, lambda item, rules=rules: _broken(rules, *item, solver, budget), asked)
+        answers = in_parallel(jobs, lambda item, transitions=transitions: _broken(graph, transitions, *item, solver, budget), asked)
         weaker: set[Node] = set()
         again: set[Edge] = set()
         for (edge, _), (broken, reason) in zip(asked, answers, strict=True):
@@ -94,17 +123,29 @@ def _parts(facts: Sequence[Fact]) -> list[list[Fact]]:
 TOGETHER_MS = 2000
 
 
-def _broken(rules: Rules, edge: Edge, facts: Sequence[Fact], solver: Solver, budget: Budget) -> tuple[list[Fact], str]:
+def _broken(graph: Graph, transitions: Transitions, edge: Edge, facts: Sequence[Fact], solver: Solver, budget: Budget) -> tuple[list[Fact], str]:
     """Which of the facts may fail after an edge, and why."""
-    name = rules.graph.edge_name(edge)
+    name = graph.edge_name(edge)
     if len(facts) == 1:
-        found = settle(with_laws(rules.preserves(edge, facts[0])), solver, budget)
+        fact = facts[0]
+        target = graph.node_name(edge.target)
+        question = Obligation(
+            f"preservation-{name}-0",
+            "preservation",
+            f"after {name}, at {target}: {fact.text}",
+            tuple(transitions.known(edge.source)),
+            tuple(transitions.along(edge)),
+            Assertion(substitute(fact.violation, transitions.after(edge)), f"goal: afterwards it is not true that {fact.text}"),
+            refs={"edge": name, "node": target, "fact": fact.text, "about": fact.kind},
+            node=edge.source,
+        )
+        found = settle(with_laws(question), solver, budget)
         if all(part.answer.status == UNSAT for part in found):
             return [], ""
         return list(facts), f"can fail after {name}" if found[-1].answer.status == SAT else f"{UNANSWERED} {name}"
-    after = rules.after(edge)
+    after = transitions.after(edge)
     failures = [substitute(f.violation, after) for f in facts]
-    known, run = tuple(rules.known(edge.source)), tuple(rules.along(edge))
+    known, run = tuple(transitions.known(edge.source)), tuple(transitions.along(edge))
     question = with_laws(Obligation("facts", "preservation", f"after {name}, all facts hold", known, run, Assertion(or_(*failures), "goal: some fact fails")))
     answer = solver.check(question.assertions, Budget(min(budget.timeout_ms, TOGETHER_MS), budget.memory_mb), want=failures)
     if answer.status == UNSAT:
@@ -115,7 +156,7 @@ def _broken(rules: Rules, edge: Edge, facts: Sequence[Fact], solver: Solver, bud
             raise AssertionError("the solver's model breaks no fact")
         return broken, f"can fail after {name}"
     # After a timeout, ask about one at a time, and give up on the facts that are hard alone.
-    parts = [_broken(rules, edge, [fact], solver, budget) for fact in facts]
+    parts = [_broken(graph, transitions, edge, [fact], solver, budget) for fact in facts]
     return [f for broken, _ in parts for f in broken], "; ".join(dict.fromkeys(reason for _, reason in parts if reason))
 
 

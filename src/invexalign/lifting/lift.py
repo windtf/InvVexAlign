@@ -31,6 +31,8 @@ from . import instructions as listing
 from . import undecoded
 from .semantics import Effect, Refused, execute, location
 
+__all__ = ["IMAGE_BASES", "lift", "lift_again", "lift_symbol", "open_binary", "versions"]
+
 #: Where position-independent images go, left and right. They differ, so that two
 #: functions which return an address of their own never agree by accident.
 IMAGE_BASES = (0x400000, 0x10000000)
