@@ -13,9 +13,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
+  core:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,8 +32,8 @@ jobs:
         run: make check-fixtures
       - name: Lint
         run: make lint
-      - name: Test
-        run: make test
+      - name: Fast test tier
+        run: make test-fast
       - name: Try each extra in an environment of its own
         run: make extras
       - name: Run the demonstration
@@ -43,9 +43,57 @@ jobs:
           name: evidence
           path: runs/
 
+  instructions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install the compiler and the AArch64 emulator
+        run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user
+      - name: Install the pinned packages and Bitwuzla
+        run: make setup
+      - name: Instruction and tracing suite
+        run: .venv/bin/python -m pytest -n auto --dist loadgroup -m "instructions"
+
+  slow:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install the compiler and the AArch64 emulator
+        run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user
+      - name: Install the pinned packages and Bitwuzla
+        run: make setup
+      - name: Slow verification suite
+        run: .venv/bin/python -m pytest -n auto --dist loadgroup -m "slow and not instructions"
+
+  forensic-and-report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install the compiler and the AArch64 emulator
+        run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user
+      - name: Install the pinned packages and Bitwuzla
+        run: make setup
+      - name: Forensic and report suite
+        run: .venv/bin/python -m pytest -n auto --dist loadgroup -m "(forensic or report) and not instructions and not slow"
+
   recheck:
     # A fresh machine with nothing but Python's standard library and Bitwuzla.
-    needs: verify
+    needs: [core, instructions, slow, forensic-and-report]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

@@ -7,6 +7,7 @@ or reads the ledger of the runs for the record.
 import dataclasses
 import hashlib
 import json
+import os
 import re
 import tomllib
 from collections import Counter
@@ -245,7 +246,12 @@ def test_a_graph_that_a_held_out_run_refutes_is_not_tried(bitwuzla):
 
 def recorded():
     """The proofs that count, by comparison, from the ledger of the runs for the record."""
-    standing = candidate.standing()
+    before = candidate.AT_ONCE
+    candidate.AT_ONCE = max(before, min(16, os.cpu_count() or 1))
+    try:
+        standing = candidate.standing()
+    finally:
+        candidate.AT_ONCE = before
     chosen = {decision["counts"] for decision in standing["decisions"].values()}
     return {row["comparison"]: row for row in standing["attempts"] if row["attempt"] in chosen and row["verdict"] == EQUIVALENT}
 

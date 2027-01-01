@@ -187,13 +187,63 @@ def series_now() -> dict:
     return {**head, "problems": [f"the series {name} is not frozen yet"], "attempts": [], "decisions": dict.fromkeys(names, empty)}
 
 
+RECHECK_ARCHIVE = False
+
+
+def _archived_standing(name: str) -> dict | None:
+    """Verify pins, ledger, and validated record for a closed archived series without re-solving every bundle."""
+    if RECHECK_ARCHIVE:
+        return None
+    past = candidate.history.gather(name)
+    record = candidate.record_of(name, past.frozen)
+    if not past.closed or not past.inventory or past.problems or record.problems:
+        return None
+    every = candidate.series.entries(past.frozen)
+    mine = list(past.entries.values())
+    rows, answers = [], {}
+    for entry in mine:
+        row = entry.row
+        if row is None or entry.problems or row["state"] == candidate.LOST:
+            return None
+        validated = record.rows.get(entry.attempt)
+        pack = row.get("pack") or {}
+        if validated is None or validated.get("pack sha256") != pack.get("sha256"):
+            return None
+        answer = dict(validated["answer"])
+        budget = entry.budget or ""
+        rows.append(
+            {
+                "attempt": entry.attempt,
+                "comparison": entry.comparison,
+                "budget": budget,
+                **candidate._record(entry),
+                **answer,
+                "checked": validated["checked"],
+            }
+        )
+        answers.setdefault(entry.comparison, []).append((entry.attempt, budget, candidate._with_the_past(answer, entry, record)))
+    stale = candidate._stale(name, past)
+    decisions = {one: candidate.decision(one, past.frozen, answers.get(one, [])) for one in every}
+    if stale:
+        decisions = {one: {**row, "counts": None, "why": stale} for one, row in decisions.items()}
+    return {
+        "series": name,
+        "requested": past.requested,
+        "published in": past.inventory["ledger"]["commit"],
+        "checked by": record.checkers(),
+        "problems": [stale] if stale else [],
+        "attempts": rows,
+        "decisions": decisions,
+    }
+
+
 def archive() -> list[dict]:
     """The series of the past. They are worth what a check by today's rules finds, and no table counts them."""
     found = []
     for name in candidate.history.names():
         if name == candidate.PLAN["series"]:
             continue
-        standing = _complete(candidate.standing(name))
+        standing = _archived_standing(name) or _complete(candidate.standing(name))
         runs = [{**_run(row, standing["decisions"].get(row["comparison"])), "its run said": row.get("its run said")} for row in standing["attempts"]]
         head = {key: standing[key] for key in ("series", "requested", "published in", "checked by", "problems")}
         found.append({**head, "settled": sorted(n for n, row in standing["decisions"].items() if row["counts"]), "runs": runs})
@@ -539,11 +589,14 @@ def stale(written: dict[pathlib.Path, str] | None = None) -> list[str]:
 
 
 def main() -> int:
+    global RECHECK_ARCHIVE
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--at-once", type=int, default=candidate.AT_ONCE, metavar="N", help="judge this many runs at a time")
+    parser.add_argument("--recheck-archive", action="store_true", help="also unpack and re-solve every archived historical series")
     options = parser.parse_args()
     candidate.AT_ONCE = options.at_once
+    RECHECK_ARCHIVE = options.recheck_archive
     try:
         written = texts()
     except NotRecorded as problem:

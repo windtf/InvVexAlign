@@ -567,7 +567,7 @@ def test_what_several_attempts_come_to(rows, counts, why):
 def test_two_attempts_that_contradict_each_other_settle_nothing(attempts, copy, monkeypatch):
     """Both with files that fit and with checks that agree. The real checks would never do that, so here a stand-in does."""
     folder = copy(PROVED)
-    second = folder.with_name("20270101T000000Z-" + folder.name.partition("-")[2])
+    second = folder.with_name("20990101T000000Z-" + folder.name.partition("-")[2])
     shutil.copytree(folder, second)
     _record(second, attempt=second.name, folder=str(second))
     record = json.loads((second / "record.json").read_text())
