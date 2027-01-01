@@ -1,16 +1,20 @@
 """T03 and T08: finding the alignment, and refusing graphs that miss something."""
 
+from dataclasses import replace
+
 import pytest
 import toy
 from toy import DONE, EVEN, LOOP, ODD
 
-from invexalign.alignment.learn import Value
+from invexalign.alignment.learn import Value, Vocabulary, candidate_facts, states_at_nodes
 from invexalign.alignment.search import Predicate, candidates, matches, predicates
 from invexalign.model.case import Limits
+from invexalign.model.contract import Party, Problem
 from invexalign.model.graph import END, START, Edge, align, components, explore, find_cycle, make_graph, simplify, structural_problems
-from invexalign.model.machine import Path
+from invexalign.model.isa import TOY
+from invexalign.model.machine import EXIT, Block, Path
 from invexalign.model.traces import HELD_OUT, TRAINING, Sample, TestPlan, observe, plan_samples
-from invexalign.smt.terms import add, bv, shl, var
+from invexalign.smt.terms import add, bv, eq, extract, shl, var
 
 
 def fresh_paper_runs():
@@ -85,6 +89,39 @@ def test_search_can_try_public_memory_last_and_reuse_the_first_search():
     assert memory[False, None] is ranking
     repeated = {c.predicate: c for c in second if not c.predicate.heap}
     assert all(repeated[c.predicate] is c for c in first)
+
+
+def test_learning_without_data_keeps_loop_counters_and_addresses(paper):
+    problem, training, held_out = paper
+    best = next(c for c in candidates(problem, training, held_out, Limits(), heap=False) if c.usable)
+    node = ("q2", "q2")
+    states = states_at_nodes(best.graph, best.explored, ("L", "R"))[node]
+    vocabulary = Vocabulary(problem, [*training, *held_out], data=False)
+    facts = candidate_facts(problem, vocabulary, best.graph, node, states)
+    assert not vocabulary.places(node)
+    assert all(f.kind not in {"heap", "memory"} for f in facts)
+    relations = {(f.kind, f.text) for f in facts}
+    assert ("linear", "R.r = N - L.i") in relations
+    assert ("distance", "L.a + 4*L.i = R.a") in relations
+
+
+def test_learning_without_data_skips_live_vector_lanes():
+    abi = replace(TOY, registers={**TOY.registers, "v": 128})
+    vector = var("v", 128)
+    done = eq(extract(15, 0, vector), bv(3, 16))
+    function = toy.function(
+        "vector",
+        Block("+0", exits=toy.go("+1", v=bv(0, 128))),
+        Block("+1", exits=toy.branch(done, "+2", "+1", v=add(vector, bv(1, 128)))),
+        Block("+2", exits=toy.go(EXIT, pc=toy.RA)),
+    )
+    left, right = (Party(label, function, abi, {"B": "a", "N": "nw"}) for label in ("L", "R"))
+    problem = Problem(toy.contract(), left, right)
+    assert Vocabulary(problem, [], data=True).lanes(("+1", "+1"), 16)
+    vocabulary = Vocabulary(problem, [], data=False)
+    for at in (*function.blocks, EXIT):
+        for width in (8, 16, 32, 64):
+            assert not vocabulary.lanes((at, at), width)
 
 
 def test_every_edge_has_rows_to_show(paper):
