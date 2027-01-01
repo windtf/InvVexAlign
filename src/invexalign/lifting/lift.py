@@ -47,6 +47,7 @@ OBJECT_FILE, LIBRARY = 1, 3
 _CALL_ARGUMENTS = (*SYSV.arguments, "r10", *(f"ymm{i}" for i in range(8)))
 _CALLER_SAVED = ("rax", *SYSV.arguments, "r10", "r11", *(f"ymm{n}" for n in range(16)))
 _CLONES = (".isra", ".constprop", ".part", ".cold")
+_MAX_STACK_OFFSET = 1 << 40
 
 
 def lift(
@@ -298,8 +299,10 @@ class _Lifter:
         callee = names.pop() if names else self.image.reverse_plt.get(target)
         if not callee or callee == self.symbol or any(suffix in callee for suffix in _CLONES):
             raise Refused("call", line.address)
-        addresses = {s.rebased_addr for s in self.image.symbols if s.name == callee and s.subtype == ELFSymbolType.STT_FUNC and not s.is_import}
-        if len(addresses) > 1:
+        same = [s for s in self.image.symbols if s.name == callee and s.subtype == ELFSymbolType.STT_FUNC]
+        defined = [s for s in same if not s.is_import]
+        has_external = any(s.is_import for s in same) or callee in self.image.plt
+        if len({s.rebased_addr for s in defined}) > 1 or (any(s.is_local for s in defined) and has_external):
             raise Refused("call", line.address, "more than one function has this name")
         return _Code((line,), targets=(following,), callee=callee)
 
@@ -456,6 +459,8 @@ class _Lifter:
                 if target is None:
                     continue
                 offset = offsets[address] + delta
+                if abs(offset) > _MAX_STACK_OFFSET:
+                    return True
                 if target not in offsets:
                     offsets[target] = offset
                     waiting.append(target)
@@ -467,7 +472,7 @@ class _Lifter:
             for event in effect.events:
                 if isinstance(event, Load) and event.region == STACK:
                     delta = _rsp_delta(event.address, sp)
-                    if delta is None or offsets[address] + delta < max_call_rsp:
+                    if delta is None or abs(offsets[address] + delta) > _MAX_STACK_OFFSET or offsets[address] + delta < max_call_rsp:
                         return True
         return False
 
@@ -537,8 +542,11 @@ def _rsp_delta(term: Term, sp: str) -> int | None:
     if term is base:
         return 0
     if term.op in ("bvadd", "bvsub") and term.args[0] is base and term.args[1].is_const:
+        if term.op == "bvsub" and term.args[1].value == 1 << 63:
+            return None
         delta = signed(term.args[1].value, 64)
-        return delta if term.op == "bvadd" else -delta
+        step = delta if term.op == "bvadd" else -delta
+        return None if abs(step) > _MAX_STACK_OFFSET else step
     return None
 
 

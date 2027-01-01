@@ -281,3 +281,29 @@ def test_stores_can_replace_unknown_bytes_after_a_call(callers):
     assert "rdx" in trace.guesses.registers and "rsi" not in trace.guesses.registers
     assert 32 not in trace.guesses.memory[PUBLIC] and 40 in trace.guesses.memory[PUBLIC]
     assert not trace.guesses.memory[STACK]
+
+
+def test_rsp_wraparound_below_call_forgets_stack(tmp_path):
+    binary = assemble(
+        tmp_path,
+        {
+            "callee": "ret",
+            "wrap_read": (
+                "call callee\n"
+                "movabs $0x7fffffffffffffff, %rax\n"
+                "add %rax, %rsp\n"
+                "jmp 1f\n"
+                "1:\n"
+                "movabs $0x7fffffffffffffff, %rax\n"
+                "add %rax, %rsp\n"
+                "jmp 2f\n"
+                "2:\n"
+                "mov -14(%rsp), %rax\n"
+                "add $2, %rsp\n"
+                "ret"
+            ),
+        },
+    )
+    function = lift(binary, "wrap_read", SYSV, calls=True)
+    [call] = [event for block in function.blocks.values() for event in block.events if isinstance(event, Call)]
+    assert STACK in call.forgets

@@ -47,7 +47,7 @@ For x86-64 System V code with a private stack, pass `calls=True` to `lift` or `l
 
 Each call has its own block. In `symbolic(runner, path, call)`, read the registers before the call from `runner.after(path)[1].registers`. Return a formula for each register in `call.results` and each memory region in `call.forgets`, keyed by name.
 
-`call.frame` lists argument registers that may directly hold values derived from the caller's stack pointer. The lifter checks the usual integer argument registers, `r10`, and `ymm0` through `ymm7`. If `STACK in call.forgets`, the list may be incomplete. For example, the caller can pass a stack address in memory even when `call.frame` is empty.
+`call.frame` lists argument registers that may directly hold values derived from the caller's stack pointer. The lifter checks the usual integer argument registers, `r10`, and `ymm0` through `ymm7`. If `STACK in call.forgets`, the list may be incomplete. For example, the caller can pass a stack address in memory even when `call.frame` is empty. When `STACK` is not in `call.forgets`, the caller assumes the callee does not overwrite stack-passed arguments at or above the call's `rsp`.
 
 In `concrete(call, number)`, return an integer for each register in `call.results`. Calls in each run are numbered from zero. The block stores the return address. The handler leaves memory unchanged, and the run treats the contents of each region in `call.forgets` as uncertain.
 
