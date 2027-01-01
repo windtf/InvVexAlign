@@ -668,9 +668,7 @@ def _best(ranked: Ranked, limits: Limits, left_out: Counter[str], heap: bool) ->
     left_out[PREDICATES] += max(0, len(found) - limits.predicates)
 
 
-def _loop_by_loop(
-    problem: Problem, ranked: Ranked, limits: Limits, left_out: Counter[str], heaps: Sequence[bool] = (True, False)
-) -> Iterator[Candidate]:
+def _loop_by_loop(problem: Problem, ranked: Ranked, limits: Limits, left_out: Counter[str], heaps: Sequence[bool] = (True, False)) -> Iterator[Candidate]:
     """Every pair of loops with a predicate of its own, for two functions whose loops go together.
 
     The best ones come first, and then those that take the next best one for some loop. Each step away from the best counts.
@@ -707,7 +705,7 @@ def candidates(
 ) -> Iterator[Candidate]:  # fmt: skip
     """Graphs in the order they should be tried, including the rejected ones.
 
-    ``left_out`` counts what the limits kept from being one. ``memory`` is for another search with the same runs.
+    ``left_out`` counts what the limits kept from being one. ``memory`` is for another search with the same runs and the same or larger limits.
     With ``heap=False``, generated predicates ignore public memory. A supplied ``given`` keeps its own setting.
     """
     seen: dict[tuple[Edge, ...], str] = {}

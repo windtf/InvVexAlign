@@ -20,11 +20,11 @@ You can omit extras you do not use. Each name in the table starts under `invexal
 | `smt.*`, `model.*`, `proof.*`, `execution.engines`, `execution.confirm` | None |
 | `alignment.*` | `lift` for NetworkX |
 | `lifting.lift`, `run` | `lift` |
-| Replay with the Unicorn emulator | `emulate` |
+| Replay with Unicorn or native | `emulate` |
 
 Import each name from the module that defines it, for example `from invexalign.alignment.refine import houdini`. The package files named `__init__.py` are empty. If a module defines `__all__`, only the names in that list are public. Elsewhere, names that start with an underscore are private and all other names are public.
 
-Bitwuzla checks the formulas. Install it separately. Set `INVEXALIGN_BITWUZLA` to the executable or put it on `PATH`. Use `find_bitwuzla()` from `smt.solver` to locate it and check its version.
+Bitwuzla checks the formulas. Install it separately. Set `INVEXALIGN_BITWUZLA` to the executable or put it on `PATH`. Use `find_bitwuzla()` from `smt.solver` to locate it; by default it requires Bitwuzla 0.11.1 unless you pass `any_version=True`.
 
 ## Build a problem
 
@@ -55,7 +55,7 @@ Split the pairs by `pair.sample.split`. The search builds graphs from `TRAINING`
 
 By default, `alignment.search.candidates` tries matches that require equal public memory, the memory visible to the caller. To skip these matches, pass `heap=False`. A condition you supply through `given` keeps its own `heap` setting.
 
-To try matches that ignore public memory first, share one dictionary between searches on the same runs. This reuses the rankings and graphs. The second search can return a graph you have already tried.
+To try matches that ignore public memory first, share one dictionary between searches on the same runs with the same or larger limits. This reuses the rankings and graphs. The second search can return a graph you have already tried.
 
 ```python
 from itertools import chain
@@ -89,7 +89,7 @@ For the usual two runs, call `alignment.refine.refine(problem, graph, guesses, s
 | `along(edge)` | Conditions for both functions to take the edge |
 | `after(edge)` | A mapping from variable names to formulas for their values after the edge |
 
-The surviving facts are candidates for a proof. Check all final claims separately, including whether the graph covers every allowed run.
+The surviving facts are candidates for a proof. Check all final claims separately, including whether the graph covers every allowed run. For four runs, also prove that `x` and `y` cannot take different edges from the same node.
 
 **Keep the two inputs independent.** For four runs, use one graph for the reference and optimized functions on input `x` and a second copy of the formulas for input `y`. Party labels do not change input names such as `N`. If both copies use `N`, the solver can only compare equal lengths. Use `smt.terms.substitute` to rename every variable in the second copy except `model.contract.WITNESS`, the address used to show that two memories differ. Rename variables in assumptions, edge conditions, updates and facts. Rename the keys of `after` too. Add equalities only for values that the claim requires to agree.
 
