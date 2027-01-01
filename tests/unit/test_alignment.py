@@ -13,11 +13,15 @@ from invexalign.model.traces import HELD_OUT, TRAINING, Sample, TestPlan, observ
 from invexalign.smt.terms import add, bv, shl, var
 
 
-@pytest.fixture(scope="module")
-def paper():
+def fresh_paper_runs():
     problem = toy.problem(toy.paper_f(), toy.paper_g())
     pairs = [observe(problem, s, 1000) for s in plan_samples(problem, TestPlan())]
     return problem, [p for p in pairs if p.sample.split == TRAINING], [p for p in pairs if p.sample.split == HELD_OUT]
+
+
+@pytest.fixture(scope="module")
+def paper():
+    return fresh_paper_runs()
 
 
 POINTER = Predicate(
@@ -57,6 +61,30 @@ def test_the_paper_model_gives_one_reusable_two_to_one_loop(paper):
         Edge(("q2", "exit"), ("q2", "exit")),
     }
     assert best.graph.nodes == (START, loop, END)
+
+
+def test_search_can_skip_public_memory_entirely():
+    problem, training, held_out = fresh_paper_runs()
+    found = list(candidates(problem, training, held_out, Limits(predicates=12), heap=False))
+    assert any(c.usable for c in found)
+    assert all(not c.predicate.heap for c in found)
+    assert all("memories" not in vars(pair) for pair in [*training, *held_out])
+
+
+def test_search_can_try_public_memory_last_and_reuse_the_first_search():
+    problem, training, held_out = fresh_paper_runs()
+    limits = Limits(predicates=12)
+    memory = {}
+    first = list(candidates(problem, training, held_out, limits, memory=memory, heap=False))
+    ranking = memory[False, None]
+    assert first and all(not c.predicate.heap for c in first)
+    assert (True, None) not in memory
+
+    second = list(candidates(problem, training, held_out, limits, memory=memory))
+    assert any(c.predicate.heap for c in second)
+    assert memory[False, None] is ranking
+    repeated = {c.predicate: c for c in second if not c.predicate.heap}
+    assert all(repeated[c.predicate] is c for c in first)
 
 
 def test_every_edge_has_rows_to_show(paper):
