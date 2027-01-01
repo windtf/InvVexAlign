@@ -65,19 +65,30 @@ def nesting(party: Party) -> dict[str, int]:
 def loop_by_loop(left: Party, right: Party) -> Iterator[tuple[frozenset[str], frozenset[str], int | None]]:
     """The loops of both functions in pairs, each with the number of the pair around it.
 
-    There are as many on both sides, and they lie in each other in the same way. Or one side has a single loop, and
-    the other one several in a row. Then the single one goes with each of them, as a loop over all words does with
-    one over whole vectors and one over the words that are left. In any other case there are no pairs.
+    At each depth, pair siblings in order. A single loop on one side can also pair with
+    several on the other. If any group fails to match, discard all pairs.
 
     Of each loop, only the locations count that lie in no loop inside it.
     """
     ours, theirs = loops(left), loops(right)
-    if [loop.around for loop in ours] == [loop.around for loop in theirs]:
-        for n, loop in enumerate(ours):
-            yield _alone(ours, n), _alone(theirs, n), loop.around
-    elif 1 in (len(ours), len(theirs)) and not any(loop.around is not None for loop in (*ours, *theirs)):
-        for one, other in product(ours, theirs):
-            yield one.locations, other.locations, None
+    found: list[tuple[frozenset[str], frozenset[str], int | None]] = []
+
+    def pair(mine: int | None, yours: int | None, around: int | None) -> bool:
+        inner = [[n for n, loop in enumerate(side) if loop.around == at] for side, at in ((ours, mine), (theirs, yours))]
+        if len(inner[0]) == len(inner[1]):
+            siblings = zip(*inner, strict=True)
+        elif 1 in map(len, inner) and 0 not in map(len, inner):
+            siblings = product(*inner)
+        else:
+            return False
+        for a, b in siblings:
+            found.append((_alone(ours, a), _alone(theirs, b), around))
+            if not pair(a, b, len(found) - 1):
+                return False
+        return True
+
+    if pair(None, None, None):
+        yield from found
 
 
 def _alone(found: Sequence[Loop], n: int) -> frozenset[str]:

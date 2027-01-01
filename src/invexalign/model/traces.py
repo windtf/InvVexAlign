@@ -524,7 +524,7 @@ def open_memory(problem: Problem, inputs: Mapping[str, int]) -> tuple[tuple[int,
 def start(problem: Problem, party: Party, setup: Setup, limit: int) -> Trace:
     """Run one function from the state that was made for it."""
     caller = None if problem.contract.before_return else setup.return_address
-    return run(party.function, setup.registers, setup.memory, setup.layout, limit, caller)
+    return run(party.function, setup.registers, setup.memory, setup.layout, limit, caller, party.calls)
 
 
 def observe(problem: Problem, sample: Sample, limit: int) -> Pair | None:

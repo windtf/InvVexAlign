@@ -25,7 +25,7 @@ from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass, field
 from functools import cached_property
 from signal import SIGFPE, SIGSEGV, Signals
-from typing import NamedTuple
+from typing import NamedTuple, Protocol
 
 from ..smt.floats import estimates, makes_an_estimate, meets_two_nans
 from ..smt.smtlib import Printer, Reader, parse
@@ -144,7 +144,31 @@ class Open:
         return self.usual, self.reached
 
 
-Event = Load | Store | Check | Open
+@dataclass(frozen=True)
+class Call:
+    """A direct call. ``frame`` lists argument registers that may directly hold values
+    derived from the caller's stack pointer. These include ``r10`` and ``ymm0`` through ``ymm7``.
+    If ``STACK in call.forgets``, this list may miss ways the callee can reach the stack.
+    """
+
+    at: str
+    callee: str
+    frame: tuple[str, ...]
+    results: Mapping[str, Term]
+    forgets: tuple[str, ...]
+    reached: Term = TRUE
+
+    @property
+    def terms(self) -> tuple[Term, ...]:
+        return self.reached, *(var(name, 256 if name.startswith("ymm") else 64) for name in self.frame)
+
+
+class Calls(Protocol):
+    def symbolic(self, runner: Runner, path: Path, call: Call) -> Mapping[str, Term]: ...
+    def concrete(self, call: Call, number: int) -> Mapping[str, int]: ...
+
+
+Event = Load | Store | Check | Open | Call
 
 
 @dataclass(frozen=True)
@@ -182,7 +206,7 @@ class Block:
     @cached_property
     def guesses(self) -> bool:
         """Whether a run may have to make up a value here, because the manual leaves it to the processor."""
-        return any(isinstance(event, Open) for event in self.events) or estimates(self.arithmetic)
+        return any(isinstance(event, Open | Call) for event in self.events) or estimates(self.arithmetic)
 
 
 def merge_exits(exits: Iterable[Exit]) -> tuple[Exit, ...]:
@@ -332,6 +356,7 @@ class Function:
         """Registers that some block changes, plus the regions stored to."""
         registers = {name for b in self.blocks.values() for leave in b.exits for name in leave.registers}
         regions = {e.region for b in self.blocks.values() for e in b.events if isinstance(e, Store)}
+        regions.update(region for b in self.blocks.values() for e in b.events if isinstance(e, Call) for region in e.forgets)
         return registers | regions
 
     # ............................................................ saved form
@@ -378,6 +403,8 @@ def _block_to_json(block: Block) -> dict:
     events = []
     for event in block.events:
         line: dict[str, object]
+        if isinstance(event, Call):
+            raise Unsupported(f"cannot save a call to {event.callee} at {event.at}")
         if isinstance(event, Check):
             line = {"kind": "check", "at": event.at, "fault": event.fault, "condition": printer.text(event.condition)}
             line |= {"granted": True} if event.granted else {"signal": event.signal.name}
@@ -430,6 +457,8 @@ def _block_from_json(location: str, data: Mapping, registers: Mapping[str, int])
         if e["kind"] == "open":
             events.append(Open(e["at"], symbols[e["result"]], reader.read(e["usual"]), reached))
             continue
+        if e["kind"] not in ("store", "load"):
+            raise ValueError(f"unknown event kind {e['kind']!r} at {location}")
         common = {
             "at": e["at"],
             "address": reader.read(e["address"]),
@@ -504,7 +533,7 @@ class Visit:
     exits: Mapping[str, tuple[Term, State]]
 
 
-def visit(block: Block, state: State, fresh: Callable[[int, Open], Term]) -> Visit:
+def visit(block: Block, state: State, fresh: Callable[[int, Open], Term], runner: Runner | None = None, path: Path = ()) -> Visit:
     """Execute a block symbolically from ``state``.
 
     ``fresh`` makes a variable for an open value, given the number of the event. Nothing else may have that variable.
@@ -528,6 +557,14 @@ def visit(block: Block, state: State, fresh: Callable[[int, Open], Term]) -> Vis
         if isinstance(event, Open):
             environment[event.result.param] = fresh(number, event)  # type: ignore[index]
             versions.append(versions[-1])
+            continue
+        if isinstance(event, Call):
+            if runner is None or runner.calls is None:
+                raise Unsupported(f"call to {event.callee} at {event.at}")
+            values = runner.calls.symbolic(runner, path, event)
+            environment.update({str(result.param): values[name] for name, result in event.results.items()})
+            memory.update({region: values[region] for region in event.forgets})
+            versions.append(dict(memory))
             continue
         address, guard = (substitute(x, environment) for x in (event.address, event.guard))
         if isinstance(event, Load):
@@ -566,7 +603,8 @@ class Runner:
     business. Results are cached by path, so shared prefixes cost nothing.
     """
 
-    def __init__(self, function: Function, label: str, registers: Mapping[str, int]):
+    def __init__(self, function: Function, label: str, registers: Mapping[str, int], calls: Calls | None = None):
+        self.calls = calls
         self.function = function
         self.label = label
         start = State(
@@ -591,7 +629,7 @@ class Runner:
             def fresh(number: int, event: Open) -> Term:
                 return self.symbol(f"{_OPEN}{number}@{len(path)}{event.at}", event.result.sort)
 
-            self._visits[path] = visit(self.function.blocks[path[-1]], self.after(path)[1], fresh)
+            self._visits[path] = visit(self.function.blocks[path[-1]], self.after(path)[1], fresh, self, path)
         return self._visits[path]
 
     def after(self, path: Path) -> tuple[tuple[Term, ...], State]:
@@ -646,6 +684,29 @@ class Fault:
         return f"{self.signal.name} at {self.at}"
 
 
+@dataclass
+class _GuessedBytes:
+    all_unknown: bool = False
+    exceptions: set[int] = field(default_factory=set)
+
+    def __bool__(self) -> bool:
+        return self.all_unknown or bool(self.exceptions)
+
+    def __len__(self) -> int:
+        if self.all_unknown:
+            raise OverflowError("cannot count all 64-bit addresses")
+        return len(self.exceptions)
+
+    def __contains__(self, address: int) -> bool:
+        return self.all_unknown != (address in self.exceptions)
+
+    def store(self, places: set[int], unsure: bool) -> None:
+        if unsure == self.all_unknown:
+            self.exceptions -= places
+        else:
+            self.exceptions |= places
+
+
 class Guesses:
     """What comes of the values that a run had to make up, because the manual leaves them to the processor.
 
@@ -656,7 +717,7 @@ class Guesses:
     def __init__(self) -> None:
         #: The registers that hold such a value now, and the bytes in each region.
         self.registers: set[str] = set()
-        self.memory: dict[str, set[int]] = defaultdict(set)
+        self.memory: dict[str, _GuessedBytes] = defaultdict(_GuessedBytes)
         #: Whether the way that the run took depends on one, or an address does.
         self.way = False
 
@@ -673,6 +734,10 @@ class Guesses:
         for event in block.events[:done]:
             if isinstance(event, Open):
                 unsure.add(event.result.param)  # type: ignore[arg-type]
+            elif isinstance(event, Call):
+                unsure.update(str(result.param) for result in event.results.values())
+                for region in event.forgets:
+                    self.memory[region] = _GuessedBytes(all_unknown=True)
             elif isinstance(event, Check):
                 self.way |= comes(event.condition)
             else:
@@ -681,9 +746,8 @@ class Guesses:
                 self.way |= comes(event.address, event.guard)
                 if isinstance(event, Store):
                     if active:
-                        memory -= places
-                        memory |= places if comes(event.value) else set()
-                elif memory & places if active else comes(event.otherwise):  # type: ignore[arg-type]
+                        memory.store(places, comes(event.value))
+                elif any(place in memory for place in places) if active else comes(event.otherwise):  # type: ignore[arg-type]
                     unsure.add(event.result.param)  # type: ignore[arg-type]
             self.way |= comes(event.reached)
         if taken is not None:
@@ -750,6 +814,7 @@ def run(
     layout: Layout,
     limit: int,
     caller: int | None = None,
+    calls: Calls | None = None,
 ) -> Trace:
     """Run a function on concrete inputs, using its lifted semantics.
 
@@ -757,6 +822,7 @@ def run(
     """
     here = Snapshot(ENTRY, dict(registers), dict(memory))
     trace = Trace([here], UNFINISHED, f"no return within {limit} blocks")
+    call_number = 0
     for _ in range(limit):
         block = function.blocks[here.location]
         environment: dict[str, object] = dict(here.registers)
@@ -780,6 +846,14 @@ def run(
                 continue
             if isinstance(event, Open):
                 environment[event.result.param] = evaluate(event.usual, environment, known)  # type: ignore[index]
+                versions.append(versions[-1])
+                continue
+            if isinstance(event, Call):
+                if calls is None:
+                    raise Unsupported(f"call to {event.callee} at {event.at}")
+                values = calls.concrete(event, call_number)
+                call_number += 1
+                environment.update({str(result.param): values[name] for name, result in event.results.items()})
                 versions.append(versions[-1])
                 continue
             address = evaluate(event.address, environment, known)
@@ -841,6 +915,6 @@ def _outside(layout: Layout, event: Load | Store, address: int) -> int:
 
 __all__ = [
     "BOOL", "CONSTANTS", "ENTRY", "EXIT", "FALSE", "FAULTED", "PUBLIC", "RETURNED", "STACK", "UNFINISHED", "UNSAFE", "UNSUPPORTED",
-    "Access", "Block", "Check", "Event", "Exit", "Fault", "Function", "Hazard", "Layout", "Load", "Open", "Path", "Refusal", "Runner", "Snapshot",
-    "State", "Store", "Touch", "Trace", "Unsupported", "Visit", "entry_block", "merge_exits", "run", "visit", "was_open",
+    "Access", "Block", "Call", "Calls", "Check", "Event", "Exit", "Fault", "Function", "Hazard", "Layout", "Load", "Open", "Path", "Refusal", "Runner",
+    "Snapshot", "State", "Store", "Touch", "Trace", "Unsupported", "Visit", "entry_block", "merge_exits", "run", "visit", "was_open",
 ]  # fmt: skip
