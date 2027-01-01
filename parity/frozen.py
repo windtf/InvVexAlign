@@ -85,6 +85,13 @@ def inventories() -> list[str]:
     launches = HERE / "attempts" / "published.json"
     if (hashlib.sha256(launches.read_bytes()).hexdigest() if launches.is_file() else None) != PINS.get("attempts"):
         found.append("attempts/published.json is not the pinned file")
+    if "inventory" in PINS:
+        pinned = PINS["inventory"]
+        expected = {"inventory/frozen.json", "beyond/reference.json", "inventory/invexalign.json", "inventory/report.json"}
+        for name in sorted(expected | pinned.keys()):
+            path = HERE / name
+            if name not in expected or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != pinned.get(name):
+                found.append(f"{name} is not the pinned file")
     return found
 
 
@@ -111,7 +118,8 @@ def main() -> int:
     for problem in found:
         print(f"frozen: {problem}")
     others = "" if options.inventories else f"{len(PINS['files'])} pinned files, {len(PINS['revisions'])} revisions, "
-    print(f"frozen: {others}{len(PINS.get('published', {})) + ('attempts' in PINS)} inventories, {len(found)} problems")
+    count = len(PINS.get("published", {})) + ("attempts" in PINS) + len(PINS.get("inventory", {}))
+    print(f"frozen: {others}{count} inventories, {len(found)} problems")
     return 1 if found else 0
 
 

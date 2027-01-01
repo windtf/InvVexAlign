@@ -1483,37 +1483,69 @@ checks = [
 gate = "D"
 due = "M4"
 needs = "A command extracts the inventory from the authors' source, and every entry has an ID or a reason for leaving it out."
-checks = []
+checks = [
+    "tests/test_parity_inventory.py::test_every_opcode_has_an_id_or_a_reason",
+    "tests/test_parity_inventory.py::test_checkout_and_query_identity",
+    "tests/test_parity_inventory.py::test_frozen_inventory",
+]
 
 [conditions."10.1.2"]
 gate = "D"
 due = "M4"
 needs = "Forms are split by operation, width, operands, addressing, immediates, flags and mode, never by mnemonic alone."
-checks = []
+checks = [
+    "tests/test_parity_inventory.py::test_forms_cannot_collapse_to_a_mnemonic",
+    "tests/test_parity_inventory.py::test_memory_forms_and_flag_outputs",
+    "tests/test_parity_inventory.py::test_frozen_inventory",
+]
 
 [conditions."10.1.3"]
 gate = "D"
 due = "M5"
 needs = "The support of each form is measured on the authors' checker with a working control."
-checks = []
+checks = [
+    "tests/test_parity_inventory.py::test_reference_needs_working_controls",
+    "tests/test_parity_inventory.py::test_reference_must_measure_the_target",
+    "tests/test_parity_inventory.py::test_reference_needs_pinned_checker",
+    "tests/test_parity_inventory.py::test_bit_scans_and_double_shifts_observe_destination",
+    "tests/test_parity_inventory.py::test_frozen_inventory",
+]
 
 [conditions."10.1.4"]
 gate = "D"
 due = "M5"
 needs = "The inventory, the probes and the reference's answers are frozen before our own score."
-checks = []
+checks = [
+    "tests/test_parity_inventory.py::test_score_requires_frozen_inputs",
+    "tests/test_parity_inventory.py::test_inventory_pin_is_mandatory",
+    "tests/test_parity_inventory.py::test_no_freeze_after_scoring",
+    "tests/test_parity_inventory.py::test_review_pins_cover_both_gates",
+    "tests/test_parity_inventory.py::test_frozen_inventory",
+]
 
 [conditions."10.1.5"]
 gate = "D"
 due = "M5"
 needs = "For each form the support of both tools is reported separately, with a proof and a confirmed wrong variant here."
-checks = []
+checks = [
+    "tests/test_parity_inventory.py::test_separate_proof_and_replay_results",
+    "tests/test_parity_inventory.py::test_partial_score_is_not_a_complete_inventory",
+    "tests/test_parity_inventory.py::test_frozen_inventory",
+    "tests/test_parity_inventory.py::test_live_inventory_sample",
+    "tests/test_parity_inventory.py::test_every_form_needs_proof_even_without_reference_support",
+    "tests/test_parity_inventory.py::test_live_inventory_across_modes_and_extensions",
+]
 
 [conditions."E01"]
 gate = "E"
 due = "M5"
 needs = "One x86-64 form that the authors' checker refuses because of the instruction is proved here, with a confirmed wrong variant."
-checks = []
+checks = [
+    "tests/test_parity_beyond.py::test_beyond_machine_code_and_reference",
+    "tests/test_parity_beyond.py::test_refusal_requires_the_instruction_and_a_control",
+    "tests/test_parity_beyond.py::test_live_beyond_proof_and_regeneration",
+    "tests/test_parity_beyond.py::test_live_beyond_wrong_at_zero",
+]
 
 [conditions."E02"]
 gate = "E"
@@ -1988,7 +2020,7 @@ checks = [
     "tests/test_parity_candidate.py::test_a_checkout_with_changes_starts_no_run_that_could_not_count",
     "tests/test_parity_candidate.py::test_a_new_plan_makes_the_old_series_a_record_of_the_past",
 ]
-missing = "the probes and the inventory of gate D, and pins outside of the change under review"
+missing = "pins outside of the change under review"
 
 [conditions."12.2-attempts"]
 gate = "R"

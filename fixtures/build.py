@@ -51,6 +51,7 @@ LINK = ["-nostdlib", "-fuse-ld=lld", "-Wl,--build-id=none"]
 
 #: Each library with its source, and with flags of its own if it has any.
 LIBRARIES = {
+    "beyond": ["beyond.c"],
     "bitflip": ["bitflip.c"],
     # Built for size, a loop starts with its test instead of ending with it.
     "bitflip_small": ["bitflip.c", "-Oz"],

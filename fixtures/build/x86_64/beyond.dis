@@ -1,0 +1,105 @@
+beyond.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000000001280 <clz64_lzcnt>:
+    1280:      	lzcntq	%rdi, %rax
+    1285:      	retq
+    1286:      	nopw	%cs:(%rax,%rax)
+
+0000000000001290 <clz64_scalar>:
+    1290:      	xorl	%r9d, %r9d
+    1293:      	movq	%rdi, %rax
+    1296:      	shrq	$0x20, %rax
+    129a:      	sete	%r9b
+    129e:      	shll	$0x5, %r9d
+    12a2:      	movl	%r9d, %ecx
+    12a5:      	shlq	%cl, %rdi
+    12a8:      	xorl	%edx, %edx
+    12aa:      	movq	%rdi, %rax
+    12ad:      	shrq	$0x30, %rax
+    12b1:      	sete	%dl
+    12b4:      	shll	$0x4, %edx
+    12b7:      	movl	%edx, %ecx
+    12b9:      	shlq	%cl, %rdi
+    12bc:      	xorl	%esi, %esi
+    12be:      	movq	%rdi, %rax
+    12c1:      	shrq	$0x38, %rax
+    12c5:      	sete	%sil
+    12c9:      	shll	$0x3, %esi
+    12cc:      	movl	%esi, %ecx
+    12ce:      	shlq	%cl, %rdi
+    12d1:      	xorl	%r8d, %r8d
+    12d4:      	movq	%rdi, %rax
+    12d7:      	shrq	$0x3c, %rax
+    12db:      	sete	%r8b
+    12df:      	shll	$0x2, %r8d
+    12e3:      	movl	%r8d, %ecx
+    12e6:      	shlq	%cl, %rdi
+    12e9:      	xorl	%ecx, %ecx
+    12eb:      	movq	%rdi, %rax
+    12ee:      	shrq	$0x3e, %rax
+    12f2:      	sete	%cl
+    12f5:      	addl	%ecx, %ecx
+    12f7:      	shlq	%cl, %rdi
+    12fa:      	movq	%rdi, %rax
+    12fd:      	notq	%rax
+    1300:      	shrq	$0x3f, %rax
+    1304:      	orq	%r9, %rax
+    1307:      	orq	%rdx, %rax
+    130a:      	orq	%rsi, %rax
+    130d:      	orq	%r8, %rax
+    1310:      	orq	%rcx, %rax
+    1313:      	cmpq	$0x1, %rdi
+    1317:      	adcq	$0x0, %rax
+    131b:      	retq
+    131c:      	nopl	(%rax)
+
+0000000000001320 <clz64_wrong>:
+    1320:      	xorl	%eax, %eax
+    1322:      	movq	%rdi, %rcx
+    1325:      	shrq	$0x20, %rcx
+    1329:      	sete	%al
+    132c:      	shll	$0x5, %eax
+    132f:      	movq	%rdi, %r9
+    1332:      	movl	%eax, %ecx
+    1334:      	shlq	%cl, %r9
+    1337:      	xorl	%edx, %edx
+    1339:      	movq	%r9, %rcx
+    133c:      	shrq	$0x30, %rcx
+    1340:      	sete	%dl
+    1343:      	shll	$0x4, %edx
+    1346:      	movl	%edx, %ecx
+    1348:      	shlq	%cl, %r9
+    134b:      	xorl	%esi, %esi
+    134d:      	movq	%r9, %rcx
+    1350:      	shrq	$0x38, %rcx
+    1354:      	sete	%sil
+    1358:      	shll	$0x3, %esi
+    135b:      	movl	%esi, %ecx
+    135d:      	shlq	%cl, %r9
+    1360:      	xorl	%r8d, %r8d
+    1363:      	movq	%r9, %rcx
+    1366:      	shrq	$0x3c, %rcx
+    136a:      	sete	%r8b
+    136e:      	shll	$0x2, %r8d
+    1372:      	movl	%r8d, %ecx
+    1375:      	shlq	%cl, %r9
+    1378:      	xorl	%ecx, %ecx
+    137a:      	movq	%r9, %r10
+    137d:      	shrq	$0x3e, %r10
+    1381:      	sete	%cl
+    1384:      	addl	%ecx, %ecx
+    1386:      	shlq	%cl, %r9
+    1389:      	movq	%r9, %r10
+    138c:      	notq	%r10
+    138f:      	shrq	$0x3f, %r10
+    1393:      	cmpq	$0x1, %rdi
+    1397:      	sbbq	$0x0, %rax
+    139b:      	addq	%rdx, %rax
+    139e:      	addq	%rsi, %rax
+    13a1:      	addq	%r8, %rax
+    13a4:      	addq	%rcx, %rax
+    13a7:      	cmpq	$0x1, %r9
+    13ab:      	adcq	%r10, %rax
+    13ae:      	retq

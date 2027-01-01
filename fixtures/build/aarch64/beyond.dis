@@ -1,0 +1,83 @@
+beyond.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000010278 <clz64_lzcnt>:
+   10278:      	clz	x0, x0
+   1027c:      	ret
+
+0000000000010280 <clz64_scalar>:
+   10280:      	lsr	x8, x0, #32
+   10284:      	cmp	x8, #0x0
+   10288:      	cset	w8, eq
+   1028c:      	ubfiz	x9, x8, #5, #32
+   10290:      	lsl	x9, x0, x9
+   10294:      	lsr	x10, x9, #48
+   10298:      	cmp	x10, #0x0
+   1029c:      	cset	w10, eq
+   102a0:      	ubfiz	x11, x10, #4, #32
+   102a4:      	lsl	x9, x9, x11
+   102a8:      	lsr	x11, x9, #56
+   102ac:      	cmp	x11, #0x0
+   102b0:      	cset	w11, eq
+   102b4:      	ubfiz	x12, x11, #3, #32
+   102b8:      	lsl	x9, x9, x12
+   102bc:      	lsr	x12, x9, #60
+   102c0:      	cmp	x12, #0x0
+   102c4:      	cset	w12, eq
+   102c8:      	ubfiz	x13, x12, #2, #32
+   102cc:      	lsl	x9, x9, x13
+   102d0:      	lsr	x13, x9, #62
+   102d4:      	cmp	x13, #0x0
+   102d8:      	cset	w13, eq
+   102dc:      	ubfiz	x14, x13, #1, #32
+   102e0:      	lsl	x9, x9, x14
+   102e4:      	mvn	x14, x9
+   102e8:      	cmp	x9, #0x0
+   102ec:      	lsr	x14, x14, #63
+   102f0:      	bfi	x14, x8, #5, #1
+   102f4:      	bfi	x14, x10, #4, #1
+   102f8:      	bfi	x14, x11, #3, #1
+   102fc:      	bfi	x14, x12, #2, #1
+   10300:      	bfi	x14, x13, #1, #1
+   10304:      	cinc	x0, x14, eq
+   10308:      	ret
+
+000000000001030c <clz64_wrong>:
+   1030c:      	lsr	x8, x0, #32
+   10310:      	cmp	x8, #0x0
+   10314:      	cset	w8, eq
+   10318:      	ubfiz	x8, x8, #5, #32
+   1031c:      	lsl	x9, x0, x8
+   10320:      	lsr	x10, x9, #48
+   10324:      	cmp	x10, #0x0
+   10328:      	cset	w10, eq
+   1032c:      	ubfiz	x10, x10, #4, #32
+   10330:      	lsl	x9, x9, x10
+   10334:      	lsr	x11, x9, #56
+   10338:      	cmp	x11, #0x0
+   1033c:      	cset	w11, eq
+   10340:      	ubfiz	x11, x11, #3, #32
+   10344:      	lsl	x9, x9, x11
+   10348:      	lsr	x12, x9, #60
+   1034c:      	cmp	x12, #0x0
+   10350:      	cset	w12, eq
+   10354:      	ubfiz	x12, x12, #2, #32
+   10358:      	lsl	x9, x9, x12
+   1035c:      	lsr	x13, x9, #62
+   10360:      	cmp	x13, #0x0
+   10364:      	cset	w13, eq
+   10368:      	cmp	x0, #0x0
+   1036c:      	cset	w14, eq
+   10370:      	ubfiz	x13, x13, #1, #32
+   10374:      	sub	x8, x8, x14
+   10378:      	add	x8, x8, x10
+   1037c:      	lsl	x9, x9, x13
+   10380:      	add	x8, x8, x11
+   10384:      	add	x8, x8, x12
+   10388:      	mvn	x10, x9
+   1038c:      	cmp	x9, #0x0
+   10390:      	add	x8, x8, x13
+   10394:      	add	x8, x8, x10, lsr #63
+   10398:      	cinc	x0, x8, eq
+   1039c:      	ret

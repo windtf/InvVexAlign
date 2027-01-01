@@ -81,6 +81,25 @@
         }
       }
     },
+    "aarch64/beyond.so": {
+      "sha256": "5cc489ea81c37e1bd5b2f8db48e16d9dd80aaac7b5becb242a8a9fcd74f3e6ae",
+      "source": "beyond.c",
+      "source_sha256": "acd99cd35201f7d81444370a7a1365a4417f1a816e5c7f6d8af0e04e40fa88b1",
+      "symbols": {
+        "clz64_lzcnt": {
+          "address": 66168,
+          "size": 8
+        },
+        "clz64_scalar": {
+          "address": 66176,
+          "size": 140
+        },
+        "clz64_wrong": {
+          "address": 66316,
+          "size": 148
+        }
+      }
+    },
     "aarch64/bitflip.so": {
       "sha256": "445e99c3b3d4753f0fc031d2873b646c26c9babca03fa68f83bfa9517ada2026",
       "source": "bitflip.c",
@@ -1043,6 +1062,25 @@
         "rotate5_without_d": {
           "address": 5168,
           "size": 57
+        }
+      }
+    },
+    "x86_64/beyond.so": {
+      "sha256": "18c040caf5db7552da9b672ebedb242ee4d080170684f775dc83905820b64f26",
+      "source": "beyond.c",
+      "source_sha256": "acd99cd35201f7d81444370a7a1365a4417f1a816e5c7f6d8af0e04e40fa88b1",
+      "symbols": {
+        "clz64_lzcnt": {
+          "address": 4736,
+          "size": 6
+        },
+        "clz64_scalar": {
+          "address": 4752,
+          "size": 140
+        },
+        "clz64_wrong": {
+          "address": 4896,
+          "size": 143
         }
       }
     },
