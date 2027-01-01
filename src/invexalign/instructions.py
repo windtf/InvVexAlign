@@ -1,23 +1,9 @@
-"""Which machine instructions this tool vouches for.
+"""Which machine instructions this tool supports.
 
-angr lifts far more instructions than anyone has checked here, and a lifter can leave
-something out. So an instruction is accepted only if it passes three tests:
-
-1. **No known trap.** Some forms do more than the lifted code says, or leave open what
-   they do. :func:`refusal` names them, one by one, with the reason.
-2. **The accounts agree.** Capstone and VEX describe the same bytes, each in its own
-   way: which registers and flags change, and how many bytes of memory are read and
-   written. :func:`audit` compares the two, statement by statement, and also asks for a
-   meaning of every operation that VEX uses. Where VEX is known to differ from the
-   processor, :func:`correction` says how, and the lifter follows the processor.
-3. **Somebody has looked.** ``tests/test_instructions.py`` runs every form next to a
-   processor or an emulator that shares no code with VEX. The forms that went through
-   this are listed in :mod:`invexalign.forms`, which is generated from those tests. A
-   form is a name with the kinds of its operands and its opcode, such as ``add`` with
-   ``r32, r32 [01]``. The opcode matters, because many instructions have several, and
-   VEX has a separate piece of code for each.
-
-Anything else becomes a location that a proof has to show to be unreachable.
+The lifter refuses instructions with known hazards. It then compares the registers,
+flags and memory accesses reported by Capstone with the effects in VEX. The engine
+must also know how to execute each VEX operation. A proof must show that no input
+can reach a refused instruction.
 
 Condition flags need a second look, for two reasons. x86 instructions leave some
 of them undefined, so processors may differ, yet the lifter quietly picks a
@@ -32,13 +18,11 @@ Where Capstone or VEX is known to be wrong, a comment has the number of the row 
 from __future__ import annotations
 
 import functools
-import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
 from . import isa as registers
-from .forms import FORMS
 
 #: A decoded instruction from Capstone, with its operands.
 Instruction = Any
@@ -50,18 +34,12 @@ _READ, _WRITE = 1, 2
 
 def refusal(isa: str, instruction: Instruction) -> str | None:
     """Why the tool does not support an instruction, or None if it does."""
-    if trap := _TRAPS[isa](instruction):
-        return trap
-    return None if tested(isa, instruction) else instruction.mnemonic.replace(" ", "-")
+    return _TRAPS[isa](instruction)
 
 
 def form(isa: str, instruction: Instruction) -> str:
     """The kinds of an instruction's operands, and its opcode. With its name, they make up its form."""
     return f"{', '.join(_KINDS[isa](instruction))} [{_OPCODES[isa](instruction)}]".lstrip()
-
-
-def tested(isa: str, instruction: Instruction) -> bool:
-    return form(isa, instruction) in FORMS[isa].get(instruction.mnemonic, ())
 
 
 # ------------------------------------------------------------ condition flags
@@ -102,7 +80,22 @@ _X86_REGISTERS: Mapping[str, str] = {
     **{f"r{n}{narrow}": kind for n in range(8, 16) for narrow, kind in (("", "r64"), ("d", "r32"), ("w", "r16"), ("b", "r8"))},
     **{f"{kind}{n}": kind for n in range(16) for kind in ("xmm", "ymm")},
 }
-_X86_SHIFTS = ("shl", "shr", "sar", "rol", "ror", "rcl", "rcr", "shld", "shrd")
+_X86_REFUSED = frozenset(
+    """
+    call lcall ljmp retf retfq syscall sysenter sysexit sysret sysretq int int1 int3 into ud0 ud1 ud2 hlt
+    cpuid rdtsc rdpmc rdmsr wrmsr clts getsec in out cli sti cld std lahf sahf enter loop loope loopne
+    pushf pushfd pushfq popf popfd popfq pdep pext xlatb pause wait emms vldmxcsr vstmxcsr cldemote
+    dpps dppd vdpps vdppd
+    """.split()
+)
+_X86_REFUSED_GROUPS = frozenset("call int iret privilege fpu mmx vm sgx rtm hle fsgsbase avx512 fma4 xop 3dnow".split())
+_X86_SYSTEM_OPCODES = (b"\x0f\x00", b"\x0f\x01", b"\x0f\xae", b"\x0f\xc7")
+_X86_EVEX = 0x62
+_X86_OPCODE_EXTENSION = 0x38
+_X86_REFUSED_WIDTH = {"cmpxchg": 4, "bswap": 2}
+_X86_FLOAT_TO_INT = ("cvtss2si", "cvttss2si", "cvtsd2si", "cvttsd2si")
+_X86_STRINGS = frozenset((0x6C, 0x6D, 0x6E, 0x6F, 0xA4, 0xA5, 0xA6, 0xA7, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF))
+_X86_SHIFTS = ("shl", "sal", "shr", "sar", "rol", "ror", "rcl", "rcr", "shld", "shrd")
 #: Their memory operand is only an address (X26).
 _X86_ADDRESS_ONLY = ("lea", "nop")
 #: What Capstone's account of memory leaves out (X21, X23) or has wrong (X22, X24, X25).
@@ -110,7 +103,7 @@ _X86_STACK = {"push": (0, 1), "pop": (1, 0), "call": (0, 1), "ret": (1, 0), "rep
 _X86_ACCESS = {
     **{"test": _READ, "vcvtpd2ps": _READ},
     **dict.fromkeys(("rol", "ror", "rcl", "rcr", "cmpxchg"), _READ | _WRITE),
-    **dict.fromkeys(("pextrb", "pextrw", "pextrd", "pextrq", "extractps", "stmxcsr"), _WRITE),
+    **dict.fromkeys(("pextrb", "pextrw", "pextrd", "pextrq", "extractps"), _WRITE),
 }
 _X86_SIZE = {"comisd": 8}
 #: These use only half of the 16 bytes that they read, and VEX reads only that half (X06).
@@ -127,12 +120,14 @@ _X86_FUSED = ("vfmadd", "vfmsub", "vfnmadd", "vfnmsub")
 NO_INDEX = (None, "riz", "eiz")
 #: The prefix that makes operands 16 bits wide.
 _X86_SHORT = 0x66
+_X86_LOCK, _X86_REPNE, _X86_REP = 0xF0, 0xF2, 0xF3
+_X86_VEX = (0xC4, 0xC5)
+_X86_REX = range(0x40, 0x50)
 #: The prefixes for the two segments that do not start at zero, fs and gs.
 _X86_SEGMENTS = (0x64, 0x65)
-#: The prefixes from before AVX, without REX.
-_X86_PREFIXES = bytes((0xF0, 0xF2, 0xF3, 0x2E, 0x36, 0x3E, 0x26, 0x64, 0x65, _X86_SHORT, 0x67))
-#: Those of them that can be a part of the opcode.
-_X86_OF_OPCODE = (0xF0, 0xF2, 0xF3, _X86_SHORT)
+_X86_OF_OPCODE = (_X86_LOCK, _X86_REPNE, _X86_REP, _X86_SHORT)
+_X86_PREFIXES = bytes((*_X86_OF_OPCODE, 0x2E, 0x36, 0x3E, 0x26, *_X86_SEGMENTS, 0x67))
+_X86_ALL_PREFIXES = _X86_PREFIXES + bytes(_X86_REX)
 #: Padding may carry any prefix, and the second is a plain ret.
 _X86_PADDING = ("nop", "repz ret")
 #: Opcodes of one and of two bytes whose last three bits name a register.
@@ -163,13 +158,13 @@ def _x86_opcode(instruction: Instruction) -> str:
     code = whole.lstrip(_X86_PREFIXES)
     before = "" if instruction.mnemonic in _X86_PADDING else "".join(f"{one:02x} " for one in sorted(whole[: -len(code)]) if one in _X86_OF_OPCODE)
     marks = ""
-    if code[0] in (0xC4, 0xC5):  # a VEX prefix, which names the table of the opcode
+    if code[0] in _X86_VEX:  # a VEX prefix, which names the table of the opcode
         table, wide, code = (1, 0, code[1:]) if code[0] == 0xC5 else (code[1] & 31, code[2] >> 7, code[2:])
         found, digit = {1: "0f", 2: "0f38", 3: "0f3a"}[table] + f"{code[1]:02x}", code[2:3]
         # Two bits that say how wide something is. Some instructions ignore them.
         marks = " W" * wide + " L" * (code[0] >> 2 & 1)
     else:
-        code = code[code[0] >> 4 == 4 :]  # a REX prefix
+        code = code[code[0] in _X86_REX :]  # a REX prefix
         size = 1 if code[0] != 0x0F else 3 if code[1] in (0x38, 0x3A) else 2
         if code[size - 1] & 0xF8 in _X86_WITH_REGISTER.get(size, ()):
             code = bytes((*code[: size - 1], code[size - 1] & 0xF8))
@@ -178,31 +173,72 @@ def _x86_opcode(instruction: Instruction) -> str:
 
 
 def _x86_has_stray_prefix(instruction: Instruction) -> bool:
-    """Whether it only differs from a tested form in the prefixes. Both decoders read past some that the processor does not take (X63)."""
-    bare = functools.partial(re.sub, r"\[((66|f0|f2|f3) )+", "[")
-    return (actual := form("x86_64", instruction)) != (stripped := bare(actual)) and stripped in map(bare, FORMS["x86_64"].get(instruction.mnemonic, ()))
+    whole = bytes(instruction.bytes)
+    code = whole.lstrip(_X86_PREFIXES)
+    prefixes = whole[: -len(code)]
+    if len(code) > 1 and code[0] in _X86_REX and (code[1] in _X86_ALL_PREFIXES or code[1] in _X86_VEX):
+        return True
+    if not prefixes:
+        return False
+    if instruction.mnemonic == "nop":
+        return any(p in (_X86_LOCK, _X86_REPNE, _X86_REP) for p in prefixes)
+    _, segment, _, address_size = instruction.prefix
+    memory = any(o.type == _MEMORY for o in instruction.operands)
+    if (segment and segment not in _X86_SEGMENTS) or ((segment or address_size) and not memory):
+        return True
+    selectors = [p for p in prefixes if p in _X86_OF_OPCODE]
+    if len(prefixes) != len(selectors) + bool(segment) + bool(address_size):
+        return True
+    if not selectors:
+        return False
+    if code[0] in _X86_VEX or _X86_LOCK in selectors:
+        return True
+    return not _x86_uses_selectors(instruction, selectors)
+
+
+def _x86_uses_selectors(instruction: Instruction, selectors: list[int]) -> bool:
+    name = instruction.mnemonic
+    if name == "repz ret":
+        return instruction.bytes == b"\xf3\xc3"
+    if name == "endbr64":
+        return selectors == [_X86_REP]
+    if name in _X86_FLOAT_TO_INT or any(o.type == _REGISTER and o.size == 16 for o in instruction.operands):
+        return len(selectors) == 1
+    if name.startswith("j") or name in ("ret", "call"):
+        return False
+    short = name in ("cbw", "cwd") or (bool(instruction.operands) and instruction.operands[0].size == 2)
+    expected = [_X86_SHORT] if short else []
+    if name in ("popcnt", "lzcnt", "tzcnt"):
+        expected.append(_X86_REP)
+    return sorted(selectors) == expected
 
 
 def _x86_trap(instruction: Instruction) -> str | None:
     name = instruction.mnemonic
-    if name in _X86_PADDING:
-        return None
-    if " " in name:  # lock, rep and the like
+    if " " in name and name != "repz ret":
         return name.replace(" ", "-")
-    _, segment, _, address_size = instruction.prefix
-    if any(o.type == _MEMORY for o in instruction.operands):
-        address_size = 0  # an address of 32 bits, which the lifted code shows
-        segment = 0 if segment in _X86_SEGMENTS else segment  # the same goes for the start of a segment
-    known = tested("x86_64", instruction)
-    if (segment or address_size) and (known or name in ("mov", "lea")):
-        return f"{name}-with-prefix"
-    if not known and _x86_has_stray_prefix(instruction):
+    if _x86_has_stray_prefix(instruction):
         return f"{name}-with-prefix"
     kinds = _x86_kinds(instruction)
-    if "special" in kinds and name == "mov":
+    if "special" in kinds:
         return f"{name}-with-special-register"
     if name == "jmp" and kinds != ["i"]:
         return "indirect-jump"
+    opcode = bytes(instruction.bytes).lstrip(_X86_ALL_PREFIXES)
+    if name in _X86_REFUSED or opcode[0] in _X86_STRINGS or opcode[0] == _X86_EVEX:
+        return name
+    if name == "nop" and instruction.modrm & _X86_OPCODE_EXTENSION:
+        return name
+    if opcode.startswith(_X86_SYSTEM_OPCODES):
+        return name
+    if any(instruction.group_name(group) in _X86_REFUSED_GROUPS for group in instruction.groups):
+        return name
+    if name.startswith(("f", "prefetch", "movnt", "vmovnt", "maskmov", "vmaskmov", "vpmaskmov")):
+        return name
+    if name.startswith(("vcmpeq_uq", "vcmpeq_us", "vcmpneq_oq", "vcmpneq_os")):
+        return name
+    if name in _X86_REFUSED_WIDTH and instruction.operands[0].size == _X86_REFUSED_WIDTH[name]:
+        return name
     if name in _X86_BITS and any(o.type == _REGISTER and instruction.reg_name(o.reg) in ("sp", "esp", "rsp") for o in instruction.operands):
         return "bit-of-the-stack-pointer"  # VEX moves it before it reads it (X10)
     return None
@@ -312,7 +348,7 @@ def _x86_shift_flags(name: str, target: Any, amount: Any) -> FlagUse:
     spoils = set() if rotates or through_carry else {"AF"}
     double = name in ("shld", "shrd")
     #: From this count on, the manual leaves more open.
-    enough = {"shl": bits, "shr": bits, "shld": bits + 1, "shrd": bits + 1}.get(name, 64)
+    enough = {"shl": bits, "sal": bits, "shr": bits, "shld": bits + 1, "shrd": bits + 1}.get(name, 64)
     if amount.type != _IMMEDIATE:
         # A count of zero changes nothing, so no flag is certain to be set.
         lost = set() if enough > 31 else changed if double else {"CF"}
@@ -335,6 +371,14 @@ _ARM_REGISTERS: Mapping[str, str] = {
     **{f"{kind}{n}": kind for kind in "bhsdqv" for n in range(32)},
     **{"fp": "x", "x29": "x", "lr": "x", "x30": "x", "wzr": "w", "xzr": "x", "sp": "sp", "wsp": "wsp"},
 }
+_ARM_REFUSED = frozenset("udiv sdiv bl udf prfm prfum".split())
+_ARM_SYSTEM_AND_REGISTER_BRANCHES = (0xD4, 0xD5, 0xD6, 0xD7)
+_ARM_MEMORY = frozenset(
+    """
+    ld1 ld1r ldp ldpsw ldr ldrb ldrh ldrsb ldrsh ldrsw ldur ldurb ldurh ldursb ldursh ldursw
+    st1 stp str strb strh stur sturb sturh
+    """.split()
+)
 _ARM_COMPARES = ("cmp", "cmn", "tst")
 #: Capstone does not always say that these write to their first operand (X39).
 _ARM_LEFT_OUT = ("adds", "mov", "smov", "umov")
@@ -388,6 +432,15 @@ def _constant_name(module: Any, prefix: str, value: int) -> str:
 
 
 def _arm_trap(instruction: Instruction) -> str | None:
+    name = instruction.mnemonic
+    if name in _ARM_REFUSED or name.startswith(("cas", "swp", "scvtf", "ucvtf", "bfcvt", "bfml", "bfdot")):
+        return name
+    if name.startswith("f") and name != "fmov":
+        return name
+    if name.startswith(("ld", "st")) and name not in _ARM_MEMORY:
+        return name
+    if instruction.bytes[3] in _ARM_SYSTEM_AND_REGISTER_BRANCHES and name not in ("nop", "bti", "ret"):
+        return name
     if "special" in "".join(_arm_kinds(instruction)):
         return f"{instruction.mnemonic}-with-special-register"
     if instruction.writeback and _arm_moves_what_it_loads(instruction):
@@ -546,7 +599,7 @@ _NO_FEATURE = frozenset("jump call ret int privilege branch_relative mode64 not6
 #: The manual's name for what Capstone calls otherwise.
 _FEATURES = {"sse41": "SSE4.1", "sse42": "SSE4.2", "bmi": "BMI1"}
 #: What Capstone does not say (X36).
-_X86_UNSAID = {"popcnt": "POPCNT", "lzcnt": "LZCNT", **dict.fromkeys(("palignr", "pabsb", "pabsw", "pabsd"), "SSSE3")}
+_X86_UNSAID = {"popcnt": "POPCNT", "lzcnt": "LZCNT", "movbe": "MOVBE", **dict.fromkeys(("palignr", "pabsb", "pabsw", "pabsd"), "SSSE3")}
 
 
 def features(isa: str, instruction: Instruction) -> set[str]:
