@@ -143,10 +143,10 @@ class Slow:
     def check(self, assertions, budget, want=()):
         return self.run_text(script(assertions, want=want), budget)
 
-    def run_text(self, text, budget, proof=False):
+    def run_text(self, text, budget):
         if len(text) > 3500 and budget.timeout_ms < self.needs:
             return Answer(UNKNOWN, budget.timeout_ms / 1000, "time limit")
-        return self.solver.run_text(text, budget, proof)
+        return self.solver.run_text(text, budget)
 
 
 def test_a_graph_whose_proof_lacked_time_is_tried_again_with_more(bitwuzla):

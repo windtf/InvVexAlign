@@ -246,8 +246,6 @@ class Outcome:
     unconfirmed: list[Counterexample] = field(default_factory=list)
     #: Obligations that do not depend on a graph, when nothing later was reached.
     preliminary: list[Checked] = field(default_factory=list)
-    #: What the bounded memory mode listed, if that is what ran.
-    diagnosis: list[dict] = field(default_factory=list)
     seconds: dict[str, float] = field(default_factory=dict)
 
 

@@ -4,12 +4,11 @@ import pytest
 
 from invexalign.solver import SolverMissing, find_bitwuzla
 
-SPLIT = ("test_exceptions", "test_matrix", "test_memory", "test_proof")
+SPLIT = ("test_matrix", "test_memory", "test_proof")
 INSTRUCTIONS_MODULES = frozenset({"test_instructions"})
 SLOW_MODULES = frozenset(
     {
         "test_branches",
-        "test_exceptions",
         "test_large",
         "test_matrix",
         "test_memory",
@@ -19,7 +18,6 @@ SLOW_MODULES = frozenset(
         "test_parity_strlen",
         "test_promises",
         "test_proof",
-        "test_tracing",
     }
 )
 SLOW_TESTS = frozenset({"test_the_comparisons_of_the_paper_leave_their_code_alone"})

@@ -18,7 +18,7 @@ import pytest
 from building import ARM, ROOT, X86, above_the_code, altered, described, relift
 
 from invexalign import bundle
-from invexalign.case import CaseError, MemoryPlan, from_mapping
+from invexalign.case import CaseError, from_mapping
 from invexalign.confirm import AGREES
 from invexalign.learn import Value, _linear
 from invexalign.machine import RETURNED
@@ -262,9 +262,3 @@ def test_a_wrong_ending_is_refused(name):
     alter(data["contract"])
     with pytest.raises(CaseError, match=message):
         from_mapping(data, ROOT)
-
-
-def test_the_bounded_mode_refuses_such_an_ending():
-    case = from_mapping(PROVED["two ways out, x86-64"], ROOT)
-    found = run(case.__class__(**{**case.__dict__, "memory": MemoryPlan("bounded", 16)}), find_bitwuzla())
-    assert (found.verdict, found.kind) == (UNDECIDED, "bounded") and "bounded memory mode" in found.reason

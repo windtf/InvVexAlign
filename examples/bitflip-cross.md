@@ -65,9 +65,7 @@ Here is what a round does to R's other registers:
 
 ## How the loops line up
 
-![The graph that the tool found](bitflip-cross/alignment.svg)
-
-The search pairs steps where this condition holds.
+[The alignment graph](bitflip-cross/alignment.json) shows how the loops line up. The search pairs steps where this condition holds.
 
 ```json from=alignment.json
  "predicate": "L.rdi + 4*L.rcx = R.x0 and public memory is equal",

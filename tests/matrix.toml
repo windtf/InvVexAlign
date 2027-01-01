@@ -62,7 +62,7 @@ verdict = "EQUIVALENT"
 serves = "T04"
 verdict = "EQUIVALENT"
 
-# ------------------------------------------------- T05, 256 and 257 destinations
+# ------------------------------------------------- T05, 257 destinations
 
 [poke-257-x86]
 serves = "T05"
@@ -71,18 +71,6 @@ verdict = "EQUIVALENT"
 [poke-257-cross]
 serves = "T05"
 verdict = "EQUIVALENT"
-
-[poke-256-bounded]
-serves = "T05"
-verdict = "UNKNOWN"
-kind = "bounded"
-reason = "listed every address of 4 symbolic accesses, and found no difference"
-
-[poke-257-bounded]
-serves = "T05"
-verdict = "UNKNOWN"
-kind = "addresses"
-reason = "more than 256 possible addresses"
 
 # ------------------------------------------------------- T06, the bit-flip pair
 

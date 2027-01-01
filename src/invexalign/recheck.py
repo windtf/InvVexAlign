@@ -41,7 +41,7 @@ from .machine import PUBLIC, UNSUPPORTED, Function, Store
 from .outcome import DIFFERENT, EQUIVALENT, UNDECIDED, Checked, Proof
 from .replay import rerun
 from .rules import EQUIVALENCE, Obligation, Rules, claim_of
-from .smtlib import SyntaxProblem, read_script
+from .smtlib import SyntaxProblem
 from .solver import SAT, UNSAT, Answer, Budget, Solver, in_parallel
 from .traces import observe, plan_samples
 
@@ -177,10 +177,7 @@ def recheck(
         bundle = _regenerate(bundle, lifter, report)
     saved = bundle.index["budget"]
     ask = _Questions(solver, second, budget or Budget(saved["timeout_ms"], saved["memory_mb"]), jobs, report)
-    if bundle.case.memory.mode == "symbolic":
-        _proof(bundle, ask, report)
-    else:
-        _listing(bundle, ask, report)
+    _proof(bundle, ask, report)
     if report.verdict == EQUIVALENT and not report.problems:
         report.problems += _overwritten(bundle, case or bundle.case, pinned=case is not None)
     if report.verdict == DIFFERENT and COUNTEREXAMPLE not in bundle.examples:
@@ -344,28 +341,6 @@ class _Questions:
         self.report.queries = len(texts)
         found = zip(*answers, strict=True)
         return {question: (first[0], first[1] if self.second else None) for question, first in zip(texts, found, strict=True)}
-
-
-def _listing(bundle: Bundle, ask: _Questions, report: Report) -> None:
-    """The bounded memory mode asks about the paths that angr has found. Nothing here says that these are all, so it proves nothing."""
-    if report.verdict == EQUIVALENT:
-        report.problems.append("the bounded memory mode cannot prove equivalence")
-    rows = {row["id"]: row for row in bundle.index["obligations"]}
-    texts = {name: (bundle.folder / "obligations" / row["file"]).read_text() for name, row in rows.items()}
-    report.problems += filter(None, (_invalid(name, text) for name, text in texts.items()))
-    nothing = Proof(bundle.graph, [], {}, [], bundle.problem.contract.profile)
-    if report.verdict != EQUIVALENT and bundle.result["claims"] != claimed(report.verdict, nothing, bundle.problem.contract):
-        report.problems.append("a run in the bounded memory mode cannot prove any claim")
-    if not report.problems:
-        ask(texts, rows)
-
-
-def _invalid(name: str, text: str) -> str:
-    try:
-        read_script(text)
-    except SyntaxProblem as problem:
-        return f"{name} is not a valid query: {problem}"
-    return ""
 
 
 def _proof(bundle: Bundle, ask: _Questions, report: Report) -> None:

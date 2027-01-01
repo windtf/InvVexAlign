@@ -363,7 +363,7 @@ STORIES = {
     "another function": (told_of(symbol="g"), "result.json has something else for its functions"),
     "another program": (told_of(sha256="1" * 64), "result.json has something else for its functions"),
     "another case": (edit("result.json", lambda data: data.update(case="g")), "result.json has something else for its case"),
-    "another memory mode": (edit("result.json", lambda data: data.update({"memory mode": "bounded"})), "result.json has something else for its memory mode"),
+    "another memory mode": (edit("result.json", lambda data: data.update({"memory mode": "unknown"})), "result.json has something else for its memory mode"),
     "more obligations": (edit("result.json", lambda data: data["counters"]["obligations"].update(output=99)), "result.json counts"),
     "more that hold": (edit("result.json", lambda data: data["counters"].update({"obligations that hold": 99})), "result.json counts 99 obligations that hold"),
     "a manifest for another case": (edit("manifest.json", lambda data: data.update(case="g")), "manifest.json is about another case"),

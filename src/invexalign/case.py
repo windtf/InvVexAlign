@@ -1,7 +1,7 @@
 """Case files: which two functions to compare, under what contract.
 
 A case is TOML. ``[left]``, ``[right]`` and ``[contract]`` say what is claimed.
-``[tests]``, ``[search]``, ``[solver]`` and ``[memory]`` say how hard to try, and
+``[tests]``, ``[search]`` and ``[solver]`` say how hard to try, and
 can only ever turn an answer into UNKNOWN. Unknown keys are errors, so a
 misspelt assumption is never silently dropped.
 
@@ -81,18 +81,6 @@ class SolverPlan:
 
 
 @dataclass(frozen=True)
-class MemoryPlan:
-    """How symbolic addresses are handled.
-
-    ``symbolic`` keeps every address. ``bounded`` enumerates them, for debugging
-    the lifter. It refuses more than ``max_targets`` and never proves anything.
-    """
-
-    mode: str = "symbolic"
-    max_targets: int = 256
-
-
-@dataclass(frozen=True)
 class SearchPlan:
     limits: Limits = field(default_factory=Limits)
     #: How many steps with growing limits there may be, and after how many seconds no new proof attempt begins.
@@ -112,7 +100,6 @@ class Case:
     tests: TestPlan
     search: SearchPlan
     solver: SolverPlan
-    memory: MemoryPlan
     #: The file's own contents, for the evidence bundle.
     source: Mapping[str, Any]
 
@@ -231,7 +218,6 @@ def from_mapping(data: Mapping[str, Any], folder: pathlib.Path) -> Case:
         tests=_tests(top.table("tests"), contract, folder),
         search=_search(top.table("search"), {i.name: var(i.name, i.bits) for i in contract.inputs} | _state([left.abi, right.abi])),
         solver=_solver(top.table("solver")),
-        memory=_memory(top.table("memory")),
         source=data,
     )
     top.done()
@@ -576,15 +562,5 @@ def _solver(table: _Table) -> SolverPlan:
     plan = SolverPlan(**{f.name: table.take(f.name, int, f.default) for f in fields(SolverPlan)})
     if min(plan.timeout_ms, plan.memory_mb, plan.search_timeout_ms) < 1:
         raise CaseError(f"{table.where}: every budget must be at least 1")
-    table.done()
-    return plan
-
-
-def _memory(table: _Table) -> MemoryPlan:
-    plan = MemoryPlan(table.take("mode", str, "symbolic"), table.take("max_targets", int, 256))
-    if plan.mode not in ("symbolic", "bounded"):
-        raise CaseError(f"{table.name('mode')} must be symbolic or bounded")
-    if plan.max_targets < 1:
-        raise CaseError(f"{table.name('max_targets')} must be at least 1")
     table.done()
     return plan

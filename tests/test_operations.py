@@ -4,16 +4,19 @@ import itertools
 import logging
 import re
 
-import exceptions
+import archinfo
 import lanes
 import pytest
 import pyvex
+import samples
 from angr import claripy
 from angr.engines.vex.claripy import ccall, irop
+from building import ARM, BUILD, X86
 from pyvex.const import get_type_size
 from pyvex.expr import op_arg_types
 
-from invexalign import operations
+from invexalign import image, instructions, operations, undecoded
+from invexalign.lift import IMAGE_BASES
 from invexalign.semantics import FROM_ANGR, Translator
 from invexalign.smtlib import Assertion, script
 from invexalign.solver import UNSAT, Budget, in_parallel
@@ -75,17 +78,38 @@ def test_angr_knows_the_helper_that_multiplies_and_adds():
 # ------------------------------------------------- why some operations are ours
 
 
-def test_our_operations_are_those_that_accepted_instructions_need():
+@pytest.fixture(scope="module")
+def sample_expressions():
+    undecoded.install()
+    result = []
+    for isa, arch in ((X86, archinfo.ArchAMD64()), (ARM, archinfo.ArchAArch64())):
+        library = image.load((BUILD / isa / "samples.so").read_bytes())
+        seen = set()
+        for sample in samples.SAMPLES[isa]:
+            if sample.refused:
+                continue
+            symbol = library.symbol(sample.name)
+            for line in arch.capstone.disasm(library.code(symbol), IMAGE_BASES[0] + symbol.address):
+                form = line.mnemonic, instructions.form(isa, line)
+                if form in seen:
+                    continue
+                seen.add(form)
+                block = pyvex.lift(bytes(line.bytes), line.address, arch, max_inst=1, opt_level=0)
+                result.extend(expression for statement in block.statements for expression in statement.expressions)
+    return result
+
+
+def test_our_operations_are_those_that_accepted_instructions_need(sample_expressions):
     """On integers angr knows none of them. On floats its answers are of another kind, and some are wrong (docs/exceptions.md, X43 to X46)."""
     left = {name for name in ALL if not FROM_ANGR.fullmatch(name) and operations.find(name)}
-    assert left == exceptions.ours() | {"Iop_I64StoF32"}  # the lifter puts this one in place of two (X18)
-    floats, unknown = set(filter(exceptions.on_floats, left)), left - irop.operations.keys()
+    used = {e.op for e in sample_expressions if hasattr(e, "op") and not FROM_ANGR.fullmatch(e.op)}
+    assert left == used | {"Iop_I64StoF32"}
+    floats, unknown = {name for name in left if "F" in name}, left - irop.operations.keys()
     assert left - floats <= unknown
     assert (len(left - floats), len(floats), len(floats & unknown)) == (39, 82, 11)
 
 
-def test_our_helper_is_the_one_that_accepted_instructions_need_and_angr_lacks():
-    codes = [code for name in (exceptions.X86, exceptions.ARM) for _, code in exceptions.statements(name)]
-    called = {e.cee.name for code in codes for statement in code.statements for e in statement.expressions if e.tag == "Iex_CCall"}
+def test_our_helper_is_the_one_that_accepted_instructions_need_and_angr_lacks(sample_expressions):
+    called = {e.cee.name for e in sample_expressions if e.tag == "Iex_CCall"}
     assert "amd64g_calculate_mmx_pmaddwd" in called
     assert {name for name in called if not hasattr(ccall, name)} == operations.HELPERS.keys()

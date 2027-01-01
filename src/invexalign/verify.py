@@ -26,14 +26,13 @@ from .aliasing import settle
 from .confirm import SKIPPED, Replayer, conflict, doubt
 from .contract import HISTORICAL, Fact, Problem
 from .graph import START, Edge, Graph, Node, explore, graph_checks, structural_problems
-from .journal import JournalError
 from .learn import Vocabulary, candidate_facts, facts_about_ends, states_at_nodes
 from .machine import ASTRAY, FAULTED, RETURNED, UNFINISHED, UNSAFE, UNSUPPORTED, in_words
 from .outcome import ANSWERS, DIFFERENT, EQUIVALENT, GRAPHS, ROUNDS, UNDECIDED, Attempt, Checked, Counterexample, Outcome, Settings, Step
 from .refine import find_ranks, minimise, refine
 from .rules import EQUIVALENCE, Obligation, Rules, claim_of
 from .search import Candidate, candidates, every_run_seen, rejection, short_runs
-from .solver import SAT, UNSAT, Budget, in_parallel
+from .solver import SAT, UNSAT, in_parallel
 from .traces import (
     BLIND,
     FOUND,
@@ -78,31 +77,12 @@ UNTRIED = "not tried"
 
 def check(obligations: Sequence[Obligation], settings: Settings) -> list[Checked]:
     """Ask every obligation in a fresh solver process. Some turn into two questions."""
-    asked = in_parallel(settings.jobs, lambda o: settle(o, settings.solver, settings.budget, proof=True), obligations)
+    asked = in_parallel(settings.jobs, lambda o: settle(o, settings.solver, settings.budget), obligations)
     checked = [Checked(s.obligation, s.text, s.answer, layout=s.layout) for parts in asked for s in parts]
     if (second := settings.second) is not None:
-        for c, answer in zip(checked, in_parallel(settings.jobs, lambda c: second.run_text(c.text, settings.budget, proof=True), checked), strict=True):
+        for c, answer in zip(checked, in_parallel(settings.jobs, lambda c: second.run_text(c.text, settings.budget), checked), strict=True):
             c.second = answer
     return checked
-
-
-def ask_again(checked: Sequence[Checked], settings: Settings, budget: Budget | None = None) -> None:
-    """Get an answer of its own to every question that an earlier run has answered.
-
-    The earlier answers were good enough to look for a proof. But they come from a file that anybody could have changed. So
-    no verdict and no evidence rests on one of them. If the solver says the opposite now, nothing in that file is worth anything.
-    """
-    for solver, place in ((settings.solver, "answer"), (settings.second, "second")):
-        old = [c for c in checked if (answer := getattr(c, place)) is not None and answer.run]
-        fresh = in_parallel(settings.jobs, lambda c, ask=solver: ask.ask_again(c.text, budget or settings.budget), old)
-        for c, answer in zip(old, fresh, strict=True):
-            before = getattr(c, place)
-            if {before.status, answer.status} == {SAT, UNSAT}:
-                raise JournalError(
-                    f"the journal has {before.status} as the answer to {c.obligation.id}, from the run {before.run}, and now {solver.name} says "
-                    f"{answer.status}. So no answer in the journal can be trusted. Start again without it"
-                )
-            setattr(c, place, answer)
 
 
 def verify(problem: Problem, settings: Settings, replay: Replayer | None = None, note: Callable[[str], None] = lambda _: None) -> Outcome:
@@ -112,7 +92,6 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
     with clock("contract"):
         rules = Rules(problem, Graph(()), {})
         outcome.preliminary = check(list(rules.first()), settings)
-        ask_again(outcome.preliminary, settings)
     if failed := [c for c in outcome.preliminary if not c.holds]:
         outcome.kind, outcome.reason = explain(failed, None)
         return outcome
@@ -136,12 +115,10 @@ def verify(problem: Problem, settings: Settings, replay: Replayer | None = None,
     search = _Search(outcome, returned, planned, replay, note, clock, started)
     for number in range(settings.steps):
         if search.step(settings.step(number)):
-            search.own_answers()
             return outcome
         if search.late or not +outcome.steps[-1].left_out:
             break
     best = outcome.attempt = search.best
-    search.own_answers()
     with clock("blind runs"):  # they can still show a difference, which needs no graph
         blind = _planned_runs(outcome, planned, BLIND)
     outcome.pairs += blind
@@ -214,12 +191,6 @@ class _Search:
         else:
             step.ended = f"the limits kept out {_listed(step.left_out)}" if +step.left_out else EXHAUSTED
         return found
-
-    def own_answers(self) -> None:
-        """Whatever the evidence says about the last attempt, this run has to have heard from the solver."""
-        if (attempt := self.outcome.attempt) is not None:
-            with self.clock("proof"):
-                ask_again(attempt.checked, self.outcome.settings, attempt.budget)
 
     def _learn(self) -> None:
         self.note(f"learning from {len(self.news)} inputs that the traces had missed")
@@ -356,9 +327,6 @@ class _Search:
         self.note(f"trying {candidate.text}")
         step.tried += 1
         attempt = attempt_proof(self.problem, candidate, settings, self.clock)
-        if attempt.proved:
-            with self.clock("proof"):
-                ask_again(attempt.checked, settings)
         self.tried[candidate.graph.edges] = step, attempt.hurried
         if attempt.proved:
             candidate.outcome = "proved"
@@ -392,8 +360,6 @@ class _Search:
         if judge(outcome, fresh, self.replay, but_not=UNFINISHED):
             outcome.attempt = attempt
             return True
-        if outcome.contrast and _only_faults_differ(attempt):  # the reason speaks of all other questions
-            ask_again(attempt.checked, settings)
         if outcome.contrast and _only_faults_differ(attempt):
             outcome.attempt = attempt
             others = _needed(attempt) - len(attempt.failures)

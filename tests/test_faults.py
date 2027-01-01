@@ -227,20 +227,19 @@ def test_a_saved_fault_is_found_again(saved, capsys):
     assert data["contrast"] == "the left function is stopped by SIGSEGV at +0x0 and the right one is stopped by SIGFPE at +0x7"
     again = rerun(bundle.read(folder), ("lifted", "unicorn", "native"), "fault.json")
     assert not again.problems and not again.doubt
+    assert again.open == ["no independent engine has recorded what the left function loads and stores"]
     assert main(["replay", str(folder / "fault.json"), "--native"]) == 0
-    assert capsys.readouterr().out.splitlines()[-1] == f"reproduced: {data['contrast']}"
+    tail = [f"reproduced: {data['contrast']}", *(f"still open: {line}" for line in again.open)]
+    assert capsys.readouterr().out.splitlines()[-len(tail) :] == tail
 
 
 def test_the_evidence_lists_every_load_up_to_the_fault(saved):
-    """The processor has loaded the divisor, but it says nothing about an instruction that it does not complete."""
     data = json.loads((saved / "a-divisor-in-memory" / "fault.json").read_text())
     said, place = {(r["engine"], r["side"]): r for r in data["replayed on"]}, int(data["inputs"]["P"], 16)
     first, second = f"load 4 {place:#x}", f"load 4 {place + 4:#x}"
     back = {side: f"load 8 {int(data[side]['registers at entry']['rsp'], 16):#x}" for side in ("left", "right")}
-    for engine in ("unicorn", "native"):
-        assert [said[engine, side]["accesses"] for side in ("left", "right")] == [[first, second], [second, back["right"]]]
-    assert said["native", "left"]["not confirmed by the processor"] == [second]
-    assert "not confirmed by the processor" not in said["native", "right"]
+    assert [said["unicorn", side]["accesses"] for side in ("left", "right")] == [[first, second], [second, back["right"]]]
+    assert all("accesses" not in said["native", side] for side in ("left", "right"))
     assert data["still open"] == []
 
 

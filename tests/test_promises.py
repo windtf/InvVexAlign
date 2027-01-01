@@ -17,7 +17,7 @@ import pytest
 from building import ARM, ROOT, X86, above_the_code, altered, described, few, relift
 
 from invexalign import bundle
-from invexalign.case import CaseError, MemoryPlan, from_mapping
+from invexalign.case import CaseError, from_mapping
 from invexalign.confirm import AGREES
 from invexalign.floats import F64
 from invexalign.graph import END, START
@@ -269,9 +269,3 @@ def test_a_wrong_promise_is_refused(name):
     alter(data)
     with pytest.raises(CaseError, match=message):
         from_mapping(data, ROOT)
-
-
-def test_the_bounded_mode_refuses_promises():
-    case = from_mapping(PROVED["no more than two ones"], ROOT)
-    found = run(case.__class__(**{**case.__dict__, "memory": MemoryPlan("bounded", 16)}), find_bitwuzla())
-    assert (found.verdict, found.kind) == (UNDECIDED, "bounded") and "bounded memory mode" in found.reason

@@ -58,7 +58,7 @@ def refuted(make):
 def test_the_bundle_has_every_part(proved, refuted):
     names = {p.relative_to(proved[1]).as_posix() for p in proved[1].rglob("*") if p.is_file()}
     assert {
-        "result.json", "case.json", "manifest.json", "alignment.json", "alignment.svg", "invariants.json", "functions/left.json",
+        "result.json", "case.json", "manifest.json", "alignment.json", "invariants.json", "functions/left.json",
         "functions/right.json", "traces/training.jsonl", "traces/held-out.jsonl", "obligations/index.json",
     } <= names  # fmt: skip
     assert (refuted[1] / "counterexample.json").is_file()
@@ -242,7 +242,6 @@ FORGERIES = {
     "a weaker contract": (edit_json("case.json", lambda d: d["contract"].update(assume={"short": "(bvult N #x00000009)"})), "is not the query"),
     "a wrong answer in the index": (edit_json("obligations/index.json", lambda d: d["obligations"][-1].update(actual="sat")), "but the bundle says sat"),
     "a graph check left out": (edit_json("obligations/index.json", lambda d: d["graph checks"].popitem()), "the graph checks in the index"),
-    "a bounded run dressed up as a proof": (edit_json("case.json", lambda d: d.update(memory={"mode": "bounded"})), "bounded memory mode cannot prove"),
 }  # fmt: skip
 
 
@@ -331,7 +330,7 @@ def test_the_manifest_covers_every_file(proved, bitwuzla, tmp_path, change):
     folder = tmp_path / "copy"
     shutil.copytree(proved[1], folder)
     if change == "missing":
-        (folder / "alignment.svg").unlink()
+        (folder / "alignment.json").unlink()
     elif change == "extra":
         (folder / "note.txt").write_text("hello")
     elif change == "changed":

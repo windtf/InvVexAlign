@@ -26,7 +26,6 @@ from .confirm import AGREES, DISAGREES, shown, unwatched
 from .contract import Party
 from .engines import ENGINES
 from .graph import START
-from .journal import JournalError
 from .outcome import DIFFERENT, EQUIVALENT
 from .recheck import recheck
 from .replay import replay
@@ -42,7 +41,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     options = _parser().parse_args(arguments)
     try:
         return options.run(options)
-    except (CaseError, BundleError, JournalError, SolverMissing, LiftMissing) as problem:
+    except (CaseError, BundleError, SolverMissing, LiftMissing) as problem:
         print(f"aligncheck: {problem}", file=sys.stderr)
         return ERROR_STATUS
     except BrokenPipeError:  # whoever read the output has seen enough
@@ -76,9 +75,6 @@ def _parser() -> argparse.ArgumentParser:
     one.add_argument("--timeout", type=float, metavar="SECONDS", help="time limit per proof query in the first step of the search, instead of the case's own")
     one.add_argument("--steps", type=int, metavar="N", help="how often the search may go on with larger limits, counting the first time (default: 2)")
     one.add_argument("--within", type=float, metavar="SECONDS", help="begin no further proof attempt after this time")
-    one.add_argument(
-        "--journal", type=pathlib.Path, metavar="FILE", help="write down every answer of the solver, and go on from the file if an earlier run was stopped"
-    )
     one.add_argument("--native", action="store_true", help="also replay a difference on this processor (only for binaries you trust)")
     one.add_argument("--quiet", action="store_true", help="print only the verdict")
     one.set_defaults(run=_verify)
@@ -131,7 +127,6 @@ def _verify(options: argparse.Namespace) -> int:
         timeout_ms=None if options.timeout is None else max(1, round(options.timeout * 1000)),
         steps=None if options.steps is None else max(1, options.steps),
         seconds=options.within,
-        journal=options.journal,
         engines=_engines(options),
         note=(lambda _: None) if options.quiet else (lambda text: print(f"  {text}", file=sys.stderr)),
     )

@@ -411,8 +411,8 @@ class Settled:
 PLAINLY_MS = 2000
 
 
-def settle(obligation: Obligation, solver: Solver, budget: Budget, proof: bool = False) -> list[Settled]:
-    """Get an answer to a question, as it is or in two parts. For a ``proof``, answers from the search will not do.
+def settle(obligation: Obligation, solver: Solver, budget: Budget) -> list[Settled]:
+    """Get an answer to a question, as it is or in two parts.
 
     Questions that compare memory are split at once. Others are only split if there is no answer soon. A question
     without a store can need it as well: two sums of products from the same places are easy to compare once
@@ -421,7 +421,7 @@ def settle(obligation: Obligation, solver: Solver, budget: Budget, proof: bool =
 
     def plainly(budget: Budget) -> Settled:
         text = obligation.text()
-        return Settled(obligation, text, solver.run_text(text, budget, proof))
+        return Settled(obligation, text, solver.run_text(text, budget))
 
     terms = [a.term for a in obligation.assertions]
     if len(addresses(terms)) < 2 or obligation.expect == SAT:
@@ -434,7 +434,7 @@ def settle(obligation: Obligation, solver: Solver, budget: Budget, proof: bool =
         parts = []
         for part, holds in zip(split(obligation, layout), (None, layout), strict=True):
             text = part.text()
-            parts.append(Settled(part, text, solver.run_text(text, budget, proof), holds))
+            parts.append(Settled(part, text, solver.run_text(text, budget), holds))
         if parts[0].answer.status == UNSAT and parts[1].answer.status in (SAT, UNSAT):
             return parts
     return [plainly(budget)]

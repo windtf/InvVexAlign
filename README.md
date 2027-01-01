@@ -114,15 +114,13 @@ Each run leaves a folder that others can check.
 | `result.json` | verdict, reason, claims, assumptions, versions, times and counts, and for each step of the search what it was allowed, what it did, and why it stopped |
 | `case.json`, `functions/` | the contract, both binaries, and what the lifter made of each block |
 | `traces/` | every test run, training and held-out apart |
-| `alignment.json`, `alignment.svg` | the graph, its conditions, the trace rows behind each edge, and the alignments that were tried |
+| `alignment.json` | the graph, its conditions, the trace rows behind each edge, and the alignments that were tried |
 | `invariants.json` | the facts at each node, and what was dropped and why |
 | `obligations/` | one `.smt2` file per question, and an index with purpose, expected answer, actual answer and time, and the checks on the graph |
-| `counterexample.json` | for `DIFFERENT`, the input, both outputs, the first byte that differs, and what each engine saw the functions load and store |
+| `counterexample.json` | for `DIFFERENT`, the input, both outputs, the first byte that differs, and the replay results from each engine |
 | `fault.json` | an input on which a fault stops one function and not the other, or each with another signal. This is no difference, because there are no two results, but [it rules out a proof](docs/contracts.md#faults) |
 | `unconfirmed-1.json` | another input on which the lifted functions differ, and why nobody has confirmed it. There can be several, or none |
 | `manifest.json` | a SHA-256 of every file above |
-
-A long run may be stopped halfway. With `--journal FILE` it writes down every question and every answer of the solver, and the same command goes on from there. Such a file only helps to find a proof. Before the tool gives a verdict, the solver has to answer every question of the proof itself, and if it contradicts the file, the run stops. No recheck uses the file at all.
 
 There are two ways to check a folder again, and they show different things.
 
@@ -130,15 +128,15 @@ There are two ways to check a folder again, and they show different things.
 
 `aligncheck recheck FOLDER --regenerate` also lifts the binaries again, compares, and works out the questions from the fresh result. So it shows that *today's lifter still produces the saved semantics*. An earlier version of the lifter began more blocks, and its evidence still counts. But if today's lifter refuses an instruction, no evidence can hide that by beginning a block somewhere else.
 
-A difference needs a run of each program that has nothing to do with the lifter. Unicorn does that by default, and with `--native` this processor does it too. Code with AVX needs `--native`, because Unicorn does not know it. Where the manual leaves a value to the processor, such as the estimate of `rcpps`, or the upper half of a register if `bsfl` finds no bit, the lifted code has to make one up, and an emulator may make up the same one. So nobody can confirm a difference that comes of such a value, and the tool tries other inputs first. The record of a run lists every load and store in order, with address and size. Unicorn reports them by itself. For the processor, the tool runs the function once more, one instruction at a time. Capstone says which places in memory each instruction uses, and the debug registers of the processor confirm the first and the last byte of each access, its direction, and that the bytes around it were left alone. If the lifted code loads or stores anything else, the difference is not confirmed. If there is no such list, for instance because QEMU ran the code, the evidence says that this is still open.
+To confirm a difference, the tool runs each function independently of the lifter. By default, Unicorn runs the machine code and records each load and store in order, with its address and size. If Unicorn and the lifted code disagree, the tool rejects that input. It keeps the conflict in the evidence and can try another input.
 
-The runs on the processor also have to agree with each other. If a function returns one thing at full speed and another thing while it is watched, or if the debug registers contradict the list, then one of these observations is wrong, and nobody knows which. That is a *conflict*, and it blocks this input for good. No other engine can make up for it, and neither can another try that goes better. A different input may still show that the functions differ. Then the verdict names that one, and the input with the conflict stays in the evidence, where every recheck mentions it.
+With `--native`, the tool also runs trusted binaries on the Linux processor or under QEMU. This checks the final registers and memory. If only native replay confirms a result, the report marks the list of loads and stores as still open. A final memory check can miss a load whose value the function discards or a store that it later undoes.
+
+Code with AVX needs `--native` because Unicorn lacks AVX support. Some instructions leave a value up to the processor. For example, `bsfl` leaves part of a register undefined if it finds no set bit. If the difference depends on such a value, the tool looks for another input.
 
 A folder names its own question. A flawless proof of an easier one, say for short buffers only, passes both checks. `--case FILE` holds the folder against a case file of yours: the same binaries, functions, arguments and contract. `--report FILE` writes down what the check found, as JSON, with the digests of the folder, the case file and the solver.
 
-Neither shows that the lifter is right. No check that uses the lifter can. For that there is outside evidence: the tests run 6,631 small functions, with every form of every accepted instruction among them, both as lifted and in the Unicorn emulator, and compare all registers, all memory and the order of all accesses. Where Unicorn is no judge, as with AVX and floating point on x86-64, the processor itself is. It also lists the loads and stores of all 3,765 functions for x86-64, and they are those of the lifted code. That is testing, not proof.
-
-The [library exceptions](docs/exceptions.md) explain where the tool disagrees with a library. Each entry gives an example you can run.
+To check the lifter, the tests run 6,631 small functions that cover every accepted instruction form. They compare registers and memory with Unicorn or the processor. For the samples that Unicorn can run, it also checks the order of memory accesses. The [library exceptions](docs/exceptions.md) record examples where the libraries and the tool gave different results.
 
 `--second-solver z3` asks every final question a second time. A contradiction blocks the verdict. Z3's answers never count towards a proof.
 
@@ -190,11 +188,10 @@ returns = 32
 | `tests` | `training`, `held_out` and `blind` lengths, `residues` of the address modulo 8, `patterns`, `samples`, `values`, `states`, `seed`, `limit` | see [`traces.py`](src/invexalign/traces.py) |
 | `search` | the first limits `candidates`, `predicates`, `choices`, `edges`, `path` and `rounds`, then `steps`, `seconds` and `learn_from_failures`, and `predicate` to help with an alignment | see [`search.py`](src/invexalign/search.py) |
 | `solver` | `timeout_ms` and `memory_mb` per question, `search_timeout_ms` | 60000, 4096, 20000 |
-| `memory` | `mode = "bounded"` lists addresses instead of proving, to debug the lifter | `"symbolic"` |
 
 A contract must leave something to compare: a return value, or memory that the functions may write and the caller sees. Without it, any two functions would do. If the only such memory has a length that is an input, the proof has to show that some input leaves a byte in it. An input that leaves none is still part of the proof.
 
-The contract says what is proved. The last four tables only say how hard to try. They can turn an answer into `UNKNOWN`, and nothing else.
+The contract says what the tool must prove. The `tests`, `search` and `solver` settings limit the work the tool can do. If it reaches a limit, it can return `UNKNOWN`.
 
 A misspelt setting is an error. [`cases/invalid.toml`](cases/invalid.toml) shows why: it says `alignment` where it should say `align`, and if that were ignored, the proof would be about a different contract than the one you read.
 
@@ -214,7 +211,7 @@ A misspelt setting is an error. [`cases/invalid.toml`](cases/invalid.toml) shows
 
 - The contract, that each image is loaded at the address in the evidence, and that the processor has the features named there, such as AVX2.
 - That valid memory can be read and written without a fault, that nobody else touches it, and that code does not change.
-- That the lifted semantics are right, and so are Bitwuzla and the 19,000 lines of Python here.
+- That the lifted semantics are right, and so are Bitwuzla and the 17,000 lines of Python here.
 
 **What a proof leaves out**
 
@@ -231,7 +228,7 @@ A misspelt setting is an error. [`cases/invalid.toml`](cases/invalid.toml) shows
 | T02 | the bit-flip fixtures against an oracle, natively and in QEMU | `tests/test_fixtures.py` |
 | T03 | the paper's trace of length five, then the real binaries | `tests/test_alignment.py`, `tests/test_matrix.py` |
 | T04 | symbolic addresses, overlap, guarded stores, forks | `cases/step-*`, `cases/overlap-*`, `cases/guarded-store-*`, `tests/test_semantics.py`, `tests/test_instructions.py` |
-| T05 | 256 and 257 addresses | `cases/poke-*`, `tests/test_bounded.py` |
+| T05 | 257 addresses | `cases/poke-*`, `tests/test_matrix.py` |
 | T06 | both bit-flip proofs, and the same with one side compiled for size | `cases/bitflip-*`, `tests/test_matrix.py` |
 | T07 | half flipped, first word skipped | `cases/wrong-mask*`, `cases/skip-odd*` |
 | T08 | missing edge, edge without progress | `cases/even-only*`, `tests/test_matrix.py`, `tests/test_proof.py` |
