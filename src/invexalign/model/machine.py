@@ -146,6 +146,11 @@ class Open:
 
 @dataclass(frozen=True)
 class Call:
+    """A direct call. ``frame`` lists argument registers that may directly hold values
+    derived from the caller's stack pointer. These include ``r10`` and ``ymm0`` through ``ymm7``.
+    If ``STACK in call.forgets``, this list may miss ways the callee can reach the stack.
+    """
+
     at: str
     callee: str
     frame: tuple[str, ...]
@@ -155,7 +160,7 @@ class Call:
 
     @property
     def terms(self) -> tuple[Term, ...]:
-        return self.reached, *(var(name, 64) for name in self.frame)
+        return self.reached, *(var(name, 256 if name.startswith("ymm") else 64) for name in self.frame)
 
 
 class Calls(Protocol):
@@ -688,7 +693,9 @@ class _GuessedBytes:
         return self.all_unknown or bool(self.exceptions)
 
     def __len__(self) -> int:
-        return 2**64 - len(self.exceptions) if self.all_unknown else len(self.exceptions)
+        if self.all_unknown:
+            raise OverflowError("cannot count all 64-bit addresses")
+        return len(self.exceptions)
 
     def __contains__(self, address: int) -> bool:
         return self.all_unknown != (address in self.exceptions)

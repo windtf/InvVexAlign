@@ -45,7 +45,9 @@ optimized = lift(opt_path, opt_name, opt_abi, base=IMAGE_BASES[1], contract=cont
 
 For x86-64 System V code with a private stack, pass `calls=True` to `lift` or `lift_symbol`. Pass a handler that implements `model.machine.Calls` to each `Party` as `calls=handler`. By default the lifter refuses calls. You cannot save a function that contains a `Call` in a proof.
 
-Each call has its own block. In `symbolic(runner, path, call)`, read the registers before the call from `runner.after(path)[1].registers`. The names in `call.frame` identify argument registers that may hold an address in the caller's stack. Return a formula for each register in `call.results` and each memory region in `call.forgets`, keyed by name.
+Each call has its own block. In `symbolic(runner, path, call)`, read the registers before the call from `runner.after(path)[1].registers`. Return a formula for each register in `call.results` and each memory region in `call.forgets`, keyed by name.
+
+`call.frame` lists argument registers that may directly hold values derived from the caller's stack pointer. The lifter checks the usual integer argument registers, `r10`, and `ymm0` through `ymm7`. If `STACK in call.forgets`, the list may be incomplete. For example, the caller can pass a stack address in memory even when `call.frame` is empty.
 
 In `concrete(call, number)`, return an integer for each register in `call.results`. Calls in each run are numbered from zero. The block stores the return address. The handler leaves memory unchanged, and the run treats the contents of each region in `call.forgets` as uncertain.
 

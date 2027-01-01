@@ -26,8 +26,8 @@ from cle.backends.symbol import SymbolType
 from ..model.case import CaseError
 from ..model.contract import HISTORICAL, Contract
 from ..model.isa import FLAGS_AS_THEY_ARE, SYSV, Abi, place
-from ..model.machine import ENTRY, PUBLIC, STACK, Block, Call, Exit, Function, Refusal, Store, entry_block, note_on_constant
-from ..smt.terms import TRUE, Term, add, bv, sub, var, variables
+from ..model.machine import ENTRY, PUBLIC, STACK, Block, Call, Exit, Function, Load, Refusal, Store, entry_block, note_on_constant
+from ..smt.terms import TRUE, Term, bv, signed, sub, var, variables
 from . import instructions as listing
 from . import undecoded
 from .semantics import Effect, Refused, execute, location
@@ -44,6 +44,7 @@ LARGEST_TABLE = 4096
 _ARCHITECTURES = {"x86_64": "AMD64", "aarch64": "AARCH64"}
 #: Two of the kinds of ELF files.
 OBJECT_FILE, LIBRARY = 1, 3
+_CALL_ARGUMENTS = (*SYSV.arguments, "r10", *(f"ymm{i}" for i in range(8)))
 _CALLER_SAVED = ("rax", *SYSV.arguments, "r10", "r11", *(f"ymm{n}" for n in range(16)))
 _CLONES = (".isra", ".constprop", ".part", ".cold")
 
@@ -64,6 +65,8 @@ def lift_symbol(project: angr.Project, symbol: str, abi: Abi, contract: Contract
     A block begins wherever a branch leads, and also at each offset in ``cuts``. That changes
     how the function is written down, and not what it does.
     """
+    if calls and abi.isa != SYSV.isa:
+        raise CaseError("calls require x86-64 code")
     if calls and contract and contract.shared_stack:
         raise CaseError("calls require a private stack")
     return _Lifter(project, symbol, abi, contract or Contract(()), cuts, calls=calls).function()
@@ -133,7 +136,7 @@ class _Code:
 
 class _Lifter:
     def __init__(self, project: angr.Project, symbol: str, abi: Abi, contract: Contract, cuts: Iterable[int], *, calls: bool):
-        self.calls = calls and abi.isa == SYSV.isa
+        self.calls = calls
         self.project = project
         self.memory = contract.fixed
         self.historical = contract.profile == HISTORICAL
@@ -295,6 +298,9 @@ class _Lifter:
         callee = names.pop() if names else self.image.reverse_plt.get(target)
         if not callee or callee == self.symbol or any(suffix in callee for suffix in _CLONES):
             raise Refused("call", line.address)
+        addresses = {s.rebased_addr for s in self.image.symbols if s.name == callee and s.subtype == ELFSymbolType.STT_FUNC and not s.is_import}
+        if len(addresses) > 1:
+            raise Refused("call", line.address, "more than one function has this name")
         return _Code((line,), targets=(following,), callee=callee)
 
     def _nothing(self, line: listing.Instruction) -> pyvex.IRSB:
@@ -415,25 +421,55 @@ class _Lifter:
                     frames.setdefault(target, set()).update(after)
                     waiting.append(target)
 
-        backlink = add(var(self.abi.stack_pointer, 64), bv(8, 64))
+        registers = tuple(name for name in _CALL_ARGUMENTS if name in self.abi.registers)
         arguments = {}
         escapes = False
         for address, effect in effects.items():
             frame = frames[address]
             for event in effect.events:
                 if isinstance(event, Call):
-                    arguments[address] = tuple(name for name in SYSV.arguments if name in frame)
+                    arguments[address] = tuple(name for name in registers if name in frame)
                 elif isinstance(event, Store):
-                    if address == self.code.start and event.region == STACK and event.value is backlink:
-                        continue
                     escapes |= bool(variables(event.value).keys() & frame)
 
-        forgets = (PUBLIC, STACK) if escapes or any(arguments.values()) else (PUBLIC,)
+        if not arguments:
+            return
+        forget_stack = escapes or any(arguments.values()) or self._may_read_below_call_rsp(effects, addresses, arguments)
+        forgets = (PUBLIC, STACK) if forget_stack else (PUBLIC,)
         for address, frame in arguments.items():
             effect = effects[address]
             saved, call = effect.events
             assert isinstance(call, Call)
             effects[address] = replace(effect, events=(saved, replace(call, frame=frame, forgets=forgets)))
+
+    def _may_read_below_call_rsp(self, effects: dict[int, Effect], addresses: dict[str, int], calls: Collection[int]) -> bool:
+        sp = self.abi.stack_pointer
+        offsets = {self.code.start: 0}
+        waiting = [self.code.start]
+        while waiting:
+            address = waiting.pop()
+            for leave in effects[address].exits:
+                delta = _rsp_delta(leave.registers[sp], sp) if sp in leave.registers else 0
+                if delta is None:
+                    return True
+                target = addresses.get(leave.target)
+                if target is None:
+                    continue
+                offset = offsets[address] + delta
+                if target not in offsets:
+                    offsets[target] = offset
+                    waiting.append(target)
+                elif offsets[target] != offset:
+                    return True
+
+        max_call_rsp = max(offsets[address] for address in calls)
+        for address, effect in effects.items():
+            for event in effect.events:
+                if isinstance(event, Load) and event.region == STACK:
+                    delta = _rsp_delta(event.address, sp)
+                    if delta is None or offsets[address] + delta < max_call_rsp:
+                        return True
+        return False
 
     def _indices(self, block: _Code) -> dict[int, tuple[str, range]]:
         """The index registers that the contract makes a promise about, by the address of the instruction."""
@@ -494,6 +530,16 @@ class _Lifter:
         if value.op in ("bvadd", "ite"):
             return set().union(*(self._near(part, known) for part in value.args if part.sort == 64))
         return self._near(value.args[0], known) if value.op == "bvsub" else set()
+
+
+def _rsp_delta(term: Term, sp: str) -> int | None:
+    base = var(sp, 64)
+    if term is base:
+        return 0
+    if term.op in ("bvadd", "bvsub") and term.args[0] is base and term.args[1].is_const:
+        delta = signed(term.args[1].value, 64)
+        return delta if term.op == "bvadd" else -delta
+    return None
 
 
 def _ways_out(irsb: Any) -> Iterator[int]:

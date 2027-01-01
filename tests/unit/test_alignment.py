@@ -211,18 +211,19 @@ def test_a_run_that_no_edge_describes_is_noticed():
 
 
 @pytest.mark.parametrize(
-    ("left", "right", "parents"),
+    ("left", "right", "parents", "expected_pairs"),
     [
-        ([None, 0, 1], [None, 0, 1, 1], (None, 0, 1, 1)),
-        ([None, 0, 1, 1], [None, 0, 1], (None, 0, 1, 1)),
-        ([None, 0, 0], [None, 0, 0], (None, 0, 0)),
-        ([None], [None, None], (None, None)),
-        ([None], [], ()),
-        ([None, 0], [None], ()),
-        ([None, 0, 0], [None, 0, 0, 0], ()),
+        ([None, 0, 1], [None, 0, 1, 1], (None, 0, 1, 1), [(0, 0), (1, 1), (2, 2), (2, 3)]),
+        ([None, 0, 1, 1], [None, 0, 1], (None, 0, 1, 1), [(0, 0), (1, 1), (2, 2), (3, 2)]),
+        ([None, 0, 0], [None, 0, 0], (None, 0, 0), [(0, 0), (1, 1), (2, 2)]),
+        ([None], [None, None], (None, None), [(0, 0), (0, 1)]),
+        ([None, 0], [None, 0, None, 2], (None, 0, None, 2), [(0, 0), (1, 1), (0, 2), (1, 3)]),
+        ([None], [], (), []),
+        ([None, 0], [None], (), []),
+        ([None, 0, 0], [None, 0, 0, 0], (), []),
     ],
 )
-def test_loop_pairs_at_each_depth(monkeypatch, left, right, parents):
+def test_loop_pairs_at_each_depth(monkeypatch, left, right, parents, expected_pairs):
     def tree(shape):
         locations = [{str(n)} for n in range(len(shape))]
         for n, parent in reversed(list(enumerate(shape))):
@@ -233,6 +234,4 @@ def test_loop_pairs_at_each_depth(monkeypatch, left, right, parents):
     monkeypatch.setattr(loops, "loops", tree)
     pairs = list(loops.loop_by_loop(left, right))
     assert tuple(parent for _, _, parent in pairs) == parents
-    for n, (a, b, _) in enumerate(pairs):
-        assert a == {str(min(n, len(left) - 1))}
-        assert b == {str(min(n, len(right) - 1))}
+    assert [(a, b) for a, b, _ in pairs] == [({str(a)}, {str(b)}) for a, b in expected_pairs]

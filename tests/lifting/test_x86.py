@@ -2,6 +2,7 @@ import shutil
 import subprocess
 
 import pytest
+from building import ARM, BUILD
 from emulator import Emulator
 
 from invexalign.alignment.learn import live_registers
@@ -9,17 +10,22 @@ from invexalign.lifting.lift import IMAGE_BASES, lift, lift_symbol, open_binary
 from invexalign.model import traces
 from invexalign.model.case import CaseError
 from invexalign.model.contract import Contract, Party, Problem
-from invexalign.model.isa import SYSV
+from invexalign.model.isa import AAPCS64, SYSV
 from invexalign.model.machine import ENTRY, PUBLIC, RETURNED, STACK, Call, Exit, Function, Runner, Store, Unsupported, run
 from invexalign.smt.terms import HEAP, TRUE, HeapValue, bv, sub, var
 
 
-def assemble(folder, functions):
-    source = "".join(f".type {name}, @function\n{name}:\n{code}\n.size {name}, . - {name}\n" for name, code in functions.items())
-    clang = shutil.which("clang-18") or "clang"
-    linker = shutil.which("ld.lld-18") or "ld.lld"
-    subprocess.run([clang, "--target=x86_64-linux-gnu", "-x", "assembler", "-c", "-", "-o", "code.o"], input=source, cwd=folder, text=True, check=True)
-    subprocess.run([linker, "-shared", "code.o", "-o", "code.so"], cwd=folder, check=True)
+def assemble(folder, *units):
+    clang = shutil.which("clang-18") or shutil.which("clang")
+    linker = shutil.which("ld.lld-18") or shutil.which("ld.lld")
+    if not clang or not linker:
+        pytest.skip("clang/ld.lld required")
+    objects = []
+    for i, functions in enumerate(units):
+        source = "".join(f".type {name}, @function\n{name}:\n{code}\n.size {name}, . - {name}\n" for name, code in functions.items())
+        objects.append(f"code{i}.o")
+        subprocess.run([clang, "--target=x86_64-linux-gnu", "-x", "assembler", "-c", "-", "-o", objects[-1]], input=source, cwd=folder, text=True, check=True)
+    subprocess.run([linker, "-shared", *objects, "-o", "code.so"], cwd=folder, check=True)
     return folder / "code.so"
 
 
@@ -77,6 +83,20 @@ def callers(tmp_path_factory):
         "spill": "lea -16(%rsp),%rax; mov %rax,-24(%rsp); mov -24(%rsp),%rdi; call callee; ret",
         "bits": "mov %rsp,%rsi; or $1,%rsi; call callee; ret",
         "backlink": "sub $8,%rsp; lea 16(%rsp),%rax; mov %rax,(%rsp); call callee; add $8,%rsp; ret",
+        "seventh": "lea 8(%rsp),%rax; mov %rax,(%rsp); call callee; ret",
+        "reloaded_arg": "lea 8(%rsp),%rax; mov %rax,(%rsp); mov (%rsp),%rdi; sub $40,%rdi; call callee; ret",
+        "reloaded_public": "lea 8(%rsp),%rax; mov %rax,(%rsp); mov (%rsp),%rax; mov %rax,(%rdi); call callee; ret",
+        "entry_loop": "1: lea 8(%rsp),%rax; mov %rax,-16(%rsp); call callee; test %rax,%rax; jne 1b; ret",
+        "static_chain": "lea 8(%rsp),%r10; call callee; ret",
+        "vector": "movq %rsp,%xmm0; call callee; ret",
+        "red_zone": "mov %rdi,-16(%rsp); call callee; mov -16(%rsp),%rax; ret",
+        "deallocated": "sub $16,%rsp; mov %rdi,(%rsp); add $16,%rsp; call callee; mov -16(%rsp),%rax; ret",
+        "saved": "sub $16,%rsp; mov %rbx,(%rsp); call callee; mov (%rsp),%rax; add $16,%rsp; ret",
+        "write_only": "mov %rax,-16(%rsp); call callee; ret",
+        "indexed": "call callee; mov (%rsp,%rax),%rax; ret",
+        "dynamic": "sub %rax,%rsp; call callee; ret",
+        "join": "test %rax,%rax; je 1f; sub $16,%rsp; 1: call callee; ret",
+        "two_depths": "call callee; sub $16,%rsp; call callee; mov (%rsp),%rax; add $16,%rsp; ret",
         "other_offset": "lea 16(%rsp),%rax; mov %rax,-8(%rsp); call callee; ret",
         "public": "lea 8(%rsp),%rax; mov %rax,(%rdi); call callee; ret",
         "later": "call callee; lea 8(%rsp),%rax; mov %rax,-8(%rsp); ret",
@@ -107,6 +127,18 @@ def test_calls_are_opt_in(callers):
             assert default.unsupported == ("call at +0x0",)
     with pytest.raises(CaseError, match="private stack"):
         lift_symbol(project, "direct", SYSV, Contract((), shared_stack=True), calls=True)
+
+
+def test_calls_require_x86_64():
+    with pytest.raises(CaseError, match="x86-64"):
+        lift(BUILD / ARM / "bitflip.so", "flip_words", AAPCS64, calls=True)
+
+
+def test_same_name_at_different_addresses_is_refused(tmp_path):
+    binary = assemble(tmp_path, {"caller": "call helper; ret", "helper": "ret"}, {"helper": "ret"})
+    function = lift(binary, "caller", SYSV, calls=True)
+    assert function.unsupported == ("call at +0x0",)
+    assert function.refusals[0].detail == "more than one function has this name"
 
 
 @pytest.mark.parametrize(("name", "callee"), [("direct", "callee"), ("external", "other")])
@@ -140,7 +172,21 @@ def test_tail_jumps_and_undefined_flags_stay_refused(callers):
         ("argument", [("rdi",)], True),
         ("bits", [("rsi",)], True),
         ("spill", [()], True),
-        ("backlink", [()], False),
+        ("backlink", [()], True),
+        ("seventh", [()], True),
+        ("reloaded_arg", [()], True),
+        ("reloaded_public", [()], True),
+        ("entry_loop", [()], True),
+        ("static_chain", [("r10",)], True),
+        ("vector", [("ymm0",)], True),
+        ("red_zone", [()], True),
+        ("deallocated", [()], True),
+        ("saved", [()], False),
+        ("write_only", [()], False),
+        ("indexed", [()], True),
+        ("dynamic", [()], True),
+        ("join", [()], True),
+        ("two_depths", [(), ()], True),
         ("other_offset", [()], True),
         ("public", [()], True),
         ("later", [()], True),
@@ -156,6 +202,7 @@ def test_frame_escape_applies_to_every_call(callers, name, frames, escapes):
     live = live_registers(Party("L", function, SYSV, {}), Contract(()))
     for call in calls:
         assert set(call.frame) <= live[call.at]
+        assert call.terms == (TRUE, *(var(name, SYSV.registers[name]) for name in call.frame))
         assert call.forgets == ((PUBLIC, STACK) if escapes else (PUBLIC,))
 
 
