@@ -227,8 +227,10 @@ def test_a_saved_fault_is_found_again(saved, capsys):
     assert data["contrast"] == "the left function is stopped by SIGSEGV at +0x0 and the right one is stopped by SIGFPE at +0x7"
     again = rerun(bundle.read(folder), ("lifted", "unicorn", "native"), "fault.json")
     assert not again.problems and not again.doubt
+    assert again.open == ["no independent engine has recorded what the left function loads and stores"]
     assert main(["replay", str(folder / "fault.json"), "--native"]) == 0
-    assert capsys.readouterr().out.splitlines()[-1] == f"reproduced: {data['contrast']}"
+    tail = [f"reproduced: {data['contrast']}", *(f"still open: {line}" for line in again.open)]
+    assert capsys.readouterr().out.splitlines()[-len(tail) :] == tail
 
 
 def test_the_evidence_lists_every_load_up_to_the_fault(saved):
