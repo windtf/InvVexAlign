@@ -64,6 +64,8 @@ aligncheck explain runs/cross
 
 To check a saved proof, install Python and Bitwuzla. The optional Python packages in `lift` read binaries, those in `emulate` replay differences, and those in `dev` run the tests.
 
+To use these steps from Python without a case file, see [Using InvVexAlign as a library](docs/library.md).
+
 ## What the answers mean
 
 | Verdict | It means | Exit status |

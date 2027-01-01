@@ -14,7 +14,7 @@ from invexalign.model import case
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PROOFS = ["bitflip-cross"]
-PAGES = ["README.md", "docs/contracts.md", "docs/exceptions.md", "examples/bitflip-cross.md", "benchmarks/README.md"]
+PAGES = ["README.md", "docs/contracts.md", "docs/exceptions.md", "docs/library.md", "examples/bitflip-cross.md", "benchmarks/README.md"]
 FENCE = re.compile(r"^```(\w+)(?: from=(\S+))?\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 WORDS = {"seven": 7, "eight": 8, "nine": 9, "twelve": 12}
 
