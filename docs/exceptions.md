@@ -173,10 +173,10 @@ Capstone says which registers, flags and bytes of memory an instruction uses. VE
   * For `lzcnt`, in `instructions.py`.
   * It can go when Capstone says so.
 * **X35.** The flags depend on the count, and a count of zero leaves them alone. Capstone does not say so. `instructions.py` works the flags out from the count, as the manual does.
-  * For `rcl`, `rcr`, `rol`, `ror`, `sar`, `shl`, `shld`, `shr` and 1 more, in `instructions.py`.
+  * For `rcl`, `rcr`, `rol`, `ror`, `sal`, `sar`, `shl`, `shld`, `shr` and `shrd`, in `instructions.py`.
   * It can go when Capstone tells flags that may be set from those that are.
 * **X36.** It does not say that an older processor lacks the instruction. `instructions.py` adds the feature. The evidence names it, and a processor without it is not asked.
-  * For `lzcnt`, `pabsb`, `pabsd`, `pabsw`, `palignr`, `popcnt`, `vcvtpd2dq`, `vcvtpd2ps` and 78 more, in `instructions.py`.
+  * Examples in `instructions.py` include `lzcnt`, `movbe`, `pabsb`, `pabsd`, `pabsw`, `palignr`, `popcnt`, `vcvtpd2dq` and `vcvtpd2ps`.
   * It can go when Capstone names the feature for each of them.
 * **X37.** Capstone omits memory accesses for some instructions, including `clzero` and `enter`. The lifter rejects these instructions.
 * **X38.** It takes the first operand of a comparison for the result. A table in `instructions.py` corrects it.

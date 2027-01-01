@@ -10,9 +10,9 @@ Integer operations, on one number or on the lanes of a vector, mean what angr sa
 
 The numbers are those of the examples in ``docs/exceptions.md``.
 
-An operation that is in neither place is refused. Here are only those that some accepted
-instruction needs. ``tests/test_operations.py`` counts them, and ``tests/test_instructions.py``
-runs every instruction that uses one next to a processor or an emulator.
+The lifter refuses operations that neither this module nor angr supports.
+``tests/test_operations.py`` checks which operations the instruction samples use.
+``tests/test_instructions.py`` compares the results with a processor or an emulator.
 """
 
 from __future__ import annotations

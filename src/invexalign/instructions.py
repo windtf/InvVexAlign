@@ -84,7 +84,8 @@ _X86_REFUSED = frozenset(
     """
     call lcall ljmp retf retfq syscall sysenter sysexit sysret sysretq int int1 int3 into ud0 ud1 ud2 hlt
     cpuid rdtsc rdpmc rdmsr wrmsr clts getsec in out cli sti cld std lahf sahf enter loop loope loopne
-    pushf pushfd pushfq popf popfd popfq pdep pext xlatb pause wait emms vldmxcsr vstmxcsr
+    pushf pushfd pushfq popf popfd popfq pdep pext xlatb pause wait emms vldmxcsr vstmxcsr cldemote
+    dpps dppd vdpps vdppd
     """.split()
 )
 _X86_REFUSED_GROUPS = frozenset("call int iret privilege fpu mmx vm sgx rtm hle fsgsbase avx512 fma4 xop 3dnow".split())
@@ -94,7 +95,7 @@ _X86_OPCODE_EXTENSION = 0x38
 _X86_REFUSED_WIDTH = {"cmpxchg": 4, "bswap": 2}
 _X86_FLOAT_TO_INT = ("cvtss2si", "cvttss2si", "cvtsd2si", "cvttsd2si")
 _X86_STRINGS = frozenset((0x6C, 0x6D, 0x6E, 0x6F, 0xA4, 0xA5, 0xA6, 0xA7, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF))
-_X86_SHIFTS = ("shl", "shr", "sar", "rol", "ror", "rcl", "rcr", "shld", "shrd")
+_X86_SHIFTS = ("shl", "sal", "shr", "sar", "rol", "ror", "rcl", "rcr", "shld", "shrd")
 #: Their memory operand is only an address (X26).
 _X86_ADDRESS_ONLY = ("lea", "nop")
 #: What Capstone's account of memory leaves out (X21, X23) or has wrong (X22, X24, X25).
@@ -102,7 +103,7 @@ _X86_STACK = {"push": (0, 1), "pop": (1, 0), "call": (0, 1), "ret": (1, 0), "rep
 _X86_ACCESS = {
     **{"test": _READ, "vcvtpd2ps": _READ},
     **dict.fromkeys(("rol", "ror", "rcl", "rcr", "cmpxchg"), _READ | _WRITE),
-    **dict.fromkeys(("pextrb", "pextrw", "pextrd", "pextrq", "extractps", "stmxcsr"), _WRITE),
+    **dict.fromkeys(("pextrb", "pextrw", "pextrd", "pextrq", "extractps"), _WRITE),
 }
 _X86_SIZE = {"comisd": 8}
 #: These use only half of the 16 bytes that they read, and VEX reads only that half (X06).
@@ -175,7 +176,7 @@ def _x86_has_stray_prefix(instruction: Instruction) -> bool:
     whole = bytes(instruction.bytes)
     code = whole.lstrip(_X86_PREFIXES)
     prefixes = whole[: -len(code)]
-    if code[0] in _X86_REX and (code[1] in _X86_REX or code[1] in _X86_PREFIXES or code[1] in _X86_VEX):
+    if len(code) > 1 and code[0] in _X86_REX and (code[1] in _X86_ALL_PREFIXES or code[1] in _X86_VEX):
         return True
     if not prefixes:
         return False
@@ -232,7 +233,9 @@ def _x86_trap(instruction: Instruction) -> str | None:
         return name
     if any(instruction.group_name(group) in _X86_REFUSED_GROUPS for group in instruction.groups):
         return name
-    if name.startswith(("f", "prefetch", "movnt", "vmovnt", "maskmov", "vmaskmov")):
+    if name.startswith(("f", "prefetch", "movnt", "vmovnt", "maskmov", "vmaskmov", "vpmaskmov")):
+        return name
+    if name.startswith(("vcmpeq_uq", "vcmpeq_us", "vcmpneq_oq", "vcmpneq_os")):
         return name
     if name in _X86_REFUSED_WIDTH and instruction.operands[0].size == _X86_REFUSED_WIDTH[name]:
         return name
@@ -345,7 +348,7 @@ def _x86_shift_flags(name: str, target: Any, amount: Any) -> FlagUse:
     spoils = set() if rotates or through_carry else {"AF"}
     double = name in ("shld", "shrd")
     #: From this count on, the manual leaves more open.
-    enough = {"shl": bits, "shr": bits, "shld": bits + 1, "shrd": bits + 1}.get(name, 64)
+    enough = {"shl": bits, "sal": bits, "shr": bits, "shld": bits + 1, "shrd": bits + 1}.get(name, 64)
     if amount.type != _IMMEDIATE:
         # A count of zero changes nothing, so no flag is certain to be set.
         lost = set() if enough > 31 else changed if double else {"CF"}
@@ -596,7 +599,7 @@ _NO_FEATURE = frozenset("jump call ret int privilege branch_relative mode64 not6
 #: The manual's name for what Capstone calls otherwise.
 _FEATURES = {"sse41": "SSE4.1", "sse42": "SSE4.2", "bmi": "BMI1"}
 #: What Capstone does not say (X36).
-_X86_UNSAID = {"popcnt": "POPCNT", "lzcnt": "LZCNT", **dict.fromkeys(("palignr", "pabsb", "pabsw", "pabsd"), "SSSE3")}
+_X86_UNSAID = {"popcnt": "POPCNT", "lzcnt": "LZCNT", "movbe": "MOVBE", **dict.fromkeys(("palignr", "pabsb", "pabsw", "pabsd"), "SSSE3")}
 
 
 def features(isa: str, instruction: Instruction) -> set[str]:

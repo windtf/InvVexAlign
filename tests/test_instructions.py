@@ -443,12 +443,36 @@ def test_it_says_why_it_refuses(bench, sample):
         ("wrpkru", "0f01ef"),
         ("ldmxcsr", "0fae17"),
         ("vaddps", "62f17c0858c1"),
+        ("vcmpeq_uqps", "c4e178c2c108"),
+        ("vcmpneq_oqps", "c4e178c2c10c"),
+        ("vcmpeq_uspd", "c4e179c2c118"),
+        ("vcmpneq_ossd", "c4e17bc2c11c"),
+        ("dpps", "660f3a40c1f1"),
+        ("dppd", "660f3a41c131"),
+        ("vdpps", "c4e37940c1f1"),
+        ("vdppd", "c4e37941c131"),
+        ("cldemote", "0f1c07"),
+        ("vpmaskmovd", "c4e2718c07"),
     ],
 )
 def test_unsupported_x86_instructions_are_refused(name, code):
     [line] = archinfo.ArchAMD64().capstone.disasm(bytes.fromhex(code), 0)
     assert line.mnemonic == name
     assert listing.refusal("x86_64", line) == name.replace(" ", "-")
+
+
+@pytest.mark.parametrize(("name", "code"), [("sal", "c1f002 d3f0 c0f008"), ("shl", "c1e002 d3e0 c0e008")])
+def test_left_shift_flags_depend_on_the_count(name, code):
+    two, variable, full_width = archinfo.ArchAMD64().capstone.disasm(bytes.fromhex(code), 0)
+    assert two.mnemonic == variable.mnemonic == full_width.mnemonic == name
+    assert "OF" in listing.flag_use("x86_64", two).spoils
+    assert not listing.flag_use("x86_64", variable).sets
+    assert "CF" in listing.flag_use("x86_64", full_width).spoils
+
+
+def test_movbe_requires_the_movbe_feature():
+    [line] = archinfo.ArchAMD64().capstone.disasm(bytes.fromhex("0f38f007"), 0)
+    assert listing.features("x86_64", line) == {"MOVBE"}
 
 
 @pytest.mark.parametrize(
