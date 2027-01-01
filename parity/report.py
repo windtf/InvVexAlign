@@ -12,10 +12,11 @@ is called pending. It is not a failure, and never counts as one.
 
 Which attempts of today's tool count is not for this program to say. ``candidate.standing``
 says it, and gives the reason for each one that does not. ``run --pending`` asks the same
-question, so it runs exactly the comparisons that are unsettled here. It judges every packed
-file again, so writing this page takes a few seconds for each run. What an earlier check has
-written down is only compared with that. If the two do not agree, the page says so and has the
-new answer, and the exit status is 1.
+question, so it runs exactly the comparisons that are unsettled here. For the current series it
+judges every packed file again, so writing this page takes a few seconds for each run. What an
+earlier check has written down is only compared with that. If the two do not agree, the page
+says so and has the new answer, and the exit status is 1. Closed historical series are read from
+their validated records for today's rules unless ``--recheck-archive`` is passed.
 
 The tables speak of the current series alone. Runs of earlier versions of the tool have a
 section of their own, with what each one said then and what a check by today's rules found.
@@ -198,6 +199,10 @@ def _archived_standing(name: str) -> dict | None:
     record = candidate.record_of(name, past.frozen)
     if not past.closed or not past.inventory or past.problems or record.problems:
         return None
+    if set(record.rows) != set(past.entries) or (record.table or {}).get("problems"):
+        return None
+    if any(one not in record.rows for one in (record.table or {}).get("checked", ())):
+        return None
     every = candidate.series.entries(past.frozen)
     mine = list(past.entries.values())
     rows, answers = [], {}
@@ -207,9 +212,11 @@ def _archived_standing(name: str) -> dict | None:
             return None
         validated = record.rows.get(entry.attempt)
         pack = row.get("pack") or {}
-        if validated is None or validated.get("pack sha256") != pack.get("sha256"):
+        if validated is None or validated.get("pack sha256") != pack.get("sha256") or validated.get("comparison") != entry.comparison:
             return None
         answer = dict(validated["answer"])
+        if "state" not in answer:
+            return None
         budget = entry.budget or ""
         rows.append(
             {
@@ -538,8 +545,8 @@ def _archive(found: dict) -> list[str]:
         "## Runs of earlier versions",
         "",
         "These runs belong to earlier series. Since then the tool or its plan has changed. They stay as they were, and none counts in the tables above. *It",
-        "said* is only what the run itself put on record on that day. *Today's check* comes from two new processes with today's rules, which started from the",
-        "packed file when this page was written.",
+        "said* is only what the run itself put on record on that day. *Today's check* comes from the recorded check under today's rules (re-verified from the",
+        "packed files with `--recheck-archive` or `make parity-recheck`).",
         "",
     ]
     for one in found["archive"]:
@@ -596,12 +603,15 @@ def main() -> int:
     parser.add_argument("--recheck-archive", action="store_true", help="also unpack and re-solve every archived historical series")
     options = parser.parse_args()
     candidate.AT_ONCE = options.at_once
+    previous = RECHECK_ARCHIVE
     RECHECK_ARCHIVE = options.recheck_archive
     try:
         written = texts()
     except NotRecorded as problem:
         print(f"report: nothing was {'compared' if options.check else 'written'}. {problem}", file=sys.stderr)
         return 1
+    finally:
+        RECHECK_ARCHIVE = previous
     found = json.loads(written[DATA])
     problems = [problem for one in (found["now"], *found["archive"]) for problem in one["problems"]]
     if away := [run["attempt"] for one in (found, *found["archive"]) for run in one["runs"] if run["state"] == candidate.UNAVAILABLE]:

@@ -330,4 +330,15 @@ def test_a_stale_file_is_noticed(tmp_path, monkeypatch):
 
 def test_the_report_is_up_to_date():
     """This judges every published run once more, so it takes minutes."""
-    assert report.stale() == []
+    import difflib
+
+    written = report.texts()
+    old = report.stale(written)
+    if old:
+        found = json.loads(written[report.DATA])
+        details = [f"now.problems={found['now']['problems'][:5]}"]
+        for path, text in written.items():
+            if not path.exists() or path.read_text() != text:
+                diff = list(difflib.unified_diff((path.read_text() if path.exists() else "").splitlines(), text.splitlines(), n=1))
+                details.append(f"--- {path.name} ---\n" + "\n".join(diff[:30]))
+        pytest.fail(f"stale report files {old}:\n" + "\n".join(details))

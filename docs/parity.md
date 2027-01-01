@@ -247,8 +247,8 @@ Mistakes that were found and confirmed on both programs: `s000-gcc-wrong-lane`, 
 ## Runs of earlier versions
 
 These runs belong to earlier series. Since then the tool or its plan has changed. They stay as they were, and none counts in the tables above. *It
-said* is only what the run itself put on record on that day. *Today's check* comes from two new processes with today's rules, which started from the
-packed file when this page was written.
+said* is only what the run itself put on record on that day. *Today's check* comes from the recorded check under today's rules (re-verified from the
+packed files with `--recheck-archive` or `make parity-recheck`).
 
 **`m3`**, run by commit d9bf3bb2a977, published in 61b8c05b7389. Checked again on 2026-12-31 by commit ef4a3e41fe3c, with the rules a2d43acdfcdb.
 

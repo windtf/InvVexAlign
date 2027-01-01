@@ -375,3 +375,14 @@ def test_a_kernel_that_stops_answering(started, monkeypatch):
 def test_code_for_another_processor_has_no_list():
     with pytest.raises(Untraceable, match="nothing here watches aarch64 code while it runs"):
         follow("aarch64", [], {}, P, Q)
+
+
+def test_amd_half_watch_checks_byte_seven_on_amd_only(monkeypatch):
+    access = [(False, 0x1000, 16)]
+    monkeypatch.setattr(tracing, "_is_amd", lambda: True)
+    amd = tracing._questions(access, "psrlw")
+    assert (0x1007, tracing._TOUCH, True) in amd and (0x100F, tracing._TOUCH, True) not in amd
+    assert (0xFFF, tracing._TOUCH, False) in amd and (0x1010, tracing._TOUCH, False) in amd
+    monkeypatch.setattr(tracing, "_is_amd", lambda: False)
+    intel = tracing._questions(access, "psrlw")
+    assert (0x100F, tracing._TOUCH, True) in intel and (0x1007, tracing._TOUCH, True) not in intel

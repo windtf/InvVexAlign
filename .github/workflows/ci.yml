@@ -100,8 +100,10 @@ jobs:
           sudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user
       - name: Install the pinned packages and Bitwuzla
         run: make setup
-      - name: Forensic and report suite
-        run: .venv/bin/python -m pytest -n auto --dist loadgroup -m "report or (forensic and not instructions and not slow)"
+      - name: Forensic suite
+        run: .venv/bin/python -m pytest -n auto --dist loadgroup -m "forensic and not instructions and not slow and not report"
+      - name: Parity report check
+        run: .venv/bin/python -m pytest -m "report"
 
   recheck:
     # A fresh machine with nothing but Python's standard library and Bitwuzla.
