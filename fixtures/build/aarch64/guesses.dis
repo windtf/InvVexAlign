@@ -1,0 +1,7 @@
+guesses.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+000000000001021c <no>:
+   1021c:      	mov	w0, #0x0                // =0
+   10220:      	ret

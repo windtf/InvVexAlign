@@ -12,7 +12,6 @@ import re
 from collections import Counter
 
 import candidate
-import contracts
 import history
 import pytest
 import series
@@ -123,7 +122,7 @@ def test_it_has_run_for_the_record_like_all_others():
     standing = candidate.standing(only=["s351-gcc"])
     frozen, ledger = series.frozen(standing["series"]), history.gather(standing["series"]).ledger
     runs = {row["comparison"]: row for row in ledger["attempts"]}
-    assert len(ledger["attempts"]) == len(runs) == len(contracts.names()) + len(contracts.variants())
+    assert len(ledger["attempts"]) == len(runs) and runs.keys() == series.entries(frozen).keys()
     # The first budget of the plan was enough each time, and no comparison has a budget or a command of its own.
     assert {row["budget"] for row in runs.values()} == {frozen["plan"]["order"][0]}
     assert not {"budget", "command", "limits"} & {key for entry in frozen["comparisons"].values() for key in entry}

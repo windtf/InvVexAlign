@@ -12,10 +12,11 @@ is called pending. It is not a failure, and never counts as one.
 
 Which attempts of today's tool count is not for this program to say. ``candidate.standing``
 says it, and gives the reason for each one that does not. ``run --pending`` asks the same
-question, so it runs exactly the comparisons that are unsettled here. It judges every packed
-file again, so writing this page takes a few seconds for each run. What an earlier check has
-written down is only compared with that. If the two do not agree, the page says so and has the
-new answer, and the exit status is 1.
+question, so it runs exactly the comparisons that are unsettled here. For the current series it
+judges every packed file again, so writing this page takes a few seconds for each run. What an
+earlier check has written down is only compared with that. If the two do not agree, the page
+says so and has the new answer, and the exit status is 1. Closed historical series are read from
+their validated records for today's rules unless ``--recheck-archive`` is passed.
 
 The tables speak of the current series alone. Runs of earlier versions of the tool have a
 section of their own, with what each one said then and what a check by today's rules found.
@@ -37,6 +38,7 @@ import checker
 import contracts
 import erratum
 
+import cases
 from invexalign.bundle import SAFETY, TERMINATION
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -181,9 +183,65 @@ def series_now() -> dict:
     if name in candidate.series.names():
         return _complete(candidate.standing(name))
     empty = {"counts": None, "why": "no attempt", "excluded": {}}
-    names = (*contracts.names(), *contracts.variants())
+    names = (*contracts.names(), *contracts.variants(), *cases.FURTHER)
     head = {"series": name, "requested": candidate.series.members(candidate.PLAN["requested"]), "published in": None, "checked by": None}
     return {**head, "problems": [f"the series {name} is not frozen yet"], "attempts": [], "decisions": dict.fromkeys(names, empty)}
+
+
+RECHECK_ARCHIVE = False
+
+
+def _archived_standing(name: str) -> dict | None:
+    """Verify pins, ledger, and validated record for a closed archived series without re-solving every bundle."""
+    if RECHECK_ARCHIVE:
+        return None
+    past = candidate.history.gather(name)
+    record = candidate.record_of(name, past.frozen)
+    if not past.closed or not past.inventory or past.problems or record.problems:
+        return None
+    if set(record.rows) != set(past.entries) or (record.table or {}).get("problems"):
+        return None
+    if any(one not in record.rows for one in (record.table or {}).get("checked", ())):
+        return None
+    every = candidate.series.entries(past.frozen)
+    mine = list(past.entries.values())
+    rows, answers = [], {}
+    for entry in mine:
+        row = entry.row
+        if row is None or entry.problems or row["state"] == candidate.LOST:
+            return None
+        validated = record.rows.get(entry.attempt)
+        pack = row.get("pack") or {}
+        if validated is None or validated.get("pack sha256") != pack.get("sha256") or validated.get("comparison") != entry.comparison:
+            return None
+        answer = dict(validated["answer"])
+        if "state" not in answer:
+            return None
+        budget = entry.budget or ""
+        rows.append(
+            {
+                "attempt": entry.attempt,
+                "comparison": entry.comparison,
+                "budget": budget,
+                **candidate._record(entry),
+                **answer,
+                "checked": validated["checked"],
+            }
+        )
+        answers.setdefault(entry.comparison, []).append((entry.attempt, budget, candidate._with_the_past(answer, entry, record)))
+    stale = candidate._stale(name, past)
+    decisions = {one: candidate.decision(one, past.frozen, answers.get(one, [])) for one in every}
+    if stale:
+        decisions = {one: {**row, "counts": None, "why": stale} for one, row in decisions.items()}
+    return {
+        "series": name,
+        "requested": past.requested,
+        "published in": past.inventory["ledger"]["commit"],
+        "checked by": record.checkers(),
+        "problems": [stale] if stale else [],
+        "attempts": rows,
+        "decisions": decisions,
+    }
 
 
 def archive() -> list[dict]:
@@ -192,7 +250,7 @@ def archive() -> list[dict]:
     for name in candidate.history.names():
         if name == candidate.PLAN["series"]:
             continue
-        standing = _complete(candidate.standing(name))
+        standing = _archived_standing(name) or _complete(candidate.standing(name))
         runs = [{**_run(row, standing["decisions"].get(row["comparison"])), "its run said": row.get("its run said")} for row in standing["attempts"]]
         head = {key: standing[key] for key in ("series", "requested", "published in", "checked by", "problems")}
         found.append({**head, "settled": sorted(n for n, row in standing["decisions"].items() if row["counts"]), "runs": runs})
@@ -203,7 +261,7 @@ def data() -> dict:
     ledger, standing = checker.ledger(), series_now()
     found, counts = rows(ledger, standing), ledger["summary"]
     return {
-        "schema": 6,
+        "schema": 7,
         "contracts": contracts.contract("s000-gcc").version,
         "now": {
             **{key: standing[key] for key in ("series", "requested", "published in", "checked by", "problems")},
@@ -211,13 +269,14 @@ def data() -> dict:
             "proved": [row["id"] for row in found if proved(row, "now")],
             # Nobody has run these.
             "pending": [row["id"] for row in found if row["now"] == NOT_RUN],
-            # `candidate.py run --pending` would run these. It is every comparison and every variant that has no run that counts.
+            # `candidate.py run --pending` would run these: every comparison, every variant and every further case that has no run that counts.
             "unsettled": [name for name, row in standing["decisions"].items() if row["counts"] is None],
             "besides": {claim: _besides(found, claim) for claim in BESIDES},
             "abstract": {row["id"]: kept for row in found if proved(row, "now") and (kept := row["now"]["abstract operations"])},
         },
         "archive": archive(),
         "variants": {name: _today(name, standing) for name in contracts.variants()},
+        "further": {name: {"for": row["for"], "needs": row["verdict"], "now": _today(name, standing)} for name, row in cases.FURTHER.items()},
         "runs": [_run(row, standing["decisions"].get(row["comparison"])) for row in standing["attempts"]],
         "before": {
             "proved": [row["id"] for row in found if proved(row, "before")],
@@ -279,7 +338,7 @@ def _shown(run: dict) -> str:
         return "not run yet"
     if not run["counts"]:
         return f"does not count: {run['why not']}"
-    answer = {candidate.EQUIVALENT: "proved", candidate.DIFFERENT: "different"}[run["verdict"]]
+    answer = {candidate.EQUIVALENT: "proved", candidate.DIFFERENT: "different", candidate.UNKNOWN: "unknown, as it should be"}[run["verdict"]]
     return f"{answer}, {_time(run['used']['wall seconds'])}"
 
 
@@ -356,6 +415,7 @@ def page(found: dict) -> str:
         "",
         "\\* one of the authors' 20 public comparisons.",
         "",
+        *_further(found["further"]),
         *_runs(found),
         "## What the archived logs show",
         "",
@@ -428,6 +488,22 @@ def _older_contracts(launches: list[dict]) -> list[str]:
     return lines
 
 
+def _further(found: dict) -> list[str]:
+    """The comparisons beyond the 59, with the answer that each one needs."""
+    good = sum(row["now"] != NOT_RUN and row["now"]["counts"] for row in found.values())
+    lines = [
+        "## Beyond the 59",
+        "",
+        f"These {len(found)} comparisons are not in the paper, so none of them counts as one of the 59. {good} of them have a run with the right answer.",
+        "[further.toml](../parity/further.toml) says what each one is for and which answer it needs. The tool sees neither. Where a function can read",
+        "outside its memory, `UNKNOWN` is right. Then the run has to give that as its reason, and the tool has to say it again to the judge.",
+        "",
+        "| Comparison | For | It needs | Now |",
+        "| --- | --- | --- | --- |",
+    ]
+    return [*lines, *(f"| {name} | {', '.join(row['for'])} | `{row['needs']}` | {_shown(row['now'])} |" for name, row in found.items()), ""]
+
+
 def _runs(found: dict) -> list[str]:
     """Every attempt of today's tool, with the exact names of those that count, and a reason for each of the others."""
     lines = [
@@ -448,8 +524,9 @@ def _runs(found: dict) -> list[str]:
     for run in found["runs"]:
         seconds = f"{run['used']['wall seconds']:.0f} s" if "used" in run else ""
         lines.append(f"| `{run['attempt']}` | {run.get('verdict', run['state'])} | {run.get('obligations', '')} | {seconds} | {run['why not'] or 'yes'} |")
-    wrong = [f"`{name}`" for name, row in found["variants"].items() if row != NOT_RUN and row["counts"] and row["verdict"] == candidate.DIFFERENT]
-    proofs = [f"`{name}`" for name in (*found["now"]["proved"], *(n for n, row in found["variants"].items() if row != NOT_RUN and proved({"now": row}, "now")))]
+    others = found["variants"] | {name: row["now"] for name, row in found["further"].items()}
+    wrong = [f"`{name}`" for name, row in others.items() if row != NOT_RUN and row["counts"] and row["verdict"] == candidate.DIFFERENT]
+    proofs = [f"`{name}`" for name in (*found["now"]["proved"], *(n for n, row in others.items() if row != NOT_RUN and proved({"now": row}, "now")))]
     return [
         *lines,
         "",
@@ -468,8 +545,8 @@ def _archive(found: dict) -> list[str]:
         "## Runs of earlier versions",
         "",
         "These runs belong to earlier series. Since then the tool or its plan has changed. They stay as they were, and none counts in the tables above. *It",
-        "said* is only what the run itself put on record on that day. *Today's check* comes from two new processes with today's rules, which started from the",
-        "packed file when this page was written.",
+        "said* is only what the run itself put on record on that day. *Today's check* comes from the recorded check under today's rules (re-verified from the",
+        "packed files with `--recheck-archive` or `make parity-recheck`).",
         "",
     ]
     for one in found["archive"]:
@@ -519,16 +596,22 @@ def stale(written: dict[pathlib.Path, str] | None = None) -> list[str]:
 
 
 def main() -> int:
+    global RECHECK_ARCHIVE
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--at-once", type=int, default=candidate.AT_ONCE, metavar="N", help="judge this many runs at a time")
+    parser.add_argument("--recheck-archive", action="store_true", help="also unpack and re-solve every archived historical series")
     options = parser.parse_args()
     candidate.AT_ONCE = options.at_once
+    previous = RECHECK_ARCHIVE
+    RECHECK_ARCHIVE = options.recheck_archive
     try:
         written = texts()
     except NotRecorded as problem:
         print(f"report: nothing was {'compared' if options.check else 'written'}. {problem}", file=sys.stderr)
         return 1
+    finally:
+        RECHECK_ARCHIVE = previous
     found = json.loads(written[DATA])
     problems = [problem for one in (found["now"], *found["archive"]) for problem in one["problems"]]
     if away := [run["attempt"] for one in (found, *found["archive"]) for run in one["runs"] if run["state"] == candidate.UNAVAILABLE]:

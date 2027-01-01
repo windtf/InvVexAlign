@@ -14,6 +14,10 @@ A saved difference is run again as well, and so is a fault that ended only one o
 runs. Without an engine that reads the machine code by itself they stay unconfirmed, and the
 report says so.
 
+A proof takes the code and its constants for what the file says. Under a historical contract, a function
+may still write there, and the proof is about another program then. So the solver has to rule that out for each
+store, also if the evidence is from before anybody asked. The tests of the case run again as well.
+
 Evidence of an older version is judged by today's rules. If one of them asks for something
 that nobody asked when the evidence was written, the checker asks now, and says so.
 """
@@ -33,12 +37,13 @@ from .case import Case, CaseError
 from .confirm import SIDES, Replay
 from .contract import HISTORICAL
 from .graph import graph_checks
-from .machine import Function
+from .machine import PUBLIC, UNSUPPORTED, Function, Store
 from .outcome import DIFFERENT, EQUIVALENT, UNDECIDED, Checked, Proof
 from .replay import rerun
 from .rules import EQUIVALENCE, Obligation, Rules, claim_of
 from .smtlib import SyntaxProblem, read_script
 from .solver import SAT, UNSAT, Answer, Budget, Solver, in_parallel
+from .traces import observe, plan_samples
 
 
 @dataclass
@@ -63,13 +68,16 @@ class Report:
     pinned: bool = False
     #: Why a difference is not confirmed here, if it is not.
     doubt: str = ""
-    #: What evidence is still missing for a difference that is confirmed.
+    #: What evidence is still missing for a difference that is confirmed, and other inputs on which an engine saw something else.
     open: list[str] = field(default_factory=list)
+    #: Other inputs on which the functions differ, and that no engine could run. They speak neither for the verdict nor against it.
+    unseen: list[str] = field(default_factory=list)
     #: What each engine did with the input of a difference.
     replays: list[Replay] = field(default_factory=list)
     #: How a fault ended the two runs differently, if the bundle has such a finding, and the same three things about it.
     contrast: str = ""
     contrast_doubt: str = ""
+    contrast_unseen: bool = False
     contrast_open: list[str] = field(default_factory=list)
     contrast_replays: list[Replay] = field(default_factory=list)
     #: The size of the graph that a proof rests on, and what is wrong with it.
@@ -104,12 +112,14 @@ class Report:
             "lifted again": self.regenerated,
             "doubt": self.doubt,
             "open": self.open,
+            "not run": self.unseen,
             "replays": _told(self.replays),
             **({"signal contrast": self._contrast()} if self.contrast else {}),
         }
 
     def _contrast(self) -> dict:
-        return {"what": self.contrast, "doubt": self.contrast_doubt, "open": self.contrast_open, "replays": _told(self.contrast_replays)}
+        said = {"what": self.contrast, "doubt": self.contrast_doubt, "not run": self.contrast_unseen, "open": self.contrast_open}
+        return {**said, "replays": _told(self.contrast_replays)}
 
 
 def _told(replays: Sequence[Replay]) -> list[dict]:
@@ -120,9 +130,14 @@ def _told(replays: Sequence[Replay]) -> list[dict]:
 Lifter = Callable[[Bundle, str], Function]
 
 
+FIRST_SCHEMA_THAT_ASKS_ABOUT_OWN_CODE = 6
+
+
 def newer(schema: int, obligation: Obligation, profile: str) -> bool:
     """Whether the rules asked this otherwise, or not at all, when evidence of some version was written."""
     if schema == 1 and obligation.id == "entry-output":
+        return True
+    if schema < FIRST_SCHEMA_THAT_ASKS_ABOUT_OWN_CODE and obligation.kind == "code":
         return True
     # Since version 3, a historical contract allows a fault if it stops both functions alike. That nothing faults is another question.
     return schema < 3 and profile == HISTORICAL and obligation.kind in ("fault", "trap")
@@ -166,6 +181,8 @@ def recheck(
         _proof(bundle, ask, report)
     else:
         _listing(bundle, ask, report)
+    if report.verdict == EQUIVALENT and not report.problems:
+        report.problems += _overwritten(bundle, case or bundle.case, pinned=case is not None)
     if report.verdict == DIFFERENT and COUNTEREXAMPLE not in bundle.examples:
         report.problems.append("the verdict is DIFFERENT, but there is no counterexample")
     for name in bundle.examples:
@@ -175,8 +192,32 @@ def recheck(
     return report
 
 
+def _overwritten(bundle: Bundle, case: Case, pinned: bool) -> Iterator[str]:
+    """The first test in which a function writes over its own code or constants, if there is one.
+
+    A strict contract keeps every store away from there, and the proof shows it. A historical one says nothing about it.
+    So the tests of the case run again, one after another, until each store of the two functions has had its turn.
+    """
+    if case.contract.profile != HISTORICAL:
+        return
+    problem = bundle.problem
+    waiting = {(p.label, e.at) for p in problem.parties for b in p.function.blocks.values() for e in b.events if isinstance(e, Store) and e.region == PUBLIC}
+    # Some cases take entry states from a file. Whoever has only the bundle does not have that file.
+    plan = case.tests if pinned else replace(case.tests, states=None)
+    for sample in plan_samples(problem, plan) if waiting else ():
+        if not waiting:
+            return
+        if (pair := observe(problem, sample, plan.limit)) is None:
+            continue
+        for party, trace in zip(problem.parties, (pair.left, pair.right), strict=True):
+            if trace.status == UNSUPPORTED:
+                yield f"the proof is about the code in the file, and in the test {sample.id} {party.function.symbol} runs into a {trace.detail}"
+                return
+            waiting -= {(party.label, touch.at) for touch in trace.touches if touch.writes}
+
+
 def _example(bundle: Bundle, name: str, engines: Sequence[str], report: Report) -> None:
-    """Run an input again on which the lifted functions differ. The verdict rests on one at most, and all the others stay open."""
+    """Run an input again on which the lifted functions differ. The verdict rests on one at most, and the others stay on record."""
     decides = (report.verdict, name) == (DIFFERENT, COUNTEREXAMPLE)
     try:
         again = rerun(bundle, engines, name)
@@ -189,7 +230,7 @@ def _example(bundle: Bundle, name: str, engines: Sequence[str], report: Report) 
         report.open = [*again.open, *report.open]
     else:
         doubt = again.doubt or "nobody had confirmed it then"
-        report.open.append(f"{aside(again.saved['test'], again.saved.get('contrast', ''), doubt)} ({name})")
+        (report.unseen if again.unseen else report.open).append(f"{aside(again.saved['test'], again.saved.get('contrast', ''), doubt)} ({name})")
 
 
 def _contrast(bundle: Bundle, engines: Sequence[str], report: Report) -> None:
@@ -200,7 +241,7 @@ def _contrast(bundle: Bundle, engines: Sequence[str], report: Report) -> None:
         report.problems.append(str(problem))
         return
     report.problems += (f"{FAULT}: {problem}" for problem in again.problems)
-    report.contrast, report.contrast_doubt = again.saved["contrast"], again.doubt
+    report.contrast, report.contrast_doubt, report.contrast_unseen = again.saved["contrast"], again.doubt, again.unseen
     report.contrast_open, report.contrast_replays = again.open, again.replays
 
 
@@ -240,7 +281,11 @@ def _regenerate(bundle: Bundle, lifter: Lifter, report: Report) -> Bundle:
     """
     functions = []
     for side, party in zip(SIDES, bundle.problem.parties, strict=True):
-        fresh, saved = lifter(bundle, side), party.function
+        try:
+            fresh, saved = lifter(bundle, side), party.function
+        except CaseError as problem:  # The binary belongs to the evidence, and it has gone, or it has no such function.
+            report.problems.append(f"nobody can lift the {side} binary again: {problem}")
+            return bundle
         if bundle.result["schema"] == 1:
             saved = replace(saved, code=saved.code or fresh.code, constants=fresh.constants, refusals=fresh.refusals, features=fresh.features)
         if where := _changed(saved, fresh):
@@ -255,8 +300,9 @@ def _changed(saved: Function, fresh: Function) -> str:
     ours, theirs = saved.to_json(), fresh.to_json()
     if ours == theirs:
         return ""
-    if parts := [name for name in dict.fromkeys((*ours, *theirs)) if name != "blocks" and ours.get(name) != theirs.get(name)]:
-        return f"another {parts[0]}"
+    # What is refused comes first, because then the other parts differ as well.
+    if parts := [name for name in dict.fromkeys(("refused", *ours, *theirs)) if name != "blocks" and ours.get(name) != theirs.get(name)]:
+        return f"another {'list of refused instructions' if parts[0] == 'refused' else parts[0]}"
     if gone := sorted(ours["blocks"].keys() ^ theirs["blocks"].keys()):
         return f"the block {gone[0]} is only in one of the two"
     name = next(name for name, block in ours["blocks"].items() if block != theirs["blocks"][name])
@@ -423,6 +469,8 @@ def _result(bundle: Bundle, reported: Proof, report: Report) -> Iterator[str]:
         return
     said = json.loads(json.dumps(subject(bundle.case, bundle.problem)))
     keys = dict.fromkeys((*said, "further assumptions of the claims about memory"))
+    if result["schema"] < 5:  # there, only a sentence among the assumptions says it
+        del keys["abstract operations"]
     if result["schema"] == 2:  # the same goes for its assumptions, and it says nothing about help
         keys = {key: None for key in keys if "assumptions" not in key and key != "assistance"}
     for key in keys:

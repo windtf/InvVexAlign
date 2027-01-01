@@ -2,6 +2,19 @@
 
 The table in the [README](../README.md#write-your-own-case) has the settings that most cases need. This page has the others. All of them need `schema = 2`, and most came with the comparison with the PLDI 2019 checker, which can state claims that no C function would make.
 
+## Programs in other files
+
+A case file names an ELF file and a function in it. If all you have is assembly text, an object file or raw machine code, an assembler and a linker make an ELF file of it:
+
+```sh
+clang --target=x86_64-linux-gnu -c -o code.o code.s        # assembly text
+ld.lld -shared -o code.so code.o                           # an object file
+
+printf '.globl f\n.type f, %%function\nf: .incbin "code.bin"\n.size f, . - f\n' > code.s        # raw machine code
+```
+
+The digest in the case file then pins the exact bytes that a proof is about.
+
 ## Where inputs and results are
 
 A function takes each input from the place that its side of the case names, and leaves each result in such a place. That can be any register, a part of one, or a condition flag:
@@ -35,13 +48,73 @@ A caller expects some registers back as they were, such as `rbx`. A result in on
 "P points to a zero" = "(= (select memory P) #x00)"
 ```
 
-Under the historical profile, a term can also use what only one of the functions starts with, such as `L.rbx` or `R.stack`.
+Under the historical profile, a term can also use what only one of the functions starts with, such as `L.rbx`, `R.ecx`, `L.cf` or `R.stack`.
+
+`contract.must_admit` has terms of the same kind, for inputs that the conditions must not rule out.
+
+## Memory without a length
+
+A function that looks for the zero at the end of a string is not told how long the string is. The contract still has to say which bytes may be read, or no proof could show that every load is allowed. `contract.unseen` names the inputs that only the contract speaks about, and that neither function gets:
+
+```toml
+[contract]
+inputs = { S = 64, Room = 64 }
+unseen = ["Room"]
+regions = [{ name = "string", base = "S", count = "Room", stride = 1, access = "read-only" }]
+
+[contract.assume]
+"there is some memory" = "(distinct Room #x0000000000000000)"
+"its last byte is zero" = "(= (select memory (bvsub (bvadd S Room) #x0000000000000001)) #x00)"
+```
+
+A proof is about every value of `Room` that the conditions allow, and here that means every string. [`parity/strict/strlen-strict.toml`](../parity/strict/strlen-strict.toml) does the same for a function that reads whole words. There, the memory has to end where a word ends.
+
+A proof about a loop then has to know that there is still a zero ahead. So the search takes what the contract says about a whole region, and tries whether it also holds for the part from some pointer on. This is a guess like all others. It only counts if the solver confirms it on every edge.
+
+## Conditions at the end
+
+Two results can be related without being equal. `contract.ensure` says how. Its terms can use the inputs, and whatever the two functions leave behind: a register or a part of one, a flag, `L.public` for the memory that the caller sees, and `L.stack` for the stack of the left function.
+
+```toml
+[contract.ensure]
+"the left one counts in fours" = "(= L.rax (bvshl R.rax #x0000000000000002))"
+"both agree about zero" = "(= (concat #b0000000 L.zf) R.cl)"
+```
+
+`EQUIVALENT` then says that all results are equal and that these conditions hold. `DIFFERENT` comes with an input for which one of them does not.
+
+A contract may compare nothing else. But then the functions must be able to leave something behind that breaks a condition. One that holds whatever they do, such as `L.eax` being below 16 or not, asks for nothing, and so there is no proof.
+
+Together with `contract.assume`, this states one step of a proof by hand. Take the bodies of two loops as the two functions. If the condition holds before one pass through each, does it hold afterwards?
+
+```toml
+[contract]
+inputs = {}
+profile = "historical"
+
+[contract.assume]
+"the pointer follows the index" = "(= R.rdi (bvadd L.rdi (bvshl L.rcx #x0000000000000002)))"
+
+[contract.ensure]
+"the pointer follows the index" = "(= R.rdi (bvadd L.rdi (bvshl L.rcx #x0000000000000002)))"
+```
+
+A condition about one way through the code starts with what tells this way from the others, as in `(=> (= L.edx #x00000001) (= L.rcx #x0000000000000000))`.
 
 ## The historical profile
 
 `contract.profile = "strict"` is the usual one. The claim is about calls that keep to the calling convention, and it includes that both functions stay inside their memory.
 
 `"historical"` is the contract of the 2019 checker. It takes nothing for granted but the conditions on the inputs. All of memory is compared, and each function has a stack of its own. What a function does to memory that no region describes is no error. Whether it stays inside the regions is a separate claim.
+
+Every proof takes the code of the two functions, and the constants that they read, for what the file says. A strict contract keeps all stores away from there, and the proof shows it. A historical contract does not, so the tool asks about it. For each store to public memory, the solver has to show that it changes neither the code nor a constant of its own function. Without that answer there is no `EQUIVALENT`. A recheck asks the same, also for a proof from a version that did not ask. The lifter refuses such a store before that if it knows the address. If a function writes there in a test run, the verdict is `UNKNOWN` at once. [`tests/test_itself.py`](../tests/test_itself.py) shows five ways to such a store, and one that only a single input out of 2^32 takes.
+
+One assumption remains: no caller hands over the code itself as memory to write to. So a store may go to a writable region with a base that is an input, or to a stack that both functions share, wherever that is. This excuses only the store itself. It leaves out no input, and every other store has to spare the code for all inputs of the claim. The tool cannot excuse a store to memory that no region names. So if a function stores through a pointer from its caller, name that memory as a region, or add a condition that keeps the pointer away from the code:
+
+```toml
+[contract.assume]
+"P is above the code" = "(bvuge P #x0000000100000000)"
+```
 
 Only a historical contract can also say these things. Each changes the claim, so each stands among the assumptions in `result.json`:
 

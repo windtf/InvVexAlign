@@ -14,8 +14,9 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
+from functools import cache, cached_property
 from graphlib import CycleError, TopologicalSorter
-from itertools import chain, pairwise
+from itertools import accumulate, chain, pairwise
 
 from .machine import ENTRY, EXIT, Function, Path
 
@@ -68,7 +69,7 @@ def compatible(a: Path, b: Path) -> bool:
 class Graph:
     edges: tuple[Edge, ...]
 
-    @property
+    @cached_property
     def nodes(self) -> tuple[Node, ...]:
         """Start first, end last, the rest in order."""
         found = {n for e in self.edges for n in (e.source, e.target)}
@@ -81,7 +82,32 @@ class Graph:
         return sum(1 + sum(e.steps) for e in self.edges)
 
     def out(self, node: Node) -> tuple[Edge, ...]:
-        return tuple(e for e in self.edges if e.source == node)
+        return self._leaving.get(node, ())
+
+    @cached_property
+    def _leaving(self) -> dict[Node, tuple[Edge, ...]]:
+        found: dict[Node, list[Edge]] = defaultdict(list)
+        for edge in self.edges:
+            found[edge.source].append(edge)
+        return {node: tuple(edges) for node, edges in found.items()}
+
+    @cached_property
+    def _numbers(self) -> dict[Edge, int]:
+        return {edge: number for number, edge in enumerate(self.edges)}
+
+    @cached_property
+    def _by_steps(self) -> dict[Node, dict[tuple[int, int], dict[tuple[Path, Path], Edge]]]:
+        """The edges from each node by the number of blocks on their paths, and then by these paths."""
+        found: dict[Node, dict[tuple[int, int], dict[tuple[Path, Path], Edge]]] = {}
+        for edge in self.edges:
+            found.setdefault(edge.source, {}).setdefault((len(edge.left), len(edge.right)), {})[edge.left, edge.right] = edge
+        return found
+
+    def fitting(self, node: Node, left: Path, right: Path, i: int, j: int) -> list[Edge]:
+        """The edges from a node that two runs take from these positions on."""
+        choices = self._by_steps.get(node, {}).items()
+        found = [edge for (a, b), known in choices if (edge := known.get((left[i : i + a], right[j : j + b]))) is not None]
+        return sorted(found, key=self._numbers.__getitem__)
 
     def node_name(self, node: Node) -> str:
         if node == START:
@@ -89,7 +115,7 @@ class Graph:
         return "end" if node == END else f"n{self.nodes.index(node)}"
 
     def edge_name(self, edge: Edge) -> str:
-        return f"e{self.edges.index(edge)}"
+        return f"e{self._numbers[edge]}"
 
 
 def make_graph(edges: Iterable[Edge]) -> Graph:
@@ -199,9 +225,14 @@ def align(left: Path, right: Path, matches: Iterable[Position]) -> Iterator[tupl
     """
     last = (len(left) - 1, len(right) - 1)
     points = sorted({(0, 0), last, *matches})
+    # The nearest right position from each point on, so nobody has to look at the points that have nothing nearer.
+    ahead = [*accumulate((l for _, l in reversed(points)), min)][::-1]
     for index, (i, j) in enumerate(points):
         nearest = len(right)
-        for k, l in points[index + 1 :]:
+        for at in range(index + 1, len(points)):
+            if nearest <= max(j, ahead[at]):
+                break
+            k, l = points[at]
             if j <= l < nearest:
                 nearest = l
                 yield Edge(left[i : k + 1], right[j : l + 1]), (i, j), (k, l)
@@ -213,6 +244,38 @@ class Simplification:
 
     graph: Graph
     history: list[dict] = field(default_factory=list)
+
+
+def _joined_in(graph: Graph, node: Node, runs: Iterable[tuple[Path, Path]]) -> set[Edge]:
+    """Each edge into a node joined with the one out of it that some run takes next."""
+    found = set()
+    for left, right in dict.fromkeys(runs):
+        moves = explore(graph, left, right).moves
+        after = defaultdict(list)
+        for edge, start, _ in moves:
+            if edge.source == node:
+                after[start].append(edge)
+        found |= {edge.then(following) for edge, _, end in moves if edge.target == node for following in after[end]}
+    return found
+
+
+def _extensions(edges: set[Edge], new: set[Edge]) -> list[Edge]:
+    """Those of some edges from one node that extend another one, if only the ``new`` ones can take part in that."""
+    every, fresh = _by_left(edges), _by_left(new)
+
+    def extends(edge: Edge) -> bool:
+        shorter = every if edge in new else fresh
+        starts = (edge.left[:length] for length in range(1, len(edge.left) + 1))
+        return any(is_prefix(right, edge.right) and (start, right) != (edge.left, edge.right) for start in starts for right in shorter.get(start, ()))
+
+    return [edge for edge in edges if extends(edge)]
+
+
+def _by_left(edges: Iterable[Edge]) -> dict[Path, list[Path]]:
+    found: dict[Path, list[Path]] = defaultdict(list)
+    for edge in edges:
+        found[edge.left].append(edge.right)
+    return found
 
 
 def simplify(edges: Iterable[Edge], observed: Sequence[tuple[Path, Path]], limit: int = 200, weight: Callable[[Node], int] = lambda _: 0) -> Simplification:
@@ -230,11 +293,12 @@ def simplify(edges: Iterable[Edge], observed: Sequence[tuple[Path, Path]], limit
         out[edge.source].add(edge)
     runs = [(_Run(a), _Run(b)) for a, b in dict.fromkeys(observed)]
     history: list[dict] = []
-    fresh = set(out)
+    weigh = cache(weight)
+    fresh = {node: set(leaving) for node, leaving in out.items()}
     while True:
-        # Only a node with new edges can have edges that extend others.
-        extended = {e for node in fresh for e in out[node] for shorter in out[node] if shorter != e and shorter.begins(e)}
-        fresh.clear()
+        # Of two edges from a node that have been there for a while, neither extends the other.
+        extended = [e for node, new in fresh.items() for e in _extensions(out[node], new)]
+        fresh = {}
         if extended:
             for edge in extended:
                 out[edge.source].remove(edge)
@@ -245,15 +309,20 @@ def simplify(edges: Iterable[Edge], observed: Sequence[tuple[Path, Path]], limit
         choices = [n for n in {*into, *(n for n, leaving in out.items() if leaving)} - {START, END} if all(e.source != n for e in into[n])]
         if not choices or sum(map(len, out.values())) > limit:
             return Simplification(make_graph(chain.from_iterable(out.values())), history)
-        node = min(choices, key=lambda n: (-weight(n), len(into[n]) * len(out[n]), n))
-        before, after = into[node], out.pop(node, set())
-        joined = {a.then(b) for a in before for b in after}
-        seen = {e for e in joined if any(a.has(e.left) and b.has(e.right) for a, b in runs)}
+        node = min(choices, key=lambda n: (-weigh(n), len(into[n]) * len(out[n]), n))
+        before, after = into[node], out[node]
+        if len(before) * len(after) > limit:  # so many that it pays to follow the runs from edge to edge
+            joined = seen = _joined_in(make_graph(chain.from_iterable(out.values())), node, observed)
+        else:
+            joined = {a.then(b) for a in before for b in after}
+            seen = {e for e in joined if any(a.has(e.left) and b.has(e.right) for a, b in runs)}
+        del out[node]
         for edge in before:
             out[edge.source].discard(edge)
         for edge in seen:
-            out[edge.source].add(edge)
-            fresh.add(edge.source)
+            if edge not in out[edge.source]:
+                out[edge.source].add(edge)
+                fresh.setdefault(edge.source, set()).add(edge)
         history.append({"step": "remove node", "node": list(node), "in": len(before), "out": len(after), "joined": len(joined), "observed": len(seen)})
 
 
@@ -265,9 +334,12 @@ class _Run:
         self.starts: dict[str, list[int]] = defaultdict(list)
         for i, location in enumerate(trace):
             self.starts[location].append(i)
+        self.known: dict[Path, bool] = {}
 
     def has(self, path: Path) -> bool:
-        return any(self.trace[i : i + len(path)] == path for i in self.starts.get(path[0], ()))
+        if path not in self.known:
+            self.known[path] = any(self.trace[i : i + len(path)] == path for i in self.starts.get(path[0], ()))
+        return self.known[path]
 
 
 # --------------------------------------------------------- walking a graph
@@ -313,16 +385,13 @@ def explore(graph: Graph, left: Path, right: Path) -> Exploration:
         if node == END:
             accepted = accepted or (i, j) == done
             continue
-        moved = False
-        for edge in graph.out(node):
-            k, l = i + len(edge.left) - 1, j + len(edge.right) - 1
-            if left[i : k + 1] == edge.left and right[j : l + 1] == edge.right:
-                moved = True
-                moves.append((edge, (i, j), (k, l)))
-                reached = (edge.target, (k, l))
-                if reached not in seen:
-                    seen.add(reached)
-                    queue.append(reached)
-        if not moved and stuck is None:
+        fitting = graph.fitting(node, left, right, i, j)
+        for edge in fitting:
+            there = i + len(edge.left) - 1, j + len(edge.right) - 1
+            moves.append((edge, (i, j), there))
+            if (reached := (edge.target, there)) not in seen:
+                seen.add(reached)
+                queue.append(reached)
+        if not fitting and stuck is None:
             stuck = (node, (i, j))
     return Exploration(list(queue), moves, accepted, stuck)

@@ -52,6 +52,13 @@ def test_a_piece_of_a_register_is_that_part_of_the_whole():
         assert compare.same_formulas(text, [terms.eq(terms.extract(high, low, wide), terms.bv(1, 32))])[how] == 1
 
 
+def test_the_bits_that_a_condition_is_about_are_the_same():
+    """Whoever reads a case asks this about its conditions, to see which flags they look at."""
+    for terms in (compare.terms, compare.module("terms")):
+        x, y = terms.var("x", 64), terms.var("y", 8)
+        assert terms.demanded([(terms.eq(terms.extract(15, 8, x), y), 1)]) == {"x": 0xFF00, "y": 0xFF}
+
+
 def test_one_thing_at_a_time():
     assert compare.operators(rounds=5)["differ"] == []
     assert compare.malformed() == SAVED["exercises"]["input that is not a query"]

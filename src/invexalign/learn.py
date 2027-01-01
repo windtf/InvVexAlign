@@ -9,6 +9,8 @@ proved, so a bad guess costs time and never soundness. The templates are:
   including the ones that only fix low bits (alignment, parity);
 * unsigned order between values of the same kind, small lower bounds, and an upper
   bound that is a power of two;
+* the same for signed numbers, where a test has seen one below zero, and that such a
+  number stays on one side of its first value, which the inputs give;
 * "the upper half is zero" for 64-bit registers that hold 32-bit numbers;
 * a register or a vector lane that holds what is in memory near an address that
   a loop computes, for values that nothing else explains;
@@ -25,11 +27,13 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
-from functools import cache
+from functools import cache, reduce
+from itertools import product
+from operator import or_ as or_bits
 
-from .contract import Fact, Input, Party, Problem, Region, Result
+from .contract import MEMORY, Contract, Fact, Input, Party, Problem, Region
 from .graph import END, START, Exploration, Graph, Node
-from .isa import FLAGS
+from .isa import FLAG_WORD, FLAGS
 from .loops import loop_locations
 from .machine import ENTRY, EXIT, PUBLIC, STACK, Load, Store, was_open
 from .modular import Relation, relations
@@ -38,10 +42,13 @@ from .terms import (
     Term,
     add,
     bv,
+    concat,
+    demanded,
     eq,
     evaluate,
     extract,
     low,
+    lshr,
     mask,
     or_,
     postorder,
@@ -50,6 +57,8 @@ from .terms import (
     scaled,
     show,
     signed,
+    sle,
+    slt,
     sub,
     substitute,
     ule,
@@ -65,6 +74,8 @@ NUMBER, POINTER, FRAME = "number", "pointer", "stack pointer"
 #: Code multiplies by small numbers. A relation with a larger one is a coincidence between too few test runs.
 LARGEST_FACTOR = 1 << 16
 LOWER_BOUNDS = (1, 2, 4, 8, 16)
+#: The largest value that a test shows is worth proposing as a limit only if it is below this.
+SMALL = 64
 #: How far from an address of the loop to look for a value in memory, and how many places to write down.
 NEARBY, MEMORY_FACTS = 64, 2
 #: How many bytes one function may be ahead of the other in writing to memory.
@@ -77,13 +88,16 @@ PARITIES = (1, 2, 3, 4)
 # ------------------------------------------------------------------ liveness
 
 
-def live_bits(party: Party, results: Sequence[Result]) -> dict[str, dict[str, int]]:
-    """The bits of each register that still matter, for each location of a function that leaves some results."""
+def live_bits(party: Party, contract: Contract) -> dict[str, dict[str, int]]:
+    """The bits of each register that still matter, for each location of a function."""
     abi = party.abi
     kept = {register: mask(bits) for register, bits in map(abi.view, (*abi.callee_saved, abi.stack_pointer, *abi.fixed))}
-    for place in map(party.leaves, results):
+    for place in map(party.leaves, contract.outputs):
         whole = abi.registers.get(place.register) == 64
         kept[place.register] = mask(64) if whole else kept.get(place.register, 0) | place.put(0, mask(place.width))
+    for name, bits in contract.asked(party.label).items():
+        if name in (*abi.registers, FLAG_WORD):
+            kept[name] = kept.get(name, 0) | bits
     live: dict[str, dict[str, int]] = {EXIT: kept}
     blocks = party.function.blocks
     changed = True
@@ -104,51 +118,13 @@ def live_bits(party: Party, results: Sequence[Result]) -> dict[str, dict[str, in
     return live
 
 
-def demanded(wanted: Iterable[tuple[Term, int]]) -> dict[str, int]:
-    """Which bits of each variable can matter for the given bits of some terms, as a mask."""
-    masks: dict[int, int] = {}
-    roots = []
-    for term, bits in wanted:
-        masks[id(term)] = masks.get(id(term), 0) | bits
-        roots.append(term)
-    found: dict[str, int] = {}
-    for term in reversed(list(postorder(*roots))):
-        if not (here := masks.get(id(term), 0)):
-            continue
-        if term.op == "var":
-            found[term.param] = here  # type: ignore[index]
-        for argument, bits in zip(term.args, _asked_of_arguments(term, here), strict=True):
-            masks[id(argument)] = masks.get(id(argument), 0) | bits
-    return found
-
-
-def _asked_of_arguments(term: Term, here: int) -> list[int]:
-    """The bits of each argument that some bits of a term depend on."""
-    everything = [mask(a.sort) if isinstance(a.sort, int) else 1 for a in term.args]
-    match term.op:
-        case "extract":
-            return [here << term.param[1]]  # type: ignore[index]
-        case "concat":
-            split = term.args[1].sort
-            return [here >> split, here & mask(split)]  # type: ignore[operator, arg-type]
-        case "zero_extend":
-            return [here & everything[0]]
-        case "bvand" | "bvor" | "bvxor" | "bvnot":
-            return [here for _ in term.args]
-        case "ite" if isinstance(term.sort, int):
-            return [1, here, here]
-        case "bvadd" | "bvsub" | "bvmul" | "bvneg":  # carries only go up
-            return [mask(here.bit_length()) for _ in term.args]
-    return everything
-
-
 def _every_bit(term: Term) -> int:
     return mask(term.sort) if isinstance(term.sort, int) else 1
 
 
-def live_registers(party: Party, results: Sequence[Result]) -> dict[str, frozenset[str]]:
+def live_registers(party: Party, contract: Contract) -> dict[str, frozenset[str]]:
     """Registers whose value still matters, for each location of a function."""
-    return {location: frozenset(bits) for location, bits in live_bits(party, results).items()}
+    return {location: frozenset(bits) for location, bits in live_bits(party, contract).items()}
 
 
 # -------------------------------------------------------------------- values
@@ -244,13 +220,13 @@ class Vocabulary:
 
     def __init__(self, problem: Problem, pairs: Sequence[Pair]):
         self.problem = problem
-        self._live = [live_bits(p, problem.contract.outputs) for p in problem.parties]
+        self._live = [live_bits(p, problem.contract) for p in problem.parties]
         self._widths = [lane_widths(p) for p in problem.parties]
         self._slots = [stack_slots(problem, index, pairs) for index in (0, 1)]
         self._addresses = [loop_addresses(problem, index) for index in (0, 1)]
         # An input that neither function reads explains nothing.
         sides = list(zip(problem.parties, self._live, strict=True))
-        needed = [i for i in problem.contract.inputs if any(p.entry_name(p.carries(i)) in live[ENTRY] for p, live in sides)]
+        needed = [i for i in problem.contract.passed if any(p.entry_name(p.carries(i)) in live[ENTRY] for p, live in sides)]
         self.inputs = [value for item in needed for value in _whole(item)]
         varied = [i for i in problem.halved() if i in needed and any(p.sample.inputs[i.name] >> 32 for p in pairs)]
         self.inputs += [Value(_half(i.name), zext(low(var(i.name, i.bits), 32), 64)) for i in varied]
@@ -308,7 +284,7 @@ def loose_bits(problem: Problem, index: int, pairs: Sequence[Pair], most: int = 
     while the lane keeps its value, follows a counter, or can be found in memory.
     """
     party = problem.parties[index]
-    live = live_bits(party, problem.contract.outputs)
+    live = live_bits(party, problem.contract)
     states: dict[str, list[dict[str, object]]] = {at: [] for at in loop_locations(party) if _lanes(party, live[at], 8)}
     values: dict[tuple[str, str], list[set[int]]] = defaultdict(list)
     for pair in pairs:
@@ -390,6 +366,15 @@ def candidate_facts(problem: Problem, vocabulary: Vocabulary, graph: Graph, node
     facts += _single(halves, [NUMBER] * len(halves), half_table, [n for n, i in places if i in wide])
     facts += _order(values, kinds, table, [(i, j) for i in new for j in new])
     facts += _order(halves, [NUMBER] * len(halves), half_table, [(n, m) for n, i in places for m, j in places if i in wide or j in wide])
+    first = _on_arrival(problem, graph, node)
+    # A half with a sign, unless the whole value is the same number with the same sign.
+    odd = [n for n, i in places if any(signed(row[i], 64) != signed(row[i] & mask(32), 32) for row in table)]  # type: ignore[arg-type, operator]
+    if signs := [*_with_sign(values, table, [i for i in new if kinds[i] == NUMBER], first), *_with_sign(halves, half_table, odd, first)]:
+        # Then the end of a loop may be given by more than a sum, too, such as half of the length.
+        explained = {fact.text.split(" = ")[0] for fact in facts if fact.kind == "linear"}
+        still = [value for i, value in enumerate(values) if i in new and kinds[i] == NUMBER and value.text not in explained]
+        facts += [Fact("first", eq(value.term, start), f"{value.text} = {show(start)}") for value in still if (start := first(value.term))]
+    facts += signs
     facts += _flags(values, table)
     facts += _decided(problem, graph, node)
     unique = {f.term: f for f in reversed(facts) if f.term is not TRUE}
@@ -398,6 +383,54 @@ def candidate_facts(problem: Problem, vocabulary: Vocabulary, graph: Graph, node
         known: dict[int, object] = {}
         kept = [f for f in kept if evaluate(f.term, state, known)]
     return kept
+
+
+def facts_about_ends(problem: Problem, vocabulary: Vocabulary, node: Node, states: Sequence[Mapping[str, object]]) -> list[Fact]:
+    """Which addresses never pass the end of a region, and which numbers are never above its size in bytes.
+
+    An index is compared with the number of items like any other two values. This is for one that counts
+    bytes. Such facts are seldom needed, and hard on the solver, so they wait until a proof fails without them.
+    """
+    limits: list[tuple[str, Value]] = []
+    for region in problem.contract.regions:
+        if not (region.base.is_const and region.count.is_const):
+            size = scaled(zext(region.count, 64), region.stride)
+            text = str(region.count.value if region.count.is_const else region.count.param)
+            limits += [(POINTER, Value(f"the end of {region.name}", add(region.base, size)))]
+            limits += [(NUMBER, Value(f"{region.stride}*{text}", size))] if region.stride > 1 and not region.count.is_const else []
+    left, right = vocabulary.at(node)
+    values = [*vocabulary.inputs, *left, *right]
+    table = _table(values, states)
+    kinds = _kinds(problem, values, states, table)
+    columns = [n for n in _different(table) if n >= len(vocabulary.inputs)]
+    facts = []
+    for kind, limit in limits:
+        ends: list = [evaluate(limit.term, state) for state in states]
+        for column in columns:
+            distances = [end - row[column] for row, end in zip(table, ends, strict=True)] if kinds[column] == kind else [-1]
+            if min(distances) >= 0:
+                facts.append(Fact("order", ule(values[column].term, limit.term), f"{values[column].text} <= {limit.text}"))
+                facts += _apart(values[column], limit, min(distances))
+    return [*facts, *_about_the_rest(problem, [values[column] for column in columns if kinds[column] == POINTER], states)]
+
+
+def _about_the_rest(problem: Problem, places: Sequence[Value], states: Sequence[Mapping[str, object]]) -> Iterator[Fact]:
+    """What the contract promises about a region of any size, said about the part from some address on.
+
+    If a buffer has a zero in it and none came up so far, there is one in the rest. This is only a guess, as all of
+    these facts are, so a proof has to show that it stays true.
+    """
+    for region in problem.contract.regions:
+        size = region.stride.bit_length() - 1
+        if region.base.op != "var" or region.count.op != "var" or region.stride != 1 << size:
+            continue
+        end = add(region.base, scaled(zext(region.count, 64), region.stride))
+        promises = [(text, term) for text, term in problem.contract.assume if {region.base.param, region.count.param} <= variables(term).keys()]
+        for (text, term), place in product(promises, places):
+            left = low(lshr(sub(end, place.term), bv(size, 64)), region.count.sort)  # type: ignore[arg-type]
+            said = substitute(term, {region.base.param: place.term, region.count.param: left, MEMORY: _own_heap(problem, place)})
+            if all(evaluate(said, state) for state in states):
+                yield Fact("rest", said, f"from {place.text} to the end of {region.name}: {text}")
 
 
 def _table(values: Sequence[Value], states: Sequence[Mapping[str, object]]) -> list[list[object]]:
@@ -687,10 +720,12 @@ def _single(values: Sequence[Value], kinds: Sequence[str], table: Sequence[Seque
             for bound in LOWER_BOUNDS:
                 if min(samples) >= bound:  # type: ignore[type-var]
                     facts.append(Fact("range", ule(bv(bound, width), value.term), f"{value.text} >= {bound}"))  # type: ignore[arg-type]
-            # The power of two next above. Shifts leave such bounds behind.
-            above = 1 << (max(samples) - 1).bit_length() if max(samples) else 1  # type: ignore[operator, type-var]
-            if above >> 32 == 0:
-                facts.append(Fact("range", ule(value.term, bv(above, width)), f"{value.text} <= {above if above < 1024 else hex(above)}"))  # type: ignore[arg-type]
+            # The largest one if it is small, as after a division, and the power of two next above, as after a shift.
+            most: int = max(samples)  # type: ignore[assignment, type-var]
+            above = 1 << (most - 1).bit_length() if most else 1
+            for bound in sorted({most, above} if 0 < most < SMALL else {above}):
+                if bound >> 32 == 0:
+                    facts.append(Fact("range", ule(value.term, bv(bound, width)), f"{value.text} <= {bound if bound < 1024 else hex(bound)}"))  # type: ignore[arg-type]
     return facts
 
 
@@ -706,11 +741,112 @@ def _order(values: Sequence[Value], kinds: Sequence[str], table: Sequence[Sequen
         if i == j or kinds[i] != kinds[j] or kinds[i] == FRAME:
             continue
         a, b = values[i], values[j]
-        if all(row[i] < row[j] for row in table):  # type: ignore[operator]
+        gaps = [row[j] - row[i] for row in table]  # type: ignore[operator]
+        if min(gaps) > 0:
             facts.append(Fact("order", ult(a.term, b.term), f"{a.text} < {b.text}"))
-        elif all(row[i] <= row[j] for row in table):  # type: ignore[operator]
+        elif min(gaps) == 0:
             facts.append(Fact("order", ule(a.term, b.term), f"{a.text} <= {b.text}"))
+        else:
+            continue
+        facts += _apart(a, b, min(gaps))
+        facts += _close(a, b, max(gaps), max(_step(row[column] for row in table) for column in (i, j)))  # type: ignore[misc]
     return facts
+
+
+def _on_arrival(problem: Problem, graph: Graph, node: Node) -> Callable[[Term], Term | None]:
+    """What something is when a run comes to a node for the first time, in terms of the inputs, if that is the same on every way there."""
+    inputs = {item.name for item in problem.contract.inputs}
+    given: dict[str, Term] = {}
+    for party in problem.parties:
+        for item in problem.contract.passed:
+            place = party.carries(item)
+            name = party.entry_name(place)
+            whole = given.get(f"{party.label}.{name}", party.now(name))
+            above, end = whole.sort, place.low + place.width
+            parts = [extract(above - 1, end, whole)] if end < above else []  # type: ignore[operator]
+            parts += [low(var(item.name, item.bits), place.width), *([low(whole, place.low)] if place.low else [])]
+            given[f"{party.label}.{name}"] = concat(*parts)
+    ways = []
+    for edge in graph.edges:
+        if edge.target == node and edge.source != node:
+            after: dict[str, Term] = {}
+            for runner, path in zip(problem.runners, (edge.left, edge.right), strict=True):
+                after |= runner.environment(runner.after(path)[1])
+            ways.append(after if edge.source == START else {})
+
+    def first(term: Term) -> Term | None:
+        found = {substitute(substitute(term, way), given) for way in ways}
+        return next(iter(found)) if len(found) == 1 and all(inputs >= variables(value).keys() for value in found) else None
+
+    return first
+
+
+def _with_sign(values: Sequence[Value], table: Sequence[Sequence[object]], columns: Sequence[int], first: Callable[[Term], Term | None]) -> list[Fact]:
+    """Order and bounds of numbers that are below zero at times. Without their sign, a comparison says little about them.
+
+    An index that starts at zero never goes below it. For one that starts below zero, only the inputs say how far that is.
+    So it is compared with its ``first`` value.
+    """
+    facts = []
+    seen = {i: [signed(row[i], values[i].term.sort) for row in table] for i in columns}  # type: ignore[arg-type]
+    below = {i for i in columns if min(seen[i]) < 0}
+    for i in sorted(below):
+        if (start := first(values[i].term)) not in (None, values[i].term):
+            facts.append(Fact("order", sle(start, values[i].term), f"{show(start)} <= {values[i].text} (signed)"))  # type: ignore[arg-type]
+            facts.append(Fact("order", sle(values[i].term, start), f"{values[i].text} <= {show(start)} (signed)"))  # type: ignore[arg-type]
+    for i in sorted(below):
+        value, least, most = values[i], min(seen[i]), max(seen[i])
+        width: int = value.term.sort  # type: ignore[assignment]
+        if most < 0:
+            facts.append(Fact("range", slt(value.term, bv(0, width)), f"{value.text} < 0 (signed)"))
+        limits = [("<=", -bound) for bound in LOWER_BOUNDS[1:] if most <= -bound]
+        limits += [("<=", bound) for bound in _round(most)] + [(">=", -bound) for bound in _round(-least)]
+        for sign, limit in limits:
+            if abs(limit) < 1 << min(width - 1, 33):
+                a, b = (value.term, bv(limit & mask(width), width))[:: 1 if sign == "<=" else -1]
+                facts.append(Fact("range", sle(a, b), f"{value.text} {sign} {limit if abs(limit) < 1024 else hex(limit)} (signed)"))
+    for i, j in product(columns, repeat=2):
+        gaps = [b - a for a, b in zip(seen[i], seen[j], strict=True)]
+        if i == j or not {i, j} & below or min(gaps) < 0:
+            continue
+        a, b = values[i], values[j]  # type: ignore[assignment]
+        compare, sign = (slt, "<") if min(gaps) else (sle, "<=")
+        facts.append(Fact("order", compare(a.term, b.term), f"{a.text} {sign} {b.text} (signed)"))  # type: ignore[attr-defined]
+        facts += _apart(a, b, min(gaps))  # type: ignore[arg-type]
+        facts += _close(a, b, max(gaps), max(_step(row[column] for row in table) for column in (i, j)))  # type: ignore[arg-type, misc]
+    return facts
+
+
+def _round(most: int) -> list[int]:
+    """What to propose as a limit for a number that a test has seen: itself if it is small, and the next power of two above."""
+    if most <= 0:
+        return []
+    return sorted({most, 1 << (most - 1).bit_length()} if most < SMALL else {1 << (most - 1).bit_length()})
+
+
+def _apart(a: Value, b: Value, least: int) -> list[Fact]:
+    """How far one value stays below another at least, as at the top of a loop that takes several items per round."""
+    if not 1 < least < 2 * SMALL:
+        return []
+    gap = 1 << least.bit_length() - 1
+    return [Fact("order", ule(bv(gap, a.term.sort), sub(b.term, a.term)), f"{b.text} - {a.text} >= {gap}")]  # type: ignore[arg-type]
+
+
+def _close(a: Value, b: Value, most: int, step: int) -> list[Fact]:
+    """How far one value stays below another at most, as after a loop that takes several items per round.
+
+    What is left over is less than one round, and so is the distance to the next multiple of four below. A few
+    tests may not show the largest distance. If one of the values moves in steps, the step says what it can be.
+    """
+    bounds = {bound for bound in (most, step - 1) if 0 < most <= bound < SMALL and (bound + 1).bit_count() == 1}
+    return [Fact("order", ule(sub(b.term, a.term), bv(bound, a.term.sort)), f"{b.text} - {a.text} <= {bound}") for bound in sorted(bounds)]  # type: ignore[arg-type]
+
+
+def _step(samples: Iterable[int]) -> int:
+    """The largest power of two that divides all differences between some numbers, or 1 if they are all the same."""
+    first, *others = samples
+    different = reduce(or_bits, (first ^ other for other in others), 0)
+    return different & -different or 1
 
 
 def _flags(values: Sequence[Value], table: Sequence[Sequence[object]]) -> list[Fact]:

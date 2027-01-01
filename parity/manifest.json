@@ -782,8 +782,8 @@
     "instructions": 18,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 1,
-     "movdqa xmm, m128 [0f6f]": 2,
-     "paddd xmm, xmm [0ffe]": 1
+     "movdqa xmm, m128 [66 0f6f]": 2,
+     "paddd xmm, xmm [66 0ffe]": 1
     },
     "on several numbers at once": 4,
     "archived run": {
@@ -904,9 +904,9 @@
     "code sha256": "fd695ee88cd25fc5a9d1cdd45e942a12be65b614c517439c11aa90bb3f2cc4a2",
     "instructions": 35,
     "vector instructions": {
-     "movdqa m128, xmm [0f7f]": 2,
-     "movdqa xmm, m128 [0f6f]": 3,
-     "paddd xmm, xmm [0ffe]": 2
+     "movdqa m128, xmm [66 0f7f]": 2,
+     "movdqa xmm, m128 [66 0f6f]": 3,
+     "paddd xmm, xmm [66 0ffe]": 2
     },
     "on several numbers at once": 7,
     "archived run": {
@@ -1032,10 +1032,10 @@
     "instructions": 24,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 1,
-     "movdqa xmm, m128 [0f6f]": 1,
-     "paddd xmm, xmm [0ffe]": 1,
-     "pshufd xmm, m128, i [0f70]": 1,
-     "pshufd xmm, xmm, i [0f70]": 1
+     "movdqa xmm, m128 [66 0f6f]": 1,
+     "paddd xmm, xmm [66 0ffe]": 1,
+     "pshufd xmm, m128, i [66 0f70]": 1,
+     "pshufd xmm, xmm, i [66 0f70]": 1
     },
     "on several numbers at once": 5,
     "archived run": {
@@ -1158,11 +1158,11 @@
     "code sha256": "3e18bf20cb85b5370b6959c422e6887599eac50f1a860beb822c56ceb5da6484",
     "instructions": 49,
     "vector instructions": {
-     "movdqa m128, xmm [0f7f]": 2,
-     "movdqa xmm, m128 [0f6f]": 1,
-     "paddd xmm, xmm [0ffe]": 2,
-     "pshufd xmm, m128, i [0f70]": 2,
-     "pshufd xmm, xmm, i [0f70]": 2
+     "movdqa m128, xmm [66 0f7f]": 2,
+     "movdqa xmm, m128 [66 0f6f]": 1,
+     "paddd xmm, xmm [66 0ffe]": 2,
+     "pshufd xmm, m128, i [66 0f70]": 2,
+     "pshufd xmm, xmm, i [66 0f70]": 2
     },
     "on several numbers at once": 9,
     "archived run": {
@@ -1290,10 +1290,10 @@
     "instructions": 55,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 1,
-     "movdqu xmm, m128 [0f6f]": 1,
-     "paddd xmm, xmm [0ffe]": 1,
-     "pshufd xmm, m128, i [0f70]": 1,
-     "pshufd xmm, xmm, i [0f70]": 2
+     "movdqu xmm, m128 [f3 0f6f]": 1,
+     "paddd xmm, xmm [66 0ffe]": 1,
+     "pshufd xmm, m128, i [66 0f70]": 1,
+     "pshufd xmm, xmm, i [66 0f70]": 2
     },
     "on several numbers at once": 6,
     "archived run": {
@@ -1516,8 +1516,8 @@
     "instructions": 47,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 1,
-     "movdqu xmm, m128 [0f6f]": 1,
-     "paddd xmm, m128 [0ffe]": 1
+     "movdqu xmm, m128 [f3 0f6f]": 1,
+     "paddd xmm, m128 [66 0ffe]": 1
     },
     "on several numbers at once": 3,
     "archived run": {
@@ -1632,9 +1632,9 @@
     "code sha256": "e9a840e99d7b0324c3d32bde938a1fbefbdefe58fa9ea98acf8c1dc7dff0172d",
     "instructions": 35,
     "vector instructions": {
-     "movdqa m128, xmm [0f7f]": 2,
-     "movdqu xmm, m128 [0f6f]": 2,
-     "paddd xmm, m128 [0ffe]": 2
+     "movdqa m128, xmm [66 0f7f]": 2,
+     "movdqu xmm, m128 [f3 0f6f]": 2,
+     "paddd xmm, m128 [66 0ffe]": 2
     },
     "on several numbers at once": 6,
     "archived run": {
@@ -1750,8 +1750,8 @@
     "instructions": 18,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 1,
-     "movdqa xmm, m128 [0f6f]": 1,
-     "paddd xmm, m128 [0ffe]": 1
+     "movdqa xmm, m128 [66 0f6f]": 1,
+     "paddd xmm, m128 [66 0ffe]": 1
     },
     "on several numbers at once": 3,
     "archived run": {
@@ -1867,9 +1867,9 @@
     "code sha256": "ab7f6cc753c6de5d33ae6e0f44b748c3e71ad25979de486b2f7c16a70a592c7b",
     "instructions": 29,
     "vector instructions": {
-     "movdqa m128, xmm [0f7f]": 1,
-     "movdqa xmm, m128 [0f6f]": 1,
-     "paddd xmm, m128 [0ffe]": 1
+     "movdqa m128, xmm [66 0f7f]": 1,
+     "movdqa xmm, m128 [66 0f6f]": 1,
+     "paddd xmm, m128 [66 0ffe]": 1
     },
     "on several numbers at once": 3,
     "archived run": {
@@ -1984,9 +1984,9 @@
     "instructions": 121,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 1,
-     "movdqu xmm, m128 [0f6f]": 1,
-     "paddd xmm, m128 [0ffe]": 1,
-     "pshufd xmm, xmm, i [0f70]": 1
+     "movdqu xmm, m128 [f3 0f6f]": 1,
+     "paddd xmm, m128 [66 0ffe]": 1,
+     "pshufd xmm, xmm, i [66 0f70]": 1
     },
     "on several numbers at once": 4,
     "archived run": {
@@ -2218,9 +2218,9 @@
     "instructions": 22,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 2,
-     "movdqa xmm, m128 [0f6f]": 2,
-     "paddd xmm, m128 [0ffe]": 2,
-     "pmulld xmm, m128 [0f3840]": 1
+     "movdqa xmm, m128 [66 0f6f]": 2,
+     "paddd xmm, m128 [66 0ffe]": 2,
+     "pmulld xmm, m128 [66 0f3840]": 1
     },
     "on several numbers at once": 7,
     "archived run": {
@@ -2333,10 +2333,10 @@
     "code sha256": "3eb8b3c870a44bc7626d44d47fc032ccadb6fa44cf928bd0d66e0f63cb9caa06",
     "instructions": 43,
     "vector instructions": {
-     "movdqa m128, xmm [0f7f]": 2,
-     "movdqa xmm, m128 [0f6f]": 2,
-     "paddd xmm, m128 [0ffe]": 2,
-     "pmulld xmm, m128 [0f3840]": 1
+     "movdqa m128, xmm [66 0f7f]": 2,
+     "movdqa xmm, m128 [66 0f6f]": 2,
+     "paddd xmm, m128 [66 0ffe]": 2,
+     "pmulld xmm, m128 [66 0f3840]": 1
     },
     "on several numbers at once": 7,
     "archived run": {
@@ -2452,13 +2452,13 @@
     "instructions": 86,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 2,
-     "movdqa xmm, m128 [0f6f]": 3,
-     "movdqa xmm, xmm [0f6f]": 1,
-     "paddd xmm, xmm [0ffe]": 2,
-     "pmulld xmm, m128 [0f3840]": 1,
-     "pmulld xmm, xmm [0f3840]": 1,
-     "punpckhdq xmm, xmm [0f6a]": 1,
-     "punpckldq xmm, xmm [0f62]": 1
+     "movdqa xmm, m128 [66 0f6f]": 3,
+     "movdqa xmm, xmm [66 0f6f]": 1,
+     "paddd xmm, xmm [66 0ffe]": 2,
+     "pmulld xmm, m128 [66 0f3840]": 1,
+     "pmulld xmm, xmm [66 0f3840]": 1,
+     "punpckhdq xmm, xmm [66 0f6a]": 1,
+     "punpckldq xmm, xmm [66 0f62]": 1
     },
     "on several numbers at once": 12,
     "archived run": {
@@ -2686,13 +2686,13 @@
     "instructions": 27,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 2,
-     "movdqa xmm, m128 [0f6f]": 3,
-     "movdqa xmm, xmm [0f6f]": 1,
-     "paddd xmm, m128 [0ffe]": 1,
-     "paddd xmm, xmm [0ffe]": 2,
-     "pcmpeqd xmm, xmm [0f76]": 1,
-     "pmulld xmm, m128 [0f3840]": 1,
-     "pmulld xmm, xmm [0f3840]": 1
+     "movdqa xmm, m128 [66 0f6f]": 3,
+     "movdqa xmm, xmm [66 0f6f]": 1,
+     "paddd xmm, m128 [66 0ffe]": 1,
+     "paddd xmm, xmm [66 0ffe]": 2,
+     "pcmpeqd xmm, xmm [66 0f76]": 1,
+     "pmulld xmm, m128 [66 0f3840]": 1,
+     "pmulld xmm, xmm [66 0f3840]": 1
     },
     "on several numbers at once": 12,
     "archived run": {
@@ -2805,13 +2805,13 @@
     "code sha256": "149150fb02035b2125789dcf5444211b606000328b4f210816296eb9e8923493",
     "instructions": 50,
     "vector instructions": {
-     "movdqa m128, xmm [0f7f]": 2,
-     "movdqa xmm, m128 [0f6f]": 2,
-     "movdqa xmm, xmm [0f6f]": 1,
-     "paddd xmm, m128 [0ffe]": 1,
-     "paddd xmm, xmm [0ffe]": 2,
-     "pcmpeqd xmm, xmm [0f76]": 1,
-     "pmulld xmm, m128 [0f3840]": 2
+     "movdqa m128, xmm [66 0f7f]": 2,
+     "movdqa xmm, m128 [66 0f6f]": 2,
+     "movdqa xmm, xmm [66 0f6f]": 1,
+     "paddd xmm, m128 [66 0ffe]": 1,
+     "paddd xmm, xmm [66 0ffe]": 2,
+     "pcmpeqd xmm, xmm [66 0f76]": 1,
+     "pmulld xmm, m128 [66 0f3840]": 2
     },
     "on several numbers at once": 11,
     "archived run": {
@@ -2927,8 +2927,8 @@
     "instructions": 17,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 1,
-     "movdqa xmm, m128 [0f6f]": 1,
-     "paddd xmm, m128 [0ffe]": 1
+     "movdqa xmm, m128 [66 0f6f]": 1,
+     "paddd xmm, m128 [66 0ffe]": 1
     },
     "on several numbers at once": 3,
     "archived run": {
@@ -3037,10 +3037,10 @@
     "code sha256": "c2e6ae8cbe5d4ca45be1dfdd91be23d64ccecf35ff46b2bcb39dc6eecc3a39ff",
     "instructions": 46,
     "vector instructions": {
-     "movdqa m128, xmm [0f7f]": 2,
-     "movdqa xmm, m128 [0f6f]": 3,
-     "paddd xmm, m128 [0ffe]": 1,
-     "paddd xmm, xmm [0ffe]": 1
+     "movdqa m128, xmm [66 0f7f]": 2,
+     "movdqa xmm, m128 [66 0f6f]": 3,
+     "paddd xmm, m128 [66 0ffe]": 1,
+     "paddd xmm, xmm [66 0ffe]": 1
     },
     "on several numbers at once": 7,
     "archived run": {
@@ -3158,10 +3158,10 @@
     "instructions": 52,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 1,
-     "movdqa xmm, m128 [0f6f]": 1,
-     "movdqu xmm, m128 [0f6f]": 1,
-     "paddd xmm, xmm [0ffe]": 1,
-     "pmulld xmm, m128 [0f3840]": 1
+     "movdqa xmm, m128 [66 0f6f]": 1,
+     "movdqu xmm, m128 [f3 0f6f]": 1,
+     "paddd xmm, xmm [66 0ffe]": 1,
+     "pmulld xmm, m128 [66 0f3840]": 1
     },
     "on several numbers at once": 5,
     "archived run": {
@@ -3276,11 +3276,11 @@
     "code sha256": "872216bb442f4506c9d3666b2b60de9fdd609d53bc181cffd616dbc83469a002",
     "instructions": 40,
     "vector instructions": {
-     "movdqa m128, xmm [0f7f]": 2,
-     "movdqa xmm, m128 [0f6f]": 2,
-     "movdqu xmm, m128 [0f6f]": 2,
-     "paddd xmm, xmm [0ffe]": 2,
-     "pmulld xmm, m128 [0f3840]": 2
+     "movdqa m128, xmm [66 0f7f]": 2,
+     "movdqa xmm, m128 [66 0f6f]": 2,
+     "movdqu xmm, m128 [f3 0f6f]": 2,
+     "paddd xmm, xmm [66 0ffe]": 2,
+     "pmulld xmm, m128 [66 0f3840]": 2
     },
     "on several numbers at once": 10,
     "archived run": {
@@ -3396,8 +3396,8 @@
     "instructions": 39,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 1,
-     "movdqa xmm, m128 [0f6f]": 1,
-     "paddd xmm, m128 [0ffe]": 1
+     "movdqa xmm, m128 [66 0f6f]": 1,
+     "paddd xmm, m128 [66 0ffe]": 1
     },
     "on several numbers at once": 3,
     "archived run": {
@@ -3510,9 +3510,9 @@
     "code sha256": "33408545dcd7170450c85665732fc843133100352503a073106375224c75c209",
     "instructions": 62,
     "vector instructions": {
-     "movdqa m128, xmm [0f7f]": 1,
-     "movdqa xmm, m128 [0f6f]": 1,
-     "paddd xmm, m128 [0ffe]": 1
+     "movdqa m128, xmm [66 0f7f]": 1,
+     "movdqa xmm, m128 [66 0f6f]": 1,
+     "paddd xmm, m128 [66 0ffe]": 1
     },
     "on several numbers at once": 3,
     "archived run": {
@@ -3634,11 +3634,11 @@
     "instructions": 91,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 1,
-     "movd xmm, m32 [0f6e]": 1,
-     "movdqu xmm, m128 [0f6f]": 1,
-     "paddd xmm, m128 [0ffe]": 1,
-     "pmulld xmm, xmm [0f3840]": 1,
-     "pshufd xmm, xmm, i [0f70]": 1
+     "movd xmm, m32 [66 0f6e]": 1,
+     "movdqu xmm, m128 [f3 0f6f]": 1,
+     "paddd xmm, m128 [66 0ffe]": 1,
+     "pmulld xmm, xmm [66 0f3840]": 1,
+     "pshufd xmm, xmm, i [66 0f70]": 1
     },
     "on several numbers at once": 5,
     "archived run": {
@@ -3870,10 +3870,10 @@
     "instructions": 59,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 1,
-     "movdqa xmm, m128 [0f6f]": 2,
+     "movdqa xmm, m128 [66 0f6f]": 2,
      "movups m128, xmm [0f11]": 1,
-     "paddd xmm, m128 [0ffe]": 1,
-     "paddd xmm, xmm [0ffe]": 1
+     "paddd xmm, m128 [66 0ffe]": 1,
+     "paddd xmm, xmm [66 0ffe]": 1
     },
     "on several numbers at once": 6,
     "archived run": {
@@ -3988,11 +3988,11 @@
     "code sha256": "293a366c3689d37f6cf0d57861a1778b86443843829c434ab4bd7aec02f89dbe",
     "instructions": 47,
     "vector instructions": {
-     "movdqa m128, xmm [0f7f]": 2,
-     "movdqa xmm, m128 [0f6f]": 4,
-     "movdqu m128, xmm [0f7f]": 2,
-     "paddd xmm, m128 [0ffe]": 2,
-     "paddd xmm, xmm [0ffe]": 2
+     "movdqa m128, xmm [66 0f7f]": 2,
+     "movdqa xmm, m128 [66 0f6f]": 4,
+     "movdqu m128, xmm [f3 0f7f]": 2,
+     "paddd xmm, m128 [66 0ffe]": 2,
+     "paddd xmm, xmm [66 0ffe]": 2
     },
     "on several numbers at once": 12,
     "archived run": {
@@ -4218,12 +4218,12 @@
     "code sha256": "c5561824c1e88ec449983f9c8b6373e58013c78bd7a5d8be3a2fab1b086b2da4",
     "instructions": 51,
     "vector instructions": {
-     "movdqa m128, xmm [0f7f]": 2,
-     "movdqa xmm, m128 [0f6f]": 3,
-     "movdqu xmm, m128 [0f6f]": 1,
-     "paddd xmm, m128 [0ffe]": 1,
-     "paddd xmm, xmm [0ffe]": 2,
-     "pmulld xmm, xmm [0f3840]": 3
+     "movdqa m128, xmm [66 0f7f]": 2,
+     "movdqa xmm, m128 [66 0f6f]": 3,
+     "movdqu xmm, m128 [f3 0f6f]": 1,
+     "paddd xmm, m128 [66 0ffe]": 1,
+     "paddd xmm, xmm [66 0ffe]": 2,
+     "pmulld xmm, xmm [66 0f3840]": 3
     },
     "on several numbers at once": 12,
     "archived run": {
@@ -4339,10 +4339,10 @@
     "instructions": 20,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 1,
-     "movdqa xmm, m128 [0f6f]": 1,
-     "paddd xmm, m128 [0ffe]": 1,
-     "pmulld xmm, m128 [0f3840]": 1,
-     "pmulld xmm, xmm [0f3840]": 1
+     "movdqa xmm, m128 [66 0f6f]": 1,
+     "paddd xmm, m128 [66 0ffe]": 1,
+     "pmulld xmm, m128 [66 0f3840]": 1,
+     "pmulld xmm, xmm [66 0f3840]": 1
     },
     "on several numbers at once": 5,
     "archived run": {
@@ -4455,11 +4455,11 @@
     "code sha256": "2ebf31d5693b91c15838200f202d4d8f4bf797adc5e39b72c6d4246ed5f8e0cd",
     "instructions": 39,
     "vector instructions": {
-     "movdqa m128, xmm [0f7f]": 2,
-     "movdqa xmm, m128 [0f6f]": 2,
-     "paddd xmm, m128 [0ffe]": 2,
-     "pmulld xmm, m128 [0f3840]": 2,
-     "pmulld xmm, xmm [0f3840]": 2
+     "movdqa m128, xmm [66 0f7f]": 2,
+     "movdqa xmm, m128 [66 0f6f]": 2,
+     "paddd xmm, m128 [66 0ffe]": 2,
+     "pmulld xmm, m128 [66 0f3840]": 2,
+     "pmulld xmm, xmm [66 0f3840]": 2
     },
     "on several numbers at once": 10,
     "archived run": {
@@ -4575,11 +4575,11 @@
     "instructions": 156,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 2,
-     "movdqa xmm, m128 [0f6f]": 3,
+     "movdqa xmm, m128 [66 0f6f]": 3,
      "movups m128, xmm [0f11]": 1,
-     "paddd xmm, xmm [0ffe]": 1,
-     "pmulld xmm, m128 [0f3840]": 1,
-     "pmulld xmm, xmm [0f3840]": 1
+     "paddd xmm, xmm [66 0ffe]": 1,
+     "pmulld xmm, m128 [66 0f3840]": 1,
+     "pmulld xmm, xmm [66 0f3840]": 1
     },
     "on several numbers at once": 9,
     "archived run": {
@@ -4816,11 +4816,11 @@
     "instructions": 133,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 5,
-     "movd xmm, m32 [0f6e]": 1,
-     "movdqa xmm, m128 [0f6f]": 5,
-     "paddd xmm, m128 [0ffe]": 5,
-     "pmulld xmm, xmm [0f3840]": 5,
-     "pshufd xmm, xmm, i [0f70]": 1
+     "movd xmm, m32 [66 0f6e]": 1,
+     "movdqa xmm, m128 [66 0f6f]": 5,
+     "paddd xmm, m128 [66 0ffe]": 5,
+     "pmulld xmm, xmm [66 0f3840]": 5,
+     "pshufd xmm, xmm, i [66 0f70]": 1
     },
     "on several numbers at once": 21,
     "archived run": {
@@ -4939,12 +4939,12 @@
     "code sha256": "e7a549df46dd36068389ad886317f7dd4739dccaa39293aeaeef31c0aa5851bb",
     "instructions": 21,
     "vector instructions": {
-     "movd xmm, r32 [0f6e]": 1,
-     "movdqu m128, xmm [0f7f]": 1,
-     "movdqu xmm, m128 [0f6f]": 2,
-     "paddd xmm, xmm [0ffe]": 1,
-     "pmulld xmm, xmm [0f3840]": 1,
-     "pshufd xmm, xmm, i [0f70]": 1
+     "movd xmm, r32 [66 0f6e]": 1,
+     "movdqu m128, xmm [f3 0f7f]": 1,
+     "movdqu xmm, m128 [f3 0f6f]": 2,
+     "paddd xmm, xmm [66 0ffe]": 1,
+     "pmulld xmm, xmm [66 0f3840]": 1,
+     "pshufd xmm, xmm, i [66 0f70]": 1
     },
     "on several numbers at once": 6,
     "archived run": {
@@ -5029,12 +5029,12 @@
     "code sha256": "8520330ef15d154d3eabd90f6afbb4da6444f807eade64d9c6d837ae05024f1c",
     "instructions": 22,
     "vector instructions": {
-     "addss xmm, xmm [0f58]": 1,
-     "cvtsi2ss xmm, m32 [0f2a]": 2,
-     "cvtsi2ss xmm, r32 [0f2a]": 1,
-     "cvttss2si r32, xmm [0f2c]": 1,
-     "mulss xmm, xmm [0f59]": 1,
-     "pxor xmm, xmm [0fef]": 3
+     "addss xmm, xmm [f3 0f58]": 1,
+     "cvtsi2ss xmm, m32 [f3 0f2a]": 2,
+     "cvtsi2ss xmm, r32 [f3 0f2a]": 1,
+     "cvttss2si r32, xmm [f3 0f2c]": 1,
+     "mulss xmm, xmm [f3 0f59]": 1,
+     "pxor xmm, xmm [66 0fef]": 3
     },
     "on several numbers at once": 0,
     "archived run": {
@@ -5070,12 +5070,12 @@
      "addps xmm, xmm [0f58]": 1,
      "cvtdq2ps xmm, m128 [0f5b]": 2,
      "cvtdq2ps xmm, xmm [0f5b]": 1,
-     "cvttps2dq xmm, xmm [0f5b]": 1,
+     "cvttps2dq xmm, xmm [f3 0f5b]": 1,
      "movaps m128, xmm [0f29]": 1,
-     "movdqa xmm, m128 [0f6f]": 3,
-     "movdqa xmm, xmm [0f6f]": 1,
+     "movdqa xmm, m128 [66 0f6f]": 3,
+     "movdqa xmm, xmm [66 0f6f]": 1,
      "mulps xmm, xmm [0f59]": 1,
-     "paddd xmm, xmm [0ffe]": 2
+     "paddd xmm, xmm [66 0ffe]": 2
     },
     "on several numbers at once": 13,
     "archived run": {
@@ -5175,12 +5175,12 @@
     "code sha256": "8520330ef15d154d3eabd90f6afbb4da6444f807eade64d9c6d837ae05024f1c",
     "instructions": 22,
     "vector instructions": {
-     "addss xmm, xmm [0f58]": 1,
-     "cvtsi2ss xmm, m32 [0f2a]": 2,
-     "cvtsi2ss xmm, r32 [0f2a]": 1,
-     "cvttss2si r32, xmm [0f2c]": 1,
-     "mulss xmm, xmm [0f59]": 1,
-     "pxor xmm, xmm [0fef]": 3
+     "addss xmm, xmm [f3 0f58]": 1,
+     "cvtsi2ss xmm, m32 [f3 0f2a]": 2,
+     "cvtsi2ss xmm, r32 [f3 0f2a]": 1,
+     "cvttss2si r32, xmm [f3 0f2c]": 1,
+     "mulss xmm, xmm [f3 0f59]": 1,
+     "pxor xmm, xmm [66 0fef]": 3
     },
     "on several numbers at once": 0,
     "archived run": {
@@ -5213,11 +5213,11 @@
     "code sha256": "d58ca3024630580669faf505f0831088233cefdc6f2ea2f83cb8596cd374199a",
     "instructions": 19,
     "vector instructions": {
-     "addss xmm, xmm [0f58]": 1,
-     "cvtsi2ss xmm, m32 [0f2a]": 2,
-     "cvtsi2ss xmm, r32 [0f2a]": 1,
-     "cvttss2si r32, xmm [0f2c]": 1,
-     "mulss xmm, xmm [0f59]": 1,
+     "addss xmm, xmm [f3 0f58]": 1,
+     "cvtsi2ss xmm, m32 [f3 0f2a]": 2,
+     "cvtsi2ss xmm, r32 [f3 0f2a]": 1,
+     "cvttss2si r32, xmm [f3 0f2c]": 1,
+     "mulss xmm, xmm [f3 0f59]": 1,
      "xorps xmm, xmm [0f57]": 1
     },
     "on several numbers at once": 0,
@@ -5334,10 +5334,10 @@
     "instructions": 22,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 1,
-     "movdqa xmm, m128 [0f6f]": 3,
-     "movdqa xmm, xmm [0f6f]": 1,
-     "paddd xmm, xmm [0ffe]": 2,
-     "pmulld xmm, m128 [0f3840]": 1
+     "movdqa xmm, m128 [66 0f6f]": 3,
+     "movdqa xmm, xmm [66 0f6f]": 1,
+     "paddd xmm, xmm [66 0ffe]": 2,
+     "pmulld xmm, m128 [66 0f3840]": 1
     },
     "on several numbers at once": 8,
     "archived run": {
@@ -5584,12 +5584,12 @@
     "code sha256": "4cd13432c985bf0cf6be006335a0ddee63abb842ee9ae013adf1ca8187d3266c",
     "instructions": 25,
     "vector instructions": {
-     "movd r32, xmm [0f7e]": 1,
-     "movdqa xmm, xmm [0f6f]": 2,
-     "paddd xmm, m128 [0ffe]": 1,
-     "paddd xmm, xmm [0ffe]": 2,
-     "psrldq xmm, i [0f73/3]": 2,
-     "pxor xmm, xmm [0fef]": 1
+     "movd r32, xmm [66 0f7e]": 1,
+     "movdqa xmm, xmm [66 0f6f]": 2,
+     "paddd xmm, m128 [66 0ffe]": 1,
+     "paddd xmm, xmm [66 0ffe]": 2,
+     "psrldq xmm, i [66 0f73/3]": 2,
+     "pxor xmm, xmm [66 0fef]": 1
     },
     "on several numbers at once": 7,
     "archived run": {
@@ -5706,13 +5706,13 @@
     "code sha256": "3815b0371bc30cdfd42eb9f87af1111b7cd6d4800b098a1bbac7b28482227b00",
     "instructions": 36,
     "vector instructions": {
-     "movd r32, xmm [0f7e]": 1,
-     "movdqa xmm, xmm [0f6f]": 1,
+     "movd r32, xmm [66 0f7e]": 1,
+     "movdqa xmm, xmm [66 0f6f]": 1,
      "movhlps xmm, xmm [0f12]": 1,
-     "paddd xmm, m128 [0ffe]": 2,
-     "paddd xmm, xmm [0ffe]": 2,
-     "phaddd xmm, xmm [0f3802]": 1,
-     "pxor xmm, xmm [0fef]": 2
+     "paddd xmm, m128 [66 0ffe]": 2,
+     "paddd xmm, xmm [66 0ffe]": 2,
+     "phaddd xmm, xmm [66 0f3802]": 1,
+     "pxor xmm, xmm [66 0fef]": 2
     },
     "on several numbers at once": 7,
     "archived run": {
@@ -5831,13 +5831,13 @@
     "code sha256": "745b7a64f4905bcf502acc876c181ec6d40660adabf9b9ceac82388b190a30c4",
     "instructions": 27,
     "vector instructions": {
-     "movd r32, xmm [0f7e]": 1,
-     "movdqa xmm, m128 [0f6f]": 1,
-     "movdqa xmm, xmm [0f6f]": 2,
-     "paddd xmm, xmm [0ffe]": 3,
-     "pmulld xmm, m128 [0f3840]": 1,
-     "psrldq xmm, i [0f73/3]": 2,
-     "pxor xmm, xmm [0fef]": 1
+     "movd r32, xmm [66 0f7e]": 1,
+     "movdqa xmm, m128 [66 0f6f]": 1,
+     "movdqa xmm, xmm [66 0f6f]": 2,
+     "paddd xmm, xmm [66 0ffe]": 3,
+     "pmulld xmm, m128 [66 0f3840]": 1,
+     "psrldq xmm, i [66 0f73/3]": 2,
+     "pxor xmm, xmm [66 0fef]": 1
     },
     "on several numbers at once": 9,
     "archived run": {
@@ -5954,14 +5954,14 @@
     "code sha256": "2b044b7da9eff85b4f06156631bb7999de6d41713aa6905c94f7df7ab1df62ad",
     "instructions": 44,
     "vector instructions": {
-     "movd r32, xmm [0f7e]": 1,
-     "movdqa xmm, m128 [0f6f]": 2,
-     "movdqa xmm, xmm [0f6f]": 3,
+     "movd r32, xmm [66 0f7e]": 1,
+     "movdqa xmm, m128 [66 0f6f]": 2,
+     "movdqa xmm, xmm [66 0f6f]": 3,
      "movhlps xmm, xmm [0f12]": 1,
-     "paddd xmm, xmm [0ffe]": 4,
-     "phaddd xmm, xmm [0f3802]": 1,
-     "pmulld xmm, m128 [0f3840]": 2,
-     "pxor xmm, xmm [0fef]": 2
+     "paddd xmm, xmm [66 0ffe]": 4,
+     "phaddd xmm, xmm [66 0f3802]": 1,
+     "pmulld xmm, m128 [66 0f3840]": 2,
+     "pxor xmm, xmm [66 0fef]": 2
     },
     "on several numbers at once": 13,
     "archived run": {
@@ -6077,8 +6077,8 @@
     "instructions": 19,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 1,
-     "movdqa xmm, m128 [0f6f]": 1,
-     "paddd xmm, m128 [0ffe]": 2
+     "movdqa xmm, m128 [66 0f6f]": 1,
+     "paddd xmm, m128 [66 0ffe]": 2
     },
     "on several numbers at once": 4,
     "archived run": {
@@ -6191,10 +6191,10 @@
     "code sha256": "7bf487a3afc9db12c06bdd3692a4f129f8d78c095942f698a9e7e4405727196e",
     "instructions": 36,
     "vector instructions": {
-     "movdqa m128, xmm [0f7f]": 2,
-     "movdqa xmm, m128 [0f6f]": 3,
-     "paddd xmm, m128 [0ffe]": 3,
-     "paddd xmm, xmm [0ffe]": 1
+     "movdqa m128, xmm [66 0f7f]": 2,
+     "movdqa xmm, m128 [66 0f6f]": 3,
+     "paddd xmm, m128 [66 0ffe]": 3,
+     "paddd xmm, xmm [66 0ffe]": 1
     },
     "on several numbers at once": 9,
     "archived run": {
@@ -6310,8 +6310,8 @@
     "instructions": 18,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 1,
-     "movdqa xmm, m128 [0f6f]": 1,
-     "paddd xmm, m128 [0ffe]": 1
+     "movdqa xmm, m128 [66 0f6f]": 1,
+     "paddd xmm, m128 [66 0ffe]": 1
     },
     "on several numbers at once": 3,
     "archived run": {
@@ -6424,10 +6424,10 @@
     "code sha256": "37b265a0731ebc9096e1b4a1322f12083deee2dd3d67c21b61185da832ca42ef",
     "instructions": 33,
     "vector instructions": {
-     "movdqa m128, xmm [0f7f]": 2,
-     "movdqa xmm, m128 [0f6f]": 3,
-     "paddd xmm, m128 [0ffe]": 1,
-     "paddd xmm, xmm [0ffe]": 1
+     "movdqa m128, xmm [66 0f7f]": 2,
+     "movdqa xmm, m128 [66 0f6f]": 3,
+     "paddd xmm, m128 [66 0ffe]": 1,
+     "paddd xmm, xmm [66 0ffe]": 1
     },
     "on several numbers at once": 7,
     "archived run": {
@@ -6543,11 +6543,11 @@
     "instructions": 22,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 1,
-     "movd xmm, m32 [0f6e]": 1,
-     "movdqa xmm, m128 [0f6f]": 1,
-     "paddd xmm, m128 [0ffe]": 1,
-     "pmulld xmm, xmm [0f3840]": 1,
-     "pshufd xmm, xmm, i [0f70]": 1
+     "movd xmm, m32 [66 0f6e]": 1,
+     "movdqa xmm, m128 [66 0f6f]": 1,
+     "paddd xmm, m128 [66 0ffe]": 1,
+     "pmulld xmm, xmm [66 0f3840]": 1,
+     "pshufd xmm, xmm, i [66 0f70]": 1
     },
     "on several numbers at once": 5,
     "archived run": {
@@ -6661,13 +6661,13 @@
     "code sha256": "3f744abee66b53c481728385998e8389806ae8ef14858aa5bf2d7e17f353b407",
     "instructions": 40,
     "vector instructions": {
-     "movd xmm, r32 [0f6e]": 1,
-     "movdqa m128, xmm [0f7f]": 2,
-     "movdqa xmm, m128 [0f6f]": 3,
-     "paddd xmm, m128 [0ffe]": 1,
-     "paddd xmm, xmm [0ffe]": 1,
-     "pmulld xmm, xmm [0f3840]": 2,
-     "pshufd xmm, xmm, i [0f70]": 1
+     "movd xmm, r32 [66 0f6e]": 1,
+     "movdqa m128, xmm [66 0f7f]": 2,
+     "movdqa xmm, m128 [66 0f6f]": 3,
+     "paddd xmm, m128 [66 0ffe]": 1,
+     "paddd xmm, xmm [66 0ffe]": 1,
+     "pmulld xmm, xmm [66 0f3840]": 2,
+     "pshufd xmm, xmm, i [66 0f70]": 1
     },
     "on several numbers at once": 10,
     "archived run": {
@@ -6783,9 +6783,9 @@
     "instructions": 19,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 1,
-     "movdqa xmm, m128 [0f6f]": 1,
-     "paddd xmm, m128 [0ffe]": 1,
-     "pmulld xmm, m128 [0f3840]": 1
+     "movdqa xmm, m128 [66 0f6f]": 1,
+     "paddd xmm, m128 [66 0ffe]": 1,
+     "pmulld xmm, m128 [66 0f3840]": 1
     },
     "on several numbers at once": 4,
     "archived run": {
@@ -6898,11 +6898,11 @@
     "code sha256": "3519da11b7179e9391b84bb10d2adc356a957d69023b5cc04e29db41ea9658fa",
     "instructions": 36,
     "vector instructions": {
-     "movdqa m128, xmm [0f7f]": 2,
-     "movdqa xmm, m128 [0f6f]": 3,
-     "paddd xmm, m128 [0ffe]": 1,
-     "paddd xmm, xmm [0ffe]": 1,
-     "pmulld xmm, m128 [0f3840]": 2
+     "movdqa m128, xmm [66 0f7f]": 2,
+     "movdqa xmm, m128 [66 0f6f]": 3,
+     "paddd xmm, m128 [66 0ffe]": 1,
+     "paddd xmm, xmm [66 0ffe]": 1,
+     "pmulld xmm, m128 [66 0f3840]": 2
     },
     "on several numbers at once": 9,
     "archived run": {
@@ -7018,8 +7018,8 @@
     "instructions": 18,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 1,
-     "movdqa xmm, m128 [0f6f]": 1,
-     "pmulld xmm, m128 [0f3840]": 1
+     "movdqa xmm, m128 [66 0f6f]": 1,
+     "pmulld xmm, m128 [66 0f3840]": 1
     },
     "on several numbers at once": 3,
     "archived run": {
@@ -7132,10 +7132,10 @@
     "code sha256": "df4461809bc718d1a3ee5e7406b2e690615870e57de69f314bc98943c898b3e3",
     "instructions": 34,
     "vector instructions": {
-     "movdqa m128, xmm [0f7f]": 2,
-     "movdqa xmm, m128 [0f6f]": 3,
-     "pmulld xmm, m128 [0f3840]": 1,
-     "pmulld xmm, xmm [0f3840]": 1
+     "movdqa m128, xmm [66 0f7f]": 2,
+     "movdqa xmm, m128 [66 0f6f]": 3,
+     "pmulld xmm, m128 [66 0f3840]": 1,
+     "pmulld xmm, xmm [66 0f3840]": 1
     },
     "on several numbers at once": 7,
     "archived run": {
@@ -7251,8 +7251,8 @@
     "instructions": 19,
     "vector instructions": {
      "movaps m128, xmm [0f29]": 1,
-     "movdqa xmm, m128 [0f6f]": 1,
-     "pmulld xmm, m128 [0f3840]": 2
+     "movdqa xmm, m128 [66 0f6f]": 1,
+     "pmulld xmm, m128 [66 0f3840]": 2
     },
     "on several numbers at once": 4,
     "archived run": {
@@ -7365,10 +7365,10 @@
     "code sha256": "ca3b505f0d3a9f347541798a1bd02bc5b8f4efb8ab27a3460db20fd16d8f0ff5",
     "instructions": 37,
     "vector instructions": {
-     "movdqa m128, xmm [0f7f]": 2,
-     "movdqa xmm, m128 [0f6f]": 3,
-     "pmulld xmm, m128 [0f3840]": 3,
-     "pmulld xmm, xmm [0f3840]": 1
+     "movdqa m128, xmm [66 0f7f]": 2,
+     "movdqa xmm, m128 [66 0f6f]": 3,
+     "pmulld xmm, m128 [66 0f3840]": 3,
+     "pmulld xmm, xmm [66 0f3840]": 1
     },
     "on several numbers at once": 9,
     "archived run": {

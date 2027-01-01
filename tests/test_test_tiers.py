@@ -15,7 +15,7 @@ from test_parity_acceptance import MATRIX, saved
 
 TIERS = ("forensic", "instructions", "report", "slow")
 WITHOUT_ANY_TIER = " and ".join(f"not {tier}" for tier in TIERS)
-REPORT_TEST = "tests/test_parity.py::test_the_report_is_up_to_date"
+REPORT_TEST = "tests/test_parity_report.py::test_the_report_is_up_to_date"
 LEFT_OUT = ("test_instructions", "test_saved_answers", "test_r12", "test_requested_scope", "test_matrix")
 KEPT = (
     "test_machine",

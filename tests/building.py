@@ -42,6 +42,29 @@ def case(*arguments, **more):
     return from_mapping(described(*arguments, **more), ROOT)
 
 
+def away_from_the_code(*pointers):
+    """Conditions for memory that no region names. A function that stores there could change its own code otherwise.
+
+    Both programs lie between these two addresses, and a store of up to 32 bytes at the pointer does not reach them.
+    """
+    return {f"{one} is away from the code": f"(or (bvult {one} #x00000000003fffe0) (bvule #x0000000020000000 {one}))" for one in pointers}
+
+
+def above_the_code(*pointers):
+    """The same for many stores one after another, from the pointer on."""
+    return {f"{one} is above the code": f"(and (bvule #x0000000020000000 {one}) (bvule {one} #xefffffffffffffff))" for one in pointers}
+
+
+def few(count):
+    """A number of items of up to 16 bytes that does not lead from such an address around the end of the address space."""
+    return {f"{count} is no more than a process can have": f"(bvule {count} #x00000000ffffffff)"}
+
+
+#: One attempt at a proof, and no second one that learns from it. This is for two functions that differ in the test runs. The tool stops
+#: there, so it never comes to this. But if nobody noticed the difference, a test would look for a proof for many minutes before it fails.
+ONCE = {"candidates": 1, "learn_from_failures": False, "steps": 1}
+
+
 def words(name, base, count, **more):
     """An array of 32-bit words at an address that is an input."""
     return {"name": name, "base": base, "count": count, "stride": 4, "align": 4, **more}

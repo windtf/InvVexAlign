@@ -35,6 +35,7 @@ import contracts
 import cases
 from invexalign.bundle import load_json
 from invexalign.case import Case, load
+from invexalign.contract import STRICT
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -88,13 +89,14 @@ GROUPS = {
     "public": lambda: [*contracts.SEED["examples"], *contracts.SEED["public"]],
     "paper": contracts.names,
     "variants": contracts.variants,
+    "further": lambda: [*cases.FURTHER],
 }
 
 
 def members(wanted: Iterable[str]) -> list[str]:
     """The comparisons that some names stand for, each one once. A name that nobody has defined is an error."""
     found = [name for one in wanted for name in (GROUPS[one]() if one in GROUPS else [one])]
-    if unknown := [name for name in found if name not in {*contracts.names(), *contracts.variants()}]:
+    if unknown := [name for name in found if name not in {*contracts.names(), *contracts.variants(), *cases.FURTHER}]:
         raise SeriesError(f"there is no comparison {unknown[0]!r}")
     return list(dict.fromkeys(found))
 
@@ -128,6 +130,33 @@ def comparison(name: str) -> dict:
     }
 
 
+def further(name: str) -> dict:
+    """What a case of further.toml is about. Its claim is in its own file, and it never counts as one of the 59."""
+    row, path = cases.FURTHER[name], cases.path(name)
+    case = tomllib.loads(path.read_text())
+    sides = {side: {"image": case[side]["binary"], "sha256": case[side]["sha256"], "symbol": case[side]["symbol"]} for side in ("left", "right")}
+    return {
+        "case": name,
+        "variant": None,
+        "for": row["for"],
+        "profile": case["contract"].get("profile", STRICT),
+        "expected": row["verdict"],
+        #: What the reason has to say, where an UNKNOWN is the right answer.
+        "because": row.get("because", ""),
+        "needs": ["equivalence"] if row["verdict"] == "EQUIVALENT" else [],
+        "assistance": assistance(case),
+        "exceptions": exceptions(load(path)),
+        "contract": {"version": None, "sha256": sha256(json.dumps(case["contract"], sort_keys=True).encode())},
+        "case file": {"path": path.relative_to(ROOT).as_posix(), "sha256": sha256(path.read_bytes())},
+        **sides,
+    }
+
+
+def entries(record: Mapping) -> Mapping[str, dict]:
+    """Everything that a series can have attempts of, by name: the comparisons with their variants, and the further cases."""
+    return {**record["comparisons"], **record.get("further", {})}
+
+
 def now(name: str) -> dict:
     """The record that this checkout would freeze for a series of this name."""
     return {
@@ -143,6 +172,7 @@ def now(name: str) -> dict:
         "solver": PLAN["solver"],
         "commands": PLAN["commands"],
         "comparisons": {one: comparison(one) for one in (*contracts.names(), *contracts.variants())},
+        "further": {one: further(one) for one in cases.FURTHER},
     }
 
 
@@ -210,19 +240,20 @@ def main() -> int:
         for name in names():
             record = frozen(name)
             version = "another version of the tool" if not of_this_tool(record) else "an earlier plan" if closed(record) else "this version of the tool"
-            print(f"series: {name} has {len(record['comparisons'])} comparisons, for {version}")
+            print(f"series: {name} has {len(entries(record))} comparisons, for {version}")
         for problem in found:
             print(f"series: differs from the records: {problem}")
         return 1 if found else 0
     record = now(options.name)
     if options.action == "freeze":
-        path = path_of(options.name)
-        if path.exists():
+        SERIES.mkdir(exist_ok=True)
+        try:
+            with path_of(options.name).open("x") as out:  # so the file system itself refuses a name that is taken
+                out.write(json.dumps(record, indent=1) + "\n")
+        except FileExistsError:
             print(f"series: {options.name} is frozen already. Another version of the tool needs another name", file=sys.stderr)
             return 1
-        SERIES.mkdir(exist_ok=True)
-        path.write_text(json.dumps(record, indent=1) + "\n")
-    print(f"series: {options.name}, {len(record['comparisons'])} comparisons, source {record['tool']['source sha256'][:12]}, record {digest(record)[:12]}")
+    print(f"series: {options.name}, {len(entries(record))} comparisons, source {record['tool']['source sha256'][:12]}, record {digest(record)[:12]}")
     return 0
 
 

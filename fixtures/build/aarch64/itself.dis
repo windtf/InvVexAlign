@@ -1,0 +1,111 @@
+itself.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+00000000000103fc <one>:
+   103fc:      	mov	w0, #0x1                // =1
+   10400:      	ret
+
+0000000000010404 <one_at_once>:
+   10404:      	adr	x1, 0x10414 <one_at_once+0x10>
+   10408:      	mov	w2, #0x20               // =32
+   1040c:      	movk	w2, #0x5280, lsl #16
+   10410:      	str	w2, [x1]
+   10414:      	mov	w0, #0x1                // =1
+   10418:      	ret
+
+000000000001041c <two_at_once>:
+   1041c:      	adr	x1, 0x1042c <two_at_once+0x10>
+   10420:      	mov	w2, #0x40               // =64
+   10424:      	movk	w2, #0x5280, lsl #16
+   10428:      	str	w2, [x1]
+   1042c:      	mov	w0, #0x1                // =1
+   10430:      	ret
+
+0000000000010434 <one_after_a_jump>:
+   10434:      	adr	x1, 0x1044c <one_after_a_jump+0x18>
+   10438:      	mov	w2, #0x20               // =32
+   1043c:      	movk	w2, #0x5280, lsl #16
+   10440:      	cbz	w0, 0x10448 <one_after_a_jump+0x14>
+   10444:      	nop
+   10448:      	str	w2, [x1]
+   1044c:      	mov	w0, #0x1                // =1
+   10450:      	ret
+
+0000000000010454 <two_after_a_jump>:
+   10454:      	adr	x1, 0x1046c <two_after_a_jump+0x18>
+   10458:      	mov	w2, #0x40               // =64
+   1045c:      	movk	w2, #0x5280, lsl #16
+   10460:      	cbz	w0, 0x10468 <two_after_a_jump+0x14>
+   10464:      	nop
+   10468:      	str	w2, [x1]
+   1046c:      	mov	w0, #0x1                // =1
+   10470:      	ret
+
+0000000000010474 <one_through_the_stack>:
+   10474:      	adr	x1, 0x10490 <one_through_the_stack+0x1c>
+   10478:      	mov	w2, #0x20               // =32
+   1047c:      	movk	w2, #0x5280, lsl #16
+   10480:      	mov	x4, sp
+   10484:      	stur	x1, [x4, #-0x10]
+   10488:      	ldur	x3, [x4, #-0x10]
+   1048c:      	str	w2, [x3]
+   10490:      	mov	w0, #0x1                // =1
+   10494:      	ret
+
+0000000000010498 <two_through_the_stack>:
+   10498:      	adr	x1, 0x104b4 <two_through_the_stack+0x1c>
+   1049c:      	mov	w2, #0x40               // =64
+   104a0:      	movk	w2, #0x5280, lsl #16
+   104a4:      	mov	x4, sp
+   104a8:      	stur	x1, [x4, #-0x10]
+   104ac:      	ldur	x3, [x4, #-0x10]
+   104b0:      	str	w2, [x3]
+   104b4:      	mov	w0, #0x1                // =1
+   104b8:      	ret
+
+00000000000104bc <one_in_a_loop>:
+   104bc:      	adr	x1, 0x104dc <one_in_a_loop+0x20>
+   104c0:      	mov	w2, #0x20               // =32
+   104c4:      	movk	w2, #0x5280, lsl #16
+   104c8:      	mov	w3, #0x4                // =4
+   104cc:      	strb	w2, [x1], #0x1
+   104d0:      	lsr	w2, w2, #8
+   104d4:      	subs	w3, w3, #0x1
+   104d8:      	b.ne	0x104cc <one_in_a_loop+0x10>
+   104dc:      	mov	w0, #0x1                // =1
+   104e0:      	ret
+
+00000000000104e4 <two_in_a_loop>:
+   104e4:      	adr	x1, 0x10504 <two_in_a_loop+0x20>
+   104e8:      	mov	w2, #0x40               // =64
+   104ec:      	movk	w2, #0x5280, lsl #16
+   104f0:      	mov	w3, #0x4                // =4
+   104f4:      	strb	w2, [x1], #0x1
+   104f8:      	lsr	w2, w2, #8
+   104fc:      	subs	w3, w3, #0x1
+   10500:      	b.ne	0x104f4 <two_in_a_loop+0x10>
+   10504:      	mov	w0, #0x1                // =1
+   10508:      	ret
+
+000000000001050c <one_as_a_constant>:
+   1050c:      	nop
+   10510:      	adr	x1, 0x3f8 <number>
+   10514:      	mov	w2, #0x1                // =1
+   10518:      	cbz	w0, 0x10520 <one_as_a_constant+0x14>
+   1051c:      	nop
+   10520:      	str	w2, [x1]
+   10524:      	adrp	x3, 0x0
+   10528:      	ldr	w0, [x3, #0x3f8]
+   1052c:      	ret
+
+0000000000010530 <two_as_a_constant>:
+   10530:      	nop
+   10534:      	adr	x1, 0x3f8 <number>
+   10538:      	mov	w2, #0x2                // =2
+   1053c:      	cbz	w0, 0x10544 <two_as_a_constant+0x14>
+   10540:      	nop
+   10544:      	str	w2, [x1]
+   10548:      	adrp	x3, 0x0
+   1054c:      	ldr	w0, [x3, #0x3f8]
+   10550:      	ret

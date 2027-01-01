@@ -19,13 +19,15 @@ the processor's manual leaves open.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Mapping
+import re
+from collections import defaultdict
+from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass, field
 from functools import cached_property
 from signal import SIGFPE, SIGSEGV, Signals
 from typing import NamedTuple
 
-from .floats import meets_two_nans
+from .floats import estimates, makes_an_estimate, meets_two_nans
 from .smtlib import Printer, Reader, parse
 from .terms import BOOL, FALSE, HEAP, OPERATIONS, TRUE, HeapValue, Term, and_, evaluate, ite, not_, or_, postorder, read, substitute, var, variables, write
 
@@ -33,6 +35,9 @@ ENTRY, EXIT = "entry", "exit"
 PUBLIC, STACK = "public", "stack"
 #: The tables that a function has in its own image. Nothing writes there, and each side has its own.
 CONSTANTS = "constants"
+
+#: Where a saved function lists the constants that it reads.
+CONSTANTS_KEY = "read from the image"
 
 #: Two of the ``!`` locations stand for a condition that has to be ruled out.
 #: The others name something that the lifter does not support.
@@ -174,6 +179,11 @@ class Block:
         """The operations that it leaves open, such as sums of floating-point numbers."""
         return tuple(term for term in postorder(*self.terms) if term.op == "apply")
 
+    @cached_property
+    def guesses(self) -> bool:
+        """Whether a run may have to make up a value here, because the manual leaves it to the processor."""
+        return any(isinstance(event, Open) for event in self.events) or estimates(self.arithmetic)
+
 
 def merge_exits(exits: Iterable[Exit]) -> tuple[Exit, ...]:
     """Combine exits that lead to the same place."""
@@ -220,6 +230,14 @@ class Refusal:
         return Refusal(*about, data.get("detail", ""), tuple(data["lifted"]))
 
 
+CONSTANT_NOTE = re.compile(r"reads \d+ constant bytes of its own image at 0x[0-9a-f]+")
+
+
+def note_on_constant(address: int, data: bytes) -> str:
+    """What the notes of a function say about each constant that it reads."""
+    return f"reads {len(data)} constant bytes of its own image at {address:#x}"
+
+
 @dataclass(frozen=True)
 class Function:
     isa: str
@@ -245,6 +263,25 @@ class Function:
     def beginnings(self) -> list[int]:
         """Where its blocks begin, counted from its first byte."""
         return sorted(int(name, 16) for name in self.blocks if name != ENTRY)
+
+    @cached_property
+    def granted(self) -> tuple[tuple[str, range], ...]:
+        """What the blocks take from the file as if nobody could change it: the machine code, and the constants."""
+        places = (("code", self.address, self.code), *(("constants", at, data) for at, data in (*self.constants, *self.tables)))
+        return tuple((kind, range(at, at + len(data))) for kind, at, data in places if data)
+
+    def covered_by_image(self, place: range) -> bool:
+        first, end = self.image
+        return first <= place.start and place.stop <= end
+
+    @property
+    def unexplained_constants(self) -> set[str]:
+        """Notes about constants that are not on the list, and the other way round. A constant that somebody takes off the list still has its note."""
+        return {note for note in self.notes if CONSTANT_NOTE.fullmatch(note)} ^ {note_on_constant(at, data) for at, data in self.constants}
+
+    def overwritten(self, address: int, size: int) -> str:
+        """Which of these a store of that many bytes would change, or nothing."""
+        return next((kind for kind, place in self.granted if address < place.stop and place.start < address + size), "")
 
     def successors(self, location: str) -> tuple[str, ...]:
         block = self.blocks.get(location)
@@ -309,7 +346,7 @@ class Function:
             **({"processor features": list(self.features)} if self.features else {}),
             "notes": list(self.notes),
             **({"never written": [list(place) for place in self.fixed]} if self.fixed else {}),
-            **({"read from the image": [[first, data.hex()] for first, data in self.constants]} if self.constants else {}),
+            CONSTANTS_KEY: [[first, data.hex()] for first, data in self.constants],
             **({"tables": [[first, data.hex()] for first, data in self.tables]} if self.tables else {}),
             **({"refused": self.refused()} if self.refusals else {}),
             "blocks": {name: _block_to_json(b) for name, b in self.blocks.items()},
@@ -325,7 +362,7 @@ class Function:
             address=data["address"],
             notes=tuple(data["notes"]),
             fixed=tuple((first, end) for first, end in data.get("never written", ())),
-            constants=tuple((first, bytes.fromhex(contents)) for first, contents in data.get("read from the image", ())),
+            constants=tuple((first, bytes.fromhex(contents)) for first, contents in data.get(CONSTANTS_KEY, ())),
             tables=tuple((first, bytes.fromhex(contents)) for first, contents in data.get("tables", ())),
             code=bytes.fromhex(data.get("code", "")),
             refusals=tuple(map(Refusal.from_json, data.get("refused", ()))),
@@ -609,6 +646,66 @@ class Fault:
         return f"{self.signal.name} at {self.at}"
 
 
+class Guesses:
+    """What comes of the values that a run had to make up, because the manual leaves them to the processor.
+
+    They are estimates, and results that the manual does not define. An emulator has to make them up, too, and it may well
+    take the same ones. So if it agrees about something that comes of one, this says nothing about any processor.
+    """
+
+    def __init__(self) -> None:
+        #: The registers that hold such a value now, and the bytes in each region.
+        self.registers: set[str] = set()
+        self.memory: dict[str, set[int]] = defaultdict(set)
+        #: Whether the way that the run took depends on one, or an address does.
+        self.way = False
+
+    def __bool__(self) -> bool:
+        return self.way or bool(self.registers) or any(self.memory.values())
+
+    def follow(self, block: Block, done: int, known: Mapping[int, object], taken: Exit | None = None) -> None:
+        """Go through the first events of a block, and through the exit that the run took after them. ``known`` has the values of all terms."""
+        unsure = set(self.registers)
+
+        def comes(*terms: Term) -> bool:
+            return any(_comes_of(term, unsure, known) for term in terms)
+
+        for event in block.events[:done]:
+            if isinstance(event, Open):
+                unsure.add(event.result.param)  # type: ignore[arg-type]
+            elif isinstance(event, Check):
+                self.way |= comes(event.condition)
+            else:
+                first, active, memory = known[id(event.address)], known[id(event.guard)], self.memory[event.region]
+                places = {(first + i) % 2**64 for i in range(event.size)}  # type: ignore[operator]
+                self.way |= comes(event.address, event.guard)
+                if isinstance(event, Store):
+                    if active:
+                        memory -= places
+                        memory |= places if comes(event.value) else set()
+                elif memory & places if active else comes(event.otherwise):  # type: ignore[arg-type]
+                    unsure.add(event.result.param)  # type: ignore[arg-type]
+            self.way |= comes(event.reached)
+        if taken is not None:
+            self.way |= comes(*(leave.guard for leave in block.exits if leave.after <= done))
+            self.registers = {name for name in self.registers if name not in taken.registers}
+            self.registers |= {name for name, value in taken.registers.items() if comes(value)}
+
+
+def _comes_of(term: Term, unsure: Collection[str], known: Mapping[int, object]) -> bool:
+    """Whether the value of a term comes of a made-up one. Of two terms that a condition picks from, only the chosen one counts."""
+    stack, seen = [term], set()
+    while stack:
+        t = stack.pop()
+        if id(t) in seen:
+            continue
+        seen.add(id(t))
+        if (t.op == "var" and t.param in unsure) or makes_an_estimate(t, known):
+            return True
+        stack += (t.args[0], t.args[1 if known[id(t.args[0])] else 2]) if t.op == "ite" else t.args
+    return False
+
+
 @dataclass
 class Trace:
     """One concrete run: a snapshot at every location visited, and how it ended."""
@@ -624,6 +721,8 @@ class Trace:
     fault: Fault | None = None
     #: Whether it added, subtracted, multiplied or divided two NaNs.
     two_nans: bool = False
+    #: What comes of the values that it had to make up, as far as the run went.
+    guesses: Guesses = field(default_factory=Guesses)
 
     @property
     def last(self) -> Snapshot:
@@ -674,6 +773,8 @@ def run(
                     else:
                         trace.status, trace.detail = FAULTED, f"the processor faults at {event.at}: {event.fault}"
                         trace.fault = Fault(event.signal, event.at)
+                    if block.guesses or trace.guesses:
+                        trace.guesses.follow(block, len(versions), known)
                     return trace
                 versions.append(versions[-1])
                 continue
@@ -687,7 +788,10 @@ def run(
             if active and not _permitted(layout, event, address):
                 kind = "load" if isinstance(event, Load) else "store"
                 trace.status, trace.strayed = UNSAFE, event.region
-                trace.detail = f"{kind} of {event.size} bytes at {event.at} touches {address:#x}, outside the {event.region} region"
+                trace.detail = f"{kind} of {event.size} bytes at {event.at} touches {_outside(layout, event, address):#x}, outside the {event.region} region"
+                return trace
+            if active and event.region == PUBLIC and isinstance(event, Store) and (own := function.overwritten(address, event.size)):
+                trace.status, trace.detail = UNSUPPORTED, f"store-to-its-own-{own} at {event.at}"
                 return trace
             if active:
                 trace.touches.append(Touch(event.at, event.region, isinstance(event, Store), address, event.size))
@@ -710,6 +814,8 @@ def run(
         here = Snapshot(taken[0].target, {**here.registers, **changed}, versions[taken[0].after])  # type: ignore[dict-item]
         trace.snapshots.append(here)
         trace.two_nans |= any(meets_two_nans(term, known) for term in block.arithmetic)
+        if block.guesses or trace.guesses:
+            trace.guesses.follow(block, len(versions) - 1, known, taken[0])
         if here.location == EXIT:
             trace.status, trace.detail = RETURNED, ""
             if caller is not None and (goes_to := here.registers["pc"]) != caller:
@@ -725,6 +831,12 @@ def _permitted(layout: Layout, event: Load | Store, address: int) -> bool:
     end = address + event.size
     writes = isinstance(event, Store)
     return any(first <= address and end <= last and (writable or not writes) for first, last, writable in layout[event.region])
+
+
+def _outside(layout: Layout, event: Load | Store, address: int) -> int:
+    """The first byte of a forbidden access that lies outside. It can start where everything is fine and reach too far."""
+    writes = isinstance(event, Store)
+    return next((last for first, last, writable in layout[event.region] if first <= address < last and (writable or not writes)), address)
 
 
 __all__ = [

@@ -33,7 +33,8 @@ from .case import Case, from_mapping
 from .confirm import SIDES, conflict, replay_to_json, shown, unwatched
 from .contract import ASSUMED, HISTORICAL, STRICT, Contract, Fact, Problem
 from .graph import END, START, Edge, Graph, Node, explore, make_graph
-from .machine import STACK, Check, Function, Open
+from .journal import digest, source_digest
+from .machine import CONSTANTS_KEY, STACK, Check, Function, Open
 from .outcome import DIFFERENT, EQUIVALENT, Attempt, Checked, Counterexample, Outcome, Proof
 from .picture import draw
 from .rules import EQUIVALENCE, SAFETY, TERMINATION, Invariants, Obligation, Rank, Rules
@@ -42,26 +43,34 @@ from .solver import peak_memory
 from .terms import HeapValue, Term, show, var
 from .traces import BLIND, HELD_OUT, Contrast, Mismatch, ending_of, extent, memory_to_json, pair_to_json, public_memory, rule_to_json
 
-SCHEMA = 4
+SCHEMA = 6
 #: Older bundles can be read, too. Those of version 1 may lack the machine code of the functions, the contract's
 #: profile, and some of what a counterexample starts from. Those of version 2 do not say whether the search had help.
 #: Only since version 4 does a verdict other than EQUIVALENT say which inputs were left in doubt, also if there is none.
-SCHEMAS = (1, 2, 3, 4)
+#: Only since version 5 does a bundle list the operations without a meaning, and the steps of the search.
+SCHEMAS = (1, 2, 3, 4, 5, 6)
+FIRST_SCHEMA_WITH_HISTORICAL_CONTRACTS, FIRST_SCHEMA_THAT_ALWAYS_LISTS_CONSTANTS = 2, 6
 
 #: The input that the verdict rests on, if the two functions leave different results, and one that a fault ends on one side only.
 COUNTEREXAMPLE, FAULT = "counterexample.json", "fault.json"
 
-#: What each claim says. Under a strict contract, the safety of all accesses is part of the first.
-CLAIMS = {
-    EQUIVALENCE: "if either function returns, the other returns too, with the same observable result",
-    SAFETY: "both functions access only the memory that the contract names, and nothing faults",
-    TERMINATION: "both functions return",
-}
-
 
 def claims(contract: Contract) -> dict[str, str]:
     """The claims that a bundle makes under a contract, by name, and what each of them says."""
-    return {name: text for name, text in CLAIMS.items() if name != SAFETY or contract.profile == HISTORICAL}
+    then = f", and these conditions hold at the end: {'; '.join(text for text, _ in contract.ensure)}" if contract.ensure else ""
+    found = {
+        EQUIVALENCE: f"if either function returns, the other returns too, with the same observable result{then}",
+        SAFETY: "both functions access only the memory that the contract names, and nothing faults",
+        TERMINATION: "both functions return",
+    }
+    if contract.profile != HISTORICAL:  # the safety of all accesses is part of the first claim then
+        del found[SAFETY]
+    return found
+
+
+def abstract(problem: Problem) -> list[str]:
+    """The operations of both functions that have no meaning in a proof. Without any, its semantics are exact."""
+    return [operation.name for operation in operations(*(term for party in problem.parties for term in party.function.terms))]
 
 
 def model(problem: Problem) -> Iterator[str]:
@@ -69,6 +78,8 @@ def model(problem: Problem) -> Iterator[str]:
     events = [e for p in problem.parties for b in p.function.blocks.values() for e in b.events]
     yield "The lifted semantics in functions/ describe what the processor does for these instructions."
     yield "Code is immutable, and the image is loaded at the address recorded in functions/."
+    if unseen := sorted(problem.contract.unseen):
+        yield f"Neither function gets {' or '.join(unseen)}. The claim is about every value that the contract allows."
     if needed := sorted({name for p in problem.parties for name in p.function.features}):
         yield f"The processor has {' and '.join(needed)}. One without would stop at some instructions, and might take others for something else."
     for party in problem.parties:
@@ -97,8 +108,8 @@ def model(problem: Problem) -> Iterator[str]:
         yield f"The segment of {' and that of '.join(segments)} may start anywhere, but at the same address for both functions."
     if any(isinstance(e, Open) for e in events):
         yield "Where the processor's manual leaves a result open, nothing is known about it, and each time it may be another one."
-    if abstract := [o.name for o in operations(*(term for p in problem.parties for term in p.function.terms))]:
-        names = ", ".join(abstract)
+    if unknown := abstract(problem):
+        names = ", ".join(unknown)
         yield f"All that a proof knows about {names} is that equal operands and rounding modes give equal results, and the laws that a query states."
     yield "Nothing else runs: no other thread, signal or device touches the memory or the registers."
     yield "Timing, what memory holds after a fault, and other side channels are not compared."
@@ -155,10 +166,6 @@ def write(outcome: Outcome, case: Case, folder: pathlib.Path, versions: Mapping[
 def _save(path: pathlib.Path, data: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
-
-
-def digest(path: pathlib.Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def manifest(folder: pathlib.Path, case: Case) -> dict:
@@ -236,7 +243,7 @@ def _invariants(problem: Problem, attempt: Attempt) -> dict:
     for node, facts in refined.invariants.items():
         nodes[graph.node_name(node)] = {
             "locations": list(node),
-            "learned from": f"{reached[node]} pairs of states in {len(attempt.candidate.explored)} training runs",
+            "learned from": f"{reached[node]} pairs of states in {len(attempt.candidate.explored)} test runs",
             "kept": plain(facts),
             "implied": [{"kind": d.fact.kind, "text": d.fact.text} for d in refined.implied if d.node == node],
             "dropped": [{"kind": d.fact.kind, "text": d.fact.text, "reason": d.reason} for d in refined.dropped if d.node == node],
@@ -290,10 +297,11 @@ def _obligations(folder: pathlib.Path, checked: list[Checked], outcome: Outcome)
             entry["second solver"] = {"actual": item.second.status, "seconds": round(item.second.seconds, 4)}
         entries.append(entry)
     solver = settings.solver
+    budget = getattr(outcome.attempt, "budget", settings.budget)  # A second run may give the solver more than the settings say.
     index = {
         "solver": {"name": solver.name, "version": solver.version, "options": list(solver.options)},
         "second solver": {"name": settings.second.name, "version": settings.second.version} if settings.second else None,
-        "budget": {"timeout_ms": settings.budget.timeout_ms, "memory_mb": settings.budget.memory_mb},
+        "budget": {"timeout_ms": budget.timeout_ms, "memory_mb": budget.memory_mb},
         "graph checks": outcome.attempt.checks if outcome.attempt else {},
         "obligations": entries,
     }
@@ -383,6 +391,7 @@ def subject(case: Case, problem: Problem) -> dict:
         "contract profile": problem.contract.profile,
         "assistance": case.assistance,
         "assumptions": [*assumed, *model(problem)],
+        "abstract operations": abstract(problem),
         **({"further assumptions of the claims about memory": further} if further else {}),
         "functions": {
             side: {
@@ -438,6 +447,9 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
         "solver calls": settings.solver.calls,
         "solver seconds": round(settings.solver.seconds, 3),
     }
+    if (journal := settings.solver.journal) is not None:
+        counters |= {"questions of the search asked twice": journal.repeated}
+        counters |= {"answers from earlier runs": journal.taken_over} if journal.earlier else {}
     return {
         "schema": SCHEMA,
         "verdict": outcome.verdict,
@@ -447,10 +459,13 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
         "unconfirmed": unconfirmed,
         **({"findings": findings(str(found.mismatch), not found.doubt)} if (found := outcome.contrast) else {}),
         **subject(case, problem),
+        "search": _steps(outcome),
+        **({"earlier runs": [run.to_json() for run in journal.earlier]} if journal and journal.earlier else {}),
         **({"bounded listing": outcome.diagnosis} if outcome.diagnosis else {}),
         "seed": settings.plan.seed,
         "versions": {
             "invexalign": __version__,
+            "sha256 of its source": source_digest(),
             "python": platform.python_version(),
             settings.solver.name: settings.solver.version,
             **versions,
@@ -461,6 +476,36 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
         "peak memory MB": {"verifier": peak_memory(os.getpid()), "largest solver process": settings.solver.peak_mb},
         "counters": counters,
     }
+
+
+def _steps(outcome: Outcome) -> dict:
+    """What the search was allowed in each step, what it did with that, and why it stopped. A test run can make all steps needless."""
+    steps = []
+    for step in outcome.steps:
+        settings, limits = step.settings, step.settings.limits
+        steps.append(
+            {
+                "limits": {
+                    "graphs to try": limits.candidates,
+                    "predicates of each kind": limits.predicates,
+                    "predicates for a single loop": limits.choices,
+                    "edges of a graph": limits.edges,
+                    "blocks on the path of an edge": limits.path,
+                    "rounds of learning": limits.rounds,
+                    "seconds for a question of the search": settings.quick.timeout_ms / 1000,
+                    "seconds for a question of the proof": settings.budget.timeout_ms / 1000,
+                    "MB for a question": settings.budget.memory_mb,
+                    "solvers at once": settings.jobs,
+                },
+                "rounds": step.rounds,
+                "graphs": {"proposed": step.proposed, "turned down": step.rejected, "tried": step.tried, "known from an earlier step": step.known},
+                **({"kept out by the limits": dict(+step.left_out)} if +step.left_out else {}),
+                "seconds": round(step.seconds, 3),
+                "ended because": step.ended,
+            }
+        )
+    most = {"steps": outcome.settings.steps, **({"seconds": outcome.settings.seconds} if outcome.settings.seconds is not None else {})}
+    return {"at most": most, "steps": steps}
 
 
 def _unconfirmed(name: str, example: Counterexample) -> dict:
@@ -549,11 +594,18 @@ def _read(folder: pathlib.Path) -> Bundle:
         return load_json(folder / name)
 
     case = from_mapping(data("case.json"), folder)
-    functions = [Function.from_json(data(f"functions/{s}.json"), getattr(case, s).abi.registers) for s in SIDES]
+    saved_functions = {s: data(f"functions/{s}.json") for s in SIDES}
+    functions = [Function.from_json(saved, getattr(case, s).abi.registers) for s, saved in saved_functions.items()]
     problem = case.problem(*functions)
     result = data("result.json")
     if result["schema"] not in SCHEMAS:
         raise ValueError(f"it has schema {result['schema']}, and this version reads {', '.join(map(str, SCHEMAS[:-1]))} and {SCHEMAS[-1]}")
+    if problem.contract.profile == HISTORICAL and result["schema"] < FIRST_SCHEMA_WITH_HISTORICAL_CONTRACTS:
+        raise ValueError(f"it has schema {result['schema']}, which had no historical contracts")
+    if result["schema"] >= FIRST_SCHEMA_THAT_ALWAYS_LISTS_CONSTANTS and (silent := [s for s, saved in saved_functions.items() if CONSTANTS_KEY not in saved]):
+        raise ValueError(f"functions/{silent[0]}.json does not say which constants the function reads")
+    if result["schema"] > 1 and (odd := [note for function in functions for note in sorted(function.unexplained_constants)]):
+        raise ValueError(f"the notes and the list of constants do not agree: {odd[0]}")
     if result["schema"] > 1 and (bare := [p.function.symbol for p in problem.parties if not p.function.code]):
         raise ValueError(f"there is no machine code for {' and '.join(bare)}")
     if (result.get("contract profile", STRICT) if result["schema"] == 1 else result["contract profile"]) != problem.contract.profile:

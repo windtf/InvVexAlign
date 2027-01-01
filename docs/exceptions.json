@@ -518,6 +518,32 @@
     "semantics.py"
    ]
   },
+  "X62": {
+   "example": "ldrsw x0, [x0], #8",
+   "library": "the address",
+   "judge": "anything",
+   "ours": "refuses it",
+   "for": [
+    "ldrsb",
+    "ldrsh",
+    "ldrsw"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
+  "X63": {
+   "example": "shlxl %ecx, %esi, %eax",
+   "library": "it goes on",
+   "judge": "SIGILL",
+   "ours": "refuses it: shlx-with-prefix",
+   "for": [
+    "every instruction"
+   ],
+   "in": [
+    "instructions.py"
+   ]
+  },
   "X21": {
    "example": "pushq %rsi",
    "library": "nothing",
@@ -1156,6 +1182,7 @@
     "Sub64Fx4"
    ],
    "in": [
+    "floats.py",
     "operations.py"
    ]
   },
@@ -1171,6 +1198,7 @@
     "F64toI64S"
    ],
    "in": [
+    "floats.py",
     "operations.py"
    ]
   },
@@ -1314,6 +1342,71 @@
    "ours": "does not ask it",
    "for": [
     "every run with an address from 2^52 on"
+   ],
+   "in": [
+    "engines.py"
+   ]
+  },
+  "X57": {
+   "example": "blsil %esi, %ecx",
+   "library": "0x0",
+   "judge": "0x1",
+   "ours": "does not ask it",
+   "for": [
+    "blsi"
+   ],
+   "in": [
+    "engines.py"
+   ]
+  },
+  "X58": {
+   "example": "bextrl %esi, %edi, %eax",
+   "library": "0x5",
+   "judge": "0x1",
+   "ours": "does not ask it",
+   "for": [
+    "bextr"
+   ],
+   "in": [
+    "engines.py"
+   ]
+  },
+  "X59": {
+   "example": "phaddw %xmm0, %xmm0",
+   "library": "0x17f00ff00f0000f00c00030000c0003",
+   "judge": "0xc00030000c000300c00030000c0003",
+   "ours": "does not ask it",
+   "for": [
+    "phaddd",
+    "phaddsw",
+    "phaddw",
+    "phsubd",
+    "phsubsw",
+    "phsubw"
+   ],
+   "in": [
+    "engines.py"
+   ]
+  },
+  "X60": {
+   "example": "pshufb %xmm1, %xmm0",
+   "library": "no",
+   "judge": "yes",
+   "ours": "does not ask it",
+   "for": [
+    "pshufb"
+   ],
+   "in": [
+    "engines.py"
+   ]
+  },
+  "X61": {
+   "example": "bsfl %esi, %eax",
+   "library": "0x0",
+   "judge": "0x100000000",
+   "ours": "does not ask it",
+   "for": [
+    "every estimate and every undefined result, as in X14 and X15"
    ],
    "in": [
     "engines.py"

@@ -19,13 +19,18 @@ whole argument:
 * **output**: when both have returned, the contract's exit conditions hold.
 * **stack**: an access that is modelled in a function's private stack really
   lies in its frame.
+* **code**: no store changes the code of its own function, or a constant that this function
+  reads. The proof takes both from the file.
 * **rank**: a number falls on every loop, so both functions stop.
 
 Under a strict contract, all of these but the last prove that if one function
 returns, the other returns with the same observable result. Under the historical
 contract, **safety** and **frame** are a claim of their own, because they need
 assumptions that the PLDI 2019 checker does not make. **stack** is only needed
-there: strict safety says more. If both functions can fault there, a **trap** says
+there: strict safety says more. So is **code**. It lets a store go to a buffer that the caller
+chose, or to a stack that both functions share, because no caller hands over the code itself.
+Every other store has to leave the code alone for all inputs of the claim. If both functions
+can fault there, a **trap** says
 that neither does, which belongs to that other claim. **rank** is always a separate claim.
 """
 
@@ -36,7 +41,7 @@ from dataclasses import dataclass, field, replace
 from itertools import chain, combinations, pairwise
 
 from . import floats
-from .contract import HISTORICAL, Fact, Party, Problem
+from .contract import HISTORICAL, MEMORY, Fact, Party, Problem
 from .graph import END, START, Edge, Graph, Node, compatible, components, is_prefix
 from .machine import PUBLIC, STACK, Path, Runner
 from .smtlib import Assertion, script
@@ -211,10 +216,11 @@ class Rules:
         known = tuple(self.known(START, safety=True))
         yield Obligation("entry-contract", "entry", "some input satisfies the contract", known, (), expect=SAT, node=START)
         if (compared := self.problem.contract.compared) is not TRUE:
-            wanted = Assertion(compared, "the contract must allow this: a byte that a function may write and the caller sees")
+            other = ", or two ends that break a condition" if self.problem.contract.ensure else ""
+            wanted = Assertion(compared, f"the contract must allow this: a byte that a function may write and the caller sees{other}")
             yield Obligation("entry-output", "entry", "some input leaves something to compare", known, (), wanted, SAT, node=START)
         for index, (text, term) in enumerate(self.problem.contract.must_admit):
-            wanted = Assertion(term, f"the contract must allow this: {text}")
+            wanted = Assertion(substitute(term, {MEMORY: self.problem.heaps[0]}), f"the contract must allow this: {text}")
             yield Obligation(f"entry-admits-{index}", "entry", f"the contract allows inputs with {text}", known, (), wanted, SAT, node=START)
 
     def exits(self) -> Iterator[Obligation]:
@@ -269,6 +275,7 @@ class Rules:
             yield replace(alone, purpose=f"{text}, whatever {other} does", **trap)
         if self.historical:
             yield from self._framed(node, party, runner, prefix, number)
+            yield from self._intact(node, party, runner, prefix, number)
         known = tuple(self.known(node, safety=True))
         for position, access in enumerate(visit.accesses):
             text = f"{party.label}'s {access.size}-byte {access.kind} at {access.at} stays in the {access.region} region"
@@ -294,6 +301,25 @@ class Rules:
             yield Obligation(
                 f"stack-{name}-{party.label}{number}-{position}",
                 "stack",
+                f"{text} on the way from {name}",
+                tuple(self.known(node)),
+                tuple(self.follows(runner, prefix)),
+                Assertion(goal, f"goal: not so: {text}"),
+                refs={"node": name, "side": party.label, "path": list(prefix), "block": prefix[-1], "instruction": access.at, "event": access.event},
+                node=node,
+            )
+
+    def _intact(self, node: Node, party: Party, runner: Runner, prefix: Path, number: int) -> Iterator[Obligation]:
+        """That the stores of a block leave the function's own code and constants as they are."""
+        name = self.graph.node_name(node)
+        for position, access in enumerate(runner.visit(prefix).accesses):
+            if access.kind != "store" or access.region != PUBLIC:
+                continue
+            text = f"{party.label}'s {access.size}-byte store at {access.at} leaves its own code alone, or goes where the caller said"
+            goal = and_(access.condition, self.problem.overwrites(party, access), not_(self.problem.handed_over(party, access)))
+            yield Obligation(
+                f"code-{name}-{party.label}{number}-{position}",
+                "code",
                 f"{text} on the way from {name}",
                 tuple(self.known(node)),
                 tuple(self.follows(runner, prefix)),

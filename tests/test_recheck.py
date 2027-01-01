@@ -6,6 +6,7 @@ equivalent. It also believed an address range of 2**64 bytes, which is none at a
 """
 
 import json
+import pathlib
 import shutil
 from dataclasses import replace
 
@@ -15,7 +16,6 @@ import pytest
 import toy
 from evidence import edit, reseal, rows
 
-from invexalign import bundle
 from invexalign.aliasing import Layout, addresses
 from invexalign.case import from_mapping
 from invexalign.cli import main
@@ -144,7 +144,7 @@ def busy(function):
 
 KINDS = {
     "strict": ("entry", "exits", "fault", "safety", "coverage", "preservation", "frame", "output", "rank"),
-    "historical": ("entry", "exits", "fault", "trap", "stack", "safety", "coverage", "preservation", "frame", "output", "rank"),
+    "historical": ("entry", "exits", "fault", "trap", "stack", "code", "safety", "coverage", "preservation", "frame", "output", "rank"),
 }
 
 
@@ -272,7 +272,7 @@ def test_a_label_that_is_there_twice_is_refused(told, tmp_path):
 
 
 def line(name, word):
-    return {"claim": bundle.CLAIMS[name], "status": word}
+    return {"claim": evidence.CLAIMS[name], "status": word}
 
 
 UNSHOWN = "the claims in result.json are not the ones that follow from the answers in the index"
@@ -502,7 +502,8 @@ def test_no_layout_makes_another_order_the_same(order, bitwuzla, tmp_path, gaps)
     for way in {None, lifter}:
         report = recheck(tmp_path / "claimed", bitwuzla, lifter=way)
         assert not report.accepted
-        assert {p.partition(" ")[0] for p in report.problems if "no proof of equivalence" in p} <= {wrong.id, f"{wrong.id}-layout"}, report.problems
+        blamed = {p.partition(" ")[0] for p in report.problems if "no proof of equivalence" in p}
+        assert blamed and blamed <= {wrong.id, f"{wrong.id}-layout"}, report.problems
 
 
 @pytest.fixture(scope="module", params=[building.X86, building.ARM])
@@ -568,3 +569,23 @@ def test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again(name, c
     assert main(["recheck", str(ONCE / name), "--regenerate"]) == 1
     said = capsys.readouterr().out
     assert "lifting the left binary again gives different block semantics: " in said and "REJECTED" in said
+
+
+@pytest.mark.parametrize(
+    ("changed", "words"),
+    [
+        (pathlib.Path.unlink, "nobody can lift the left binary again: cannot read "),
+        (lambda path: path.write_bytes(path.read_bytes()[:64]), "functions/left.bin is not the binary that case.json names"),
+    ],
+    ids=["it has gone", "it is another file"],
+)
+def test_a_proof_without_its_binary_fails_when_the_code_is_read_again(tmp_path, capsys, changed, words):
+    """The binary is a part of the evidence. Without it nobody can say that the blocks are what the processor runs."""
+    folder = shutil.copytree(ONCE / sorted(MISREAD)[0], tmp_path / "evidence")
+    binary = folder / "functions" / "left.bin"
+    assert binary.is_file()
+    changed(binary)
+    reseal(folder)
+    assert main(["recheck", str(folder), "--regenerate"]) == 1
+    said = capsys.readouterr().out
+    assert words in said and "REJECTED" in said, said

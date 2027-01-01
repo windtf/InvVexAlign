@@ -29,7 +29,23 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 
 from .bundle import COUNTEREXAMPLE, FAULT, Bundle, BundleError, damaged, difference_to_json, load_json, read, sum_up
-from .confirm import AGREES, SIDES, SKIPPED, Replay, conflict, disorder, doubt, recorded, replay_to_json, replays_in, retold, shown, unlike, unwatched
+from .confirm import (
+    AGREES,
+    SIDES,
+    SKIPPED,
+    Replay,
+    conflict,
+    disorder,
+    doubt,
+    recorded,
+    replay_to_json,
+    replays_in,
+    retold,
+    shown,
+    unlike,
+    unseen,
+    unwatched,
+)
 from .contract import Problem
 from .engines import BLOCKS, replay_on
 from .machine import PUBLIC
@@ -68,6 +84,8 @@ class Rerun:
     problems: list[str] = field(default_factory=list)
     #: Why what it shows is not confirmed here, if it is not.
     doubt: str = ""
+    #: Whether that is only because no engine could run one of the two functions, neither now nor when it was saved.
+    unseen: bool = False
     #: What evidence is still missing for a difference that is confirmed.
     open: list[str] = field(default_factory=list)
 
@@ -111,6 +129,7 @@ def rerun(bundle: Bundle, engines: Sequence[str], name: str = COUNTEREXAMPLE) ->
     _run(bundle, engines, found, contrast if this.kind == CONTRAST else compare, *said, rows)
     if conflicts:  # whatever comes out today does not explain what went wrong then
         found.doubt = "; ".join([*filter(None, [conflict(found.replays)]), *conflicts])
+    found.unseen = unseen(found.replays) and not conflicts
     if found.doubt:
         found.open = []
     return found

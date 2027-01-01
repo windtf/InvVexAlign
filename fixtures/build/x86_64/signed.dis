@@ -1,0 +1,70 @@
+signed.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+00000000000012a0 <from_the_middle>:
+    12a0:      	movl	%esi, %ecx
+    12a2:      	shrl	%esi
+    12a4:      	subq	%rsi, %rcx
+    12a7:      	movq	%rsi, %rdx
+    12aa:      	negq	%rdx
+    12ad:      	xorl	%eax, %eax
+    12af:      	cmpq	%rcx, %rdx
+    12b2:      	jge	0x12cb <from_the_middle+0x2b>
+    12b4:      	leaq	(%rdi,%rsi,4), %rsi
+    12b8:      	xorl	%eax, %eax
+    12ba:      	nopw	(%rax,%rax)
+    12c0:      	addl	(%rsi,%rdx,4), %eax
+    12c3:      	incq	%rdx
+    12c6:      	cmpq	%rcx, %rdx
+    12c9:      	jl	0x12c0 <from_the_middle+0x20>
+    12cb:      	retq
+    12cc:      	nopl	(%rax)
+
+00000000000012d0 <from_the_middle_by_two>:
+    12d0:      	movl	%esi, %ecx
+    12d2:      	shrl	%esi
+    12d4:      	subq	%rsi, %rcx
+    12d7:      	movq	%rsi, %rdx
+    12da:      	negq	%rdx
+    12dd:      	leaq	-0x1(%rcx), %r8
+    12e1:      	xorl	%eax, %eax
+    12e3:      	cmpq	%r8, %rdx
+    12e6:      	jge	0x1312 <from_the_middle_by_two+0x42>
+    12e8:      	leaq	(%rdi,%rsi,4), %r9
+    12ec:      	addq	$0x4, %r9
+    12f0:      	xorl	%eax, %eax
+    12f2:      	nopw	%cs:(%rax,%rax)
+    1300:      	addl	-0x4(%r9,%rdx,4), %eax
+    1305:      	addl	(%r9,%rdx,4), %eax
+    1309:      	addq	$0x2, %rdx
+    130d:      	cmpq	%r8, %rdx
+    1310:      	jl	0x1300 <from_the_middle_by_two+0x30>
+    1312:      	cmpq	%rcx, %rdx
+    1315:      	jge	0x131e <from_the_middle_by_two+0x4e>
+    1317:      	leaq	(%rdi,%rsi,4), %rcx
+    131b:      	addl	(%rcx,%rdx,4), %eax
+    131e:      	retq
+    131f:      	nop
+
+0000000000001320 <from_the_middle_all_pairs>:
+    1320:      	movl	%esi, %eax
+    1322:      	shrl	%esi
+    1324:      	movq	%rsi, %rcx
+    1327:      	negq	%rcx
+    132a:      	movq	%rsi, %rdx
+    132d:      	notq	%rdx
+    1330:      	addq	%rax, %rdx
+    1333:      	xorl	%eax, %eax
+    1335:      	cmpq	%rdx, %rcx
+    1338:      	jge	0x1360 <from_the_middle_all_pairs+0x40>
+    133a:      	leaq	(%rdi,%rsi,4), %rsi
+    133e:      	addq	$0x4, %rsi
+    1342:      	xorl	%eax, %eax
+    1344:      	nopw	%cs:(%rax,%rax)
+    1350:      	addl	-0x4(%rsi,%rcx,4), %eax
+    1354:      	addl	(%rsi,%rcx,4), %eax
+    1357:      	addq	$0x2, %rcx
+    135b:      	cmpq	%rdx, %rcx
+    135e:      	jl	0x1350 <from_the_middle_all_pairs+0x30>
+    1360:      	retq

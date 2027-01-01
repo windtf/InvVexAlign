@@ -36,7 +36,7 @@ from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 
 from . import floats
-from .isa import FLAG_WORD, FLAGS_AS_THEY_ARE, Abi, Place
+from .isa import FLAG_WORD, FLAGS_AS_THEY_ARE, FLAGS_AT_ENTRY, Abi, Place
 from .machine import CONSTANTS, PUBLIC, STACK, Access, Function, Runner
 from .smtlib import Assertion
 from .terms import (
@@ -48,6 +48,7 @@ from .terms import (
     and_,
     bv,
     bvand,
+    demanded,
     eq,
     extract,
     low,
@@ -162,6 +163,11 @@ class Region:
         a = zext(address, self.width)
         return and_(ule(first, a), ule(add(a, bv(size, self.width)), end))
 
+    def contains_around(self, address: Term, size: int) -> Term:
+        """The same if the region may reach over the end of the address space. Distances from its base are counted around it."""
+        distance = zext(sub(address, self.base), self.width)
+        return ule(add(distance, bv(size, self.width)), self.size)
+
     def avoids(self, start: Term, stop: Term) -> Term:
         """No byte of the region is in ``[start, stop)``. An empty region avoids all."""
         first, end = self.bounds()
@@ -176,6 +182,8 @@ class Contract:
     returns: int | None = None
     #: Extra conditions on the inputs, and on the memory at entry, as (text, term).
     assume: tuple[tuple[str, Term], ...] = ()
+    #: Conditions that have to hold when both functions are done, about the inputs and what each function leaves behind.
+    ensure: tuple[tuple[str, Term], ...] = ()
     #: Inputs that the contract must allow, as (text, term).
     must_admit: tuple[tuple[str, Term], ...] = ()
     #: Private stack bytes each function may use below its entry stack pointer.
@@ -199,11 +207,23 @@ class Contract:
     before_return: bool = False
     #: How many bytes from the entry stack pointer on belong to a function as well. Usually its return address is there.
     stack_above: int = 0
+    #: Names of inputs that no function gets, such as how much memory follows a string.
+    unseen: frozenset[str] = frozenset()
+
+    @property
+    def passed(self) -> tuple[Input, ...]:
+        """The inputs that both functions get."""
+        return tuple(i for i in self.inputs if i.name not in self.unseen)
 
     @property
     def outputs(self) -> tuple[Result, ...]:
         """Every result that the caller looks at, the return value first."""
         return (*((Result(RETURN_VALUE, self.returns),) if self.returns is not None else ()), *self.results)
+
+    def asked(self, label: str, conditions: Iterable[tuple[str, Term]] | None = None) -> dict[str, int]:
+        """The bits of each register or memory of one function that conditions are about, as masks. Usually the conditions at the end."""
+        needed = demanded((term, 1) for _, term in (self.ensure if conditions is None else conditions))
+        return {what: bits for name, bits in needed.items() for side, _, what in (name.partition("."),) if side == label and what}
 
     def grants(self, condition: Term) -> bool:
         """Whether a condition that saved evidence takes for granted is one that this contract promises."""
@@ -242,15 +262,21 @@ class Contract:
 
     @property
     def compared(self) -> Term:
-        """That there is something to compare after both functions: a result, or a byte that they may write and the caller sees.
+        """That there is something to look at after both functions: a result, a byte that they may write and the caller sees, or a condition.
 
-        The historical profile compares all of memory, unless nobody looks at it.
+        The historical profile compares all of memory, unless nobody looks at it. A condition counts only if the functions
+        could leave something behind that breaks it. One that holds whatever they do asks for nothing.
         """
-        if self.outputs:
+        historical = self.profile == HISTORICAL
+        if self.outputs or (historical and self.compares_memory):
             return TRUE
-        if self.profile == HISTORICAL:
-            return TRUE if self.compares_memory else FALSE
-        return or_(*(ne(r.count, bv(0, r.count.sort)) for r in self.regions if r.writable and r.observable))  # type: ignore[arg-type]
+        found = [] if historical else [ne(r.count, bv(0, r.count.sort)) for r in self.regions if r.writable and r.observable]  # type: ignore[arg-type]
+        if self.ensure:
+            # The registers at the end are not those at entry, about which the question has conditions under the same names.
+            every, inputs = and_(*(term for _, term in self.ensure)), {i.name for i in self.inputs}
+            at_end = {name: var(f"{name} at the end", state.sort) for name, state in variables(every).items() if name not in inputs}
+            found.append(not_(substitute(every, at_end)))
+        return or_(*found)
 
     @property
     def fixed(self) -> dict[str, range]:
@@ -301,7 +327,7 @@ class Party:
 
     def entry_name(self, place: Place) -> str:
         """The register that holds these bits when the function is entered."""
-        return "cc_dep1" if place.register == FLAG_WORD else place.register
+        return FLAGS_AT_ENTRY if place.register == FLAG_WORD else place.register
 
     def part(self, register: str, place: Place) -> Term:
         """Some bits of what a register holds now."""
@@ -341,6 +367,17 @@ class Party:
         return self.initially(link) if link else var(f"{self.label}.return", 64)
 
 
+def names_of_state(label: str, abi: Abi, flag_word: str = "") -> dict[str, Term]:
+    """What a condition calls the state of one function: its registers, the parts of them, its memory, and the flags if one register holds them."""
+    found = {name: var(f"{label}.{name}", bits) for name, bits in abi.registers.items()}
+    for name, place in abi.parts.items():
+        found[name] = extract(place.low + place.width - 1, place.low, found[place.register])
+    if flag_word:
+        found |= {name: extract(bit, bit, var(f"{label}.{flag_word}", 64)) for name, bit in abi.flags.items()}
+    found |= {name: var(f"{label}.{name}", HEAP) for name in (PUBLIC, STACK)}
+    return {f"{label}.{name}": term for name, term in found.items()}
+
+
 class Problem:
     """Two functions and a contract: all that the proof rules need to know."""
 
@@ -365,10 +402,10 @@ class Problem:
         contract = self.contract
         found = self.premises()
         for region in contract.regions:
-            _, end = region.bounds()
             if region.align > 1:
                 bits = region.align.bit_length() - 1
                 found.append(Assertion(eq(low(region.base, bits), bv(0, bits)), f"contract: {region.name} is {region.align}-byte aligned"))
+            _, end = region.bounds()
             found.append(Assertion(ult(end, bv(1 << 64, region.width)), f"contract: {region.name} does not wrap around the address space"))
         for one, other in contract.apart:
             found.append(Assertion(_apart(contract.region(one), contract.region(other)), f"contract: {one} and {other} do not overlap"))
@@ -385,32 +422,46 @@ class Problem:
         return self.premises() if self.contract.profile == HISTORICAL else self.assumptions()
 
     def _environment(self, party: Party) -> Iterator[Assertion]:
-        abi, stack0, side = party.abi, party.stack0, party.label
+        residue, side = party.abi.stack_residue, party.label
         depth, slot = self.contract.stack, self.frame(party, writes=False)[1]
-        yield Assertion(eq(bvand(stack0, bv(15, 64)), bv(abi.stack_residue, 64)), f"{side}: stack pointer is {abi.stack_residue} modulo 16 at entry")
-        yield Assertion(
-            and_(ule(bv(depth, 64), stack0), ule(stack0, bv(-1 - slot, 64))),
-            f"{side}: {depth} bytes of private stack below the stack pointer do not wrap",
-        )
-        lowest, highest = add(stack0, bv(-depth, 64)), add(stack0, bv(slot, 64))
-        first, last = party.function.image
-        if last > first:
-            outside = or_(ule(highest, bv(first, 64)), ule(bv(last, 64), lowest))
-            yield Assertion(outside, f"{side}: private stack is disjoint from the code image")
+        fits = and_(ule(bv(depth, 64), party.stack0), ule(party.stack0, bv(-1 - slot, 64)))
+        lowest, highest = self._stack_extent(party)
+        apart = list(self._apart_from_image(party))
+        yield Assertion(eq(bvand(party.stack0, bv(15, 64)), bv(residue, 64)), f"{side}: stack pointer is {residue} modulo 16 at entry")
+        yield Assertion(fits, f"{side}: {depth} bytes of private stack below the stack pointer do not wrap")
+        yield from (assertion for region, assertion in apart if region is None)
         for region in self.contract.regions:
-            place = region.place
-            if place is not None and first <= place.start and place.stop <= last:
-                continue  # inside the image, so the line above covers it
-            yield Assertion(region.avoids(lowest, highest), f"{side}: {region.name} is disjoint from the private stack")
-            if last > first:
-                yield Assertion(region.avoids(bv(first, 64), bv(last, 64)), f"{side}: {region.name} is disjoint from the code image")
+            if not _lies_in_image(region, party.function):
+                yield Assertion(region.avoids(lowest, highest), f"{side}: {region.name} is disjoint from the private stack")
+            yield from (assertion for other, assertion in apart if other is region)
+
+    def _stack_extent(self, party: Party) -> tuple[Term, Term]:
+        """The first byte of a function's stack, and the one past the last that it may read."""
+        return add(party.stack0, bv(-self.contract.stack, 64)), add(party.stack0, bv(self.frame(party, writes=False)[1], 64))
+
+    def _apart_from_image(self, party: Party) -> Iterator[tuple[Region | None, Assertion]]:
+        """That the stack, which stands as None, and each region lie apart from the image of a function.
+
+        Memory at a fixed address can be a variable in the image. Such a region only has to leave the code and the constants alone.
+        """
+        function, side = party.function, party.label
+        lowest, highest = self._stack_extent(party)
+        own = [(place, f"its {kind} at {place.start:#x}") for kind, place in function.granted]
+        image = range(*function.image)
+        whole = [*([(image, "the code image")] if image else []), *((place, what) for place, what in own if not function.covered_by_image(place))]
+        for place, what in whole:
+            outside = or_(ule(highest, bv(place.start, 64)), ule(bv(place.stop, 64), lowest))
+            yield None, Assertion(outside, f"{side}: private stack is disjoint from {what}")
+        for region in self.contract.regions:
+            for place, what in own if _lies_in_image(region, function) else whole:
+                yield region, Assertion(region.avoids(bv(place.start, 64), bv(place.stop, 64)), f"{side}: {region.name} is disjoint from {what}")
 
     def halved(self) -> list[Input]:
         """The inputs of 64 bits of which a function takes the lower half alone, as it does with a C ``int``."""
         taken = set()
         for party in self.parties:
             halves = {t.args[0].param for t in postorder(*party.function.terms) if t.op == "extract" and t.param == (31, 0) and t.args[0].op == "var"}
-            carried = {item.name: party.carries(item) for item in self.contract.inputs if item.bits == 64}
+            carried = {item.name: party.carries(item) for item in self.contract.passed if item.bits == 64}
             taken |= {name for name, place in carried.items() if place.low == 0 and party.entry_name(place) in halves}
         return [item for item in self.contract.inputs if item.name in taken]
 
@@ -426,7 +477,7 @@ class Problem:
         for text, term in self.contract.on_entry:
             yield Fact(ASSUMED, substitute(term, {MEMORY: self.heaps[0]}), f"contract: {text}")
         for party in self.parties:
-            for item in self.contract.inputs:
+            for item in self.contract.passed:
                 place = party.carries(item)
                 held = party.part(party.entry_name(place), place)
                 yield Fact("argument", eq(held, var(item.name, item.bits)), f"{party.label}.{party.arguments[item.name]} = {item.name}")
@@ -466,6 +517,8 @@ class Problem:
             left, right = (p.part(place.register, place) for p in self.parties for place in (p.leaves(result),))
             text = f"the {result.bits}-bit return values are equal" if result.name == RETURN_VALUE else f"{result.name} is equal, {result.bits} bits"
             yield Fact("return value", eq(left, right), text)
+        for text, term in self.contract.ensure:
+            yield Fact("condition", term, f"contract: {text}")
         for party in self.parties:
             abi, side, slot = party.abi, party.label, party.abi.return_slot
             if self.contract.before_return:
@@ -524,11 +577,33 @@ class Problem:
         offset = sub(access.address, add(party.stack0, bv(below, 64)))
         return ule(offset, bv(above - below - access.size, 64)) if access.size <= above - below else FALSE
 
+    def overwrites(self, party: Party, access: Access) -> Term:
+        """Whether an access touches a byte of the code or of the constants that the proof takes from the function's file."""
+
+        def touches(place: range) -> Term:
+            first_that_reaches_it = bv(place.start - access.size + 1, 64)
+            return ult(sub(access.address, first_that_reaches_it), bv(len(place) + access.size - 1, 64))
+
+        return or_(*(touches(place) for place in merged(place for _, place in party.function.granted)))
+
+    def handed_over(self, party: Party, access: Access) -> Term:
+        """Whether an access lies in memory that the caller chose: a buffer that a function may write, or a stack that both functions share.
+
+        A historical claim takes for granted that no caller hands over the code itself. This says so for one access, and leaves out no input.
+        A buffer may go on at the first address after the last one, because such a contract does not rule that out.
+        """
+        inside = [r.contains_around(access.address, access.size) for r in self.contract.regions if not r.base.is_const and r.writable]
+        return or_(*inside, *([self.in_frame(party, access)] if self.contract.shared_stack else []))
+
     def outside_changed(self, before: Term, after: Term) -> Term:
         """Some byte outside the writable public regions is different."""
         changed = ne(select(before, WITNESS), select(after, WITNESS))
         inside = [area.contains(WITNESS, 1) for area in self.contract.areas("store")]
         return and_(*(not_(i) for i in inside), changed)
+
+
+def _lies_in_image(region: Region, function: Function) -> bool:
+    return region.place is not None and function.covered_by_image(region.place)
 
 
 def _held(party: Party) -> Term:

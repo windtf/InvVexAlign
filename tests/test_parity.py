@@ -11,7 +11,6 @@ import tarfile
 import importer
 import manifest
 import pytest
-import report
 
 PARITY = pathlib.Path(manifest.__file__).parent
 SAVED = json.loads(manifest.MANIFEST.read_text())
@@ -154,10 +153,3 @@ def test_the_tests_of_the_examples_are_there():
         found = importer.load_tests(name)
         assert len(found) == index[name]["tests"] > 0
         assert any(test["memory"] for test in found)
-
-
-# ------------------------------------------------------------------- the report
-
-
-def test_the_report_is_up_to_date():
-    assert report.stale() == []

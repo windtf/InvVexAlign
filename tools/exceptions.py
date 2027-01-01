@@ -209,6 +209,11 @@ def register(name: str, bits: int = 64, first: int = 0) -> Callable[[After], str
     return lambda after: hex(after[name] >> first & (1 << bits) - 1)
 
 
+def still(value: int, name: str, bits: int = 64, first: int = 0) -> Callable[[After], str]:
+    """Whether a part of a register has a value. This is for an example that leaves another number there each time."""
+    return lambda after: "yes" if register(name, bits, first)(after) == hex(value) else "no"
+
+
 def used(symbol: str, start: Start = PLAIN, at: int = 0) -> Answers:
     """How much memory an instruction uses: according to VEX, on the processor, and as we read it."""
     ours, real = by_us(symbol, start, at).accesses, by_processor(symbol, start, at).accesses
@@ -294,6 +299,20 @@ def _stack_pointer() -> Answers:
     checks = vex(lines("ldr_stack", ARM)[0], ARM).exit_statements
     fault = "a fault"
     return Answers(fault if checks else "it goes on", fault, fault if any(MISALIGNED_STACK in leave.target for leave in exits) else "it goes on")
+
+
+def _own_address() -> Answers:
+    import angr
+    from parties import BUILD
+
+    [line, _] = lines("ldrsw", ARM)
+    project = angr.Project(str(BUILD / ARM / "exceptions.so"), auto_load_libs=False, main_opts={"base_addr": IMAGE_BASES[0]})
+    state = project.factory.blank_state(addr=line.address)
+    state.regs.x0 = BUFFER
+    state.memory.store(BUFFER, (5).to_bytes(4, "little"))
+    ways = project.factory.successors(state, num_inst=1).flat_successors
+    raw = {BUFFER + 8: "the address", 5: "the number"}[ways[0].solver.eval(ways[0].regs.x0)] if ways else REFUSES
+    return Answers(raw, ANYTHING, REFUSES if listing.refusal(ARM, line) else raw)
 
 
 def _exchange() -> Answers:
@@ -475,16 +494,24 @@ def _second_byte() -> Answers:
     return Answers(raw, among(name for name in known if name == "sih"), among(name for name in ("sih",) if _is_ours(name, "rsi")))
 
 
-def _replayed(symbol: str, address: int, look: Callable[[After], str], start: Start, registers: Mapping[str, int]) -> Answers:
-    """The same input in Unicorn, on the processor, and in a replay that could ask Unicorn."""
+def _replayed(
+    symbol: str, address: int, look: Callable[[After], str], start: Start, registers: Mapping[str, int], result: tuple[str, int] | None = None
+) -> Answers:
+    """The same input in Unicorn, on the processor, and in a replay that could ask Unicorn. The replay may be about a register with a result."""
     file = ROOT / "fixtures" / "build" / X86 / "exceptions.so"
     side = {"binary": str(file), "sha256": library(X86).sha256, "symbol": symbol, "isa": X86, "abi": "sysv", "arguments": {"P": "rdi"}}
     contract = {"inputs": {"P": 64}, "regions": [], "profile": "historical"}
+    if result:
+        contract["results"], side["results"] = {"Y": result[1]}, {"Y": result[0]}
     case = from_mapping({"schema": 2, "name": "one-input", "left": side, "right": side, "contract": contract}, ROOT)
     sample = Sample("one", "one", {"P": address}, registers={f"L.{name}": value for name, value in registers.items()})
     found = replay_on(("unicorn",), [file, file])(case.problem(lifted(symbol), lifted(symbol)), sample)[0]
     real = by_processor(symbol, start, watched=address < 1 << 47)
     return Answers(seen(in_unicorn(symbol, start), look), seen(real, look), SILENT if found.result == SKIPPED else found.result)
+
+
+#: Eight numbers of 16 bits, each of them twice the one before.
+_DOUBLES = sum(1 << 17 * lane for lane in range(8))
 
 
 def _goes_on(_: After) -> str:
@@ -638,9 +665,10 @@ ROWS: dict[str, Row] = {
         "The lifter writes only the lower 4 bytes.", "VEX writes 4 bytes.", lambda: ["movss"],
     ),
     "X14": Row(
-        VEX, "Intel's manual leaves the result open if the source is zero. VEX always picks the same one.",
+        VEX, "Older editions of Intel's manual leave the result open if the source is zero. The present one says that the register stays as it is, except that "
+        "some older processors clear its upper half after an operation on 32 bits. VEX always clears it.",
         "bsfl", "What is in rax if it was 2^32 and esi is 0?", PROCESSOR, lambda: afterwards("bsfl", register("rax"), Start({"rax": 1 << 32})),
-        "The result is an open value, and a proof takes it for anything at all.", "The manual says what the result is.", lambda: ["bsf", "bsr"],
+        "The result is an open value, and a proof takes it for anything at all.", "The older processors do not matter any more.", lambda: ["bsf", "bsr"],
     ),
     "X15": Row(
         VEX, "Intel's manual also leaves the result open if 16 bits are shifted by more than 16. VEX picks one.",
@@ -679,6 +707,18 @@ ROWS: dict[str, Row] = {
         "xchgl", "Can it run again before the next instruction does?", PROCESSOR, _exchange,
         "The lifter takes it for a load and a store.", "The model has several threads, or VEX has another way to say it.",
         lambda: names(lambda line: any(s.tag == "Ist_CAS" for s in vex(line).statements)),
+    ),
+    "X62": Row(
+        VEX, "It takes a load that puts the loaded number where the address is, and moves the address on as well. It refuses most of the kind, but not all.",
+        "ldrsw", "Is the number that it loads in x0 afterwards, or the new address?", "Arm's manual", _own_address,
+        "The lifter refuses every load and store of this kind.", "VEX refuses them as well, or the manual says what comes out.",
+        lambda: ["ldrsb", "ldrsh", "ldrsw"], isa=ARM,
+    ),
+    "X63": Row(
+        VEX, "It reads past a prefix that has no business there, and so does Capstone. The processor takes none of these before a VEX prefix.",
+        "shlxl", "What happens if a byte 0x66 comes first?", PROCESSOR, lambda: afterwards("shlxl", _goes_on),
+        "The form of an instruction names the prefixes of its opcode. The lifter takes only those that an assembler has written in a tested example.",
+        "VEX and Capstone refuse what the processor refuses.", lambda: ["every instruction"],
     ),
     # Capstone's account is held against VEX's statements, so an error in it can let a wrong one through.
     "X21": Row(
@@ -882,6 +922,40 @@ ROWS: dict[str, Row] = {
         lambda: _replayed("movl", 2**52 + BUFFER, register("rax"), Start({"rdi": 2**52 + BUFFER}, b"\5"), {}),
         "Unicorn has no say about a run that uses such an address.", "Unicorn reports it.", lambda: ["every run with an address from 2^52 on"],
     ),
+    "X57": Row(
+        EMULATOR, "It gives the opposite of the carry flag.",
+        "blsil", "Is the carry flag set if esi is 5?", PROCESSOR, lambda: _replayed("blsil", BUFFER, register("rax", 8), Start({"rsi": 5}), {"rsi": 5}),
+        "Unicorn has no say about a run that has such an instruction. `engines.MISTAKES` lists them, and a test holds the list against the processor.",
+        "Unicorn is built from a newer QEMU.", lambda: names(lambda line: line.mnemonic == "blsi"),
+    ),
+    "X58": Row(
+        EMULATOR, "It looks at the upper half of an operand of 32 bits.",
+        "bextrl", "Which four bits from bit 30 on does it take out of rdi = 2^32 + 2^30?", PROCESSOR,
+        lambda: _replayed("bextrl", 2**32 + 2**30, register("rax"), Start({"rdi": 2**32 + 2**30, "rsi": 0x41E}), {"rsi": 0x41E}),
+        "As for X57.", "Unicorn is built from a newer QEMU.", lambda: names(lambda line: line.mnemonic == "bextr" and line.operands[0].size == 4),
+    ),
+    "X59": Row(
+        EMULATOR, "It takes the wrong numbers if both operands are one register.",
+        "phaddw", "What is in xmm0 if its eight numbers were 1, 2, 4, 8, 16, 32, 64 and 128?", PROCESSOR,
+        lambda: _replayed("phaddw", BUFFER, register("ymm0", 128), Start({"ymm0": _DOUBLES}), {"ymm0": _DOUBLES}),
+        "As for X57.", "Unicorn is built from a newer QEMU.",
+        lambda: names(lambda line: line.mnemonic.startswith(("phadd", "phsub")) and len({operand.reg for operand in line.operands if operand.type == 1}) == 1),
+    ),
+    "X60": Row(
+        EMULATOR, "It changes the upper half of the register, and leaves another number there each time.",
+        "pshufb", "Is the upper half of ymm0 still 7?", PROCESSOR,
+        lambda: _replayed("pshufb", BUFFER, still(7, "ymm0", 128, 128), Start({"ymm0": 7 << 128}), {"ymm0": 7 << 128}, ("ymm0", 256)),
+        "Unicorn has no say about a run that has such an instruction if a result is wider than 128 bits.",
+        "Unicorn is built from a newer QEMU.", lambda: names(lambda line: line.mnemonic == "pshufb"),
+    ),
+    "X61": Row(
+        EMULATOR, "It makes up a value where the manual leaves one to the processor.",
+        "bsfl", "What is in rax if it was 2^32 and esi is 0?", PROCESSOR,
+        lambda: _replayed("bsfl", BUFFER, register("rax"), Start({"rax": 1 << 32}), {"rax": 1 << 32, "rsi": 0}, ("rax", 64)),
+        "The lifted code has to make one up as well, and it takes the same. So a run keeps track of what comes of such a value, and nobody has a say about a "
+        "result that does. The processor has none either, because the manual allows another one to give another value.",
+        "the manual says what comes out.", lambda: ["every estimate and every undefined result, as in X14 and X15"],
+    ),
     # Bitwuzla decides every question of a proof.
     "X56": Row(
         SOLVER, "Many loads and stores at addresses that may overlap take longer than the 60 seconds that a question gets.",
@@ -1008,7 +1082,9 @@ so does every load and store (`tests/test_tracing.py`).
 
 
 def marks(file: pathlib.Path) -> set[str]:
-    return set(re.findall(r"\bX\d\d\b", file.read_text()))
+    """The numbers of the rows that a file names, one by one or as in ``X01 to X03``."""
+    found = re.findall(r"\bX(\d\d)(?: to X(\d\d))?\b", file.read_text())
+    return {f"X{number:02}" for first, last in found for number in range(int(first), int(last or first) + 1)}
 
 
 def places(name: str) -> list[str]:

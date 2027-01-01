@@ -1,0 +1,1095 @@
+{
+ "schema": 1,
+ "series": "m5f",
+ "record": {
+  "commit": "b32b554f7c81bdfd972e6b8e99c94adf059760d22ffe4d521810bef80237a2b1",
+  "path": "parity/series/m5f.json",
+  "sha256": "7670f06182552cad16f6dc3a1b0696e979907903845c9e9278b438edd3b7b8e5"
+ },
+ "ledger": {
+  "commit": "b32b554f7c81bdfd972e6b8e99c94adf059760d22ffe4d521810bef80237a2b1",
+  "path": "parity/attempts/candidate/m5f.json",
+  "sha256": "9462c48db05f1f683930f78fca8601bbf958355110f4e1548b1de4c877586581"
+ },
+ "requested": [
+  "paper_example",
+  "strlen",
+  "aplas17",
+  "s000-gcc",
+  "s000-llvm",
+  "s1112-gcc",
+  "s1112-llvm",
+  "s112-gcc",
+  "s112-llvm",
+  "s121-gcc",
+  "s121-llvm",
+  "s1221-gcc",
+  "s1221-llvm",
+  "s122-gcc",
+  "s122-llvm",
+  "s1251-gcc",
+  "s1251-llvm",
+  "s127-gcc",
+  "s127-llvm",
+  "s1281-gcc",
+  "s1281-llvm",
+  "s1351-gcc",
+  "s1351-llvm",
+  "s162-gcc",
+  "s162-llvm",
+  "s173-gcc",
+  "s173-llvm",
+  "s176-gcc",
+  "s176-llvm",
+  "s2244-gcc",
+  "s2244-llvm",
+  "s243-gcc",
+  "s243-llvm",
+  "s251-gcc",
+  "s251-llvm",
+  "s3251-gcc",
+  "s3251-llvm",
+  "s351-gcc",
+  "s351-llvm",
+  "s452-gcc",
+  "s452-llvm",
+  "s453-gcc",
+  "s453-llvm",
+  "sum1d-gcc",
+  "sum1d-llvm",
+  "vdotr-gcc",
+  "vdotr-llvm",
+  "vpvpv-gcc",
+  "vpvpv-llvm",
+  "vpv-gcc",
+  "vpv-llvm",
+  "vpvts-gcc",
+  "vpvts-llvm",
+  "vpvtv-gcc",
+  "vpvtv-llvm",
+  "vtv-gcc",
+  "vtv-llvm",
+  "vtvtv-gcc",
+  "vtvtv-llvm",
+  "s000-gcc-wrong-lane",
+  "vdotr-gcc-sum",
+  "vdotr-llvm-sum",
+  "vdotr-gcc-wrong-sum",
+  "vdotr-llvm-wrong-sum",
+  "strlen-strict",
+  "strlen-strict-one-short",
+  "strlen-strict-skipped-zero",
+  "strlen-strict-any-address",
+  "strlen-strict-no-padding",
+  "mix-words-lanes",
+  "mix-words-lanes-wrong-arm",
+  "dot-words-lanes",
+  "dot-words-lanes-wrong-arm",
+  "mix-lanes-lanes",
+  "mix-lanes-lanes-wrong-x86",
+  "mix-lanes-lanes-wrong-arm",
+  "dot-lanes-lanes",
+  "dot-lanes-lanes-wrong-x86",
+  "dot-lanes-lanes-wrong-arm",
+  "mix-words-lanes-again",
+  "mix-words-lanes-again-wrong-arm",
+  "dot-words-lanes-again",
+  "dot-words-lanes-again-wrong-arm",
+  "mix-lanes-lanes-again",
+  "mix-lanes-lanes-again-wrong-x86",
+  "mix-lanes-lanes-again-wrong-arm",
+  "dot-lanes-lanes-again",
+  "dot-lanes-lanes-again-wrong-x86",
+  "dot-lanes-lanes-again-wrong-arm"
+ ],
+ "launches": {
+  "lines": 89,
+  "last sha256": "39d5e4825ae196a08cc33a85039195e82740fbf081303a796453b559f1e6a9e0"
+ },
+ "packs": {
+  "commit": "334d35ebdb1f6736508c8774219096eba96836982604b7bcbdeac1beaa1641ee",
+  "folder": ".",
+  "branch": "evidence/m5f"
+ },
+ "attempts": {
+  "20261231T202815Z-aplas17-m5f": {
+   "comparison": "aplas17",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "483b82561190eb32275db530f8cba1aec4d5267150bd9b5a117b40578a047a52",
+    "bytes": 554320
+   }
+  },
+  "20261231T202815Z-paper_example-m5f": {
+   "comparison": "paper_example",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "02f580cd96bd076279f4b7e9eb61074a16ae5b51648f65f46bc0e6660be85051",
+    "bytes": 125200
+   }
+  },
+  "20261231T202815Z-s000-gcc-m5f": {
+   "comparison": "s000-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "4a5a55234834676d30eeb2b00e8d1dacf32a399201967bedf4acba18eb0c97fa",
+    "bytes": 882432
+   }
+  },
+  "20261231T202815Z-s000-llvm-m5f": {
+   "comparison": "s000-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "b1ac6aa6592cb87e75ea12daca23fa02fa58104a9ba50791c4195da1721efb78",
+    "bytes": 887508
+   }
+  },
+  "20261231T202815Z-s1112-gcc-m5f": {
+   "comparison": "s1112-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "fed73cc48cad2e65ea9c35a8619430b1f6c9b24c7737fbe0754a398ecf5bb2b4",
+    "bytes": 899016
+   }
+  },
+  "20261231T202815Z-s1112-llvm-m5f": {
+   "comparison": "s1112-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "66e9a14fa0bf942c630bdfd39caca2190468b63e28ad9eb70908db6c367ffb7e",
+    "bytes": 902732
+   }
+  },
+  "20261231T202815Z-s112-gcc-m5f": {
+   "comparison": "s112-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "cb7c67410f741dc769920ba96cb79562a746396a574602dbfa5e7a8a015f6187",
+    "bytes": 924600
+   }
+  },
+  "20261231T202815Z-s112-llvm-m5f": {
+   "comparison": "s112-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "106c1c646b53c29b99e56ecaa5f9cd1d21d1861b28f2716b13cf50740ecff156",
+    "bytes": 874688
+   }
+  },
+  "20261231T202815Z-s121-gcc-m5f": {
+   "comparison": "s121-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "0d13f11063487e21b760ba0c385190b6c337c2e6ec987e014d42a37fc9da2baa",
+    "bytes": 852264
+   }
+  },
+  "20261231T202815Z-s121-llvm-m5f": {
+   "comparison": "s121-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "c2806628422fbb8502f0770f627ccfcf01f55acd637ccb7d91ab2e35db135d30",
+    "bytes": 858112
+   }
+  },
+  "20261231T202815Z-s122-gcc-m5f": {
+   "comparison": "s122-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "b79ce4b2dd03216535f40ae0b01ea6e31464a9e8d3426fdb0bd0d55334bbf0b0",
+    "bytes": 900364
+   }
+  },
+  "20261231T202815Z-s122-llvm-m5f": {
+   "comparison": "s122-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "310e134cc955cb59bccb5001693cc8246c277a8dd52507aeb0687f448f05f56f",
+    "bytes": 854996
+   }
+  },
+  "20261231T202815Z-s1221-gcc-m5f": {
+   "comparison": "s1221-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "3368c3d8b28271d2907856afead1d6a9b176a16eb9efc8501ea2b1d6a0a2d5cb",
+    "bytes": 840240
+   }
+  },
+  "20261231T202815Z-s1221-llvm-m5f": {
+   "comparison": "s1221-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "06fea6e253606c07faa4cba8b92a0f247bb1b625442ed44d4dab2a584b328a8d",
+    "bytes": 836252
+   }
+  },
+  "20261231T202815Z-s1251-gcc-m5f": {
+   "comparison": "s1251-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "b2b461a40304e794b0ea8eb78b04117f910c08759e7a76205d6ef58910594c04",
+    "bytes": 998724
+   }
+  },
+  "20261231T202815Z-s1251-llvm-m5f": {
+   "comparison": "s1251-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "1fe68fef18eaceecd74594261600ff264636ada09d59748f368fc9fbd0b3cf99",
+    "bytes": 999484
+   }
+  },
+  "20261231T202815Z-s127-gcc-m5f": {
+   "comparison": "s127-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "0366c1c38754f3ad1a54aef4011a38136cd2679cf107c59797248f0ab51770cf",
+    "bytes": 881096
+   }
+  },
+  "20261231T202815Z-s127-llvm-m5f": {
+   "comparison": "s127-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "94103f25fb932ad380957c93bff7a80388750b7736c321876ec3a5739ccab552",
+    "bytes": 834116
+   }
+  },
+  "20261231T202815Z-s1281-gcc-m5f": {
+   "comparison": "s1281-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "f803186511e7703e1c55e3b5c9a1276dca6e76e86f7191f482d61f974e6167fe",
+    "bytes": 980128
+   }
+  },
+  "20261231T202815Z-s1281-llvm-m5f": {
+   "comparison": "s1281-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "0e25aeb0f6e218714f4397d0485dcdade63f4266340bfaf4ca29df448da4ad62",
+    "bytes": 981208
+   }
+  },
+  "20261231T202815Z-s1351-gcc-m5f": {
+   "comparison": "s1351-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "60460f85dc0c0b61917dce2fffe97200f8e96887c6364d5716dc25cf1262ccb6",
+    "bytes": 845524
+   }
+  },
+  "20261231T202815Z-s1351-llvm-m5f": {
+   "comparison": "s1351-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "662e982cdcd0eef5a7727ed67c1bfdc74f84e2c84f7effa93989179527c963ee",
+    "bytes": 880048
+   }
+  },
+  "20261231T202815Z-s162-gcc-m5f": {
+   "comparison": "s162-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "842975320c3d20b7e666ee138fe7abb5bfbcbcdff41e2f942addd89199505859",
+    "bytes": 898972
+   }
+  },
+  "20261231T202815Z-s162-llvm-m5f": {
+   "comparison": "s162-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "80e1f4e31087e62e046d66c9e373bdbed287105f71af7cfed3e4182d9280fcb5",
+    "bytes": 910096
+   }
+  },
+  "20261231T202815Z-s173-gcc-m5f": {
+   "comparison": "s173-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "2f8f06b2f6ba8aeb788e4daabbda7d04bbfc348fb931cb572bed26ad886b2391",
+    "bytes": 772176
+   }
+  },
+  "20261231T202815Z-s173-llvm-m5f": {
+   "comparison": "s173-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "27a9feae2d0776a6ce34edb009ce91dfb4461d5c50dc78eb47ab767f1241ae32",
+    "bytes": 782928
+   }
+  },
+  "20261231T202815Z-s176-gcc-m5f": {
+   "comparison": "s176-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "ad38c77061c36505b626a0516ce703473bd1650691c00b76dd7af040d0f4f23c",
+    "bytes": 1130360
+   }
+  },
+  "20261231T202815Z-s176-llvm-m5f": {
+   "comparison": "s176-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "46dcf262093aa382226def5b77389bf20ee6a4016fe08057590dc447aed78c72",
+    "bytes": 960852
+   }
+  },
+  "20261231T202815Z-s2244-gcc-m5f": {
+   "comparison": "s2244-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "f3f84b50f5fa6742a282aae33d8ca01b552bf92233bc4b5e0bf9cb443d8b8ccd",
+    "bytes": 973388
+   }
+  },
+  "20261231T202815Z-s2244-llvm-m5f": {
+   "comparison": "s2244-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "a4cd374ab5739d5eac3aea8971b6328b16eaed959dc4a12ba2e3ef147cd726db",
+    "bytes": 988124
+   }
+  },
+  "20261231T202815Z-s243-gcc-m5f": {
+   "comparison": "s243-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "23bcdeb8d28cc96cb109960d4abc570ed475aaa673267d02e69eb2089fc0fae2",
+    "bytes": 921028
+   }
+  },
+  "20261231T202815Z-strlen-m5f": {
+   "comparison": "strlen",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "8e93c1c096183033ad521c0db2ffa2ee08bc4fc2401f434beab5720095cdd930",
+    "bytes": 221556
+   }
+  },
+  "20261231T202823Z-s243-llvm-m5f": {
+   "comparison": "s243-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "9cfb43b9e0521295a42f1387c742f9599cd3b63be89c186ab6c53ec96bdfccaa",
+    "bytes": 1104740
+   }
+  },
+  "20261231T202824Z-s251-gcc-m5f": {
+   "comparison": "s251-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "b324768d9c8a1066e6fa26ce5c6d1515a867e83fc49457de15c8658b576b0099",
+    "bytes": 847596
+   }
+  },
+  "20261231T202824Z-s251-llvm-m5f": {
+   "comparison": "s251-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "3a106224ec020d79929573a948b83180a6887b056741817fa085794ef83d8e23",
+    "bytes": 854196
+   }
+  },
+  "20261231T202824Z-s3251-gcc-m5f": {
+   "comparison": "s3251-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "c8cbe3a6fff520199bc66b61b512175fae79dd0853f3d970df4aaaadc849ea14",
+    "bytes": 1099996
+   }
+  },
+  "20261231T202824Z-s3251-llvm-m5f": {
+   "comparison": "s3251-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "92be836aaf3d7540c364ba86af38c0c761d30dcef642ef2381fa0df81e008761",
+    "bytes": 1119280
+   }
+  },
+  "20261231T202824Z-s351-gcc-m5f": {
+   "comparison": "s351-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "12998c6b070b11fbd6417c2ff71c3b89484fabc38d243e9e0e842986ae800e6b",
+    "bytes": 1070596
+   }
+  },
+  "20261231T202824Z-s351-llvm-m5f": {
+   "comparison": "s351-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "364223a38e9e5e618019a50464d777ca737b98b2b11ec2bd51a7eb850a93b2aa",
+    "bytes": 818660
+   }
+  },
+  "20261231T202824Z-s452-gcc-m5f": {
+   "comparison": "s452-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "0c667680db145220aaec7f6f2f93eda2c4878e51c1ade693f8242ac39a486db5",
+    "bytes": 951580
+   }
+  },
+  "20261231T202824Z-s452-llvm-m5f": {
+   "comparison": "s452-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "7dff3bd52911b3065351505f7d2ede79ab8bbbcdba1281869366c6b898dafcd0",
+    "bytes": 1051644
+   }
+  },
+  "20261231T202825Z-s453-gcc-m5f": {
+   "comparison": "s453-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "2fa0a375f3b016afea0e7849d4630cc92bef32533768fbcc28c364a601ad512b",
+    "bytes": 888284
+   }
+  },
+  "20261231T202825Z-s453-llvm-m5f": {
+   "comparison": "s453-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "f3f0a4b185c8ec4b56bcf031c16a130924de93361d90764b939573a957acc3e6",
+    "bytes": 841820
+   }
+  },
+  "20261231T202825Z-sum1d-gcc-m5f": {
+   "comparison": "sum1d-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "4dc66fd78f98f54d38fe0d5bb556c811332b69fb5ef43dec9a2a4a9bb857cca9",
+    "bytes": 780480
+   }
+  },
+  "20261231T202825Z-sum1d-llvm-m5f": {
+   "comparison": "sum1d-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "bcbc297b4112f6609622e41125e2a135672c191925ae6c29f2a3e6f89f3cc66f",
+    "bytes": 778556
+   }
+  },
+  "20261231T202825Z-vdotr-gcc-m5f": {
+   "comparison": "vdotr-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "362d82071eeb3a963fca2189a619842a3ab65ce1c51711d0b663ef0d357a3de6",
+    "bytes": 849016
+   }
+  },
+  "20261231T202825Z-vdotr-llvm-m5f": {
+   "comparison": "vdotr-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "3c954cf23a4afb81d30334eea9137b167c8347189d10892ba201c02d61b7f3de",
+    "bytes": 840936
+   }
+  },
+  "20261231T202825Z-vpvpv-gcc-m5f": {
+   "comparison": "vpvpv-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "c68c720e06ac0f7eb80d929d5271834e4a26aa5dde9d7134f9c596ca71e5637d",
+    "bytes": 862904
+   }
+  },
+  "20261231T202826Z-vpv-gcc-m5f": {
+   "comparison": "vpv-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "6fe8cc7b069b6f74840c1d5ce262710a20dc22a7acca475d79d3f16ea130b084",
+    "bytes": 862564
+   }
+  },
+  "20261231T202826Z-vpv-llvm-m5f": {
+   "comparison": "vpv-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "db08c63b1c41acd7684718831f7d30e60ee8210715545c41603f302174da9bae",
+    "bytes": 888368
+   }
+  },
+  "20261231T202826Z-vpvpv-llvm-m5f": {
+   "comparison": "vpvpv-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "39eb35cb29e4a8f26d2de715940ffbc7d1e1e6775d705a89ec5f9dce0cb24781",
+    "bytes": 890132
+   }
+  },
+  "20261231T202826Z-vpvts-gcc-m5f": {
+   "comparison": "vpvts-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "6ed86039b73b549603adfdecede1560fae7d2c39417eba4cb1f940bceea9ac9e",
+    "bytes": 891044
+   }
+  },
+  "20261231T202827Z-vpvts-llvm-m5f": {
+   "comparison": "vpvts-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "2786d26e456dc8e635beaa569d9b0f097e56796cdfcde9d58b7e6b715a03bea8",
+    "bytes": 899252
+   }
+  },
+  "20261231T202828Z-vpvtv-gcc-m5f": {
+   "comparison": "vpvtv-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "86376ecd41e3d3486972d7bc4cb989bbcdb444e3fba12d604ebff7c4b3b66e6c",
+    "bytes": 864788
+   }
+  },
+  "20261231T202829Z-vpvtv-llvm-m5f": {
+   "comparison": "vpvtv-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "e77bd886466b1a5823da267461c7ee9d4eeef9279f0dd1dc9717b9f12eff2a14",
+    "bytes": 892344
+   }
+  },
+  "20261231T202829Z-vtv-gcc-m5f": {
+   "comparison": "vtv-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "4a6dc37e25b76fe518a36feabebbd8ede6b339749595e8d83f633cbe06f8c147",
+    "bytes": 847008
+   }
+  },
+  "20261231T202831Z-vtv-llvm-m5f": {
+   "comparison": "vtv-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "f2004415317ad1360eeb93157a16a60bd0ae2942b9c690a0211ec798711f163a",
+    "bytes": 879928
+   }
+  },
+  "20261231T202831Z-vtvtv-gcc-m5f": {
+   "comparison": "vtvtv-gcc",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "56bcf7c5362e84f109008e426c588ff3ce37efdfd1e91f250da9672acff567cd",
+    "bytes": 845136
+   }
+  },
+  "20261231T202832Z-vtvtv-llvm-m5f": {
+   "comparison": "vtvtv-llvm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "3b3caf50ebcd90dafb25f65a8c141e5d7525609c53ded06729f1f5c755867984",
+    "bytes": 879696
+   }
+  },
+  "20261231T202833Z-mix-words-lanes-m5f": {
+   "comparison": "mix-words-lanes",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "614759d5a303b714de5e8a2366f63831036ff7c0f9a50e10007c8a4644e04598",
+    "bytes": 219984
+   }
+  },
+  "20261231T202833Z-mix-words-lanes-wrong-arm-m5f": {
+   "comparison": "mix-words-lanes-wrong-arm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "aba235358edea51ede5f55bbfe2baa10d1e8987209a6c1bbd5ea0d418b87bcfc",
+    "bytes": 121388
+   }
+  },
+  "20261231T202833Z-strlen-strict-any-address-m5f": {
+   "comparison": "strlen-strict-any-address",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "UNKNOWN",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "db0c975abce468f776f59eb330555a2cecabf836c2ae5be0913f79baf702af9e",
+    "bytes": 142812
+   }
+  },
+  "20261231T202833Z-strlen-strict-m5f": {
+   "comparison": "strlen-strict",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "65b40a04dcbecf4909a8dd1371b7405cdfaff22310cc8195863c792301b6f871",
+    "bytes": 244428
+   }
+  },
+  "20261231T202833Z-strlen-strict-no-padding-m5f": {
+   "comparison": "strlen-strict-no-padding",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "UNKNOWN",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "36e6d857b1d40317d01c6631c2ffdefc9a065fe796380b19d575b30ce83b8d0f",
+    "bytes": 23028
+   }
+  },
+  "20261231T202833Z-strlen-strict-one-short-m5f": {
+   "comparison": "strlen-strict-one-short",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "229b162b14e35693f4779759f2fe4b0c11cac99df5e1041e1dbce5b3d0416b71",
+    "bytes": 150588
+   }
+  },
+  "20261231T202833Z-strlen-strict-skipped-zero-m5f": {
+   "comparison": "strlen-strict-skipped-zero",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "41288356afdf191300c83f3f06f76d676e210461f3acd285e8b731c87146a451",
+    "bytes": 151196
+   }
+  },
+  "20261231T202834Z-dot-words-lanes-m5f": {
+   "comparison": "dot-words-lanes",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "327b54521b87372b19c2bd0720f77041e64c875b78931b614ebf77f2efe1acb6",
+    "bytes": 173452
+   }
+  },
+  "20261231T202834Z-dot-words-lanes-wrong-arm-m5f": {
+   "comparison": "dot-words-lanes-wrong-arm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "6e1aa979c843e8cf21c534c83403c490710b4963c42011739de506d13d472176",
+    "bytes": 103808
+   }
+  },
+  "20261231T202834Z-mix-lanes-lanes-m5f": {
+   "comparison": "mix-lanes-lanes",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "a26a9a70e7dead915226d5c9ea5e9099c9af3d4c993ca50fffa7f1b436f68297",
+    "bytes": 218084
+   }
+  },
+  "20261231T202834Z-mix-lanes-lanes-wrong-x86-m5f": {
+   "comparison": "mix-lanes-lanes-wrong-x86",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "b6f781b6f07c326b846ae2fbbe91e661ce2810eb3c74bdb06b36abf25d4a0181",
+    "bytes": 128768
+   }
+  },
+  "20261231T202835Z-dot-lanes-lanes-m5f": {
+   "comparison": "dot-lanes-lanes",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "54d3f6a3dbc0001dac2ab619a2906e9c7237ef7fcbc199c7217abb4ed95a6d62",
+    "bytes": 192088
+   }
+  },
+  "20261231T202835Z-dot-lanes-lanes-wrong-arm-m5f": {
+   "comparison": "dot-lanes-lanes-wrong-arm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "f610059f473c21f5ec2c459ad85501edbcfc6cf5b5a7b66b1e1c7b1f162c3ba7",
+    "bytes": 119152
+   }
+  },
+  "20261231T202835Z-dot-lanes-lanes-wrong-x86-m5f": {
+   "comparison": "dot-lanes-lanes-wrong-x86",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "6478802193544082029924d4aa56264e3113f861241cf0de23142348d30b8b2e",
+    "bytes": 122028
+   }
+  },
+  "20261231T202835Z-mix-lanes-lanes-wrong-arm-m5f": {
+   "comparison": "mix-lanes-lanes-wrong-arm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "0be2b7c3afa18665b2d779aefc34029bc649ade860a899d87e13ba42a95c52f1",
+    "bytes": 127536
+   }
+  },
+  "20261231T202835Z-mix-words-lanes-again-m5f": {
+   "comparison": "mix-words-lanes-again",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "089e6d8d18c854405e517e56a7496379aaa6acd4d96ab3fbee7c46f2dd9d0800",
+    "bytes": 220328
+   }
+  },
+  "20261231T202836Z-mix-words-lanes-again-wrong-arm-m5f": {
+   "comparison": "mix-words-lanes-again-wrong-arm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "d9ab935009d06e762756702fa32aacc10c91f11103a2400fc1ade894aabddfb6",
+    "bytes": 123980
+   }
+  },
+  "20261231T202837Z-dot-lanes-lanes-again-m5f": {
+   "comparison": "dot-lanes-lanes-again",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "18a3f64993dd5b21c84be0ad9bd314c36222ab6806f5ec427bc55373c7e58d2c",
+    "bytes": 187684
+   }
+  },
+  "20261231T202837Z-dot-words-lanes-again-m5f": {
+   "comparison": "dot-words-lanes-again",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "13766f2e285cee1eb400ac6dfd184990b3ff284f68f08640aa3db3a40b2f4dd1",
+    "bytes": 175316
+   }
+  },
+  "20261231T202837Z-dot-words-lanes-again-wrong-arm-m5f": {
+   "comparison": "dot-words-lanes-again-wrong-arm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "5601af30d798263233b74bb1e39dfcd772b22e5d7a4988eaa7a976d84cb55b1e",
+    "bytes": 104840
+   }
+  },
+  "20261231T202837Z-mix-lanes-lanes-again-m5f": {
+   "comparison": "mix-lanes-lanes-again",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "74cdc8cc02dc231aa3c588c40de31bff72252159ca555f209d18cdcc8b194a97",
+    "bytes": 210372
+   }
+  },
+  "20261231T202837Z-mix-lanes-lanes-again-wrong-arm-m5f": {
+   "comparison": "mix-lanes-lanes-again-wrong-arm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "d3246412db1c23ff2f768ee5ace4221a4205706da9157a8a7c0365ec3c852bef",
+    "bytes": 126968
+   }
+  },
+  "20261231T202837Z-mix-lanes-lanes-again-wrong-x86-m5f": {
+   "comparison": "mix-lanes-lanes-again-wrong-x86",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "e624325343c11f2bb71a6c547a371b93a89d829ea3422113198a11962ff57807",
+    "bytes": 127116
+   }
+  },
+  "20261231T202838Z-dot-lanes-lanes-again-wrong-arm-m5f": {
+   "comparison": "dot-lanes-lanes-again-wrong-arm",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "f13328e2ef0f07ba20d5d8ce5ce410021a4032e32cbc2730a000f9b80bfd1efe",
+    "bytes": 117536
+   }
+  },
+  "20261231T202838Z-dot-lanes-lanes-again-wrong-x86-m5f": {
+   "comparison": "dot-lanes-lanes-again-wrong-x86",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "25efa4be3358a93bc90ebe6cfaddbaafc044d374887a402e10c1681bbc39b5ac",
+    "bytes": 119844
+   }
+  },
+  "20261231T203019Z-s000-gcc-wrong-lane-m5f": {
+   "comparison": "s000-gcc-wrong-lane",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "7ff622686be98c077a5bab99c03dff502917ed8a00b42b774608d39c028b2524",
+    "bytes": 595624
+   }
+  },
+  "20261231T203019Z-vdotr-gcc-sum-m5f": {
+   "comparison": "vdotr-gcc-sum",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "9e3500690f16882fef93d874ac9c8a578a072d81755eea6d09ea926fde03d87e",
+    "bytes": 850628
+   }
+  },
+  "20261231T203019Z-vdotr-gcc-wrong-sum-m5f": {
+   "comparison": "vdotr-gcc-wrong-sum",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "e232133d254d0c8992c74ed59e976139cc381cdcf5555d1aab08bcb940953000",
+    "bytes": 570748
+   }
+  },
+  "20261231T203019Z-vdotr-llvm-sum-m5f": {
+   "comparison": "vdotr-llvm-sum",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "EQUIVALENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "ec2d79b2f655b192789732ab53ca43ee51381458d42f542f386a768472474798",
+    "bytes": 842188
+   }
+  },
+  "20261231T203019Z-vdotr-llvm-wrong-sum-m5f": {
+   "comparison": "vdotr-llvm-wrong-sum",
+   "budget": "standard",
+   "state": "finished",
+   "verdict": "DIFFERENT",
+   "commit": "45d6e97647216ac12ffd286ca60bd212b879ef6cdad81dbea1b8c364830d6195",
+   "pack": {
+    "sha256": "d7ce45f803ec2b31579674684fc9e1f4101ff139655be11e75d439f6bf4310f4",
+    "bytes": 565096
+   }
+  }
+ }
+}

@@ -1,7 +1,7 @@
 # Where we do not follow a library
 
 This project leaves the reading of machine code to libraries ([what comes from them](reuse.md)). Sometimes a
-library is wrong, or has nothing to say, or says it in a way that a proof cannot use. This page lists all 56
+library is wrong, or has nothing to say, or says it in a way that a proof cannot use. This page lists all 63
 such places. For each there is a smallest example and a question about it, and three parties answer: the
 library with nothing of ours, somebody who can judge it, and our code. The library's answer is always another
 one than the judge's. Ours is the judge's, or we refuse to answer.
@@ -41,6 +41,8 @@ VEX turns machine code into simple statements, and everything that the lifter kn
 | X18 | `cvtsi2ssq %rsi, %xmm0` | What is 2^62 + 2^38 + 1 as a number of 32 bits? | 0x5e800000 | 0x5e800001 (the processor) | the same |
 | X19 | `ldr x0, [sp]` | What happens if sp is 8 more than a multiple of 16? | it goes on | a fault (Arm's manual) | the same |
 | X20 | `xchgl %eax, (%rdi)` | Can it run again before the next instruction does? | yes | no (the processor) | the same |
+| X62 | `ldrsw x0, [x0], #8` | Is the number that it loads in x0 afterwards, or the new address? | the address | anything (Arm's manual) | refuses it |
+| X63 | `shlxl %ecx, %esi, %eax` | What happens if a byte 0x66 comes first? | it goes on | SIGILL (the processor) | refuses it |
 
 * **X01.** It cannot decode `lea` into a register of 16 bits. `undecoded.py` writes the statements, in VEX's own language. They are audited, executed and tested like those of VEX.
   * For `lea`, in `undecoded.py`.
@@ -81,9 +83,9 @@ VEX turns machine code into simple statements, and everything that the lifter kn
 * **X13.** In the encoding of a store it takes the other three numbers from xmm0, whatever the target is. The lifter writes only the lower 4 bytes.
   * For `movss`, in `instructions.py`, `semantics.py`.
   * It can go when VEX writes 4 bytes.
-* **X14.** Intel's manual leaves the result open if the source is zero. VEX always picks the same one. The result is an open value, and a proof takes it for anything at all.
+* **X14.** Older editions of Intel's manual leave the result open if the source is zero. The present one says that the register stays as it is, except that some older processors clear its upper half after an operation on 32 bits. VEX always clears it. The result is an open value, and a proof takes it for anything at all.
   * For `bsf`, `bsr`, in `instructions.py`, `semantics.py`.
-  * It can go when the manual says what the result is.
+  * It can go when the older processors do not matter any more.
 * **X15.** Intel's manual also leaves the result open if 16 bits are shifted by more than 16. VEX picks one. The result is an open value, and a proof takes it for anything at all.
   * For `shld`, `shrd`, in `instructions.py`, `semantics.py`.
   * It can go when the manual says what the result is.
@@ -102,6 +104,12 @@ VEX turns machine code into simple statements, and everything that the lifter kn
 * **X20.** It writes an exchange with memory as a loop that starts again if another thread was faster. No other thread is part of the model. The lifter takes it for a load and a store.
   * For `xchg`, in `semantics.py`.
   * It can go when the model has several threads, or VEX has another way to say it.
+* **X62.** It takes a load that puts the loaded number where the address is, and moves the address on as well. It refuses most of the kind, but not all. The lifter refuses every load and store of this kind.
+  * For `ldrsb`, `ldrsh`, `ldrsw`, in `instructions.py`.
+  * It can go when VEX refuses them as well, or the manual says what comes out.
+* **X63.** It reads past a prefix that has no business there, and so does Capstone. The processor takes none of these before a VEX prefix. The form of an instruction names the prefixes of its opcode. The lifter takes only those that an assembler has written in a tested example.
+  * For every instruction, in `instructions.py`.
+  * It can go when VEX and Capstone refuse what the processor refuses.
 
 ## Capstone
 
@@ -217,10 +225,10 @@ angr executes VEX's statements, with symbols in place of numbers.
   * For `Add32F0x4`, `Add32Fx4`, `Add32Fx8`, `Add64F0x2`, `Add64Fx2`, `Add64Fx4`, `CmpEQ32F0x4`, `CmpEQ32Fx4` and 73 more, in `floats.py`, `operations.py`.
   * It can go when angr gets X43 to X46 right, and its answers have the bits of every NaN.
 * **X44.** It turns the sign of a NaN around in a subtraction. As for X43.
-  * For `Sub32F0x4`, `Sub32Fx4`, `Sub32Fx8`, `Sub64F0x2`, `Sub64Fx2`, `Sub64Fx4`, in `operations.py`.
+  * For `Sub32F0x4`, `Sub32Fx4`, `Sub32Fx8`, `Sub64F0x2`, `Sub64Fx2`, `Sub64Fx4`, in `floats.py`, `operations.py`.
   * It can go when X43 can.
 * **X45.** A number that is too large for an integer becomes 0. As for X43.
-  * For `F32toI32Sx4`, `F32toI32Sx8`, `F64toI32S`, `F64toI64S`, in `operations.py`.
+  * For `F32toI32Sx4`, `F32toI32Sx8`, `F64toI32S`, `F64toI64S`, in `floats.py`, `operations.py`.
   * It can go when X43 can.
 * **X46.** It has no meaning for these operations on floating-point numbers. As for X43.
   * For `CmpUN32F0x4`, `CmpUN32Fx4`, `CmpUN64F0x2`, `CmpUN64Fx2`, `RecipEst32F0x4`, `RecipEst32Fx4`, `RecipEst32Fx8`, `Sqrt32Fx4` and 3 more, in `floats.py`, `operations.py`.
@@ -261,6 +269,11 @@ Unicorn runs both functions again when the lifted code has found a difference. I
 | X53 | `paddd (%rdi), %xmm0` | What happens if rdi is 0x10004? | it goes on | SIGSEGV (the processor) | does not ask it |
 | X54 | `addss %xmm1, %xmm0` | What is the sum of the NaNs 0x7fc00001 and 0x7fc00002? | 0x7fc00002 | 0x7fc00001 (the processor) | does not ask it |
 | X55 | `movl (%rdi), %eax` | What does it load if rdi is 2^52 + 0x10000, and 5 is at 0x10000? | 0x5 | SIGSEGV (the processor) | does not ask it |
+| X57 | `blsil %esi, %ecx` | Is the carry flag set if esi is 5? | 0x0 | 0x1 (the processor) | does not ask it |
+| X58 | `bextrl %esi, %edi, %eax` | Which four bits from bit 30 on does it take out of rdi = 2^32 + 2^30? | 0x5 | 0x1 (the processor) | does not ask it |
+| X59 | `phaddw %xmm0, %xmm0` | What is in xmm0 if its eight numbers were 1, 2, 4, 8, 16, 32, 64 and 128? | 0x17f00ff00f0000f00c00030000c0003 | 0xc00030000c000300c00030000c0003 (the processor) | does not ask it |
+| X60 | `pshufb %xmm1, %xmm0` | Is the upper half of ymm0 still 7? | no | yes (the processor) | does not ask it |
+| X61 | `bsfl %esi, %eax` | What is in rax if it was 2^32 and esi is 0? | 0x0 | 0x100000000 (the processor) | does not ask it |
 
 * **X52.** It does not know AVX, and takes some instructions for older ones that do something else. A replay decodes every block that ran, and Unicorn has no say if one has such an instruction. The processor has one, with `--native`.
   * For every instruction with a VEX prefix, in `engines.py`.
@@ -274,6 +287,21 @@ Unicorn runs both functions again when the lifted code has found a difference. I
 * **X55.** It drops the upper bits of an address without a word. Unicorn has no say about a run that uses such an address.
   * For every run with an address from 2^52 on, in `engines.py`.
   * It can go when Unicorn reports it.
+* **X57.** It gives the opposite of the carry flag. Unicorn has no say about a run that has such an instruction. `engines.MISTAKES` lists them, and a test holds the list against the processor.
+  * For `blsi`, in `engines.py`.
+  * It can go when Unicorn is built from a newer QEMU.
+* **X58.** It looks at the upper half of an operand of 32 bits. As for X57.
+  * For `bextr`, in `engines.py`.
+  * It can go when Unicorn is built from a newer QEMU.
+* **X59.** It takes the wrong numbers if both operands are one register. As for X57.
+  * For `phaddd`, `phaddsw`, `phaddw`, `phsubd`, `phsubsw`, `phsubw`, in `engines.py`.
+  * It can go when Unicorn is built from a newer QEMU.
+* **X60.** It changes the upper half of the register, and leaves another number there each time. Unicorn has no say about a run that has such an instruction if a result is wider than 128 bits.
+  * For `pshufb`, in `engines.py`.
+  * It can go when Unicorn is built from a newer QEMU.
+* **X61.** It makes up a value where the manual leaves one to the processor. The lifted code has to make one up as well, and it takes the same. So a run keeps track of what comes of such a value, and nobody has a say about a result that does. The processor has none either, because the manual allows another one to give another value.
+  * For every estimate and every undefined result, as in X14 and X15, in `engines.py`.
+  * It can go when the manual says what comes out.
 
 ## Bitwuzla
 

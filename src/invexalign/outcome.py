@@ -6,7 +6,8 @@ module of their own, which the checker can load without either.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from collections import Counter
+from dataclasses import dataclass, field, fields, replace
 from typing import TYPE_CHECKING
 
 from .aliasing import Layout
@@ -25,15 +26,32 @@ if TYPE_CHECKING:
 EQUIVALENT, DIFFERENT, UNDECIDED = "EQUIVALENT", "DIFFERENT", "UNKNOWN"
 
 
+#: What the limits of the search can keep out, each with its number.
+PREDICATES, CHOICES, GRAPHS = "predicates", "predicates for single loops", "graph or more"
+EDGES, PATHS, ANSWERS = "graphs with too many edges", "graphs with too long paths", "graphs with unanswered questions"
+ROUNDS = "more round of learning"
+
+#: Every limit of the search is this many times as large in one step as in the step before.
+GROWTH = 5
+
+
 @dataclass(frozen=True)
 class Limits:
-    """Bounds on the search. They can lose a candidate, never a behaviour."""
+    """Bounds on one step of the search. They can lose a candidate, never a behaviour."""
 
     #: Different graphs to attempt a proof for, and predicates to turn into graphs, with and without a claim about memory.
     candidates: int = 8
     predicates: int = 200
+    #: How many of the best predicates each loop can choose from, if every loop gets one of its own.
+    choices: int = 6
+    #: The size of a graph, and the number of blocks on a path of one edge.
     edges: int = 60
     path: int = 400
+    #: How often the search starts again after an input that the solver found has shown it something new.
+    rounds: int = 4
+
+    def grown(self, times: int) -> Limits:
+        return Limits(**{limit.name: getattr(self, limit.name) * times for limit in fields(self)})
 
 
 @dataclass(frozen=True)
@@ -61,7 +79,33 @@ class Settings:
     given: Given | None = None
     #: Use inputs found by the solver as new training runs.
     learn_from_failures: bool = True
-    rounds: int = 4
+    #: The search begins with these limits. If they kept something from being tried, it goes on with larger ones, so many times in all.
+    steps: int = 2
+    #: No proof attempt begins after so many seconds, if there is a limit.
+    seconds: float | None = None
+
+    def step(self, number: int) -> Settings:
+        """The settings for one step of the search, counted from 0."""
+        times = GROWTH**number
+        return replace(self, limits=self.limits.grown(times), quick=self.quick.grown(times), budget=self.budget.grown(times))
+
+
+@dataclass
+class Step:
+    """One step of the search: the limits it had, and what became of the graphs that it looked at."""
+
+    settings: Settings
+    #: How often it started from new runs.
+    rounds: int = 0
+    proposed: int = 0
+    rejected: int = 0
+    tried: int = 0
+    #: Graphs that an earlier step has tried, and for which more time would change nothing.
+    known: int = 0
+    #: What the limits have kept from being tried in the last round, and how many of each.
+    left_out: Counter[str] = field(default_factory=Counter)
+    seconds: float = 0.0
+    ended: str = ""
 
 
 @dataclass
@@ -160,6 +204,13 @@ class Attempt(Proof):
 
     candidate: Candidate
     refined: Refined
+    #: What each question of the proof was allowed to use.
+    budget: Budget = field(default_factory=Budget)
+
+    @property
+    def hurried(self) -> bool:
+        """Whether the solver gave up on some question. With more time, the attempt might go another way."""
+        return any(c.answer.status not in (SAT, UNSAT) for c in self.checked) or any(d.unanswered for d in self.refined.dropped)
 
 
 @dataclass
@@ -183,6 +234,8 @@ class Outcome:
     pairs: list[Pair] = field(default_factory=list)
     #: Tests in which neither function came to an end in time, by name. They say nothing, one way or the other.
     endless: list[str] = field(default_factory=list)
+    #: The steps of the search, and the graphs of the last one, or of its last round.
+    steps: list[Step] = field(default_factory=list)
     candidates: list[Candidate] = field(default_factory=list)
     attempt: Attempt | None = None
     #: Two different results on one input. Only this can refute anything.
@@ -198,4 +251,4 @@ class Outcome:
     seconds: dict[str, float] = field(default_factory=dict)
 
 
-__all__ = ["DIFFERENT", "EQUIVALENT", "UNDECIDED", "Attempt", "Checked", "Counterexample", "Limits", "Outcome", "Proof", "Settings"]
+__all__ = ["DIFFERENT", "EQUIVALENT", "GROWTH", "UNDECIDED", "Attempt", "Checked", "Counterexample", "Limits", "Outcome", "Proof", "Settings", "Step"]

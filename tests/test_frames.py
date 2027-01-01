@@ -6,7 +6,7 @@ every use loads it again. On both ISAs the frame pointer is set in one block and
 """
 
 import pytest
-from building import ARM, X86, case, verdict, words
+from building import ARM, ONCE, X86, case, verdict, words
 
 from invexalign import isa
 from invexalign.confirm import AGREES
@@ -41,8 +41,8 @@ CASES = {
     "global at the end": summing("sum_in_place", "sum_later"),
     "global by way of the frame": summing("sum_later", "sum_in_the_frame"),
     "global by way of the frame, AArch64": summing("sum_in_place", "sum_in_the_frame", ARM),
-    "global lost": summing("sum_later", "sum_lost"),
-    "global lost, AArch64": summing("sum_later", "sum_lost", ARM),
+    "global lost": summing("sum_later", "sum_lost", search=ONCE),
+    "global lost, AArch64": summing("sum_later", "sum_lost", ARM, search=ONCE),
     "saved": twice("twice_and_a_saved_register"),
     "saved, AArch64": twice("twice_and_a_saved_register", ARM),
     "another register": twice("twice_with_another_register"),

@@ -23,9 +23,10 @@ tests compare with an independent reference and with Bitwuzla itself.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Container, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
+from operator import is_
 from typing import Final
 
 BOOL: Final = "Bool"
@@ -112,6 +113,10 @@ class HeapValue:
         else:
             result._shared, result._recent = self._shared, recent
         return result
+
+    def updated(self, cells: Mapping[int, int]) -> HeapValue:
+        """This heap with other values for some bytes."""
+        return HeapValue({**self.contents(), **cells}, self.background)
 
     def contents(self) -> dict[int, int]:
         """Every byte that was given a value, by address."""
@@ -674,23 +679,67 @@ def write(heap: Term, address: Term, value: Term, guard: Term = TRUE) -> Term:
 # ----------------------------------------------------------- walking and value
 
 
-def postorder(*roots: Term) -> Iterator[Term]:
-    """Every distinct subterm once, arguments before the terms that use them."""
-    seen: set[int] = set()
-    stack: list[tuple[Term, bool]] = [(root, False) for root in reversed(roots)]
+def postorder(*roots: Term, known: Container[Term] = ()) -> Iterator[Term]:
+    """Every distinct subterm once, arguments before the terms that use them.
+
+    It passes by what is ``known``, and so never comes to what only that uses. Whoever goes
+    through several terms with much in common can add each subterm there after its turn.
+    """
+    seen: set[Term] = set()
+    stack: list[Term | None] = [*reversed(roots)]
     while stack:
-        term, ready = stack.pop()
-        if ready:
-            yield term
-        elif id(term) not in seen:
-            seen.add(id(term))
-            stack.append((term, True))
-            stack.extend((arg, False) for arg in reversed(term.args) if id(arg) not in seen)
+        term = stack.pop()
+        if term is None:  # the next one is a term whose arguments have had their turn
+            yield stack.pop()  # type: ignore[misc]
+        elif term not in seen and term not in known:
+            seen.add(term)
+            if term.args:
+                stack += (term, None, *reversed(term.args))
+            else:
+                yield term
 
 
 def variables(*roots: Term) -> dict[str, Term]:
     """Free variables by name, in order of first use."""
     return {t.param: t for t in postorder(*roots) if t.op == "var"}  # type: ignore[misc]
+
+
+def demanded(wanted: Iterable[tuple[Term, int]]) -> dict[str, int]:
+    """Which bits of each variable can matter for the given bits of some terms, as a mask."""
+    masks: dict[int, int] = {}
+    roots = []
+    for term, bits in wanted:
+        masks[id(term)] = masks.get(id(term), 0) | bits
+        roots.append(term)
+    found: dict[str, int] = {}
+    for term in reversed(list(postorder(*roots))):
+        if not (here := masks.get(id(term), 0)):
+            continue
+        if term.op == "var":
+            found[term.param] = here  # type: ignore[index]
+        for argument, bits in zip(term.args, _asked_of_arguments(term, here), strict=True):
+            masks[id(argument)] = masks.get(id(argument), 0) | bits
+    return found
+
+
+def _asked_of_arguments(term: Term, here: int) -> list[int]:
+    """The bits of each argument that some bits of a term depend on."""
+    everything = [mask(a.sort) if isinstance(a.sort, int) else 1 for a in term.args]
+    match term.op:
+        case "extract":
+            return [here << term.param[1]]  # type: ignore[index]
+        case "concat":
+            split = term.args[1].sort
+            return [here >> split, here & mask(split)]  # type: ignore[operator, arg-type]
+        case "zero_extend":
+            return [here & everything[0]]
+        case "bvand" | "bvor" | "bvxor" | "bvnot":
+            return [here for _ in term.args]
+        case "ite" if isinstance(term.sort, int):
+            return [1, here, here]
+        case "bvadd" | "bvsub" | "bvmul" | "bvneg":  # carries only go up
+            return [mask(here.bit_length()) for _ in term.args]
+    return everything
 
 
 def evaluate(term: Term, environment: Mapping[str, object], known: dict[int, object] | None = None) -> object:
@@ -719,17 +768,21 @@ def evaluate(term: Term, environment: Mapping[str, object], known: dict[int, obj
 
 def substitute(term: Term, replacements: Mapping[str, Term]) -> Term:
     """Replace variables by name."""
-    done: dict[int, Term] = {}
-    for t in postorder(term):
+    return substitute_all((term,), replacements)[0]
+
+
+def substitute_all(terms: Sequence[Term], replacements: Mapping[str, Term]) -> list[Term]:
+    """Replace variables by name in several terms. What they have in common is only looked at once."""
+    done: dict[Term, Term] = {}
+    for t in postorder(*terms):
         if t.op == "var":
-            done[id(t)] = replacements.get(t.param, t)  # type: ignore[arg-type]
+            done[t] = replacements.get(t.param, t)  # type: ignore[arg-type]
         elif t.args:
-            args = tuple(done[id(a)] for a in t.args)
-            same = all(x is y for x, y in zip(args, t.args, strict=True))
-            done[id(t)] = t if same else rebuild(t, args)
+            args = tuple([done[a] for a in t.args])
+            done[t] = t if all(map(is_, args, t.args)) else rebuild(t, args)
         else:
-            done[id(t)] = t
-    return done[id(term)]
+            done[t] = t
+    return [done[t] for t in terms]
 
 
 def in_pieces(roots: Sequence[Term]) -> list[Term]:
@@ -751,7 +804,7 @@ def in_pieces(roots: Sequence[Term]) -> list[Term]:
         if len(places) > 2:
             ends = sorted(places, reverse=True)
             pieces[str(wide.param)] = concat(*(var(f"{wide.param}[{end - 1}:{start}]", end - start) for end, start in pairwise(ends)))
-    return [substitute(root, pieces) for root in roots] if pieces else list(roots)
+    return substitute_all(roots, pieces) if pieces else list(roots)
 
 
 def rebuild(term: Term, args: tuple[Term, ...]) -> Term:

@@ -1,0 +1,147 @@
+lanes_again.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000000001310 <mix_words>:
+    1310:      	movl	%ecx, %r9d
+    1313:      	movq	%rdx, %r8
+    1316:      	xorl	%ecx, %ecx
+    1318:      	cmpq	%rcx, %r8
+    131b:      	je	0x132e <mix_words+0x1e>
+    131d:      	movl	(%rsi,%rcx,4), %edx
+    1320:      	leal	(%rdx,%r9), %eax
+    1324:      	xorl	%edx, %eax
+    1326:      	movl	%eax, (%rdi,%rcx,4)
+    1329:      	incq	%rcx
+    132c:      	jmp	0x1318 <mix_words+0x8>
+    132e:      	retq
+
+000000000000132f <mix_lanes>:
+    132f:      	movl	%ecx, %r9d
+    1332:      	movq	%rdx, %r8
+    1335:      	movd	%ecx, %xmm0
+    1339:      	pshufd	$0x0, %xmm0, %xmm2      # xmm2 = xmm0[0,0,0,0]
+    133e:      	xorl	%ecx, %ecx
+    1340:      	movq	%rdx, %rax
+    1343:      	cmpq	$0x3, %rax
+    1347:      	jbe	0x1378 <mix_lanes+0x49>
+    1349:      	movdqu	(%rsi,%rcx,4), %xmm1
+    134e:      	movdqa	%xmm2, %xmm0
+    1352:      	paddd	%xmm1, %xmm0
+    1356:      	pxor	%xmm1, %xmm0
+    135a:      	movdqu	%xmm0, (%rdi,%rcx,4)
+    135f:      	addq	$0x4, %rcx
+    1363:      	addq	$-0x4, %rax
+    1367:      	jmp	0x1343 <mix_lanes+0x14>
+    1369:      	movl	(%rsi,%rcx,4), %edx
+    136c:      	leal	(%rdx,%r9), %eax
+    1370:      	xorl	%edx, %eax
+    1372:      	movl	%eax, (%rdi,%rcx,4)
+    1375:      	incq	%rcx
+    1378:      	cmpq	%r8, %rcx
+    137b:      	jb	0x1369 <mix_lanes+0x3a>
+    137d:      	retq
+
+000000000000137e <mix_lanes_wrong>:
+    137e:      	movl	%ecx, %r9d
+    1381:      	movq	%rdx, %r8
+    1384:      	leal	0x1(%r9), %eax
+    1388:      	movd	%ecx, %xmm1
+    138c:      	movd	%eax, %xmm0
+    1390:      	punpckldq	%xmm1, %xmm0    # xmm0 = xmm0[0],xmm1[0],xmm0[1],xmm1[1]
+    1394:      	pshufd	$0x50, %xmm1, %xmm2     # xmm2 = xmm1[0,0,1,1]
+    1399:      	punpcklqdq	%xmm0, %xmm2    # xmm2 = xmm2[0],xmm0[0]
+    139d:      	xorl	%ecx, %ecx
+    139f:      	movq	%rdx, %rax
+    13a2:      	cmpq	$0x3, %rax
+    13a6:      	jbe	0x13d7 <mix_lanes_wrong+0x59>
+    13a8:      	movdqu	(%rsi,%rcx,4), %xmm1
+    13ad:      	movdqa	%xmm2, %xmm0
+    13b1:      	paddd	%xmm1, %xmm0
+    13b5:      	pxor	%xmm1, %xmm0
+    13b9:      	movdqu	%xmm0, (%rdi,%rcx,4)
+    13be:      	addq	$0x4, %rcx
+    13c2:      	addq	$-0x4, %rax
+    13c6:      	jmp	0x13a2 <mix_lanes_wrong+0x24>
+    13c8:      	movl	(%rsi,%rcx,4), %edx
+    13cb:      	leal	(%rdx,%r9), %eax
+    13cf:      	xorl	%edx, %eax
+    13d1:      	movl	%eax, (%rdi,%rcx,4)
+    13d4:      	incq	%rcx
+    13d7:      	cmpq	%r8, %rcx
+    13da:      	jb	0x13c8 <mix_lanes_wrong+0x4a>
+    13dc:      	retq
+
+00000000000013dd <dot_words>:
+    13dd:      	movq	%rdx, %r8
+    13e0:      	xorl	%edx, %edx
+    13e2:      	xorl	%ecx, %ecx
+    13e4:      	cmpq	%rcx, %r8
+    13e7:      	je	0x13f7 <dot_words+0x1a>
+    13e9:      	movl	(%rsi,%rcx,4), %eax
+    13ec:      	imull	(%rdi,%rcx,4), %eax
+    13f0:      	addl	%eax, %edx
+    13f2:      	incq	%rcx
+    13f5:      	jmp	0x13e4 <dot_words+0x7>
+    13f7:      	movl	%edx, %eax
+    13f9:      	retq
+
+00000000000013fa <dot_lanes>:
+    13fa:      	movq	%rdx, %r8
+    13fd:      	pxor	%xmm2, %xmm2
+    1401:      	xorl	%ecx, %ecx
+    1403:      	movq	%rdx, %rax
+    1406:      	cmpq	$0x4, %rax
+    140a:      	jb	0x1429 <dot_lanes+0x2f>
+    140c:      	movdqu	(%rdi,%rcx,4), %xmm1
+    1411:      	movdqu	(%rsi,%rcx,4), %xmm0
+    1416:      	pmulld	%xmm1, %xmm0
+    141b:      	paddd	%xmm0, %xmm2
+    141f:      	addq	$0x4, %rcx
+    1423:      	addq	$-0x4, %rax
+    1427:      	jmp	0x1406 <dot_lanes+0xc>
+    1429:      	movdqa	%xmm2, %xmm0
+    142d:      	psrldq	$0x8, %xmm0             # xmm0 = xmm0[8,9,10,11,12,13,14,15],zero,zero,zero,zero,zero,zero,zero,zero
+    1432:      	paddd	%xmm2, %xmm0
+    1436:      	phaddd	%xmm0, %xmm0
+    143b:      	movd	%xmm0, %edx
+    143f:      	cmpq	%r8, %rcx
+    1442:      	jae	0x1452 <dot_lanes+0x58>
+    1444:      	movl	(%rsi,%rcx,4), %eax
+    1447:      	imull	(%rdi,%rcx,4), %eax
+    144b:      	addl	%eax, %edx
+    144d:      	incq	%rcx
+    1450:      	jmp	0x143f <dot_lanes+0x45>
+    1452:      	movl	%edx, %eax
+    1454:      	retq
+
+0000000000001455 <dot_lanes_wrong>:
+    1455:      	movq	%rdx, %r8
+    1458:      	pxor	%xmm2, %xmm2
+    145c:      	xorl	%ecx, %ecx
+    145e:      	movdqa	-0x1166(%rip), %xmm3    # 0x300
+    1466:      	movq	%rdx, %rax
+    1469:      	cmpq	$0x4, %rax
+    146d:      	jb	0x1490 <dot_lanes_wrong+0x3b>
+    146f:      	movdqu	(%rdi,%rcx,4), %xmm1
+    1474:      	movdqu	(%rsi,%rcx,4), %xmm0
+    1479:      	pxor	%xmm3, %xmm0
+    147d:      	pmulld	%xmm1, %xmm0
+    1482:      	paddd	%xmm0, %xmm2
+    1486:      	addq	$0x4, %rcx
+    148a:      	addq	$-0x4, %rax
+    148e:      	jmp	0x1469 <dot_lanes_wrong+0x14>
+    1490:      	movdqa	%xmm2, %xmm0
+    1494:      	psrldq	$0x8, %xmm0             # xmm0 = xmm0[8,9,10,11,12,13,14,15],zero,zero,zero,zero,zero,zero,zero,zero
+    1499:      	paddd	%xmm2, %xmm0
+    149d:      	phaddd	%xmm0, %xmm0
+    14a2:      	movd	%xmm0, %edx
+    14a6:      	cmpq	%r8, %rcx
+    14a9:      	jae	0x14b9 <dot_lanes_wrong+0x64>
+    14ab:      	movl	(%rsi,%rcx,4), %eax
+    14ae:      	imull	(%rdi,%rcx,4), %eax
+    14b2:      	addl	%eax, %edx
+    14b4:      	incq	%rcx
+    14b7:      	jmp	0x14a6 <dot_lanes_wrong+0x51>
+    14b9:      	movl	%edx, %eax
+    14bb:      	retq

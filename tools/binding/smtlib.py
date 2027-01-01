@@ -6,7 +6,7 @@ from collections.abc import Iterable, Mapping, Sequence
 
 import bitwuzla
 
-from invexalign.smtlib import SyntaxProblem, sort_text, symbol_text
+from invexalign.smtlib import SyntaxProblem, comment_lines, sort_text, symbol_text
 
 from . import terms as t
 from .terms import Sort, Term
@@ -33,7 +33,7 @@ def solver(assertions: Sequence[Assertion]) -> bitwuzla.Bitwuzla:
 
 
 def script(assertions: Sequence[Assertion], *, comments: Iterable[str] = (), want: Sequence[Term] = ()) -> str:
-    return "".join(f"; {line}\n" for line in comments) + solver(assertions).print_formula("smt2", 16)
+    return "".join(f"{line}\n" for comment in comments for line in comment_lines(comment)) + solver(assertions).print_formula("smt2", 16)
 
 
 class Printer:

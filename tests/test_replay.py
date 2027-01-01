@@ -575,12 +575,13 @@ def test_an_engine_that_is_not_independent_does_not_count(far, monkeypatch):
 @pytest.mark.parametrize("engine", ["unicorn", "native"])
 @pytest.mark.parametrize("base", [0x8000000000001000, (1 << 64) - 4096], ids=hex)
 def test_an_address_that_an_engine_does_not_have_confirms_nothing(far, engine, base):
-    """The contract allows every address. No process has these, and Unicorn would silently use others."""
+    """The contract allows every address. No process has these, and Unicorn would silently use others. So the verdict needs another input."""
     found, sample = witness(far)
     moved_there = dataclasses.replace(sample, inputs={**sample.inputs, "B": base}, registers={**sample.registers, "L.rdi": base, "R.rdi": base})
     outcome = concluded(far_case(), found.problem, moved_there, wanted=("lifted", engine))
-    assert (outcome.verdict, outcome.kind) == (UNDECIDED, "unconfirmed")
-    assert re.search(rf"{engine} was skipped, .* can(not)? use the address 0x", outcome.reason)
+    first, decides = outcome.unconfirmed[0], outcome.counterexample
+    assert first.pair.sample.inputs["B"] == base and re.search(rf"{engine} was skipped, .* can(not)? use the address 0x", first.doubt)
+    assert outcome.verdict == DIFFERENT and decides.pair.sample.inputs["B"] != base and not decides.doubt
 
 
 def test_the_outputs_of_the_engines_are_compared_with_each_other(far):

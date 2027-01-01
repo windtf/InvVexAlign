@@ -5,18 +5,26 @@ one that the solver gave. So only a check of the proof itself can turn such a bu
 """
 
 import dataclasses
+import functools
 import json
 import pathlib
 
+import toy
+
 from invexalign import bundle
 from invexalign.aliasing import split
+from invexalign.contract import HISTORICAL
 from invexalign.graph import graph_checks, make_graph
+from invexalign.machine import CONSTANTS_KEY
 from invexalign.outcome import EQUIVALENT, UNDECIDED, Attempt, Checked, Outcome, Settings
 from invexalign.refine import Refined
 from invexalign.rules import EQUIVALENCE, Rules
 from invexalign.search import Candidate
 from invexalign.solver import Answer, Budget
 from invexalign.verify import check
+
+#: What each claim says, by its name. A contract with conditions at the end would say more.
+CLAIMS = bundle.claims(dataclasses.replace(toy.problem().contract, profile=HISTORICAL))
 
 
 def claim(folder, case, functions, edges, solver, *, invariants=None, ranks=(), answers=None):
@@ -83,6 +91,33 @@ class Memory:
         return self.answers[text]
 
 
+def list_constants(folder):
+    """Say of each function that it reads no constants, if an older format has left that out."""
+    for side in ("left", "right"):
+        edit(f"functions/{side}.json", lambda function: function.setdefault(CONSTANTS_KEY, []))(folder)
+
+
+def ask_what_is_missing(folder, solver):
+    """Put the questions of today that an older proof lacks into its evidence, each with the solver's own answer."""
+    saved = bundle.read(folder)
+    there = {row["id"] for row in saved.index["obligations"]}
+    for obligation in Rules(saved.problem, saved.graph, saved.invariants).all(saved.ranks):
+        if {obligation.id, f"{obligation.id}-layout"} & there:
+            continue
+        text = obligation.text()
+        row = bundle.described(obligation, text)
+        (folder / "obligations" / row["file"]).write_text(text)
+        row["actual"] = solver.run_text(text, Budget()).status
+        edit("obligations/index.json", lambda index, row=row: index["obligations"].append(row))(folder)
+        edit("result.json", functools.partial(_count, row))(folder)
+
+
+def _count(row, result):
+    counters = result["counters"]
+    counters["obligations"][row["kind"]] = counters["obligations"].get(row["kind"], 0) + 1
+    counters["obligations that hold"] += row["actual"] == row["expected"]
+
+
 # ------------------------------------------------------------------ changing it
 
 
@@ -107,7 +142,7 @@ def status(claim, word):
     """Say something else about one of the claims."""
 
     def change(data):
-        [line] = [line for line in data["claims"] if line["claim"] == bundle.CLAIMS[claim]]
+        [line] = [line for line in data["claims"] if line["claim"] == CLAIMS[claim]]
         line["status"] = word
 
     return change

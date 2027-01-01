@@ -259,7 +259,8 @@ def test_a4_the_lifted_code_does_not_confirm_itself(tell, genuine, edited, side,
     folder = edited(change)
     rows = [[r["engine"], r["side"], r["result"], r["independent"]] for r in read(folder)["replayed on"]]
     changed = f"the independent engines are {others} on the {side} side, and the lifted code is called one of them"
-    refused(tell, genuine, folder, ["lifted", "independent", f"the {side} function"], row="A4", changed=changed, reached=rows)
+    because = f"the record of lifted about the {side} function has True for 'independent', and this engine is not independent"
+    refused(tell, genuine, folder, [because], row="A4", changed=changed, reached=rows)
 
 
 def test_a4_an_engine_that_was_really_skipped_changes_nothing(tell, tmp_path):

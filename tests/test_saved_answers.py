@@ -622,8 +622,12 @@ def test_a_wrong_record_stays_and_a_right_one_comes_beside_it(tell, another, gen
 
 
 def test_the_script_of_the_review_finds_none_of_the_three_faults(tell):
-    """Byte for byte as it came, in a checkout like this one. A, B and C are separate lines of its answer."""
-    done = disposable.Clone(ROOT).do(sys.executable, "-BS", SCRIPT.relative_to(ROOT).as_posix(), PYTHONPATH="")
+    """Byte for byte as it came, in a checkout like this one. A, B and C are separate lines of its answer.
+
+    Its small copy of the repository lacks the programs that came later, and on_this_version.py adds them.
+    """
+    paths = (path.relative_to(ROOT).as_posix() for path in (SCRIPT.with_name("on_this_version.py"), SCRIPT))
+    done = disposable.Clone(ROOT).do(sys.executable, "-BS", *paths, PYTHONPATH="")
     tell(row="appendix", changed="nothing. The script makes its own inputs", fixed={SCRIPT.relative_to(ROOT).as_posix(): digest(SCRIPT)}, **commands(done))
     tell(expected="exit status 0 and three lines that begin with PASS", control="the lines of the script about unchanged inputs")
     assert digest(SCRIPT) == SHA256

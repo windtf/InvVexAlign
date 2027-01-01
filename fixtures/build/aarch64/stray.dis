@@ -1,0 +1,31 @@
+stray.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+000000000001031c <moved_on>:
+   1031c:      	add	x0, x0, #0x8
+   10320:      	ret
+
+0000000000010324 <word_and_on>:
+   10324:      	ldrsw	x0, [x0], #0x8
+   10328:      	ret
+
+000000000001032c <on_and_word>:
+   1032c:      	ldrsw	x0, [x0, #0x8]!
+   10330:      	ret
+
+0000000000010334 <half_and_on>:
+   10334:      	ldrsh	x0, [x0], #0x8
+   10338:      	ret
+
+000000000001033c <on_and_half>:
+   1033c:      	ldrsh	x0, [x0, #0x8]!
+   10340:      	ret
+
+0000000000010344 <byte_and_on>:
+   10344:      	ldrsb	x0, [x0], #0x8
+   10348:      	ret
+
+000000000001034c <on_and_byte>:
+   1034c:      	ldrsb	x0, [x0, #0x8]!
+   10350:      	ret

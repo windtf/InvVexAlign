@@ -240,7 +240,23 @@ def x86_64() -> Iterator[Sample]:
     ):
         yield s(about, *code, short=True)
 
-    yield s("push", "push rdx", "push 5", "push -5", "push qword ptr [rdi]", "push rsp", "pop rax", "pop rcx", "pop r9", "pop qword ptr [rdi + 8]", "pop r11")
+    yield s(
+        "push",
+        "push rdx",
+        "push 5",
+        "push -5",
+        "push 0x12345678",
+        "push -0x1000",
+        "push qword ptr [rdi]",
+        "push rsp",
+        "pop rax",
+        "pop rcx",
+        "pop r8",
+        "pop r9",
+        "pop r10",
+        "pop qword ptr [rdi + 8]",
+        "pop r11",
+    )
     yield s("pop", "push rdx", "push rcx", "pop qword ptr [rsp]", "pop rax")
     yield s("push", "push dx", "push word ptr [rdi]", "push r9w", "pop ax", "pop word ptr [rdi + 8]", "pop r11w")
     yield s("push", ".byte 0x66, 0x68, 0x34, 0x92", ".byte 0x66, 0x6a, 0xfe", "pop ax", "pop cx")
@@ -249,6 +265,8 @@ def x86_64() -> Iterator[Sample]:
     yield s("pop", "push rdx", "push rcx", ".byte 0x8f, 0xc0", ".byte 0x66, 0x8f, 0xc1", ".byte 0x66, 0x8f, 0xc3", "pop dx", "pop r8w")
     yield s("leave", "push rbp", "mov rbp, rsp", "sub rsp, 32", "mov qword ptr [rbp - 8], rdx", "mov eax, dword ptr [rsp + 24]", "leave")
     yield s("ret", "push rdx", "add rsp, 8")
+    for size in (0, 8, 16, 0x7FF8):  # also takes away what the caller has pushed
+        yield s("ret", "mov eax, edx", f"ret {size}")
 
     yield from judged("stc", _BEFORE, "stc")
     yield from judged("clc", _BEFORE, "clc")
@@ -307,6 +325,12 @@ def x86_64() -> Iterator[Sample]:
         ("lock-xadd", "lock xadd dword ptr [rdi], eax"),
         ("bit-of-the-stack-pointer", "bt rsp, rdx"),
         ("bit-of-the-stack-pointer", "bts rdx, rsp"),
+        # Prefixes that have no business there. Both decoders read past them, and the processor takes none of the first three.
+        ("shlx-with-prefix", ".byte 0x66", "shlx eax, edx, ecx"),
+        ("vaddps-with-prefix", ".byte 0xf3", "vaddps xmm0, xmm0, xmm1"),
+        ("vpaddd-with-prefix", ".byte 0x66", "vpaddd ymm0, ymm0, ymm1"),
+        ("shld-with-prefix", ".byte 0xf2", "shld eax, edx, 3"),
+        ("add-with-prefix", ".byte 0x66", "add rax, rdx"),
         ("pdep", "pdep eax, edx, ecx"),
         ("undecodable", "xlatb"),  # VEX does not know it
         ("rep-stosb", "xor ecx, ecx", "rep stosb"),
@@ -894,12 +918,18 @@ def aarch64() -> Iterator[Sample]:
         ("load-from-fixed-address", "adrp x9, cell", "ldr x9, [x9, :lo12:cell]"),
         ("store-to-fixed-address", "adrp x9, cell", "str x3, [x9, :lo12:cell]"),
         ("brk", "brk #0"),
-        # VEX does not decode these. The architecture leaves the last five open.
+        # The architecture leaves these open, and VEX decodes them.
+        ("ldrsw-over-its-own-address", ".inst 0xb8808400"),  # ldrsw x0, [x0], #8
+        ("ldrsw-over-its-own-address", ".inst 0xb8808c00"),  # ldrsw x0, [x0, #8]!
+        ("ldrsh-over-its-own-address", ".inst 0x78808400"),  # ldrsh x0, [x0], #8
+        ("ldrsb-over-its-own-address", ".inst 0x38808c00"),  # ldrsb x0, [x0, #8]!
+        # VEX does not decode these. The architecture leaves the last six open.
         ("undecodable", ".inst 0x00000000"),
         ("undecodable", "ldr x9, [x0, x1, sxtx]"),
         ("undecodable", ".inst 0xf8408400"),  # ldr x0, [x0], #8
         ("undecodable", ".inst 0xf8008400"),  # str x0, [x0], #8
         ("undecodable", ".inst 0xb84047bd"),  # ldr w29, [x29], #4
+        ("undecodable", ".inst 0x9b447869"),  # smulh x9, x3, x4, with x30 where the manual asks for ones
         ("undecodable", ".inst 0xa8c10400"),  # ldp x0, x1, [x0], #16
         ("undecodable", ".inst 0xa9400c03"),  # ldp x3, x3, [x0]
         ("undefined-flag-NZCV", "cset w9, eq"),

@@ -198,7 +198,7 @@ def _check(problem: Problem) -> None:
     unknown = contract.results, contract.on_entry, contract.shared_stack, contract.before_return, contract.left_out, not contract.compares_memory
     if any(unknown):
         raise GaveUp("bounded", "bounded memory mode: it knows only one return value, a private stack, and conditions on the inputs alone")
-    places = [(party.abi, party.carries(item)) for party in problem.parties for item in contract.inputs]
+    places = [(party.abi, party.carries(item)) for party in problem.parties for item in contract.passed]
     if any(place.low or abi.registers.get(place.register) != 64 for abi, place in places):
         raise GaveUp("bounded", "bounded memory mode: every input has to be in a general register")
 
@@ -288,7 +288,7 @@ def _start(project: angr.Project, party: Party, problem: Problem, listing: Listi
     values = {name: symbol(f"{party.label}.{name}0") for name in abi.registers}
     fixed = _fixed(problem, listing)
     inputs = {i.name: claripy.BVV(fixed[i.name], i.bits) if i.name in fixed else symbol(i.name) for i in problem.contract.inputs}
-    for item in problem.contract.inputs:
+    for item in problem.contract.passed:
         register, _ = abi.view(party.arguments[item.name])
         values[register] = inputs[item.name] if item.bits == 64 else values[register][63 : item.bits].concat(inputs[item.name])
     top = STACK_TOP + abi.stack_residue

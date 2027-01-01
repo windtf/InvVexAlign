@@ -60,8 +60,17 @@ FUNCTION(cvttsd2si, "cvttsd2si %xmm0, %eax\n ret");
 FUNCTION(sqrtps, "sqrtps %xmm1, %xmm0\n ret");
 FUNCTION(movl, "movl (%rdi), %eax\n ret");
 
+/* No assembler writes this: a prefix that has no business there. */
+FUNCTION(shlxl, ".byte 0x66\n shlxl %ecx, %esi, %eax\n ret");
+
 /* Unicorn takes this for its older relative. */
 FUNCTION(vmovd, "vmovd (%rdi), %xmm0\n ret");
+
+/* Unicorn knows these, and gives something else than the processor. */
+FUNCTION(blsil, "blsil %esi, %ecx\n setc %al\n ret");
+FUNCTION(bextrl, "bextrl %esi, %edi, %eax\n ret");
+FUNCTION(phaddw, "phaddw %xmm0, %xmm0\n ret");
+FUNCTION(pshufb, "pshufb %xmm1, %xmm0\n ret");
 
 #else
 
@@ -70,6 +79,8 @@ FUNCTION(cmp, "cmp x0, x1\n ret");
 FUNCTION(adds, "adds w0, w1, #1\n ret");
 FUNCTION(str, "str x1, [x0]\n ret");
 FUNCTION(uqxtn, "uqxtn v0.8b, v1.8h\n ret");
+/* No assembler writes this: ldrsw x0, [x0], #8. */
+FUNCTION(ldrsw, ".inst 0xb8808400\n ret");
 /* The flags are tested in another block than the one that sets them. */
 FUNCTION(cset, "cmp x0, x1\n b 1f\n 1: cset x0, eq\n ret");
 

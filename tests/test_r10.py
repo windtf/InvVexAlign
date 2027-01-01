@@ -206,7 +206,7 @@ def test_r10_2_and_4_a_proof_without_a_graph_is_refused(name, mode, bitwuzla, te
 @pytest.mark.parametrize("name", [name for name in NO_GRAPH["R10.4"] if name.startswith("third-")])
 def test_r10_4_the_same_in_the_newest_format(name, mode, bitwuzla, tmp_path, tell):
     """Today's writer refuses such a proof. So a bundle of the version before says that it is one of the newest, and leaves out nothing that this needs."""
-    folder = newest(name, tmp_path)
+    folder = newest(name, tmp_path, bitwuzla)
     case, _ = of(name)
     done = ran("recheck", folder, "--case", ROOT / case, *(["--regenerate"] if mode == FULL else []), clean=mode == CLEAN)
     report = recheck(folder, bitwuzla, case=load(ROOT / case), lifter=again([]) if mode == FULL else None)
@@ -369,7 +369,8 @@ def test_r10_5_the_writer_turns_down_what_is_no_proof(name, shape, bitwuzla, tmp
         reached={"questions answered": answered, "claims": claims},
     )
     tell(expected="written" if good else "no claim, and nothing written", said=[refusal or "written"], control=f"[{name}-a finished proof]")
-    assert {text for text, status in claims.items() if status == "proved"} == ({bundle.CLAIMS[claim] for claim in shown_by(name)} if good else set())
+    words = bundle.claims(outcome.problem.contract)
+    assert {text for text, status in claims.items() if status == "proved"} == ({words[claim] for claim in shown_by(name)} if good else set())
     assert folder.exists() == good and refusal.startswith("this is no proof of equivalence: ") != good
     if good:
         assert recheck(folder, bitwuzla, case=case).accepted
@@ -408,11 +409,14 @@ def files_of(name):
     return {f"{UNALIGNED}/{name}/manifest.json": digest(ROOT / UNALIGNED / name / "manifest.json"), of(name)[0]: digest(ROOT / of(name)[0])}
 
 
-def newest(name, folder):
-    """A copy that says that it has the newest format, with a manifest that fits."""
+def newest(name, folder, solver):
+    """A copy that says that it has the newest format, with what that has to say about these functions and to ask about them, and a manifest that fits."""
     made = folder / name
     shutil.copytree(ROOT / UNALIGNED / name, made)
-    evidence.edit("result.json", lambda result: result.update({"schema": bundle.SCHEMA, "unconfirmed": []}))(made)
+    added = {"schema": bundle.SCHEMA, "unconfirmed": [], "abstract operations": []}
+    evidence.edit("result.json", lambda result: result.update(added))(made)
+    evidence.list_constants(made)
+    evidence.ask_what_is_missing(made, solver)
     evidence.reseal(made)
     return made
 
@@ -435,8 +439,8 @@ def test_r10_6_an_intact_proof_is_accepted(name, mode, bitwuzla, tell):
 
 @MODES
 @pytest.mark.parametrize("name", sorted(set(THIRD.values())))
-def test_r10_6_an_intact_proof_in_the_newest_format(name, mode, tmp_path, tell):
-    folder = newest(name, tmp_path)
+def test_r10_6_an_intact_proof_in_the_newest_format(name, mode, bitwuzla, tmp_path, tell):
+    folder = newest(name, tmp_path, bitwuzla)
     done = ran("recheck", folder, "--case", ROOT / of(name)[0], *(["--regenerate"] if mode == FULL else []), clean=mode == CLEAN)
     tell(row="R10.6", changed=f"the bundle says that it has format {bundle.SCHEMA}")
     tell(command=done.command, exit_status=done.status, said=done.said.splitlines()[:6])

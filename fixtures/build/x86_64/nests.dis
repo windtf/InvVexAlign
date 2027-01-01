@@ -1,0 +1,251 @@
+nests.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+00000000000013e0 <again_by_index>:
+    13e0:      	testl	%esi, %esi
+    13e2:      	je	0x1412 <again_by_index+0x32>
+    13e4:      	movl	%edx, %ecx
+    13e6:      	xorl	%r8d, %r8d
+    13e9:      	xorl	%eax, %eax
+    13eb:      	jmp	0x13f8 <again_by_index+0x18>
+    13ed:      	nopl	(%rax)
+    13f0:      	incl	%r8d
+    13f3:      	cmpl	%esi, %r8d
+    13f6:      	je	0x1411 <again_by_index+0x31>
+    13f8:      	testl	%edx, %edx
+    13fa:      	je	0x13f0 <again_by_index+0x10>
+    13fc:      	xorl	%r9d, %r9d
+    13ff:      	nop
+    1400:      	leal	(%rax,%rax,2), %eax
+    1403:      	addl	(%rdi,%r9,4), %eax
+    1407:      	incq	%r9
+    140a:      	cmpq	%r9, %rcx
+    140d:      	jne	0x1400 <again_by_index+0x20>
+    140f:      	jmp	0x13f0 <again_by_index+0x10>
+    1411:      	retq
+    1412:      	xorl	%eax, %eax
+    1414:      	retq
+    1415:      	nopw	%cs:(%rax,%rax)
+
+0000000000001420 <again_by_pointer>:
+    1420:      	testl	%esi, %esi
+    1422:      	je	0x1453 <again_by_pointer+0x33>
+    1424:      	movl	%edx, %ecx
+    1426:      	shlq	$0x2, %rcx
+    142a:      	xorl	%eax, %eax
+    142c:      	jmp	0x1434 <again_by_pointer+0x14>
+    142e:      	nop
+    1430:      	decl	%esi
+    1432:      	je	0x1452 <again_by_pointer+0x32>
+    1434:      	testl	%edx, %edx
+    1436:      	je	0x1430 <again_by_pointer+0x10>
+    1438:      	xorl	%r8d, %r8d
+    143b:      	nopl	(%rax,%rax)
+    1440:      	leal	(%rax,%rax,2), %eax
+    1443:      	addl	(%rdi,%r8), %eax
+    1447:      	addq	$0x4, %r8
+    144b:      	cmpq	%r8, %rcx
+    144e:      	jne	0x1440 <again_by_pointer+0x20>
+    1450:      	jmp	0x1430 <again_by_pointer+0x10>
+    1452:      	retq
+    1453:      	xorl	%eax, %eax
+    1455:      	retq
+    1456:      	nopw	%cs:(%rax,%rax)
+
+0000000000001460 <again_but_once>:
+    1460:      	testl	%esi, %esi
+    1462:      	je	0x1495 <again_but_once+0x35>
+    1464:      	movl	%edx, %ecx
+    1466:      	xorl	%r9d, %r9d
+    1469:      	xorl	%r8d, %r8d
+    146c:      	xorl	%eax, %eax
+    146e:      	jmp	0x1478 <again_but_once+0x18>
+    1470:      	incl	%r8d
+    1473:      	cmpl	%esi, %r8d
+    1476:      	je	0x1494 <again_but_once+0x34>
+    1478:      	cmpl	%edx, %r9d
+    147b:      	jae	0x1470 <again_but_once+0x10>
+    147d:      	movl	%r9d, %r9d
+    1480:      	leal	(%rax,%rax,2), %eax
+    1483:      	addl	(%rdi,%r9,4), %eax
+    1487:      	incq	%r9
+    148a:      	cmpq	%r9, %rcx
+    148d:      	jne	0x1480 <again_but_once+0x20>
+    148f:      	movl	%edx, %r9d
+    1492:      	jmp	0x1470 <again_but_once+0x10>
+    1494:      	retq
+    1495:      	xorl	%eax, %eax
+    1497:      	retq
+    1498:      	nopl	(%rax,%rax)
+
+00000000000014a0 <again_but_empty>:
+    14a0:      	testl	%edx, %edx
+    14a2:      	je	0x14d6 <again_but_empty+0x36>
+    14a4:      	testl	%esi, %esi
+    14a6:      	je	0x14d9 <again_but_empty+0x39>
+    14a8:      	movl	%edx, %ecx
+    14aa:      	xorl	%edx, %edx
+    14ac:      	xorl	%eax, %eax
+    14ae:      	nop
+    14b0:      	xorl	%r8d, %r8d
+    14b3:      	nopw	%cs:(%rax,%rax)
+    14c0:      	leal	(%rax,%rax,2), %eax
+    14c3:      	addl	(%rdi,%r8,4), %eax
+    14c7:      	incq	%r8
+    14ca:      	cmpq	%r8, %rcx
+    14cd:      	jne	0x14c0 <again_but_empty+0x20>
+    14cf:      	incl	%edx
+    14d1:      	cmpl	%esi, %edx
+    14d3:      	jne	0x14b0 <again_but_empty+0x10>
+    14d5:      	retq
+    14d6:      	movl	%esi, %eax
+    14d8:      	retq
+    14d9:      	xorl	%eax, %eax
+    14db:      	retq
+    14dc:      	nopl	(%rax)
+
+00000000000014e0 <fill_and_sum_by_index>:
+    14e0:      	testl	%esi, %esi
+    14e2:      	je	0x151d <fill_and_sum_by_index+0x3d>
+    14e4:      	movl	%esi, %ecx
+    14e6:      	xorl	%eax, %eax
+    14e8:      	nopl	(%rax,%rax)
+    14f0:      	movl	%eax, %esi
+    14f2:      	xorl	%edx, %esi
+    14f4:      	movl	%esi, (%rdi,%rax,4)
+    14f7:      	incq	%rax
+    14fa:      	cmpq	%rax, %rcx
+    14fd:      	jne	0x14f0 <fill_and_sum_by_index+0x10>
+    14ff:      	xorl	%eax, %eax
+    1501:      	nopw	%cs:(%rax,%rax)
+    1510:      	leal	(%rax,%rax,2), %eax
+    1513:      	addl	-0x4(%rdi,%rcx,4), %eax
+    1517:      	decq	%rcx
+    151a:      	jne	0x1510 <fill_and_sum_by_index+0x30>
+    151c:      	retq
+    151d:      	xorl	%eax, %eax
+    151f:      	retq
+
+0000000000001520 <fill_and_sum_by_pointer>:
+    1520:      	movq	%rdi, %rcx
+    1523:      	testl	%esi, %esi
+    1525:      	je	0x1543 <fill_and_sum_by_pointer+0x23>
+    1527:      	xorl	%eax, %eax
+    1529:      	movq	%rdi, %rcx
+    152c:      	nopl	(%rax)
+    1530:      	movl	%eax, %r8d
+    1533:      	xorl	%edx, %r8d
+    1536:      	movl	%r8d, (%rcx)
+    1539:      	addq	$0x4, %rcx
+    153d:      	incl	%eax
+    153f:      	cmpl	%eax, %esi
+    1541:      	jne	0x1530 <fill_and_sum_by_pointer+0x10>
+    1543:      	xorl	%eax, %eax
+    1545:      	cmpq	%rdi, %rcx
+    1548:      	je	0x155f <fill_and_sum_by_pointer+0x3f>
+    154a:      	nopw	(%rax,%rax)
+    1550:      	leal	(%rax,%rax,2), %eax
+    1553:      	addl	-0x4(%rcx), %eax
+    1556:      	addq	$-0x4, %rcx
+    155a:      	cmpq	%rdi, %rcx
+    155d:      	jne	0x1550 <fill_and_sum_by_pointer+0x30>
+    155f:      	retq
+
+0000000000001560 <fill_and_sum_too_little>:
+    1560:      	xorl	%eax, %eax
+    1562:      	xorl	%ecx, %ecx
+    1564:      	testl	%esi, %esi
+    1566:      	je	0x1584 <fill_and_sum_too_little+0x24>
+    1568:      	nopl	(%rax,%rax)
+    1570:      	movl	%eax, %r8d
+    1573:      	xorl	%edx, %r8d
+    1576:      	movl	%r8d, (%rdi,%rcx)
+    157a:      	addq	$0x4, %rcx
+    157e:      	incl	%eax
+    1580:      	cmpl	%eax, %esi
+    1582:      	jne	0x1570 <fill_and_sum_too_little+0x10>
+    1584:      	xorl	%eax, %eax
+    1586:      	cmpq	$0x8, %rcx
+    158a:      	jb	0x15a1 <fill_and_sum_too_little+0x41>
+    158c:      	xorl	%eax, %eax
+    158e:      	nop
+    1590:      	leal	(%rax,%rax,2), %eax
+    1593:      	addl	-0x4(%rdi,%rcx), %eax
+    1597:      	addq	$-0x4, %rcx
+    159b:      	cmpq	$0x7, %rcx
+    159f:      	ja	0x1590 <fill_and_sum_too_little+0x30>
+    15a1:      	retq
+    15a2:      	nopw	%cs:(%rax,%rax)
+
+00000000000015b0 <turn_by_steps>:
+    15b0:      	movl	%edi, %eax
+    15b2:      	testl	%esi, %esi
+    15b4:      	je	0x15d8 <turn_by_steps+0x28>
+    15b6:      	andl	$0x3, %edx
+    15b9:      	xorl	%ecx, %ecx
+    15bb:      	jmp	0x15c8 <turn_by_steps+0x18>
+    15bd:      	nopl	(%rax)
+    15c0:      	addl	%ecx, %eax
+    15c2:      	incl	%ecx
+    15c4:      	cmpl	%esi, %ecx
+    15c6:      	je	0x15d8 <turn_by_steps+0x28>
+    15c8:      	movl	%edx, %edi
+    15ca:      	testl	%edx, %edx
+    15cc:      	je	0x15c0 <turn_by_steps+0x10>
+    15ce:      	nop
+    15d0:      	roll	%eax
+    15d2:      	decl	%edi
+    15d4:      	jne	0x15d0 <turn_by_steps+0x20>
+    15d6:      	jmp	0x15c0 <turn_by_steps+0x10>
+    15d8:      	retq
+    15d9:      	nopl	(%rax)
+
+00000000000015e0 <turn_at_once>:
+    15e0:      	movl	%edi, %eax
+    15e2:      	testl	%esi, %esi
+    15e4:      	je	0x1623 <turn_at_once+0x43>
+    15e6:      	movl	%edx, %ecx
+    15e8:      	andl	$0x3, %ecx
+    15eb:      	xorl	%edi, %edi
+    15ed:      	movl	$0x1, %edx
+    15f2:      	nopw	%cs:(%rax,%rax)
+    1600:      	movl	%eax, %r8d
+    1603:      	roll	%cl, %r8d
+    1606:      	leal	(%r8,%rdi), %eax
+    160a:      	incl	%edi
+    160c:      	movl	%edx, %r9d
+    160f:      	decl	%edx
+    1611:      	addl	%esi, %r9d
+    1614:      	decl	%r9d
+    1617:      	cmpl	$0x1, %r9d
+    161b:      	jne	0x1600 <turn_at_once+0x20>
+    161d:      	subl	%edx, %r8d
+    1620:      	movl	%r8d, %eax
+    1623:      	retq
+    1624:      	nopw	%cs:(%rax,%rax)
+
+0000000000001630 <turn_too_little>:
+    1630:      	movl	%edi, %eax
+    1632:      	andl	$0x3, %edx
+    1635:      	cmpl	$0x3, %edx
+    1638:      	movl	$0x2, %ecx
+    163d:      	cmovnel	%edx, %ecx
+    1640:      	testl	%esi, %esi
+    1642:      	je	0x1673 <turn_too_little+0x43>
+    1644:      	xorl	%edi, %edi
+    1646:      	movl	$0x1, %edx
+    164b:      	nopl	(%rax,%rax)
+    1650:      	movl	%eax, %r8d
+    1653:      	roll	%cl, %r8d
+    1656:      	leal	(%r8,%rdi), %eax
+    165a:      	incl	%edi
+    165c:      	movl	%edx, %r9d
+    165f:      	decl	%edx
+    1661:      	addl	%esi, %r9d
+    1664:      	decl	%r9d
+    1667:      	cmpl	$0x1, %r9d
+    166b:      	jne	0x1650 <turn_too_little+0x20>
+    166d:      	subl	%edx, %r8d
+    1670:      	movl	%r8d, %eax
+    1673:      	retq

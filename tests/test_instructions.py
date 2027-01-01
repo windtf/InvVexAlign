@@ -21,8 +21,9 @@ import pytest
 import samples
 from emulator import After, Emulator
 
-from invexalign import image, isa, native
+from invexalign import engines, image, isa, native
 from invexalign import instructions as listing
+from invexalign.decoding import decode
 from invexalign.forms import FORMS
 from invexalign.lift import IMAGE_BASES, lift_symbol, open_binary
 from invexalign.machine import EXIT, FAULTED, PUBLIC, RETURNED, STACK, Check, Open, Trace, run
@@ -329,6 +330,34 @@ def near(mine: int, real: int) -> bool:
         if one != two and not abs(x - y) <= 1.501 * 2**-12 * abs(x) and not (y == 0 and abs(x) < 1.001 * 2**-126 and (one ^ two) >> 31 == 0):
             return False
     return True
+
+
+@pytest.mark.parametrize("bench", ["x86_64"], indirect=True)
+def test_what_the_emulator_gets_wrong(bench):
+    """The processor agrees with the lifted code about these samples, as other tests show. Unicorn does not, so replays do not ask it.
+
+    If this fails because fewer are wrong, Unicorn has been repaired, and the replays may ask it again.
+    """
+    integers = r"andn|bextr|bls\w+|pshufb|ph(add|sub)\w+|rorx|sarx|sh[lr]x|[lt]zcnt|pabs\w|psign\w|palignr|pmadd\w+"
+    wrong, right, known = set(), set(), engines.MISTAKES | engines.WIDE_MISTAKES
+    for sample in samples.SAMPLES["x86_64"]:
+        if not sample.native or not re.fullmatch(integers, sample.about) or any(line.startswith("v") for line in sample.code):
+            continue
+        function, draw = bench.lift(sample.name), random.Random(sample.name)
+        other = with_open_values_turned(function) or function
+        states = [bench.state(draw, number, sample.short) for number in range(40)]
+        # A replay looks at the code that ran, in the notation of ``decode``. The target instruction is the last one in ``sample.code``.
+        line = [found.text for found in decode(function.code, function.address)][len(sample.code) - 1]
+        for state in states:
+            here, turned = (bench.lifted(some, state).last for some in (function, other))
+            try:
+                compare(bench, sample, state, here, bench.emulated(function, state), "Unicorn", turned)
+            except AssertionError:
+                wrong.add(line)
+        right |= {line} - wrong
+    assert wrong and all(any(re.match(pattern, line) for pattern in known) for line in wrong), wrong
+    assert {pattern for pattern in known if any(re.match(pattern, line) for line in wrong)} == known.keys()
+    assert not [line for line in right if any(re.match(pattern, line) for pattern in known) and not line.startswith("bextr")], right
 
 
 @pytest.mark.parametrize("bench", ["x86_64"], indirect=True)

@@ -164,6 +164,7 @@ control = [
 title = "Nobody checks what code with AVX loads and stores"
 before = "93356de190891d55b7e6f3c9eae679e24c8791e2d1488e8204bc8e4139c4f1ac"
 repaired = ["5530e02", "3551463"]
+at = "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34"
 tests = [
     "tests/test_unseen.py::test_functions_that_are_read_right_are_confirmed",
     "tests/test_unseen.py::test_only_the_processor_confirms_a_difference_between_functions_with_avx",
@@ -182,6 +183,7 @@ control = ["tests/test_unseen.py::test_functions_that_are_read_right_are_confirm
 title = "A result in one byte gives up the whole register"
 before = "6879945bef19264118ec21d15801ff96910cf39da2e45b73fe6159cbb3fd7c25"
 repaired = ["89ceddc"]
+at = "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34"
 tests = [
     "tests/test_places.py::test_a_byte_as_the_result_does_not_give_up_its_register",
     "tests/test_places.py::test_equal_functions_are_proved[a byte in rbx, and the rest as it was]",
@@ -291,6 +293,7 @@ control = [
 title = "A proof without an alignment is accepted, also in the newer evidence"
 before = "68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65"
 repaired = ["54c817790c6f6f414a7032c9878fa05e743a63039b31d021a77e199c0c4b2a5c"]
+at = "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34"
 tests = ["tests/test_r10.py"]
 take = ["tests/test_r10.py", "tests/records.py", "tests/telling.py", "tests/unaligned"]
 control = [
@@ -312,6 +315,7 @@ control = [
 title = "Contrary runs on the processor confirm a difference, also with AVX and with signals"
 before = "68883db19e65218577cbbeac79a3f44f4a478938fa10809b9dfcca751291bd65"
 repaired = ["54c817790c6f6f414a7032c9878fa05e743a63039b31d021a77e199c0c4b2a5c"]
+at = "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34"
 tests = ["tests/test_r11.py", "tests/test_r11_avx_and_signals.py"]
 take = ["tests/test_r11.py", "tests/test_r11_avx_and_signals.py", "tests/evidence.py", "tests/records.py", "tests/telling.py", "tests/contradiction", "tests/unaligned"]
 control = [
@@ -332,6 +336,7 @@ repaired = [
     "54c817790c6f6f414a7032c9878fa05e743a63039b31d021a77e199c0c4b2a5c",
     "e0cfb44cdad7dde0a8d6540aba43a443174957798ce3e100b1e5197cb9dd077d",
 ]
+at = "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34"
 tests = ["tests/test_r12.py", "tests/test_r12_elsewhere.py"]
 take = ["tests/test_r12.py", "tests/test_r12_elsewhere.py", "tests/disposable.py", "tests/contrary.py", "tests/records.py", "tests/telling.py", "tests/spying", "tests/unaligned"]
 control = [
@@ -370,6 +375,7 @@ control = [
 title = "Another file about the same input is forgotten when one file is replayed"
 before = "f344b72e355efe40bcfa344b7e31e4028cb013fae02e6605628310b34cfae70f"
 repaired = ["24974643c764c51071bcbf1e1d860f31d9770c777518c3f1919034b95984ac07"]
+at = "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34"
 tests = ["tests/test_sibling_replay.py"]
 take = ["tests/test_sibling_replay.py", "tests/witness/check_sibling_replay.py", "tests/witness/on_this_version.py"]
 control = [
@@ -433,6 +439,7 @@ control = [
 title = "A saved run can contradict a difference with AVX, or a finding about a signal"
 before = "d5bedb824545c95de61559ce25b6b85d572c57319997430318e99fd5f6b143fc"
 repaired = ["b1b69a73aeaa1c1bef0b0c7a197e9bb2b8d76d3384f5aa209b5136b5de1e80a1"]
+at = "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34"
 tests = ["tests/test_saved_witness_avx_and_signals.py"]
 take = [
     "tests/test_saved_witness_avx_and_signals.py", "tests/test_saved_witness.py", "tests/witness",
@@ -447,6 +454,7 @@ control = [
 title = "Another file about the same input is forgotten, also with AVX and with signals"
 before = "012ca5450bf35d83596b5d6ee3c166d81acaf98acfaf294ba92a34199c7fee8b"
 repaired = ["57e1a64bf53bb1f7eafedde0a79f7188e8367c65f208e34d40b220dde9d53a69"]
+at = "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34"
 tests = ["tests/test_sibling_replay_avx_and_signals.py"]
 take = ["tests/test_sibling_replay_avx_and_signals.py", "tests/test_sibling_replay.py", "tests/witness/check_sibling_replay.py"]
 control = [
@@ -459,6 +467,7 @@ control = [
 title = "A saved answer closes an open claim of a proof"
 before = "d5bedb824545c95de61559ce25b6b85d572c57319997430318e99fd5f6b143fc"
 repaired = ["b1b69a73aeaa1c1bef0b0c7a197e9bb2b8d76d3384f5aa209b5136b5de1e80a1"]
+at = "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34"
 tests = ["tests/test_saved_answers_elsewhere.py"]
 take = [
     "tests/test_saved_answers_elsewhere.py", "tests/test_r12_elsewhere.py", "tests/test_r12.py",
@@ -474,6 +483,7 @@ control = [
 title = "A saved answer about a case file gives credit"
 before = "1f89bfed344d86586c7e66376627196df9ac6395c0a87d4d157188956ceab2f8"
 repaired = ["031d813f9fe533435a00e433aa41d7958cbafd9157318f86090d0c3a2e50c7e4"]
+at = "3e15b67dfe084f49861c6e99b80deb5c81f242b30d6640fd9443f9c5f830ab34"
 tests = ["tests/test_saved_claim.py"]
 take = [
     "tests/test_saved_claim.py", "tests/test_saved_answers.py", "tests/witness",
@@ -527,4 +537,79 @@ tests = [
 take = ["tests/test_parity_checker.py"]
 control = [
     "tests/test_parity_checker.py::test_a_folder_that_agrees_with_its_pack_changes_nothing",
+]
+
+[PRESERVE-OWN]
+title = "Collecting our own runs has the same fault"
+before = "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06"
+repaired = ["54bcf996a218c94fd04a18368df09a4f193ac667cfefc9f185d5448d4a5c82af", "8d001a2d3fb55e9c022fc4ce3926c1b1944c2e3be93857981a633211a6fae3f3"]
+tests = [
+    "tests/test_r12_places.py::test_a_place_that_is_taken_stays_as_it_is",
+    "tests/test_r12_places.py::test_when_the_place_is_free_again_both_runs_are_collected",
+    "tests/test_r12_places.py::test_somebody_takes_the_place_at_the_last_moment",
+    "tests/test_r12_places.py::test_somebody_else_has_packed_the_same_run_at_the_last_moment",
+    "tests/test_r12_places.py::test_after_a_stop_the_archives_that_are_there_stay",
+    "tests/test_r12_places.py::test_a_run_that_is_collected_meanwhile_stays_on_record",
+    "tests/test_r12_places.py::test_the_clone_has_two_runs_that_wait",
+]
+take = ["tests/test_r12_places.py", "tests/disposable.py", "tests/telling.py", "tests/spying"]
+control = [
+    "tests/test_r12_places.py::test_the_clone_has_two_runs_that_wait",
+]
+
+[OWN-CODE]
+title = "A program that writes over its own code is proved equal"
+before = "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06"
+repaired = ["aa2adef08c6eddcd5748c9d3d5c2872e43eb4dc9570c9880ed36bca82d9cc4ff"]
+at = "f11a353188edc64aa6f0649a668e9e277b8f455e836422e9978dd61e145ebc22"
+tests = [
+    "tests/test_itself.py::test_what_they_do_where_a_program_may_change_its_code",
+    "tests/test_itself.py::test_there_is_no_proof",
+    "tests/test_itself.py::test_the_full_check_takes_the_genuine_evidence",
+    "tests/test_itself.py::test_a_border_in_the_evidence_hides_nothing",
+    "tests/test_itself.py::test_a_proof_from_a_version_that_did_not_look",
+]
+take = ["tests/test_itself.py", "fixtures/build/*/itself.so"]
+control = [
+    "tests/test_itself.py::test_what_they_do_where_a_program_may_change_its_code",
+]
+
+[MADE-UP]
+title = "A value that the lifted code makes up counts as confirmed"
+before = "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06"
+repaired = ["d1464afcd9d359b78d4d09c367bef4d7ad83e16aad89b3242265a93d0f72f2e3"]
+tests = [
+    "tests/test_guesses.py::test_the_emulator_makes_up_the_same_value",
+    "tests/test_guesses.py::test_functions_that_are_equal_there_are_not_called_different",
+    "tests/test_guesses.py::test_a_fault_that_comes_of_an_estimate_is_not_confirmed",
+    "tests/test_guesses.py::test_a_difference_that_only_other_numbers_show_stays_open",
+    "tests/test_guesses.py::test_a_zero_shows_that_two_functions_differ",
+    "tests/test_guesses.py::test_a_value_that_gets_lost_does_no_harm",
+    "tests/test_guesses.py::test_equal_functions_are_still_proved",
+]
+take = ["tests/test_guesses.py", "fixtures/build/*/guesses.so"]
+control = [
+    "tests/test_guesses.py::test_the_emulator_makes_up_the_same_value",
+    "tests/test_guesses.py::test_a_value_that_gets_lost_does_no_harm",
+    "tests/test_guesses.py::test_equal_functions_are_still_proved",
+]
+
+[STRAY]
+title = "Both decoders overlook a byte that the processor does not take"
+before = "aa64ed7354ec1983611339954414bb16d9b6023804cd7c6a5ec3399098b34c06"
+repaired = ["de22a448d53793f1f7d1e75602b072d211c1cf46e13dfb580dfcd407612c3a44"]
+tests = [
+    "tests/test_stray.py::test_there_is_no_proof",
+    "tests/test_stray.py::test_the_twin_is_still_equal_to_itself",
+    "tests/test_stray.py::test_the_processor_stops_at_the_prefix",
+    "tests/test_stray.py::test_the_full_check_turns_an_older_proof_down",
+    "tests/test_stray.py::test_a_prefix_that_changes_nothing_is_refused",
+    "tests/test_stray.py::test_a_load_or_store_that_moves_what_it_loads_is_refused",
+    "tests/test_stray.py::test_the_same_with_another_base_is_accepted",
+]
+take = ["tests/test_stray.py", "fixtures/build/*/stray.so"]
+control = [
+    "tests/test_stray.py::test_the_twin_is_still_equal_to_itself",
+    "tests/test_stray.py::test_the_processor_stops_at_the_prefix",
+    "tests/test_stray.py::test_the_same_with_another_base_is_accepted",
 ]

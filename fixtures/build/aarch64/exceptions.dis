@@ -2,28 +2,32 @@ exceptions.so:	file format elf64-littleaarch64
 
 Disassembly of section .text:
 
-00000000000102d0 <ldr_stack>:
-   102d0:      	ldr	x0, [sp]
-   102d4:      	ret
+00000000000102f4 <ldr_stack>:
+   102f4:      	ldr	x0, [sp]
+   102f8:      	ret
 
-00000000000102d8 <cmp>:
-   102d8:      	cmp	x0, x1
-   102dc:      	ret
+00000000000102fc <cmp>:
+   102fc:      	cmp	x0, x1
+   10300:      	ret
 
-00000000000102e0 <adds>:
-   102e0:      	adds	w0, w1, #0x1
-   102e4:      	ret
+0000000000010304 <adds>:
+   10304:      	adds	w0, w1, #0x1
+   10308:      	ret
 
-00000000000102e8 <str>:
-   102e8:      	str	x1, [x0]
-   102ec:      	ret
+000000000001030c <str>:
+   1030c:      	str	x1, [x0]
+   10310:      	ret
 
-00000000000102f0 <uqxtn>:
-   102f0:      	uqxtn	v0.8b, v1.8h
-   102f4:      	ret
+0000000000010314 <uqxtn>:
+   10314:      	uqxtn	v0.8b, v1.8h
+   10318:      	ret
 
-00000000000102f8 <cset>:
-   102f8:      	cmp	x0, x1
-   102fc:      	b	0x10300 <cset+0x8>
-   10300:      	cset	x0, eq
-   10304:      	ret
+000000000001031c <ldrsw>:
+   1031c:      	ldrsw	x0, [x0], #0x8
+   10320:      	ret
+
+0000000000010324 <cset>:
+   10324:      	cmp	x0, x1
+   10328:      	b	0x1032c <cset+0x8>
+   1032c:      	cset	x0, eq
+   10330:      	ret

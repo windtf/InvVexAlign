@@ -1,0 +1,143 @@
+conditions.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+000000000000166c <twice>:
+    166c:      	leaq	(%rdi,%rdi), %rax
+    1670:      	retq
+
+0000000000001671 <thrice>:
+    1671:      	leaq	(%rdi,%rdi,2), %rax
+    1675:      	retq
+
+0000000000001676 <thrice_but_at_seven>:
+    1676:      	leaq	(%rdi,%rdi,2), %rax
+    167a:      	cmpq	$0x7, %rdi
+    167e:      	jne	0x1683 <thrice_but_at_seven+0xd>
+    1680:      	incq	%rax
+    1683:      	retq
+
+0000000000001684 <thrice_with_a_dirty_half>:
+    1684:      	leaq	(%rdi,%rdi,2), %rax
+    1688:      	btsq	$0x28, %rax
+    168d:      	retq
+
+000000000000168e <zero_as_a_flag>:
+    168e:      	testq	%rdi, %rdi
+    1691:      	retq
+
+0000000000001692 <zero_as_a_byte>:
+    1692:      	testq	%rdi, %rdi
+    1695:      	sete	%al
+    1698:      	retq
+
+0000000000001699 <not_zero_as_a_byte>:
+    1699:      	testq	%rdi, %rdi
+    169c:      	setne	%al
+    169f:      	retq
+
+00000000000016a0 <add_lanes>:
+    16a0:      	paddd	%xmm1, %xmm0
+    16a4:      	retq
+
+00000000000016a5 <add_lanes_backwards>:
+    16a5:      	paddd	%xmm1, %xmm0
+    16a9:      	pshufd	$0x1b, %xmm0, %xmm0     # xmm0 = xmm0[3,2,1,0]
+    16ae:      	retq
+
+00000000000016af <count_ones>:
+    16af:      	xorl	%eax, %eax
+    16b1:      	testl	%edi, %edi
+    16b3:      	je	0x16bc <count_ones+0xd>
+    16b5:      	incq	%rax
+    16b8:      	decl	%edi
+    16ba:      	jne	0x16b5 <count_ones+0x6>
+    16bc:      	retq
+
+00000000000016bd <count_fours>:
+    16bd:      	xorl	%eax, %eax
+    16bf:      	testl	%edi, %edi
+    16c1:      	je	0x16cb <count_fours+0xe>
+    16c3:      	addq	$0x4, %rax
+    16c7:      	decl	%edi
+    16c9:      	jne	0x16c3 <count_fours+0x6>
+    16cb:      	retq
+
+00000000000016cc <count_fours_and_a_five>:
+    16cc:      	xorl	%eax, %eax
+    16ce:      	testl	%edi, %edi
+    16d0:      	je	0x16dd <count_fours_and_a_five+0x11>
+    16d2:      	incq	%rax
+    16d5:      	addq	$0x4, %rax
+    16d9:      	decl	%edi
+    16db:      	jne	0x16d5 <count_fours_and_a_five+0x9>
+    16dd:      	retq
+
+00000000000016de <write_one>:
+    16de:      	movl	%esi, (%rdi)
+    16e0:      	retq
+
+00000000000016e1 <write_two>:
+    16e1:      	movl	%esi, (%rdi)
+    16e3:      	movl	%esi, 0x4(%rdi)
+    16e6:      	retq
+
+00000000000016e7 <write_two_others>:
+    16e7:      	movl	%esi, (%rdi)
+    16e9:      	movl	$0x0, 0x4(%rdi)
+    16f0:      	retq
+
+00000000000016f1 <pass_by_index>:
+    16f1:      	addl	(%rdi,%rcx,4), %eax
+    16f4:      	incq	%rcx
+    16f7:      	retq
+
+00000000000016f8 <pass_by_pointer>:
+    16f8:      	addl	(%rdi), %eax
+    16fa:      	addq	$0x4, %rdi
+    16fe:      	retq
+
+00000000000016ff <pass_by_long_pointer>:
+    16ff:      	addl	(%rdi), %eax
+    1701:      	addq	$0x8, %rdi
+    1705:      	retq
+
+0000000000001706 <push_it>:
+    1706:      	pushq	%rdi
+    1707:      	retq
+
+0000000000001708 <move_it>:
+    1708:      	movq	%rdi, %rax
+    170b:      	retq
+
+000000000000170c <push_another>:
+    170c:      	leaq	0x1(%rdi), %rcx
+    1710:      	pushq	%rcx
+    1711:      	retq
+
+0000000000001712 <count_down>:
+    1712:      	decq	%rcx
+    1715:      	jne	0x171d <count_down+0xb>
+    1717:      	movl	$0x1, %edx
+    171c:      	retq
+    171d:      	movl	$0x2, %edx
+    1722:      	retq
+
+0000000000001723 <count_down_again>:
+    1723:      	subq	$0x1, %rcx
+    1727:      	movl	$0x2, %edx
+    172c:      	jne	0x1733 <count_down_again+0x10>
+    172e:      	movl	$0x1, %edx
+    1733:      	retq
+
+0000000000001734 <count_down_late>:
+    1734:      	movl	$0x2, %edx
+    1739:      	testq	%rcx, %rcx
+    173c:      	jne	0x1743 <count_down_late+0xf>
+    173e:      	movl	$0x1, %edx
+    1743:      	decq	%rcx
+    1746:      	retq
+
+0000000000001747 <add_the_carry>:
+    1747:      	adcq	$0x0, %rcx
+    174b:      	retq

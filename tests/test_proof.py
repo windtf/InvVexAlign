@@ -4,10 +4,11 @@ import re
 
 import pytest
 import toy
+from toy import DONE, EVEN, LOOP, ODD
 
 import invexalign.verify as verify_module
 from invexalign.contract import Fact
-from invexalign.graph import END, START, Edge, make_graph
+from invexalign.graph import END, START, make_graph
 from invexalign.machine import EXIT, UNFINISHED, Block, Open
 from invexalign.outcome import Limits
 from invexalign.refine import Refined
@@ -27,7 +28,8 @@ def proof(bitwuzla):
 
 
 def decide(bitwuzla, right=None, problem=None, **settings):
-    return verify(problem or toy.problem(right=right), Settings(bitwuzla, **settings), toy.confirm)
+    """The outcome with the limits of the first step alone. Many of these pairs have no proof, and test_steps.py is about the others."""
+    return verify(problem or toy.problem(right=right), Settings(bitwuzla, **{"steps": 1, **settings}), toy.confirm)
 
 
 # ------------------------------------------------------------------ T06, proof
@@ -68,16 +70,15 @@ def test_a_loop_tested_at_the_bottom_matches_one_tested_at_the_top(bitwuzla):
 
 
 @pytest.mark.parametrize(("longest", "holds"), [(4, True), (5, False)])
-def test_the_list_of_all_runs_is_tried_last_even_when_the_attempts_are_used_up(bitwuzla, longest, holds):
-    """It proves the claim if there are no other runs than those with up to four words. Otherwise it proves nothing."""
+def test_the_list_of_all_runs_proves_nothing_if_there_are_others(bitwuzla, monkeypatch, longest, holds):
+    """It proves the claim if there are no other runs than those with up to four words. Here nothing suggests another graph."""
+    monkeypatch.setattr(verify_module, "candidates", lambda *_: iter(()))
     short = (("few words", ule(toy.N_, bv(longest, 32))),)
     plan = TestPlan(training=(0, 1, 2, 3, 4), held_out=())
-    outcome = decide(bitwuzla, problem=toy.problem(assume=short), plan=plan, limits=Limits(candidates=0), learn_from_failures=False)
-    [last] = [c for c in outcome.candidates if c.outcome == "proved" or c.outcome.startswith("not proved")]
+    outcome = decide(bitwuzla, problem=toy.problem(assume=short), plan=plan, limits=Limits(candidates=1), learn_from_failures=False)
+    [last] = outcome.candidates
     assert last.uncut and last.outcome == ("proved" if holds else f"not proved: {outcome.reason.partition(' (for example')[0]}")
     assert (outcome.verdict, outcome.kind) == ((EQUIVALENT, "proof") if holds else (UNDECIDED, "coverage"))
-    skipped = [c for c in outcome.candidates[: outcome.candidates.index(last)] if not c.outcome.startswith("rejected")]
-    assert skipped and {c.outcome for c in skipped} == {"not tried: the limit on proof attempts was reached"}
 
 
 def test_a_handful_of_runs_does_not_lead_to_wild_equations(bitwuzla):
@@ -116,10 +117,6 @@ def test_a_difference_that_no_test_hits_is_found_by_the_solver(bitwuzla):
 
 # --------------------------------------------------------------- T08, coverage
 
-ODD = Edge(("entry", "+0", "+1", "+2", "+1"), ("entry", "+0", "+1", "+2"))
-EVEN = Edge(("entry", "+0", "+1"), ("entry", "+0", "+2"))
-LOOP = Edge(("+1", "+2", "+1", "+2", "+1"), ("+2", "+3", "+2"))
-DONE = Edge(("+1", "+3", "exit"), ("+2", "+4", "exit"))
 HEAD = ("+1", "+2")
 
 
@@ -172,7 +169,8 @@ def test_training_on_even_lengths_only_never_gives_a_proof(bitwuzla):
     # One odd length is enough to see that no other graph from these runs can work either.
     tried = [c.outcome for c in outcome.candidates]
     assert sum(text.startswith("not proved") for text in tried) == 1
-    assert f"rejected: it does not describe {example.sample.id}, an input that the solver found" in tried
+    odd = [p.sample.id for p in outcome.pairs if p.sample.split == FOUND and p.sample.inputs["N"] % 2 == 1]
+    assert any(f"rejected: it does not describe {name}, an input that the solver found" in tried for name in odd)
 
 
 def test_the_missed_input_repairs_the_graph(bitwuzla):

@@ -1,0 +1,95 @@
+itself.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+00000000000013fc <one>:
+    13fc:      	movl	$0x1, %eax
+    1401:      	retq
+
+0000000000001402 <one_at_once>:
+    1402:      	leaq	0x7(%rip), %rdx         # 0x1410 <one_at_once+0xe>
+    1409:      	movl	$0x1, 0x1(%rdx)
+    1410:      	movl	$0x1, %eax
+    1415:      	retq
+
+0000000000001416 <two_at_once>:
+    1416:      	leaq	0x7(%rip), %rdx         # 0x1424 <two_at_once+0xe>
+    141d:      	movl	$0x2, 0x1(%rdx)
+    1424:      	movl	$0x1, %eax
+    1429:      	retq
+
+000000000000142a <one_after_a_jump>:
+    142a:      	leaq	0xc(%rip), %rdx         # 0x143d <one_after_a_jump+0x13>
+    1431:      	testl	%edi, %edi
+    1433:      	je	0x1436 <one_after_a_jump+0xc>
+    1435:      	nop
+    1436:      	movl	$0x1, 0x1(%rdx)
+    143d:      	movl	$0x1, %eax
+    1442:      	retq
+
+0000000000001443 <two_after_a_jump>:
+    1443:      	leaq	0xc(%rip), %rdx         # 0x1456 <two_after_a_jump+0x13>
+    144a:      	testl	%edi, %edi
+    144c:      	je	0x144f <two_after_a_jump+0xc>
+    144e:      	nop
+    144f:      	movl	$0x2, 0x1(%rdx)
+    1456:      	movl	$0x1, %eax
+    145b:      	retq
+
+000000000000145c <one_through_the_stack>:
+    145c:      	leaq	0x9(%rip), %rdx         # 0x146c <one_through_the_stack+0x10>
+    1463:      	pushq	%rdx
+    1464:      	popq	%rcx
+    1465:      	movl	$0x1, 0x1(%rcx)
+    146c:      	movl	$0x1, %eax
+    1471:      	retq
+
+0000000000001472 <two_through_the_stack>:
+    1472:      	leaq	0x9(%rip), %rdx         # 0x1482 <two_through_the_stack+0x10>
+    1479:      	pushq	%rdx
+    147a:      	popq	%rcx
+    147b:      	movl	$0x2, 0x1(%rcx)
+    1482:      	movl	$0x1, %eax
+    1487:      	retq
+
+0000000000001488 <one_in_a_loop>:
+    1488:      	leaq	0x19(%rip), %rdx        # 0x14a8 <one_in_a_loop+0x20>
+    148f:      	movl	$0x1, %ecx
+    1494:      	movl	$0x4, %esi
+    1499:      	movb	%cl, 0x1(%rdx)
+    149c:      	shrl	$0x8, %ecx
+    149f:      	addq	$0x1, %rdx
+    14a3:      	subl	$0x1, %esi
+    14a6:      	jne	0x1499 <one_in_a_loop+0x11>
+    14a8:      	movl	$0x1, %eax
+    14ad:      	retq
+
+00000000000014ae <two_in_a_loop>:
+    14ae:      	leaq	0x19(%rip), %rdx        # 0x14ce <two_in_a_loop+0x20>
+    14b5:      	movl	$0x2, %ecx
+    14ba:      	movl	$0x4, %esi
+    14bf:      	movb	%cl, 0x1(%rdx)
+    14c2:      	shrl	$0x8, %ecx
+    14c5:      	addq	$0x1, %rdx
+    14c9:      	subl	$0x1, %esi
+    14cc:      	jne	0x14bf <two_in_a_loop+0x11>
+    14ce:      	movl	$0x1, %eax
+    14d3:      	retq
+
+00000000000014d4 <one_as_a_constant>:
+    14d4:      	leaq	-0x10e3(%rip), %rdx     # 0x3f8 <number>
+    14db:      	testl	%edi, %edi
+    14dd:      	je	0x14e0 <one_as_a_constant+0xc>
+    14df:      	nop
+    14e0:      	movl	$0x1, (%rdx)
+    14e6:      	movl	-0x10f4(%rip), %eax     # 0x3f8 <number>
+    14ec:      	retq
+
+00000000000014ed <two_as_a_constant>:
+    14ed:      	leaq	-0x10fc(%rip), %rdx     # 0x3f8 <number>
+    14f4:      	testl	%edi, %edi
+    14f6:      	je	0x14f9 <two_as_a_constant+0xc>
+    14f8:      	nop
+    14f9:      	movl	$0x2, (%rdx)
+    14ff:      	movl	-0x110d(%rip), %eax     # 0x3f8 <number>
+    1505:      	retq

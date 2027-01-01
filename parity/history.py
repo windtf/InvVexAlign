@@ -29,6 +29,7 @@ import json
 import os
 import pathlib
 import re
+import secrets
 import subprocess
 import tarfile
 from collections.abc import Iterable, Iterator, Mapping, Sequence
@@ -124,15 +125,36 @@ def table(path: pathlib.Path) -> dict:
     return data
 
 
+@contextlib.contextmanager
+def _complete(path: pathlib.Path, data: bytes) -> Iterator[pathlib.Path]:
+    """All of a new file, under a name of its own next to its place. That name is gone afterwards."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    scratch = path.with_name(f".{path.name}.{secrets.token_hex(8)}")
+    try:
+        with scratch.open("xb") as out:
+            out.write(data)
+            out.flush()
+            os.fsync(out.fileno())
+        yield scratch
+    finally:
+        scratch.unlink(missing_ok=True)
+
+
 def put(path: pathlib.Path, data: bytes) -> None:
     """Write a file so that a reader finds the old one or the new one, and never a part of it."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    scratch = path.with_name(f".{path.name}.{os.getpid()}")
-    with scratch.open("wb") as out:
-        out.write(data)
-        out.flush()
-        os.fsync(out.fileno())
-    os.replace(scratch, path)
+    with _complete(path, data) as scratch:
+        os.replace(scratch, path)
+
+
+def create(path: pathlib.Path, data: bytes) -> None:
+    """Write a file where there is none. A reader finds all of it or nothing.
+
+    If the place is taken, the answer is FileExistsError, and whatever is there stays as it is. That holds however late
+    it came there, because the file system itself refuses a second file of the same name. A renaming, as in ``put``,
+    would replace it.
+    """
+    with _complete(path, data) as scratch:
+        os.link(scratch, path)
 
 
 @contextlib.contextmanager
@@ -151,9 +173,16 @@ LAUNCH = {"attempt": str, "comparison": str, "budget": str, "commit": str, "froz
 
 
 def launch(name: str, frozen: Mapping, entry: Mapping[str, str], places: Places = USUAL) -> None:
-    """Write down that an attempt is about to start. This comes before its process, so nothing can start without a line."""
+    """Write down that an attempt is about to start. This comes before its process, so nothing can start without a line.
+
+    If the name is taken, the answer is FileExistsError, and nothing is written. Nobody can take a line back, so a second
+    one with the same name would stay a contradiction for good.
+    """
     with locked(places.launches(name)) as log:
-        lines = log.read().splitlines()
+        written = log.read()
+        if json.dumps(entry["attempt"]).encode() in written:
+            raise FileExistsError(f"{entry['attempt']} was started already")
+        lines = written.splitlines()
         line = {**entry, "frozen sha256": series.digest(frozen), "after": sha256(lines[-1]) if lines else series.digest(frozen)}
         log.write(json.dumps(line).encode() + b"\n")
         log.flush()
@@ -318,7 +347,7 @@ def problems_of(entry: Entry, frozen: Mapping, logged: bool, done: bool, name: s
     one, said = entry.attempt, entry.problems
     if not re.fullmatch(rf"\d{{8}}T\d{{6}}Z-.+-{re.escape(name)}", one):
         said.append(f"{one} does not have the name of an attempt of the series {name}")
-    if entry.comparison not in frozen["comparisons"]:
+    if entry.comparison not in series.entries(frozen):
         said.append(f"{one} is about {entry.comparison!r}, and there is no such comparison")
     if entry.row is None and entry.published is not None:
         said.append(f"{one} was published, and it is gone from the ledger")

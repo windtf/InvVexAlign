@@ -1,0 +1,115 @@
+ways.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000000001278 <weigh>:
+    1278:      	movl	%esi, %ecx
+    127a:      	xorl	%edx, %edx
+    127c:      	xorl	%eax, %eax
+    127e:      	cmpq	%rdx, %rcx
+    1281:      	je	0x12db <weigh+0x63>
+    1283:      	movzbl	(%rdi,%rdx), %esi
+    1287:      	testb	$0x1, %sil
+    128b:      	je	0x1290 <weigh+0x18>
+    128d:      	addl	$0x3, %eax
+    1290:      	testb	$0x2, %sil
+    1294:      	je	0x1299 <weigh+0x21>
+    1296:      	addl	$0xa, %eax
+    1299:      	testb	$0x4, %sil
+    129d:      	je	0x12a2 <weigh+0x2a>
+    129f:      	addl	$0x1f, %eax
+    12a2:      	testb	$0x8, %sil
+    12a6:      	je	0x12ab <weigh+0x33>
+    12a8:      	addl	$0x64, %eax
+    12ab:      	testb	$0x10, %sil
+    12af:      	je	0x12b6 <weigh+0x3e>
+    12b1:      	addl	$0x13c, %eax            # imm = 0x13C
+    12b6:      	testb	$0x20, %sil
+    12ba:      	je	0x12c1 <weigh+0x49>
+    12bc:      	addl	$0x3e8, %eax            # imm = 0x3E8
+    12c1:      	testb	$0x40, %sil
+    12c5:      	je	0x12cc <weigh+0x54>
+    12c7:      	addl	$0xc5a, %eax            # imm = 0xC5A
+    12cc:      	testb	%sil, %sil
+    12cf:      	jns	0x12d6 <weigh+0x5e>
+    12d1:      	addl	$0x2710, %eax           # imm = 0x2710
+    12d6:      	incq	%rdx
+    12d9:      	jmp	0x127e <weigh+0x6>
+    12db:      	retq
+
+00000000000012dc <weigh_the_rest>:
+    12dc:      	movl	%esi, %ecx
+    12de:      	xorl	%edx, %edx
+    12e0:      	xorl	%eax, %eax
+    12e2:      	cmpl	%edx, %ecx
+    12e4:      	je	0x1347 <weigh_the_rest+0x6b>
+    12e6:      	movzbl	(%rdi,%rdx), %esi
+    12ea:      	testb	$0x1, %sil
+    12ee:      	jne	0x12f7 <weigh_the_rest+0x1b>
+    12f0:      	addl	$0x391b, %eax           # imm = 0x391B
+    12f5:      	jmp	0x12fc <weigh_the_rest+0x20>
+    12f7:      	addl	$0x391e, %eax           # imm = 0x391E
+    12fc:      	testb	$0x2, %sil
+    1300:      	jne	0x1305 <weigh_the_rest+0x29>
+    1302:      	addl	$-0xa, %eax
+    1305:      	testb	$0x4, %sil
+    1309:      	jne	0x130e <weigh_the_rest+0x32>
+    130b:      	addl	$-0x1f, %eax
+    130e:      	testb	$0x8, %sil
+    1312:      	jne	0x1317 <weigh_the_rest+0x3b>
+    1314:      	addl	$-0x64, %eax
+    1317:      	testb	$0x10, %sil
+    131b:      	jne	0x1322 <weigh_the_rest+0x46>
+    131d:      	addl	$0xfffffec4, %eax       # imm = 0xFFFFFEC4
+    1322:      	testb	$0x20, %sil
+    1326:      	jne	0x132d <weigh_the_rest+0x51>
+    1328:      	addl	$0xfffffc18, %eax       # imm = 0xFFFFFC18
+    132d:      	testb	$0x40, %sil
+    1331:      	jne	0x1338 <weigh_the_rest+0x5c>
+    1333:      	addl	$0xfffff3a6, %eax       # imm = 0xFFFFF3A6
+    1338:      	testb	%sil, %sil
+    133b:      	js	0x1342 <weigh_the_rest+0x66>
+    133d:      	addl	$0xffffd8f0, %eax       # imm = 0xFFFFD8F0
+    1342:      	incq	%rdx
+    1345:      	jmp	0x12e2 <weigh_the_rest+0x6>
+    1347:      	retq
+
+0000000000001348 <weigh_one_wrong>:
+    1348:      	movl	%esi, %ecx
+    134a:      	xorl	%edx, %edx
+    134c:      	xorl	%eax, %eax
+    134e:      	cmpl	%edx, %ecx
+    1350:      	je	0x13bf <weigh_one_wrong+0x77>
+    1352:      	movzbl	(%rdi,%rdx), %esi
+    1356:      	xorl	%r8d, %r8d
+    1359:      	cmpl	$0xb6, %esi
+    135f:      	sete	%r8b
+    1363:      	addl	%r8d, %eax
+    1366:      	addl	$0x391e, %eax           # imm = 0x391E
+    136b:      	testb	$0x1, %sil
+    136f:      	jne	0x1374 <weigh_one_wrong+0x2c>
+    1371:      	addl	$-0x3, %eax
+    1374:      	testb	$0x2, %sil
+    1378:      	jne	0x137d <weigh_one_wrong+0x35>
+    137a:      	addl	$-0xa, %eax
+    137d:      	testb	$0x4, %sil
+    1381:      	jne	0x1386 <weigh_one_wrong+0x3e>
+    1383:      	addl	$-0x1f, %eax
+    1386:      	testb	$0x8, %sil
+    138a:      	jne	0x138f <weigh_one_wrong+0x47>
+    138c:      	addl	$-0x64, %eax
+    138f:      	testb	$0x10, %sil
+    1393:      	jne	0x139a <weigh_one_wrong+0x52>
+    1395:      	addl	$0xfffffec4, %eax       # imm = 0xFFFFFEC4
+    139a:      	testb	$0x20, %sil
+    139e:      	jne	0x13a5 <weigh_one_wrong+0x5d>
+    13a0:      	addl	$0xfffffc18, %eax       # imm = 0xFFFFFC18
+    13a5:      	testb	$0x40, %sil
+    13a9:      	jne	0x13b0 <weigh_one_wrong+0x68>
+    13ab:      	addl	$0xfffff3a6, %eax       # imm = 0xFFFFF3A6
+    13b0:      	testb	%sil, %sil
+    13b3:      	js	0x13ba <weigh_one_wrong+0x72>
+    13b5:      	addl	$0xffffd8f0, %eax       # imm = 0xFFFFD8F0
+    13ba:      	incq	%rdx
+    13bd:      	jmp	0x134e <weigh_one_wrong+0x6>
+    13bf:      	retq

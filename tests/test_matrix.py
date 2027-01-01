@@ -50,7 +50,7 @@ def results(bitwuzla, tmp_path_factory):
     def result(name: str):
         if name not in done:
             case = load(CASES / f"{name}.toml")
-            outcome = run(case, bitwuzla)
+            outcome = run(case, bitwuzla, steps=1 if name == "too-little-time" else None)
             write(outcome, case, folder / name)
             done[name] = outcome, folder / name
         return done[name]
@@ -232,7 +232,7 @@ def test_a_fact_that_only_breaks_where_no_run_goes_is_no_difference(results, bit
     }  # fmt: skip
     monkeypatch.setattr(verify_module, "refine", lambda *_: Refined(dict(facts)))
     monkeypatch.setattr(verify_module, "minimise", lambda *_: None)
-    again = verify(outcome.problem, Settings(bitwuzla))
+    again = verify(outcome.problem, Settings(bitwuzla, jobs=3, steps=1))
     broken = [c.obligation.refs.get("fact") for c in again.attempt.failures if c.answer.status == SAT]
     assert lucky.text in broken
     assert again.verdict == UNDECIDED and again.counterexample is None

@@ -27,7 +27,7 @@ from . import undecoded
 from .case import CaseError
 from .contract import HISTORICAL, Contract
 from .isa import FLAGS_AS_THEY_ARE, Abi, place
-from .machine import ENTRY, Block, Exit, Function, Refusal, entry_block
+from .machine import ENTRY, Block, Exit, Function, Refusal, entry_block, note_on_constant
 from .semantics import Effect, Refused, execute, location
 from .terms import TRUE, Term
 
@@ -39,6 +39,8 @@ IMAGE_BASES = (0x400000, 0x10000000)
 LARGEST_TABLE = 4096
 
 _ARCHITECTURES = {"x86_64": "AMD64", "aarch64": "AARCH64"}
+#: Two of the kinds of ELF files.
+OBJECT_FILE, LIBRARY = 1, 3
 
 
 def lift(binary: pathlib.Path, symbol: str, abi: Abi, base: int = IMAGE_BASES[0], contract: Contract | None = None, cuts: Iterable[int] = ()) -> Function:
@@ -58,6 +60,23 @@ def lift_symbol(project: angr.Project, symbol: str, abi: Abi, contract: Contract
     return _Lifter(project, symbol, abi, contract or Contract(()), cuts).function()
 
 
+def lift_again(binary: pathlib.Path, symbol: str, abi: Abi, base: int, contract: Contract, saved: Function) -> Function:
+    """Read a function again that somebody has read before, so that the two can be compared.
+
+    An earlier version of this program began more blocks. That does not change what a function does, so if the saved one
+    is not what this version makes of the file by itself, each block may also begin where the saved one has it. But a
+    border can hide why this version refuses an instruction. Whether a store goes to a fixed address, for example, may
+    only show from the instruction before it. So what this version refuses by itself, the other reading has to refuse.
+    """
+    project = open_binary(binary, abi, base)
+    alone = lift_symbol(project, symbol, abi, contract)
+    if alone.to_json() == saved.to_json():
+        return alone
+    alike = lift_symbol(project, symbol, abi, contract, saved.beginnings())
+    refused, too = ({(r.address, r.reason) for r in function.refusals} for function in (alone, alike))
+    return alike if refused <= too else alone
+
+
 def versions() -> dict[str, str]:
     """The versions of everything that decides what the semantics look like."""
     packages = ("angr", "pyvex", "archinfo", "cle", "capstone")
@@ -72,7 +91,11 @@ def open_binary(binary: pathlib.Path, abi: Abi, base: int) -> angr.Project:
         raise CaseError(f"cannot read {binary}: {problem.strerror}") from problem
     if header[:6] != b"\x7fELF\x02\x01":
         raise CaseError(f"{binary} is not a little-endian 64-bit ELF file")
-    movable = header[16:18] == b"\x03\x00"
+    kind = int.from_bytes(header[16:18], "little")
+    if kind == OBJECT_FILE:
+        how = f"ld.lld -shared -o {binary.stem}.so {binary.name}"
+        raise CaseError(f"{binary} is an object file, so its parts have no addresses yet. Link it first, for example with: {how}")
+    movable = kind == LIBRARY
     logging.getLogger("cle").setLevel(logging.ERROR)
     undecoded.install()
     project = angr.Project(str(binary), auto_load_libs=False, main_opts={"base_addr": base} if movable else {})
@@ -154,7 +177,7 @@ class _Lifter:
             blocks={ENTRY: entry_block(first)} | {self._name(a): self._block(a, blocks[a], effects.get(a)) for a in sorted(blocks)},
             image=(self.image.min_addr, self.image.max_addr + 1),
             address=self.code.start,
-            notes=tuple(f"reads {len(data)} constant bytes of its own image at {at:#x}" for at, data in sorted(self.constants.items())),
+            notes=tuple(note_on_constant(at, data) for at, data in sorted(self.constants.items())),
             fixed=self.fixed if self.memory or self.elsewhere else (),
             constants=tuple(sorted(self.constants.items())),
             tables=tuple((place.start, self._bytes(place.start, len(place))) for place in sorted(self.used, key=lambda place: place.start)),

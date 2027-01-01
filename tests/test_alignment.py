@@ -2,6 +2,7 @@
 
 import pytest
 import toy
+from toy import DONE, EVEN, LOOP, ODD
 
 from invexalign.graph import END, START, Edge, align, components, explore, find_cycle, make_graph, simplify, structural_problems
 from invexalign.learn import Value
@@ -116,12 +117,6 @@ def test_cycles():
 
 
 # ------------------------------------------------------------------------ T08
-
-
-ODD = Edge(("entry", "+0", "+1", "+2", "+1"), ("entry", "+0", "+1", "+2"))
-EVEN = Edge(("entry", "+0", "+1"), ("entry", "+0", "+2"))
-LOOP = Edge(("+1", "+2", "+1", "+2", "+1"), ("+2", "+3", "+2"))
-DONE = Edge(("+1", "+3", "exit"), ("+2", "+4", "exit"))
 
 
 def test_a_cycle_that_leaves_one_side_standing_is_refused():

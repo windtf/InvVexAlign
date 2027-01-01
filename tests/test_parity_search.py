@@ -7,6 +7,7 @@ or reads the ledger of the runs for the record.
 import dataclasses
 import hashlib
 import json
+import os
 import re
 import tomllib
 from collections import Counter
@@ -24,6 +25,7 @@ import cases
 import invexalign.verify as verify_module
 from invexalign.case import from_mapping, load
 from invexalign.graph import explore
+from invexalign.learn import Vocabulary, candidate_facts, states_at_nodes
 from invexalign.machine import EXIT, Block
 from invexalign.outcome import Limits
 from invexalign.rules import Rules
@@ -94,8 +96,27 @@ def test_the_sets_are_made_first_and_the_blind_one_stays_shut(bitwuzla, events, 
     # Until the proof is complete, no blind input has run, and no step has seen one. After that, nothing else happens.
     learned = frozenset({TRAINING, FOUND} if plan is EVEN_ONLY else {TRAINING})
     assert {event for event in during if not isinstance(event, tuple)} == learned - {TRAINING}
-    assert during[-1] == ("attempt", learned) and set(after) == {BLIND}
-    assert all(event[1] <= learned and set(event[2:]) <= {frozenset({HELD_OUT})} for event in during if isinstance(event, tuple))
+    assert set(after) == {BLIND}
+    # A search makes graphs from what it may learn from, and tries them on the held-out runs. A graph that has passed learns from both.
+    searches, attempts = ({event for event in during if event[0] == what} for what in ("search", "attempt"))
+    assert searches <= {("search", frozenset(some), frozenset({HELD_OUT})) for some in ({TRAINING}, {TRAINING, FOUND})}
+    assert during[-1] == ("attempt", learned | {HELD_OUT}) and all(event[1] <= learned | {HELD_OUT} for event in attempts)
+
+
+def test_a_graph_that_has_passed_its_test_learns_from_the_test_as_well(bitwuzla):
+    """The longest training run has 8 words, and the longest held-out one 14. So nobody guesses that there are never more than 8."""
+    plan = TestPlan(training=(0, 1, 2, 5, 8), held_out=(9, 14), blind=())
+    outcome = verify(toy.problem(), Settings(bitwuzla, plan=plan))
+    attempt, problem = outcome.attempt, outcome.problem
+    explored = attempt.candidate.explored
+    assert outcome.verdict == EQUIVALENT and splits(pair for pair, _ in explored) == {TRAINING, HELD_OUT}
+    [node] = attempt.refined.invariants
+    guessed = {fact.text for fact in (*attempt.refined.invariants[node], *(dropped.fact for dropped in attempt.refined.dropped))}
+    assert "N <= 14" in guessed and "N <= 8" not in guessed
+    # The training runs alone would suggest it.
+    alone = [(pair, exploration) for pair, exploration in explored if pair.sample.split == TRAINING]
+    states = states_at_nodes(attempt.graph, alone, ("L", "R"))[node]
+    assert "N <= 8" in {fact.text for fact in candidate_facts(problem, Vocabulary(problem, [pair for pair, _ in alone]), attempt.graph, node, states)}
 
 
 def test_other_blind_inputs_give_the_same_proof(bitwuzla):
@@ -203,13 +224,21 @@ def test_a_walk_consumes_both_runs_of_every_pair(bitwuzla):
 
 
 def test_a_graph_that_a_held_out_run_refutes_is_not_tried(bitwuzla):
-    """Learned from even lengths, every graph misses the odd one that was kept back. The record says so, for each of them."""
+    """Learned from even lengths, every graph misses the odd one that was kept back. The record says so, for each of them.
+
+    Then only the list of all runs in the tests is left, and it is no proof. But by its gaps the solver can show an input that the tests had
+    missed. If the search may start again, it learns from that one, and not from the run that was kept back.
+    """
     plan = TestPlan(training=(0, 2, 4, 8), held_out=(5,))
-    outcome = verify(toy.problem(), Settings(bitwuzla, plan=plan))
-    assert outcome.verdict == UNDECIDED and outcome.attempt is None and outcome.kind == "alignment"
+    outcome = verify(toy.problem(), Settings(bitwuzla, plan=plan, limits=Limits(rounds=1), steps=1))
     said = Counter(re.sub(r"held-out-5-\S+ gets stuck at .*", "a held-out run gets stuck", c.outcome) for c in outcome.candidates)
     assert said["rejected by a held-out run: a held-out run gets stuck"] > 1
-    assert not [c for c in outcome.candidates if not c.outcome.startswith("rejected")]
+    *others, last = outcome.candidates
+    assert all(c.outcome.startswith("rejected") for c in others) and last.predicate is None and last.outcome.startswith("not proved: ")
+    assert outcome.verdict == UNDECIDED and [step.tried for step in outcome.steps] == [1]
+    whole = verify(toy.problem(), Settings(bitwuzla, plan=plan))
+    assert whole.verdict == EQUIVALENT and [(step.rounds, step.tried) for step in whole.steps] == [(2, 2)]
+    assert {pair.sample.split for pair in whole.pairs} == {TRAINING, HELD_OUT, BLIND, FOUND}
 
 
 # --------------------------------------------------- 8.1.6, facts at the nodes
@@ -217,7 +246,12 @@ def test_a_graph_that_a_held_out_run_refutes_is_not_tried(bitwuzla):
 
 def recorded():
     """The proofs that count, by comparison, from the ledger of the runs for the record."""
-    standing = candidate.standing()
+    before = candidate.AT_ONCE
+    candidate.AT_ONCE = max(before, min(16, (os.cpu_count() or 1) // 3))
+    try:
+        standing = candidate.standing()
+    finally:
+        candidate.AT_ONCE = before
     chosen = {decision["counts"] for decision in standing["decisions"].values()}
     return {row["comparison"]: row for row in standing["attempts"] if row["attempt"] in chosen and row["verdict"] == EQUIVALENT}
 
@@ -225,7 +259,7 @@ def recorded():
 def test_the_proofs_for_the_record_rest_on_these_kinds_of_facts():
     proofs = recorded()
     needed = {kind: {name for name, row in proofs.items() if kind in row["kinds of facts"]} for row in proofs.values() for kind in row["kinds of facts"]}
-    assert set(needed) == {"linear", "order", "distance", "heap", "pending stores", "congruence", "range", "branch", "memory"}
+    assert set(needed) == {"linear", "order", "distance", "heap", "pending stores", "congruence", "range", "branch", "memory", "rest"}
     # aplas17 writes its sum to memory in each round of one loop, and after the other loop has ended.
     assert needed["pending stores"] == {"aplas17"}
     # Only the list of all runs of s351-gcc needs no fact at all, because no run comes to one place twice.
@@ -269,8 +303,8 @@ def test_facts_come_in_every_shape_and_what_only_the_tests_say_is_dropped(bitwuz
         "R.p = 0 (mod 4)",
         "R.r is even",
     }
-    # No test has more than sixteen words. The contract allows more, so none of this may stay.
-    assert {gone.fact.text for gone in refined.dropped} == {"N <= 16", "L.i <= 16", "R.r <= 8"}
+    # No test from which it learns has more than 32 words. The contract allows more, so none of this may stay.
+    assert {gone.fact.text for gone in refined.dropped} == {"N <= 32", "L.i <= 32", "R.r <= 32"}
 
 
 # ----------------------------------------- 1.3, what the search may not look at

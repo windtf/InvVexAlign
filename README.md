@@ -82,10 +82,11 @@ Whether the functions return at all is a separate claim with its own line, `term
 
 1. **Lift.** angr's VEX engine runs each basic block once, from a state in which every register is a symbol. The result is a list of what the block loads, stores and jumps to, as formulas over those symbols. angr would normally pick concrete values for a symbolic address, and lose executions that way. So the tool puts its own memory in the place of angr's, and addresses stay formulas.
 2. **Test.** Both functions run on the same inputs, usually 112, each in its own memory. If the results differ, that settles it.
-3. **Align.** The tool looks for an equation such as `L.rdi + 4*L.rcx = R.x0` that singles out matching moments in the two runs. Matching moments become the nodes of a graph, and the paths between them its edges. The graph must also describe test runs that were held back.
+3. **Align.** The tool looks for an equation such as `L.rdi + 4*L.rcx = R.x0` that singles out matching moments in the two runs. Matching moments become the nodes of a graph, and the paths between them its edges. The graph must also describe test runs that were held back. For loops inside loops, each pair of loops can have an equation of its own, and an inner loop that only one function has becomes part of the paths.
 4. **Guess.** At each node it collects what held in all test runs: linear equations, orderings, parity, equal memory, and for vectors which lanes agree. Guesses that do not survive the next step are dropped.
 5. **Prove.** The test runs have done their work and are forgotten. Every claim becomes a question of the form "is there a state in which this goes wrong?", in one SMT-LIB file, for one fresh Bitwuzla process.
 6. **Learn from failure.** If a question has an answer, the tool looks for an input that leads there from function entry, and runs it. Either the functions differ, or the test runs had missed something and step 3 starts again with one run more. If there is no such input, it tries the next equation.
+7. **Try harder.** Every step has a limit, such as the number of graphs to try or the time for a question. If a limit kept something from being tried, the tool goes on with limits five times as large. By default it does so once. `--steps N` allows more, and `--within SECONDS` says when to begin no further attempt.
 
 The proof is an induction over the graph. These are its parts:
 
@@ -110,7 +111,7 @@ Each run leaves a folder that others can check.
 
 | File | What is in it |
 | --- | --- |
-| `result.json` | verdict, reason, claims, assumptions, versions, times and counts |
+| `result.json` | verdict, reason, claims, assumptions, versions, times and counts, and for each step of the search what it was allowed, what it did, and why it stopped |
 | `case.json`, `functions/` | the contract, both binaries, and what the lifter made of each block |
 | `traces/` | every test run, training and held-out apart |
 | `alignment.json`, `alignment.svg` | the graph, its conditions, the trace rows behind each edge, and the alignments that were tried |
@@ -121,19 +122,21 @@ Each run leaves a folder that others can check.
 | `unconfirmed-1.json` | another input on which the lifted functions differ, and why nobody has confirmed it. There can be several, or none |
 | `manifest.json` | a SHA-256 of every file above |
 
+A long run may be stopped halfway. With `--journal FILE` it writes down every question and every answer of the solver, and the same command goes on from there. Such a file only helps to find a proof. Before the tool gives a verdict, the solver has to answer every question of the proof itself, and if it contradicts the file, the run stops. No recheck uses the file at all.
+
 There are two ways to check a folder again, and they show different things.
 
 `aligncheck recheck FOLDER` needs Python's standard library and Bitwuzla, but neither angr nor Z3. It refuses missing, altered or extra files, and it takes nothing that the folder says about its own proof on trust. From the saved block semantics, contract, graph and facts it works out which questions there have to be, what each one is for, and which answer it needs. The folder must say exactly the same. Then Bitwuzla gets every question again, and the claims have to follow from the answers that it gives now. The report keeps two counts apart: how many questions got the answer on record, and how many obligations hold. So it shows that *the saved graph and facts prove the claim about the saved semantics*. It cannot show that those semantics are what the binary does.
 
-`aligncheck recheck FOLDER --regenerate` also lifts the binaries again, compares, and works out the questions from the fresh result. So it shows that *today's lifter still produces the saved semantics*.
+`aligncheck recheck FOLDER --regenerate` also lifts the binaries again, compares, and works out the questions from the fresh result. So it shows that *today's lifter still produces the saved semantics*. An earlier version of the lifter began more blocks, and its evidence still counts. But if today's lifter refuses an instruction, no evidence can hide that by beginning a block somewhere else.
 
-A difference needs a run of each program that has nothing to do with the lifter. Unicorn does that by default, and with `--native` this processor does it too. Code with AVX needs `--native`, because Unicorn does not know it. The record of a run lists every load and store in order, with address and size. Unicorn reports them by itself. For the processor, the tool runs the function once more, one instruction at a time. Capstone says which places in memory each instruction uses, and the debug registers of the processor confirm the first and the last byte of each access, its direction, and that the bytes around it were left alone. If the lifted code loads or stores anything else, the difference is not confirmed. If there is no such list, for instance because QEMU ran the code, the evidence says that this is still open.
+A difference needs a run of each program that has nothing to do with the lifter. Unicorn does that by default, and with `--native` this processor does it too. Code with AVX needs `--native`, because Unicorn does not know it. Where the manual leaves a value to the processor, such as the estimate of `rcpps`, or the upper half of a register if `bsfl` finds no bit, the lifted code has to make one up, and an emulator may make up the same one. So nobody can confirm a difference that comes of such a value, and the tool tries other inputs first. The record of a run lists every load and store in order, with address and size. Unicorn reports them by itself. For the processor, the tool runs the function once more, one instruction at a time. Capstone says which places in memory each instruction uses, and the debug registers of the processor confirm the first and the last byte of each access, its direction, and that the bytes around it were left alone. If the lifted code loads or stores anything else, the difference is not confirmed. If there is no such list, for instance because QEMU ran the code, the evidence says that this is still open.
 
 The runs on the processor also have to agree with each other. If a function returns one thing at full speed and another thing while it is watched, or if the debug registers contradict the list, then one of these observations is wrong, and nobody knows which. That is a *conflict*, and it blocks this input for good. No other engine can make up for it, and neither can another try that goes better. A different input may still show that the functions differ. Then the verdict names that one, and the input with the conflict stays in the evidence, where every recheck mentions it.
 
 A folder names its own question. A flawless proof of an easier one, say for short buffers only, passes both checks. `--case FILE` holds the folder against a case file of yours: the same binaries, functions, arguments and contract. `--report FILE` writes down what the check found, as JSON, with the digests of the folder, the case file and the solver.
 
-Neither shows that the lifter is right. No check that uses the lifter can. For that there is outside evidence: the tests run 6,627 small functions, with every form of every accepted instruction among them, both as lifted and in the Unicorn emulator, and compare all registers, all memory and the order of all accesses. Where Unicorn is no judge, as with AVX and floating point on x86-64, the processor itself is. It also lists the loads and stores of all 3,761 functions for x86-64, and they are those of the lifted code. That is testing, not proof.
+Neither shows that the lifter is right. No check that uses the lifter can. For that there is outside evidence: the tests run 6,631 small functions, with every form of every accepted instruction among them, both as lifted and in the Unicorn emulator, and compare all registers, all memory and the order of all accesses. Where Unicorn is no judge, as with AVX and floating point on x86-64, the processor itself is. It also lists the loads and stores of all 3,765 functions for x86-64, and they are those of the lifted code. That is testing, not proof.
 
 [Libraries](docs/reuse.md) read the machine code, and sometimes they are wrong. [Another page](docs/exceptions.md) has every place where the lifter does not follow one, with an example that anybody can run again.
 
@@ -183,10 +186,11 @@ returns = 32
 | `contract.separate` | with schema 2, `true` if no two regions overlap, or a list of the pairs that do not | any may overlap |
 | `contract.profile` | with schema 2, what the claim takes for granted: `"strict"`, or `"historical"` for the rules of the PLDI 2019 checker. See [`contract.py`](src/invexalign/contract.py) | `"strict"` |
 | `contract.assume` | further conditions on the inputs, as SMT-LIB terms with a name | none |
+| `contract.ensure` | with schema 2, [conditions on what both functions leave behind](docs/contracts.md#conditions-at-the-end), for results that are related but not equal | none |
 | `contract.must_admit` | inputs that the contract must allow, so that it does not promise more than you meant | none |
 | `contract.stack` | bytes of stack that each function may use | 4096 |
 | `tests` | `training`, `held_out` and `blind` lengths, `residues` of the address modulo 8, `patterns`, `samples`, `values`, `states`, `seed`, `limit` | see [`traces.py`](src/invexalign/traces.py) |
-| `search` | `candidates`, `predicates`, `edges`, `path`, `rounds`, `learn_from_failures`, and `predicate` to help with an alignment | see [`search.py`](src/invexalign/search.py) |
+| `search` | the first limits `candidates`, `predicates`, `choices`, `edges`, `path` and `rounds`, then `steps`, `seconds` and `learn_from_failures`, and `predicate` to help with an alignment | see [`search.py`](src/invexalign/search.py) |
 | `solver` | `timeout_ms` and `memory_mb` per question, `search_timeout_ms` | 60000, 4096, 20000 |
 | `memory` | `mode = "bounded"` lists addresses instead of proving, to debug the lifter | `"symbolic"` |
 
@@ -200,18 +204,19 @@ A misspelt setting is an error. [`cases/invalid.toml`](cases/invalid.toml) shows
 
 **What it accepts**
 
+- ELF files that a linker has made: shared libraries and executable programs. An object file has no addresses yet, so link it first, for example with `ld.lld -shared -o code.so code.o`. [Raw machine code](docs/contracts.md#programs-in-other-files) becomes such a file with two more lines.
 - Leaf functions that work on integers, on vectors (SSE, AVX, AVX2 and NEON) and on floating-point numbers (SSE, AVX and FMA). They may use any number of memory regions and their own stack frame. No calls, system calls, indirect jumps, atomics, AVX-512 or x87, and on AArch64 no division and no floating-point arithmetic.
-- 633 instruction names on x86-64 and 237 on AArch64, in 2,623 and 1,824 forms, listed in [`forms.py`](src/invexalign/forms.py). Anything else is refused. A refused instruction only matters if it can be reached.
+- 633 instruction names on x86-64 and 237 on AArch64, in 2,626 and 1,824 forms, listed in [`forms.py`](src/invexalign/forms.py). Anything else is refused. A refused instruction only matters if it can be reached.
 - Code that tests a flag which the instruction set leaves undefined, or which the caller left behind, is refused.
-- Floating-point arithmetic is not looked into. Two functions agree if they do the same operations on the same numbers. The tool knows that a sum or a product does not depend on the order of its two operands, unless both are NaNs, and nothing more.
+- Floating-point arithmetic is not looked into. Two functions agree if they do the same operations on the same numbers. The tool knows two laws. A sum or a product does not depend on the order of its two operands, unless both are NaNs. And taking a number away is the same as adding it with the other sign, unless it is a NaN.
 - Constants can be read from the binary, also through an index, if they lie in a part that nothing may write. Other fixed addresses need a region in the contract, unless its profile is `"historical"`.
-- The alignment must have the form `a*x - b*y = k`, and the facts must be linear or orderings. Loops that match in some other way end in `UNKNOWN`, unless the contract leaves so few different runs that the tool can list them all.
+- An alignment needs equations of the form `a*x - b*y = k`, one for the whole graph or one for each pair of loops, and the facts must be linear, orderings, or what the contract says about the rest of a region. Loops that match in some other way end in `UNKNOWN`, unless the contract leaves so few different runs that the tool can list them all.
 
 **What a proof assumes**
 
 - The contract, that each image is loaded at the address in the evidence, and that the processor has the features named there, such as AVX2.
 - That valid memory can be read and written without a fault, that nobody else touches it, and that code does not change.
-- That the lifted semantics are right, and so are Bitwuzla and the 17,000 lines of Python here.
+- That the lifted semantics are right, and so are Bitwuzla and the 19,000 lines of Python here.
 
 **What a proof leaves out**
 

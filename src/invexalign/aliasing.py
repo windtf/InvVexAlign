@@ -13,6 +13,13 @@ If the first has the answer ``unsat``, the layout holds in every state that the
 question is about, and there the new form of each formula has the same value as the
 old one. So the second question then has the same answer as the original.
 
+In the second question, what is known to be equal also has one name: variables that are said
+to be equal, and an operation with its operands in either order, where the question has a law that
+makes them equal. If both programs then store the same formula at the same place, nothing is left
+to compare. Without this, a solver can spend minutes on long sums of floating-point numbers. The
+law itself stays in the question. The solver may need it for a term that is equal to one of the two
+in another way, as ``x - 1`` is to ``x + -1``.
+
 Where a layout comes from does not matter. It is read off models that the solver
 returns, and a wrong one makes the first question fail.
 """
@@ -20,9 +27,10 @@ returns, and a wrong one makes the first question fail.
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from itertools import pairwise
+from types import MappingProxyType
 
 from .contract import WITNESS
 from .rules import Obligation
@@ -55,6 +63,8 @@ class Layout:
     places: tuple[Place, ...]
     #: ``(a, b, low, high)`` says that the first address of group ``b`` minus the one of ``a`` is not in that range.
     gaps: tuple[Gap, ...] = ()
+    #: Whether the second question has one name for what is known to be equal. In evidence from before this was possible, it has not.
+    one_name: bool = True
 
     def __post_init__(self) -> None:
         if any(type(number) is not int for entry in (*self.places, *self.gaps) for number in entry):
@@ -101,15 +111,18 @@ class Layout:
         return any((a, b) == (one, other) and (distance - low) % WORD <= high - low for one, other, low, high in self.gaps)
 
     def to_json(self) -> dict:
-        return {"places": [list(p) for p in self.places], "gaps": [list(g) for g in self.gaps]}
+        said = {"places": [list(p) for p in self.places], "gaps": [list(g) for g in self.gaps]}
+        return {**said, "one name": True} if self.one_name else said
 
     @staticmethod
     def from_json(data: Mapping) -> Layout:
-        if not isinstance(data, dict) or data.keys() != {"places", "gaps"} or any(not isinstance(part, list) for part in data.values()):
+        if not isinstance(data, dict) or data.keys() - {"one name"} != {"places", "gaps"} or any(not isinstance(data[key], list) for key in ("places", "gaps")):
             raise ValueError("a layout has places and gaps")
         if any(not isinstance(p, list) or len(p) != 2 for p in data["places"]) or any(not isinstance(g, list) or len(g) != 4 for g in data["gaps"]):
             raise ValueError("a place is two numbers, and a gap is four")
-        return Layout(tuple(map(tuple, data["places"])), tuple(map(tuple, data["gaps"])))  # type: ignore[arg-type]
+        if data.get("one name", True) is not True:
+            raise ValueError("a layout with one name for what is equal says so, and another one says nothing")
+        return Layout(tuple(map(tuple, data["places"])), tuple(map(tuple, data["gaps"])), "one name" in data)  # type: ignore[arg-type]
 
 
 def _apart(address: Term) -> tuple[Term, int]:
@@ -152,24 +165,67 @@ def addresses(terms: Iterable[Term]) -> list[Term]:
     return sorted(found, key=lambda base: base is not ZERO)
 
 
-class _Resolver:
-    """Rewrites terms, given the places of their addresses and a test for places that never meet."""
+@dataclass(frozen=True)
+class Equals:
+    """What a question says is equal, as far as that can be read off without a solver."""
 
-    def __init__(self, bases: Sequence[Term], places: Sequence[Place], differ: Callable[[int, int, int], bool]):
+    #: The assertions that do nothing but call two variables equal.
+    said: frozenset[Assertion] = frozenset()
+    #: For each such variable the one that stands for it.
+    names: Mapping[Term, Term] = MappingProxyType({})
+    #: Equations between two applications of a function that only differ in the order of the last two arguments.
+    turned: frozenset[Term] = frozenset()
+
+    @property
+    def either_way(self) -> frozenset[Term]:
+        """The applications whose last two arguments may change places."""
+        return frozenset(side for equation in self.turned for side in equation.args)
+
+
+def equals(assertions: Collection[Assertion]) -> Equals:
+    """Inputs stand for registers and memory, and the left side for the right."""
+    said = frozenset(a for a in assertions if a.term.op == "=" and all(x.op == "var" for x in a.term.args))
+    together: dict[Term, list[Term]] = {}
+    for one, other in (a.term.args for a in assertions if a in said):
+        everyone = list(dict.fromkeys([*together.get(one, [one]), *together.get(other, [other])]))
+        together.update(dict.fromkeys(everyone, everyone))
+    names = {variable: min(same, key=lambda v: ("." in str(v.param), str(v.param))) for variable, same in together.items()}
+    facts = {part for a in assertions for part in (a.term.args if a.term.op == "and" else (a.term,))}
+    turned: set[Term] = set()
+    for fact in facts:
+        # One of these holds, and all but one are ruled out.
+        left = [part for part in (fact.args if fact.op == "or" else (fact,)) if not_(part) not in facts]
+        if len(left) == 1 and left[0].op == "=" and _turned(*left[0].args):
+            turned.add(left[0])
+    return Equals(said, names, frozenset(turned))
+
+
+def _turned(one: Term, other: Term) -> bool:
+    """Whether two terms are the same function of the same arguments, except that the last two have changed places."""
+    if not one.op == other.op == "apply" or one.param != other.param or len(one.args) != len(other.args) or len(one.args) < 2:
+        return False
+    return one.args[:-2] == other.args[:-2] and one.args[-2:] == other.args[-1:-3:-1]
+
+
+class _Resolver:
+    """Rewrites terms, given the places of their addresses, a test for places that never meet, and what else is equal."""
+
+    def __init__(self, bases: Sequence[Term], places: Sequence[Place], differ: Callable[[int, int, int], bool], equal: Equals):
         self._places = dict(zip(bases, places, strict=True))
         self._first: dict[int, Term] = {}
         for base, (group, _) in zip(bases, places, strict=True):
             self._first.setdefault(group, base)
         self._differ = differ
-        self._done: dict[Term, Term] = {ZERO: ZERO}
+        self._done: dict[Term, Term] = {ZERO: ZERO, **equal.names}
+        self._turned, self._either_way = equal.turned, equal.either_way
+        #: The order in which the new terms came up.
+        self._number: dict[Term, int] = {}
         #: The places of the rewritten addresses.
         self._where: dict[Term, Place] = {}
         self._loaded: dict[tuple[Term, Place], Term] = {}
 
     def __call__(self, root: Term) -> Term:
-        for term in postorder(root):
-            if term in self._done:
-                continue
+        for term in postorder(root, known=self._done):
             args = tuple(self._done[a] for a in term.args)
             if term.op == "select":
                 new = self._load(args[0], self._place(term.args[1]))
@@ -177,12 +233,20 @@ class _Resolver:
                 new = store(args[0], self._address(self._place(term.args[1])), args[2])
             elif term.op == "=" and args[0].op == args[1].op == "select" and args[0].args[1] is args[1].args[1]:
                 new = self._same_byte(args[0].args[0], args[1].args[0], args[0].args[1])
-            elif all(x is y for x, y in zip(args, term.args, strict=True)):
-                new = term
+            elif term in self._turned:
+                # It stays an equation. Something else may be equal to one of the two, and only the solver can tell.
+                new = eq(*(rebuild(side, tuple(self._done[a] for a in side.args)) for side in term.args))
             else:
-                new = rebuild(term, args)
+                if term in self._either_way:
+                    args = (*args[:-2], *sorted(args[-2:], key=self._turn))
+                new = term if all(x is y for x, y in zip(args, term.args, strict=True)) else rebuild(term, args)
             self._done[term] = new
+            self._turn(new)
         return self._done[root]
+
+    def _turn(self, term: Term) -> int:
+        """When a new term first came up. Whoever asks the same question gets the same numbers."""
+        return self._number.setdefault(term, len(self._number))
 
     def _place(self, address: Term) -> Place:
         base, distance = _apart(address)
@@ -255,8 +319,10 @@ def split(obligation: Obligation, layout: Layout) -> tuple[Obligation, Obligatio
         purpose=f"the addresses in {obligation.id} lie where its layout says",
         goal=Assertion(not_(and_(*conditions)), "goal: some address lies elsewhere"),
     )
-    resolve = _Resolver(bases, layout.places, layout.differ)
-    known, run = (tuple(Assertion(resolve(a.term), a.note) for a in part) for part in (obligation.known, obligation.run))
+    equal = equals([*obligation.known, *obligation.run]) if layout.one_name else Equals()
+    resolve = _Resolver(bases, layout.places, layout.differ, equal)
+    # What makes two things equal stays, so the question has the same answer. Everything else then only speaks of one of them.
+    known, run = (tuple(a if a in equal.said else Assertion(resolve(a.term), a.note) for a in part) for part in (obligation.known, obligation.run))
     placed = tuple(Assertion(term, f"layout: shown in {where.id}") for term in conditions)
     goal = obligation.goal and Assertion(resolve(obligation.goal.term), obligation.goal.note)
     return where, replace(obligation, known=known, run=(*run, *placed), goal=goal)
@@ -275,6 +341,7 @@ def find_layout(obligation: Obligation, solver: Solver, budget: Budget) -> Layou
     terms = [a.term for a in obligation.assertions]
     bases = addresses(terms)
     given = [*obligation.known, *obligation.run]
+    equal = equals(given)
     models: list[tuple[int, ...]] = []
     layout = None
     for _ in range(ROUNDS):
@@ -286,13 +353,13 @@ def find_layout(obligation: Obligation, solver: Solver, budget: Budget) -> Layou
             return None
         models.append(tuple(map(int, answer.values)))
         try:
-            layout = _guess(bases, terms, models)
+            layout = _guess(bases, terms, models, equal)
         except ValueError:  # there is no way to write this one down, so the question is asked as it is
             return None
     return None
 
 
-def _guess(bases: Sequence[Term], terms: Sequence[Term], models: Sequence[Sequence[int]]) -> Layout:
+def _guess(bases: Sequence[Term], terms: Sequence[Term], models: Sequence[Sequence[int]], equal: Equals) -> Layout:
     """The strongest layout that all the models agree with."""
     groups: dict[object, int] = {}
     first: list[int] = []
@@ -316,7 +383,7 @@ def _guess(bases: Sequence[Term], terms: Sequence[Term], models: Sequence[Sequen
         needed.setdefault((a, b), set()).add(signed(distance % WORD, 64))
         return True
 
-    resolve = _Resolver(bases, places, differ)
+    resolve = _Resolver(bases, places, differ, equal)
     for term in terms:
         resolve(term)
     return Layout(tuple(places), tuple((a, b, low, high) for (a, b), found in sorted(needed.items()) for low, high in _ranges(found)))
@@ -340,28 +407,37 @@ class Settled:
     layout: Layout | None = None
 
 
-def settle(obligation: Obligation, solver: Solver, budget: Budget) -> list[Settled]:
-    """Get an answer to a question, as it is or in two parts.
+#: How long to try a question as it is, if there is another way to ask it.
+PLAINLY_MS = 2000
 
-    Questions that compare memory are split at once, and others only if there is no answer in time.
+
+def settle(obligation: Obligation, solver: Solver, budget: Budget, proof: bool = False) -> list[Settled]:
+    """Get an answer to a question, as it is or in two parts. For a ``proof``, answers from the search will not do.
+
+    Questions that compare memory are split at once. Others are only split if there is no answer soon. A question
+    without a store can need it as well: two sums of products from the same places are easy to compare once
+    every load has the same name on both sides.
     """
 
-    def plainly() -> Settled:
+    def plainly(budget: Budget) -> Settled:
         text = obligation.text()
-        return Settled(obligation, text, solver.run_text(text, budget))
+        return Settled(obligation, text, solver.run_text(text, budget, proof))
 
     terms = [a.term for a in obligation.assertions]
-    plain = None if compares_memory(terms) and obligation.expect == UNSAT else plainly()
-    if plain is not None and (plain.answer.status in (SAT, UNSAT) or obligation.expect == SAT or not any(t.op == "store" for t in postorder(*terms))):
-        return [plain]
+    if len(addresses(terms)) < 2 or obligation.expect == SAT:
+        return [plainly(budget)]
+    if not compares_memory(terms):
+        soon = Budget(min(budget.timeout_ms, PLAINLY_MS), budget.memory_mb)
+        if (plain := plainly(soon)).answer.status in (SAT, UNSAT):
+            return [plain]
     if layout := find_layout(obligation, solver, budget):
         parts = []
         for part, holds in zip(split(obligation, layout), (None, layout), strict=True):
             text = part.text()
-            parts.append(Settled(part, text, solver.run_text(text, budget), holds))
+            parts.append(Settled(part, text, solver.run_text(text, budget, proof), holds))
         if parts[0].answer.status == UNSAT and parts[1].answer.status in (SAT, UNSAT):
             return parts
-    return [plain or plainly()]
+    return [plainly(budget)]
 
 
-__all__ = ["Layout", "Settled", "addresses", "compares_memory", "find_layout", "settle", "split"]
+__all__ = ["Equals", "Layout", "Settled", "addresses", "compares_memory", "equals", "find_layout", "settle", "split"]

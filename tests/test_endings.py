@@ -15,7 +15,7 @@ import json
 import re
 
 import pytest
-from building import ARM, ROOT, X86, altered, described, relift
+from building import ARM, ROOT, X86, above_the_code, altered, described, relift
 
 from invexalign import bundle
 from invexalign.case import CaseError, MemoryPlan, from_mapping
@@ -71,7 +71,7 @@ PROVED = {
     "over the return address": pair("keep_over_the_return", "keep", BOTH["x86-64"], **ABOVE),
     "from the caller, on one stack for both": pair("read_above", "read_above_again", BOTH["x86-64"], (), frames="shared", **ABOVE),
     **{f"the first zero, {isa}": pair("find_zero", "find_zero_by_index", on, ("P",)) for isa, on in BOTH.items()},
-    **{f"N bytes, {isa}": filling("fill_by_pointer", on) for isa, on in BOTH.items()},
+    **{f"N bytes, {isa}": filling("fill_by_pointer", on, assume=above_the_code("P")) for isa, on in BOTH.items()},
 }
 
 DIFFER = {
@@ -162,14 +162,15 @@ def test_a_run_that_ends_on_one_side_only_is_never_left_out():
 def test_some_tests_have_something_above_an_int(isa):
     found = outcome(f"N bytes, {isa}")
     assert [item.name for item in found.problem.halved()] == ["N"]
-    above = [p.sample.inputs["N"] >> 32 != 0 for p in found.pairs]
+    planned = [p.sample.inputs["N"] for p in found.pairs if "-asked-" not in p.sample.id]
+    above = [n >> 32 != 0 for n in planned]
     assert any(above) and not all(above)
-    assert all(p.sample.inputs["N"] % 2**32 in (0, 1, 2, 3, 5, 9) for p in found.pairs)
+    assert all(n % 2**32 in (0, 1, 2, 3, 5, 9) for n in planned)
     assert not outcome("from the caller, on one stack for both").problem.halved()
 
 
 def test_the_contract_can_say_that_nothing_is_above_an_int():
-    data = filling("fill_unless_large", BOTH["x86-64"], assume={"N is an int": "(= ((_ extract 63 31) N) (_ bv0 33))"})
+    data = filling("fill_unless_large", BOTH["x86-64"], assume={"N is an int": "(= ((_ extract 63 31) N) (_ bv0 33))", **above_the_code("P")})
     found = run(from_mapping(data, ROOT), find_bitwuzla(), jobs=3)
     assert found.verdict == EQUIVALENT, found.reason
     assert not any(p.sample.inputs["N"] >> 31 for p in found.pairs)

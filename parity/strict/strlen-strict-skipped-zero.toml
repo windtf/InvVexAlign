@@ -1,0 +1,55 @@
+# Written by parity/strict.py. Change that file, not this one.
+schema = 2
+name = "strlen-strict-skipped-zero"
+title = "The same, but one byte of each word may be zero and nobody notices"
+
+[left]
+binary = "../binaries/strlen-gcc-O1"
+sha256 = "3f9b6cf2142c03ae8e40fb0cbf0767efc4532fcefdc66fe247795ba2173f1bda"
+symbol = "func_2"
+isa = "x86_64"
+abi = "sysv"
+arguments = { S = "rdi" }
+
+[right]
+binary = "../binaries/mutants/strlen-skipped-zero"
+sha256 = "7fe4da4149c99016b9259374c600f44d4d9f18a137bc134083f5f6697491e938"
+symbol = "func_1"
+isa = "x86_64"
+abi = "sysv"
+arguments = { S = "rdi" }
+
+[contract]
+# S is where the string starts, and Room is how many bytes of memory there are from
+# there on. No function is told about Room.
+inputs = { S = 64, Room = 64 }
+unseen = ["Room"]
+returns = 64
+
+[contract.assume]
+"the memory ends where a word ends" = "(= ((_ extract 2 0) (bvadd S Room)) #b000)"
+"some byte of the last word is zero" = """
+(or (and (bvule (_ bv1 64) Room) (= (select memory (bvsub (bvadd S Room) (_ bv1 64))) #x00))
+    (and (bvule (_ bv2 64) Room) (= (select memory (bvsub (bvadd S Room) (_ bv2 64))) #x00))
+    (and (bvule (_ bv3 64) Room) (= (select memory (bvsub (bvadd S Room) (_ bv3 64))) #x00))
+    (and (bvule (_ bv4 64) Room) (= (select memory (bvsub (bvadd S Room) (_ bv4 64))) #x00))
+    (and (bvule (_ bv5 64) Room) (= (select memory (bvsub (bvadd S Room) (_ bv5 64))) #x00))
+    (and (bvule (_ bv6 64) Room) (= (select memory (bvsub (bvadd S Room) (_ bv6 64))) #x00))
+    (and (bvule (_ bv7 64) Room) (= (select memory (bvsub (bvadd S Room) (_ bv7 64))) #x00))
+    (and (bvule (_ bv8 64) Room) (= (select memory (bvsub (bvadd S Room) (_ bv8 64))) #x00)))"""
+
+[contract.must_admit]
+"an empty string at the end of the memory" = "(and (= Room (_ bv1 64)) (= (select memory S) #x00))"
+"a string with more than a word behind its end" = "(and (= Room (_ bv16 64)) (= (select memory S) #x00))"
+"more memory than any test has" = "(bvugt Room #x0000000100000000)"
+
+[[contract.regions]]
+name = "string"
+base = "S"
+count = "Room"
+stride = 1
+access = "read-only"
+
+[tests]
+states = { file = "../states/strlen-strict.json", sha256 = "abac18fdf4c15048de2e391b17161fd6537b594a550d94c1070737aa165c0508" }
+samples = 107

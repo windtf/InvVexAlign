@@ -11,8 +11,9 @@ proof does not reuse any answer from here: it asks every question afresh.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
+from types import MappingProxyType
 
 from .aliasing import settle
 from .contract import Fact, Problem
@@ -25,12 +26,19 @@ from .solver import SAT, UNSAT, Budget, Solver, in_parallel
 from .terms import Term, evaluate, low, or_, sub, substitute
 from .traces import Pair
 
+#: What it says of a fact that was dropped although nothing speaks against it.
+UNANSWERED = "no answer in time for"
+
 
 @dataclass(frozen=True)
 class Dropped:
     node: Node
     fact: Fact
     reason: str
+
+    @property
+    def unanswered(self) -> bool:
+        return UNANSWERED in self.reason
 
 
 @dataclass
@@ -42,15 +50,23 @@ class Refined:
     rounds: int = 0
 
 
-def refine(problem: Problem, graph: Graph, candidates: Mapping[Node, Sequence[Fact]], solver: Solver, budget: Budget, jobs: int) -> Refined:
-    """Find the largest set of candidate facts that proves itself."""
+def refine(
+    problem: Problem,
+    graph: Graph,
+    candidates: Mapping[Node, Sequence[Fact]],
+    solver: Solver,
+    budget: Budget,
+    jobs: int,
+    settled: Mapping[Node, Collection[Fact]] = MappingProxyType({}),
+) -> Refined:
+    """Find the largest set of candidate facts that proves itself. The ``settled`` ones do so without the others."""
     result = Refined({n: tuple(candidates[n]) for n in graph.nodes if n not in (START, END)})
     inner = [e for e in graph.edges if e.target != END]
     pending = list(inner)
     while pending:
         result.rounds += 1
         rules = Rules(problem, graph, result.invariants)
-        asked = [(edge, part) for edge in pending for part in _parts(result.invariants[edge.target])]
+        asked = [(e, part) for e in pending for part in _parts([f for f in result.invariants[e.target] if f not in settled.get(e.target, ())])]
         answers = in_parallel(jobs, lambda item, rules=rules: _broken(rules, *item, solver, budget), asked)
         weaker: set[Node] = set()
         again: set[Edge] = set()
@@ -73,6 +89,11 @@ def _parts(facts: Sequence[Fact]) -> list[list[Fact]]:
     return [*heaps, others] if others else heaps
 
 
+#: How long to wait for an answer about many facts at once. One state often breaks many of them, and that is found
+#: quickly. But to show that none breaks can take longer than to show it for one after the other.
+TOGETHER_MS = 2000
+
+
 def _broken(rules: Rules, edge: Edge, facts: Sequence[Fact], solver: Solver, budget: Budget) -> tuple[list[Fact], str]:
     """Which of the facts may fail after an edge, and why."""
     name = rules.graph.edge_name(edge)
@@ -80,12 +101,12 @@ def _broken(rules: Rules, edge: Edge, facts: Sequence[Fact], solver: Solver, bud
         found = settle(with_laws(rules.preserves(edge, facts[0])), solver, budget)
         if all(part.answer.status == UNSAT for part in found):
             return [], ""
-        return list(facts), f"can fail after {name}" if found[-1].answer.status == SAT else f"no answer in time for {name}"
+        return list(facts), f"can fail after {name}" if found[-1].answer.status == SAT else f"{UNANSWERED} {name}"
     after = rules.after(edge)
     failures = [substitute(f.violation, after) for f in facts]
     known, run = tuple(rules.known(edge.source)), tuple(rules.along(edge))
     question = with_laws(Obligation("facts", "preservation", f"after {name}, all facts hold", known, run, Assertion(or_(*failures), "goal: some fact fails")))
-    answer = solver.check(question.assertions, budget, want=failures)
+    answer = solver.check(question.assertions, Budget(min(budget.timeout_ms, TOGETHER_MS), budget.memory_mb), want=failures)
     if answer.status == UNSAT:
         return [], ""
     if answer.status == SAT:
@@ -93,9 +114,8 @@ def _broken(rules: Rules, edge: Edge, facts: Sequence[Fact], solver: Solver, bud
         if not broken:
             raise AssertionError("the solver's model breaks no fact")
         return broken, f"can fail after {name}"
-    # After a timeout, ask about each half and give up on the facts that are hard alone.
-    half = len(facts) // 2
-    parts = [_broken(rules, edge, part, solver, budget) for part in (facts[:half], facts[half:])]
+    # After a timeout, ask about one at a time, and give up on the facts that are hard alone.
+    parts = [_broken(rules, edge, [fact], solver, budget) for fact in facts]
     return [f for broken, _ in parts for f in broken], "; ".join(dict.fromkeys(reason for _, reason in parts if reason))
 
 

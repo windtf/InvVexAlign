@@ -1,0 +1,213 @@
+guesses.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000000001678 <inverses>:
+    1678:      	movups	(%rdi), %xmm0
+    167b:      	rcpps	%xmm0, %xmm0
+    167e:      	movups	%xmm0, (%rsi)
+    1681:      	retq
+
+0000000000001682 <inverses_negated>:
+    1682:      	movups	(%rdi), %xmm0
+    1685:      	movl	$0x80000000, %eax       # imm = 0x80000000
+    168a:      	movd	%eax, %xmm1
+    168e:      	pshufd	$0x0, %xmm1, %xmm1      # xmm1 = xmm1[0,0,0,0]
+    1693:      	xorps	%xmm1, %xmm0
+    1696:      	rcpps	%xmm0, %xmm0
+    1699:      	movups	%xmm0, (%rsi)
+    169c:      	retq
+
+000000000000169d <inverses_doubled>:
+    169d:      	movups	(%rdi), %xmm0
+    16a0:      	addps	%xmm0, %xmm0
+    16a3:      	rcpps	%xmm0, %xmm0
+    16a6:      	movups	%xmm0, (%rsi)
+    16a9:      	retq
+
+00000000000016aa <inverses_one_by_one>:
+    16aa:      	rcpss	(%rdi), %xmm0
+    16ae:      	movss	%xmm0, (%rsi)
+    16b2:      	rcpss	0x4(%rdi), %xmm0
+    16b7:      	movss	%xmm0, 0x4(%rsi)
+    16bc:      	rcpss	0x8(%rdi), %xmm0
+    16c1:      	movss	%xmm0, 0x8(%rsi)
+    16c6:      	rcpss	0xc(%rdi), %xmm0
+    16cb:      	movss	%xmm0, 0xc(%rsi)
+    16d0:      	retq
+
+00000000000016d1 <inverse_has_every_bit>:
+    16d1:      	xorl	%eax, %eax
+    16d3:      	cmpl	$0x40400000, %edi       # imm = 0x40400000
+    16d9:      	jne	0x16f0 <inverse_has_every_bit+0x1f>
+    16db:      	movd	%edi, %xmm0
+    16df:      	rcpss	%xmm0, %xmm0
+    16e3:      	movd	%xmm0, %ecx
+    16e7:      	cmpl	$0x3eaaaaab, %ecx       # imm = 0x3EAAAAAB
+    16ed:      	sete	%al
+    16f0:      	retq
+
+00000000000016f1 <inverse_leaves_a_rest>:
+    16f1:      	xorl	%eax, %eax
+    16f3:      	cmpl	$0x40400000, %edi       # imm = 0x40400000
+    16f9:      	jne	0x1716 <inverse_leaves_a_rest+0x25>
+    16fb:      	movd	%edi, %xmm0
+    16ff:      	rcpss	%xmm0, %xmm0
+    1703:      	movd	%xmm0, %ecx
+    1707:      	subl	$0x3eaaaaab, %ecx       # imm = 0x3EAAAAAB
+    170d:      	movl	$0x1, %eax
+    1712:      	xorl	%edx, %edx
+    1714:      	divl	%ecx
+    1716:      	retq
+
+0000000000001717 <roots>:
+    1717:      	movups	(%rdi), %xmm0
+    171a:      	rsqrtps	%xmm0, %xmm0
+    171d:      	movups	%xmm0, (%rsi)
+    1720:      	retq
+
+0000000000001721 <roots_negated>:
+    1721:      	movups	(%rdi), %xmm0
+    1724:      	movl	$0x80000000, %eax       # imm = 0x80000000
+    1729:      	movd	%eax, %xmm1
+    172d:      	pshufd	$0x0, %xmm1, %xmm1      # xmm1 = xmm1[0,0,0,0]
+    1732:      	xorps	%xmm1, %xmm0
+    1735:      	rsqrtps	%xmm0, %xmm0
+    1738:      	movups	%xmm0, (%rsi)
+    173b:      	retq
+
+000000000000173c <roots_doubled>:
+    173c:      	movups	(%rdi), %xmm0
+    173f:      	addps	%xmm0, %xmm0
+    1742:      	rsqrtps	%xmm0, %xmm0
+    1745:      	movups	%xmm0, (%rsi)
+    1748:      	retq
+
+0000000000001749 <roots_one_by_one>:
+    1749:      	rsqrtss	(%rdi), %xmm0
+    174d:      	movss	%xmm0, (%rsi)
+    1751:      	rsqrtss	0x4(%rdi), %xmm0
+    1756:      	movss	%xmm0, 0x4(%rsi)
+    175b:      	rsqrtss	0x8(%rdi), %xmm0
+    1760:      	movss	%xmm0, 0x8(%rsi)
+    1765:      	rsqrtss	0xc(%rdi), %xmm0
+    176a:      	movss	%xmm0, 0xc(%rsi)
+    176f:      	retq
+
+0000000000001770 <root_has_every_bit>:
+    1770:      	xorl	%eax, %eax
+    1772:      	cmpl	$0x40400000, %edi       # imm = 0x40400000
+    1778:      	jne	0x178f <root_has_every_bit+0x1f>
+    177a:      	movd	%edi, %xmm0
+    177e:      	rsqrtss	%xmm0, %xmm0
+    1782:      	movd	%xmm0, %ecx
+    1786:      	cmpl	$0x3f13cd3a, %ecx       # imm = 0x3F13CD3A
+    178c:      	sete	%al
+    178f:      	retq
+
+0000000000001790 <root_leaves_a_rest>:
+    1790:      	xorl	%eax, %eax
+    1792:      	cmpl	$0x40400000, %edi       # imm = 0x40400000
+    1798:      	jne	0x17b5 <root_leaves_a_rest+0x25>
+    179a:      	movd	%edi, %xmm0
+    179e:      	rsqrtss	%xmm0, %xmm0
+    17a2:      	movd	%xmm0, %ecx
+    17a6:      	subl	$0x3f13cd3a, %ecx       # imm = 0x3F13CD3A
+    17ac:      	movl	$0x1, %eax
+    17b1:      	xorl	%edx, %edx
+    17b3:      	divl	%ecx
+    17b5:      	retq
+
+00000000000017b6 <no>:
+    17b6:      	xorl	%eax, %eax
+    17b8:      	retq
+
+00000000000017b9 <first_bit>:
+    17b9:      	movabsq	$0x100000000, %rax      # imm = 0x100000000
+    17c3:      	bsfl	%edi, %eax
+    17c6:      	retq
+
+00000000000017c7 <first_bit_if_any>:
+    17c7:      	movabsq	$0x100000000, %rax      # imm = 0x100000000
+    17d1:      	testl	%edi, %edi
+    17d3:      	je	0x17d8 <first_bit_if_any+0x11>
+    17d5:      	bsfl	%edi, %eax
+    17d8:      	retq
+
+00000000000017d9 <last_bit>:
+    17d9:      	movabsq	$0x100000000, %rax      # imm = 0x100000000
+    17e3:      	bsrl	%edi, %eax
+    17e6:      	retq
+
+00000000000017e7 <last_bit_if_any>:
+    17e7:      	movabsq	$0x100000000, %rax      # imm = 0x100000000
+    17f1:      	testl	%edi, %edi
+    17f3:      	je	0x17f8 <last_bit_if_any+0x11>
+    17f5:      	bsrl	%edi, %eax
+    17f8:      	retq
+
+00000000000017f9 <bit_or_32>:
+    17f9:      	bsfl	%edi, %eax
+    17fc:      	movl	$0x20, %ecx
+    1801:      	cmovel	%ecx, %eax
+    1804:      	retq
+
+0000000000001805 <bit_or_33>:
+    1805:      	bsfl	%edi, %eax
+    1808:      	movl	$0x21, %ecx
+    180d:      	cmovel	%ecx, %eax
+    1810:      	retq
+
+0000000000001811 <bit_or_33_by_a_jump>:
+    1811:      	bsfl	%edi, %eax
+    1814:      	jne	0x181b <bit_or_33_by_a_jump+0xa>
+    1816:      	movl	$0x21, %eax
+    181b:      	retq
+
+000000000000181c <bit_or_33_in_memory>:
+    181c:      	bsfl	%edi, %eax
+    181f:      	pushq	%rax
+    1820:      	testl	%edi, %edi
+    1822:      	jne	0x182c <bit_or_33_in_memory+0x10>
+    1824:      	movq	$0x21, (%rsp)
+    182c:      	popq	%rax
+    182d:      	retq
+
+000000000000182e <no_by_a_jump>:
+    182e:      	movabsq	$0x100000000, %rax      # imm = 0x100000000
+    1838:      	bsfl	%edi, %eax
+    183b:      	shrq	$0x20, %rax
+    183f:      	jne	0x184b <no_by_a_jump+0x1d>
+    1841:      	testl	%edi, %edi
+    1843:      	jne	0x184b <no_by_a_jump+0x1d>
+    1845:      	movl	$0x1, %eax
+    184a:      	retq
+    184b:      	xorl	%eax, %eax
+    184d:      	retq
+
+000000000000184e <no_by_the_stack>:
+    184e:      	movabsq	$0x100000000, %rax      # imm = 0x100000000
+    1858:      	bsfl	%edi, %eax
+    185b:      	pushq	%rax
+    185c:      	movl	0x4(%rsp), %eax
+    1860:      	popq	%rcx
+    1861:      	testl	%edi, %edi
+    1863:      	setne	%cl
+    1866:      	orb	%cl, %al
+    1868:      	xorb	$0x1, %al
+    186a:      	movzbl	%al, %eax
+    186d:      	retq
+
+000000000000186e <word_by_the_bit>:
+    186e:      	movabsq	$0x100000000, %rax      # imm = 0x100000000
+    1878:      	bsfl	%edi, %eax
+    187b:      	shrq	$0x20, %rax
+    187f:      	movl	(%rsi,%rax,4), %eax
+    1882:      	retq
+
+0000000000001883 <word_by_a_test>:
+    1883:      	xorl	%eax, %eax
+    1885:      	testl	%edi, %edi
+    1887:      	sete	%al
+    188a:      	movl	(%rsi,%rax,4), %eax
+    188d:      	retq
