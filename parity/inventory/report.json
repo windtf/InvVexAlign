@@ -2,8 +2,8 @@
  "source_digest": "17afd55a794f9aecae9dcb96d7758dde200fd3e65d316dec65734ba3283747a8",
  "solver_sha256": "050b8eaa325a867150b0f0a357aa8c18f38e6dc379862bcc9c05e1aa53cc7e33",
  "solver_version": "0.11.1",
- "frozen_sha256": "a80152780c7bb342ad5d840f42e266f13b97ee69d488b20e21a7eebd4a0fe18b",
- "methodology": "Each probe proves that a wrapped instruction form is equivalent to itself. The wrong variant flips one bit of the return value. An independent engine must confirm the difference. Shift and rotate probes do not observe CF or OF because STOKE's shift handler leaves them unconstrained in several cases.",
+ "frozen_sha256": "3ab1926b62eb6635f7f65ea59dd7740e9e1ca7441a91401c7cf0c73e456dc560",
+ "methodology": "Each probe proves that a wrapped instruction form is equivalent to itself. The wrong variant flips one bit of the return value. An independent engine must confirm the difference. Shift and rotate probes do not observe CF or OF because STOKE's shift handler leaves them unconstrained in several cases. Bit-scan and double-shift register-destination probes observe %rdx via %rax so InvVexAlign checks their computed results; STOKE's static dataflow check rejects reading %rdx on these forms because x64asm marks their destination maybe_undef (recorded as undef_refused).",
  "forms": {
   "x86_64:ADC_AL_IMM8": {
    "authors_checker": {
@@ -2625,7 +2625,7 @@
   },
   "x86_64:ADDPD_XMM_M128:reg-indirect": {
    "authors_checker": {
-    "diagnostic": " 18446744073616450119\nTarget                     Rewrite                    \n                                                      \n.probe_87_reg_indirect:    .probe_87_reg_indirect:    \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddpd (%rdi), %xmm0        addpd (%rdi), %xmm0        \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744072610599276\nTarget                     Rewrite                    \n                                                      \n.probe_87_reg_indirect:    .probe_87_reg_indirect:    \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddpd (%rdi), %xmm0        addpd (%rdi), %xmm0        \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -2643,7 +2643,7 @@
   },
   "x86_64:ADDPD_XMM_M128:disp": {
    "authors_checker": {
-    "diagnostic": " 18446744073709551573\nTarget                     Rewrite                    \n                                                      \n.probe_87_disp:            .probe_87_disp:            \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddpd 0x20(%rdi), %xmm0    addpd 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709528123\nTarget                     Rewrite                    \n                                                      \n.probe_87_disp:            .probe_87_disp:            \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddpd 0x20(%rdi), %xmm0    addpd 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -2697,7 +2697,7 @@
   },
   "x86_64:ADDPS_XMM_M128:reg-indirect": {
    "authors_checker": {
-    "diagnostic": " 18446744073709551540\nTarget                     Rewrite                    \n                                                      \n.probe_89_reg_indirect:    .probe_89_reg_indirect:    \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddps (%rdi), %xmm0        addps (%rdi), %xmm0        \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709551594\nTarget                     Rewrite                    \n                                                      \n.probe_89_reg_indirect:    .probe_89_reg_indirect:    \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddps (%rdi), %xmm0        addps (%rdi), %xmm0        \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -2715,7 +2715,7 @@
   },
   "x86_64:ADDPS_XMM_M128:disp": {
    "authors_checker": {
-    "diagnostic": " 18446744073709519968\nTarget                     Rewrite                    \n                                                      \n.probe_89_disp:            .probe_89_disp:            \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddps 0x20(%rdi), %xmm0    addps 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709523767\nTarget                     Rewrite                    \n                                                      \n.probe_89_disp:            .probe_89_disp:            \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddps 0x20(%rdi), %xmm0    addps 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -2769,7 +2769,7 @@
   },
   "x86_64:ADDSD_XMM_M64:reg-indirect": {
    "authors_checker": {
-    "diagnostic": " 18446744072759430189\nTarget                     Rewrite                    \n                                                      \n.probe_91_reg_indirect:    .probe_91_reg_indirect:    \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddsd (%rdi), %xmm0        addsd (%rdi), %xmm0        \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709528425\nTarget                     Rewrite                    \n                                                      \n.probe_91_reg_indirect:    .probe_91_reg_indirect:    \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddsd (%rdi), %xmm0        addsd (%rdi), %xmm0        \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -2787,7 +2787,7 @@
   },
   "x86_64:ADDSD_XMM_M64:disp": {
    "authors_checker": {
-    "diagnostic": " 18446744073709551550\nTarget                     Rewrite                    \n                                                      \n.probe_91_disp:            .probe_91_disp:            \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddsd 0x20(%rdi), %xmm0    addsd 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709551598\nTarget                     Rewrite                    \n                                                      \n.probe_91_disp:            .probe_91_disp:            \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddsd 0x20(%rdi), %xmm0    addsd 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -2841,7 +2841,7 @@
   },
   "x86_64:ADDSS_XMM_M32:reg-indirect": {
    "authors_checker": {
-    "diagnostic": " 18446744073709551524\nTarget                     Rewrite                    \n                                                      \n.probe_93_reg_indirect:    .probe_93_reg_indirect:    \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddss (%rdi), %xmm0        addss (%rdi), %xmm0        \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709551602\nTarget                     Rewrite                    \n                                                      \n.probe_93_reg_indirect:    .probe_93_reg_indirect:    \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddss (%rdi), %xmm0        addss (%rdi), %xmm0        \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -2859,7 +2859,7 @@
   },
   "x86_64:ADDSS_XMM_M32:disp": {
    "authors_checker": {
-    "diagnostic": " 18446744073709545984\nTarget                     Rewrite                    \n                                                      \n.probe_93_disp:            .probe_93_disp:            \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddss 0x20(%rdi), %xmm0    addss 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709551534\nTarget                     Rewrite                    \n                                                      \n.probe_93_disp:            .probe_93_disp:            \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddss 0x20(%rdi), %xmm0    addss 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -2913,7 +2913,7 @@
   },
   "x86_64:ADDSUBPD_XMM_M128:reg-indirect": {
    "authors_checker": {
-    "diagnostic": " 18446744073709541669\nTarget                     Rewrite                    \n                                                      \n.probe_95_reg_indirect:    .probe_95_reg_indirect:    \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddsubpd (%rdi), %xmm0     addsubpd (%rdi), %xmm0     \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709551500\nTarget                     Rewrite                    \n                                                      \n.probe_95_reg_indirect:    .probe_95_reg_indirect:    \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddsubpd (%rdi), %xmm0     addsubpd (%rdi), %xmm0     \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -2985,7 +2985,7 @@
   },
   "x86_64:ADDSUBPS_XMM_M128:reg-indirect": {
    "authors_checker": {
-    "diagnostic": " 18446744073709551529\nTarget                     Rewrite                    \n                                                      \n.probe_97_reg_indirect:    .probe_97_reg_indirect:    \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddsubps (%rdi), %xmm0     addsubps (%rdi), %xmm0     \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709540410\nTarget                     Rewrite                    \n                                                      \n.probe_97_reg_indirect:    .probe_97_reg_indirect:    \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \naddsubps (%rdi), %xmm0     addsubps (%rdi), %xmm0     \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -5182,9 +5182,9 @@
   },
   "x86_64:BSF_R16_M16:reg-indirect": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_190_reg_indirect) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5199,9 +5199,9 @@
   },
   "x86_64:BSF_R16_M16:disp": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_190_disp) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5216,9 +5216,9 @@
   },
   "x86_64:BSF_R16_M16:sib": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_190_sib) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5233,9 +5233,9 @@
   },
   "x86_64:BSF_R16_R16": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_191) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5250,9 +5250,9 @@
   },
   "x86_64:BSF_R32_M32:reg-indirect": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_192_reg_indirect) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5267,9 +5267,9 @@
   },
   "x86_64:BSF_R32_M32:disp": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_192_disp) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5284,9 +5284,9 @@
   },
   "x86_64:BSF_R32_M32:sib": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_192_sib) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5301,9 +5301,9 @@
   },
   "x86_64:BSF_R32_R32": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_193) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5318,9 +5318,9 @@
   },
   "x86_64:BSF_R64_M64:reg-indirect": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_194_reg_indirect) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5335,9 +5335,9 @@
   },
   "x86_64:BSF_R64_M64:disp": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_194_disp) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5352,9 +5352,9 @@
   },
   "x86_64:BSF_R64_M64:sib": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_194_sib) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5369,9 +5369,9 @@
   },
   "x86_64:BSF_R64_R64": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_195) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5386,9 +5386,9 @@
   },
   "x86_64:BSR_R16_M16:reg-indirect": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_196_reg_indirect) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5403,9 +5403,9 @@
   },
   "x86_64:BSR_R16_M16:disp": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_196_disp) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5420,9 +5420,9 @@
   },
   "x86_64:BSR_R16_M16:sib": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_196_sib) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5437,9 +5437,9 @@
   },
   "x86_64:BSR_R16_R16": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_197) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5454,9 +5454,9 @@
   },
   "x86_64:BSR_R32_M32:reg-indirect": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_198_reg_indirect) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5471,9 +5471,9 @@
   },
   "x86_64:BSR_R32_M32:disp": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_198_disp) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5488,9 +5488,9 @@
   },
   "x86_64:BSR_R32_M32:sib": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_198_sib) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5505,9 +5505,9 @@
   },
   "x86_64:BSR_R32_R32": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_199) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5522,9 +5522,9 @@
   },
   "x86_64:BSR_R64_M64:reg-indirect": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_200_reg_indirect) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5539,9 +5539,9 @@
   },
   "x86_64:BSR_R64_M64:disp": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_200_disp) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5556,9 +5556,9 @@
   },
   "x86_64:BSR_R64_M64:sib": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_200_sib) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -5573,9 +5573,9 @@
   },
   "x86_64:BSR_R64_R64": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_201) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %zf %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -14158,7 +14158,7 @@
   },
   "x86_64:HADDPD_XMM_M128:reg-indirect": {
    "authors_checker": {
-    "diagnostic": " 18446744073709551156\nTarget                     Rewrite                    \n                                                      \n.probe_791_reg_indirect:   .probe_791_reg_indirect:   \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nhaddpd (%rdi), %xmm0       haddpd (%rdi), %xmm0       \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709551608\nTarget                     Rewrite                    \n                                                      \n.probe_791_reg_indirect:   .probe_791_reg_indirect:   \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nhaddpd (%rdi), %xmm0       haddpd (%rdi), %xmm0       \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -14176,7 +14176,7 @@
   },
   "x86_64:HADDPD_XMM_M128:disp": {
    "authors_checker": {
-    "diagnostic": " 18446743744158578494\nTarget                     Rewrite                    \n                                                      \n.probe_791_disp:           .probe_791_disp:           \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nhaddpd 0x20(%rdi), %xmm0   haddpd 0x20(%rdi), %xmm0   \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446675122545627925\nTarget                     Rewrite                    \n                                                      \n.probe_791_disp:           .probe_791_disp:           \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nhaddpd 0x20(%rdi), %xmm0   haddpd 0x20(%rdi), %xmm0   \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -14230,7 +14230,7 @@
   },
   "x86_64:HADDPS_XMM_M128:reg-indirect": {
    "authors_checker": {
-    "diagnostic": " 18446744073709551606\nTarget                     Rewrite                    \n                                                      \n.probe_793_reg_indirect:   .probe_793_reg_indirect:   \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nhaddps (%rdi), %xmm0       haddps (%rdi), %xmm0       \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709551509\nTarget                     Rewrite                    \n                                                      \n.probe_793_reg_indirect:   .probe_793_reg_indirect:   \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nhaddps (%rdi), %xmm0       haddps (%rdi), %xmm0       \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -14248,7 +14248,7 @@
   },
   "x86_64:HADDPS_XMM_M128:disp": {
    "authors_checker": {
-    "diagnostic": " 18446744073709551503\nTarget                     Rewrite                    \n                                                      \n.probe_793_disp:           .probe_793_disp:           \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nhaddps 0x20(%rdi), %xmm0   haddps 0x20(%rdi), %xmm0   \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709551588\nTarget                     Rewrite                    \n                                                      \n.probe_793_disp:           .probe_793_disp:           \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nhaddps 0x20(%rdi), %xmm0   haddps 0x20(%rdi), %xmm0   \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -14302,7 +14302,7 @@
   },
   "x86_64:HSUBPD_XMM_M128:reg-indirect": {
    "authors_checker": {
-    "diagnostic": " 18446744073709551515\nTarget                     Rewrite                    \n                                                      \n.probe_795_reg_indirect:   .probe_795_reg_indirect:   \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nhsubpd (%rdi), %xmm0       hsubpd (%rdi), %xmm0       \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709551491\nTarget                     Rewrite                    \n                                                      \n.probe_795_reg_indirect:   .probe_795_reg_indirect:   \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nhsubpd (%rdi), %xmm0       hsubpd (%rdi), %xmm0       \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -14320,7 +14320,7 @@
   },
   "x86_64:HSUBPD_XMM_M128:disp": {
    "authors_checker": {
-    "diagnostic": " 18446744073709542245\nTarget                     Rewrite                    \n                                                      \n.probe_795_disp:           .probe_795_disp:           \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nhsubpd 0x20(%rdi), %xmm0   hsubpd 0x20(%rdi), %xmm0   \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709541436\nTarget                     Rewrite                    \n                                                      \n.probe_795_disp:           .probe_795_disp:           \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nhsubpd 0x20(%rdi), %xmm0   hsubpd 0x20(%rdi), %xmm0   \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -14374,7 +14374,7 @@
   },
   "x86_64:HSUBPS_XMM_M128:reg-indirect": {
    "authors_checker": {
-    "diagnostic": " 18446744073709551606\nTarget                     Rewrite                    \n                                                      \n.probe_797_reg_indirect:   .probe_797_reg_indirect:   \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nhsubps (%rdi), %xmm0       hsubps (%rdi), %xmm0       \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709551555\nTarget                     Rewrite                    \n                                                      \n.probe_797_reg_indirect:   .probe_797_reg_indirect:   \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nhsubps (%rdi), %xmm0       hsubps (%rdi), %xmm0       \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -14392,7 +14392,7 @@
   },
   "x86_64:HSUBPS_XMM_M128:disp": {
    "authors_checker": {
-    "diagnostic": " 18446744073705830150\nTarget                     Rewrite                    \n                                                      \n.probe_797_disp:           .probe_797_disp:           \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nhsubps 0x20(%rdi), %xmm0   hsubps 0x20(%rdi), %xmm0   \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709532716\nTarget                     Rewrite                    \n                                                      \n.probe_797_disp:           .probe_797_disp:           \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nhsubps 0x20(%rdi), %xmm0   hsubps 0x20(%rdi), %xmm0   \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -14464,7 +14464,7 @@
   },
   "x86_64:IMUL_M16:disp": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709521749\nTarget                 Rewrite                \n                                              \n.probe_808_disp:       .probe_808_disp:       \nmovq %rsi, %rax        movq %rsi, %rax        \nimulw 0x20(%rdi)       imulw 0x20(%rdi)       \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709551568\nTarget                 Rewrite                \n                                              \n.probe_808_disp:       .probe_808_disp:       \nmovq %rsi, %rax        movq %rsi, %rax        \nimulw 0x20(%rdi)       imulw 0x20(%rdi)       \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -14518,7 +14518,7 @@
   },
   "x86_64:IMUL_M32:disp": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744071804488040\nTarget                 Rewrite                \n                                              \n.probe_809_disp:       .probe_809_disp:       \nmovq %rsi, %rax        movq %rsi, %rax        \nimull 0x20(%rdi)       imull 0x20(%rdi)       \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744022413098247\nTarget                 Rewrite                \n                                              \n.probe_809_disp:       .probe_809_disp:       \nmovq %rsi, %rax        movq %rsi, %rax        \nimull 0x20(%rdi)       imull 0x20(%rdi)       \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -14572,7 +14572,7 @@
   },
   "x86_64:IMUL_M64:disp": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709551489\nTarget                 Rewrite                \n                                              \n.probe_810_disp:       .probe_810_disp:       \nmovq %rsi, %rax        movq %rsi, %rax        \nimulq 0x20(%rdi)       imulq 0x20(%rdi)       \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709550411\nTarget                 Rewrite                \n                                              \n.probe_810_disp:       .probe_810_disp:       \nmovq %rsi, %rax        movq %rsi, %rax        \nimulq 0x20(%rdi)       imulq 0x20(%rdi)       \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -14626,7 +14626,7 @@
   },
   "x86_64:IMUL_M8:disp": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073707015035\nTarget                 Rewrite                \n                                              \n.probe_811_disp:       .probe_811_disp:       \nmovq %rsi, %rax        movq %rsi, %rax        \nimulb 0x20(%rdi)       imulb 0x20(%rdi)       \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073704796446\nTarget                 Rewrite                \n                                              \n.probe_811_disp:       .probe_811_disp:       \nmovq %rsi, %rax        movq %rsi, %rax        \nimulb 0x20(%rdi)       imulb 0x20(%rdi)       \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -14662,7 +14662,7 @@
   },
   "x86_64:IMUL_R16": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709540945\nTarget                 Rewrite                \n                                              \n.probe_812:            .probe_812:            \nmovq %rsi, %rax        movq %rsi, %rax        \nimulw %dx              imulw %dx              \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073703856678\nTarget                 Rewrite                \n                                              \n.probe_812:            .probe_812:            \nmovq %rsi, %rax        movq %rsi, %rax        \nimulw %dx              imulw %dx              \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -14698,7 +14698,7 @@
   },
   "x86_64:IMUL_R16_M16:disp": {
    "authors_checker": {
-    "diagnostic": " with 18446744073709551608\nTarget                  Rewrite                 \n                                                \n.probe_813_disp:        .probe_813_disp:        \nmovq %rsi, %rax         movq %rsi, %rax         \nimulw 0x20(%rdi), %dx   imulw 0x20(%rdi), %dx   \nsetb 0x10(%rdi)         setb 0x10(%rdi)         \nseto 0x11(%rdi)         seto 0x11(%rdi)         \nmovq %rdx, 0x8(%rdi)    movq %rdx, 0x8(%rdi)    \nretq                    retq                    \n                                                \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " with 18446744073709551614\nTarget                  Rewrite                 \n                                                \n.probe_813_disp:        .probe_813_disp:        \nmovq %rsi, %rax         movq %rsi, %rax         \nimulw 0x20(%rdi), %dx   imulw 0x20(%rdi), %dx   \nsetb 0x10(%rdi)         setb 0x10(%rdi)         \nseto 0x11(%rdi)         seto 0x11(%rdi)         \nmovq %rdx, 0x8(%rdi)    movq %rdx, 0x8(%rdi)    \nretq                    retq                    \n                                                \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -14842,7 +14842,7 @@
   },
   "x86_64:IMUL_R16_R16": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073708850535\nTarget                 Rewrite                \n                                              \n.probe_816:            .probe_816:            \nmovq %rsi, %rax        movq %rsi, %rax        \nimulw %cx, %dx         imulw %cx, %dx         \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709527666\nTarget                 Rewrite                \n                                              \n.probe_816:            .probe_816:            \nmovq %rsi, %rax        movq %rsi, %rax        \nimulw %cx, %dx         imulw %cx, %dx         \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -14878,7 +14878,7 @@
   },
   "x86_64:IMUL_R16_R16_IMM8": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709551488\nTarget                 Rewrite                \n                                              \n.probe_818:            .probe_818:            \nmovq %rsi, %rax        movq %rsi, %rax        \nimulw $0x5, %cx, %dx   imulw $0x5, %cx, %dx   \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709551506\nTarget                 Rewrite                \n                                              \n.probe_818:            .probe_818:            \nmovq %rsi, %rax        movq %rsi, %rax        \nimulw $0x5, %cx, %dx   imulw $0x5, %cx, %dx   \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -14896,7 +14896,7 @@
   },
   "x86_64:IMUL_R32": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709541468\nTarget                 Rewrite                \n                                              \n.probe_819:            .probe_819:            \nmovq %rsi, %rax        movq %rsi, %rax        \nimull %edx             imull %edx             \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709551510\nTarget                 Rewrite                \n                                              \n.probe_819:            .probe_819:            \nmovq %rsi, %rax        movq %rsi, %rax        \nimull %edx             imull %edx             \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -14932,7 +14932,7 @@
   },
   "x86_64:IMUL_R32_M32:disp": {
    "authors_checker": {
-    "diagnostic": "551595\nTarget                   Rewrite                  \n                                                  \n.probe_820_disp:         .probe_820_disp:         \nmovq %rsi, %rax          movq %rsi, %rax          \nimull 0x20(%rdi), %edx   imull 0x20(%rdi), %edx   \nsetb 0x10(%rdi)          setb 0x10(%rdi)          \nseto 0x11(%rdi)          seto 0x11(%rdi)          \nmovq %rdx, 0x8(%rdi)     movq %rdx, 0x8(%rdi)     \nretq                     retq                     \n                                                  \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "492163\nTarget                   Rewrite                  \n                                                  \n.probe_820_disp:         .probe_820_disp:         \nmovq %rsi, %rax          movq %rsi, %rax          \nimull 0x20(%rdi), %edx   imull 0x20(%rdi), %edx   \nsetb 0x10(%rdi)          setb 0x10(%rdi)          \nseto 0x11(%rdi)          seto 0x11(%rdi)          \nmovq %rdx, 0x8(%rdi)     movq %rdx, 0x8(%rdi)     \nretq                     retq                     \n                                                  \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -15076,7 +15076,7 @@
   },
   "x86_64:IMUL_R32_R32": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709551546\nTarget                 Rewrite                \n                                              \n.probe_823:            .probe_823:            \nmovq %rsi, %rax        movq %rsi, %rax        \nimull %ecx, %edx       imull %ecx, %edx       \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709532461\nTarget                 Rewrite                \n                                              \n.probe_823:            .probe_823:            \nmovq %rsi, %rax        movq %rsi, %rax        \nimull %ecx, %edx       imull %ecx, %edx       \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -15112,7 +15112,7 @@
   },
   "x86_64:IMUL_R32_R32_IMM8": {
    "authors_checker": {
-    "diagnostic": "551550\nTarget                   Rewrite                  \n                                                  \n.probe_825:              .probe_825:              \nmovq %rsi, %rax          movq %rsi, %rax          \nimull $0x5, %ecx, %edx   imull $0x5, %ecx, %edx   \nsetb 0x10(%rdi)          setb 0x10(%rdi)          \nseto 0x11(%rdi)          seto 0x11(%rdi)          \nmovq %rdx, 0x8(%rdi)     movq %rdx, 0x8(%rdi)     \nretq                     retq                     \n                                                  \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "541936\nTarget                   Rewrite                  \n                                                  \n.probe_825:              .probe_825:              \nmovq %rsi, %rax          movq %rsi, %rax          \nimull $0x5, %ecx, %edx   imull $0x5, %ecx, %edx   \nsetb 0x10(%rdi)          setb 0x10(%rdi)          \nseto 0x11(%rdi)          seto 0x11(%rdi)          \nmovq %rdx, 0x8(%rdi)     movq %rdx, 0x8(%rdi)     \nretq                     retq                     \n                                                  \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -15130,7 +15130,7 @@
   },
   "x86_64:IMUL_R64": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709551496\nTarget                 Rewrite                \n                                              \n.probe_826:            .probe_826:            \nmovq %rsi, %rax        movq %rsi, %rax        \nimulq %rdx             imulq %rdx             \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709551494\nTarget                 Rewrite                \n                                              \n.probe_826:            .probe_826:            \nmovq %rsi, %rax        movq %rsi, %rax        \nimulq %rdx             imulq %rdx             \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -15166,7 +15166,7 @@
   },
   "x86_64:IMUL_R64_M64:disp": {
    "authors_checker": {
-    "diagnostic": "540696\nTarget                   Rewrite                  \n                                                  \n.probe_827_disp:         .probe_827_disp:         \nmovq %rsi, %rax          movq %rsi, %rax          \nimulq 0x20(%rdi), %rdx   imulq 0x20(%rdi), %rdx   \nsetb 0x10(%rdi)          setb 0x10(%rdi)          \nseto 0x11(%rdi)          seto 0x11(%rdi)          \nmovq %rdx, 0x8(%rdi)     movq %rdx, 0x8(%rdi)     \nretq                     retq                     \n                                                  \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "551544\nTarget                   Rewrite                  \n                                                  \n.probe_827_disp:         .probe_827_disp:         \nmovq %rsi, %rax          movq %rsi, %rax          \nimulq 0x20(%rdi), %rdx   imulq 0x20(%rdi), %rdx   \nsetb 0x10(%rdi)          setb 0x10(%rdi)          \nseto 0x11(%rdi)          seto 0x11(%rdi)          \nmovq %rdx, 0x8(%rdi)     movq %rdx, 0x8(%rdi)     \nretq                     retq                     \n                                                  \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -15310,7 +15310,7 @@
   },
   "x86_64:IMUL_R64_R64": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744071715242595\nTarget                 Rewrite                \n                                              \n.probe_830:            .probe_830:            \nmovq %rsi, %rax        movq %rsi, %rax        \nimulq %rcx, %rdx       imulq %rcx, %rdx       \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744072557438556\nTarget                 Rewrite                \n                                              \n.probe_830:            .probe_830:            \nmovq %rsi, %rax        movq %rsi, %rax        \nimulq %rcx, %rdx       imulq %rcx, %rdx       \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -15346,7 +15346,7 @@
   },
   "x86_64:IMUL_R64_R64_IMM8": {
    "authors_checker": {
-    "diagnostic": "551541\nTarget                   Rewrite                  \n                                                  \n.probe_832:              .probe_832:              \nmovq %rsi, %rax          movq %rsi, %rax          \nimulq $0x5, %rcx, %rdx   imulq $0x5, %rcx, %rdx   \nsetb 0x10(%rdi)          setb 0x10(%rdi)          \nseto 0x11(%rdi)          seto 0x11(%rdi)          \nmovq %rdx, 0x8(%rdi)     movq %rdx, 0x8(%rdi)     \nretq                     retq                     \n                                                  \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "551528\nTarget                   Rewrite                  \n                                                  \n.probe_832:              .probe_832:              \nmovq %rsi, %rax          movq %rsi, %rax          \nimulq $0x5, %rcx, %rdx   imulq $0x5, %rcx, %rdx   \nsetb 0x10(%rdi)          setb 0x10(%rdi)          \nseto 0x11(%rdi)          seto 0x11(%rdi)          \nmovq %rdx, 0x8(%rdi)     movq %rdx, 0x8(%rdi)     \nretq                     retq                     \n                                                  \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -15364,7 +15364,7 @@
   },
   "x86_64:IMUL_R8": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709550340\nTarget                 Rewrite                \n                                              \n.probe_833:            .probe_833:            \nmovq %rsi, %rax        movq %rsi, %rax        \nimulb %dl              imulb %dl              \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709543722\nTarget                 Rewrite                \n                                              \n.probe_833:            .probe_833:            \nmovq %rsi, %rax        movq %rsi, %rax        \nimulb %dl              imulb %dl              \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -15382,7 +15382,7 @@
   },
   "x86_64:IMUL_RH": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709549330\nTarget                 Rewrite                \n                                              \n.probe_834:            .probe_834:            \nmovq %rsi, %rax        movq %rsi, %rax        \nimulb %dh              imulb %dh              \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446736391156859182\nTarget                 Rewrite                \n                                              \n.probe_834:            .probe_834:            \nmovq %rsi, %rax        movq %rsi, %rax        \nimulb %dh              imulb %dh              \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -20569,7 +20569,7 @@
   },
   "x86_64:MUL_M16:disp": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709551598\nTarget                 Rewrite                \n                                              \n.probe_1381_disp:      .probe_1381_disp:      \nmovq %rsi, %rax        movq %rsi, %rax        \nmulw 0x20(%rdi)        mulw 0x20(%rdi)        \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709551538\nTarget                 Rewrite                \n                                              \n.probe_1381_disp:      .probe_1381_disp:      \nmovq %rsi, %rax        movq %rsi, %rax        \nmulw 0x20(%rdi)        mulw 0x20(%rdi)        \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -20623,7 +20623,7 @@
   },
   "x86_64:MUL_M32:disp": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709489925\nTarget                 Rewrite                \n                                              \n.probe_1382_disp:      .probe_1382_disp:      \nmovq %rsi, %rax        movq %rsi, %rax        \nmull 0x20(%rdi)        mull 0x20(%rdi)        \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073707607910\nTarget                 Rewrite                \n                                              \n.probe_1382_disp:      .probe_1382_disp:      \nmovq %rsi, %rax        movq %rsi, %rax        \nmull 0x20(%rdi)        mull 0x20(%rdi)        \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -20677,7 +20677,7 @@
   },
   "x86_64:MUL_M64:disp": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709540474\nTarget                 Rewrite                \n                                              \n.probe_1383_disp:      .probe_1383_disp:      \nmovq %rsi, %rax        movq %rsi, %rax        \nmulq 0x20(%rdi)        mulq 0x20(%rdi)        \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709535270\nTarget                 Rewrite                \n                                              \n.probe_1383_disp:      .probe_1383_disp:      \nmovq %rsi, %rax        movq %rsi, %rax        \nmulq 0x20(%rdi)        mulq 0x20(%rdi)        \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -20731,7 +20731,7 @@
   },
   "x86_64:MUL_M8:disp": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709551587\nTarget                 Rewrite                \n                                              \n.probe_1384_disp:      .probe_1384_disp:      \nmovq %rsi, %rax        movq %rsi, %rax        \nmulb 0x20(%rdi)        mulb 0x20(%rdi)        \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744052691457025\nTarget                 Rewrite                \n                                              \n.probe_1384_disp:      .probe_1384_disp:      \nmovq %rsi, %rax        movq %rsi, %rax        \nmulb 0x20(%rdi)        mulb 0x20(%rdi)        \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -20767,7 +20767,7 @@
   },
   "x86_64:MUL_R16": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709551587\nTarget                 Rewrite                \n                                              \n.probe_1385:           .probe_1385:           \nmovq %rsi, %rax        movq %rsi, %rax        \nmulw %dx               mulw %dx               \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709539896\nTarget                 Rewrite                \n                                              \n.probe_1385:           .probe_1385:           \nmovq %rsi, %rax        movq %rsi, %rax        \nmulw %dx               mulw %dx               \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -20785,7 +20785,7 @@
   },
   "x86_64:MUL_R32": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709551613\nTarget                 Rewrite                \n                                              \n.probe_1386:           .probe_1386:           \nmovq %rsi, %rax        movq %rsi, %rax        \nmull %edx              mull %edx              \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073702541865\nTarget                 Rewrite                \n                                              \n.probe_1386:           .probe_1386:           \nmovq %rsi, %rax        movq %rsi, %rax        \nmull %edx              mull %edx              \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -20803,7 +20803,7 @@
   },
   "x86_64:MUL_R64": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709551583\nTarget                 Rewrite                \n                                              \n.probe_1387:           .probe_1387:           \nmovq %rsi, %rax        movq %rsi, %rax        \nmulq %rdx              mulq %rdx              \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709519449\nTarget                 Rewrite                \n                                              \n.probe_1387:           .probe_1387:           \nmovq %rsi, %rax        movq %rsi, %rax        \nmulq %rdx              mulq %rdx              \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -20821,7 +20821,7 @@
   },
   "x86_64:MUL_R8": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709530744\nTarget                 Rewrite                \n                                              \n.probe_1388:           .probe_1388:           \nmovq %rsi, %rax        movq %rsi, %rax        \nmulb %dl               mulb %dl               \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709551491\nTarget                 Rewrite                \n                                              \n.probe_1388:           .probe_1388:           \nmovq %rsi, %rax        movq %rsi, %rax        \nmulb %dl               mulb %dl               \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -20839,7 +20839,7 @@
   },
   "x86_64:MUL_RH": {
    "authors_checker": {
-    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709551488\nTarget                 Rewrite                \n                                              \n.probe_1389:           .probe_1389:           \nmovq %rsi, %rax        movq %rsi, %rax        \nmulb %dh               mulb %dh               \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "6cbdc-dirty\n\nSeeding with 18446744073709551517\nTarget                 Rewrite                \n                                              \n.probe_1389:           .probe_1389:           \nmovq %rsi, %rax        movq %rsi, %rax        \nmulb %dh               mulb %dh               \nsetb 0x10(%rdi)        setb 0x10(%rdi)        \nseto 0x11(%rdi)        seto 0x11(%rdi)        \nmovq %rdx, 0x8(%rdi)   movq %rdx, 0x8(%rdi)   \nretq                   retq                   \n                                              \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -20857,7 +20857,7 @@
   },
   "x86_64:MULPD_XMM_M128:reg-indirect": {
    "authors_checker": {
-    "diagnostic": "604\nTarget                      Rewrite                     \n                                                        \n.probe_1390_reg_indirect:   .probe_1390_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \nmulpd (%rdi), %xmm0         mulpd (%rdi), %xmm0         \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "750\nTarget                      Rewrite                     \n                                                        \n.probe_1390_reg_indirect:   .probe_1390_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \nmulpd (%rdi), %xmm0         mulpd (%rdi), %xmm0         \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -20875,7 +20875,7 @@
   },
   "x86_64:MULPD_XMM_M128:disp": {
    "authors_checker": {
-    "diagnostic": " 18446744073708663892\nTarget                     Rewrite                    \n                                                      \n.probe_1390_disp:          .probe_1390_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nmulpd 0x20(%rdi), %xmm0    mulpd 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073705694263\nTarget                     Rewrite                    \n                                                      \n.probe_1390_disp:          .probe_1390_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nmulpd 0x20(%rdi), %xmm0    mulpd 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -20929,7 +20929,7 @@
   },
   "x86_64:MULPS_XMM_M128:reg-indirect": {
    "authors_checker": {
-    "diagnostic": "569\nTarget                      Rewrite                     \n                                                        \n.probe_1392_reg_indirect:   .probe_1392_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \nmulps (%rdi), %xmm0         mulps (%rdi), %xmm0         \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "456\nTarget                      Rewrite                     \n                                                        \n.probe_1392_reg_indirect:   .probe_1392_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \nmulps (%rdi), %xmm0         mulps (%rdi), %xmm0         \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -20947,7 +20947,7 @@
   },
   "x86_64:MULPS_XMM_M128:disp": {
    "authors_checker": {
-    "diagnostic": " 18446744073709551551\nTarget                     Rewrite                    \n                                                      \n.probe_1392_disp:          .probe_1392_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nmulps 0x20(%rdi), %xmm0    mulps 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709524054\nTarget                     Rewrite                    \n                                                      \n.probe_1392_disp:          .probe_1392_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nmulps 0x20(%rdi), %xmm0    mulps 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -21001,7 +21001,7 @@
   },
   "x86_64:MULSD_XMM_M64:reg-indirect": {
    "authors_checker": {
-    "diagnostic": "609\nTarget                      Rewrite                     \n                                                        \n.probe_1394_reg_indirect:   .probe_1394_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \nmulsd (%rdi), %xmm0         mulsd (%rdi), %xmm0         \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "515\nTarget                      Rewrite                     \n                                                        \n.probe_1394_reg_indirect:   .probe_1394_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \nmulsd (%rdi), %xmm0         mulsd (%rdi), %xmm0         \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -21019,7 +21019,7 @@
   },
   "x86_64:MULSD_XMM_M64:disp": {
    "authors_checker": {
-    "diagnostic": " 18446671944801648710\nTarget                     Rewrite                    \n                                                      \n.probe_1394_disp:          .probe_1394_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nmulsd 0x20(%rdi), %xmm0    mulsd 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073704390404\nTarget                     Rewrite                    \n                                                      \n.probe_1394_disp:          .probe_1394_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nmulsd 0x20(%rdi), %xmm0    mulsd 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -21073,7 +21073,7 @@
   },
   "x86_64:MULSS_XMM_M32:reg-indirect": {
    "authors_checker": {
-    "diagnostic": "609\nTarget                      Rewrite                     \n                                                        \n.probe_1396_reg_indirect:   .probe_1396_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \nmulss (%rdi), %xmm0         mulss (%rdi), %xmm0         \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "125\nTarget                      Rewrite                     \n                                                        \n.probe_1396_reg_indirect:   .probe_1396_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \nmulss (%rdi), %xmm0         mulss (%rdi), %xmm0         \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -21091,7 +21091,7 @@
   },
   "x86_64:MULSS_XMM_M32:disp": {
    "authors_checker": {
-    "diagnostic": " 18446744073709551491\nTarget                     Rewrite                    \n                                                      \n.probe_1396_disp:          .probe_1396_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nmulss 0x20(%rdi), %xmm0    mulss 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744072806803032\nTarget                     Rewrite                    \n                                                      \n.probe_1396_disp:          .probe_1396_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nmulss 0x20(%rdi), %xmm0    mulss 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -26738,7 +26738,7 @@
   },
   "x86_64:PMULDQ_XMM_M128:reg-indirect": {
    "authors_checker": {
-    "diagnostic": "592\nTarget                      Rewrite                     \n                                                        \n.probe_1730_reg_indirect:   .probe_1730_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \npmuldq (%rdi), %xmm0        pmuldq (%rdi), %xmm0        \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "581\nTarget                      Rewrite                     \n                                                        \n.probe_1730_reg_indirect:   .probe_1730_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \npmuldq (%rdi), %xmm0        pmuldq (%rdi), %xmm0        \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -26756,7 +26756,7 @@
   },
   "x86_64:PMULDQ_XMM_M128:disp": {
    "authors_checker": {
-    "diagnostic": " 18446744073709551596\nTarget                     Rewrite                    \n                                                      \n.probe_1730_disp:          .probe_1730_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \npmuldq 0x20(%rdi), %xmm0   pmuldq 0x20(%rdi), %xmm0   \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709551539\nTarget                     Rewrite                    \n                                                      \n.probe_1730_disp:          .probe_1730_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \npmuldq 0x20(%rdi), %xmm0   pmuldq 0x20(%rdi), %xmm0   \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -26810,7 +26810,7 @@
   },
   "x86_64:PMULHW_XMM_M128:reg-indirect": {
    "authors_checker": {
-    "diagnostic": "580\nTarget                      Rewrite                     \n                                                        \n.probe_1742_reg_indirect:   .probe_1742_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \npmulhw (%rdi), %xmm0        pmulhw (%rdi), %xmm0        \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "586\nTarget                      Rewrite                     \n                                                        \n.probe_1742_reg_indirect:   .probe_1742_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \npmulhw (%rdi), %xmm0        pmulhw (%rdi), %xmm0        \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -26828,7 +26828,7 @@
   },
   "x86_64:PMULHW_XMM_M128:disp": {
    "authors_checker": {
-    "diagnostic": " 18446744073709523983\nTarget                     Rewrite                    \n                                                      \n.probe_1742_disp:          .probe_1742_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \npmulhw 0x20(%rdi), %xmm0   pmulhw 0x20(%rdi), %xmm0   \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709519985\nTarget                     Rewrite                    \n                                                      \n.probe_1742_disp:          .probe_1742_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \npmulhw 0x20(%rdi), %xmm0   pmulhw 0x20(%rdi), %xmm0   \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -26882,7 +26882,7 @@
   },
   "x86_64:PMULLD_XMM_M128:reg-indirect": {
    "authors_checker": {
-    "diagnostic": "733\nTarget                      Rewrite                     \n                                                        \n.probe_1744_reg_indirect:   .probe_1744_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \npmulld (%rdi), %xmm0        pmulld (%rdi), %xmm0        \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "565\nTarget                      Rewrite                     \n                                                        \n.probe_1744_reg_indirect:   .probe_1744_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \npmulld (%rdi), %xmm0        pmulld (%rdi), %xmm0        \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -26900,7 +26900,7 @@
   },
   "x86_64:PMULLD_XMM_M128:disp": {
    "authors_checker": {
-    "diagnostic": " 18446744073702943535\nTarget                     Rewrite                    \n                                                      \n.probe_1744_disp:          .probe_1744_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \npmulld 0x20(%rdi), %xmm0   pmulld 0x20(%rdi), %xmm0   \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709522010\nTarget                     Rewrite                    \n                                                      \n.probe_1744_disp:          .probe_1744_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \npmulld 0x20(%rdi), %xmm0   pmulld 0x20(%rdi), %xmm0   \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -26954,7 +26954,7 @@
   },
   "x86_64:PMULLW_XMM_M128:reg-indirect": {
    "authors_checker": {
-    "diagnostic": "218\nTarget                      Rewrite                     \n                                                        \n.probe_1748_reg_indirect:   .probe_1748_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \npmullw (%rdi), %xmm0        pmullw (%rdi), %xmm0        \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "580\nTarget                      Rewrite                     \n                                                        \n.probe_1748_reg_indirect:   .probe_1748_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \npmullw (%rdi), %xmm0        pmullw (%rdi), %xmm0        \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -26972,7 +26972,7 @@
   },
   "x86_64:PMULLW_XMM_M128:disp": {
    "authors_checker": {
-    "diagnostic": " 18446744073709551507\nTarget                     Rewrite                    \n                                                      \n.probe_1748_disp:          .probe_1748_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \npmullw 0x20(%rdi), %xmm0   pmullw 0x20(%rdi), %xmm0   \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709551600\nTarget                     Rewrite                    \n                                                      \n.probe_1748_disp:          .probe_1748_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \npmullw 0x20(%rdi), %xmm0   pmullw 0x20(%rdi), %xmm0   \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -37566,9 +37566,9 @@
   },
   "x86_64:SHLD_R16_R16_CL": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_2357) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -37583,9 +37583,9 @@
   },
   "x86_64:SHLD_R16_R16_IMM8": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_2358) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -37600,9 +37600,9 @@
   },
   "x86_64:SHLD_R32_R32_CL": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_2359) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -37617,9 +37617,9 @@
   },
   "x86_64:SHLD_R32_R32_IMM8": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_2360) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -37634,9 +37634,9 @@
   },
   "x86_64:SHLD_R64_R64_CL": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_2361) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -37651,9 +37651,9 @@
   },
   "x86_64:SHLD_R64_R64_IMM8": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_2362) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -38909,9 +38909,9 @@
   },
   "x86_64:SHRD_R16_R16_CL": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_2400) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -38926,9 +38926,9 @@
   },
   "x86_64:SHRD_R16_R16_IMM8": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_2401) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -38943,9 +38943,9 @@
   },
   "x86_64:SHRD_R32_R32_CL": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_2402) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -38960,9 +38960,9 @@
   },
   "x86_64:SHRD_R32_R32_IMM8": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_2403) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -38977,9 +38977,9 @@
   },
   "x86_64:SHRD_R64_R64_CL": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_2404) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -38994,9 +38994,9 @@
   },
   "x86_64:SHRD_R64_R64_IMM8": {
    "authors_checker": {
-    "diagnostic": "Equivalent: yes",
-    "exit_code": 0,
-    "status": "supported"
+    "diagnostic": "FATAL ERROR: (probe_2405) Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx } but only { %rax %rcx %rsi %rdi %mxcsr::rc[0] } are defined.",
+    "exit_code": 1,
+    "status": "undef_refused"
    },
    "invexalign": {
     "verdict": "EQUIVALENT",
@@ -40881,7 +40881,7 @@
   },
   "x86_64:SUBPD_XMM_M128:reg-indirect": {
    "authors_checker": {
-    "diagnostic": "608\nTarget                      Rewrite                     \n                                                        \n.probe_2477_reg_indirect:   .probe_2477_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \nsubpd (%rdi), %xmm0         subpd (%rdi), %xmm0         \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "606\nTarget                      Rewrite                     \n                                                        \n.probe_2477_reg_indirect:   .probe_2477_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \nsubpd (%rdi), %xmm0         subpd (%rdi), %xmm0         \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -40899,7 +40899,7 @@
   },
   "x86_64:SUBPD_XMM_M128:disp": {
    "authors_checker": {
-    "diagnostic": " 18446744073709537564\nTarget                     Rewrite                    \n                                                      \n.probe_2477_disp:          .probe_2477_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nsubpd 0x20(%rdi), %xmm0    subpd 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709107753\nTarget                     Rewrite                    \n                                                      \n.probe_2477_disp:          .probe_2477_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nsubpd 0x20(%rdi), %xmm0    subpd 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -40953,7 +40953,7 @@
   },
   "x86_64:SUBPS_XMM_M128:reg-indirect": {
    "authors_checker": {
-    "diagnostic": "505\nTarget                      Rewrite                     \n                                                        \n.probe_2479_reg_indirect:   .probe_2479_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \nsubps (%rdi), %xmm0         subps (%rdi), %xmm0         \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "930\nTarget                      Rewrite                     \n                                                        \n.probe_2479_reg_indirect:   .probe_2479_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \nsubps (%rdi), %xmm0         subps (%rdi), %xmm0         \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -40971,7 +40971,7 @@
   },
   "x86_64:SUBPS_XMM_M128:disp": {
    "authors_checker": {
-    "diagnostic": " 18446744073709551496\nTarget                     Rewrite                    \n                                                      \n.probe_2479_disp:          .probe_2479_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nsubps 0x20(%rdi), %xmm0    subps 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709551590\nTarget                     Rewrite                    \n                                                      \n.probe_2479_disp:          .probe_2479_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nsubps 0x20(%rdi), %xmm0    subps 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -41025,7 +41025,7 @@
   },
   "x86_64:SUBSD_XMM_M64:reg-indirect": {
    "authors_checker": {
-    "diagnostic": "489\nTarget                      Rewrite                     \n                                                        \n.probe_2481_reg_indirect:   .probe_2481_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \nsubsd (%rdi), %xmm0         subsd (%rdi), %xmm0         \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "022\nTarget                      Rewrite                     \n                                                        \n.probe_2481_reg_indirect:   .probe_2481_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \nsubsd (%rdi), %xmm0         subsd (%rdi), %xmm0         \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -41043,7 +41043,7 @@
   },
   "x86_64:SUBSD_XMM_M64:disp": {
    "authors_checker": {
-    "diagnostic": " 18446744073709551533\nTarget                     Rewrite                    \n                                                      \n.probe_2481_disp:          .probe_2481_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nsubsd 0x20(%rdi), %xmm0    subsd 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744072050527034\nTarget                     Rewrite                    \n                                                      \n.probe_2481_disp:          .probe_2481_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nsubsd 0x20(%rdi), %xmm0    subsd 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -41097,7 +41097,7 @@
   },
   "x86_64:SUBSS_XMM_M32:reg-indirect": {
    "authors_checker": {
-    "diagnostic": "687\nTarget                      Rewrite                     \n                                                        \n.probe_2483_reg_indirect:   .probe_2483_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \nsubss (%rdi), %xmm0         subss (%rdi), %xmm0         \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": "567\nTarget                      Rewrite                     \n                                                        \n.probe_2483_reg_indirect:   .probe_2483_reg_indirect:   \nmovq %rsi, %rax             movq %rsi, %rax             \nmovdqu 0x40(%rdi), %xmm0    movdqu 0x40(%rdi), %xmm0    \nsubss (%rdi), %xmm0         subss (%rdi), %xmm0         \nmovdqu %xmm0, (%rdi)        movdqu %xmm0, (%rdi)        \nretq                        retq                        \n                                                        \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -41115,7 +41115,7 @@
   },
   "x86_64:SUBSS_XMM_M32:disp": {
    "authors_checker": {
-    "diagnostic": " 18446744073709542451\nTarget                     Rewrite                    \n                                                      \n.probe_2483_disp:          .probe_2483_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nsubss 0x20(%rdi), %xmm0    subss 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
+    "diagnostic": " 18446744073709551556\nTarget                     Rewrite                    \n                                                      \n.probe_2483_disp:          .probe_2483_disp:          \nmovq %rsi, %rax            movq %rsi, %rax            \nmovdqu 0x40(%rdi), %xmm0   movdqu 0x40(%rdi), %xmm0   \nsubss 0x20(%rdi), %xmm0    subss 0x20(%rdi), %xmm0    \nmovdqu %xmm0, (%rdi)       movdqu %xmm0, (%rdi)       \nretq                       retq                       \n                                                      \n[bv] Checking pair: 0 1 2; 0 1 2\nCouldn't take short-circuit option without memory.",
     "exit_code": null,
     "status": "timeout",
     "timeout_seconds": 10
@@ -73263,8 +73263,9 @@
   }
  },
  "authors_checker": {
-  "supported": 3964,
-  "timeout": 326
+  "supported": 3928,
+  "timeout": 326,
+  "undef_refused": 36
  },
  "invexalign": 4290,
  "parity_gaps": []

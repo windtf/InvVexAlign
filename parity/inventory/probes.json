@@ -7723,7 +7723,8 @@
     "orb $0x1, (%rdi)"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "660fbc17",
    "engines": [
@@ -7731,8 +7732,8 @@
     "native"
    ],
    "form": "bsf r16, m16 [66 0fbc]",
-   "stoke_target": "  .text\n  .globl probe_190_reg_indirect\n  .type probe_190_reg_indirect, @function\n.probe_190_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsfw (%rdi), %dx # OPC=bsfw_r16_m16\n  sete 0x13(%rdi)\n  retq\n.size probe_190_reg_indirect, .-probe_190_reg_indirect\n",
-   "stoke_rewrite": "  .text\n  .globl probe_190_reg_indirect\n  .type probe_190_reg_indirect, @function\n.probe_190_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsfw (%rdi), %dx # OPC=bsfw_r16_m16\n  sete 0x13(%rdi)\n  retq\n.size probe_190_reg_indirect, .-probe_190_reg_indirect\n",
+   "stoke_target": "  .text\n  .globl probe_190_reg_indirect\n  .type probe_190_reg_indirect, @function\n.probe_190_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsfw (%rdi), %dx # OPC=bsfw_r16_m16\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_190_reg_indirect, .-probe_190_reg_indirect\n",
+   "stoke_rewrite": "  .text\n  .globl probe_190_reg_indirect\n  .type probe_190_reg_indirect, @function\n.probe_190_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsfw (%rdi), %dx # OPC=bsfw_r16_m16\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_190_reg_indirect, .-probe_190_reg_indirect\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -7745,7 +7746,8 @@
     "orb $0x1, 0x20(%rdi)"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "660fbc5720",
    "engines": [
@@ -7753,8 +7755,8 @@
     "native"
    ],
    "form": "bsf r16, m16 [66 0fbc]",
-   "stoke_target": "  .text\n  .globl probe_190_disp\n  .type probe_190_disp, @function\n.probe_190_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsfw 0x20(%rdi), %dx # OPC=bsfw_r16_m16\n  sete 0x13(%rdi)\n  retq\n.size probe_190_disp, .-probe_190_disp\n",
-   "stoke_rewrite": "  .text\n  .globl probe_190_disp\n  .type probe_190_disp, @function\n.probe_190_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsfw 0x20(%rdi), %dx # OPC=bsfw_r16_m16\n  sete 0x13(%rdi)\n  retq\n.size probe_190_disp, .-probe_190_disp\n",
+   "stoke_target": "  .text\n  .globl probe_190_disp\n  .type probe_190_disp, @function\n.probe_190_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsfw 0x20(%rdi), %dx # OPC=bsfw_r16_m16\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_190_disp, .-probe_190_disp\n",
+   "stoke_rewrite": "  .text\n  .globl probe_190_disp\n  .type probe_190_disp, @function\n.probe_190_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsfw 0x20(%rdi), %dx # OPC=bsfw_r16_m16\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_190_disp, .-probe_190_disp\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -7768,7 +7770,8 @@
     "orb $0x1, (%rdi,%rsi,2)"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "660fbc1477",
    "engines": [
@@ -7776,8 +7779,8 @@
     "native"
    ],
    "form": "bsf r16, m16 [66 0fbc]",
-   "stoke_target": "  .text\n  .globl probe_190_sib\n  .type probe_190_sib, @function\n.probe_190_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsfw (%rdi,%rsi,2), %dx # OPC=bsfw_r16_m16\n  sete 0x13(%rdi)\n  retq\n.size probe_190_sib, .-probe_190_sib\n",
-   "stoke_rewrite": "  .text\n  .globl probe_190_sib\n  .type probe_190_sib, @function\n.probe_190_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsfw (%rdi,%rsi,2), %dx # OPC=bsfw_r16_m16\n  sete 0x13(%rdi)\n  retq\n.size probe_190_sib, .-probe_190_sib\n",
+   "stoke_target": "  .text\n  .globl probe_190_sib\n  .type probe_190_sib, @function\n.probe_190_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsfw (%rdi,%rsi,2), %dx # OPC=bsfw_r16_m16\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_190_sib, .-probe_190_sib\n",
+   "stoke_rewrite": "  .text\n  .globl probe_190_sib\n  .type probe_190_sib, @function\n.probe_190_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsfw (%rdi,%rsi,2), %dx # OPC=bsfw_r16_m16\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_190_sib, .-probe_190_sib\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -7790,7 +7793,8 @@
     "orq $0x1, %rcx"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "660fbcd1",
    "engines": [
@@ -7798,8 +7802,8 @@
     "native"
    ],
    "form": "bsf r16, r16 [66 0fbc]",
-   "stoke_target": "  .text\n  .globl probe_191\n  .type probe_191, @function\n.probe_191:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsfw %cx, %dx # OPC=bsfw_r16_r16\n  sete 0x13(%rdi)\n  retq\n.size probe_191, .-probe_191\n",
-   "stoke_rewrite": "  .text\n  .globl probe_191\n  .type probe_191, @function\n.probe_191:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsfw %cx, %dx # OPC=bsfw_r16_r16\n  sete 0x13(%rdi)\n  retq\n.size probe_191, .-probe_191\n",
+   "stoke_target": "  .text\n  .globl probe_191\n  .type probe_191, @function\n.probe_191:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsfw %cx, %dx # OPC=bsfw_r16_r16\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_191, .-probe_191\n",
+   "stoke_rewrite": "  .text\n  .globl probe_191\n  .type probe_191, @function\n.probe_191:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsfw %cx, %dx # OPC=bsfw_r16_r16\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_191, .-probe_191\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -7812,7 +7816,8 @@
     "orb $0x1, (%rdi)"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "0fbc17",
    "engines": [
@@ -7820,8 +7825,8 @@
     "native"
    ],
    "form": "bsf r32, m32 [0fbc]",
-   "stoke_target": "  .text\n  .globl probe_192_reg_indirect\n  .type probe_192_reg_indirect, @function\n.probe_192_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsfl (%rdi), %edx # OPC=bsfl_r32_m32\n  sete 0x13(%rdi)\n  retq\n.size probe_192_reg_indirect, .-probe_192_reg_indirect\n",
-   "stoke_rewrite": "  .text\n  .globl probe_192_reg_indirect\n  .type probe_192_reg_indirect, @function\n.probe_192_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsfl (%rdi), %edx # OPC=bsfl_r32_m32\n  sete 0x13(%rdi)\n  retq\n.size probe_192_reg_indirect, .-probe_192_reg_indirect\n",
+   "stoke_target": "  .text\n  .globl probe_192_reg_indirect\n  .type probe_192_reg_indirect, @function\n.probe_192_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsfl (%rdi), %edx # OPC=bsfl_r32_m32\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_192_reg_indirect, .-probe_192_reg_indirect\n",
+   "stoke_rewrite": "  .text\n  .globl probe_192_reg_indirect\n  .type probe_192_reg_indirect, @function\n.probe_192_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsfl (%rdi), %edx # OPC=bsfl_r32_m32\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_192_reg_indirect, .-probe_192_reg_indirect\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -7834,7 +7839,8 @@
     "orb $0x1, 0x20(%rdi)"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "0fbc5720",
    "engines": [
@@ -7842,8 +7848,8 @@
     "native"
    ],
    "form": "bsf r32, m32 [0fbc]",
-   "stoke_target": "  .text\n  .globl probe_192_disp\n  .type probe_192_disp, @function\n.probe_192_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsfl 0x20(%rdi), %edx # OPC=bsfl_r32_m32\n  sete 0x13(%rdi)\n  retq\n.size probe_192_disp, .-probe_192_disp\n",
-   "stoke_rewrite": "  .text\n  .globl probe_192_disp\n  .type probe_192_disp, @function\n.probe_192_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsfl 0x20(%rdi), %edx # OPC=bsfl_r32_m32\n  sete 0x13(%rdi)\n  retq\n.size probe_192_disp, .-probe_192_disp\n",
+   "stoke_target": "  .text\n  .globl probe_192_disp\n  .type probe_192_disp, @function\n.probe_192_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsfl 0x20(%rdi), %edx # OPC=bsfl_r32_m32\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_192_disp, .-probe_192_disp\n",
+   "stoke_rewrite": "  .text\n  .globl probe_192_disp\n  .type probe_192_disp, @function\n.probe_192_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsfl 0x20(%rdi), %edx # OPC=bsfl_r32_m32\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_192_disp, .-probe_192_disp\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -7857,7 +7863,8 @@
     "orb $0x1, (%rdi,%rsi,2)"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "0fbc1477",
    "engines": [
@@ -7865,8 +7872,8 @@
     "native"
    ],
    "form": "bsf r32, m32 [0fbc]",
-   "stoke_target": "  .text\n  .globl probe_192_sib\n  .type probe_192_sib, @function\n.probe_192_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsfl (%rdi,%rsi,2), %edx # OPC=bsfl_r32_m32\n  sete 0x13(%rdi)\n  retq\n.size probe_192_sib, .-probe_192_sib\n",
-   "stoke_rewrite": "  .text\n  .globl probe_192_sib\n  .type probe_192_sib, @function\n.probe_192_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsfl (%rdi,%rsi,2), %edx # OPC=bsfl_r32_m32\n  sete 0x13(%rdi)\n  retq\n.size probe_192_sib, .-probe_192_sib\n",
+   "stoke_target": "  .text\n  .globl probe_192_sib\n  .type probe_192_sib, @function\n.probe_192_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsfl (%rdi,%rsi,2), %edx # OPC=bsfl_r32_m32\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_192_sib, .-probe_192_sib\n",
+   "stoke_rewrite": "  .text\n  .globl probe_192_sib\n  .type probe_192_sib, @function\n.probe_192_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsfl (%rdi,%rsi,2), %edx # OPC=bsfl_r32_m32\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_192_sib, .-probe_192_sib\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -7879,7 +7886,8 @@
     "orq $0x1, %rcx"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "0fbcd1",
    "engines": [
@@ -7887,8 +7895,8 @@
     "native"
    ],
    "form": "bsf r32, r32 [0fbc]",
-   "stoke_target": "  .text\n  .globl probe_193\n  .type probe_193, @function\n.probe_193:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsfl %ecx, %edx # OPC=bsfl_r32_r32\n  sete 0x13(%rdi)\n  retq\n.size probe_193, .-probe_193\n",
-   "stoke_rewrite": "  .text\n  .globl probe_193\n  .type probe_193, @function\n.probe_193:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsfl %ecx, %edx # OPC=bsfl_r32_r32\n  sete 0x13(%rdi)\n  retq\n.size probe_193, .-probe_193\n",
+   "stoke_target": "  .text\n  .globl probe_193\n  .type probe_193, @function\n.probe_193:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsfl %ecx, %edx # OPC=bsfl_r32_r32\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_193, .-probe_193\n",
+   "stoke_rewrite": "  .text\n  .globl probe_193\n  .type probe_193, @function\n.probe_193:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsfl %ecx, %edx # OPC=bsfl_r32_r32\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_193, .-probe_193\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -7901,7 +7909,8 @@
     "orb $0x1, (%rdi)"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "480fbc17",
    "engines": [
@@ -7909,8 +7918,8 @@
     "native"
    ],
    "form": "bsf r64, m64 [0fbc]",
-   "stoke_target": "  .text\n  .globl probe_194_reg_indirect\n  .type probe_194_reg_indirect, @function\n.probe_194_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsfq (%rdi), %rdx # OPC=bsfq_r64_m64\n  sete 0x13(%rdi)\n  retq\n.size probe_194_reg_indirect, .-probe_194_reg_indirect\n",
-   "stoke_rewrite": "  .text\n  .globl probe_194_reg_indirect\n  .type probe_194_reg_indirect, @function\n.probe_194_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsfq (%rdi), %rdx # OPC=bsfq_r64_m64\n  sete 0x13(%rdi)\n  retq\n.size probe_194_reg_indirect, .-probe_194_reg_indirect\n",
+   "stoke_target": "  .text\n  .globl probe_194_reg_indirect\n  .type probe_194_reg_indirect, @function\n.probe_194_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsfq (%rdi), %rdx # OPC=bsfq_r64_m64\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_194_reg_indirect, .-probe_194_reg_indirect\n",
+   "stoke_rewrite": "  .text\n  .globl probe_194_reg_indirect\n  .type probe_194_reg_indirect, @function\n.probe_194_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsfq (%rdi), %rdx # OPC=bsfq_r64_m64\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_194_reg_indirect, .-probe_194_reg_indirect\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -7923,7 +7932,8 @@
     "orb $0x1, 0x20(%rdi)"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "480fbc5720",
    "engines": [
@@ -7931,8 +7941,8 @@
     "native"
    ],
    "form": "bsf r64, m64 [0fbc]",
-   "stoke_target": "  .text\n  .globl probe_194_disp\n  .type probe_194_disp, @function\n.probe_194_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsfq 0x20(%rdi), %rdx # OPC=bsfq_r64_m64\n  sete 0x13(%rdi)\n  retq\n.size probe_194_disp, .-probe_194_disp\n",
-   "stoke_rewrite": "  .text\n  .globl probe_194_disp\n  .type probe_194_disp, @function\n.probe_194_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsfq 0x20(%rdi), %rdx # OPC=bsfq_r64_m64\n  sete 0x13(%rdi)\n  retq\n.size probe_194_disp, .-probe_194_disp\n",
+   "stoke_target": "  .text\n  .globl probe_194_disp\n  .type probe_194_disp, @function\n.probe_194_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsfq 0x20(%rdi), %rdx # OPC=bsfq_r64_m64\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_194_disp, .-probe_194_disp\n",
+   "stoke_rewrite": "  .text\n  .globl probe_194_disp\n  .type probe_194_disp, @function\n.probe_194_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsfq 0x20(%rdi), %rdx # OPC=bsfq_r64_m64\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_194_disp, .-probe_194_disp\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -7946,7 +7956,8 @@
     "orb $0x1, (%rdi,%rsi,2)"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "480fbc1477",
    "engines": [
@@ -7954,8 +7965,8 @@
     "native"
    ],
    "form": "bsf r64, m64 [0fbc]",
-   "stoke_target": "  .text\n  .globl probe_194_sib\n  .type probe_194_sib, @function\n.probe_194_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsfq (%rdi,%rsi,2), %rdx # OPC=bsfq_r64_m64\n  sete 0x13(%rdi)\n  retq\n.size probe_194_sib, .-probe_194_sib\n",
-   "stoke_rewrite": "  .text\n  .globl probe_194_sib\n  .type probe_194_sib, @function\n.probe_194_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsfq (%rdi,%rsi,2), %rdx # OPC=bsfq_r64_m64\n  sete 0x13(%rdi)\n  retq\n.size probe_194_sib, .-probe_194_sib\n",
+   "stoke_target": "  .text\n  .globl probe_194_sib\n  .type probe_194_sib, @function\n.probe_194_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsfq (%rdi,%rsi,2), %rdx # OPC=bsfq_r64_m64\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_194_sib, .-probe_194_sib\n",
+   "stoke_rewrite": "  .text\n  .globl probe_194_sib\n  .type probe_194_sib, @function\n.probe_194_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsfq (%rdi,%rsi,2), %rdx # OPC=bsfq_r64_m64\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_194_sib, .-probe_194_sib\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -7968,7 +7979,8 @@
     "orq $0x1, %rcx"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "480fbcd1",
    "engines": [
@@ -7976,8 +7988,8 @@
     "native"
    ],
    "form": "bsf r64, r64 [0fbc]",
-   "stoke_target": "  .text\n  .globl probe_195\n  .type probe_195, @function\n.probe_195:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsfq %rcx, %rdx # OPC=bsfq_r64_r64\n  sete 0x13(%rdi)\n  retq\n.size probe_195, .-probe_195\n",
-   "stoke_rewrite": "  .text\n  .globl probe_195\n  .type probe_195, @function\n.probe_195:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsfq %rcx, %rdx # OPC=bsfq_r64_r64\n  sete 0x13(%rdi)\n  retq\n.size probe_195, .-probe_195\n",
+   "stoke_target": "  .text\n  .globl probe_195\n  .type probe_195, @function\n.probe_195:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsfq %rcx, %rdx # OPC=bsfq_r64_r64\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_195, .-probe_195\n",
+   "stoke_rewrite": "  .text\n  .globl probe_195\n  .type probe_195, @function\n.probe_195:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsfq %rcx, %rdx # OPC=bsfq_r64_r64\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_195, .-probe_195\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -7990,7 +8002,8 @@
     "orb $0x1, (%rdi)"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "660fbd17",
    "engines": [
@@ -7998,8 +8011,8 @@
     "native"
    ],
    "form": "bsr r16, m16 [66 0fbd]",
-   "stoke_target": "  .text\n  .globl probe_196_reg_indirect\n  .type probe_196_reg_indirect, @function\n.probe_196_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsrw (%rdi), %dx # OPC=bsrw_r16_m16\n  sete 0x13(%rdi)\n  retq\n.size probe_196_reg_indirect, .-probe_196_reg_indirect\n",
-   "stoke_rewrite": "  .text\n  .globl probe_196_reg_indirect\n  .type probe_196_reg_indirect, @function\n.probe_196_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsrw (%rdi), %dx # OPC=bsrw_r16_m16\n  sete 0x13(%rdi)\n  retq\n.size probe_196_reg_indirect, .-probe_196_reg_indirect\n",
+   "stoke_target": "  .text\n  .globl probe_196_reg_indirect\n  .type probe_196_reg_indirect, @function\n.probe_196_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsrw (%rdi), %dx # OPC=bsrw_r16_m16\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_196_reg_indirect, .-probe_196_reg_indirect\n",
+   "stoke_rewrite": "  .text\n  .globl probe_196_reg_indirect\n  .type probe_196_reg_indirect, @function\n.probe_196_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsrw (%rdi), %dx # OPC=bsrw_r16_m16\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_196_reg_indirect, .-probe_196_reg_indirect\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -8012,7 +8025,8 @@
     "orb $0x1, 0x20(%rdi)"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "660fbd5720",
    "engines": [
@@ -8020,8 +8034,8 @@
     "native"
    ],
    "form": "bsr r16, m16 [66 0fbd]",
-   "stoke_target": "  .text\n  .globl probe_196_disp\n  .type probe_196_disp, @function\n.probe_196_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsrw 0x20(%rdi), %dx # OPC=bsrw_r16_m16\n  sete 0x13(%rdi)\n  retq\n.size probe_196_disp, .-probe_196_disp\n",
-   "stoke_rewrite": "  .text\n  .globl probe_196_disp\n  .type probe_196_disp, @function\n.probe_196_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsrw 0x20(%rdi), %dx # OPC=bsrw_r16_m16\n  sete 0x13(%rdi)\n  retq\n.size probe_196_disp, .-probe_196_disp\n",
+   "stoke_target": "  .text\n  .globl probe_196_disp\n  .type probe_196_disp, @function\n.probe_196_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsrw 0x20(%rdi), %dx # OPC=bsrw_r16_m16\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_196_disp, .-probe_196_disp\n",
+   "stoke_rewrite": "  .text\n  .globl probe_196_disp\n  .type probe_196_disp, @function\n.probe_196_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsrw 0x20(%rdi), %dx # OPC=bsrw_r16_m16\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_196_disp, .-probe_196_disp\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -8035,7 +8049,8 @@
     "orb $0x1, (%rdi,%rsi,2)"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "660fbd1477",
    "engines": [
@@ -8043,8 +8058,8 @@
     "native"
    ],
    "form": "bsr r16, m16 [66 0fbd]",
-   "stoke_target": "  .text\n  .globl probe_196_sib\n  .type probe_196_sib, @function\n.probe_196_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsrw (%rdi,%rsi,2), %dx # OPC=bsrw_r16_m16\n  sete 0x13(%rdi)\n  retq\n.size probe_196_sib, .-probe_196_sib\n",
-   "stoke_rewrite": "  .text\n  .globl probe_196_sib\n  .type probe_196_sib, @function\n.probe_196_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsrw (%rdi,%rsi,2), %dx # OPC=bsrw_r16_m16\n  sete 0x13(%rdi)\n  retq\n.size probe_196_sib, .-probe_196_sib\n",
+   "stoke_target": "  .text\n  .globl probe_196_sib\n  .type probe_196_sib, @function\n.probe_196_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsrw (%rdi,%rsi,2), %dx # OPC=bsrw_r16_m16\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_196_sib, .-probe_196_sib\n",
+   "stoke_rewrite": "  .text\n  .globl probe_196_sib\n  .type probe_196_sib, @function\n.probe_196_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsrw (%rdi,%rsi,2), %dx # OPC=bsrw_r16_m16\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_196_sib, .-probe_196_sib\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -8057,7 +8072,8 @@
     "orq $0x1, %rcx"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "660fbdd1",
    "engines": [
@@ -8065,8 +8081,8 @@
     "native"
    ],
    "form": "bsr r16, r16 [66 0fbd]",
-   "stoke_target": "  .text\n  .globl probe_197\n  .type probe_197, @function\n.probe_197:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsrw %cx, %dx # OPC=bsrw_r16_r16\n  sete 0x13(%rdi)\n  retq\n.size probe_197, .-probe_197\n",
-   "stoke_rewrite": "  .text\n  .globl probe_197\n  .type probe_197, @function\n.probe_197:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsrw %cx, %dx # OPC=bsrw_r16_r16\n  sete 0x13(%rdi)\n  retq\n.size probe_197, .-probe_197\n",
+   "stoke_target": "  .text\n  .globl probe_197\n  .type probe_197, @function\n.probe_197:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsrw %cx, %dx # OPC=bsrw_r16_r16\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_197, .-probe_197\n",
+   "stoke_rewrite": "  .text\n  .globl probe_197\n  .type probe_197, @function\n.probe_197:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsrw %cx, %dx # OPC=bsrw_r16_r16\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_197, .-probe_197\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -8079,7 +8095,8 @@
     "orb $0x1, (%rdi)"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "0fbd17",
    "engines": [
@@ -8087,8 +8104,8 @@
     "native"
    ],
    "form": "bsr r32, m32 [0fbd]",
-   "stoke_target": "  .text\n  .globl probe_198_reg_indirect\n  .type probe_198_reg_indirect, @function\n.probe_198_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsrl (%rdi), %edx # OPC=bsrl_r32_m32\n  sete 0x13(%rdi)\n  retq\n.size probe_198_reg_indirect, .-probe_198_reg_indirect\n",
-   "stoke_rewrite": "  .text\n  .globl probe_198_reg_indirect\n  .type probe_198_reg_indirect, @function\n.probe_198_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsrl (%rdi), %edx # OPC=bsrl_r32_m32\n  sete 0x13(%rdi)\n  retq\n.size probe_198_reg_indirect, .-probe_198_reg_indirect\n",
+   "stoke_target": "  .text\n  .globl probe_198_reg_indirect\n  .type probe_198_reg_indirect, @function\n.probe_198_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsrl (%rdi), %edx # OPC=bsrl_r32_m32\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_198_reg_indirect, .-probe_198_reg_indirect\n",
+   "stoke_rewrite": "  .text\n  .globl probe_198_reg_indirect\n  .type probe_198_reg_indirect, @function\n.probe_198_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsrl (%rdi), %edx # OPC=bsrl_r32_m32\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_198_reg_indirect, .-probe_198_reg_indirect\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -8101,7 +8118,8 @@
     "orb $0x1, 0x20(%rdi)"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "0fbd5720",
    "engines": [
@@ -8109,8 +8127,8 @@
     "native"
    ],
    "form": "bsr r32, m32 [0fbd]",
-   "stoke_target": "  .text\n  .globl probe_198_disp\n  .type probe_198_disp, @function\n.probe_198_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsrl 0x20(%rdi), %edx # OPC=bsrl_r32_m32\n  sete 0x13(%rdi)\n  retq\n.size probe_198_disp, .-probe_198_disp\n",
-   "stoke_rewrite": "  .text\n  .globl probe_198_disp\n  .type probe_198_disp, @function\n.probe_198_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsrl 0x20(%rdi), %edx # OPC=bsrl_r32_m32\n  sete 0x13(%rdi)\n  retq\n.size probe_198_disp, .-probe_198_disp\n",
+   "stoke_target": "  .text\n  .globl probe_198_disp\n  .type probe_198_disp, @function\n.probe_198_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsrl 0x20(%rdi), %edx # OPC=bsrl_r32_m32\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_198_disp, .-probe_198_disp\n",
+   "stoke_rewrite": "  .text\n  .globl probe_198_disp\n  .type probe_198_disp, @function\n.probe_198_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsrl 0x20(%rdi), %edx # OPC=bsrl_r32_m32\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_198_disp, .-probe_198_disp\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -8124,7 +8142,8 @@
     "orb $0x1, (%rdi,%rsi,2)"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "0fbd1477",
    "engines": [
@@ -8132,8 +8151,8 @@
     "native"
    ],
    "form": "bsr r32, m32 [0fbd]",
-   "stoke_target": "  .text\n  .globl probe_198_sib\n  .type probe_198_sib, @function\n.probe_198_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsrl (%rdi,%rsi,2), %edx # OPC=bsrl_r32_m32\n  sete 0x13(%rdi)\n  retq\n.size probe_198_sib, .-probe_198_sib\n",
-   "stoke_rewrite": "  .text\n  .globl probe_198_sib\n  .type probe_198_sib, @function\n.probe_198_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsrl (%rdi,%rsi,2), %edx # OPC=bsrl_r32_m32\n  sete 0x13(%rdi)\n  retq\n.size probe_198_sib, .-probe_198_sib\n",
+   "stoke_target": "  .text\n  .globl probe_198_sib\n  .type probe_198_sib, @function\n.probe_198_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsrl (%rdi,%rsi,2), %edx # OPC=bsrl_r32_m32\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_198_sib, .-probe_198_sib\n",
+   "stoke_rewrite": "  .text\n  .globl probe_198_sib\n  .type probe_198_sib, @function\n.probe_198_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsrl (%rdi,%rsi,2), %edx # OPC=bsrl_r32_m32\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_198_sib, .-probe_198_sib\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -8146,7 +8165,8 @@
     "orq $0x1, %rcx"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "0fbdd1",
    "engines": [
@@ -8154,8 +8174,8 @@
     "native"
    ],
    "form": "bsr r32, r32 [0fbd]",
-   "stoke_target": "  .text\n  .globl probe_199\n  .type probe_199, @function\n.probe_199:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsrl %ecx, %edx # OPC=bsrl_r32_r32\n  sete 0x13(%rdi)\n  retq\n.size probe_199, .-probe_199\n",
-   "stoke_rewrite": "  .text\n  .globl probe_199\n  .type probe_199, @function\n.probe_199:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsrl %ecx, %edx # OPC=bsrl_r32_r32\n  sete 0x13(%rdi)\n  retq\n.size probe_199, .-probe_199\n",
+   "stoke_target": "  .text\n  .globl probe_199\n  .type probe_199, @function\n.probe_199:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsrl %ecx, %edx # OPC=bsrl_r32_r32\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_199, .-probe_199\n",
+   "stoke_rewrite": "  .text\n  .globl probe_199\n  .type probe_199, @function\n.probe_199:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsrl %ecx, %edx # OPC=bsrl_r32_r32\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_199, .-probe_199\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -8168,7 +8188,8 @@
     "orb $0x1, (%rdi)"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "480fbd17",
    "engines": [
@@ -8176,8 +8197,8 @@
     "native"
    ],
    "form": "bsr r64, m64 [0fbd]",
-   "stoke_target": "  .text\n  .globl probe_200_reg_indirect\n  .type probe_200_reg_indirect, @function\n.probe_200_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsrq (%rdi), %rdx # OPC=bsrq_r64_m64\n  sete 0x13(%rdi)\n  retq\n.size probe_200_reg_indirect, .-probe_200_reg_indirect\n",
-   "stoke_rewrite": "  .text\n  .globl probe_200_reg_indirect\n  .type probe_200_reg_indirect, @function\n.probe_200_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsrq (%rdi), %rdx # OPC=bsrq_r64_m64\n  sete 0x13(%rdi)\n  retq\n.size probe_200_reg_indirect, .-probe_200_reg_indirect\n",
+   "stoke_target": "  .text\n  .globl probe_200_reg_indirect\n  .type probe_200_reg_indirect, @function\n.probe_200_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsrq (%rdi), %rdx # OPC=bsrq_r64_m64\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_200_reg_indirect, .-probe_200_reg_indirect\n",
+   "stoke_rewrite": "  .text\n  .globl probe_200_reg_indirect\n  .type probe_200_reg_indirect, @function\n.probe_200_reg_indirect:\n  movq %rsi, %rax\n  orb $0x1, (%rdi)\n  bsrq (%rdi), %rdx # OPC=bsrq_r64_m64\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_200_reg_indirect, .-probe_200_reg_indirect\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -8190,7 +8211,8 @@
     "orb $0x1, 0x20(%rdi)"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "480fbd5720",
    "engines": [
@@ -8198,8 +8220,8 @@
     "native"
    ],
    "form": "bsr r64, m64 [0fbd]",
-   "stoke_target": "  .text\n  .globl probe_200_disp\n  .type probe_200_disp, @function\n.probe_200_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsrq 0x20(%rdi), %rdx # OPC=bsrq_r64_m64\n  sete 0x13(%rdi)\n  retq\n.size probe_200_disp, .-probe_200_disp\n",
-   "stoke_rewrite": "  .text\n  .globl probe_200_disp\n  .type probe_200_disp, @function\n.probe_200_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsrq 0x20(%rdi), %rdx # OPC=bsrq_r64_m64\n  sete 0x13(%rdi)\n  retq\n.size probe_200_disp, .-probe_200_disp\n",
+   "stoke_target": "  .text\n  .globl probe_200_disp\n  .type probe_200_disp, @function\n.probe_200_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsrq 0x20(%rdi), %rdx # OPC=bsrq_r64_m64\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_200_disp, .-probe_200_disp\n",
+   "stoke_rewrite": "  .text\n  .globl probe_200_disp\n  .type probe_200_disp, @function\n.probe_200_disp:\n  movq %rsi, %rax\n  orb $0x1, 0x20(%rdi)\n  bsrq 0x20(%rdi), %rdx # OPC=bsrq_r64_m64\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_200_disp, .-probe_200_disp\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -8213,7 +8235,8 @@
     "orb $0x1, (%rdi,%rsi,2)"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "480fbd1477",
    "engines": [
@@ -8221,8 +8244,8 @@
     "native"
    ],
    "form": "bsr r64, m64 [0fbd]",
-   "stoke_target": "  .text\n  .globl probe_200_sib\n  .type probe_200_sib, @function\n.probe_200_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsrq (%rdi,%rsi,2), %rdx # OPC=bsrq_r64_m64\n  sete 0x13(%rdi)\n  retq\n.size probe_200_sib, .-probe_200_sib\n",
-   "stoke_rewrite": "  .text\n  .globl probe_200_sib\n  .type probe_200_sib, @function\n.probe_200_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsrq (%rdi,%rsi,2), %rdx # OPC=bsrq_r64_m64\n  sete 0x13(%rdi)\n  retq\n.size probe_200_sib, .-probe_200_sib\n",
+   "stoke_target": "  .text\n  .globl probe_200_sib\n  .type probe_200_sib, @function\n.probe_200_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsrq (%rdi,%rsi,2), %rdx # OPC=bsrq_r64_m64\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_200_sib, .-probe_200_sib\n",
+   "stoke_rewrite": "  .text\n  .globl probe_200_sib\n  .type probe_200_sib, @function\n.probe_200_sib:\n  movq %rsi, %rax\n  movl $0x10, %esi\n  orb $0x1, (%rdi,%rsi,2)\n  bsrq (%rdi,%rsi,2), %rdx # OPC=bsrq_r64_m64\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_200_sib, .-probe_200_sib\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -8235,7 +8258,8 @@
     "orq $0x1, %rcx"
    ],
    "after": [
-    "sete 0x13(%rdi)"
+    "sete 0x13(%rdi)",
+    "movq %rdx, %rax"
    ],
    "target": "480fbdd1",
    "engines": [
@@ -8243,8 +8267,8 @@
     "native"
    ],
    "form": "bsr r64, r64 [0fbd]",
-   "stoke_target": "  .text\n  .globl probe_201\n  .type probe_201, @function\n.probe_201:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsrq %rcx, %rdx # OPC=bsrq_r64_r64\n  sete 0x13(%rdi)\n  retq\n.size probe_201, .-probe_201\n",
-   "stoke_rewrite": "  .text\n  .globl probe_201\n  .type probe_201, @function\n.probe_201:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsrq %rcx, %rdx # OPC=bsrq_r64_r64\n  sete 0x13(%rdi)\n  retq\n.size probe_201, .-probe_201\n",
+   "stoke_target": "  .text\n  .globl probe_201\n  .type probe_201, @function\n.probe_201:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsrq %rcx, %rdx # OPC=bsrq_r64_r64\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_201, .-probe_201\n",
+   "stoke_rewrite": "  .text\n  .globl probe_201\n  .type probe_201, @function\n.probe_201:\n  movq %rsi, %rax\n  orq $0x1, %rcx\n  bsrq %rcx, %rdx # OPC=bsrq_r64_r64\n  sete 0x13(%rdi)\n  movq %rdx, %rax\n  retq\n.size probe_201, .-probe_201\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": true
@@ -50399,15 +50423,17 @@
     "andl $0x7, %ecx",
     "cmpq %rcx, %rdx"
    ],
-   "after": [],
+   "after": [
+    "movq %rdx, %rax"
+   ],
    "target": "660fa5ca",
    "engines": [
     "unicorn",
     "native"
    ],
    "form": "shld r16, r16, r8 [66 0fa5]",
-   "stoke_target": "  .text\n  .globl probe_2357\n  .type probe_2357, @function\n.probe_2357:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shldw %cl, %cx, %dx # OPC=shldw_r16_r16_cl\n  retq\n.size probe_2357, .-probe_2357\n",
-   "stoke_rewrite": "  .text\n  .globl probe_2357\n  .type probe_2357, @function\n.probe_2357:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shldw %cl, %cx, %dx # OPC=shldw_r16_r16_cl\n  retq\n.size probe_2357, .-probe_2357\n",
+   "stoke_target": "  .text\n  .globl probe_2357\n  .type probe_2357, @function\n.probe_2357:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shldw %cl, %cx, %dx # OPC=shldw_r16_r16_cl\n  movq %rdx, %rax\n  retq\n.size probe_2357, .-probe_2357\n",
+   "stoke_rewrite": "  .text\n  .globl probe_2357\n  .type probe_2357, @function\n.probe_2357:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shldw %cl, %cx, %dx # OPC=shldw_r16_r16_cl\n  movq %rdx, %rax\n  retq\n.size probe_2357, .-probe_2357\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": false
@@ -50418,15 +50444,17 @@
    "before": [
     "movq %rsi, %rax"
    ],
-   "after": [],
+   "after": [
+    "movq %rdx, %rax"
+   ],
    "target": "660fa4ca05",
    "engines": [
     "unicorn",
     "native"
    ],
    "form": "shld r16, r16, i [66 0fa4]",
-   "stoke_target": "  .text\n  .globl probe_2358\n  .type probe_2358, @function\n.probe_2358:\n  movq %rsi, %rax\n  shldw $0x5, %cx, %dx # OPC=shldw_r16_r16_imm8\n  retq\n.size probe_2358, .-probe_2358\n",
-   "stoke_rewrite": "  .text\n  .globl probe_2358\n  .type probe_2358, @function\n.probe_2358:\n  movq %rsi, %rax\n  shldw $0x5, %cx, %dx # OPC=shldw_r16_r16_imm8\n  retq\n.size probe_2358, .-probe_2358\n",
+   "stoke_target": "  .text\n  .globl probe_2358\n  .type probe_2358, @function\n.probe_2358:\n  movq %rsi, %rax\n  shldw $0x5, %cx, %dx # OPC=shldw_r16_r16_imm8\n  movq %rdx, %rax\n  retq\n.size probe_2358, .-probe_2358\n",
+   "stoke_rewrite": "  .text\n  .globl probe_2358\n  .type probe_2358, @function\n.probe_2358:\n  movq %rsi, %rax\n  shldw $0x5, %cx, %dx # OPC=shldw_r16_r16_imm8\n  movq %rdx, %rax\n  retq\n.size probe_2358, .-probe_2358\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": false
@@ -50439,15 +50467,17 @@
     "andl $0x7, %ecx",
     "cmpq %rcx, %rdx"
    ],
-   "after": [],
+   "after": [
+    "movq %rdx, %rax"
+   ],
    "target": "0fa5ca",
    "engines": [
     "unicorn",
     "native"
    ],
    "form": "shld r32, r32, r8 [0fa5]",
-   "stoke_target": "  .text\n  .globl probe_2359\n  .type probe_2359, @function\n.probe_2359:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shldl %cl, %ecx, %edx # OPC=shldl_r32_r32_cl\n  retq\n.size probe_2359, .-probe_2359\n",
-   "stoke_rewrite": "  .text\n  .globl probe_2359\n  .type probe_2359, @function\n.probe_2359:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shldl %cl, %ecx, %edx # OPC=shldl_r32_r32_cl\n  retq\n.size probe_2359, .-probe_2359\n",
+   "stoke_target": "  .text\n  .globl probe_2359\n  .type probe_2359, @function\n.probe_2359:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shldl %cl, %ecx, %edx # OPC=shldl_r32_r32_cl\n  movq %rdx, %rax\n  retq\n.size probe_2359, .-probe_2359\n",
+   "stoke_rewrite": "  .text\n  .globl probe_2359\n  .type probe_2359, @function\n.probe_2359:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shldl %cl, %ecx, %edx # OPC=shldl_r32_r32_cl\n  movq %rdx, %rax\n  retq\n.size probe_2359, .-probe_2359\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": false
@@ -50458,15 +50488,17 @@
    "before": [
     "movq %rsi, %rax"
    ],
-   "after": [],
+   "after": [
+    "movq %rdx, %rax"
+   ],
    "target": "0fa4ca05",
    "engines": [
     "unicorn",
     "native"
    ],
    "form": "shld r32, r32, i [0fa4]",
-   "stoke_target": "  .text\n  .globl probe_2360\n  .type probe_2360, @function\n.probe_2360:\n  movq %rsi, %rax\n  shldl $0x5, %ecx, %edx # OPC=shldl_r32_r32_imm8\n  retq\n.size probe_2360, .-probe_2360\n",
-   "stoke_rewrite": "  .text\n  .globl probe_2360\n  .type probe_2360, @function\n.probe_2360:\n  movq %rsi, %rax\n  shldl $0x5, %ecx, %edx # OPC=shldl_r32_r32_imm8\n  retq\n.size probe_2360, .-probe_2360\n",
+   "stoke_target": "  .text\n  .globl probe_2360\n  .type probe_2360, @function\n.probe_2360:\n  movq %rsi, %rax\n  shldl $0x5, %ecx, %edx # OPC=shldl_r32_r32_imm8\n  movq %rdx, %rax\n  retq\n.size probe_2360, .-probe_2360\n",
+   "stoke_rewrite": "  .text\n  .globl probe_2360\n  .type probe_2360, @function\n.probe_2360:\n  movq %rsi, %rax\n  shldl $0x5, %ecx, %edx # OPC=shldl_r32_r32_imm8\n  movq %rdx, %rax\n  retq\n.size probe_2360, .-probe_2360\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": false
@@ -50479,15 +50511,17 @@
     "andl $0x7, %ecx",
     "cmpq %rcx, %rdx"
    ],
-   "after": [],
+   "after": [
+    "movq %rdx, %rax"
+   ],
    "target": "480fa5ca",
    "engines": [
     "unicorn",
     "native"
    ],
    "form": "shld r64, r64, r8 [0fa5]",
-   "stoke_target": "  .text\n  .globl probe_2361\n  .type probe_2361, @function\n.probe_2361:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shldq %cl, %rcx, %rdx # OPC=shldq_r64_r64_cl\n  retq\n.size probe_2361, .-probe_2361\n",
-   "stoke_rewrite": "  .text\n  .globl probe_2361\n  .type probe_2361, @function\n.probe_2361:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shldq %cl, %rcx, %rdx # OPC=shldq_r64_r64_cl\n  retq\n.size probe_2361, .-probe_2361\n",
+   "stoke_target": "  .text\n  .globl probe_2361\n  .type probe_2361, @function\n.probe_2361:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shldq %cl, %rcx, %rdx # OPC=shldq_r64_r64_cl\n  movq %rdx, %rax\n  retq\n.size probe_2361, .-probe_2361\n",
+   "stoke_rewrite": "  .text\n  .globl probe_2361\n  .type probe_2361, @function\n.probe_2361:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shldq %cl, %rcx, %rdx # OPC=shldq_r64_r64_cl\n  movq %rdx, %rax\n  retq\n.size probe_2361, .-probe_2361\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": false
@@ -50498,15 +50532,17 @@
    "before": [
     "movq %rsi, %rax"
    ],
-   "after": [],
+   "after": [
+    "movq %rdx, %rax"
+   ],
    "target": "480fa4ca05",
    "engines": [
     "unicorn",
     "native"
    ],
    "form": "shld r64, r64, i [0fa4]",
-   "stoke_target": "  .text\n  .globl probe_2362\n  .type probe_2362, @function\n.probe_2362:\n  movq %rsi, %rax\n  shldq $0x5, %rcx, %rdx # OPC=shldq_r64_r64_imm8\n  retq\n.size probe_2362, .-probe_2362\n",
-   "stoke_rewrite": "  .text\n  .globl probe_2362\n  .type probe_2362, @function\n.probe_2362:\n  movq %rsi, %rax\n  shldq $0x5, %rcx, %rdx # OPC=shldq_r64_r64_imm8\n  retq\n.size probe_2362, .-probe_2362\n",
+   "stoke_target": "  .text\n  .globl probe_2362\n  .type probe_2362, @function\n.probe_2362:\n  movq %rsi, %rax\n  shldq $0x5, %rcx, %rdx # OPC=shldq_r64_r64_imm8\n  movq %rdx, %rax\n  retq\n.size probe_2362, .-probe_2362\n",
+   "stoke_rewrite": "  .text\n  .globl probe_2362\n  .type probe_2362, @function\n.probe_2362:\n  movq %rsi, %rax\n  shldq $0x5, %rcx, %rdx # OPC=shldq_r64_r64_imm8\n  movq %rdx, %rax\n  retq\n.size probe_2362, .-probe_2362\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": false
@@ -52078,15 +52114,17 @@
     "andl $0x7, %ecx",
     "cmpq %rcx, %rdx"
    ],
-   "after": [],
+   "after": [
+    "movq %rdx, %rax"
+   ],
    "target": "660fadca",
    "engines": [
     "unicorn",
     "native"
    ],
    "form": "shrd r16, r16, r8 [66 0fad]",
-   "stoke_target": "  .text\n  .globl probe_2400\n  .type probe_2400, @function\n.probe_2400:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shrdw %cl, %cx, %dx # OPC=shrdw_r16_r16_cl\n  retq\n.size probe_2400, .-probe_2400\n",
-   "stoke_rewrite": "  .text\n  .globl probe_2400\n  .type probe_2400, @function\n.probe_2400:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shrdw %cl, %cx, %dx # OPC=shrdw_r16_r16_cl\n  retq\n.size probe_2400, .-probe_2400\n",
+   "stoke_target": "  .text\n  .globl probe_2400\n  .type probe_2400, @function\n.probe_2400:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shrdw %cl, %cx, %dx # OPC=shrdw_r16_r16_cl\n  movq %rdx, %rax\n  retq\n.size probe_2400, .-probe_2400\n",
+   "stoke_rewrite": "  .text\n  .globl probe_2400\n  .type probe_2400, @function\n.probe_2400:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shrdw %cl, %cx, %dx # OPC=shrdw_r16_r16_cl\n  movq %rdx, %rax\n  retq\n.size probe_2400, .-probe_2400\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": false
@@ -52097,15 +52135,17 @@
    "before": [
     "movq %rsi, %rax"
    ],
-   "after": [],
+   "after": [
+    "movq %rdx, %rax"
+   ],
    "target": "660facca05",
    "engines": [
     "unicorn",
     "native"
    ],
    "form": "shrd r16, r16, i [66 0fac]",
-   "stoke_target": "  .text\n  .globl probe_2401\n  .type probe_2401, @function\n.probe_2401:\n  movq %rsi, %rax\n  shrdw $0x5, %cx, %dx # OPC=shrdw_r16_r16_imm8\n  retq\n.size probe_2401, .-probe_2401\n",
-   "stoke_rewrite": "  .text\n  .globl probe_2401\n  .type probe_2401, @function\n.probe_2401:\n  movq %rsi, %rax\n  shrdw $0x5, %cx, %dx # OPC=shrdw_r16_r16_imm8\n  retq\n.size probe_2401, .-probe_2401\n",
+   "stoke_target": "  .text\n  .globl probe_2401\n  .type probe_2401, @function\n.probe_2401:\n  movq %rsi, %rax\n  shrdw $0x5, %cx, %dx # OPC=shrdw_r16_r16_imm8\n  movq %rdx, %rax\n  retq\n.size probe_2401, .-probe_2401\n",
+   "stoke_rewrite": "  .text\n  .globl probe_2401\n  .type probe_2401, @function\n.probe_2401:\n  movq %rsi, %rax\n  shrdw $0x5, %cx, %dx # OPC=shrdw_r16_r16_imm8\n  movq %rdx, %rax\n  retq\n.size probe_2401, .-probe_2401\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": false
@@ -52118,15 +52158,17 @@
     "andl $0x7, %ecx",
     "cmpq %rcx, %rdx"
    ],
-   "after": [],
+   "after": [
+    "movq %rdx, %rax"
+   ],
    "target": "0fadca",
    "engines": [
     "unicorn",
     "native"
    ],
    "form": "shrd r32, r32, r8 [0fad]",
-   "stoke_target": "  .text\n  .globl probe_2402\n  .type probe_2402, @function\n.probe_2402:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shrdl %cl, %ecx, %edx # OPC=shrdl_r32_r32_cl\n  retq\n.size probe_2402, .-probe_2402\n",
-   "stoke_rewrite": "  .text\n  .globl probe_2402\n  .type probe_2402, @function\n.probe_2402:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shrdl %cl, %ecx, %edx # OPC=shrdl_r32_r32_cl\n  retq\n.size probe_2402, .-probe_2402\n",
+   "stoke_target": "  .text\n  .globl probe_2402\n  .type probe_2402, @function\n.probe_2402:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shrdl %cl, %ecx, %edx # OPC=shrdl_r32_r32_cl\n  movq %rdx, %rax\n  retq\n.size probe_2402, .-probe_2402\n",
+   "stoke_rewrite": "  .text\n  .globl probe_2402\n  .type probe_2402, @function\n.probe_2402:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shrdl %cl, %ecx, %edx # OPC=shrdl_r32_r32_cl\n  movq %rdx, %rax\n  retq\n.size probe_2402, .-probe_2402\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": false
@@ -52137,15 +52179,17 @@
    "before": [
     "movq %rsi, %rax"
    ],
-   "after": [],
+   "after": [
+    "movq %rdx, %rax"
+   ],
    "target": "0facca05",
    "engines": [
     "unicorn",
     "native"
    ],
    "form": "shrd r32, r32, i [0fac]",
-   "stoke_target": "  .text\n  .globl probe_2403\n  .type probe_2403, @function\n.probe_2403:\n  movq %rsi, %rax\n  shrdl $0x5, %ecx, %edx # OPC=shrdl_r32_r32_imm8\n  retq\n.size probe_2403, .-probe_2403\n",
-   "stoke_rewrite": "  .text\n  .globl probe_2403\n  .type probe_2403, @function\n.probe_2403:\n  movq %rsi, %rax\n  shrdl $0x5, %ecx, %edx # OPC=shrdl_r32_r32_imm8\n  retq\n.size probe_2403, .-probe_2403\n",
+   "stoke_target": "  .text\n  .globl probe_2403\n  .type probe_2403, @function\n.probe_2403:\n  movq %rsi, %rax\n  shrdl $0x5, %ecx, %edx # OPC=shrdl_r32_r32_imm8\n  movq %rdx, %rax\n  retq\n.size probe_2403, .-probe_2403\n",
+   "stoke_rewrite": "  .text\n  .globl probe_2403\n  .type probe_2403, @function\n.probe_2403:\n  movq %rsi, %rax\n  shrdl $0x5, %ecx, %edx # OPC=shrdl_r32_r32_imm8\n  movq %rdx, %rax\n  retq\n.size probe_2403, .-probe_2403\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": false
@@ -52158,15 +52202,17 @@
     "andl $0x7, %ecx",
     "cmpq %rcx, %rdx"
    ],
-   "after": [],
+   "after": [
+    "movq %rdx, %rax"
+   ],
    "target": "480fadca",
    "engines": [
     "unicorn",
     "native"
    ],
    "form": "shrd r64, r64, r8 [0fad]",
-   "stoke_target": "  .text\n  .globl probe_2404\n  .type probe_2404, @function\n.probe_2404:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shrdq %cl, %rcx, %rdx # OPC=shrdq_r64_r64_cl\n  retq\n.size probe_2404, .-probe_2404\n",
-   "stoke_rewrite": "  .text\n  .globl probe_2404\n  .type probe_2404, @function\n.probe_2404:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shrdq %cl, %rcx, %rdx # OPC=shrdq_r64_r64_cl\n  retq\n.size probe_2404, .-probe_2404\n",
+   "stoke_target": "  .text\n  .globl probe_2404\n  .type probe_2404, @function\n.probe_2404:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shrdq %cl, %rcx, %rdx # OPC=shrdq_r64_r64_cl\n  movq %rdx, %rax\n  retq\n.size probe_2404, .-probe_2404\n",
+   "stoke_rewrite": "  .text\n  .globl probe_2404\n  .type probe_2404, @function\n.probe_2404:\n  movq %rsi, %rax\n  andl $0x7, %ecx\n  cmpq %rcx, %rdx\n  shrdq %cl, %rcx, %rdx # OPC=shrdq_r64_r64_cl\n  movq %rdx, %rax\n  retq\n.size probe_2404, .-probe_2404\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": false
@@ -52177,15 +52223,17 @@
    "before": [
     "movq %rsi, %rax"
    ],
-   "after": [],
+   "after": [
+    "movq %rdx, %rax"
+   ],
    "target": "480facca05",
    "engines": [
     "unicorn",
     "native"
    ],
    "form": "shrd r64, r64, i [0fac]",
-   "stoke_target": "  .text\n  .globl probe_2405\n  .type probe_2405, @function\n.probe_2405:\n  movq %rsi, %rax\n  shrdq $0x5, %rcx, %rdx # OPC=shrdq_r64_r64_imm8\n  retq\n.size probe_2405, .-probe_2405\n",
-   "stoke_rewrite": "  .text\n  .globl probe_2405\n  .type probe_2405, @function\n.probe_2405:\n  movq %rsi, %rax\n  shrdq $0x5, %rcx, %rdx # OPC=shrdq_r64_r64_imm8\n  retq\n.size probe_2405, .-probe_2405\n",
+   "stoke_target": "  .text\n  .globl probe_2405\n  .type probe_2405, @function\n.probe_2405:\n  movq %rsi, %rax\n  shrdq $0x5, %rcx, %rdx # OPC=shrdq_r64_r64_imm8\n  movq %rdx, %rax\n  retq\n.size probe_2405, .-probe_2405\n",
+   "stoke_rewrite": "  .text\n  .globl probe_2405\n  .type probe_2405, @function\n.probe_2405:\n  movq %rsi, %rax\n  shrdq $0x5, %rcx, %rdx # OPC=shrdq_r64_r64_imm8\n  movq %rdx, %rax\n  retq\n.size probe_2405, .-probe_2405\n",
    "def_in": "{ %rdi %rsi %rdx %rcx }",
    "live_out": "{ %rax }",
    "heap_out": false

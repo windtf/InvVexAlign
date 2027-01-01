@@ -7859,6 +7859,7 @@ movq %rsi, %rax
 orb $0x1, (%rdi)
 .byte 0x66, 0x0f, 0xbc, 0x17
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_190_reg_indirect, .-probe_190_reg_indirect
 .globl probe_190_reg_indirect_wrong
@@ -7868,6 +7869,7 @@ movq %rsi, %rax
 orb $0x1, (%rdi)
 .byte 0x66, 0x0f, 0xbc, 0x17
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_190_reg_indirect_wrong, .-probe_190_reg_indirect_wrong
@@ -7878,6 +7880,7 @@ movq %rsi, %rax
 orb $0x1, 0x20(%rdi)
 .byte 0x66, 0x0f, 0xbc, 0x57, 0x20
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_190_disp, .-probe_190_disp
 .globl probe_190_disp_wrong
@@ -7887,6 +7890,7 @@ movq %rsi, %rax
 orb $0x1, 0x20(%rdi)
 .byte 0x66, 0x0f, 0xbc, 0x57, 0x20
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_190_disp_wrong, .-probe_190_disp_wrong
@@ -7898,6 +7902,7 @@ movl $0x10, %esi
 orb $0x1, (%rdi,%rsi,2)
 .byte 0x66, 0x0f, 0xbc, 0x14, 0x77
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_190_sib, .-probe_190_sib
 .globl probe_190_sib_wrong
@@ -7908,6 +7913,7 @@ movl $0x10, %esi
 orb $0x1, (%rdi,%rsi,2)
 .byte 0x66, 0x0f, 0xbc, 0x14, 0x77
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_190_sib_wrong, .-probe_190_sib_wrong
@@ -7918,6 +7924,7 @@ movq %rsi, %rax
 orq $0x1, %rcx
 .byte 0x66, 0x0f, 0xbc, 0xd1
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_191, .-probe_191
 .globl probe_191_wrong
@@ -7927,6 +7934,7 @@ movq %rsi, %rax
 orq $0x1, %rcx
 .byte 0x66, 0x0f, 0xbc, 0xd1
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_191_wrong, .-probe_191_wrong
@@ -7937,6 +7945,7 @@ movq %rsi, %rax
 orb $0x1, (%rdi)
 .byte 0x0f, 0xbc, 0x17
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_192_reg_indirect, .-probe_192_reg_indirect
 .globl probe_192_reg_indirect_wrong
@@ -7946,6 +7955,7 @@ movq %rsi, %rax
 orb $0x1, (%rdi)
 .byte 0x0f, 0xbc, 0x17
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_192_reg_indirect_wrong, .-probe_192_reg_indirect_wrong
@@ -7956,6 +7966,7 @@ movq %rsi, %rax
 orb $0x1, 0x20(%rdi)
 .byte 0x0f, 0xbc, 0x57, 0x20
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_192_disp, .-probe_192_disp
 .globl probe_192_disp_wrong
@@ -7965,6 +7976,7 @@ movq %rsi, %rax
 orb $0x1, 0x20(%rdi)
 .byte 0x0f, 0xbc, 0x57, 0x20
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_192_disp_wrong, .-probe_192_disp_wrong
@@ -7976,6 +7988,7 @@ movl $0x10, %esi
 orb $0x1, (%rdi,%rsi,2)
 .byte 0x0f, 0xbc, 0x14, 0x77
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_192_sib, .-probe_192_sib
 .globl probe_192_sib_wrong
@@ -7986,6 +7999,7 @@ movl $0x10, %esi
 orb $0x1, (%rdi,%rsi,2)
 .byte 0x0f, 0xbc, 0x14, 0x77
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_192_sib_wrong, .-probe_192_sib_wrong
@@ -7996,6 +8010,7 @@ movq %rsi, %rax
 orq $0x1, %rcx
 .byte 0x0f, 0xbc, 0xd1
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_193, .-probe_193
 .globl probe_193_wrong
@@ -8005,6 +8020,7 @@ movq %rsi, %rax
 orq $0x1, %rcx
 .byte 0x0f, 0xbc, 0xd1
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_193_wrong, .-probe_193_wrong
@@ -8015,6 +8031,7 @@ movq %rsi, %rax
 orb $0x1, (%rdi)
 .byte 0x48, 0x0f, 0xbc, 0x17
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_194_reg_indirect, .-probe_194_reg_indirect
 .globl probe_194_reg_indirect_wrong
@@ -8024,6 +8041,7 @@ movq %rsi, %rax
 orb $0x1, (%rdi)
 .byte 0x48, 0x0f, 0xbc, 0x17
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_194_reg_indirect_wrong, .-probe_194_reg_indirect_wrong
@@ -8034,6 +8052,7 @@ movq %rsi, %rax
 orb $0x1, 0x20(%rdi)
 .byte 0x48, 0x0f, 0xbc, 0x57, 0x20
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_194_disp, .-probe_194_disp
 .globl probe_194_disp_wrong
@@ -8043,6 +8062,7 @@ movq %rsi, %rax
 orb $0x1, 0x20(%rdi)
 .byte 0x48, 0x0f, 0xbc, 0x57, 0x20
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_194_disp_wrong, .-probe_194_disp_wrong
@@ -8054,6 +8074,7 @@ movl $0x10, %esi
 orb $0x1, (%rdi,%rsi,2)
 .byte 0x48, 0x0f, 0xbc, 0x14, 0x77
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_194_sib, .-probe_194_sib
 .globl probe_194_sib_wrong
@@ -8064,6 +8085,7 @@ movl $0x10, %esi
 orb $0x1, (%rdi,%rsi,2)
 .byte 0x48, 0x0f, 0xbc, 0x14, 0x77
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_194_sib_wrong, .-probe_194_sib_wrong
@@ -8074,6 +8096,7 @@ movq %rsi, %rax
 orq $0x1, %rcx
 .byte 0x48, 0x0f, 0xbc, 0xd1
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_195, .-probe_195
 .globl probe_195_wrong
@@ -8083,6 +8106,7 @@ movq %rsi, %rax
 orq $0x1, %rcx
 .byte 0x48, 0x0f, 0xbc, 0xd1
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_195_wrong, .-probe_195_wrong
@@ -8093,6 +8117,7 @@ movq %rsi, %rax
 orb $0x1, (%rdi)
 .byte 0x66, 0x0f, 0xbd, 0x17
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_196_reg_indirect, .-probe_196_reg_indirect
 .globl probe_196_reg_indirect_wrong
@@ -8102,6 +8127,7 @@ movq %rsi, %rax
 orb $0x1, (%rdi)
 .byte 0x66, 0x0f, 0xbd, 0x17
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_196_reg_indirect_wrong, .-probe_196_reg_indirect_wrong
@@ -8112,6 +8138,7 @@ movq %rsi, %rax
 orb $0x1, 0x20(%rdi)
 .byte 0x66, 0x0f, 0xbd, 0x57, 0x20
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_196_disp, .-probe_196_disp
 .globl probe_196_disp_wrong
@@ -8121,6 +8148,7 @@ movq %rsi, %rax
 orb $0x1, 0x20(%rdi)
 .byte 0x66, 0x0f, 0xbd, 0x57, 0x20
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_196_disp_wrong, .-probe_196_disp_wrong
@@ -8132,6 +8160,7 @@ movl $0x10, %esi
 orb $0x1, (%rdi,%rsi,2)
 .byte 0x66, 0x0f, 0xbd, 0x14, 0x77
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_196_sib, .-probe_196_sib
 .globl probe_196_sib_wrong
@@ -8142,6 +8171,7 @@ movl $0x10, %esi
 orb $0x1, (%rdi,%rsi,2)
 .byte 0x66, 0x0f, 0xbd, 0x14, 0x77
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_196_sib_wrong, .-probe_196_sib_wrong
@@ -8152,6 +8182,7 @@ movq %rsi, %rax
 orq $0x1, %rcx
 .byte 0x66, 0x0f, 0xbd, 0xd1
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_197, .-probe_197
 .globl probe_197_wrong
@@ -8161,6 +8192,7 @@ movq %rsi, %rax
 orq $0x1, %rcx
 .byte 0x66, 0x0f, 0xbd, 0xd1
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_197_wrong, .-probe_197_wrong
@@ -8171,6 +8203,7 @@ movq %rsi, %rax
 orb $0x1, (%rdi)
 .byte 0x0f, 0xbd, 0x17
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_198_reg_indirect, .-probe_198_reg_indirect
 .globl probe_198_reg_indirect_wrong
@@ -8180,6 +8213,7 @@ movq %rsi, %rax
 orb $0x1, (%rdi)
 .byte 0x0f, 0xbd, 0x17
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_198_reg_indirect_wrong, .-probe_198_reg_indirect_wrong
@@ -8190,6 +8224,7 @@ movq %rsi, %rax
 orb $0x1, 0x20(%rdi)
 .byte 0x0f, 0xbd, 0x57, 0x20
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_198_disp, .-probe_198_disp
 .globl probe_198_disp_wrong
@@ -8199,6 +8234,7 @@ movq %rsi, %rax
 orb $0x1, 0x20(%rdi)
 .byte 0x0f, 0xbd, 0x57, 0x20
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_198_disp_wrong, .-probe_198_disp_wrong
@@ -8210,6 +8246,7 @@ movl $0x10, %esi
 orb $0x1, (%rdi,%rsi,2)
 .byte 0x0f, 0xbd, 0x14, 0x77
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_198_sib, .-probe_198_sib
 .globl probe_198_sib_wrong
@@ -8220,6 +8257,7 @@ movl $0x10, %esi
 orb $0x1, (%rdi,%rsi,2)
 .byte 0x0f, 0xbd, 0x14, 0x77
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_198_sib_wrong, .-probe_198_sib_wrong
@@ -8230,6 +8268,7 @@ movq %rsi, %rax
 orq $0x1, %rcx
 .byte 0x0f, 0xbd, 0xd1
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_199, .-probe_199
 .globl probe_199_wrong
@@ -8239,6 +8278,7 @@ movq %rsi, %rax
 orq $0x1, %rcx
 .byte 0x0f, 0xbd, 0xd1
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_199_wrong, .-probe_199_wrong
@@ -8249,6 +8289,7 @@ movq %rsi, %rax
 orb $0x1, (%rdi)
 .byte 0x48, 0x0f, 0xbd, 0x17
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_200_reg_indirect, .-probe_200_reg_indirect
 .globl probe_200_reg_indirect_wrong
@@ -8258,6 +8299,7 @@ movq %rsi, %rax
 orb $0x1, (%rdi)
 .byte 0x48, 0x0f, 0xbd, 0x17
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_200_reg_indirect_wrong, .-probe_200_reg_indirect_wrong
@@ -8268,6 +8310,7 @@ movq %rsi, %rax
 orb $0x1, 0x20(%rdi)
 .byte 0x48, 0x0f, 0xbd, 0x57, 0x20
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_200_disp, .-probe_200_disp
 .globl probe_200_disp_wrong
@@ -8277,6 +8320,7 @@ movq %rsi, %rax
 orb $0x1, 0x20(%rdi)
 .byte 0x48, 0x0f, 0xbd, 0x57, 0x20
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_200_disp_wrong, .-probe_200_disp_wrong
@@ -8288,6 +8332,7 @@ movl $0x10, %esi
 orb $0x1, (%rdi,%rsi,2)
 .byte 0x48, 0x0f, 0xbd, 0x14, 0x77
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_200_sib, .-probe_200_sib
 .globl probe_200_sib_wrong
@@ -8298,6 +8343,7 @@ movl $0x10, %esi
 orb $0x1, (%rdi,%rsi,2)
 .byte 0x48, 0x0f, 0xbd, 0x14, 0x77
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_200_sib_wrong, .-probe_200_sib_wrong
@@ -8308,6 +8354,7 @@ movq %rsi, %rax
 orq $0x1, %rcx
 .byte 0x48, 0x0f, 0xbd, 0xd1
 sete 0x13(%rdi)
+movq %rdx, %rax
 retq
 .size probe_201, .-probe_201
 .globl probe_201_wrong
@@ -8317,6 +8364,7 @@ movq %rsi, %rax
 orq $0x1, %rcx
 .byte 0x48, 0x0f, 0xbd, 0xd1
 sete 0x13(%rdi)
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_201_wrong, .-probe_201_wrong
@@ -46477,6 +46525,7 @@ movq %rsi, %rax
 andl $0x7, %ecx
 cmpq %rcx, %rdx
 .byte 0x66, 0x0f, 0xa5, 0xca
+movq %rdx, %rax
 retq
 .size probe_2357, .-probe_2357
 .globl probe_2357_wrong
@@ -46486,6 +46535,7 @@ movq %rsi, %rax
 andl $0x7, %ecx
 cmpq %rcx, %rdx
 .byte 0x66, 0x0f, 0xa5, 0xca
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_2357_wrong, .-probe_2357_wrong
@@ -46494,6 +46544,7 @@ retq
 probe_2358:
 movq %rsi, %rax
 .byte 0x66, 0x0f, 0xa4, 0xca, 0x05
+movq %rdx, %rax
 retq
 .size probe_2358, .-probe_2358
 .globl probe_2358_wrong
@@ -46501,6 +46552,7 @@ retq
 probe_2358_wrong:
 movq %rsi, %rax
 .byte 0x66, 0x0f, 0xa4, 0xca, 0x05
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_2358_wrong, .-probe_2358_wrong
@@ -46511,6 +46563,7 @@ movq %rsi, %rax
 andl $0x7, %ecx
 cmpq %rcx, %rdx
 .byte 0x0f, 0xa5, 0xca
+movq %rdx, %rax
 retq
 .size probe_2359, .-probe_2359
 .globl probe_2359_wrong
@@ -46520,6 +46573,7 @@ movq %rsi, %rax
 andl $0x7, %ecx
 cmpq %rcx, %rdx
 .byte 0x0f, 0xa5, 0xca
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_2359_wrong, .-probe_2359_wrong
@@ -46528,6 +46582,7 @@ retq
 probe_2360:
 movq %rsi, %rax
 .byte 0x0f, 0xa4, 0xca, 0x05
+movq %rdx, %rax
 retq
 .size probe_2360, .-probe_2360
 .globl probe_2360_wrong
@@ -46535,6 +46590,7 @@ retq
 probe_2360_wrong:
 movq %rsi, %rax
 .byte 0x0f, 0xa4, 0xca, 0x05
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_2360_wrong, .-probe_2360_wrong
@@ -46545,6 +46601,7 @@ movq %rsi, %rax
 andl $0x7, %ecx
 cmpq %rcx, %rdx
 .byte 0x48, 0x0f, 0xa5, 0xca
+movq %rdx, %rax
 retq
 .size probe_2361, .-probe_2361
 .globl probe_2361_wrong
@@ -46554,6 +46611,7 @@ movq %rsi, %rax
 andl $0x7, %ecx
 cmpq %rcx, %rdx
 .byte 0x48, 0x0f, 0xa5, 0xca
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_2361_wrong, .-probe_2361_wrong
@@ -46562,6 +46620,7 @@ retq
 probe_2362:
 movq %rsi, %rax
 .byte 0x48, 0x0f, 0xa4, 0xca, 0x05
+movq %rdx, %rax
 retq
 .size probe_2362, .-probe_2362
 .globl probe_2362_wrong
@@ -46569,6 +46628,7 @@ retq
 probe_2362_wrong:
 movq %rsi, %rax
 .byte 0x48, 0x0f, 0xa4, 0xca, 0x05
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_2362_wrong, .-probe_2362_wrong
@@ -47956,6 +48016,7 @@ movq %rsi, %rax
 andl $0x7, %ecx
 cmpq %rcx, %rdx
 .byte 0x66, 0x0f, 0xad, 0xca
+movq %rdx, %rax
 retq
 .size probe_2400, .-probe_2400
 .globl probe_2400_wrong
@@ -47965,6 +48026,7 @@ movq %rsi, %rax
 andl $0x7, %ecx
 cmpq %rcx, %rdx
 .byte 0x66, 0x0f, 0xad, 0xca
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_2400_wrong, .-probe_2400_wrong
@@ -47973,6 +48035,7 @@ retq
 probe_2401:
 movq %rsi, %rax
 .byte 0x66, 0x0f, 0xac, 0xca, 0x05
+movq %rdx, %rax
 retq
 .size probe_2401, .-probe_2401
 .globl probe_2401_wrong
@@ -47980,6 +48043,7 @@ retq
 probe_2401_wrong:
 movq %rsi, %rax
 .byte 0x66, 0x0f, 0xac, 0xca, 0x05
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_2401_wrong, .-probe_2401_wrong
@@ -47990,6 +48054,7 @@ movq %rsi, %rax
 andl $0x7, %ecx
 cmpq %rcx, %rdx
 .byte 0x0f, 0xad, 0xca
+movq %rdx, %rax
 retq
 .size probe_2402, .-probe_2402
 .globl probe_2402_wrong
@@ -47999,6 +48064,7 @@ movq %rsi, %rax
 andl $0x7, %ecx
 cmpq %rcx, %rdx
 .byte 0x0f, 0xad, 0xca
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_2402_wrong, .-probe_2402_wrong
@@ -48007,6 +48073,7 @@ retq
 probe_2403:
 movq %rsi, %rax
 .byte 0x0f, 0xac, 0xca, 0x05
+movq %rdx, %rax
 retq
 .size probe_2403, .-probe_2403
 .globl probe_2403_wrong
@@ -48014,6 +48081,7 @@ retq
 probe_2403_wrong:
 movq %rsi, %rax
 .byte 0x0f, 0xac, 0xca, 0x05
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_2403_wrong, .-probe_2403_wrong
@@ -48024,6 +48092,7 @@ movq %rsi, %rax
 andl $0x7, %ecx
 cmpq %rcx, %rdx
 .byte 0x48, 0x0f, 0xad, 0xca
+movq %rdx, %rax
 retq
 .size probe_2404, .-probe_2404
 .globl probe_2404_wrong
@@ -48033,6 +48102,7 @@ movq %rsi, %rax
 andl $0x7, %ecx
 cmpq %rcx, %rdx
 .byte 0x48, 0x0f, 0xad, 0xca
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_2404_wrong, .-probe_2404_wrong
@@ -48041,6 +48111,7 @@ retq
 probe_2405:
 movq %rsi, %rax
 .byte 0x48, 0x0f, 0xac, 0xca, 0x05
+movq %rdx, %rax
 retq
 .size probe_2405, .-probe_2405
 .globl probe_2405_wrong
@@ -48048,6 +48119,7 @@ retq
 probe_2405_wrong:
 movq %rsi, %rax
 .byte 0x48, 0x0f, 0xac, 0xca, 0x05
+movq %rdx, %rax
 xorq $0x1, %rax
 retq
 .size probe_2405_wrong, .-probe_2405_wrong
