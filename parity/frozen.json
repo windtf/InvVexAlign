@@ -47,5 +47,11 @@
   "m5f": "289bf1da78618d19ddaf0b18231b0a5b5829da8ab70c4aa10b43bf22d696cafb",
   "m5g": "4c07961282e7385783fc1b8a8553acaa498e1c923273fa7690c74df7411659f9"
  },
- "attempts": "747e2a045df9c4cae706a5bd2ee3c9dca17af0d67d1a9b2af7f1849fa83ce41e"
+ "attempts": "747e2a045df9c4cae706a5bd2ee3c9dca17af0d67d1a9b2af7f1849fa83ce41e",
+ "inventory": {
+  "inventory/frozen.json": "a80152780c7bb342ad5d840f42e266f13b97ee69d488b20e21a7eebd4a0fe18b",
+  "beyond/reference.json": "9b1f206bf64f278bc4b714013bec97dbce025da87643413e519a33db0c3adb47",
+  "inventory/invexalign.json": "275d75ee8caa15df940af3cdb11a9955cad10eaed988cb3e2f6895437dbbc713",
+  "inventory/report.json": "5ecde197725c7206ed1985eefdac0aa845963d8b75b5baaa143fba0e3cfadc72"
+ }
 }

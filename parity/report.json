@@ -26893,20 +26893,12 @@
   "D": {
    "name": "everything that the original supports",
    "conditions": 5,
-   "without a test": [
-    "10.1.1",
-    "10.1.2",
-    "10.1.3",
-    "10.1.4",
-    "10.1.5"
-   ]
+   "without a test": []
   },
   "E": {
    "name": "wider coverage",
    "conditions": 4,
-   "without a test": [
-    "E01"
-   ]
+   "without a test": []
   },
   "R": {
    "name": "reliability and maintenance",
