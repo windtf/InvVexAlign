@@ -14,10 +14,8 @@ import shutil
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
-import transfer
-from building import ARM, BUILD, ONCE, ROOT, X86, case, described, verdict, words
+from building import ARM, BUILD, ONCE, PLDI19, ROOT, X86, case, described, prepare_case, verdict, words
 
-import cases
 from invexalign import bundle, engines, image, lift
 from invexalign.case import from_mapping
 from invexalign.confirm import AGREES
@@ -529,7 +527,7 @@ A, B, WORDS = 0x601080, 0x601280, 128
 
 @pytest.fixture(scope="module")
 def s112():
-    return transfer.prepared(cases.CASES / "s112-llvm.toml")
+    return prepare_case(PLDI19 / "s112-llvm.toml")
 
 
 def chosen(problem, count, seed):

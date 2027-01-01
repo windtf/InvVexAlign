@@ -1,0 +1,54 @@
+schema = 2
+name = "strlen-strict-one-short"
+title = "The same, but some lengths come out one byte short"
+
+[left]
+binary = "../binaries/strlen-gcc-O1"
+sha256 = "3f9b6cf2142c03ae8e40fb0cbf0767efc4532fcefdc66fe247795ba2173f1bda"
+symbol = "func_2"
+isa = "x86_64"
+abi = "sysv"
+arguments = { S = "rdi" }
+
+[right]
+binary = "../binaries/mutants/strlen-one-short"
+sha256 = "a1cbed6d41ac21c4aead5e63dd218d6f9604672cf071f2af9477d1c5f19d1fb5"
+symbol = "func_1"
+isa = "x86_64"
+abi = "sysv"
+arguments = { S = "rdi" }
+
+[contract]
+# S is where the string starts, and Room is how many bytes of memory there are from
+# there on. No function is told about Room.
+inputs = { S = 64, Room = 64 }
+unseen = ["Room"]
+returns = 64
+
+[contract.assume]
+"the memory ends where a word ends" = "(= ((_ extract 2 0) (bvadd S Room)) #b000)"
+"some byte of the last word is zero" = """
+(or (and (bvule (_ bv1 64) Room) (= (select memory (bvsub (bvadd S Room) (_ bv1 64))) #x00))
+    (and (bvule (_ bv2 64) Room) (= (select memory (bvsub (bvadd S Room) (_ bv2 64))) #x00))
+    (and (bvule (_ bv3 64) Room) (= (select memory (bvsub (bvadd S Room) (_ bv3 64))) #x00))
+    (and (bvule (_ bv4 64) Room) (= (select memory (bvsub (bvadd S Room) (_ bv4 64))) #x00))
+    (and (bvule (_ bv5 64) Room) (= (select memory (bvsub (bvadd S Room) (_ bv5 64))) #x00))
+    (and (bvule (_ bv6 64) Room) (= (select memory (bvsub (bvadd S Room) (_ bv6 64))) #x00))
+    (and (bvule (_ bv7 64) Room) (= (select memory (bvsub (bvadd S Room) (_ bv7 64))) #x00))
+    (and (bvule (_ bv8 64) Room) (= (select memory (bvsub (bvadd S Room) (_ bv8 64))) #x00)))"""
+
+[contract.must_admit]
+"an empty string at the end of the memory" = "(and (= Room (_ bv1 64)) (= (select memory S) #x00))"
+"a string with more than a word behind its end" = "(and (= Room (_ bv16 64)) (= (select memory S) #x00))"
+"more memory than any test has" = "(bvugt Room #x0000000100000000)"
+
+[[contract.regions]]
+name = "string"
+base = "S"
+count = "Room"
+stride = 1
+access = "read-only"
+
+[tests]
+states = { file = "../states/strlen-strict.json", sha256 = "abac18fdf4c15048de2e391b17161fd6537b594a550d94c1070737aa165c0508" }
+samples = 107

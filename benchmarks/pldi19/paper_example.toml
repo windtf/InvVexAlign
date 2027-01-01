@@ -1,0 +1,38 @@
+schema = 2
+name = "paper_example"
+title = "bitflip in paper_example-gcc-O1 and bitflip_vec in paper_example-gcc-O1"
+
+[left]
+binary = "../binaries/paper_example-gcc-O1"
+sha256 = "54c51ba5b48a81e37cd90fdf292834f7ff52c2083d9fadf878aecd99618b47fe"
+symbol = "bitflip"
+isa = "x86_64"
+abi = "sysv"
+arguments = { Rdi = "rdi", Rsi = "rsi" }
+
+[right]
+binary = "../binaries/paper_example-gcc-O1"
+sha256 = "54c51ba5b48a81e37cd90fdf292834f7ff52c2083d9fadf878aecd99618b47fe"
+symbol = "bitflip_vec"
+isa = "x86_64"
+abi = "sysv"
+arguments = { Rdi = "rdi", Rsi = "rsi" }
+
+[contract]
+profile = "historical"
+inputs = { Rdi = 64, Rsi = 64 }
+
+[contract.assume]
+"len is below 268435455" = "(bvult Rsi #x000000000fffffff)"
+"array is below 1152921504606846975" = "(bvult Rdi #x0fffffffffffffff)"
+
+[contract.must_admit]
+"a length of zero" = "(= Rsi #x0000000000000000)"
+"the largest length" = "(= Rsi #x000000000ffffffe)"
+
+[[contract.regions]]
+name = "array"
+base = "Rdi"
+count = "Rsi"
+stride = 4
+align = 1

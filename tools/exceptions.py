@@ -1053,7 +1053,7 @@ INTRODUCTIONS = {
 }
 HEAD = """# Where we do not follow a library
 
-This project leaves the reading of machine code to libraries ([what comes from them](reuse.md)). Sometimes a
+This project leaves the reading of machine code to libraries. Sometimes a
 library is wrong, or has nothing to say, or says it in a way that a proof cannot use. This page lists all {count}
 such places. For each there is a smallest example and a question about it, and three parties answer: the
 library with nothing of ours, somebody who can judge it, and our code. The library's answer is always another

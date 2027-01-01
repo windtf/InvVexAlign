@@ -9,7 +9,7 @@ from invexalign import terms as t
 from invexalign.smtlib import Assertion, SyntaxProblem, logic_of, parse, read_script, script, value_of
 from invexalign.solver import SAT, UNSAT, Budget
 
-SMT = pathlib.Path(__file__).resolve().parents[1] / "smt"
+SMT = pathlib.Path(__file__).resolve().parent / "data"
 
 
 @pytest.mark.parametrize(("name", "status"), [("memory-step", UNSAT), ("memory-step-mutant", SAT)])

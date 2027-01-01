@@ -304,7 +304,7 @@ def test_evidence_of_today_may_not_leave_the_question_out(rare, older, bitwuzla,
 @pytest.mark.parametrize("name", ["paper_example", "s000-gcc", "s122-llvm"])
 def test_the_comparisons_of_the_paper_leave_their_code_alone(name, bitwuzla):
     """The array of the first one can be anywhere, as far as the claim of its authors goes. The other two have arrays at fixed addresses."""
-    outcome = run(load(ROOT / "parity" / "cases" / f"{name}.toml"), bitwuzla)
+    outcome = run(load(ROOT / "benchmarks" / "pldi19" / f"{name}.toml"), bitwuzla)
     assert outcome.verdict == EQUIVALENT, outcome.reason
     asked = [c for c in outcome.attempt.checked if c.obligation.kind == "code"]
     assert {c.obligation.refs["side"] for c in asked} == {"L", "R"} and all(c.holds for c in asked)

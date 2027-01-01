@@ -4,23 +4,24 @@ The authors' claim lets both functions read anywhere, and it stays as it is. Nex
 strict one, about a string in a piece of memory that ends where a word ends.
 """
 
+import hashlib
 import json
 import tomllib
 
-import contracts
 import pytest
-import strict
-import transfer
+from building import BENCHMARKS, PLDI19, prepare_case
 
-import cases
 from invexalign import engines, image
+from invexalign.case import load
 from invexalign.machine import PUBLIC, RETURNED, UNSAFE, Load
 from invexalign.run import run
 from invexalign.terms import variables
 from invexalign.traces import Sample
 from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED
 
-CLAIM, SHORT, SKIPPED, ANYWHERE, BARE = strict.WANTED
+STRICT = BENCHMARKS / "strict"
+CLAIM = "strlen-strict"
+SHORT, SKIPPED, ANYWHERE, BARE = (f"{CLAIM}-{suffix}" for suffix in ("one-short", "skipped-zero", "any-address", "no-padding"))
 PAGE = 4096
 #: Where the memory of the tests ends, unless they need another place: at the last byte of a page, with nothing behind it.
 END = 0x10040000
@@ -38,7 +39,7 @@ def sample(memory, start=None):
 
 @pytest.fixture(scope="module")
 def prepared():
-    return {name: transfer.prepared(strict.CASES / f"{name}.toml") for name in strict.WANTED}
+    return {name: prepare_case(STRICT / f"{name}.toml") for name in (CLAIM, SHORT, SKIPPED, ANYWHERE, BARE)}
 
 
 @pytest.fixture(scope="module")
@@ -50,7 +51,7 @@ def verdicts(bitwuzla):
         if name not in found:
             # The test runs alone show what is wrong with these two. If they did not, a search for a proof would take half an hour.
             limits = {"steps": 1, "timeout_ms": 2000} if name in (SHORT, SKIPPED) else {}
-            found[name] = run(transfer.load(strict.CASES / f"{name}.toml"), bitwuzla, jobs=3, **limits)
+            found[name] = run(load(STRICT / f"{name}.toml"), bitwuzla, jobs=3, **limits)
         return found[name]
 
     return verdict
@@ -66,15 +67,14 @@ def replays(prepared, name, some, wanted=("lifted", "unicorn", "native")):
 
 def test_the_historical_claim_has_no_region_and_no_condition():
     """Both functions are the paper's, they may read anywhere, and nobody says what a string looks like."""
-    case = tomllib.loads((cases.CASES / "strlen.toml").read_text())
+    case = tomllib.loads((PLDI19 / "strlen.toml").read_text())
     assert (case["left"]["symbol"], case["right"]["symbol"]) == ("func_2", "func_1")
-    assert case["left"]["sha256"] == case["right"]["sha256"] == strict.sha256(strict.HERE / "binaries" / strict.IMAGE)
+    assert case["left"]["sha256"] == case["right"]["sha256"] == hashlib.sha256((BENCHMARKS / "binaries" / "strlen-gcc-O1").read_bytes()).hexdigest()
     assert case["contract"]["profile"] == "historical" and not case["contract"].keys() & {"assume", "regions", "buffer"}
-    assert not contracts.contract("strlen").assume
 
 
 def test_the_historical_claim_is_tested_with_and_without_an_empty_string():
-    given = json.loads((strict.HERE / "states" / "strlen.json").read_text())["states"]
+    given = json.loads((BENCHMARKS / "states" / "strlen.json").read_text())["states"]
     firsts = []
     for state in given:
         cells = {int(at, 16) + n: byte for at, held in state["memory"].items() for n, byte in enumerate(bytes.fromhex(held))}
@@ -85,12 +85,6 @@ def test_the_historical_claim_is_tested_with_and_without_an_empty_string():
 # ------------------------------------------------------------- the strict cases
 
 
-def test_the_files_are_what_the_script_writes():
-    assert {path.stem for path in strict.CASES.glob("*")} == {*strict.WANTED}
-    assert all((strict.CASES / f"{name}.toml").read_text() == strict.case(name) for name in strict.WANTED)
-    assert strict.STATES.read_text() == strict.states()
-
-
 def test_neither_function_is_told_how_much_memory_there_is(prepared):
     for case, problem in prepared.values():
         assert case.contract.profile == "strict" and [i.name for i in case.contract.passed] == ["S"]
@@ -98,9 +92,15 @@ def test_neither_function_is_told_how_much_memory_there_is(prepared):
         assert not any("Room" in name for party in problem.parties for name in variables(*party.function.terms))
 
 
+def chosen():
+    for state in json.loads((BENCHMARKS / "states" / "strlen-strict.json").read_text())["states"]:
+        start = state["inputs"]["S"]
+        yield state["name"], int(start, 16), bytes.fromhex(state["memory"][start])
+
+
 def test_the_strings_have_every_start_and_every_place_of_the_zero():
     """All 64 pairs, empty and longer strings, zeros and other bytes behind the end, and earlier and later zeros."""
-    found = [(at % 8, (at + first_zero(memory)) % 8, first_zero(memory), memory) for _, at, memory in strict.chosen()]
+    found = [(at % 8, (at + first_zero(memory)) % 8, first_zero(memory), memory) for _, at, memory in chosen()]
     every = {(start, place) for start in range(8) for place in range(8)}
 
     def pairs(kind):
@@ -111,7 +111,7 @@ def test_the_strings_have_every_start_and_every_place_of_the_zero():
     # Another zero can come behind the first, even two words later, and so can any other byte.
     assert pairs(lambda length, memory: memory.count(0) > 1) == pairs(lambda length, memory: len(memory) - length > 16) == every
     assert pairs(lambda length, memory: any(memory[length:]) and memory.count(0) == 1) == {pair for pair in every if pair[1] < 7}
-    assert all((at + len(memory)) % 8 == 0 and 0 in memory[-8:] for _, at, memory in strict.chosen())
+    assert all((at + len(memory)) % 8 == 0 and 0 in memory[-8:] for _, at, memory in chosen())
 
 
 # ------------------------------------------------- N04, the length is the right one
@@ -120,7 +120,7 @@ def test_the_strings_have_every_start_and_every_place_of_the_zero():
 @pytest.mark.parametrize("start", range(8))
 def test_n04_both_functions_find_the_first_zero(prepared, start):
     """The last word ends where a page ends, and the next page does not exist. So the processor would notice a load that goes too far."""
-    for name, at, memory in strict.chosen():
+    for name, at, memory in chosen():
         if at % 8 != start:
             continue
         for replay in replays(prepared, CLAIM, sample(memory)):
@@ -195,9 +195,9 @@ def test_n04_the_processor_notices_that_word_as_well(prepared):
 
 
 def test_the_wrong_versions_differ_from_the_paper_in_one_place():
-    original = image.load((strict.HERE / "binaries" / strict.IMAGE).read_bytes())
+    original = image.load((BENCHMARKS / "binaries" / "strlen-gcc-O1").read_bytes())
     for name in (SHORT, SKIPPED, ANYWHERE):
-        wrong = image.load((strict.HERE / "binaries" / strict.WANTED[name][0]).read_bytes())
+        wrong = image.load(load(STRICT / f"{name}.toml").right.binary.read_bytes())
         assert {(s.name, s.address, s.size) for s in original.symbols} == {(s.name, s.address, s.size) for s in wrong.symbols}
         for ours, theirs in zip(original.segments, wrong.segments, strict=True):
             changed = [ours.address + n for n, pair in enumerate(zip(ours.contents, theirs.contents, strict=True)) if pair[0] != pair[1]]

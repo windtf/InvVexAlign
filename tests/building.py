@@ -7,18 +7,27 @@ import pathlib
 import shutil
 
 from invexalign import bundle
-from invexalign.case import from_mapping
-from invexalign.lift import lift
+from invexalign.case import from_mapping, load
+from invexalign.lift import IMAGE_BASES, lift
 from invexalign.run import run
 from invexalign.solver import find_bitwuzla
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+BENCHMARKS = ROOT / "benchmarks"
+PLDI19 = BENCHMARKS / "pldi19"
 BUILD = ROOT / "fixtures" / "build"
 X86, ARM = "x86_64", "aarch64"
 ARGUMENTS = {
     X86: (("rdi", "edi"), ("rsi", "esi"), ("rdx", "edx"), ("rcx", "ecx"), ("r8", "r8d"), ("r9", "r9d")),
     ARM: tuple((f"x{n}", f"w{n}") for n in range(8)),
 }
+
+
+def prepare_case(path):
+    case = load(path)
+    sides = zip((case.left, case.right), IMAGE_BASES, strict=True)
+    functions = [lift(side.binary, side.symbol, side.abi, base, case.contract) for side, base in sides]
+    return case, case.problem(*functions)
 
 
 def side(isa, file, symbol, inputs):

@@ -1,9 +1,146 @@
-"""A few of the mutants that tools/mutants.py goes through, each picked for a reason."""
+import dataclasses
+import hashlib
+import json
+import pathlib
+import random
+import tempfile
+from dataclasses import dataclass
 
+import capstone
 import pytest
-from mutants import CASES, Mutant, fault, library, verdict
+import unicorn
+from building import ROOT
+from emulator import Emulator
 
-from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED
+from invexalign import image
+from invexalign.case import load
+from invexalign.run import run
+from invexalign.solver import find_bitwuzla
+from invexalign.traces import TestPlan
+from invexalign.verify import DIFFERENT, EQUIVALENT, UNDECIDED, Outcome
+
+CASES = {"x86_64": "bitflip-x86", "aarch64": "bitflip-cross"}
+MODE = {"x86_64": (capstone.CS_ARCH_X86, capstone.CS_MODE_64), "aarch64": (capstone.CS_ARCH_ARM64, capstone.CS_MODE_ARM)}
+
+SHORT = TestPlan(training=(0, 1, 2, 3, 4, 5), held_out=(6, 7))
+LENGTHS = (*range(42), 63, 64, 65, 127, 128, 129, 255, 256, 257, 511, 1000, 1001, 4097, 20000, 20001)
+
+
+def library(isa: str) -> bytes:
+    return (ROOT / "fixtures" / "build" / isa / "bitflip.so").read_bytes()
+
+
+def entry(isa: str) -> tuple[int, int]:
+    """Address and size of flip_pairs."""
+    symbol = json.loads((ROOT / "fixtures" / "manifest.json").read_text())["files"][f"{isa}/bitflip.so"]["symbols"]["flip_pairs"]
+    return symbol["address"], symbol["size"]
+
+
+def machine_code(isa: str) -> bytes:
+    file = image.load(library(isa))
+    return file.code(file.symbol("flip_pairs"))
+
+
+@dataclass(frozen=True)
+class Mutant:
+    isa: str
+    byte: int
+    bit: int
+
+    def code(self) -> bytes:
+        code = bytearray(machine_code(self.isa))
+        code[self.byte] ^= 1 << self.bit
+        return bytes(code)
+
+    def library(self) -> bytes:
+        before, code = library(self.isa), machine_code(self.isa)
+        assert before.count(code) == 1
+        return before.replace(code, self.code())
+
+    def change(self) -> tuple[str, str, str]:
+        """The place of the first instruction that changed, what it was and what it is."""
+        old, new = (
+            {i.address: (bytes(i.bytes), f"{i.mnemonic} {i.op_str}".strip()) for i in capstone.Cs(*MODE[self.isa]).disasm(code, 0)}
+            for code in (machine_code(self.isa), self.code())
+        )
+        place = next(at for at in sorted(old) if old[at] != new.get(at))
+        was, now = old[place][1], new[place][1] if place in new else "no instruction"
+        return f"`+{place:#x}`", f"`{was}`", f"`{now}`" if now != was else "the same in other bytes"
+
+
+def verdict(mutant: Mutant, jobs: int) -> Outcome:
+    """Compare flip_words with the mutant, as the case for this ISA does."""
+    image = mutant.library()
+    case = load(ROOT / "cases" / f"{CASES[mutant.isa]}.toml")
+    with tempfile.TemporaryDirectory() as folder:
+        path = pathlib.Path(folder) / "mutant.so"
+        path.write_bytes(image)
+        right = dataclasses.replace(case.right, binary=path, sha256=hashlib.sha256(image).hexdigest())
+        return run(dataclasses.replace(case, right=right, tests=SHORT), find_bitwuzla(), jobs=jobs)
+
+
+@dataclass(frozen=True)
+class Convention:
+    """What a caller relies on. The verifier has its own list, and the judge must not borrow it."""
+
+    registers: tuple[str, ...]
+    pointer: str
+    count: str
+    stack: str
+    kept: tuple[str, ...]
+    slot: int
+
+
+CONVENTIONS = {
+    "x86_64": Convention(
+        tuple("rax rbx rcx rdx rsi rdi rbp rsp r8 r9 r10 r11 r12 r13 r14 r15".split()), "rdi", "rsi", "rsp", tuple("rbx rbp r12 r13 r14 r15".split()), 8
+    ),
+    "aarch64": Convention((*(f"x{n}" for n in range(31)), "sp"), "x0", "x1", "sp", tuple(f"x{n}" for n in range(19, 30)), 0),
+}
+BASE, BUFFER, STACK, CALLER = 0x10000000, 0x520001000, 0x7FF000004000, 0x640000000
+FENCE, DEPTH = 64, 4096
+
+
+def fault(isa: str, image: bytes) -> str:
+    """The first thing that goes wrong when flip_pairs runs in the emulator, or nothing."""
+    rules = CONVENTIONS[isa]
+    emulator = Emulator(isa, image, BASE, rules.registers)
+    for address, size in ((BUFFER - FENCE, 4 * max(LENGTHS) + 4 + 2 * FENCE), (STACK - DEPTH, DEPTH + 8), (CALLER, 1)):
+        emulator.map(address, size)
+    top = STACK + rules.slot
+    allowed: list[tuple[int, int, bool]] = []
+    strays: list[str] = []
+
+    def watch(_: object, access: int, address: int, size: int, *__: object) -> None:
+        writes = access == unicorn.UC_MEM_WRITE
+        if not any(first <= address and address + size <= last and (writable or not writes) for first, last, writable in allowed):
+            strays.append("a store" if writes else "a load")
+
+    emulator.machine.hook_add(unicorn.UC_HOOK_MEM_READ | unicorn.UC_HOOK_MEM_WRITE, watch)
+    draw = random.Random(0)
+    for length, base in ((length, base) for length in LENGTHS for base in (BUFFER, BUFFER + 4)):
+        words, low, high = draw.randbytes(4 * length), draw.randbytes(FENCE), draw.randbytes(FENCE)
+        before = {name: draw.getrandbits(64) for name in rules.registers}
+        before |= {rules.pointer: base, rules.count: draw.getrandbits(32) << 32 | length, rules.stack: top}
+        memory = {base - FENCE: low + words + high}
+        if rules.slot:
+            memory[top] = CALLER.to_bytes(rules.slot, "little")
+        else:
+            before["x30"] = CALLER
+        allowed[:] = [(base, base + 4 * length, True), (top - DEPTH, top, True), (top, top + rules.slot, False)]
+        after = emulator.run(BASE + entry(isa)[0], CALLER, before, memory, draw.getrandbits(32), limit=200_000)
+        if after.problem or after.pc != CALLER:
+            what = after.problem or "it does not return"
+        elif strays:
+            what = f"{strays[0]} outside the buffer and the stack"
+        elif after.memory[base - FENCE] != low + bytes(255 - byte for byte in words) + high:
+            what = "wrong bytes in or around the buffer"
+        elif after.registers[rules.stack] != top + rules.slot or any(after.registers[name] != before[name] for name in rules.kept):
+            what = "a register that the caller relies on has changed"
+        else:
+            continue
+        return f"{length} words: {what}"
+    return ""
 
 
 @pytest.mark.parametrize("isa", CASES)

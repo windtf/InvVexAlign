@@ -19,9 +19,8 @@ import tomllib
 import oracle
 import pytest
 import samples
-import transfer
+from building import PLDI19, prepare_case
 
-import cases
 from invexalign import bundle, engines, image, lift, native, tracing
 from invexalign.case import from_mapping, load
 from invexalign.cli import main
@@ -41,12 +40,12 @@ ENTRIES, TEXT, ONES, OLD_TEXT = (0x603066, 0x6030B0), 0x603000, 0x601A80, 0xC030
 
 @pytest.fixture(scope="module")
 def s000():
-    return transfer.prepared(cases.CASES / "s000-gcc.toml")
+    return prepare_case(PLDI19 / "s000-gcc.toml")
 
 
 @pytest.fixture(scope="module")
 def wrong_lane():
-    return transfer.prepared(cases.CASES / "s000-gcc-wrong-lane.toml")
+    return prepare_case(PLDI19 / "s000-gcc-wrong-lane.toml")
 
 
 def control(count=1):

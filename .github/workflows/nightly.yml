@@ -13,8 +13,6 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 0
       - name: Install the compiler and the AArch64 emulator
         run: |
           sudo apt-get update --quiet
@@ -23,3 +21,5 @@ jobs:
         run: make setup
       - name: Run all tests
         run: .venv/bin/python -m pytest -n auto --dist loadgroup
+      - name: Run and recheck all benchmarks
+        run: .venv/bin/python benchmarks/run.py --recheck

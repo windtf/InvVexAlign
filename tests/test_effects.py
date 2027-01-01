@@ -10,11 +10,9 @@ import json
 import re
 
 import pytest
-import transfer
-from building import ROOT, verdict
+from building import PLDI19, ROOT, prepare_case, verdict
 from capstone import CS_OP_MEM
 
-import cases
 from invexalign import image, isa
 from invexalign import instructions as listing
 from invexalign.bundle import write
@@ -25,12 +23,12 @@ from invexalign.solver import UNSAT
 from invexalign.terms import variables
 from invexalign.verify import EQUIVALENT, UNDECIDED
 
-ORIGINALS = sorted(p.stem for p in cases.CASES.glob("*.toml") if not re.search(r"-(sum|wrong-\w+)$", p.stem))
+ORIGINALS = sorted(p.stem for p in PLDI19.glob("*.toml") if not re.search(r"-(sum|wrong-\w+)$", p.stem))
 
 
 @functools.cache
 def prepared(name):
-    return transfer.prepared(cases.CASES / f"{name}.toml")
+    return prepare_case(PLDI19 / f"{name}.toml")
 
 
 def sides(name):

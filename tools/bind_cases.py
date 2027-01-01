@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the current checksum of each binary into the case files.
 
-    python3 tools/bind_cases.py            update every case in cases/
+    python3 tools/bind_cases.py            update all cases that use the fixtures
     python3 tools/bind_cases.py --check    only say which ones are out of date
 
 A case names its binaries by SHA-256, so that a proof is about exact bytes. Run
@@ -14,7 +14,8 @@ import pathlib
 import re
 import sys
 
-CASES = pathlib.Path(__file__).resolve().parents[1] / "cases"
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+FOLDERS = (ROOT / "cases", ROOT / "benchmarks/wider", ROOT / "benchmarks/beyond")
 BOUND = re.compile(r'^binary = "(?P<path>[^"]+)"\nsha256 = "(?P<digest>[0-9a-f]{64})"$', re.MULTILINE)
 
 
@@ -30,7 +31,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="change nothing, fail if a case is out of date")
     check = parser.parse_args().check
-    stale = {path: text for path in sorted(CASES.glob("*.toml")) if (text := bind(path)) != path.read_text()}
+    stale = {path: text for folder in FOLDERS for path in sorted(folder.glob("*.toml")) if (text := bind(path)) != path.read_text()}
     for path, text in stale.items():
         print(f"cases: {path.name} {'does not name the current binaries' if check else 'updated'}")
         if not check:

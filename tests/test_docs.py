@@ -7,7 +7,6 @@ import shlex
 import tomllib
 
 import pytest
-from mutants import CASES, entry
 from samples import SAMPLES
 
 from invexalign import case
@@ -15,12 +14,8 @@ from invexalign.cli import main
 from invexalign.forms import FORMS
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-PROOFS = ["bitflip-x86", "bitflip-cross"]
-PAGES = [
-    "README.md",
-    *(f"docs/{name}.md" for name in ("benchmark", "contracts", "exceptions", "mutants", "reuse")),
-    *(f"proofs/{name}.md" for name in PROOFS),
-]
+PROOFS = ["bitflip-cross"]
+PAGES = ["README.md", "docs/contracts.md", "docs/exceptions.md", "examples/bitflip-cross.md", "benchmarks/README.md"]
 FENCE = re.compile(r"^```(\w+)(?: from=(\S+))?\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 WORDS = {"seven": 7, "eight": 8, "nine": 9, "twelve": 12}
 
@@ -54,52 +49,49 @@ def test_a_quote_has_whole_lines_in_order():
     assert not any(quotes(wrong, source) for wrong in ("two\none\n", "one\nthree\n", "three\n...\none\n", "wo\n", "tw\n"))
 
 
-# ------------------------------------------------------ the two annotated proofs
-
-
 @pytest.mark.parametrize("name", PROOFS)
 def test_the_committed_proof_still_holds(name, bitwuzla, capsys):
-    assert main(["recheck", str(ROOT / "proofs" / name), "--regenerate", "--case", str(ROOT / "cases" / f"{name}.toml")]) == 0
+    assert main(["recheck", str(ROOT / "examples" / name), "--regenerate", "--case", str(ROOT / "cases" / f"{name}.toml")]) == 0
     said = capsys.readouterr().out
     assert said.startswith("ACCEPTED: EQUIVALENT") and "lifted again and gave the same semantics" in said
     assert "  equivalence: proved\n  termination: proved\n" in said and f"the one of {ROOT / 'cases' / name}.toml" in said
 
 
 def test_a_flawless_proof_does_not_answer_another_question(capsys):
-    assert main(["recheck", str(ROOT / "proofs" / "bitflip-x86"), "--case", str(ROOT / "cases" / "bitflip-cross.toml")]) == 1
+    assert main(["recheck", str(ROOT / "examples" / "bitflip-cross"), "--case", str(ROOT / "cases" / "bitflip-x86.toml")]) == 1
     said = capsys.readouterr().out
-    assert "another question than the case bitflip-cross. What differs: the binary on the right, " in said and "REJECTED" in said
+    assert "another question than the case bitflip-x86. What differs: the binary on the right, " in said and "REJECTED" in said
 
 
 @pytest.mark.parametrize("name", PROOFS)
 def test_the_page_quotes_its_files(name):
-    quoted = [(file, body) for _, file, body in FENCE.findall(text(f"proofs/{name}.md")) if file]
+    quoted = [(file, body) for _, file, body in FENCE.findall(text(f"examples/{name}.md")) if file]
     assert len(quoted) >= 5
     for file, body in quoted:
-        assert quotes(body, text(f"proofs/{name}/{file}")), f"{file} does not say\n{body}"
+        assert quotes(body, text(f"examples/{name}/{file}")), f"{file} does not say\n{body}"
 
 
 @pytest.mark.parametrize("name", PROOFS)
 def test_the_page_shows_all_of_both_functions(name):
     """Two columns of instructions, without the padding."""
-    [listing] = fences(f"proofs/{name}.md", "text")
+    [listing] = fences(f"examples/{name}.md", "text")
     head, _, *rows = listing.splitlines()
     middle = head.index("R, ")
     for side, column in ("left", slice(0, middle)), ("right", slice(middle, None)):
         shown = [tuple(row[column].split(maxsplit=1)) for row in rows if row[column].strip()]
-        blocks = json.loads(text(f"proofs/{name}/functions/{side}.json"))["blocks"].values()
+        blocks = json.loads(text(f"examples/{name}/functions/{side}.json"))["blocks"].values()
         code = sorted(((at, what) for block in blocks for at, what in block["instructions"] if "nop" not in what), key=lambda line: int(line[0], 16))
         assert [(at, what.rstrip()) for at, what in shown] == code
 
 
 @pytest.mark.parametrize("name", PROOFS)
 def test_the_page_lists_the_facts_and_the_counts(name):
-    page = text(f"proofs/{name}.md")
-    node = json.loads(text(f"proofs/{name}/invariants.json"))["nodes"]["n1"]
+    page = text(f"examples/{name}.md")
+    node = json.loads(text(f"examples/{name}/invariants.json"))["nodes"]["n1"]
     table = page[page.index("| Fact |") :].split("\n\n")[0].splitlines()[2:]
     assert sorted(fact for row in table for fact in re.findall(r"`([^`]+)`", row.split("|")[1])) == sorted(fact["text"] for fact in node["kept"])
 
-    index = json.loads(text(f"proofs/{name}/obligations/index.json"))["obligations"]
+    index = json.loads(text(f"examples/{name}/obligations/index.json"))["obligations"]
     counted = {
         r"(\w+) facts (?:about n1|are enough)": len(node["kept"]),
         r"(\d+) (?:files in `obligations/`|questions got)": len(index),
@@ -112,8 +104,8 @@ def test_the_page_lists_the_facts_and_the_counts(name):
 
 @pytest.mark.parametrize("name", PROOFS)
 def test_the_page_gives_trace_rows_for_every_edge(name):
-    page = text(f"proofs/{name}.md")
-    edges = {edge["name"]: edge["examples"] for edge in json.loads(text(f"proofs/{name}/alignment.json"))["edges"]}
+    page = text(f"examples/{name}.md")
+    edges = {edge["name"]: edge["examples"] for edge in json.loads(text(f"examples/{name}/alignment.json"))["edges"]}
     assert set(re.findall(r"\be\d+\b", page)) == set(edges)
     rows = re.findall(r"^\| (e\d+) \|.*\| (\d+) \| (\d+)–(\d+) \| (\d+)–(\d+) \|$", page, re.MULTILINE)
     assert [edge for edge, *_ in rows] == sorted(edges)
@@ -188,62 +180,7 @@ def test_what_a_page_names_exists(page):
     here = (ROOT / page).parent
     for link in re.findall(r"\]\(([^)#]+)[^)]*\)", prose):
         assert link.startswith("https://") or (here / link).exists(), link
-    for path in re.findall(r"(?<![\w/-])((?:cases|tests|tools|proofs)/[\w./*-]+)", prose):
+    for path in re.findall(r"(?<![\w/-])((?:cases|tests|tools|examples|benchmarks)/[\w./*-]+)", prose):
         assert list(ROOT.glob(path.rstrip("."))), path
     targets = re.findall(r"^([a-z-]+):", text("Makefile"), re.MULTILINE)
     assert set(re.findall(r"make ([a-z-]+)", "\n".join(fences(page, "bash") + re.findall(r"`(make [a-z-]+)`", prose)))) <= set(targets)
-
-
-def test_the_readme_and_the_page_on_mutants_agree():
-    found = re.findall(r"^\| `([A-Z]+)` \|(.*)\|$", text("docs/mutants.md"), re.MULTILINE)
-    rows = {name: [int(cell.strip("* ")) for cell in cells.split("|")] for name, cells in found}
-    assert sum(map(sum, rows.values())) == sum(8 * entry(isa)[1] for isa in CASES)
-    assert rows["EQUIVALENT"][1::2] == rows["DIFFERENT"][::2] == [0, 0]
-    working = sum(rows["UNKNOWN"][::2])
-    claim = re.search(r"Of the (\d+) mutants, the tool proved (\d+) equivalent and (\d+) different.* Only (\w+) of those still work", text("README.md"))
-    assert [number(n) for n in claim.groups()] == [sum(map(sum, rows.values())), sum(rows["EQUIVALENT"]), sum(rows["DIFFERENT"]), working]
-    assert len(re.findall(r"^\| (?:x86-64|AArch64) \|.*\| unsupported behaviour in [^|]+ \|$", text("docs/mutants.md"), re.MULTILINE)) == working
-
-
-def test_the_benchmark_covers_every_case():
-    page = text("docs/benchmark.md")
-    rows = tomllib.loads(text("tests/matrix.toml"))
-    assert set(re.findall(r"^\| `([\w-]+)` \| T\d+ ", page, re.MULTILINE)) == set(rows)
-
-
-# ------------------------------------------------------------------- libraries
-
-
-def test_the_page_about_libraries_counts_right():
-    page = text("docs/reuse.md")
-    sizes = dict(re.findall(r"`(\w+\.py)`, (\d+) lines", page))
-    assert len(sizes) >= 9
-    for name, lines in sizes.items():
-        code = (ROOT / "src" / "invexalign" / name).read_text()
-        if name == "graph.py":
-            code = code[code.index("def components(") :].split("\n\n\n")[0] + "\n"
-        assert code.count("\n") == int(lines), name
-    trial = json.loads(text("docs/binding.json"))
-    flips, vectors = [p for p in trial["proofs"] if "bitflip" in p["proof"]], [p for p in trial["proofs"] if p["proof"] == "s000-gcc"]
-    rows = dict(re.findall(r"^\| ([^|`]+?) \| ([^|]+? \| [^|]+?) \|$", page, re.MULTILINE))
-
-    def row(name: str) -> list[int]:
-        return [number(cell) for cell in rows[name].split(" | ")]
-
-    assert row("Obligations") == [sum(p["obligations"] for p in some) for some in (flips, vectors)]
-    for name, key in (
-        ("that are the same term after simplification", "identical"),
-        ("that the library proves equivalent", "equivalent"),
-        ("that differ", "different"),
-    ):
-        assert row(f"Assertions {name}") == [sum(p["assertions"][key] for p in some) for some in (flips, vectors)]
-    tried = trial["exercises"]["input that is not a query"]
-    assert (tried["tried"], len(tried["accepted by the library"]), tried["accepted by our reader"]) == (12, 7, [])
-    unstable = [p["proof"] for p in trial["proofs"] if not p["the same text in a new process"]["theirs"]]
-    assert len(unstable) == 2 and all(p["the same text in a new process"]["ours"] for p in trial["proofs"])
-    corrections = (ROOT / "tools" / "registers.py").read_text()
-    assert "Eight corrections" in page and all(name in corrections for name in ("spl", "sih", '"xsp": "sp"'))
-    rows = json.loads(text("docs/exceptions.json"))["rows"]
-    assert f"{len(rows)} of them, with the smallest example" in page.replace("\n", " ")
-    assert set(re.findall(r"\bX\d\d\b", page)) <= rows.keys()
-    assert (len(rows["X41"]["for"]), len(rows["X43"]["for"]) + 1, len(rows["X46"]["for"])) == (39, 82, 11)  # one is in place of two (X18)

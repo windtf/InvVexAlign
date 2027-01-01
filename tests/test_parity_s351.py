@@ -6,25 +6,18 @@ nothing about how often a loop goes round. With a count of 15 the scalar loop do
 """
 
 import functools
-import json
-import pathlib
-import re
 from collections import Counter
 
-import candidate
-import history
 import pytest
-import series
+from building import PLDI19, prepare_case
 
-from invexalign import case as cases
 from invexalign.graph import END, START, Edge, graph_checks, make_graph
-from invexalign.lift import IMAGE_BASES, lift_symbol, open_binary
 from invexalign.rules import Rules
 from invexalign.solver import SAT, UNSAT, Budget, in_parallel
 from invexalign.terms import var
 from invexalign.traces import Sample, observe
 
-CASE = pathlib.Path(__file__).resolve().parents[1] / "parity" / "cases" / "s351-gcc.toml"
+CASE = PLDI19 / "s351-gcc.toml"
 COUNTS = range(16)
 #: The loops of the scalar function and of the one with vectors.
 SCALAR, VECTOR = "+0x22", "+0x5d"
@@ -37,9 +30,7 @@ def rounds(count):
 
 @functools.cache
 def problem():
-    case = cases.load(CASE)
-    sides = zip((case.left, case.right), IMAGE_BASES, strict=True)
-    return case.problem(*(lift_symbol(open_binary(side.binary, side.abi, base), side.symbol, side.abi, case.contract) for side, base in sides))
+    return prepare_case(CASE)[1]
 
 
 @functools.cache
@@ -69,14 +60,6 @@ def test_each_count_has_a_run_of_its_own():
         assert Counter(edge(count).left)[SCALAR] == rounds(count)
         assert Counter(edge(count).right)[VECTOR] == rounds(count) // 4  # it does four rounds at once, and the rest one by one
     assert complaints(map(edge, COUNTS)) == []
-
-
-def test_the_page_has_the_right_table():
-    rows = re.findall(r"^\| (?:Count|Rounds)[^|]*\| (.*) \|$", (CASE.parents[1] / "README.md").read_text(), re.MULTILINE)
-    counts, scalar, vector = (row.split(" | ") for row in rows)
-    assert [int(rows) for rows in scalar] == [rounds(int(count)) for count in counts]
-    assert vector[0] == "0"
-    assert [tuple(map(int, text.split(" + "))) for text in vector[1:]] == [divmod(rounds(int(count)), 4) for count in counts[1:]]
 
 
 def test_no_other_run_is_possible(bitwuzla):
@@ -115,18 +98,3 @@ def test_the_longest_run_cannot_lose_the_last_round_of_its_loop(bitwuzla):
     asked = [question for question in Rules(problem(), make_graph([*others, short]), {}).coverage(START) if question.text() not in known]
     answers = [bitwuzla.check(question.assertions, Budget(), want=(var("Rdi", 64),)) for question in asked]
     assert [answer.values for answer in answers if answer.status == SAT] == [(15,)]
-
-
-def test_it_has_run_for_the_record_like_all_others():
-    """The limits were frozen before the first run, and they are the same for everyone. Only this comparison may stay undecided, and it did not need to."""
-    standing = candidate.standing(only=["s351-gcc"])
-    frozen, ledger = series.frozen(standing["series"]), history.gather(standing["series"]).ledger
-    runs = {row["comparison"]: row for row in ledger["attempts"]}
-    assert len(ledger["attempts"]) == len(runs) and runs.keys() == series.entries(frozen).keys()
-    # The first budget of the plan was enough each time, and no comparison has a budget or a command of its own.
-    assert {row["budget"] for row in runs.values()} == {frozen["plan"]["order"][0]}
-    assert not {"budget", "command", "limits"} & {key for entry in frozen["comparisons"].values() for key in entry}
-    [mine] = standing["attempts"]
-    assert (mine["state"], mine["verdict"], standing["decisions"]["s351-gcc"]["counts"]) == ("finished", "EQUIVALENT", mine["attempt"])
-    cases = json.loads((CASE.parents[1] / "manifest.json").read_text())["cases"]
-    assert [name for name, case in cases.items() if not case["required"]] == ["s351-gcc"]
