@@ -1,7 +1,7 @@
 /* Loops inside loops, and loops one after the other.
  *
  * Each group holds two functions that do the same and one or more that do not.
- * tests/test_nests.py says what they are compared under. Every loop may run zero times.
+ * tests/integration/test_nests.py says what they are compared under. Every loop may run zero times.
  */
 #include <stdint.h>
 

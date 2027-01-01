@@ -28,8 +28,8 @@ check-fixtures:
 
 # Appendix A of the brief: the correct step is unsat, the wrong mask is sat.
 appendix: solver
-	@test "$$(.tools/bitwuzla/bin/bitwuzla tests/data/memory-step.smt2)" = unsat
-	@test "$$(.tools/bitwuzla/bin/bitwuzla tests/data/memory-step-mutant.smt2)" = sat
+	@test "$$(.tools/bitwuzla/bin/bitwuzla tests/unit/data/memory-step.smt2)" = unsat
+	@test "$$(.tools/bitwuzla/bin/bitwuzla tests/unit/data/memory-step-mutant.smt2)" = sat
 	@echo "appendix A: unsat for the correct step, sat for the wrong mask"
 
 lint: $(READY)

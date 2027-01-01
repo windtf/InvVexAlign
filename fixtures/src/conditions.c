@@ -1,6 +1,6 @@
 /* Small functions whose results are related, but not equal.
  *
- * The case files of tests/test_conditions.py say what holds between the two final states, and sometimes
+ * The case files of tests/integration/test_conditions.py say what holds between the two final states, and sometimes
  * what holds between the two states at entry as well. Then one pass through the bodies of two loops
  * is a comparison of its own: this is how a person writes down one step of a proof.
  */

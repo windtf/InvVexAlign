@@ -2,7 +2,7 @@
  *
  * The original has two such promises. With --bound it looks only at runs that enter each block a few
  * times, and with --verify_nacl every index register is a small number at each access to memory.
- * tests/test_promises.py says which promise makes which two functions equal.
+ * tests/integration/test_promises.py says which promise makes which two functions equal.
  */
 
 #define FUNCTION(name, body) __asm__(".globl " #name "\n.type " #name ", %function\n" #name ":\n" body "\n.size " #name ", . - " #name)

@@ -36,7 +36,7 @@ VEX turns machine code into simple statements, and everything that the lifter kn
 | X62 | `ldrsw x0, [x0], #8` | Is the number that it loads in x0 afterwards, or the new address? | the address | anything (Arm's manual) | refuses it |
 | X63 | `shlxl %ecx, %esi, %eax` | What happens if a byte 0x66 comes first? | it goes on | SIGILL (the processor) | refuses it |
 
-* **X01.** It cannot decode `lea` into a register of 16 bits. `undecoded.py` writes the statements, in VEX's own language. They are audited, executed and tested like those of VEX.
+* **X01.** It cannot decode `lea` into a register of 16 bits. [`undecoded.py`](../src/invexalign/lifting/undecoded.py) writes the statements, in VEX's own language. They are audited, executed and tested like those of VEX.
   * For `lea`, in `undecoded.py`.
   * It can go when VEX decodes the bytes 66 8d.
 * **X02.** It cannot decode `pop` in the encoding that can also name memory, if that moves 16 bits or its target is a register after all. `undecoded.py` writes the statements, in VEX's own language. They are audited, executed and tested like those of VEX.
@@ -46,10 +46,10 @@ VEX turns machine code into simple statements, and everything that the lifter kn
   * For `movq`, in `undecoded.py`.
   * It can go when VEX decodes the bytes 66 0f d6 c1.
 * **X04.** One instruction that it cannot take can make it forget those before it. This one has a bit in its prefix that means nothing. If VEX returns nothing, the lifter asks for one instruction after the other. It cuts the code before the one that it then refuses.
-  * For every instruction, in `lift.py`.
+  * For every instruction, in [`lift.py`](../src/invexalign/lifting/lift.py).
   * It can go when VEX returns what comes before such an instruction.
 * **X05.** It does not say that a vector instruction faults if its operand in memory does not start at a multiple of 16. The lifter knows which instructions need such an address, and checks every load and store. Where VEX has a check of its own, ours has to be there too, or the instruction is refused.
-  * For `addpd`, `addps`, `addsubpd`, `addsubps`, `andnpd`, `andnps`, `andpd`, `andps` and 121 more, in `instructions.py`, `semantics.py`.
+  * For `addpd`, `addps`, `addsubpd`, `addsubps`, `andnpd`, `andnps`, `andpd`, `andps` and 121 more, in [`instructions.py`](../src/invexalign/lifting/instructions.py), [`semantics.py`](../src/invexalign/lifting/semantics.py).
   * It can go when VEX has a check for each of them.
 * **X06.** It loads only the half of a count that matters. We load all of it, because the rest can lie outside the memory that a contract allows.
   * For `pslld`, `psllq`, `psllw`, `psrad`, `psraw`, `psrld`, `psrlq`, `psrlw` and 8 more, in `instructions.py`, `semantics.py`.
@@ -67,7 +67,7 @@ VEX turns machine code into simple statements, and everything that the lifter kn
   * For `bt`, `btc`, `btr`, `bts`, in `instructions.py`.
   * It can go when VEX reads the stack pointer first.
 * **X11.** It says that a division by zero faults, and not that a quotient can be too large. The lifter adds the condition, on the dividend and the divisor.
-  * For `div`, `idiv`, in `instructions.py`, `operations.py`, `semantics.py`.
+  * For `div`, `idiv`, in `instructions.py`, [`operations.py`](../src/invexalign/lifting/operations.py), `semantics.py`.
   * It can go when VEX has that condition.
 * **X12.** In the encoding of a store it clears the upper half of the ymm register, and the processor leaves it alone. The lifter writes only the lower 16 bytes.
   * For `movdqu`, `movups`, in `instructions.py`, `semantics.py`.
@@ -146,7 +146,7 @@ Capstone says which registers, flags and bytes of memory an instruction uses. VE
   * For `comisd`, in `instructions.py`.
   * It can go when Capstone says 8.
 * **X26.** It says that these load from an address that they only compute, or do not use at all. A table in `instructions.py` corrects it.
-  * For `lea`, `nop`, in `decoding.py`, `instructions.py`.
+  * For `lea`, `nop`, in [`decoding.py`](../src/invexalign/execution/decoding.py), `instructions.py`.
   * It can go when Capstone says that they access nothing.
 * **X27.** It does not say that the first operand is written to. A table in `instructions.py` corrects it.
   * For `vcvtpd2ps`, in `instructions.py`.
@@ -211,7 +211,7 @@ angr executes VEX's statements, with symbols in place of numbers.
 * **X42.** It has no meaning for a function that VEX calls. `operations.py` has one.
   * For `amd64g_calculate_mmx_psadbw`, in `operations.py`.
   * It can go when angr knows it.
-* **X43.** It always rounds to the nearest number. VEX does not say that arithmetic uses the direction in the processor's control register. `floats.py` and `operations.py` have a meaning for every operation on floating-point numbers. That includes those that angr gets right, because its answers are terms about floats, and the proofs only know bits.
+* **X43.** It always rounds to the nearest number. VEX does not say that arithmetic uses the direction in the processor's control register. [`floats.py`](../src/invexalign/smt/floats.py) and `operations.py` have a meaning for every operation on floating-point numbers. That includes those that angr gets right, because its answers are terms about floats, and the proofs only know bits.
   * For `Add32F0x4`, `Add32Fx4`, `Add32Fx8`, `Add64F0x2`, `Add64Fx2`, `Add64Fx4`, `CmpEQ32F0x4`, `CmpEQ32Fx4` and 73 more, in `floats.py`, `operations.py`.
   * It can go when angr gets X43 to X46 right, and its answers have the bits of every NaN.
 * **X44.** It turns the sign of a NaN around in a subtraction. As for X43.
@@ -266,7 +266,7 @@ Unicorn runs both functions again when the lifted code has found a difference. I
 | X61 | `bsfl %esi, %eax` | What is in rax if it was 2^32 and esi is 0? | 0x0 | 0x100000000 (the processor) | does not ask it |
 
 * **X52.** It does not know AVX, and takes some instructions for older ones that do something else. A replay decodes every block that ran, and Unicorn has no say if one has such an instruction. The processor has one, with `--native`.
-  * For every instruction with a VEX prefix, in `engines.py`.
+  * For every instruction with a VEX prefix, in [`engines.py`](../src/invexalign/execution/engines.py).
   * It can go when Unicorn is built from a newer QEMU.
 * **X53.** It does not care whether an address is aligned. Only the processor can confirm such a fault.
   * For every run that ends in such a fault, in `engines.py`.
@@ -301,7 +301,7 @@ Bitwuzla answers every question of a proof.
 | --- | --- | --- | --- | --- | --- |
 | X56 | copy 32 bytes at once, or 4 bytes 8 times | Does it matter? | no answer | no (Bitwuzla, with more time) | the same |
 
-* **X56.** Many loads and stores at addresses that may overlap take longer than the 60 seconds that a question gets. `aliasing.py` asks in two parts: whether some addresses always lie at the distances that they have in the solver's own examples, and then the same question with that knowledge. If the first part does not hold, the question is asked as it is.
+* **X56.** Many loads and stores at addresses that may overlap take longer than the 60 seconds that a question gets. [`aliasing.py`](../src/invexalign/proof/aliasing.py) asks in two parts: whether some addresses always lie at the distances that they have in the solver's own examples, and then the same question with that knowledge. If the first part does not hold, the question is asked as it is.
   * For every question that compares memory, in `aliasing.py`.
   * It can go when Bitwuzla answers the question as it is in time.
 

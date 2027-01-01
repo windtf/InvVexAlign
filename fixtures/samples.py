@@ -1,6 +1,6 @@
 """Small functions for testing the lifter.
 
-``build.py`` assembles these. ``tests/test_instructions.py`` runs each one from
+``build.py`` assembles these. ``tests/lifting/test_instructions.py`` runs each one from
 random registers, once as lifted and once on a processor or in the Unicorn
 emulator, and compares all registers and all memory.
 

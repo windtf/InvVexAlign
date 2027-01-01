@@ -194,7 +194,7 @@
     "aarch64/conditions.so": {
       "sha256": "0de1ac80a9edf7cee51e20df6f13d28e741bd2db3215d6867e70096a3e63dd33",
       "source": "conditions.c",
-      "source_sha256": "06fd8feb932c0887b2b6674913d9661f5f407a4fb079e7f9709fef66acc652b7",
+      "source_sha256": "453186acf1fdcbb1e5350cbd1d368e400a315eb6bc2c059e1c26b4f515d8004f",
       "symbols": {
         "count_fours": {
           "address": 66512,
@@ -241,7 +241,7 @@
     "aarch64/constants.so": {
       "sha256": "f3bd045f1bc26d7dd122d902ce868c91d599a25f66d415ca5d8a14fa50b2a727",
       "source": "constants.c",
-      "source_sha256": "c04fde01602b26d49fa1118f5c55a4356f90d8a562b569ee68bdfb19be4c37fe",
+      "source_sha256": "9dd427e2dcdf9724855b9fe85a2d403f6a66d9afe9b3b3700024ce126d05f491",
       "symbols": {
         "any_bytes_0": {
           "address": 66416,
@@ -322,7 +322,7 @@
     "aarch64/ends.so": {
       "sha256": "6e93a59dd7864c2846f76401e04cae0f3a7ee89fcab5fa7f9306ab85f8f92b38",
       "source": "ends.c",
-      "source_sha256": "fda520b021edd6316c1b7db62baa46f35150319ba273e7980b89e4ee1618e543",
+      "source_sha256": "d737d077c373b361924a764d457d78fd28f2413ccc11fb2e21e60b86e5824c7d",
       "symbols": {
         "fill_by_index": {
           "address": 66940,
@@ -393,7 +393,7 @@
     "aarch64/faults.so": {
       "sha256": "735acaf16f7f401ba48879817bb9e8fbb3a35b3e4a54f04497e4cd22c2b16142",
       "source": "faults.c",
-      "source_sha256": "c42d59a1688ffbd2c11a6cb1433981e203f1f6e3b5d97e1165b8ec611932b4a7",
+      "source_sha256": "3bd239abe8bd185ed6eb8dfc814e37e9ade8b7dd3073d6b2808ab4cd70b018a2",
       "symbols": {
         "copy": {
           "address": 66080,
@@ -684,7 +684,7 @@
     "aarch64/nests.so": {
       "sha256": "3f7bf5877cf0cae6cfd814573e96444671d49594db28180b22bb4c3746c979dc",
       "source": "nests.c",
-      "source_sha256": "e9e7fb715609980a66205f18510bc1de8aa5994c380fcb23c8f7bf1d4da315dd",
+      "source_sha256": "93f9fa1ee09b3824713d2e81d05ae0614be95bac9e9a6ffb125e8774b3cd6132",
       "symbols": {
         "again_but_empty": {
           "address": 66760,
@@ -750,7 +750,7 @@
     "aarch64/places.so": {
       "sha256": "6cb93871a8fb147f7e73548f5bc3fac41d61d3f8713ca4e3a53ae50060ac4e6c",
       "source": "places.c",
-      "source_sha256": "cb042e4e86ec17e29bfe1d4c82f8c4c8034f78ef3f45b39112008d0c2f22df9e",
+      "source_sha256": "4b35f7003bb9120e447988cf5dfa8f36b683d6582b02777511408e1a6d68282c",
       "symbols": {
         "a_word_and_zeros_in_v8": {
           "address": 66960,
@@ -825,7 +825,7 @@
     "aarch64/promises.so": {
       "sha256": "0ec057462cb4e9dd02430afe6ee4849977b698b3e9d11ebd822947ddf7197c40",
       "source": "promises.c",
-      "source_sha256": "64f77c62a2ebfb6e5e0265f24fc07548a4575da7747bbbb5851303508e2fb8ee",
+      "source_sha256": "363eaf4246e1dfccacdf85bf65bff64bf79416269306379c0b2746c9bbf90f09",
       "symbols": {
         "count_ones": {
           "address": 66192,
@@ -844,7 +844,7 @@
     "aarch64/samples.so": {
       "sha256": "6063e46108968c4c3c25d3d59a772040216e334e29e30c453f1c8b0790a20c26",
       "source": "../samples.py",
-      "source_sha256": "2db0fb747b28dba1a5e598b6672feab70495a4dffb21d1bfc7f803e6ec6c55d4"
+      "source_sha256": "10f7cfbcaf455f5caeb5670b9f19e3ef38c7d950d387615f3ab5cb1c81b06ea9"
     },
     "aarch64/signed.so": {
       "sha256": "c67abc21591396b69f2f13fafcbd804ffa243f43525001923183ac0e91001844",
@@ -952,7 +952,7 @@
       ],
       "sha256": "484f1816c208df6b7c8c1be3ee29d9737c9a9eb04cb091b63e498374f58844d2",
       "source": "ways.c",
-      "source_sha256": "184a28c35f3b9c3c176b280726434cf819f85f29c67c8fdb2538a50304d98686",
+      "source_sha256": "3b609886c3a9bc4aa6f59ccf79fc0208d9c7cad5752f738c5376528c67771839",
       "symbols": {
         "weigh": {
           "address": 66168,
@@ -1143,7 +1143,7 @@
     "x86_64/conditions.so": {
       "sha256": "182d2f8bc7cc39bb67be3c91cfa4195cc49e48a5f815332ac6c9c0b3ce62cfab",
       "source": "conditions.c",
-      "source_sha256": "06fd8feb932c0887b2b6674913d9661f5f407a4fb079e7f9709fef66acc652b7",
+      "source_sha256": "453186acf1fdcbb1e5350cbd1d368e400a315eb6bc2c059e1c26b4f515d8004f",
       "symbols": {
         "add_lanes": {
           "address": 5792,
@@ -1250,7 +1250,7 @@
     "x86_64/constants.so": {
       "sha256": "d1ff326b117edbbfd78831b1d9ff8ea01a3cfad7c3073b6f483a5d9153927de9",
       "source": "constants.c",
-      "source_sha256": "c04fde01602b26d49fa1118f5c55a4356f90d8a562b569ee68bdfb19be4c37fe",
+      "source_sha256": "9dd427e2dcdf9724855b9fe85a2d403f6a66d9afe9b3b3700024ce126d05f491",
       "symbols": {
         "add_zeros_1": {
           "address": 6424,
@@ -1431,7 +1431,7 @@
     "x86_64/ends.so": {
       "sha256": "f9620788fb355e503f0070e1691c1a1bbe7cc6c6921c0679206843fb5e6b4736",
       "source": "ends.c",
-      "source_sha256": "fda520b021edd6316c1b7db62baa46f35150319ba273e7980b89e4ee1618e543",
+      "source_sha256": "d737d077c373b361924a764d457d78fd28f2413ccc11fb2e21e60b86e5824c7d",
       "symbols": {
         "fill_by_index": {
           "address": 5514,
@@ -1506,7 +1506,7 @@
     "x86_64/faults.so": {
       "sha256": "996e0d58108c18f18be1bbf24b9a01e460ba0ce6b5c0c9ff621d46bdd92dd507",
       "source": "faults.c",
-      "source_sha256": "c42d59a1688ffbd2c11a6cb1433981e203f1f6e3b5d97e1165b8ec611932b4a7",
+      "source_sha256": "3bd239abe8bd185ed6eb8dfc814e37e9ade8b7dd3073d6b2808ab4cd70b018a2",
       "symbols": {
         "always_stopped": {
           "address": 5912,
@@ -1973,7 +1973,7 @@
     "x86_64/nests.so": {
       "sha256": "9d5c169ca4b4bc45bdfc8e03184eb2346df26bbcfb90ba38717817bf9e0881a9",
       "source": "nests.c",
-      "source_sha256": "e9e7fb715609980a66205f18510bc1de8aa5994c380fcb23c8f7bf1d4da315dd",
+      "source_sha256": "93f9fa1ee09b3824713d2e81d05ae0614be95bac9e9a6ffb125e8774b3cd6132",
       "symbols": {
         "again_but_empty": {
           "address": 5280,
@@ -2039,7 +2039,7 @@
     "x86_64/places.so": {
       "sha256": "531275dd876f8856b50ae609e9c10ffc037c6abef7ee86226e75c445455c9e42",
       "source": "places.c",
-      "source_sha256": "cb042e4e86ec17e29bfe1d4c82f8c4c8034f78ef3f45b39112008d0c2f22df9e",
+      "source_sha256": "4b35f7003bb9120e447988cf5dfa8f36b683d6582b02777511408e1a6d68282c",
       "symbols": {
         "a_byte_and_zeros_in_rbx": {
           "address": 7641,
@@ -2266,7 +2266,7 @@
     "x86_64/promises.so": {
       "sha256": "af6d2cbdcc0f786c7810a747d601e81d70ac9faebcaff64d8d3cf191e61c0bd2",
       "source": "promises.c",
-      "source_sha256": "64f77c62a2ebfb6e5e0265f24fc07548a4575da7747bbbb5851303508e2fb8ee",
+      "source_sha256": "363eaf4246e1dfccacdf85bf65bff64bf79416269306379c0b2746c9bbf90f09",
       "symbols": {
         "add_doubles": {
           "address": 6068,
@@ -2381,7 +2381,7 @@
     "x86_64/samples.so": {
       "sha256": "be5cf59b69773da283ba389ed686ceb1cabe10db6b8dcf6d6e25bdf0ba039fa9",
       "source": "../samples.py",
-      "source_sha256": "2db0fb747b28dba1a5e598b6672feab70495a4dffb21d1bfc7f803e6ec6c55d4"
+      "source_sha256": "10f7cfbcaf455f5caeb5670b9f19e3ef38c7d950d387615f3ab5cb1c81b06ea9"
     },
     "x86_64/signed.so": {
       "sha256": "92c55eeb309c126cbf082a637241cb73f7d93ba5c621a39d86b728a414af3589",
@@ -2501,7 +2501,7 @@
       ],
       "sha256": "00149f2b94542b650ca15dad4b9d9f54199ad7c88c07a21676c8783b1eddc9d8",
       "source": "ways.c",
-      "source_sha256": "184a28c35f3b9c3c176b280726434cf819f85f29c67c8fdb2538a50304d98686",
+      "source_sha256": "3b609886c3a9bc4aa6f59ccf79fc0208d9c7cad5752f738c5376528c67771839",
       "symbols": {
         "weigh": {
           "address": 4728,

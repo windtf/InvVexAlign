@@ -180,13 +180,13 @@ returns = 32
 | `contract.buffer` | `base`, `count`, `stride`, `align`, `access` (`"read-write"` or `"read-only"`), `observable` | no buffer |
 | `contract.regions` | with schema 2, any number of further buffers. Each has a `name`, and may have a fixed `address` in place of a `base` | none |
 | `contract.separate` | with schema 2, `true` if no two regions overlap, or a list of the pairs that do not | any may overlap |
-| `contract.profile` | with schema 2, what the claim takes for granted: `"strict"`, or `"historical"` for the rules of the PLDI 2019 checker. See [`contract.py`](src/invexalign/contract.py) | `"strict"` |
+| `contract.profile` | with schema 2, what the claim takes for granted: `"strict"`, or `"historical"` for the rules of the PLDI 2019 checker. See [`contract.py`](src/invexalign/model/contract.py) | `"strict"` |
 | `contract.assume` | further conditions on the inputs, as SMT-LIB terms with a name | none |
 | `contract.ensure` | with schema 2, [conditions on what both functions leave behind](docs/contracts.md#conditions-at-the-end), for results that are related but not equal | none |
 | `contract.must_admit` | inputs that the contract must allow, so that it does not promise more than you meant | none |
 | `contract.stack` | bytes of stack that each function may use | 4096 |
-| `tests` | `training`, `held_out` and `blind` lengths, `residues` of the address modulo 8, `patterns`, `samples`, `values`, `states`, `seed`, `limit` | see [`traces.py`](src/invexalign/traces.py) |
-| `search` | the first limits `candidates`, `predicates`, `choices`, `edges`, `path` and `rounds`, then `steps`, `seconds` and `learn_from_failures`, and `predicate` to help with an alignment | see [`search.py`](src/invexalign/search.py) |
+| `tests` | `training`, `held_out` and `blind` lengths, `residues` of the address modulo 8, `patterns`, `samples`, `values`, `states`, `seed`, `limit` | see [`traces.py`](src/invexalign/model/traces.py) |
+| `search` | the first limits `candidates`, `predicates`, `choices`, `edges`, `path` and `rounds`, then `steps`, `seconds` and `learn_from_failures`, and `predicate` to help with an alignment | see [`search.py`](src/invexalign/alignment/search.py) |
 | `solver` | `timeout_ms` and `memory_mb` per question, `search_timeout_ms` | 60000, 4096, 20000 |
 
 A contract must leave something to compare: a return value, or memory that the functions may write and the caller sees. Without it, any two functions would do. If the only such memory has a length that is an input, the proof has to show that some input leaves a byte in it. An input that leaves none is still part of the proof.
@@ -201,7 +201,7 @@ A misspelt setting is an error. [`cases/invalid.toml`](cases/invalid.toml) shows
 
 - ELF files that a linker has made: shared libraries and executable programs. An object file has no addresses yet, so link it first, for example with `ld.lld -shared -o code.so code.o`. [Raw machine code](docs/contracts.md#programs-in-other-files) becomes such a file with two more lines.
 - Leaf functions that work on integers, on vectors (SSE, AVX, AVX2 and NEON) and on floating-point numbers (SSE, AVX and FMA). They may use any number of memory regions and their own stack frame. The tool refuses calls, system calls, indirect jumps, AVX-512 and x87. On AArch64 it also refuses division, floating-point arithmetic and atomic memory operations. On x86-64 it refuses the `lock` prefix. It treats a memory exchange with `xchg` as a load and a store because no other thread can change that memory.
-- The [instruction checks](src/invexalign/instructions.py) reject known hazards and compare the effects that Capstone and VEX report. The tool must also know how to execute each VEX operation. A proof must show that no input reaches a refused instruction.
+- The [instruction checks](src/invexalign/lifting/instructions.py) reject known hazards and compare the effects that Capstone and VEX report. The tool must also know how to execute each VEX operation. A proof must show that no input reaches a refused instruction.
 - Code that tests a flag which the instruction set leaves undefined, or which the caller left behind, is refused.
 - Floating-point arithmetic is not looked into. Two functions agree if they do the same operations on the same numbers. The tool knows two laws. A sum or a product does not depend on the order of its two operands, unless both are NaNs. And taking a number away is the same as adding it with the other sign, unless it is a NaN.
 - Constants can be read from the binary, also through an index, if they lie in a part that nothing may write. Other fixed addresses need a region in the contract, unless its profile is `"historical"`.
@@ -224,18 +224,18 @@ A misspelt setting is an error. [`cases/invalid.toml`](cases/invalid.toml) shows
 
 | Row | Subject | Where |
 | --- | --- | --- |
-| T01 | return values, and one wrong bit | `cases/mix-*`, `tests/test_matrix.py` |
-| T02 | the bit-flip fixtures against an oracle, natively and in QEMU | `tests/test_fixtures.py` |
-| T03 | the paper's trace of length five, then the real binaries | `tests/test_alignment.py`, `tests/test_matrix.py` |
-| T04 | symbolic addresses, overlap, guarded stores, forks | `cases/step-*`, `cases/overlap-*`, `cases/guarded-store-*`, `tests/test_semantics.py`, `tests/test_instructions.py` |
-| T05 | 257 addresses | `cases/poke-*`, `tests/test_matrix.py` |
-| T06 | both bit-flip proofs, and the same with one side compiled for size | `cases/bitflip-*`, `tests/test_matrix.py` |
+| T01 | return values, and one wrong bit | `cases/mix-*`, `tests/integration/test_matrix.py` |
+| T02 | the bit-flip fixtures against an oracle, natively and in QEMU | `tests/integration/test_fixtures.py` |
+| T03 | the paper's trace of length five, then the real binaries | `tests/unit/test_alignment.py`, `tests/integration/test_matrix.py` |
+| T04 | symbolic addresses, overlap, guarded stores, forks | `cases/step-*`, `cases/overlap-*`, `cases/guarded-store-*`, `tests/lifting/test_semantics.py`, `tests/lifting/test_instructions.py` |
+| T05 | 257 addresses | `cases/poke-*`, `tests/integration/test_matrix.py` |
+| T06 | both bit-flip proofs, and the same with one side compiled for size | `cases/bitflip-*`, `tests/integration/test_matrix.py` |
 | T07 | half flipped, first word skipped | `cases/wrong-mask*`, `cases/skip-odd*` |
-| T08 | missing edge, edge without progress | `cases/even-only*`, `tests/test_matrix.py`, `tests/test_proof.py` |
-| T09 | timeout, unsupported code, lost successor, empty contract, stray store | `cases/too-little-time.toml`, `cases/rare-syscall*`, `cases/empty-contract.toml`, `cases/past-the-end*`, `tests/test_matrix.py` |
-| T10 | a fact that fails only out of reach, altered evidence | `tests/test_matrix.py`, `tests/test_bundle.py` |
-| T11 | recheck without angr or Z3, bad queries, solvers that disagree | `tests/test_bundle.py`, `tests/test_solver.py`, the `recheck` job in CI |
-| T12 | widths, signs, extensions, large lengths, wrapping buffers | `tests/test_semantics.py`, `tests/test_terms.py`, `tests/test_smtlib.py`, `tests/test_contract.py` |
+| T08 | missing edge, edge without progress | `cases/even-only*`, `tests/integration/test_matrix.py`, `tests/integration/test_proof.py` |
+| T09 | timeout, unsupported code, lost successor, empty contract, stray store | `cases/too-little-time.toml`, `cases/rare-syscall*`, `cases/empty-contract.toml`, `cases/past-the-end*`, `tests/integration/test_matrix.py` |
+| T10 | a fact that fails only out of reach, altered evidence | `tests/integration/test_matrix.py`, `tests/unit/test_bundle.py` |
+| T11 | recheck without angr or Z3, bad queries, solvers that disagree | `tests/unit/test_bundle.py`, `tests/unit/test_solver.py`, the `recheck` job in CI |
+| T12 | widths, signs, extensions, large lengths, wrapping buffers | `tests/lifting/test_semantics.py`, `tests/unit/test_terms.py`, `tests/unit/test_smtlib.py`, `tests/unit/test_contract.py` |
 
 ## Sources
 

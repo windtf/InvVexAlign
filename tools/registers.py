@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write down where VEX keeps each register, as the pinned archinfo says.
 
-    python3 tools/registers.py            write src/invexalign/registers.py
+    python3 tools/registers.py            write src/invexalign/model/registers.py
     python3 tools/registers.py --check    fail if that file is not what archinfo says today
 
 Everything that handles a register takes its place and its width from that file: the
@@ -18,7 +18,7 @@ import sys
 
 import archinfo
 
-TARGET = pathlib.Path(__file__).resolve().parents[1] / "src" / "invexalign" / "registers.py"
+TARGET = pathlib.Path(__file__).resolve().parents[1] / "src" / "invexalign" / "model" / "registers.py"
 
 ARCHITECTURES = {"x86_64": archinfo.ArchAMD64, "aarch64": archinfo.ArchAArch64}
 

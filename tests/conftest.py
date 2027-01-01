@@ -2,7 +2,7 @@ import zlib
 
 import pytest
 
-from invexalign.solver import SolverMissing, find_bitwuzla
+from invexalign.smt.solver import SolverMissing, find_bitwuzla
 
 SPLIT = ("test_matrix", "test_memory", "test_proof")
 INSTRUCTIONS_MODULES = frozenset({"test_instructions"})

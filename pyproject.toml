@@ -25,7 +25,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src", "tests", "fixtures", "tools"]
+pythonpath = ["src", "tests/support", "fixtures", "tools"]
 addopts = "-q"
 markers = [
     "xdist_group: Group tests onto one pytest-xdist worker when they share expensive setup.",

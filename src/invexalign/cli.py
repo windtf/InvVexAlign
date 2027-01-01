@@ -19,19 +19,18 @@ from collections import Counter
 from collections.abc import Sequence
 from itertools import zip_longest
 
-from . import __version__
-from .bundle import FAULT, Bundle, BundleError, aside, claims, damaged, digest, read, write
-from .case import CaseError, load
-from .confirm import AGREES, DISAGREES, shown, unwatched
-from .contract import Party
-from .engines import ENGINES
-from .graph import START
-from .outcome import DIFFERENT, EQUIVALENT
-from .recheck import recheck
-from .replay import replay
-from .rules import TERMINATION
-from .solver import Solver, SolverMissing, find_bitwuzla, find_z3
-from .traces import Contrast
+from .execution.confirm import AGREES, DISAGREES, shown, unwatched
+from .execution.engines import ENGINES
+from .model.case import CaseError, load
+from .model.contract import Party
+from .model.graph import START
+from .model.traces import Contrast
+from .proof.bundle import FAULT, TOOL_VERSION, Bundle, BundleError, aside, claims, damaged, digest, read, write
+from .proof.outcome import DIFFERENT, EQUIVALENT
+from .proof.recheck import recheck
+from .proof.replay import replay
+from .proof.rules import TERMINATION
+from .smt.solver import Solver, SolverMissing, find_bitwuzla, find_z3
 
 STATUS = {EQUIVALENT: 0, DIFFERENT: 1}
 UNDECIDED_STATUS, ERROR_STATUS = 2, 3
@@ -59,7 +58,7 @@ class LiftMissing(RuntimeError):
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="aligncheck", description="Prove that two compiled functions behave the same.")
-    parser.add_argument("--version", action="version", version=f"aligncheck {__version__}")
+    parser.add_argument("--version", action="version", version=f"aligncheck {TOOL_VERSION}")
     commands = parser.add_subparsers(required=True, metavar="command")
 
     solving = argparse.ArgumentParser(add_help=False)
@@ -115,7 +114,7 @@ def _verify(options: argparse.Namespace) -> int:
     case = load(options.case)
     solver, second = _solvers(options)
     try:
-        from .lift import versions
+        from .lifting.lift import versions
         from .run import run
     except ImportError as missing:
         raise LiftMissing(f"reading binaries needs angr ({missing}). Run `make setup`, or install invexalign[lift].") from missing
@@ -158,7 +157,7 @@ def _recheck(options: argparse.Namespace) -> int:
     lifter = None
     if options.regenerate:
         try:
-            from .lift import IMAGE_BASES, lift_again
+            from .lifting.lift import IMAGE_BASES, lift_again
         except ImportError as problem:
             raise LiftMissing(f"--regenerate needs angr ({problem})") from problem
 

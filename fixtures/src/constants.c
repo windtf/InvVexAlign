@@ -1,7 +1,7 @@
 /* Sixteen bytes that nothing may write, read with an instruction that needs an aligned address and with one that does not.
  *
  * Every function gives back the first four of them. Where they are all zeros, only a fault can tell two functions apart.
- * tests/test_constants.py says which one the processor stops. AArch64 loads sixteen bytes from anywhere.
+ * tests/lifting/test_constants.py says which one the processor stops. AArch64 loads sixteen bytes from anywhere.
  */
 
 static const unsigned char zeros[64] __attribute__((aligned(64), used)) = {0};
