@@ -332,11 +332,14 @@ def test_protected_policy(control, path):
 def checkout_at(checkout):
     (checkout / "parity").mkdir(parents=True)
     release.git("init", "-q", checkout=checkout)
+    release.git("config", "user.name", "Test", checkout=checkout)
+    release.git("config", "user.email", "test@example.com", checkout=checkout)
+    release.git("config", "commit.gpgsign", "false", checkout=checkout)
     (checkout / "parity/judge.py").write_text("before")
     (checkout / "requirements.lock").write_text("before")
     (checkout / "Makefile").write_text("check-fixtures:\n\t@true\nextras:\n\t@false\n")
     release.git("add", ".", checkout=checkout)
-    release.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "-qm", "base", checkout=checkout)
+    release.git("commit", "-qm", "base", checkout=checkout)
     return checkout
 
 
