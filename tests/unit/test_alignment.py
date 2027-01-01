@@ -6,6 +6,7 @@ import pytest
 import toy
 from toy import DONE, EVEN, LOOP, ODD
 
+from invexalign.alignment import loops
 from invexalign.alignment.learn import Value, Vocabulary, candidate_facts, states_at_nodes
 from invexalign.alignment.search import Predicate, candidates, matches, predicates
 from invexalign.model.case import Limits
@@ -207,3 +208,31 @@ def test_a_run_that_no_edge_describes_is_noticed():
     walk = explore(make_graph([EVEN, LOOP, DONE]), *pair.paths)
     assert not walk.accepted and walk.stuck == (START, (0, 0))
     assert explore(make_graph([ODD, EVEN, LOOP, DONE]), *pair.paths).accepted
+
+
+@pytest.mark.parametrize(
+    ("left", "right", "parents"),
+    [
+        ([None, 0, 1], [None, 0, 1, 1], (None, 0, 1, 1)),
+        ([None, 0, 1, 1], [None, 0, 1], (None, 0, 1, 1)),
+        ([None, 0, 0], [None, 0, 0], (None, 0, 0)),
+        ([None], [None, None], (None, None)),
+        ([None], [], ()),
+        ([None, 0], [None], ()),
+        ([None, 0, 0], [None, 0, 0, 0], ()),
+    ],
+)
+def test_loop_pairs_at_each_depth(monkeypatch, left, right, parents):
+    def tree(shape):
+        locations = [{str(n)} for n in range(len(shape))]
+        for n, parent in reversed(list(enumerate(shape))):
+            if parent is not None:
+                locations[parent].update(locations[n])
+        return [loops.Loop(frozenset(locations[n]), parent) for n, parent in enumerate(shape)]
+
+    monkeypatch.setattr(loops, "loops", tree)
+    pairs = list(loops.loop_by_loop(left, right))
+    assert tuple(parent for _, _, parent in pairs) == parents
+    for n, (a, b, _) in enumerate(pairs):
+        assert a == {str(min(n, len(left) - 1))}
+        assert b == {str(min(n, len(right) - 1))}
