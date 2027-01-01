@@ -1507,7 +1507,7 @@ checks = [
     "tests/test_parity_inventory.py::test_reference_needs_working_controls",
     "tests/test_parity_inventory.py::test_reference_must_measure_the_target",
     "tests/test_parity_inventory.py::test_reference_needs_pinned_checker",
-    "tests/test_parity_inventory.py::test_bit_scans_keep_live_out_defined",
+    "tests/test_parity_inventory.py::test_bit_scans_and_double_shifts_observe_destination",
     "tests/test_parity_inventory.py::test_frozen_inventory",
 ]
 

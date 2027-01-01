@@ -28,11 +28,15 @@ PINS = HERE / "frozen.json"
 IDENTITY = HERE / "checker/identity.txt"
 MEMORY_MODES = ("reg-indirect", "disp", "sib")
 SHIFT_HANDLER = {"sal", "shl", "shr", "sar", "rol", "ror", "rcl", "rcr"}
+UNDEF_OPS = ("bsf", "bsr", "shld", "shrd")
+UNDEF_REFUSAL = "Reads from an undefined location: Instruction 'movq %rdx, %rax' reads { %rdx }"
 SCORES = ("invexalign.json", "report.json")
 METHODOLOGY = (
     "Each probe proves that a wrapped instruction form is equivalent to itself. "
     "The wrong variant flips one bit of the return value. An independent engine must confirm the difference. "
-    "Shift and rotate probes do not observe CF or OF because STOKE's shift handler leaves them unconstrained in several cases."
+    "Shift and rotate probes do not observe CF or OF because STOKE's shift handler leaves them unconstrained in several cases. "
+    "Bit-scan and double-shift register-destination probes observe %rdx via %rax so InvVexAlign checks their computed results; "
+    "STOKE's static dataflow check rejects reading %rdx on these forms because x64asm marks their destination maybe_undef (recorded as undef_refused)."
 )
 OPCODES = 3873
 HANDLED = 2471
@@ -347,7 +351,7 @@ def probe(entry, cs):
         after.append("movq %rdx, 0x8(%rdi)")
         if op in ("xadd", "xchg"):
             after.append("movq %rcx, 0x18(%rdi)")
-    elif text.endswith(("%dl", "%dh", "%dx", "%edx", "%rdx")) and entry["operation"] not in ("bsf", "bsr", "shld", "shrd"):
+    elif text.endswith(("%dl", "%dh", "%dx", "%edx", "%rdx")):
         after.append("movq %rdx, %rax")
     symbol = f"probe_{entry['number']}"
     if entry["addressing"] in MEMORY_MODES:
@@ -471,6 +475,8 @@ def probe_case(out, digest, symbol, wrong=False):
 def classify(code, diagnostic):
     if code is None:
         return "timeout"
+    if code >= 0 and UNDEF_REFUSAL in diagnostic:
+        return "undef_refused"
     if code >= 0 and re.search(r"Instruction [^\n]+ is unsupported\.", diagnostic):
         return "unsupported"
     answers = re.findall(r"^Equivalent: (yes|no)\s*$", diagnostic, re.M)
@@ -493,7 +499,7 @@ def reference_run(binary, probe, timeout=10):
         except subprocess.TimeoutExpired as problem:
             code, raw = None, problem.stdout or b""
     text = raw.decode(errors="replace").strip()
-    diagnostic = "\n".join(line for line in text.splitlines() if "is unsupported" in line or "Equivalent:" in line) or text[-600:]
+    diagnostic = "\n".join(line for line in text.splitlines() if "is unsupported" in line or "Equivalent:" in line or UNDEF_REFUSAL in line) or text[-600:]
     answer = classify(code, diagnostic)
     negative = "different" if probe["stoke_target"] != probe["stoke_rewrite"] else "error"
     result = dict(status={"yes": "supported", "no": negative}.get(answer, answer), exit_code=code, diagnostic=diagnostic)
@@ -512,6 +518,8 @@ def validate_answer(row, expected=None, target_att=None):
     if status == "timeout":
         seconds = row.get("timeout_seconds")
         require(type(seconds) in (float, int) and math.isfinite(seconds) and seconds > 0, "missing timeout budget")
+    if status == "undef_refused":
+        require(target_att and target_att.startswith(UNDEF_OPS), f"unexpected undef refusal for {target_att}")
     if status == "unsupported":
         targets = re.findall(r"Instruction (\S+)(?: [^\n]*)? is unsupported\.", row["diagnostic"])
         require(target_att and set(targets) == {target_att}, f"the refusal must name {target_att}")

@@ -154,16 +154,23 @@ def test_memory_forms_and_flag_outputs(small):
     [
         ("bsr", "bsrq (%rdi), %rdx", "480fbd17", "orb $0x1, (%rdi)"),
         ("bsf", "bsfq %rcx, %rdx", "480fbcd1", "orq $0x1, %rcx"),
+        ("shld", "shldq %cl, %rsi, %rdx", "480fa5f2", "andl $0x7, %ecx"),
+        ("shrd", "shrdq %cl, %rsi, %rdx", "480fadf2", "andl $0x7, %ecx"),
     ],
 )
-def test_bit_scans_keep_live_out_defined(small, opcode, asm, encoding, setup):
+def test_bit_scans_and_double_shifts_observe_destination(small, opcode, asm, encoding, setup):
     entry = inv.read(small / "catalog.json")["entries"][1]
-    entry.update(operation=opcode, att=opcode + "q", asm=asm, encoding=encoding)
+    operands = ["R_64", "R_64", "CL"] if opcode in ("shld", "shrd") else entry["operands"]
+    entry.update(operation=opcode, att=opcode + "q", asm=asm, encoding=encoding, operands=operands)
     probe = inv.probe(entry, inv.decoder())
     assert setup in probe["before"]
     assert ", %rdx # OPC=" in probe["stoke_target"]
+    assert "movq %rdx, %rax" in probe["after"]
     (target,) = inv.decoder().disasm(bytes.fromhex(probe["target"]), 0)
-    assert target.op_str.startswith("rdx, ") and all("%rdx" not in line for line in probe["after"])
+    assert target.op_str.startswith("rdx, ")
+    inv.validate_answer(dict(status="undef_refused", exit_code=1, diagnostic=f"FATAL ERROR: (f) {inv.UNDEF_REFUSAL}."), target_att=opcode + "q")
+    with pytest.raises(ValueError, match="unexpected undef refusal"):
+        inv.validate_answer(dict(status="undef_refused", exit_code=1, diagnostic=f"FATAL ERROR: (f) {inv.UNDEF_REFUSAL}."), target_att="addl")
 
 
 def test_reference_needs_pinned_checker(measured):
