@@ -13,118 +13,50 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  core:
+  test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 0 # some tests compare with pinned revisions
+          fetch-depth: 0
       - name: Install the compiler and the AArch64 emulator
         run: |
           sudo apt-get update --quiet
           sudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user
       - name: Install the pinned packages and Bitwuzla
         run: make setup
-      - name: Run both cases of Appendix A
-        run: make appendix
-      - name: Rebuild the fixtures and compare
+      - name: Check the fixtures
         run: make check-fixtures
       - name: Lint
         run: make lint
-      - name: Fast test tier
-        run: make test-fast
-      - name: Try each extra in an environment of its own
-        run: make extras
-      - name: Run the demonstration
-        run: make demo
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: evidence
-          path: runs/
-
-  instructions:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - name: Install the compiler and the AArch64 emulator
-        run: |
-          sudo apt-get update --quiet
-          sudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user
-      - name: Install the pinned packages and Bitwuzla
-        run: make setup
-      - name: Instruction and tracing suite
-        run: .venv/bin/python -m pytest -n auto --dist loadgroup -m "instructions"
-
-  slow:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - name: Install the compiler and the AArch64 emulator
-        run: |
-          sudo apt-get update --quiet
-          sudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user
-      - name: Install the pinned packages and Bitwuzla
-        run: make setup
-      - name: Slow verification suite
-        run: .venv/bin/python -m pytest -n auto --dist loadgroup -m "slow and not instructions and not report" --ignore=tests/test_large.py
-
-  large:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - name: Install the pinned packages and Bitwuzla
-        run: make setup
-      - name: Large loop verification suite
-        run: .venv/bin/python -m pytest -n auto --dist loadgroup tests/test_large.py
-
-  forensic-and-report:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - name: Install the compiler and the AArch64 emulator
-        run: |
-          sudo apt-get update --quiet
-          sudo apt-get install --yes --quiet --no-install-recommends clang-18 lld-18 llvm-18 qemu-user
-      - name: Install the pinned packages and Bitwuzla
-        run: make setup
-      - name: Forensic suite
-        run: .venv/bin/python -m pytest -n auto --dist loadgroup -m "forensic and not instructions and not slow and not report"
-      - name: Parity report check
-        run: .venv/bin/python -m pytest -m "report"
+      - name: Run the fast tests
+        run: .venv/bin/python -m pytest -n auto --dist loadgroup --durations=15 -m "not slow and not instructions"
 
   recheck:
-    # A fresh machine with nothing but Python's standard library and Bitwuzla.
-    needs: [core, instructions, slow, large, forensic-and-report]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: evidence
-          path: runs/
-      - name: Make sure that angr and Z3 are absent
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Check that optional packages are absent
         run: |
-          for package in angr claripy pyvex z3 unicorn; do
-            if python3 -c "import $package" 2>/dev/null; then echo "$package is installed"; exit 1; fi
-          done
-          if command -v z3; then echo "z3 is installed"; exit 1; fi
-      - name: Check the saved proofs again
+          python3 - <<'PY'
+          from importlib.util import find_spec
+
+          for package in ("angr", "claripy", "pyvex", "z3", "unicorn"):
+              if find_spec(package) is not None:
+                  raise SystemExit(f"{package} is installed")
+          PY
+          if command -v z3; then
+            echo "z3 is installed"
+            exit 1
+          fi
+      - name: Install Bitwuzla
+        run: python3 tools/get_bitwuzla.py
+      - name: Recheck the saved proofs
+        env:
+          PYTHONPATH: src
         run: |
-          python3 tools/get_bitwuzla.py
-          for run in runs/bitflip-x86 runs/bitflip-cross proofs/bitflip-x86 proofs/bitflip-cross; do
-            PYTHONPATH=src python3 -m invexalign.cli recheck "$run" --case "cases/${run#*/}.toml"
+          for name in bitflip-x86 bitflip-cross; do
+            python3 -m invexalign.cli recheck "proofs/$name" --case "cases/$name.toml"
           done

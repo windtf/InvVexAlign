@@ -16,18 +16,19 @@ import pytest
 import toy
 from evidence import edit, reseal, rows
 
+from invexalign import bundle
 from invexalign.aliasing import Layout, addresses
 from invexalign.case import from_mapping
 from invexalign.cli import main
 from invexalign.graph import Edge, make_graph
 from invexalign.lift import IMAGE_BASES, lift_symbol, open_binary
 from invexalign.machine import ENTRY, EXIT, STACK, Check, Load, Store
-from invexalign.outcome import Checked
+from invexalign.outcome import UNDECIDED, Checked, Outcome
 from invexalign.recheck import recheck
 from invexalign.rules import EQUIVALENCE, SAFETY, TERMINATION, Rules, claim_of
 from invexalign.solver import Budget
 from invexalign.terms import add, bv, eq, low, var, zext
-from invexalign.verify import EQUIVALENT, Settings, verify
+from invexalign.verify import EQUIVALENT, Settings, check, verify
 
 SIDE = {"binary": "none", "sha256": "0" * 64, "symbol": "f", "isa": "toy", "abi": "toy"}
 BUFFER = {"name": "buffer", "base": "B", "count": "N", "stride": 4, "align": 4}
@@ -530,62 +531,151 @@ def test_the_same_order_is_what_was_asked_about(same_order, bitwuzla):
     assert report.accepted and report.shown == [EQUIVALENCE, TERMINATION], report.problems
 
 
-# ------------------------------------------------------- what was accepted once
+def test_equivalence_requires_an_alignment_from_the_start(tmp_path, bitwuzla):
+    case = toy_case("no-alignment", {}, {}, returns=64)
+    problem = case.problem(constant(0), constant(1))
+    settings = Settings(bitwuzla)
+    checked = check(list(Rules(problem, make_graph([]), {}).all()), settings)
+    folder = tmp_path / "bundle"
+    bundle.write(Outcome(UNDECIDED, "no alignment was found", "output", problem, settings, preliminary=checked), case, folder)
+    edit("result.json", lambda data: data.update(verdict=EQUIVALENT, kind="proof"))(folder)
+    edit("result.json", evidence.status(EQUIVALENCE, "proved"))(folder)
+    reseal(folder)
 
-ONCE = building.ROOT / "tests" / "accepted_once"
-REASONS = {
-    "relabelled": "output-e0-1 has 'output' for its kind, but the index says 'rank'",
-    "gap": "18446744073709551616 is not a signed 64-bit distance",
-    "empty": "the contract has no output",
-    "zero": "entry-output needs sat and got unsat",
-    "signal": "there are no two results on this input, because the left function is stopped by SIGSEGV",
-    "waived": "output-e0-7 has 'after e0, at end: R preserves bits 8 to 63 of rbx' for its purpose, but the index says",
-}
-
-#: Proofs about a wrong reading of the machine code (R6, and one encoding of MOVSS).
-MISREAD = {"fault-x86", "movss-x86"}
-STORED = {p.parent.name for p in ONCE.glob("*/manifest.json")}
+    report = recheck(folder, bitwuzla)
+    assert report.verdict == EQUIVALENT
+    assert not report.accepted and report.shown == []
+    assert report.problems == ["there is no alignment: the graph has no edge from the start"]
 
 
-@pytest.mark.parametrize("name", sorted(STORED - MISREAD))
-def test_a_bundle_that_was_accepted_once_is_refused_for_its_own_reason(bitwuzla, name):
-    """The checker of the first four pull requests accepted these. The scripts in ``accepted_once`` made them with it."""
-    report = recheck(ONCE / name, bitwuzla)
+def test_recheck_rejects_an_output_query_relabelled_as_rank(tmp_path, bitwuzla):
+    case = toy_case("relabelled-output", {}, {}, returns=64)
+    functions = constant(0), constant(1)
+    folder = tmp_path / "bundle"
+    checked = evidence.claim(folder, case, functions, [Edge(*map(straight, functions))], bitwuzla)
+    [wrong] = [item.obligation for item in checked if not item.holds]
+    assert wrong.kind == "output"
+
+    copy = copied(folder, tmp_path, rows(called("rank"), failed))
+    report = recheck(copy, bitwuzla)
     assert not report.accepted
-    assert any(REASONS[name.rpartition("-")[0]] in problem for problem in report.problems), report.problems
+    assert f"{wrong.id} has 'output' for its kind, but the index says 'rank'" in report.problems
 
 
-def test_every_reason_has_a_toy_and_machine_code():
-    """No processor runs a toy, so none can show that a signal stops it. And the registers of a toy have no parts."""
-    assert {f"{reason}-{kind}" for reason in REASONS for kind in ("toy", "x86")} - {"signal-toy", "waived-toy"} == STORED - MISREAD
+def test_recheck_rejects_a_distance_outside_signed_64_bits(tmp_path, bitwuzla):
+    case, functions = order_case()
+    folder = tmp_path / "bundle"
+    checked = evidence.claim(folder, case, functions, [Edge(*map(straight, functions))], bitwuzla)
+    [wrong] = [item.obligation for item in checked if not item.holds]
+    distance = 2**64
+    layout = {"places": [[0, 0], [1, 0], [1, 0]], "gaps": [[0, 1, 0, distance]]}
+    copy = copied(folder, tmp_path, rows(lambda row: row.update(layout=layout), lambda row: row["id"] == wrong.id))
+
+    report = recheck(copy, bitwuzla)
+    assert not report.accepted
+    assert any(f"{distance} is not a signed 64-bit distance" in problem for problem in report.problems), report.problems
 
 
-@pytest.mark.parametrize("name", sorted(MISREAD))
-def test_a_proof_about_a_wrong_reading_fails_when_the_code_is_read_again(name, capsys):
-    """These proofs are right about the semantics that they came with. The machine does something else, and only --regenerate can tell."""
-    assert name in STORED
-    assert main(["recheck", str(ONCE / name)]) == 0
+def test_recheck_rejects_a_contract_without_output(tmp_path, bitwuzla):
+    case = toy_case("no-output", {}, {}, returns=64)
+    functions = constant(0), constant(1)
+    folder = tmp_path / "bundle"
+    evidence.claim(folder, case, functions, [Edge(*map(straight, functions))], bitwuzla)
+    copy = copied(folder, tmp_path, edit("case.json", lambda data: data["contract"].pop("returns")))
+
+    report = recheck(copy, bitwuzla)
+    assert not report.accepted
+    assert any("the contract has no output" in problem for problem in report.problems), report.problems
+
+
+def test_recheck_requires_an_input_with_output(tmp_path, bitwuzla):
+    case = toy_case(
+        "empty-buffer",
+        {"B": 64, "N": 32},
+        {"B": "a", "N": "nw"},
+        regions=[BUFFER],
+        assume={"the buffer is empty": "(= N #x00000000)"},
+    )
+    functions = constant(0), constant(0)
+    folder = tmp_path / "bundle"
+    evidence.claim(folder, case, functions, [Edge(*map(straight, functions))], bitwuzla)
+
+    report = recheck(folder, bitwuzla)
+    assert not report.accepted
+    assert any("entry-output needs sat and got unsat" in problem for problem in report.problems), report.problems
+
+
+def test_recheck_rejects_waiving_the_rest_of_a_saved_register(tmp_path, bitwuzla):
+    sides = [(building.X86, "places.so", name) for name in ("a_byte_in_rax", "a_byte_and_zeros_in_rbx")]
+    data = building.described(*sides, {"X": 32}, [], results={"Low": 8})
+    data["left"]["results"] = {"Low": "al"}
+    data["right"]["results"] = {"Low": "bl"}
+    case = from_mapping(data, building.ROOT)
+    functions = lifted(case)
+    folder = tmp_path / "bundle"
+    checked = evidence.claim(folder, case, functions, [Edge(*map(straight, functions))], bitwuzla)
+    [preservation] = [item for item in checked if "R preserves bits 8 to 63 of rbx" in item.obligation.purpose]
+    assert not preservation.holds
+    obligation = preservation.obligation
+    waived = "returning bl waives preservation of rbx"
+    copy = copied(folder, tmp_path, rows(lambda row: row.update(purpose=waived), lambda row: row["id"] == obligation.id))
+
+    report = recheck(copy, bitwuzla)
+    assert not report.accepted
+    assert f"{obligation.id} has {obligation.purpose!r} for its purpose, but the index says {waived!r}" in report.problems
+
+
+def xor_proof(folder, solver, *, change_return=False):
+    side = (building.X86, "mix.so", "mix_xor")
+    case = building.case(side, side, {"A": 32, "B": 32}, [], returns=32)
+    functions = lifted(case)
+    if change_return:
+        functions = [return_zero(function) for function in functions]
+    checked = evidence.claim(folder, case, functions, [Edge(*map(straight, functions))], solver)
+    assert all(item.holds for item in checked)
+    edit("result.json", evidence.status(TERMINATION, "proved"))(folder)
+    reseal(folder)
+
+
+def return_zero(function):
+    _, location, _ = straight(function)
+    block = function.blocks[location]
+    [leave] = block.exits
+    changed = replace(block, exits=(replace(leave, registers={**leave.registers, "rax": bv(0, 64)}),))
+    return replace(function, blocks={**function.blocks, location: changed})
+
+
+def test_regenerate_rejects_changed_block_semantics(tmp_path, capsys, bitwuzla):
+    folder = tmp_path / "bundle"
+    xor_proof(folder, bitwuzla, change_return=True)
+
+    assert main(["recheck", str(folder)]) == 0
     assert capsys.readouterr().out.startswith("ACCEPTED: EQUIVALENT")
-    assert main(["recheck", str(ONCE / name), "--regenerate"]) == 1
+    assert main(["recheck", str(folder), "--regenerate"]) == 1
     said = capsys.readouterr().out
-    assert "lifting the left binary again gives different block semantics: " in said and "REJECTED" in said
+    assert "lifting the left binary again gives different block semantics:" in said and "REJECTED" in said
+
+
+def truncate_binary(path):
+    path.write_bytes(path.read_bytes()[:64])
 
 
 @pytest.mark.parametrize(
     ("changed", "words"),
     [
         (pathlib.Path.unlink, "nobody can lift the left binary again: cannot read "),
-        (lambda path: path.write_bytes(path.read_bytes()[:64]), "functions/left.bin is not the binary that case.json names"),
+        (truncate_binary, "functions/left.bin is not the binary that case.json names"),
     ],
-    ids=["it has gone", "it is another file"],
+    ids=["missing", "truncated"],
 )
-def test_a_proof_without_its_binary_fails_when_the_code_is_read_again(tmp_path, capsys, changed, words):
-    """The binary is a part of the evidence. Without it nobody can say that the blocks are what the processor runs."""
-    folder = shutil.copytree(ONCE / sorted(MISREAD)[0], tmp_path / "evidence")
+def test_regenerate_rejects_a_missing_or_truncated_binary(tmp_path, capsys, bitwuzla, changed, words):
+    folder = tmp_path / "bundle"
+    xor_proof(folder, bitwuzla)
     binary = folder / "functions" / "left.bin"
     assert binary.is_file()
     changed(binary)
     reseal(folder)
+
     assert main(["recheck", str(folder), "--regenerate"]) == 1
     said = capsys.readouterr().out
     assert words in said and "REJECTED" in said, said
