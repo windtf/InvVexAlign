@@ -104,6 +104,6 @@ def test_the_checker_loads_neither_the_search_nor_any_package():
     sources = str(pathlib.Path(loops.__file__).parent.parent)
     done = subprocess.run([sys.executable, "-I", "-S", "-c", show, sources], capture_output=True, text=True, check=True)
     assert {name.removeprefix("invexalign.") for name in done.stdout.split()} == {
-        *"aliasing bundle case cli confirm contract engines floats graph isa journal machine native outcome picture recheck".split(),
+        *"aliasing bundle case cli confirm contract engines floats graph isa machine native outcome recheck".split(),
         *"registers replay rules smtlib solver terms traces".split(),
     }

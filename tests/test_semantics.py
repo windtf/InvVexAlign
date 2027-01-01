@@ -8,9 +8,9 @@ import angr
 import pytest
 from angr import SimState, claripy
 from angr.storage.memory_mixins.address_concretization_mixin import AddressConcretizationMixin
+from claripy_helper import to_claripy
 
 from invexalign import isa
-from invexalign.bounded import to_claripy
 from invexalign.lift import lift
 from invexalign.machine import EXIT, PUBLIC, Load, Runner, Store
 from invexalign.semantics import Refused, SymbolicMemory, Translator, Untranslatable, fresh_state

@@ -14,7 +14,6 @@ dependencies = []
 [project.optional-dependencies]
 # Reading binaries and looking for a proof. angr brings in PyVEX, CLE and Claripy of its own version.
 lift = ["angr==10.0.10", "archinfo==10.0.10", "capstone==5.0.9", "networkx==3.7"]
-# Replaying differences on an emulated processor, or on this one. Capstone helps to list what a function loads and stores.
 emulate = ["capstone==5.0.9", "pyelftools==0.33", "unicorn==2.1.4"]
 dev = ["pytest==9.1.1", "pytest-xdist==3.9.0", "ruff==0.16.9", "setuptools>=77"]
 

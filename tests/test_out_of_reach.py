@@ -71,7 +71,7 @@ def test_a_conflict_on_record_still_needs_an_explanation(bitwuzla, tmp_path):
         assert row["result"] == SKIPPED
         row |= {name: ran[name] for name in ("program", "entry point", "machine code")}
         row |= {"result": DISAGREES, "detail": "rax was 1 the first time and 2 the second time"}
-        row["conflict"] = {"between": "a run that nobody watched, and a watched one", "difference": row["detail"], "first": {}, "second": {}}
+        row["conflict"] = {"between": "two earlier runs", "difference": row["detail"], "first": {}, "second": {}}
 
     evidence.edit("unconfirmed-1.json", change)(folder)
     evidence.edit("result.json", lambda result: result["unconfirmed"][0].update(conflict=True))(folder)

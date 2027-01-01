@@ -19,7 +19,6 @@ from collections.abc import Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 
-from .journal import Answer, Journal, key
 from .smtlib import Assertion, parse, script, value_of
 from .terms import Term
 
@@ -48,6 +47,14 @@ class Budget:
         return replace(self, timeout_ms=self.timeout_ms * times)
 
 
+@dataclass(frozen=True)
+class Answer:
+    status: str
+    seconds: float
+    detail: str = ""
+    values: tuple[int | bool, ...] = ()
+
+
 @dataclass
 class Solver:
     """A command-line SMT solver that reads one SMT-LIB file."""
@@ -61,8 +68,6 @@ class Solver:
     seconds: float = field(default=0.0, compare=False)
     #: The most memory that one process was seen to use, or 0 if that is not known.
     peak_mb: int = field(default=0, compare=False)
-    #: What has been asked before. Without one, every question goes to the solver.
-    journal: Journal | None = field(default=None, compare=False, repr=False)
     _lock: threading.Lock = field(default_factory=threading.Lock, compare=False, repr=False)
 
     def run_file(self, path: str | os.PathLike[str], budget: Budget) -> Answer:
@@ -104,29 +109,7 @@ class Solver:
             return Answer(first, seconds)
         return Answer(first, seconds, values=tuple(value_of(pair[1]) for pair in parse(rest)[0]))
 
-    def run_text(self, text: str, budget: Budget, proof: bool = False) -> Answer:
-        """The answer to one question. For a ``proof``, an earlier answer to the same question of the search will not do."""
-        if self.journal is None:
-            return self._ask(text, budget)
-        name = self.name_of(text, budget, proof)
-        if (known := self.journal.recall(name, proof)) is not None:
-            return known
-        answer = self._ask(text, budget)
-        self.journal.note(name, answer)
-        return answer
-
-    def ask_again(self, text: str, budget: Budget) -> Answer:
-        """What the solver itself says now, whatever the journal has. A verdict needs this."""
-        answer = self._ask(text, budget)
-        if self.journal is not None:
-            self.journal.note(self.name_of(text, budget, proof=True), answer)
-        return answer
-
-    def name_of(self, text: str, budget: Budget, proof: bool) -> str:
-        """The name of a question in a journal. Only the same question to the same solver has it."""
-        return key(self.name, self.version, *self.options, f"{budget.timeout_ms} ms, {budget.memory_mb} MB", "proof" if proof else "search", text)
-
-    def _ask(self, text: str, budget: Budget) -> Answer:
+    def run_text(self, text: str, budget: Budget) -> Answer:
         with tempfile.TemporaryDirectory(prefix="invexalign-") as folder:
             path = pathlib.Path(folder) / "query.smt2"
             path.write_text(text)

@@ -6,8 +6,6 @@ related like that after one pass through each body. The original has a program f
 ``stoke_obligation_check``. The programs are in fixtures/src/conditions.c.
 """
 
-import copy
-import dataclasses
 import functools
 import json
 import re
@@ -16,7 +14,7 @@ import pytest
 from building import ARM, ROOT, X86, altered, away_from_the_code, described, relift
 
 from invexalign import bundle
-from invexalign.case import CaseError, MemoryPlan, from_mapping
+from invexalign.case import CaseError, from_mapping
 from invexalign.confirm import AGREES
 from invexalign.recheck import recheck
 from invexalign.replay import rerun
@@ -356,13 +354,6 @@ def test_what_a_condition_needs_is_kept():
     assert entry.left.abi.flags_in == entry.right.abi.flags_in == {"cf"}
     halves = from_mapping(PROVED["the lower halves"], ROOT)
     assert halves.contract.asked("L") == halves.contract.asked("R") == {"rax": 0xFFFFFFFF}
-
-
-def test_the_bounded_mode_knows_no_conditions_at_the_end():
-    data = copy.deepcopy(PROVED["a result that is one and a half times the other, x86-64"])
-    case = dataclasses.replace(from_mapping(data, ROOT), memory=MemoryPlan("bounded"))
-    found = run(case, find_bitwuzla(), jobs=3)
-    assert found.verdict == UNDECIDED and "bounded memory mode" in found.reason
 
 
 def test_an_engine_that_sees_another_stack_is_heard():

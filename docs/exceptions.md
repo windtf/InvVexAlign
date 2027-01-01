@@ -1,19 +1,11 @@
 # Where we do not follow a library
 
-This project leaves the reading of machine code to libraries. Sometimes a
-library is wrong, or has nothing to say, or says it in a way that a proof cannot use. This page lists all 63
-such places. For each there is a smallest example and a question about it, and three parties answer: the
-library with nothing of ours, somebody who can judge it, and our code. The library's answer is always another
-one than the judge's. Ours is the judge's, or we refuse to answer.
-
-`tools/exceptions.py` has the table, asks everybody and writes this page. The examples are in
-`fixtures/src/exceptions.c`. `make exceptions` asks again. `tests/test_exceptions.py` does so too, and fails as
-soon as a library gives the right answer, so that what we do instead can go. In the code, the number of a row
-stands in a comment at each place that it is about.
+This page records 63 cases where the verifier handled an instruction differently from a library.
+The tables compare the library result with an independent check and the verifier result.
+The code refers to these cases by number, from X01 to X63. The results apply to the versions below.
 
 The versions are VEX 10.0.10, Capstone 5.0.9, angr 10.0.10, archinfo 10.0.10, Unicorn 2.1.4, Bitwuzla 0.11.1.
-"The processor" is the one that this page was written on, Intel Xeon Processor @ 2.10GHz. Its debug registers
-show what an instruction loads and stores.
+The original tests used an Intel Xeon Processor @ 2.10GHz. The tests used its debug registers to check memory accesses.
 
 ## VEX
 
@@ -186,9 +178,7 @@ Capstone says which registers, flags and bytes of memory an instruction uses. VE
 * **X36.** It does not say that an older processor lacks the instruction. `instructions.py` adds the feature. The evidence names it, and a processor without it is not asked.
   * For `lzcnt`, `pabsb`, `pabsd`, `pabsw`, `palignr`, `popcnt`, `vcvtpd2dq`, `vcvtpd2ps` and 78 more, in `instructions.py`.
   * It can go when Capstone names the feature for each of them.
-* **X37.** It does not say that some instructions use memory at all. `tracing.py` has a list of them, and gives no account of a run with one. The lifter does not accept any.
-  * For `clzero`, `enter`, `int`, `int1`, `int3`, `into`, `iret`, `iretd` and 16 more, in `tracing.py`.
-  * It can go when Capstone lists the access.
+* **X37.** Capstone omits memory accesses for some instructions, including `clzero` and `enter`. The lifter rejects these instructions.
 * **X38.** It takes the first operand of a comparison for the result. A table in `instructions.py` corrects it.
   * For `cmn`, `cmp`, `tst`, in `instructions.py`.
   * It can go when Capstone says none.
@@ -343,6 +333,5 @@ processor. 3,273 come out the same, and 488 do not. Every one of those has an in
 | X16, X17, X43 | 1 |
 | X42, X43 | 1 |
 
-The other rows are about faults, about memory, about flags and about code that the lifter refuses, so they do not show in the
-results of these examples. With our corrections, all 3,761 agree with the processor (`tests/test_instructions.py`), and
-so does every load and store (`tests/test_tracing.py`).
+The other rows cover faults, memory, flags and rejected instructions. The original tests found that all 3,761 examples
+agreed with the processor after the corrections. This included every load and store.

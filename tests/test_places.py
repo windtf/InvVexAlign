@@ -18,7 +18,7 @@ from building import ARM, ROOT, X86, above_the_code, away_from_the_code, describ
 
 import invexalign.verify as verify_module
 from invexalign import bundle, isa
-from invexalign.case import CaseError, MemoryPlan, from_mapping
+from invexalign.case import CaseError, from_mapping
 from invexalign.confirm import AGREES, DISAGREES, SKIPPED
 from invexalign.engines import replay_on
 from invexalign.lift import IMAGE_BASES, lift
@@ -480,9 +480,3 @@ def test_every_part_of_a_register_has_a_name():
     assert [isa.AAPCS64.find(name).low for name in ARM_FLAGS.values()] == [31, 30, 29, 28]
     place = isa.SYSV.find("ah")
     assert place.of(0x1234) == 0x12 and place.put(0x1234, 0xFFAB) == 0xAB34
-
-
-@pytest.mark.parametrize("name", ["all six flags", "both halves of ax", "what the caller has on a common stack", "a word whose value is known", "vectors"])
-def test_the_bounded_mode_refuses_what_it_does_not_know(name):
-    found = run(dataclasses.replace(from_mapping(PROVED[name], ROOT), memory=MemoryPlan("bounded", 16)), find_bitwuzla())
-    assert (found.verdict, found.kind) == (UNDECIDED, "bounded") and "bounded memory mode" in found.reason

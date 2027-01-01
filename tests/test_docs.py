@@ -149,8 +149,6 @@ def test_the_readme_counts_right():
     samples = re.search(r"the tests run ([\d,]+) small functions", page)
     accepted = {isa: sum(not sample.refused for sample in SAMPLES[isa]) for isa in SAMPLES}
     assert number(samples[1]) == sum(accepted.values())
-    listed = re.search(r"lists the loads and stores of all ([\d,]+) functions for x86-64", page)
-    assert number(listed[1]) == accepted["x86_64"]
     code = sum(path.read_text().count("\n") for path in (ROOT / "src" / "invexalign").glob("*.py"))
     assert number(re.search(r"the ([\d,]+) lines of Python here", page)[1]) == round(code, -3)
 

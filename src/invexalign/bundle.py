@@ -5,7 +5,6 @@ case.json            the case as it was read
 functions/           what each block does, as lifted, plus the binaries
 traces/              every concrete run: training, held-out, blind, and found by the solver
 alignment.json       the graph, its predicate, examples, rejected candidates
-alignment.svg        a picture of the graph
 invariants.json      facts kept and dropped at each node, and the ranks
 obligations/         one .smt2 file per query, and index.json
 counterexample.json  an input on which the functions leave different results, and who confirms it
@@ -17,6 +16,7 @@ manifest.json        a SHA-256 for every file above
 from __future__ import annotations
 
 import datetime
+import functools
 import hashlib
 import json
 import os
@@ -33,10 +33,8 @@ from .case import Case, from_mapping
 from .confirm import SIDES, conflict, replay_to_json, shown, unwatched
 from .contract import ASSUMED, HISTORICAL, STRICT, Contract, Fact, Problem
 from .graph import END, START, Edge, Graph, Node, explore, make_graph
-from .journal import digest, source_digest
 from .machine import CONSTANTS_KEY, STACK, Check, Function, Open
 from .outcome import DIFFERENT, EQUIVALENT, Attempt, Checked, Counterexample, Outcome, Proof
-from .picture import draw
 from .rules import EQUIVALENCE, SAFETY, TERMINATION, Invariants, Obligation, Rank, Rules
 from .smtlib import Printer, Reader, logic_of, operations
 from .solver import peak_memory
@@ -53,6 +51,19 @@ FIRST_SCHEMA_WITH_HISTORICAL_CONTRACTS, FIRST_SCHEMA_THAT_ALWAYS_LISTS_CONSTANTS
 
 #: The input that the verdict rests on, if the two functions leave different results, and one that a fault ends on one side only.
 COUNTEREXAMPLE, FAULT = "counterexample.json", "fault.json"
+
+
+def digest(path: str | os.PathLike[str]) -> str:
+    return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
+
+
+@functools.cache
+def source_digest() -> str:
+    """Identifies this tool by every file of the package. A version number says too little while it is being changed."""
+    package = pathlib.Path(__file__).resolve().parent
+    files = sorted(p for p in package.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+    listed = "".join(f"{digest(p)}  {p.relative_to(package.parent).as_posix()}\n" for p in files)
+    return hashlib.sha256(listed.encode()).hexdigest()
 
 
 def claims(contract: Contract) -> dict[str, str]:
@@ -124,8 +135,6 @@ class BundleError(ValueError):
 
 def write(outcome: Outcome, case: Case, folder: pathlib.Path, versions: Mapping[str, str] | None = None) -> None:
     """Write all the evidence for one run, replacing an earlier bundle."""
-    if outcome.verdict == EQUIVALENT and case.memory.mode != "symbolic":
-        raise AssertionError("the bounded memory mode cannot prove equivalence")
     if outcome.verdict == EQUIVALENT and (lacking := proof_of(outcome).lacks(EQUIVALENCE)):
         raise AssertionError(f"this is no proof of equivalence: {lacking[0]}")
     if folder.exists() and any(folder.iterdir()) and not (folder / "manifest.json").is_file():
@@ -150,7 +159,6 @@ def write(outcome: Outcome, case: Case, folder: pathlib.Path, versions: Mapping[
     attempt = outcome.attempt
     _save(scratch / "alignment.json", _alignment(outcome))
     if attempt is not None:
-        (scratch / "alignment.svg").write_text(draw(attempt.graph, problem, attempt.refined.invariants))
         _save(scratch / "invariants.json", _invariants(problem, attempt))
     _obligations(scratch / "obligations", attempt.checked if attempt else outcome.preliminary, outcome)
     faults = {FAULT: outcome.contrast} if outcome.contrast else {}
@@ -405,7 +413,7 @@ def subject(case: Case, problem: Problem) -> dict:
             }
             for side, p in zip(SIDES, problem.parties, strict=True)
         },
-        "memory mode": case.memory.mode,
+        "memory mode": "symbolic",
     }
 
 
@@ -447,9 +455,6 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
         "solver calls": settings.solver.calls,
         "solver seconds": round(settings.solver.seconds, 3),
     }
-    if (journal := settings.solver.journal) is not None:
-        counters |= {"questions of the search asked twice": journal.repeated}
-        counters |= {"answers from earlier runs": journal.taken_over} if journal.earlier else {}
     return {
         "schema": SCHEMA,
         "verdict": outcome.verdict,
@@ -460,8 +465,6 @@ def _result(outcome: Outcome, case: Case, versions: Mapping[str, str]) -> dict:
         **({"findings": findings(str(found.mismatch), not found.doubt)} if (found := outcome.contrast) else {}),
         **subject(case, problem),
         "search": _steps(outcome),
-        **({"earlier runs": [run.to_json() for run in journal.earlier]} if journal and journal.earlier else {}),
-        **({"bounded listing": outcome.diagnosis} if outcome.diagnosis else {}),
         "seed": settings.plan.seed,
         "versions": {
             "invexalign": __version__,

@@ -21,7 +21,7 @@ import pytest
 import samples
 from building import PLDI19, prepare_case
 
-from invexalign import bundle, engines, image, lift, native, tracing
+from invexalign import bundle, engines, image, lift, native
 from invexalign.case import from_mapping, load
 from invexalign.cli import main
 from invexalign.confirm import AGREES, DISAGREES, SKIPPED, Replay, doubt, unwatched
@@ -427,7 +427,7 @@ def test_an_altered_witness_is_rejected_even_with_fresh_hashes(far, tmp_path, ca
     assert words in shown and "REJECTED" in shown
 
 
-def test_an_altered_list_of_the_processor_is_rejected_when_it_runs_again(tmp_path, capsys):
+def test_an_altered_native_load_bias_is_rejected_when_it_runs_again(tmp_path, capsys):
     if oracle.runner("x86_64") != []:
         pytest.skip("this needs an x86-64 processor")
     case = far_case()
@@ -436,11 +436,11 @@ def test_an_altered_list_of_the_processor_is_rejected_when_it_runs_again(tmp_pat
     bundle.write(outcome, case, tmp_path / "bundle")
     folder = forged(tmp_path / "bundle", tmp_path / "same", lambda data: None)
     assert main(["replay", "--native", str(folder / "counterexample.json")]) == 0
-    folder = forged(tmp_path / "bundle", tmp_path / "other", seen_by("native", lambda r: r["accesses"].reverse()))
+    folder = forged(tmp_path / "bundle", tmp_path / "other", seen_by("native", lambda r: r.update({"load bias": "0x1"})))
     capsys.readouterr()
     assert main(["replay", str(folder / "counterexample.json")]) == 0  # Unicorn knows nothing about the other run
     assert main(["replay", "--native", str(folder / "counterexample.json")]) == 1
-    assert OTHER_ENTRY.format("native", "accesses") in capsys.readouterr().out
+    assert OTHER_ENTRY.format("native", "load bias") in capsys.readouterr().out
 
 
 def test_another_version_of_the_emulator_may_split_a_load(far, tmp_path):
@@ -616,25 +616,6 @@ def test_what_is_still_open_after_a_difference_is_confirmed():
     assert unwatched([ran("lifted", "left", independent=False, **listed), ran("unicorn", "right", **listed)]) == [missing("left")]
     assert unwatched([ran("unicorn", "left", **listed), ran("unicorn", "right", SKIPPED, **listed)]) == [missing("right")]
     assert unwatched([]) == [missing("left"), missing("right")]
-
-
-def test_a_function_that_goes_another_way_while_it_is_watched_confirms_nothing(wrong_lane, monkeypatch):
-    """Two runs of one function from one state that do not agree. One of them is wrong, and nobody knows which."""
-    if oracle.runner("x86_64") != []:
-        pytest.skip("this needs an x86-64 processor")
-
-    def noticing(*arguments, **options):
-        end, steps = watch(*arguments, **options)
-        return dataclasses.replace(end, flags=end.flags ^ 1), steps
-
-    watch = tracing.follow
-    case, problem = wrong_lane
-    assert unwatched(concluded(case, problem, control(), wanted=("native",)).counterexample.replays) == []
-    monkeypatch.setattr(tracing, "follow", noticing)
-    outcome = concluded(case, problem, control(), wanted=("unicorn", "native"))
-    assert (outcome.verdict, outcome.kind) == (UNDECIDED, "replay")
-    assert [r.result for r in outcome.counterexample.replays] == [AGREES, DISAGREES] * 2
-    assert "native contradicts itself about the left function: the flags were" in outcome.reason
 
 
 def test_a_second_input_can_be_confirmed_after_the_first_was_not(wrong_lane, monkeypatch):

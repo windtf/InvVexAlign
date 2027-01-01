@@ -60,11 +60,6 @@ class Replay:
     record: Mapping[str, object] = field(default_factory=dict)
 
     @property
-    def watched(self) -> bool:
-        """Whether the engine saw every load and store."""
-        return self.record.get("accesses") is not None
-
-    @property
     def conflict(self) -> str:
         """What this engine saw that does not go together with the lifted code or with itself."""
         if "conflict" in self.record:
@@ -212,7 +207,7 @@ def unwatched(replays: Sequence[Replay]) -> list[str]:
     found = []
     for side in SIDES:
         good = [r for r in replays if r.side == side and r.independent and r.result == AGREES]
-        if not any(r.watched for r in good):
+        if not any(r.record.get("accesses") is not None for r in good):
             why = "".join(f", because {r.record['no accesses because']}" for r in good if "no accesses because" in r.record)
             found.append(f"no independent engine has recorded what the {side} function loads and stores{why}")
     return found

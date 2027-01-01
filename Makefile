@@ -4,7 +4,7 @@ VENV := .venv
 BIN := $(VENV)/bin
 READY := $(VENV)/ready
 
-.PHONY: setup solver fixtures check-fixtures appendix lint test test-fast benchmarks-smoke benchmarks exceptions lock
+.PHONY: setup solver fixtures check-fixtures appendix lint test test-fast benchmarks-smoke benchmarks lock
 
 setup: $(READY) solver
 
@@ -47,11 +47,6 @@ benchmarks-smoke: setup
 
 benchmarks: setup
 	$(BIN)/python benchmarks/run.py
-
-# docs/exceptions.md has the answers. WRITE=1 replaces them, and is for a new version of a library.
-exceptions: setup
-	$(BIN)/python tools/exceptions.py --account $(if $(WRITE),--write)
-	$(BIN)/python tools/exceptions.py X56 $(if $(WRITE),--write)
 
 # Choose new package versions. Review the difference before committing it.
 lock:

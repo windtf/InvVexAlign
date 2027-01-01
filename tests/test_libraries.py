@@ -198,7 +198,7 @@ def test_each_part_declares_the_packages_that_it_loads():
     owner = {"elftools": "pyelftools"}
     users = {
         "lift": ("lift", "semantics", "operations", "instructions", "loops", "search", "run", "learn", "refine", "verify"),
-        "emulate": ("decoding", "engines", "image", "instructions", "native", "tracing"),
+        "emulate": ("decoding", "engines", "image", "instructions", "native"),
     }
     known = {"angr", "archinfo", "bitwuzla", "capstone", "claripy", "cle", "elftools", "networkx", "pyvex", "unicorn", "z3"}
     for part, modules in users.items():

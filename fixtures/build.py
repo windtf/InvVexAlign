@@ -72,7 +72,6 @@ LIBRARIES = {
     "conditions": ["conditions.c"],
     "nests": ["nests.c"],
     "faults": ["faults.c"],
-    "exceptions": ["exceptions.c"],
     "branches": ["branches.c"],
     # Here, too, so that one run over all bytes takes every way through the loop from its first block to its last.
     "ways": ["ways.c", "-Oz"],

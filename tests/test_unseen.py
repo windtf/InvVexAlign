@@ -46,9 +46,9 @@ def mistaken(names, other):
 misread = mistaken(OVERLOOKED, "one_word")
 
 
-def replayed(name, engine, right="the_next_number", lifter=misread, **contract):
+def replayed(name, engine, lifter=misread, **contract):
     """Both functions of a pair on one engine, for one input, and why this does not confirm that they differ, if it does not."""
-    case = described(name, right, **contract)
+    case = described(name, **contract)
     sides = zip((case.left, case.right), IMAGE_BASES, strict=True)
     problem = case.problem(*(lifter(open_binary(side.binary, side.abi, base), side.symbol, side.abi) for side, base in sides))
     sample = Sample("one", FOUND, {"P": PLACE}, {"word": WORD.to_bytes(4, "little")}, seed="unseen")
@@ -68,54 +68,49 @@ def test_functions_that_are_read_right_are_confirmed(processor, engine):
     assert (left.result, right.result, doubts) == (AGREES, AGREES, "")
 
 
-@pytest.mark.parametrize("engine", ["unicorn", "native"])
 @pytest.mark.parametrize("name", OVERLOOKED)
-def test_what_the_lifter_overlooked_is_noticed(processor, name, engine):
-    left, right, doubts = replayed(name, engine)
+def test_unicorn_notices_what_the_lifter_overlooked(name):
+    left, right, doubts = replayed(name, "unicorn")
     assert (left.result, right.result) == (DISAGREES, AGREES)
     at, size = (PLACE, 8) if name == "loads_twice_as_much" else (PLACE + 4, 4)
     assert left.detail.endswith(f"(load of {size} bytes at {at:#x} is outside the allowed memory)")
-    assert f"the lifted code and {engine} disagree about the left function" in doubts
+    assert "the lifted code and unicorn disagree about the left function" in doubts
 
 
 @pytest.mark.parametrize("name", OVERLOOKED)
-def test_it_is_noticed_even_where_every_address_is_allowed(processor, name):
-    """Under the historical profile, an access outside the regions is no error. But the lifted code has to make the same one."""
-    left, right, _ = replayed(name, "native", profile="historical")
+def test_unicorn_checks_accesses_even_where_every_address_is_allowed(name):
+    left, right, _ = replayed(name, "unicorn", profile="historical")
     assert (left.result, right.result) == (DISAGREES, AGREES)
-    if name == "writes_and_restores":  # a page that the lifted code only loads from can only be read here
-        assert "it was ended by signal 11 " in left.detail and left.detail.endswith(f"for the address {PLACE + 4:#x})")
-    else:
-        assert left.detail.startswith("byte 5 of all that it loads and stores") and left.detail.endswith("a load from 0x10004 here")
+    assert left.detail.startswith("byte 5 of all that it loads and stores")
 
 
-def concluded(name, folder, monkeypatch, engines, isa=X86, right="the_next_number", lifter=misread):
+def concluded(name, folder, monkeypatch, engines, isa=X86):
     """The whole tool with a lifter that overlooks something."""
-    monkeypatch.setattr(invexalign.run, "lift_symbol", lifter)
-    case = described(name, right, isa)
+    monkeypatch.setattr(invexalign.run, "lift_symbol", misread)
+    case = described(name, isa=isa)
     outcome = building.run(case, building.find_bitwuzla(), jobs=2, engines=engines)
     bundle.write(outcome, case, folder)
     return outcome
 
 
 @pytest.mark.parametrize("name", OVERLOOKED)
-def test_a_native_run_alone_does_not_confirm_such_a_difference(processor, name, tmp_path, monkeypatch):
-    outcome = concluded(name, tmp_path / "bundle", monkeypatch, ("lifted", "native"))
+def test_unicorn_blocks_a_difference_if_accesses_disagree(name, tmp_path, monkeypatch):
+    outcome = concluded(name, tmp_path / "bundle", monkeypatch, ("lifted", "unicorn"))
     assert (outcome.verdict, outcome.kind) == (UNDECIDED, "replay"), outcome.reason
-    assert "the lifted code and native disagree about the left function" in outcome.reason
+    assert "the lifted code and unicorn disagree about the left function" in outcome.reason
 
 
 def example(folder):
     return json.loads((folder / "counterexample.json").read_text())
 
 
-def test_the_evidence_lists_every_load_and_store(processor, tmp_path, monkeypatch):
-    outcome = concluded("one_word", tmp_path / "bundle", monkeypatch, ("lifted", "native"))
+def test_the_evidence_lists_every_load_and_store(tmp_path, monkeypatch):
+    outcome = concluded("one_word", tmp_path / "bundle", monkeypatch, ("lifted", "unicorn"))
     assert outcome.verdict == DIFFERENT, outcome.reason
     data = example(tmp_path / "bundle")
     place = int(data["inputs"]["P"], 16)
     for replay in data["replayed on"]:
-        if replay["engine"] == "native":
+        if replay["engine"] == "unicorn":
             stack = int(data[replay["side"]]["registers at entry"]["rsp"], 16)
             assert replay.get("accesses") == [f"load 4 {place:#x}", f"load 8 {stack:#x}"]
     assert data.get("still open") == []
@@ -143,35 +138,16 @@ def test_only_the_processor_confirms_a_difference_between_functions_with_avx(avx
     bundle.write(outcome, case, folder)
     data = example(folder)
     said = {(r["engine"], r["side"]): r for r in data["replayed on"]}
-    place, stacks = int(data["inputs"]["P"], 16), {side: int(data[side]["registers at entry"]["rsp"], 16) for side in SIDES}
     for side in SIDES:
         assert said["unicorn", side]["result"] == SKIPPED and NO_AVX in said["unicorn", side]["detail"]
         assert said["native", side]["result"] == AGREES
-        assert said["native", side]["accesses"] == [f"load 4 {place:#x}", f"load 8 {stacks[side]:#x}"]
-    assert data["still open"] == []
+        assert "accesses" not in said["native", side]
+    assert data["still open"] == [f"no independent engine has recorded what the {side} function loads and stores" for side in SIDES]
     assert main(["recheck", str(folder)]) == 2 and "UNCONFIRMED" in capsys.readouterr().out
-    assert main(["recheck", str(folder), "--native"]) == 0 and "STILL OPEN" not in capsys.readouterr().out
+    assert main(["recheck", str(folder), "--native"]) == 0 and "STILL OPEN" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("profile", ["strict", "historical"])
-def test_a_load_by_avx_that_the_lifter_overlooked_is_noticed(avx2, profile):
-    lifter = mistaken(("eight_words_with_avx",), "one_word_with_avx")
-    left, right, doubts = replayed("eight_words_with_avx", "native", "the_next_number_with_avx", lifter, profile=profile)
-    assert (left.result, right.result) == (DISAGREES, AGREES)
-    assert "the lifted code and native disagree about the left function" in doubts
-    wanted = {"strict": f"(load of 32 bytes at {PLACE:#x} is outside the allowed memory)", "historical": f"a load from {PLACE + 4:#x} here"}
-    assert left.detail.endswith(wanted[profile])
-
-
-def test_then_the_verdict_stays_open(avx2, tmp_path, monkeypatch):
-    lifter = mistaken(("eight_words_with_avx",), "one_word_with_avx")
-    engines = ("lifted", "unicorn", "native")
-    outcome = concluded("eight_words_with_avx", tmp_path / "bundle", monkeypatch, engines, right="the_next_number_with_avx", lifter=lifter)
-    assert (outcome.verdict, outcome.kind) == (UNDECIDED, "replay"), outcome.reason
-    assert "the lifted code and native disagree about the left function" in outcome.reason
-
-
-def test_unicorn_reads_the_code_itself_to_see_that_it_is_not_for_it(processor):
+def test_unicorn_reads_the_code_itself_to_see_that_it_is_not_for_it():
     """The lifter calls the instructions by other names. They are still those of AVX."""
     lifter = mistaken(("one_word_with_avx",), "one_word")
     left, right, doubts = replayed("one_word_with_avx", "unicorn", lifter=lifter)

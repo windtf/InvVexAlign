@@ -54,7 +54,6 @@ def test_a_minimal_case_and_its_defaults(folder):
     case.left.check_binary()
     assert [(r.name, r.writable, r.observable) for r in case.contract.regions] == [("buffer", True, True)]
     assert case.contract.returns is None
-    assert (case.memory.mode, case.memory.max_targets) == ("symbolic", 256)
     assert (case.tests.seed, case.solver.timeout_ms) == (20190622, 60_000)
 
 
@@ -113,7 +112,7 @@ BAD = {
     "a negative budget": (put("solver.timeout_ms", -1), "at least 1"),
     "a budget of the wrong type": (put("solver.timeout_ms", "1000"), "must be an integer"),
     "true where a number belongs": (put("search.candidates", True), "must be an integer"),
-    "an unknown memory mode": (put("memory.mode", "fast"), "symbolic or bounded"),
+    "a memory setting": (put("memory.mode", "fast"), "unknown setting: memory"),
 }
 
 
