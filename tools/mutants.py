@@ -265,9 +265,10 @@ def main() -> int:
                 print(f"CONTRADICTION: {result}", flush=True)
             if len(results) % 100 == 0:
                 print(f"{len(results)} of {len(mutants)}", flush=True)
-    options.out.parent.mkdir(parents=True, exist_ok=True)
-    options.out.write_text(report(results, time.perf_counter() - started))
-    label = options.out.relative_to(ROOT) if options.out.resolve().is_relative_to(ROOT) else options.out
+    out = options.out.resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(report(results, time.perf_counter() - started))
+    label = out.relative_to(ROOT) if out.is_relative_to(ROOT) else out
     print(f"wrote {label}")
     return 1 if any(r.contradiction for r in results) else 0
 

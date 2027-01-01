@@ -580,8 +580,48 @@ def test_run_make_mutants_leaves_checkout_clean_and_valid(checkout):
 
 
 def test_check_scripts_are_protected():
-    for path in ("tools/mutants.py", "tools/extras.py", "fixtures/build.py", "parity/importer.py", "parity/manifest.py"):
+    for path in (
+        "tools/mutants.py",
+        "tools/extras.py",
+        "tools/bind_cases.py",
+        "tools/get_bitwuzla.py",
+        "fixtures/build.py",
+        "parity/importer.py",
+        "parity/manifest.py",
+        "parity/rebuild.py",
+        "parity/states.py",
+        "parity/erratum.py",
+        "parity/report.py",
+    ):
         assert release.protected(path), path
+
+
+def test_mutants_cli_accepts_relative_out_path(tmp_path, monkeypatch, capsys):
+    from tools import mutants
+
+    class DummyPool:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def imap(self, fn, items):
+            return []
+
+    class DummyCtx:
+        def Pool(self, *args, **kwargs):
+            return DummyPool()
+
+    monkeypatch.setattr(mutants, "ROOT", tmp_path)
+    monkeypatch.setattr(mutants, "CASES", ())
+    monkeypatch.setattr(mutants, "report", lambda results, elapsed: "ok\n")
+    monkeypatch.setattr(mutants.multiprocessing, "get_context", lambda name: DummyCtx())
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["mutants.py", "--out", "runs/mutants.md"])
+    assert mutants.main() == 0
+    assert (tmp_path / "runs/mutants.md").read_text() == "ok\n"
+    assert "wrote runs/mutants.md" in capsys.readouterr().out
 
 
 def test_dirty_checkout_after_clean_run_blocks_release(checkout, monkeypatch):
@@ -595,7 +635,7 @@ def test_dirty_checkout_after_clean_run_blocks_release(checkout, monkeypatch):
     monkeypatch.setattr(release, "comparisons", lambda *a, **kw: ([], []))
     monkeypatch.setattr(release, "prior_problems", lambda *a, **kw: [])
     monkeypatch.setattr(release, "ledger", lambda *a, **kw: [{"id": "D01", "status": "resolved"}])
-    monkeypatch.setattr(release, "inventory_results", lambda *a, **kw: {"parity_gaps": [], "frozen_ok": True})
+    monkeypatch.setattr(release, "inventory_results", lambda *a, **kw: {"parity_gaps": [], "frozen": True})
     opts = types.SimpleNamespace(
         check_policy_against="HEAD",
         review=None,
