@@ -331,7 +331,12 @@ def x86_64() -> Iterator[Sample]:
         ("add-with-prefix", ".byte 0x66", "add rax, rdx"),
         ("pdep", "pdep eax, edx, ecx"),
         ("undecodable", "xlatb"),  # VEX does not know it
-        ("rep-stosb", "xor ecx, ecx", "rep stosb"),
+    ):
+        yield s(reason, *code, refused=reason)
+
+    yield Sample("refused_rep_stosb_1", "rep-stosb", ("xor ecx, ecx", "rep stosb"))
+
+    for reason, *code in (
         ("stosb", "stosb"),
         ("mov-with-special-register", "mov eax, ds"),
         ("mov-with-special-register", "mov rax, cr0"),
@@ -1086,7 +1091,7 @@ def _mixtures(samples: tuple[Sample, ...], seed: str) -> Iterator[Sample]:
         it can lead its addresses astray."""
         jumps = sample.refused or any(line.endswith(":") for line in sample.code)
         moves = any(part in str(sample.code) for part in ("], #", "]!", "and rdi", "movsxd rdx, edx"))
-        return not (jumps or moves or sample.short or sample.close) and sample.about not in ("ret", "leave")
+        return not (jumps or moves or sample.short or sample.close) and sample.about not in ("ret", "leave", "rep-stosb")
 
     draw = random.Random(seed)
     first = [x for x in samples if fits(x)]

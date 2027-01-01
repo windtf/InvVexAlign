@@ -94,6 +94,7 @@ _X86_EVEX = 0x62
 _X86_OPCODE_EXTENSION = 0x38
 _X86_REFUSED_WIDTH = {"cmpxchg": 4, "bswap": 2}
 _X86_FLOAT_TO_INT = ("cvtss2si", "cvttss2si", "cvtsd2si", "cvttsd2si")
+_X86_REP_STOS = {"rep stosb": 1, "rep stosw": 2, "rep stosd": 4, "rep stosq": 8}
 _X86_STRINGS = frozenset((0x6C, 0x6D, 0x6E, 0x6F, 0xA4, 0xA5, 0xA6, 0xA7, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF))
 _X86_SHIFTS = ("shl", "sal", "shr", "sar", "rol", "ror", "rcl", "rcr", "shld", "shrd")
 #: Their memory operand is only an address (X26).
@@ -101,6 +102,7 @@ _X86_ADDRESS_ONLY = ("lea", "nop")
 #: What Capstone's account of memory leaves out (X21, X23) or has wrong (X22, X24, X25).
 _X86_STACK = {"push": (0, 1), "pop": (1, 0), "call": (0, 1), "ret": (1, 0), "repz ret": (1, 0), "leave": (1, 0)}
 _X86_ACCESS = {
+    **dict.fromkeys(_X86_REP_STOS, _WRITE),
     **{"test": _READ, "vcvtpd2ps": _READ},
     **dict.fromkeys(("rol", "ror", "rcl", "rcr", "cmpxchg"), _READ | _WRITE),
     **dict.fromkeys(("pextrb", "pextrw", "pextrd", "pextrq", "extractps"), _WRITE),
@@ -198,6 +200,9 @@ def _x86_has_stray_prefix(instruction: Instruction) -> bool:
 
 def _x86_uses_selectors(instruction: Instruction, selectors: list[int]) -> bool:
     name = instruction.mnemonic
+    if name in _X86_REP_STOS:
+        expected = [_X86_SHORT, _X86_REP] if name == "rep stosw" else [_X86_REP]
+        return sorted(selectors) == expected and not instruction.prefix[1] and not instruction.prefix[3]
     if name == "repz ret":
         return instruction.bytes == b"\xf3\xc3"
     if name == "endbr64":
@@ -215,11 +220,14 @@ def _x86_uses_selectors(instruction: Instruction, selectors: list[int]) -> bool:
 
 def _x86_trap(instruction: Instruction) -> str | None:
     name = instruction.mnemonic
-    if " " in name and name != "repz ret":
+    if " " in name and name != "repz ret" and name not in _X86_REP_STOS:
         return name.replace(" ", "-")
     if _x86_has_stray_prefix(instruction):
         return f"{name}-with-prefix"
     kinds = _x86_kinds(instruction)
+    if name in _X86_REP_STOS:
+        bits = 8 * _X86_REP_STOS[name]
+        return None if kinds == [f"m{bits}", f"r{bits}"] else name.replace(" ", "-")
     if "special" in kinds:
         return f"{name}-with-special-register"
     if name == "jmp" and kinds != ["i"]:
@@ -249,9 +257,9 @@ def _x86_writes(instruction: Instruction) -> set[int]:
     _, written = instruction.regs_access()
     if instruction.mnemonic in _X86_CHANGES_FIRST:
         written = [instruction.operands[0].reg]
-    names = [instruction.reg_name(number) for number in written]
+    names = {instruction.reg_name(number) for number in written}
     if instruction.mnemonic == "cmpxchg":  # Capstone leaves out the register that it compares with (X28)
-        names.append({1: "al", 2: "ax", 4: "eax", 8: "rax"}[instruction.operands[0].size])
+        names.add({1: "al", 2: "ax", 4: "eax", 8: "rax"}[instruction.operands[0].size])
     found: set[int] = set()
     for name in names:
         if name in ("rflags", "eflags", "rip") or (instruction.mnemonic, name) in _X86_KEPT:

@@ -138,7 +138,7 @@ Code with AVX needs `--native` because Unicorn lacks AVX support. Some instructi
 
 A folder names its own question. A flawless proof of an easier one, say for short buffers only, passes both checks. `--case FILE` holds the folder against a case file of yours: the same binaries, functions, arguments and contract. `--report FILE` writes down what the check found, as JSON, with the digests of the folder, the case file and the solver.
 
-To check the lifter, the tests run 6,631 small functions from [the instruction samples](fixtures/samples.py). They compare registers and memory with Unicorn or the processor. For the samples that Unicorn can run, it also checks the order of memory accesses. The [library exceptions](docs/exceptions.md) record examples where the libraries and the tool gave different results.
+To check the lifter, the tests run 6,632 small functions from [the instruction samples](fixtures/samples.py). They compare registers and memory with Unicorn or the processor. For the samples that Unicorn can run, it also checks the order of memory accesses. The [library exceptions](docs/exceptions.md) record examples where the libraries and the tool gave different results.
 
 `--second-solver z3` asks every final question a second time. A contradiction blocks the verdict. Z3's answers never count towards a proof.
 
