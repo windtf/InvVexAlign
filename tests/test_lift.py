@@ -38,7 +38,7 @@ def test_a_missing_file_a_wrong_file_and_a_wrong_isa_are_errors(tmp_path):
 def test_an_object_file_has_to_be_linked_first(tmp_path):
     """Proofs would work all the same, but no engine could run its code."""
     (tmp_path / "code.s").write_text(".globl three\n.type three, @function\nthree: movl $3, %eax\n ret\n.size three, . - three\n")
-    tools = [shutil.which(name) or name for name in ("clang", "ld.lld")]
+    tools = [next((p for n in names if (p := shutil.which(n))), names[0]) for names in (("clang-18", "clang"), ("ld.lld-18", "ld.lld"))]
     subprocess.run([tools[0], "--target=x86_64-linux-gnu", "-c", "code.s", "-o", "code.o"], cwd=tmp_path, check=True)
     with pytest.raises(CaseError, match=r"is an object file.*Link it first, for example with: ld\.lld -shared") as refused:
         lift(tmp_path / "code.o", "three", isa.SYSV)

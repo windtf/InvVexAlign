@@ -73,7 +73,19 @@ jobs:
       - name: Install the pinned packages and Bitwuzla
         run: make setup
       - name: Slow verification suite
-        run: .venv/bin/python -m pytest -n auto --dist loadgroup -m "slow and not instructions"
+        run: .venv/bin/python -m pytest -n auto --dist loadgroup -m "slow and not instructions and not report" --ignore=tests/test_large.py
+
+  large:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install the pinned packages and Bitwuzla
+        run: make setup
+      - name: Large loop verification suite
+        run: .venv/bin/python -m pytest -n auto --dist loadgroup tests/test_large.py
 
   forensic-and-report:
     runs-on: ubuntu-24.04
@@ -89,11 +101,11 @@ jobs:
       - name: Install the pinned packages and Bitwuzla
         run: make setup
       - name: Forensic and report suite
-        run: .venv/bin/python -m pytest -n auto --dist loadgroup -m "(forensic or report) and not instructions and not slow"
+        run: .venv/bin/python -m pytest -n auto --dist loadgroup -m "report or (forensic and not instructions and not slow)"
 
   recheck:
     # A fresh machine with nothing but Python's standard library and Bitwuzla.
-    needs: [core, instructions, slow, forensic-and-report]
+    needs: [core, instructions, slow, large, forensic-and-report]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
