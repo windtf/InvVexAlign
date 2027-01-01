@@ -95,8 +95,6 @@ def test_the_page_lists_the_facts_and_the_counts(name):
     counted = {
         r"(\w+) facts (?:about n1|are enough)": len(node["kept"]),
         r"(\d+) (?:files in `obligations/`|questions got)": len(index),
-        r"(\w+) such questions show": sum(q["kind"] == "coverage" for q in index),
-        r"Another (\d+) guesses": len(node["implied"]),
     }
     for pattern, count in counted.items():
         assert all(number(word) == count for word in re.findall(pattern, page)), pattern

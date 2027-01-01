@@ -1,7 +1,10 @@
 """Run benchmark cases and compare the results with expected.toml."""
 
 import argparse
+import contextlib
 import json
+import os
+import signal
 import subprocess
 import sys
 import tomllib
@@ -47,7 +50,16 @@ def mismatch(verdict, reason, expected, required):
 
 
 def invoke(*args):
-    return subprocess.run([*CLI, *args], capture_output=True, text=True, timeout=PROCESS_TIMEOUT)
+    command = [*CLI, *args]
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    try:
+        stdout, stderr = process.communicate(timeout=PROCESS_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(process.pid, signal.SIGKILL)
+        process.communicate()
+        raise
+    return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
 
 
 def failure(process):
@@ -61,11 +73,13 @@ def run_case(name, path, expected, required, options):
     if not options.no_native:
         common.append("--native")
     row = {"expected": expected, "verdict": "ERROR", "reason": ""}
+    result_file = folder / "result.json"
+    result_file.unlink(missing_ok=True)
     try:
         verify = invoke("verify", path, "--out", folder, "--timeout", str(options.timeout), "--steps", str(options.steps), *common)
-        if verify.returncode not in VERIFY_STATUS.values():
+        if verify.returncode not in VERIFY_STATUS.values() or not result_file.is_file():
             return row | {"error": failure(verify)}
-        result = json.loads((folder / "result.json").read_text())
+        result = json.loads(result_file.read_text())
         verdict, reason = result["verdict"], result["reason"]
         if not isinstance(verdict, str) or not isinstance(reason, str) or VERIFY_STATUS.get(verdict) != verify.returncode:
             return row | {"error": "invalid result or inconsistent exit status"}
@@ -75,7 +89,8 @@ def run_case(name, path, expected, required, options):
             check = invoke("recheck", folder, "--case", path, "--regenerate", *common)
             row["rechecked"] = check.returncode == 0
             if check.returncode:
-                error = f"recheck failed: {failure(check)}"
+                problem = f"recheck failed: {failure(check)}"
+                error = f"{error}; {problem}" if error else problem
         return row | {"error": error}
     except subprocess.TimeoutExpired:
         return row | {"error": f"process exceeded {PROCESS_TIMEOUT} seconds"}
