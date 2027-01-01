@@ -26,9 +26,8 @@ def positive(value):
 
 def arguments(argv):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    selection = parser.add_mutually_exclusive_group()
-    selection.add_argument("cases", nargs="*", help="case names such as pldi19/strlen")
-    selection.add_argument("--smoke", action="store_true", help="run four representative cases")
+    parser.add_argument("cases", nargs="*", help="case names such as pldi19/strlen")
+    parser.add_argument("--smoke", action="store_true", help="run four representative cases")
     parser.add_argument("--recheck", action="store_true", help="check the saved evidence against each case")
     parser.add_argument("--no-native", action="store_true", help="disable replay on the host processor")
     parser.add_argument("--jobs", type=positive, default=1, help="cases to run in parallel")
@@ -36,7 +35,10 @@ def arguments(argv):
     parser.add_argument("--steps", type=positive, default=2, help="search steps per case")
     parser.add_argument("--solver-jobs", type=positive, default=3, help="solver processes per case")
     parser.add_argument("--out", type=Path, default=Path("runs/benchmarks"), help="output directory")
-    return parser.parse_args(argv)
+    options = parser.parse_args(argv)
+    if options.smoke and options.cases:
+        parser.error("cannot pass case names together with --smoke")
+    return options
 
 
 def mismatch(verdict, reason, expected, required):
