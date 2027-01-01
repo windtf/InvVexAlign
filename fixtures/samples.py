@@ -1,10 +1,8 @@
-"""One small function for every form of every instruction the lifter accepts.
+"""Small functions for testing the lifter.
 
 ``build.py`` assembles these. ``tests/test_instructions.py`` runs each one from
 random registers, once as lifted and once on a processor or in the Unicorn
-emulator, and compares all registers and all memory. The lifter accepts exactly
-the forms that occur here, so none is accepted untested: ``tools/forms.py`` writes
-them down in ``src/invexalign/forms.py``.
+emulator, and compares all registers and all memory.
 
 A sample that sets flags ends with one ``setcc`` or ``cset`` for each condition
 that the flags settle, and stores the answers. So a comparison of memory also

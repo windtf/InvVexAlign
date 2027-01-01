@@ -5,9 +5,6 @@ read past such a byte, so the lifted code goes on, and a proof about it is about
 prefix, 0xf0, before a movq from one register to another. They also read past 0x66 before a jump. Intel's processors do the
 same, but AMD's jump to an address of 16 bits then. And Arm's manual leaves open what comes of a load that puts its number
 where the address is, and moves the address on as well. VEX refuses most of these, but it reads the six that extend a sign.
-
-A form of an instruction now names the prefixes of its opcode. So the lifter takes a prefix only where an assembler has
-put it in a tested sample. And it refuses every load and store that moves on what it loads or stores.
 """
 
 import collections
@@ -26,7 +23,6 @@ from invexalign import bundle, image, isa
 from invexalign import instructions as listing
 from invexalign.case import from_mapping
 from invexalign.cli import main
-from invexalign.forms import FORMS
 from invexalign.lift import IMAGE_BASES, lift_symbol, open_binary
 from invexalign.run import run
 from invexalign.verify import EQUIVALENT, UNDECIDED
@@ -90,14 +86,8 @@ def older(monkeypatch):
 
     def use():
         with monkeypatch.context() as here:
-            library = image.load((BUILD / X86 / "stray.so").read_bytes())
-            forms = {name: list(some) for name, some in FORMS[X86].items()}
-            for name in PREFIXES:
-                place = library.symbol(name)
-                for line in archinfo.ArchAMD64().capstone.disasm(library.read(place.address, place.size), 0):
-                    forms[line.mnemonic].append(listing.form(X86, line))
-            here.setitem(FORMS, X86, forms)
-            here.setattr(listing, "_arm_moves_what_it_loads", lambda _: False, raising=False)
+            here.setattr(listing, "_x86_has_stray_prefix", lambda _: False)
+            here.setattr(listing, "_arm_moves_what_it_loads", lambda _: False)
             yield
 
     return use
@@ -142,6 +132,12 @@ def test_a_prefix_that_changes_nothing_is_refused(lines, extra):
                 assert listing.refusal(X86, other) == f"{line.mnemonic}-with-prefix", other
                 seen["VEX" if code[0] in (0xC4, 0xC5) else "legacy"] += 1
     assert (seen["VEX"] > 500 or extra == 0xF0) and seen["legacy"] > 100, "the decoder does not read past it any more"
+
+
+@pytest.mark.parametrize("code", ["666601d0", "67678b00", "64658b00", "484801d0", "66f3c3", "f3f30fb8c1", "66f30f10c0", "67c5f858c1"])
+def test_conflicting_or_unused_prefixes_are_refused(code):
+    [line] = archinfo.ArchAMD64().capstone.disasm(bytes.fromhex(code), 0)
+    assert listing.refusal(X86, line) == f"{line.mnemonic}-with-prefix"
 
 
 RET = bytes.fromhex("c0035fd6")

@@ -11,7 +11,6 @@ from samples import SAMPLES
 
 from invexalign import case
 from invexalign.cli import main
-from invexalign.forms import FORMS
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROOFS = ["bitflip-cross"]
@@ -143,9 +142,6 @@ def test_the_page_about_contracts_shows_valid_settings():
 
 def test_the_readme_counts_right():
     page = text("README.md")
-    said = re.search(r"(\d+) instruction names on x86-64 and (\d+) on AArch64, in ([\d,]+) and ([\d,]+) forms", page)
-    names, forms = ([count(FORMS[isa]) for isa in ("x86_64", "aarch64")] for count in (len, lambda table: sum(map(len, table.values()))))
-    assert [number(n) for n in said.groups()] == names + forms
     samples = re.search(r"the tests run ([\d,]+) small functions", page)
     accepted = {isa: sum(not sample.refused for sample in SAMPLES[isa]) for isa in SAMPLES}
     assert number(samples[1]) == sum(accepted.values())

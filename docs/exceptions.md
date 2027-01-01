@@ -99,7 +99,7 @@ VEX turns machine code into simple statements, and everything that the lifter kn
 * **X62.** It takes a load that puts the loaded number where the address is, and moves the address on as well. It refuses most of the kind, but not all. The lifter refuses every load and store of this kind.
   * For `ldrsb`, `ldrsh`, `ldrsw`, in `instructions.py`.
   * It can go when VEX refuses them as well, or the manual says what comes out.
-* **X63.** It reads past a prefix that has no business there, and so does Capstone. The processor takes none of these before a VEX prefix. The form of an instruction names the prefixes of its opcode. The lifter takes only those that an assembler has written in a tested example.
+* **X63.** VEX and Capstone can ignore a prefix that makes the processor stop. The lifter checks the prefix bytes directly. It refuses `66`, `F0`, `F2` and `F3` before a VEX prefix and `66` before a jump.
   * For every instruction, in `instructions.py`.
   * It can go when VEX and Capstone refuse what the processor refuses.
 

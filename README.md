@@ -136,7 +136,7 @@ Code with AVX needs `--native` because Unicorn lacks AVX support. Some instructi
 
 A folder names its own question. A flawless proof of an easier one, say for short buffers only, passes both checks. `--case FILE` holds the folder against a case file of yours: the same binaries, functions, arguments and contract. `--report FILE` writes down what the check found, as JSON, with the digests of the folder, the case file and the solver.
 
-To check the lifter, the tests run 6,631 small functions that cover every accepted instruction form. They compare registers and memory with Unicorn or the processor. For the samples that Unicorn can run, it also checks the order of memory accesses. The [library exceptions](docs/exceptions.md) record examples where the libraries and the tool gave different results.
+To check the lifter, the tests run 6,631 small functions from [the instruction samples](fixtures/samples.py). They compare registers and memory with Unicorn or the processor. For the samples that Unicorn can run, it also checks the order of memory accesses. The [library exceptions](docs/exceptions.md) record examples where the libraries and the tool gave different results.
 
 `--second-solver z3` asks every final question a second time. A contradiction blocks the verdict. Z3's answers never count towards a proof.
 
@@ -200,8 +200,8 @@ A misspelt setting is an error. [`cases/invalid.toml`](cases/invalid.toml) shows
 **What it accepts**
 
 - ELF files that a linker has made: shared libraries and executable programs. An object file has no addresses yet, so link it first, for example with `ld.lld -shared -o code.so code.o`. [Raw machine code](docs/contracts.md#programs-in-other-files) becomes such a file with two more lines.
-- Leaf functions that work on integers, on vectors (SSE, AVX, AVX2 and NEON) and on floating-point numbers (SSE, AVX and FMA). They may use any number of memory regions and their own stack frame. No calls, system calls, indirect jumps, atomics, AVX-512 or x87, and on AArch64 no division and no floating-point arithmetic.
-- 633 instruction names on x86-64 and 237 on AArch64, in 2,626 and 1,824 forms, listed in [`forms.py`](src/invexalign/forms.py). Anything else is refused. A refused instruction only matters if it can be reached.
+- Leaf functions that work on integers, on vectors (SSE, AVX, AVX2 and NEON) and on floating-point numbers (SSE, AVX and FMA). They may use any number of memory regions and their own stack frame. The tool refuses calls, system calls, indirect jumps, AVX-512 and x87. On AArch64 it also refuses division, floating-point arithmetic and atomic memory operations. On x86-64 it refuses the `lock` prefix. It treats a memory exchange with `xchg` as a load and a store because no other thread can change that memory.
+- The [instruction checks](src/invexalign/instructions.py) reject known hazards and compare the effects that Capstone and VEX report. The tool must also know how to execute each VEX operation. A proof must show that no input reaches a refused instruction.
 - Code that tests a flag which the instruction set leaves undefined, or which the caller left behind, is refused.
 - Floating-point arithmetic is not looked into. Two functions agree if they do the same operations on the same numbers. The tool knows two laws. A sum or a product does not depend on the order of its two operands, unless both are NaNs. And taking a number away is the same as adding it with the other sign, unless it is a NaN.
 - Constants can be read from the binary, also through an index, if they lie in a part that nothing may write. Other fixed addresses need a region in the contract, unless its profile is `"historical"`.
@@ -211,7 +211,7 @@ A misspelt setting is an error. [`cases/invalid.toml`](cases/invalid.toml) shows
 
 - The contract, that each image is loaded at the address in the evidence, and that the processor has the features named there, such as AVX2.
 - That valid memory can be read and written without a fault, that nobody else touches it, and that code does not change.
-- That the lifted semantics are right, and so are Bitwuzla and the 17,000 lines of Python here.
+- That the lifted semantics are right, and so are Bitwuzla and the 16,000 lines of Python here.
 
 **What a proof leaves out**
 

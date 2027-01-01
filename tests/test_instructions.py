@@ -1,8 +1,7 @@
 """T04, T12 and N01 on real instructions: what the lifter says against what a machine does.
 
-fixtures/samples.py has a small function for every form of every instruction the lifter
-accepts. Each is run from random registers, once with its lifted semantics and once on
-this processor or in Unicorn, and all registers and all memory have to agree.
+Run each sample from fixtures/samples.py with random registers. Compare all registers
+and memory after running the lifted code and the machine code on this processor or in Unicorn.
 """
 
 import collections
@@ -16,7 +15,7 @@ import re
 import struct
 from dataclasses import dataclass, replace
 
-import forms as table
+import archinfo
 import pytest
 import samples
 from emulator import After, Emulator
@@ -24,7 +23,6 @@ from emulator import After, Emulator
 from invexalign import engines, image, isa, native
 from invexalign import instructions as listing
 from invexalign.decoding import decode
-from invexalign.forms import FORMS
 from invexalign.lift import IMAGE_BASES, lift_symbol, open_binary
 from invexalign.machine import EXIT, FAULTED, PUBLIC, RETURNED, STACK, Check, Open, Trace, run
 from invexalign.terms import HeapValue, bvnot
@@ -204,25 +202,30 @@ class Bench:
 @functools.cache
 def forms_of(name: str) -> dict[str, frozenset[str]]:
     """The forms in each sample."""
-    found: dict[str, set[str]] = collections.defaultdict(set)
-    for mnemonic, some in table.found(name).items():
-        for kinds, where in some.items():
-            for sample in where:
-                found[sample].add(f"{mnemonic} {kinds}".strip())
-    return {sample: frozenset(some) for sample, some in found.items()}
+    library = image.load((BUILD / name / "samples.so").read_bytes())
+    decoder = {"x86_64": archinfo.ArchAMD64, "aarch64": archinfo.ArchAArch64}[name]().capstone
+    found = {}
+    for sample in samples.SAMPLES[name]:
+        if not sample.refused:
+            symbol = library.symbol(sample.name)
+            lines = decoder.disasm(library.code(symbol), symbol.address)
+            found[sample.name] = frozenset(f"{line.mnemonic} {listing.form(name, line)}" for line in lines)
+    return found
 
 
 @functools.cache
 def homes(name: str) -> dict[str, str]:
-    """The instruction whose samples answer for each form: the form's own, or the one that uses the form most if the assembler has another name for it."""
-    about = {sample.name: sample.about for sample in samples.SAMPLES[name]}
+    """Assign each form to the instruction it tests or to the instruction that uses it most."""
+    counts = collections.defaultdict(collections.Counter)
+    for sample in samples.SAMPLES[name]:
+        if not sample.refused:
+            for form in forms_of(name)[sample.name]:
+                counts[form][sample.about] += 1
     found = {}
-    for mnemonic, some in table.found(name).items():
-        for kinds, where in some.items():
-            uses = collections.Counter(about[sample] for sample in where)
-            # Every sample ends with a plain return, and the samples about other returns do not get that far.
-            by_name = mnemonic in uses and f"{mnemonic} {kinds}" not in ("ret [c3]", "ret [d6]")
-            found[f"{mnemonic} {kinds}".strip()] = mnemonic if by_name else max(uses, key=lambda one: (uses[one], one))
+    for form, uses in counts.items():
+        mnemonic = form.partition(" ")[0]
+        by_name = mnemonic in uses and form not in ("ret [c3]", "ret [d6]")
+        found[form] = mnemonic if by_name else max(uses, key=lambda one: (uses[one], one))
     return found
 
 
@@ -417,6 +420,58 @@ def test_it_says_why_it_refuses(bench, sample):
     assert [found.partition(" at ")[0] for found in bench.lift(sample.name).unsupported] == [sample.refused]
 
 
+@pytest.mark.parametrize(
+    ("name", "code"),
+    [
+        ("nop", "0f1fc8"),
+        ("popfq", "9d"),
+        ("cld", "fc"),
+        ("cli", "fa"),
+        ("sti", "fb"),
+        ("hlt", "f4"),
+        ("fld1", "d9e8"),
+        ("movsd", "a5"),
+        ("cmpsd", "a7"),
+        ("lodsb", "ac"),
+        ("scasb", "ae"),
+        ("stosq", "48ab"),
+        ("pext", "c4e26af5c1"),
+        ("lock xchg", "f0488707"),
+        ("cmpxchg", "0fb1ca"),
+        ("cmpxchg8b", "0fc708"),
+        ("rdtscp", "0f01f9"),
+        ("wrpkru", "0f01ef"),
+        ("ldmxcsr", "0fae17"),
+        ("vaddps", "62f17c0858c1"),
+    ],
+)
+def test_unsupported_x86_instructions_are_refused(name, code):
+    [line] = archinfo.ArchAMD64().capstone.disasm(bytes.fromhex(code), 0)
+    assert line.mnemonic == name
+    assert listing.refusal("x86_64", line) == name.replace(" ", "-")
+
+
+@pytest.mark.parametrize(
+    ("name", "code"),
+    [
+        ("fmsub", "0080001f"),
+        ("fnmadd", "0000201f"),
+        ("fnmsub", "0080201f"),
+        ("fadd", "0028201e"),
+        ("ldaxr", "00fc5fc8"),
+        ("stlxr", "00fc01c8"),
+        ("swp", "008020f8"),
+        ("tlbi", "1f8708d5"),
+        ("dsb", "9f3f03d5"),
+        ("isb", "df3f03d5"),
+    ],
+)
+def test_unsupported_arm_instructions_are_refused(name, code):
+    [line] = archinfo.ArchAArch64().capstone.disasm(bytes.fromhex(code), 0)
+    assert line.mnemonic == name
+    assert listing.refusal("aarch64", line) == name
+
+
 @pytest.mark.parametrize("bench", ["x86_64"], indirect=True)
 def test_a_long_integer_is_rounded_once(bench):
     """VEX makes it a float of 64 bits first, and then one of 32. This number would come out one step too low that way."""
@@ -428,16 +483,15 @@ def test_a_long_integer_is_rounded_once(bench):
 
 
 @pytest.mark.parametrize("name", samples.SAMPLES)
-def test_the_accepted_forms_are_those_that_samples_contain(name):
-    assert {mnemonic: tuple(sorted(some)) for mnemonic, some in table.found(name).items()} == FORMS[name]
-
-
-@pytest.mark.parametrize("name", samples.SAMPLES)
 def test_some_instruction_answers_for_every_form(name):
-    """The test above counts how often the forms of an instruction have run. Together these counts are about all forms."""
-    every = {f"{mnemonic} {kinds}".strip() for mnemonic, some in FORMS[name].items() for kinds in some}
-    assert set(homes(name)) == every
-    assert set(homes(name).values()) <= {sample.about for sample in samples.SAMPLES[name] if not sample.refused}
+    home, states = homes(name), states_for(name)
+    covered = collections.Counter()
+    for sample in samples.SAMPLES[name]:
+        if not sample.refused:
+            for form in forms_of(name)[sample.name]:
+                if home[form] == sample.about:
+                    covered[form] += states[sample.name]
+    assert {form: covered[form] for form in home if covered[form] < PER_FORM} == {}
 
 
 @pytest.mark.parametrize("bench", ["x86_64"], indirect=True)
@@ -472,7 +526,7 @@ def test_an_operand_in_memory_is_as_wide_as_the_lifter_says(bench):
     if not bench.native:
         pytest.skip("this needs an x86-64 processor with AVX2")
     alone, end = 0x700000000000, BUFFER + 0x10000
-    wanted = {f"{mnemonic} {kinds}" for mnemonic, some in FORMS["x86_64"].items() for kinds in some if in_memory(mnemonic, kinds)}
+    wanted = {form for form in homes("x86_64") if in_memory(form)}
     tried = set()
     for sample in samples.SAMPLES["x86_64"]:
         if sample.refused or sample.short or not forms_of("x86_64")[sample.name] & (wanted - tried):
@@ -502,6 +556,7 @@ def test_an_operand_in_memory_is_as_wide_as_the_lifter_says(bench):
     assert tried == wanted
 
 
-def in_memory(mnemonic: str, kinds: str) -> bool:
+def in_memory(form: str) -> bool:
     """Whether an instruction loads or stores its operand in memory, and nothing on the stack besides."""
+    mnemonic, _, kinds = form.partition(" ")
     return any(kind.strip().startswith("m") for kind in kinds.split(",")) and mnemonic not in ("lea", "nop", "push", "pop")
