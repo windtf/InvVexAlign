@@ -1,0 +1,295 @@
+{
+  "schema": 1,
+  "prs": [
+    {
+      "pr": 1,
+      "milestone": "M1",
+      "categories": [
+        "import"
+      ],
+      "branch": "parity/benchmarks",
+      "scope": "Import the baseline, manifests, listings and the memory erratum.",
+      "conditions": [
+        "1.1-matrix",
+        "1.2-universe",
+        "3.1-archive",
+        "3.1-forty",
+        "3.1-missing",
+        "3.2.1",
+        "3.2.2",
+        "3.2.3",
+        "3.2.4",
+        "3.2.5",
+        "3.2.6",
+        "3.3-bytes",
+        "3.3-notation",
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P06",
+        "3.4.1",
+        "3.4.2",
+        "3.4.3",
+        "3.4.5",
+        "3.4.6",
+        "4.1-record",
+        "4.1-reference",
+        "4.1-inconsistent",
+        "4.3-bit-flip",
+        "5.1-decoding",
+        "5.3-prepare",
+        "9.1-states",
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T11",
+        "T12",
+        "11.1-counts",
+        "11.1-mutations",
+        "11.1-interface",
+        "N13",
+        "12.3-report"
+      ]
+    },
+    {
+      "pr": 2,
+      "milestone": "M2",
+      "categories": [
+        "infrastructure"
+      ],
+      "branch": "parity/foundations",
+      "scope": "Load ELF files with CLE. Check memory, replay, proof checks and library use.",
+      "conditions": [
+        "2-scalar-memory",
+        "4.1-candidate",
+        "5.1-elf",
+        "5.1-registers",
+        "5.1-vex",
+        "5.1-graphs",
+        "5.1-smt",
+        "5.2.1",
+        "5.2.2",
+        "5.2.3",
+        "5.2.4",
+        "5.2.5",
+        "5.3-document",
+        "5.3-no-fallback",
+        "5.3-extras",
+        "6.1.1",
+        "6.1.2",
+        "6.1.3",
+        "6.1.4",
+        "6.1.5",
+        "6.2-bias",
+        "6.2-independent",
+        "6.3-regions",
+        "6.3-addresses",
+        "6.3-widths",
+        "8.2-progress",
+        "9.1-verdicts",
+        "9.2.1",
+        "9.2.2",
+        "9.2.3",
+        "9.2.4",
+        "N08",
+        "N09",
+        "N14"
+      ]
+    },
+    {
+      "pr": 3,
+      "milestone": "M3",
+      "categories": [
+        "verifier"
+      ],
+      "branch": "parity/verifier",
+      "scope": "Check proofs, layouts, evidence bundles and safety.",
+      "conditions": [
+        "4.1-profiles",
+        "6.3-prefixes",
+        "6.3-frame",
+        "V01",
+        "V02",
+        "V03",
+        "V04",
+        "V05",
+        "V06",
+        "9.2.5",
+        "9.4-clean",
+        "9.4-full",
+        "N02",
+        "N03",
+        "N10"
+      ]
+    },
+    {
+      "pr": 4,
+      "milestone": "M4",
+      "categories": [
+        "infrastructure",
+        "verifier"
+      ],
+      "branch": "parity/coverage",
+      "scope": "Run candidates, freeze each series, search for proofs and check s000 and its contracts.",
+      "conditions": [
+        "1.3-identity",
+        "1.3-archive",
+        "1.3-facts",
+        "1.3-substitutes",
+        "1.3-picking",
+        "4.1-fields",
+        "4.2.1",
+        "4.2.2",
+        "4.2.3",
+        "4.2.4",
+        "4.2.5",
+        "4.3-paper_example",
+        "4.3-tsvc",
+        "4.3-strlen",
+        "4.3-aplas17",
+        "5.1-records",
+        "6.3-stack",
+        "6.3-strlen",
+        "7.3-inventory",
+        "8.1.1",
+        "8.1.2",
+        "8.1.3",
+        "8.1.4",
+        "8.1.5",
+        "8.1.6",
+        "8.1.7",
+        "8.2-checks",
+        "8.3-bitwuzla",
+        "8.3-limits",
+        "8.3-restart",
+        "8.3-aliasing",
+        "8.3-cache",
+        "9.3-bundle",
+        "9.3-pins",
+        "N04",
+        "N06",
+        "N07",
+        "N11",
+        "N15",
+        "12.2-attempts",
+        "V01",
+        "V02",
+        "V03",
+        "V04",
+        "V05",
+        "V06"
+      ]
+    },
+    {
+      "pr": 5,
+      "milestone": "M4",
+      "categories": [
+        "results"
+      ],
+      "branch": "parity/reference",
+      "scope": "Record all 59 runs of the authors’ checker and pin the attempts.",
+      "conditions": [
+        "3.4.4",
+        "3.4.7"
+      ]
+    },
+    {
+      "pr": 6,
+      "milestone": "M5",
+      "categories": [
+        "infrastructure"
+      ],
+      "branch": "t3/clean-up-and-tier-test-infrastructure",
+      "scope": "Separate test tiers and require every test of a check to pass.",
+      "conditions": [
+        "1.1-matrix",
+        "1.1-record",
+        "12.1-commands"
+      ]
+    },
+    {
+      "pr": 7,
+      "milestone": "M5",
+      "categories": [
+        "verifier",
+        "results"
+      ],
+      "branch": "parity/search",
+      "scope": "Check nested and vector loops, E02 through E04 and soundness repairs. Publish series m5b to m5g.",
+      "conditions": [
+        "1.2-s351",
+        "4.3-sums",
+        "4.3-labels",
+        "5.3-scope",
+        "6.1-floats",
+        "8.2-termination",
+        "E02",
+        "E03",
+        "E04",
+        "N01",
+        "N05",
+        "11.2-forms",
+        "12.2-frozen",
+        "1.1-block",
+        "N03",
+        "N11",
+        "12.2-attempts",
+        "12.2-evaluator"
+      ]
+    },
+    {
+      "pr": 8,
+      "milestone": "M5",
+      "categories": [
+        "verifier",
+        "results"
+      ],
+      "branch": "parity/gate-d-e01",
+      "scope": "Freeze the Gate D instruction forms and check E01.",
+      "conditions": [
+        "10.1.1",
+        "10.1.2",
+        "10.1.3",
+        "10.1.4",
+        "10.1.5",
+        "E01"
+      ]
+    },
+    {
+      "pr": 10,
+      "branch": "parity/gate-r-release",
+      "milestone": "M6",
+      "categories": [
+        "infrastructure",
+        "results"
+      ],
+      "scope": "Check discrepancies, blind runs and new cases. Evaluate Gate R and demonstrate the release checks.",
+      "conditions": [
+        "1.1-record",
+        "1.1-negative",
+        "1.1-block",
+        "1.2-separate",
+        "2-prs",
+        "4.3-discrepancies",
+        "10.3-blind",
+        "10.3-new-case",
+        "N12",
+        "12.1-commands",
+        "12.2-evaluator",
+        "12.2-policy",
+        "12.3-demonstration",
+        "9.3-pins",
+        "12.2-frozen"
+      ]
+    }
+  ]
+}

@@ -26903,18 +26903,7 @@
   "R": {
    "name": "reliability and maintenance",
    "conditions": 134,
-   "without a test": [
-    "1.1-record",
-    "1.1-negative",
-    "2-prs",
-    "4.3-discrepancies",
-    "10.3-blind",
-    "10.3-new-case",
-    "N12",
-    "12.1-commands",
-    "12.2-policy",
-    "12.3-demonstration"
-   ]
+   "without a test": []
   }
  },
  "rows": [

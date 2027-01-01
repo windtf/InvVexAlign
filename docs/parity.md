@@ -25,7 +25,7 @@ Every gate is open. The program that decides them does not exist yet, and this p
 | C, the 59 comparisons of the paper | its tests have to pass on the release |
 | D, everything that the original supports | its tests have to pass on the release |
 | E, wider coverage | its tests have to pass on the release |
-| R, reliability and maintenance | 10 of 134 conditions have no test yet |
+| R, reliability and maintenance | its tests have to pass on the release |
 
 The conditions are in [acceptance.toml](../parity/acceptance.toml), each with the tests that show it.
 

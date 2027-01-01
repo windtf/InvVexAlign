@@ -86,7 +86,7 @@ report: setup
 	$(BIN)/python tools/benchmark.py
 
 mutants: setup
-	$(BIN)/python tools/mutants.py
+	$(BIN)/python tools/mutants.py $(if $(OUT),--out $(OUT))
 
 # tests/test_docs.py checks that the pages next to them still quote them correctly.
 proofs: setup

@@ -15,6 +15,7 @@ each other.
 
 from __future__ import annotations
 
+import argparse
 import dataclasses
 import hashlib
 import json
@@ -250,6 +251,9 @@ def report(results: Sequence[Result], seconds: float) -> str:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", type=pathlib.Path, default=REPORT, help="where to write the markdown report")
+    options = parser.parse_args()
     started = time.perf_counter()
     mutants = [Mutant(isa, byte, bit) for isa in CASES for byte in range(entry(isa)[1]) for bit in range(8)]
     results: list[Result] = []
@@ -261,8 +265,11 @@ def main() -> int:
                 print(f"CONTRADICTION: {result}", flush=True)
             if len(results) % 100 == 0:
                 print(f"{len(results)} of {len(mutants)}", flush=True)
-    REPORT.write_text(report(results, time.perf_counter() - started))
-    print(f"wrote {REPORT.relative_to(ROOT)}")
+    out = options.out.resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(report(results, time.perf_counter() - started))
+    label = out.relative_to(ROOT) if out.is_relative_to(ROOT) else out
+    print(f"wrote {label}")
     return 1 if any(r.contradiction for r in results) else 0
 
 

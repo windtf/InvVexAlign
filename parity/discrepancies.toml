@@ -1,0 +1,84 @@
+schema = 1
+
+[[discrepancies]]
+id = "D01"
+title = "The original checker could miss changes to memory"
+status = "resolved"
+evidence = ["parity/checker/erratum/", "parity/importer.py", "docs/parity.md"]
+reproducer = "parity/erratum.py"
+resolution = """
+In April 2020, the authors fixed the final memory comparison in revision 2e7707be.
+Before the fix, the checker could compare the two initial memories after a write.
+The pair in parity/checker/erratum/pair.S shows the flaw. The old checker accepts
+both pairs. The fixed checker rejects the pair that leaves a different byte.
+Use the fixed revision for new comparisons. Use archived logs to identify the
+programs because the logs do not establish which runs compared final memory.
+"""
+
+[[discrepancies]]
+id = "D02"
+title = "The authors' Docker image builds different bitflip instructions"
+status = "resolved"
+evidence = ["parity/manifest.json", "parity/toolchain.json", "parity/README.md"]
+reproducer = "parity/rebuild.py"
+resolution = """
+GCC 4.9.4 in the authors' image calculates the end of the array in bitflip with
+different instructions. Use Debian 8 GCC 4.9.2 to match the listing of the
+example in the paper. Keep both builds in the manifest so readers can see
+which instructions differ. The paired function matches in both builds.
+"""
+
+[[discrepancies]]
+id = "D03"
+title = "The GCC build of s351 now has a proof"
+status = "resolved"
+evidence = ["parity/paper.json", "parity/cases/s351-gcc.toml", "docs/parity.md"]
+reproducer = "tests/test_parity_s351.py"
+resolution = """
+The authors' checker ran out of time on s351-gcc in Figure 10. InvVexAlign
+found a proof automatically in the m5g run series and checked it again.
+Keep the paper's timeout in the record and report the new proof for the
+case as specified.
+"""
+
+[[discrepancies]]
+id = "D04"
+title = "The historical strlen contract leaves buffer bounds unspecified"
+status = "resolved"
+evidence = ["parity/contracts.toml", "parity/cases/strlen.toml", "parity/strict/strlen-strict.toml", "docs/parity.md"]
+reproducer = "parity/strict/strlen-strict.toml"
+resolution = """
+The word-at-a-time strlen can read bytes past the string terminator.
+Keep the historical contract for comparison with the paper. It supports
+an equivalence proof but gives no memory safety guarantee. The strict
+contract requires readable memory through the end of the last word.
+Under that condition, the proof shows that both functions stay within
+the allowed memory.
+"""
+
+[[discrepancies]]
+id = "D05"
+title = "The later benchmark source moved code and data"
+status = "resolved"
+evidence = ["parity/README.md", "parity/manifest.json", "parity/provenance/archived-layout/"]
+reproducer = "tests/test_parity_listing.py"
+resolution = """
+The authors added the s115 function and its matrix after they saved the logs.
+Keep the builds with and without that addition. The older layout matches the
+addresses in the logs. Comparing the instructions accounts for the moves in
+the later layout.
+"""
+
+[[discrepancies]]
+id = "D06"
+title = "Figure 10 counts two functions as vectorized"
+status = "resolved"
+evidence = ["parity/paper.json", "parity/manifest.json", "parity/archive/s127-llvm.lst", "parity/archive/s452-llvm.lst"]
+reproducer = "parity/manifest.py"
+resolution = """
+Figure 10 counts the Clang builds of s127 and s452 as processing several
+numbers in one instruction. The archived s127 code uses no vector instructions.
+The archived s452 code uses vector registers to process one number at a time.
+Keep the paper's labels and use the measured instruction counts to report what
+the code does.
+"""

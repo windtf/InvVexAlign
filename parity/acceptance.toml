@@ -26,13 +26,22 @@ checks = ["tests/test_parity_acceptance.py"]
 gate = "R"
 due = "M6"
 needs = "For each condition the evidence names the revision, the test, the command, the inputs, what was expected and seen, the exit status and where to find it."
-checks = []
+checks = [
+    "tests/test_parity_release.py::test_evidence_record",
+    "tests/test_parity_release.py::test_record_uses_the_run_that_supplied_each_check",
+    "tests/test_parity_release.py::test_invalid_run_metadata_blocks_record_and_evaluate",
+    "tests/test_parity_release.py::test_a_dirty_run_cannot_pass_after_cleanup",
+    "tests/test_parity_release.py::test_make_runs_record_success_and_failure",
+]
 
 [conditions."1.1-negative"]
 gate = "R"
 due = "M6"
 needs = "Each negative test has a working control, reaches the defect, and is turned down by the check it is about."
-checks = []
+checks = [
+    "tests/test_parity_release.py::test_negative_checks_exist",
+    "tests/test_parity_release.py::test_complete_evidence",
+]
 review = "the negative tests listed here, one by one"
 
 [conditions."1.1-block"]
@@ -45,8 +54,11 @@ checks = [
     "tests/test_parity_further.py::test_every_false_verdict_is_named_where_there_is_no_answer",
     "tests/test_parity_further.py::test_a_check_does_not_forget_a_false_verdict",
     "tests/test_parity_further.py::test_where_there_is_an_answer_the_wrong_verdict_never_counts",
+    "tests/test_parity_release.py::test_release_blockers",
+    "tests/test_parity_release.py::test_solver_reports_disagree",
+    "tests/test_parity_release.py::test_a_previous_false_verdict_on_an_expected_unknown",
+    "tests/test_parity_release.py::test_open_discrepancy",
 ]
-missing = "a release command that turns a release down for omitted behaviour or for an open discrepancy. So far each check only blocks its own comparison"
 
 [conditions."1.2-universe"]
 gate = "C"
@@ -82,8 +94,10 @@ needs = "Nothing in the search or the proof depends on the name, hash, address o
 checks = [
     "tests/test_parity_search.py::test_the_source_names_no_benchmark",
     "tests/test_parity_search.py::test_other_names_and_hashes_give_the_same_proof",
+    "tests/test_parity_blind.py::test_bitflip_copy_hides_both_targets_and_source_file",
+    "tests/test_parity_blind.py::test_blind_equivalence_keeps_verdict_under_new_names_paths_and_symbols",
+    "tests/test_parity_blind.py::test_blind_difference_keeps_verdict_under_new_names_paths_and_symbols",
 ]
-missing = "the runs under other names of 10.3"
 review = "the source of the search, and the runs under other names of 10.3"
 
 [conditions."1.3-archive"]
@@ -150,7 +164,9 @@ checks = [
 gate = "R"
 due = "M6"
 needs = "Import, infrastructure, verifier and results come as separate changes, each with its milestone and the IDs it is about."
-checks = []
+checks = [
+    "tests/test_parity_release.py::test_pr_traceability",
+]
 review = "the descriptions of the pull requests"
 
 # ------------------------------------------------------------ 3, baseline repairs
@@ -550,7 +566,14 @@ checks = [
 gate = "R"
 due = "M5"
 needs = "Each discrepancy with the reference has an ID, the evidence, a small reproducer and a reasoned resolution."
-checks = []
+checks = [
+    "tests/test_parity_discrepancies.py::test_committed_ledger_passes",
+    "tests/test_parity_discrepancies.py::test_open_discrepancy_blocks_release",
+    "tests/test_parity_discrepancies.py::test_invalid_discrepancy_is_reported",
+    "tests/test_parity_discrepancies.py::test_duplicate_id_is_reported",
+    "tests/test_parity_discrepancies.py::test_reproducer_command_names_an_existing_file_or_target",
+    "tests/test_parity_release.py::test_empty_ledger",
+]
 
 # ---------------------------------------------------------------- 5, library reuse
 
@@ -1428,8 +1451,9 @@ checks = [
     "tests/test_parity_history.py::test_an_inventory_and_its_pin_go_together",
     "tests/test_r12_elsewhere.py::test_r12_1_the_published_files_are_the_reviewed_ones",
     "tests/test_r12_elsewhere.py::test_r12_5_other_bytes_on_the_branch_are_turned_down",
+    "tests/test_parity_release.py::test_external_pins_cannot_be_replaced_by_the_report",
+    "tests/test_parity_release.py::test_the_saved_report_cannot_grant_a_release",
 ]
-missing = "the pins of the release"
 
 [conditions."9.4-clean"]
 gate = "R"
@@ -1615,13 +1639,19 @@ checks = [
 gate = "R"
 due = "M6"
 needs = "Under new names, paths and symbols, without the expected answers, the verdicts stay the same."
-checks = []
+checks = [
+    "tests/test_parity_blind.py::test_bitflip_copy_hides_both_targets_and_source_file",
+    "tests/test_parity_blind.py::test_blind_equivalence_keeps_verdict_under_new_names_paths_and_symbols",
+    "tests/test_parity_blind.py::test_blind_difference_keeps_verdict_under_new_names_paths_and_symbols",
+]
 
 [conditions."10.3-new-case"]
 gate = "R"
 due = "M6"
 needs = "A reviewer can hand in a new case on the command line without changing the source."
-checks = []
+checks = [
+    "tests/test_parity_blind.py::test_external_reviewer_new_case_on_command_line",
+]
 
 # ----------------------------------------------------------- 11, regression tests
 
@@ -1937,7 +1967,21 @@ checks = [
 gate = "R"
 due = "M6"
 needs = "The release command names the offending ID for a bare verdict, an assisted result, a duplicate, unknown or missing case, swapped IDs or an incomplete gate, also with 58 apparent successes."
-checks = []
+checks = [
+    "tests/test_parity_release.py::test_complete_evidence",
+    "tests/test_parity_release.py::test_bare_verdict",
+    "tests/test_parity_release.py::test_both_checks_must_accept",
+    "tests/test_parity_release.py::test_a_difference_needs_independent_replay",
+    "tests/test_parity_release.py::test_assisted_result",
+    "tests/test_parity_release.py::test_duplicate_id",
+    "tests/test_parity_release.py::test_unknown_id",
+    "tests/test_parity_release.py::test_missing_case_with_58_successes",
+    "tests/test_parity_release.py::test_swapped_ids",
+    "tests/test_parity_release.py::test_only_s351_can_be_unknown",
+    "tests/test_parity_release.py::test_incomplete_gate_with_58_required_proofs",
+    "tests/test_parity_release.py::test_a_missing_note_keeps_a_gate_open",
+    "tests/test_parity_release.py::test_release_command_names_the_wrong_case",
+]
 
 [conditions."N13"]
 gate = "R"
@@ -2004,7 +2048,10 @@ checks = [
 gate = "R"
 due = "M6"
 needs = "All commands of the contract exist, and each fails clearly when it cannot do its work."
-checks = []
+checks = [
+    "tests/test_parity_release.py::test_contract_commands",
+    "tests/test_parity_release.py::test_commands_explain_errors",
+]
 
 [conditions."12.2-frozen"]
 gate = "R"
@@ -2019,8 +2066,12 @@ checks = [
     "tests/test_r12.py::test_r12_2_an_old_series_takes_no_new_run",
     "tests/test_parity_candidate.py::test_a_checkout_with_changes_starts_no_run_that_could_not_count",
     "tests/test_parity_candidate.py::test_a_new_plan_makes_the_old_series_a_record_of_the_past",
+    "tests/test_parity_inventory.py::test_frozen_inventory",
+    "tests/test_parity_inventory.py::test_inventory_pin_is_mandatory",
+    "tests/test_parity_inventory.py::test_no_freeze_after_scoring",
+    "tests/test_parity_release.py::test_inventory_freeze_is_required",
+    "tests/test_parity_release.py::test_external_pins_cannot_be_replaced_by_the_report",
 ]
-missing = "pins outside of the change under review"
 
 [conditions."12.2-attempts"]
 gate = "R"
@@ -2135,14 +2186,26 @@ checks = [
     "tests/test_parity_further.py::test_unknown_counts_only_where_it_is_right_and_only_for_its_reason",
     "tests/test_parity_further.py::test_a_file_cannot_show_that_the_tool_has_no_answer",
     "tests/test_parity_further.py::test_a_tool_that_does_not_come_to_an_end_leaves_the_run_unchecked",
+    "tests/test_parity_release.py::test_complete_evidence",
+    "tests/test_parity_release.py::test_inventory_gap",
+    "tests/test_parity_release.py::test_only_the_complete_set_of_tests_counts",
+    "tests/test_parity_release.py::test_recheck_must_cover_every_equivalence_obligation",
+    "tests/test_parity_release.py::test_missing_check_field",
+    "tests/test_parity_release.py::test_dirty_checkout_after_clean_run_blocks_release",
 ]
-missing = "the release command that joins the pinned IDs with all six gates"
 
 [conditions."12.2-policy"]
 gate = "R"
 due = "M6"
 needs = "A change cannot replace the rules that judge it."
-checks = []
+checks = [
+    "tests/test_parity_release.py::test_protected_policy",
+    "tests/test_parity_release.py::test_policy_diff_and_external_review",
+    "tests/test_parity_release.py::test_policy_uses_candidate_checkout",
+    "tests/test_parity_release.py::test_every_rule_is_protected",
+    "tests/test_parity_release.py::test_unchecked_policy",
+    "tests/test_parity_release.py::test_check_scripts_are_protected",
+]
 review = "changes to tests, thresholds, pins, the lock, the validators and CI"
 
 [conditions."12.3-report"]
@@ -2159,5 +2222,11 @@ checks = [
 gate = "R"
 due = "M6"
 needs = "A reviewer can follow the six steps of 12.3 from a clean checkout."
-checks = []
+checks = [
+    "tests/test_parity_release.py::test_demo_dry_run",
+    "tests/test_parity_release.py::test_demo_explains_a_missing_solver",
+    "tests/test_parity_release.py::test_demo_identifies_missing_test_runs_before_verification",
+    "tests/test_parity_release.py::test_demo_requires_every_gate_script_for_a_real_run",
+    "tests/test_parity_release.py::test_run_make_mutants_leaves_checkout_clean_and_valid",
+]
 review = "the demonstration itself"

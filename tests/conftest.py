@@ -18,8 +18,9 @@ FORENSIC_MODULES = frozenset({
 })  # fmt: skip
 INSTRUCTIONS_MODULES = frozenset({"test_instructions"})
 SLOW_MODULES = frozenset({
-    "test_branches", "test_exceptions", "test_large", "test_matrix", "test_memory", "test_mutants", "test_negatives", "test_parity_candidate",
-    "test_parity_paths", "test_parity_report", "test_parity_search", "test_promises", "test_proof", "test_release", "test_tracing",
+    "test_branches", "test_exceptions", "test_large", "test_matrix", "test_memory", "test_mutants", "test_negatives", "test_parity_blind",
+    "test_parity_candidate", "test_parity_paths", "test_parity_report", "test_parity_search", "test_parity_wider", "test_promises", "test_proof",
+    "test_release", "test_tracing",
 })  # fmt: skip
 REPORT_TESTS = frozenset({"test_the_report_is_up_to_date"})
 SLOW_TESTS = frozenset({
