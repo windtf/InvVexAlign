@@ -23,7 +23,7 @@ FROZEN = series.now(SERIES)
 def read_once(monkeypatch):
     """Judging every run of the authors' checker takes seconds, and the files do not change between two tests."""
     monkeypatch.setattr(checker, "ledger", lambda: REAL)
-    monkeypatch.setattr(candidate, "AT_ONCE", max(candidate.AT_ONCE, min(16, os.cpu_count() or 1)))
+    monkeypatch.setattr(candidate, "AT_ONCE", max(candidate.AT_ONCE, min(16, (os.cpu_count() or 1) // 3)))
 
 
 @pytest.fixture

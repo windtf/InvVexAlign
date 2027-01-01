@@ -247,7 +247,7 @@ def test_a_graph_that_a_held_out_run_refutes_is_not_tried(bitwuzla):
 def recorded():
     """The proofs that count, by comparison, from the ledger of the runs for the record."""
     before = candidate.AT_ONCE
-    candidate.AT_ONCE = max(before, min(16, os.cpu_count() or 1))
+    candidate.AT_ONCE = max(before, min(16, (os.cpu_count() or 1) // 3))
     try:
         standing = candidate.standing()
     finally:
