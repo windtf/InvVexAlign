@@ -1,11 +1,3 @@
-# What every case in cases/ has to give, and which row of the brief's test matrix
-# it serves. tests/test_matrix.py checks this, and tools/benchmark.py counts it
-# for each pairing of instruction sets.
-#
-# kind and reason say why a verdict is UNKNOWN, or why a case is refused.
-
-# ---------------------------------------------------- T01, a function with a result
-
 [minimal]
 serves = "T01"
 verdict = "EQUIVALENT"

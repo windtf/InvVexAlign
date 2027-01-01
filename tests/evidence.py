@@ -8,6 +8,7 @@ import dataclasses
 import functools
 import json
 import pathlib
+from collections import Counter
 
 import toy
 
@@ -155,3 +156,45 @@ def reseal(folder):
     files = (p for p in folder.rglob("*") if p.is_file() and p != path)
     manifest["files"] = {p.relative_to(folder).as_posix(): bundle.digest(p) for p in files}
     path.write_text(json.dumps(manifest))
+
+
+def without_edge(folder: pathlib.Path, name: str | None) -> None:
+    """The best that a forger can do: a smaller graph, with every query, number and digest made to fit it. Without a name nothing goes."""
+    whole = bundle.read(folder)
+    graph = make_graph(e for e in whole.graph.edges if whole.graph.edge_name(e) != name)
+    alignment = json.loads((folder / "alignment.json").read_text())
+    kept = {(tuple(e["left"]), tuple(e["right"])): e for e in alignment["edges"]}
+    alignment["edges"] = [
+        {**kept[e.left, e.right], "name": graph.edge_name(e), "from": graph.node_name(e.source), "to": graph.node_name(e.target)} for e in graph.edges
+    ]
+    alignment["nodes"] = {graph.node_name(n): list(n) for n in graph.nodes}
+    (folder / "alignment.json").write_text(json.dumps(alignment))
+    invariants = json.loads((folder / "invariants.json").read_text())
+    invariants["nodes"] = {name: node for name, node in invariants["nodes"].items() if name in alignment["nodes"]}
+    renamed = {whole.graph.edge_name(e): graph.edge_name(e) for e in graph.edges}
+    for rank in invariants["ranks"]:
+        rank["falls"] = {renamed[e]: amount for e, amount in rank["falls"].items() if e in renamed}
+        rank["steady"] = [renamed[e] for e in rank["steady"] if e in renamed]
+    (folder / "invariants.json").write_text(json.dumps(invariants))
+    ranks = [
+        dataclasses.replace(r, falls={e: n for e, n in r.falls.items() if e in graph.edges}, steady=tuple(e for e in r.steady if e in graph.edges))
+        for r in whole.ranks
+    ]
+    entries, queries = [], folder / "obligations"
+    for path in queries.glob("*.smt2"):
+        path.unlink()
+    for o in Rules(whole.problem, graph, whole.invariants).all(ranks):
+        (queries / f"{o.id}.smt2").write_text(o.text())
+        entries.append({**bundle.described(o, o.text()), "actual": o.expect})
+    checks = graph_checks(graph, *(p.function for p in whole.problem.parties))
+    (queries / "index.json").write_text(json.dumps({**whole.index, "graph checks": checks, "obligations": entries}))
+    result = json.loads((folder / "result.json").read_text())
+    result["counters"] |= {
+        "nodes": len(graph.nodes),
+        "edges": len(graph.edges),
+        "facts kept": sum(len(node["kept"]) for node in invariants["nodes"].values()),
+        "obligations": Counter(entry["kind"] for entry in entries),
+        "obligations that hold": len(entries),
+    }
+    (folder / "result.json").write_text(json.dumps(result))
+    reseal(folder)

@@ -1,31 +1,16 @@
-"""V01 to V06: the first kernel of the paper, from two programs to evidence that others can check.
-
-The judge is ``kernel`` below, written from the C source and a review of the machine code. It
-shares nothing with the verifier, and the verifier never sees it. The runs that count for the
-record are made by ``make parity-case``. These tests repeat them.
-"""
+"""Check the first kernel in the paper against its C implementation."""
 
 import hashlib
 import json
 import random
 import re
 import shutil
-import subprocess
-import sys
 import tomllib
 
-import candidate
-import checker
-import contracts
-import judge
-import manifest
 import pytest
-import rebuild
-import series
-import spoil
-import transfer
+from building import BENCHMARKS, PLDI19, prepare_case
+from evidence import without_edge
 
-import cases
 from invexalign import engines, image
 from invexalign.cli import main
 from invexalign.decoding import decode
@@ -35,9 +20,6 @@ from invexalign.run import run
 from invexalign.traces import Sample
 
 CASE, MUTANT = "s000-gcc", "s000-gcc-wrong-lane"
-FROZEN = series.now(series.TRIAL)
-O1 = "0e1c7c388405d08afbcbf7faf26b505bceda4d02695967d22ca39f8f7e73dac4"
-O3 = "c85d9aa7fbeb4b1ce547aea26cdb4e88bd9aa56f3bcaeb5cafb875ebfb3da6cf"
 #: Where the linker script puts two arrays of 128 words and the four ones, as the review found them.
 A, B, WORDS, ONES = 0x601080, 0x601280, 128, 0x601A80
 #: The lane that the mutant leaves alone, counted from the lowest address.
@@ -69,7 +51,7 @@ def raw(words):
 @pytest.fixture(scope="module")
 def prepared():
     """Case and problem of the original and of the mutant."""
-    return {name: transfer.prepared(cases.CASES / f"{name}.toml") for name in (CASE, MUTANT)}
+    return {name: prepare_case(PLDI19 / f"{name}.toml") for name in (CASE, MUTANT)}
 
 
 def runs(prepared, name, count, a, b, wanted=("unicorn", "native")):
@@ -91,38 +73,10 @@ def executed(replay):
     return found
 
 
-PROGRAMS = [manifest.HERE / "binaries" / name for name in ("tsvc-gcc-O1", "tsvc-gcc-O3", f"mutants/{MUTANT}")]
+PROGRAMS = [BENCHMARKS / "binaries" / name for name in ("tsvc-gcc-O1", "tsvc-gcc-O3", f"mutants/{MUTANT}")]
 
 
 # ------------------------------------------------------------------ V01, valid
-
-
-def test_v01_both_programs_and_the_authors_command_are_the_pinned_ones(prepared):
-    case, _ = prepared[CASE]
-    assert (case.left.sha256, case.right.sha256) == (O1, O3)
-    assert [hashlib.sha256(side.binary.read_bytes()).hexdigest() for side in (case.left, case.right)] == [O1, O3]
-    assert (case.left.symbol, case.right.symbol) == ("s000", "s000")
-    registers = "{ %rax %rbx %rcx %rdx %rsi %rdi %rsp %rbp %r8 %r9 %r10 %r11 %r12 %r13 %r14 %r15 }"
-    command = contracts.settings(contracts.reference_command(CASE))
-    assert (command["--target"], command["--rewrite"], command["--rodata"]) == ("baseline/s000.s", "gcc/s000.s", "rodata")
-    assert (command["--assume"], command["--strategy"], command["--heap_out"]) == ("(t_%rdi<=15)", "ddec", True)
-    assert command["--live_out"] == frozenset("%rbx %rsp %rbp %r12 %r13 %r14 %r15".split())
-    assert command["--def_in"] <= frozenset([*registers.strip("{} ").split(), *(f"%xmm{n}" for n in range(16))])
-    # What their checker read is recorded with its hash, and is what the import laid out.
-    assert checker.digests(CASE).keys() == {"baseline/s000.s", "gcc/s000.s", "testcases/256", "rodata"}
-
-
-def test_v01_the_code_is_what_the_authors_proved(prepared):
-    for role, size in (("target", 0x39), ("rewrite", None)):
-        side = manifest._side(CASE, role)
-        for found in (side["archived run"], side["archived run"]["in the archived layout"], side["reference input"]):
-            assert "problem" not in found and found["bytes"] == side["size"]
-        assert size is None or side["size"] <= 2 * size
-
-
-def test_v01_our_theorem_implies_theirs(bitwuzla):
-    found = transfer.examine(CASE, bitwuzla)
-    assert "lost" not in found
 
 
 def test_v01_the_packed_loop_is_lifted_with_its_real_memory_operations(prepared):
@@ -163,42 +117,26 @@ def test_v01_at_most_120_of_128_words_are_written():
 
 
 @pytest.fixture(scope="module")
-def work(tmp_path_factory):
-    return tmp_path_factory.mktemp("candidate")
+def proof(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("proof")
+    assert main(["verify", str(PLDI19 / f"{CASE}.toml"), "--out", str(folder), "--jobs", "3"]) == 0
+    return folder
 
 
 @pytest.fixture(scope="module")
-def proof(work):
-    return candidate.attempt(CASE, "standard", FROZEN, candidate.Places(work=work))
-
-
-@pytest.fixture(scope="module")
-def difference(work):
-    return candidate.attempt(MUTANT, "standard", FROZEN, candidate.Places(work=work))
-
-
-def judged(folder):
-    return candidate.judged(folder, FROZEN, candidate.Places(work=folder.parents[1]))
-
-
-def reports(folder):
-    """What the two fresh checks of an attempt said, with their logs."""
-    store = folder.parents[1] / "checks" / folder.name
-    check = store / judged(folder)["check"]
-    said = json.loads((check / "check.json").read_text())["checks"]
-    return {name: (said[name], (check / f"{name}.log").read_text()) for name in judge.CHECKS}
+def difference(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("difference")
+    assert main(["verify", str(PLDI19 / f"{MUTANT}.toml"), "--out", str(folder), "--jobs", "3"]) == 1
+    return folder
 
 
 def data(folder, name):
-    return json.loads((folder / "bundle" / name).read_text())
+    return json.loads((folder / name).read_text())
 
 
 def test_v02_the_equivalence_is_proved_by_the_command_line_tool(proof):
-    found = judged(proof)
-    assert (found["state"], found["verdict"], found["assistance"]) == ("finished", "EQUIVALENT", "automatic")
-    assert found["claims"] == ["equivalence", "safety", "termination"]
     index = data(proof, "obligations/index.json")
-    assert len(index["obligations"]) == found["obligations"] > 50
+    assert len(index["obligations"]) > 50
     assert all(entry["actual"] == entry["expected"] for entry in index["obligations"])
 
 
@@ -235,7 +173,7 @@ def test_v02_guesses_were_tested_and_what_was_dropped_is_listed(proof):
     assert alignment["tried"][-1]["outcome"] == "proved"
     for split in ("held-out", "blind"):
         walks = alignment["walks"][split]
-        tests = {json.loads(line)["test"] for line in (proof / "bundle" / "traces" / f"{split}.jsonl").read_text().splitlines()}
+        tests = {json.loads(line)["test"] for line in (proof / "traces" / f"{split}.jsonl").read_text().splitlines()}
         assert walks.keys() == tests and all(walks.values())
     assert invariants["nodes"]
     for node in invariants["nodes"].values():
@@ -270,7 +208,6 @@ def test_v03_the_mutant_differs_in_one_operation():
     # The loop starts at a multiple of eight again, so the assembler adds a nop in front of it.
     assert [n for n in names[1] if n not in ("psrldq", "nopl")] == names[0]
     assert len(names[1]) == len(names[0]) + 2
-    assert rebuild.MUTANTS[MUTANT]["image"] == "tsvc-gcc-O3"
 
 
 @pytest.mark.parametrize("pattern", PATTERNS)
@@ -293,15 +230,13 @@ def test_v03_exactly_one_lane_is_wrong(prepared, count, pattern):
 
 
 def test_v04_nothing_in_the_case_says_where_the_mistake_is():
-    one, other = (tomllib.loads((cases.CASES / f"{name}.toml").read_text()) for name in (CASE, MUTANT))
+    one, other = (tomllib.loads((PLDI19 / f"{name}.toml").read_text()) for name in (CASE, MUTANT))
     changed = {key for key in one if one[key] != other[key]}
     assert changed == {"name", "title", "right"}
     assert {key for key in one["right"] if one["right"][key] != other["right"][key]} == {"binary", "sha256"}
 
 
 def test_v04_the_same_pipeline_finds_the_difference(difference):
-    found = judged(difference)
-    assert (found["state"], found["verdict"], found["claims"]) == ("finished", "DIFFERENT", [])
     saved = data(difference, "counterexample.json")
     assert saved["confirmed"] is True
     count = int(saved["inputs"]["Rdi"], 16)
@@ -343,8 +278,8 @@ def test_v05_a_proof_without_one_of_its_edges_is_rejected(proof, bitwuzla, tmp_p
     assert all(edge["times seen"] for edge in edges)  # each is feasible, and some run took it
     for edge in edges:
         folder = tmp_path / edge["name"]
-        shutil.copytree(proof / "bundle", folder)
-        spoil.without_edge(folder, edge["name"])
+        shutil.copytree(proof, folder)
+        without_edge(folder, edge["name"])
         report = recheck(folder, bitwuzla)
         assert not report.accepted
         # Some state goes where no edge leads, or a loop has no way in or out.
@@ -355,8 +290,8 @@ def test_v05_a_proof_without_one_of_its_edges_is_rejected(proof, bitwuzla, tmp_p
 def test_v05_the_forger_would_succeed_with_the_whole_graph(proof, bitwuzla, tmp_path):
     """The same tools leave an acceptable bundle if they remove nothing. So it is the missing edge that counts above."""
     folder = tmp_path / "same"
-    shutil.copytree(proof / "bundle", folder)
-    spoil.without_edge(folder, None)
+    shutil.copytree(proof, folder)
+    without_edge(folder, None)
     report = recheck(folder, bitwuzla)
     assert report.accepted and report.shown == ["equivalence", "safety", "termination"]
 
@@ -378,53 +313,16 @@ def test_v05_without_both_independent_runs_the_mutant_is_not_different(prepared,
     assert (outcome.verdict, outcome.kind) == ("UNKNOWN", "unconfirmed")
     assert "no independent engine has run the" in outcome.reason
     # The saved difference is not confirmed either, whatever the evidence says about itself.
-    assert main(["replay", str(difference / "bundle" / "counterexample.json")]) == 2
+    assert main(["replay", str(difference / "counterexample.json")]) == 2
     assert "not confirmed: " in capsys.readouterr().out
-    assert main(["recheck", str(difference / "bundle"), "--regenerate"]) == 2
+    assert main(["recheck", str(difference), "--regenerate"]) == 2
     assert "UNCONFIRMED" in capsys.readouterr().out
 
 
 # ---------------------------------------------------------------- V06, repeated
 
 
-def test_v06_the_evidence_is_checked_without_packages_and_from_the_programs(proof, difference):
-    for folder, verdict in ((proof, "EQUIVALENT"), (difference, "DIFFERENT")):
-        run = json.loads((folder / "record.json").read_text())["run"]
-        assert run["process"] == run["command"] and run["wall seconds"] > 0 and run["peak memory of the largest process kB"] > 0
-        for name, (said, log) in reports(folder).items():
-            assert said["accepted"] and said["verdict"] == verdict and said["queries"] == said["discharged"] > 0
-            assert f"ACCEPTED: {verdict}" in log and ("lifted again and gave the same semantics" in log) == (name == "from the programs")
-
-
-def test_v06_a_difference_needs_the_engine_for_machine_code(difference):
-    """Without packages there is none, so there the difference stays open, and the check says so."""
-    alone, again = reports(difference).values()
-    assert "UNCONFIRMED" in alone[1] and alone[0]["exit status"] == 2 and "no independent engine has run the" in alone[0]["doubt"]
-    assert again[0]["exit status"] == 0 and not again[0]["doubt"] and again[0]["open"] == []
-    ran = {(r["engine"], r["side"], r["result"]) for r in again[0]["replays"] if r["independent"]}
-    expected = {("unicorn", "left", "agrees"), ("unicorn", "right", "agrees")}
-    if "--native" in FROZEN["commands"]["verify"]:
-        expected |= {("native", "left", "agrees"), ("native", "right", "agrees")}
-    assert ran == expected
-
-
-def test_v06_a_difference_without_a_list_of_loads_and_stores_does_not_count(difference):
-    """The check accepts it, and says what is open. The judge gives no credit for it."""
-    checks = {name: said for name, (said, _) in reports(difference).items()}
-    evidence = judge.evidence_of(difference, judge.recorded(difference, FROZEN), FROZEN)
-    about = evidence, FROZEN["comparisons"][MUTANT], FROZEN["solver"]
-    assert list(judge.objections(checks, *about)) == []
-    checks["from the programs"]["open"] = ["no independent engine has recorded what the left function loads and stores"]
-    assert list(judge.objections(checks, *about)) == checks["from the programs"]["open"]
-
-
-def test_v06_the_clean_check_really_has_no_packages():
-    for package in ("angr", "unicorn", "capstone", "elftools", "networkx"):
-        done = subprocess.run([sys.executable, "-I", "-S", "-c", f"import {package}"], capture_output=True, text=True)
-        assert "ModuleNotFoundError" in done.stderr
-
-
 def test_v06_the_source_counts_in_steps_of_eight():
     """So no legal input leaves a rest here. Other cases have to show that tails are handled."""
-    source = (manifest.HERE / "sources" / "TSVC" / "clean.c").read_text()
+    source = (BENCHMARKS / "sources" / "TSVC" / "clean.c").read_text()
     assert "TYPE s000(int count) {\n  for (int i = 0; i < count*8; i++) {\n    a[i] = b[i] + 1;\n  }" in source

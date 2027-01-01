@@ -4,26 +4,25 @@ import pytest
 
 from invexalign.solver import SolverMissing, find_bitwuzla
 
-SPLIT = (
-    "test_exceptions",
-    "test_matrix",
-    "test_memory",
-    "test_negatives",
-    "test_parity_paths",
-    "test_parity_traps",
-    "test_proof",
-    "test_release",
-)
-
+SPLIT = ("test_exceptions", "test_matrix", "test_memory", "test_proof")
 INSTRUCTIONS_MODULES = frozenset({"test_instructions"})
-SLOW_MODULES = frozenset({
-    "test_branches", "test_exceptions", "test_large", "test_matrix", "test_memory", "test_mutants", "test_negatives", "test_nests",
-    "test_parity_beyond", "test_parity_blind", "test_parity_candidate", "test_parity_inventory", "test_parity_paths", "test_parity_report",
-    "test_parity_search", "test_parity_strlen", "test_parity_wider", "test_promises", "test_proof", "test_release", "test_tracing",
-})  # fmt: skip
-SLOW_TESTS = frozenset({
-    "test_the_comparisons_of_the_paper_leave_their_code_alone", "test_the_proofs_for_the_record_rest_on_these_kinds_of_facts",
-})  # fmt: skip
+SLOW_MODULES = frozenset(
+    {
+        "test_branches",
+        "test_exceptions",
+        "test_large",
+        "test_matrix",
+        "test_memory",
+        "test_mutants",
+        "test_nests",
+        "test_parity_search",
+        "test_parity_strlen",
+        "test_promises",
+        "test_proof",
+        "test_tracing",
+    }
+)
+SLOW_TESTS = frozenset({"test_the_comparisons_of_the_paper_leave_their_code_alone"})
 
 TIERS_BY_MODULE = {"instructions": INSTRUCTIONS_MODULES, "slow": SLOW_MODULES}
 TIERS_BY_TEST = {"slow": SLOW_TESTS}

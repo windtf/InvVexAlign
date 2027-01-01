@@ -1,7 +1,7 @@
 """What happens when a library fails: its failure is reported, and no older code of ours takes over.
 
 Each test breaks one library where the product calls it, and then uses the product as anyone would,
-through the command line or through the manifest of the benchmarks.
+through the command line.
 """
 
 import copy
@@ -10,7 +10,6 @@ import itertools
 import json
 import pathlib
 import re
-import sys
 import tomllib
 
 import archinfo
@@ -18,6 +17,7 @@ import capstone
 import networkx
 import pytest
 import pyvex
+import registers
 from angr.engines.vex.claripy import irop
 from elftools.common.exceptions import ELFError
 from elftools.elf.elffile import ELFFile
@@ -28,10 +28,6 @@ from invexalign.cli import main
 from invexalign.isa import SYSV
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "parity"), str(ROOT / "tools")]
-
-import manifest  # noqa: E402
-import registers  # noqa: E402
 
 
 @pytest.fixture
@@ -47,17 +43,6 @@ def verify(tmp_path, capsys, bitwuzla):
     return run
 
 
-@pytest.fixture
-def fresh_manifest():
-    """The manifest without anything that an earlier test may have worked out."""
-    kept = [f for f in vars(manifest).values() if hasattr(f, "cache_clear")]
-    for function in kept:
-        function.cache_clear()
-    yield manifest.manifest
-    for function in kept:
-        function.cache_clear()
-
-
 def test_the_small_case_is_fine_as_it_is(verify):
     assert verify()[0] == 0
 
@@ -67,12 +52,6 @@ def test_the_small_case_is_fine_as_it_is(verify):
 
 def broken(*_, **__):
     raise ELFError("injected")
-
-
-def test_without_an_elf_reader_there_is_no_manifest(fresh_manifest, monkeypatch):
-    monkeypatch.setattr(ELFFile, "iter_segments", broken)
-    with pytest.raises(image.ImageError, match="injected"):
-        fresh_manifest()
 
 
 def test_without_an_elf_reader_nothing_is_replayed(verify, monkeypatch):
@@ -104,13 +83,6 @@ class Shorter:
 
     def disasm(self, *arguments, **named):
         return iter(list(self.real.disasm(*arguments, **named))[:-1])
-
-
-def test_a_decoder_that_drops_an_instruction_spoils_the_manifest(fresh_manifest, monkeypatch):
-    whole = capstone.Cs.disasm
-    monkeypatch.setattr(capstone.Cs, "disasm", lambda self, *a, **k: iter(list(whole(self, *a, **k))[:-1]))
-    with pytest.raises(image.ImageError):
-        fresh_manifest()
 
 
 def test_a_decoder_that_drops_an_instruction_stops_the_verifier(verify, monkeypatch):
@@ -189,7 +161,7 @@ def test_metadata_that_moved_a_register_stops_the_verifier(verify, monkeypatch):
 
 def test_vex_code_that_means_nothing_to_us_stops_the_verifier(verify, monkeypatch):
     monkeypatch.delitem(irop.operations, "Iop_Add32x4")
-    status, said, result = verify("../parity/cases/s000-gcc")
+    status, said, result = verify("../benchmarks/pldi19/s000-gcc")
     assert status == 2 and "unsupported behaviour" in said
     (refused,) = result["functions"]["right"]["refused"]
     assert refused["text"] == "paddd xmm0, xmm1" and refused["reason"] == "operation-Add32x4"
@@ -226,8 +198,7 @@ def test_each_part_declares_the_packages_that_it_loads():
     owner = {"elftools": "pyelftools"}
     users = {
         "lift": ("lift", "semantics", "operations", "instructions", "loops", "search", "run", "learn", "refine", "verify"),
-        "emulate": ("engines", "image", "instructions", "native", "tracing"),
-        "parity": ("decoding", "image"),
+        "emulate": ("decoding", "engines", "image", "instructions", "native", "tracing"),
     }
     known = {"angr", "archinfo", "bitwuzla", "capstone", "claripy", "cle", "elftools", "networkx", "pyvex", "unicorn", "z3"}
     for part, modules in users.items():
@@ -243,13 +214,12 @@ def test_each_part_declares_the_packages_that_it_loads():
 def test_only_one_module_reads_elf_files():
     readers = [p.name for p in (ROOT / "src" / "invexalign").glob("*.py") if re.search(r"^\s*(from|import) elftools", p.read_text(), re.MULTILINE)]
     assert readers == ["image.py"]
-    for folder in ("src/invexalign", "parity"):
-        for path in (ROOT / folder).glob("*.py"):
-            assert not re.search(r"unpack_from\(\"<(?:IIQQ|HH)", path.read_text()), path
+    for path in (ROOT / "src/invexalign").glob("*.py"):
+        assert not re.search(r"unpack_from\(\"<(?:IIQQ|HH)", path.read_text()), path
 
 
 def test_the_two_users_of_an_image_see_the_same_bytes():
-    path = ROOT / "parity" / "binaries" / "tsvc-gcc-O3"
+    path = ROOT / "benchmarks" / "binaries" / "tsvc-gcc-O3"
     file = image.load(path.read_bytes())
     symbol = file.symbol("s000")
     lines = list(decoding.decode(file.code(symbol), symbol.address))

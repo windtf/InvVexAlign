@@ -13,7 +13,7 @@ from collections import Counter
 
 import pytest
 from building import ARM, BUILD, ONCE, X86, case, verdict, words
-from spoil import without_edge
+from evidence import without_edge
 
 from invexalign import bundle
 from invexalign.confirm import AGREES

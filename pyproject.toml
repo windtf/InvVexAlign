@@ -16,10 +16,6 @@ dependencies = []
 lift = ["angr==10.0.10", "archinfo==10.0.10", "capstone==5.0.9", "networkx==3.7"]
 # Replaying differences on an emulated processor, or on this one. Capstone helps to list what a function loads and stores.
 emulate = ["capstone==5.0.9", "pyelftools==0.33", "unicorn==2.1.4"]
-# Reading program files and decoding x86-64 for the comparison with the PLDI 2019 checker.
-parity = ["capstone==5.0.9", "pyelftools==0.33"]
-# Bitwuzla as a library, for the comparison in docs/reuse.md. No verdict depends on it.
-binding = ["bitwuzla==0.11.1"]
 dev = ["pytest==9.1.1", "pytest-xdist==3.9.0", "ruff==0.16.9", "setuptools>=77"]
 
 [project.scripts]
@@ -30,7 +26,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src", "tests", "fixtures", "tools", "parity"]
+pythonpath = ["src", "tests", "fixtures", "tools"]
 addopts = "-q"
 markers = [
     "xdist_group: Group tests onto one pytest-xdist worker when they share expensive setup.",

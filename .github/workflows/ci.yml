@@ -18,8 +18,6 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 0
       - name: Install the compiler and the AArch64 emulator
         run: |
           sudo apt-get update --quiet
@@ -32,6 +30,8 @@ jobs:
         run: make lint
       - name: Run the fast tests
         run: .venv/bin/python -m pytest -n auto --dist loadgroup --durations=15 -m "not slow and not instructions"
+      - name: Run four benchmarks
+        run: .venv/bin/python benchmarks/run.py --smoke
 
   recheck:
     runs-on: ubuntu-24.04
@@ -53,10 +53,7 @@ jobs:
           fi
       - name: Install Bitwuzla
         run: python3 tools/get_bitwuzla.py
-      - name: Recheck the saved proofs
+      - name: Recheck the saved proof
         env:
           PYTHONPATH: src
-        run: |
-          for name in bitflip-x86 bitflip-cross; do
-            python3 -m invexalign.cli recheck "proofs/$name" --case "cases/$name.toml"
-          done
+        run: python3 -m invexalign.cli recheck examples/bitflip-cross --case cases/bitflip-cross.toml

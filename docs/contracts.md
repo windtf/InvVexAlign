@@ -67,7 +67,7 @@ regions = [{ name = "string", base = "S", count = "Room", stride = 1, access = "
 "its last byte is zero" = "(= (select memory (bvsub (bvadd S Room) #x0000000000000001)) #x00)"
 ```
 
-A proof is about every value of `Room` that the conditions allow, and here that means every string. [`parity/strict/strlen-strict.toml`](../parity/strict/strlen-strict.toml) does the same for a function that reads whole words. There, the memory has to end where a word ends.
+A proof is about every value of `Room` that the conditions allow, and here that means every string. [`benchmarks/strict/strlen-strict.toml`](../benchmarks/strict/strlen-strict.toml) does the same for a function that reads whole words. There, the memory has to end where a word ends.
 
 A proof about a loop then has to know that there is still a zero ahead. So the search takes what the contract says about a whole region, and tries whether it also holds for the part from some pointer on. This is a guess like all others. It only counts if the solver confirms it on every edge.
 

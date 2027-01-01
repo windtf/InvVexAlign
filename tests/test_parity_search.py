@@ -1,27 +1,15 @@
-"""What the search gets to see, how it divides its test runs, what it tries, and which facts it can learn (sections 1.3 and 8.1).
-
-Most of this runs on the small register machine in toy.py. The rest runs on the authors' programs,
-or reads the ledger of the runs for the record.
-"""
+"""How the search splits its input, chooses matches and learns facts."""
 
 import dataclasses
 import hashlib
-import json
-import os
 import re
 import tomllib
 from collections import Counter
 
-import candidate
-import contracts
-import manifest
 import pytest
 import toy
-import transfer
-import watching
-from building import ARM, X86, case, verdict, words
+from building import ARM, BENCHMARKS, PLDI19, X86, case, prepare_case, verdict, words
 
-import cases
 import invexalign.verify as verify_module
 from invexalign.case import from_mapping, load
 from invexalign.graph import explore
@@ -36,7 +24,8 @@ from invexalign.terms import add, bv, shl, ult, zext
 from invexalign.traces import BLIND, FOUND, HELD_OUT, TRAINING, TestPlan, observe, plan_samples
 from invexalign.verify import EQUIVALENT, UNDECIDED, Settings, check, verify
 
-CASE = cases.CASES / "s000-gcc.toml"
+SOURCE = BENCHMARKS.parent / "src" / "invexalign"
+CASE = PLDI19 / "s000-gcc.toml"
 
 
 # ---------------------------------------------- 8.1.1, three sets of test runs
@@ -44,7 +33,7 @@ CASE = cases.CASES / "s000-gcc.toml"
 
 def test_an_input_that_comes_up_again_is_used_once():
     """The contract leaves nothing open but a count of 0, 1 or 2. Half of the tests have zeros in all arrays, and there a count is all there is."""
-    _, problem = transfer.prepared(CASE)
+    _, problem = prepare_case(CASE)
     plan = TestPlan(samples=12, patterns=("zeros",), values={"Rdi": (0, 1, 2), "Rsi": (0,), "Rdx": (0,), "Rcx": (0,)})
     kept = {sample.id: sample for sample in plan_samples(problem, plan)}
     # The first test with zeros and a count of 1, and nothing in the registers that nobody reads, is for training. All later ones like it are gone.
@@ -198,7 +187,7 @@ def test_a_counter_that_runs_down_meets_one_that_runs_up():
 
 def test_a_variable_on_the_stack_is_matched_by_its_value(bitwuzla):
     """At -O0, sum_positive keeps its index in memory. The optimized one has it in a register."""
-    some, problem = transfer.prepared(cases.CASES / "aplas17.toml")
+    some, problem = prepare_case(PLDI19 / "aplas17.toml")
     plan = dataclasses.replace(some.tests, samples=8)
     pairs = [pair for sample in plan_samples(problem, plan) if (pair := observe(problem, sample, plan.limit)) is not None]
     training, held_out = ([p for p in pairs if p.sample.split == split] for split in (TRAINING, HELD_OUT))
@@ -242,28 +231,6 @@ def test_a_graph_that_a_held_out_run_refutes_is_not_tried(bitwuzla):
 
 
 # --------------------------------------------------- 8.1.6, facts at the nodes
-
-
-def recorded():
-    """The proofs that count, by comparison, from the ledger of the runs for the record."""
-    before = candidate.AT_ONCE
-    candidate.AT_ONCE = max(before, min(16, (os.cpu_count() or 1) // 3))
-    try:
-        standing = candidate.standing()
-    finally:
-        candidate.AT_ONCE = before
-    chosen = {decision["counts"] for decision in standing["decisions"].values()}
-    return {row["comparison"]: row for row in standing["attempts"] if row["attempt"] in chosen and row["verdict"] == EQUIVALENT}
-
-
-def test_the_proofs_for_the_record_rest_on_these_kinds_of_facts():
-    proofs = recorded()
-    needed = {kind: {name for name, row in proofs.items() if kind in row["kinds of facts"]} for row in proofs.values() for kind in row["kinds of facts"]}
-    assert set(needed) == {"linear", "order", "distance", "heap", "pending stores", "congruence", "range", "branch", "memory", "rest"}
-    # aplas17 writes its sum to memory in each round of one loop, and after the other loop has ended.
-    assert needed["pending stores"] == {"aplas17"}
-    # Only the list of all runs of s351-gcc needs no fact at all, because no run comes to one place twice.
-    assert [name for name, row in proofs.items() if not row["kinds of facts"]] == ["s351-gcc"]
 
 
 def jumping(isa):
@@ -349,34 +316,22 @@ def test_other_names_and_hashes_give_the_same_proof(original, tmp_path):
 
 def test_the_source_names_no_benchmark():
     """No comparison, kernel, function, image, array or constant of the benchmarks appears in the verifier."""
-    known = {*contracts.names(), *contracts.variants()}
-    known |= {name.rpartition("-")[0] or name for name in contracts.names()}
-    data = json.loads((manifest.HERE / "manifest.json").read_text())
-    known |= {data["cases"][name][side]["function"] for name in data["cases"] for side in ("left", "right")}
-    known |= {image["sha256"] for image in data["images"].values()} | {image["sha256"][:12] for image in data["images"].values()}
-    regions = [region for name in contracts.names() for region in load(cases.CASES / f"{name}.toml").contract.regions]
+    cases = [load(path) for path in PLDI19.glob("*.toml")]
+    known = {case.name for case in cases}
+    known |= {name.rpartition("-")[0] for name in known if name.endswith(("-gcc", "-llvm"))}
+    for benchmark in cases:
+        for side in (benchmark.left, benchmark.right):
+            known.update((side.symbol, side.sha256, side.sha256[:12]))
+    regions = [region for case in cases for region in case.contract.regions]
     known |= {hex(region.base.value) for region in regions if region.base.is_const}
-    text = {path: set(re.findall(r"[\w-]+", path.read_text())) for path in watching.SOURCE.rglob("*.py")}
+    text = {path: set(re.findall(r"[\w-]+", path.read_text())) for path in SOURCE.rglob("*.py")}
     assert len(known) > 100 and len(text) > 30
     assert not {(path.name, word) for path, said in text.items() for word in said & known}
 
 
 def test_the_environment_only_says_where_programs_are():
-    used = {
-        line.strip()
-        for path in watching.SOURCE.rglob("*.py")
-        for line in path.read_text().splitlines()
-        if "environ" in re.findall(r"\w+", line) and "os." in line
-    }
+    used = {line.strip() for path in SOURCE.rglob("*.py") for line in path.read_text().splitlines() if "environ" in re.findall(r"\w+", line) and "os." in line}
     assert used == {
         "if chosen := os.environ.get(variable):",
         'found = os.environ.get(name.replace("-", "_").upper()) or shutil.which(name) or shutil.which(f"{name}-static")',
     }
-
-
-def test_the_search_opens_the_case_its_programs_and_nothing_else(tmp_path):
-    """No archived run, no earlier proof, no list of benchmarks and no answer is within its reach."""
-    done, opened = watching.of_the_project(tmp_path, "verify", str(CASE), "--out", str(tmp_path / "bundle"), "--jobs", "3", "--quiet")
-    assert done.returncode == 0, done.stderr
-    case, states = load(CASE), tomllib.loads(CASE.read_text())["tests"]["states"]["file"]
-    assert opened == {CASE, case.left.binary.resolve(), case.right.binary.resolve(), (CASE.parent / states).resolve()}

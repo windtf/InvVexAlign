@@ -4,7 +4,7 @@
 
 When there is no proof, it says which of two things happened. Either it has an input on which the functions differ, or it does not know, and tells you why. A doubt never becomes a yes.
 
-The method comes from [*Semantic Program Alignment for Equivalence Checking*](https://theory.stanford.edu/~aiken/publications/papers/pldi19.pdf) (Churchill, Padon, Sharma and Aiken, PLDI 2019). angr reads the machine code. Bitwuzla does the proving. How this tool fares on the paper's own 59 comparisons is on [a page of its own](docs/parity.md).
+The method comes from [*Semantic Program Alignment for Equivalence Checking*](https://theory.stanford.edu/~aiken/publications/papers/pldi19.pdf) (Churchill, Padon, Sharma and Aiken, PLDI 2019). angr reads the machine code. Bitwuzla does the proving. The [benchmark suite](benchmarks/README.md) includes all 59 comparisons from the paper.
 
 ## An example
 
@@ -60,9 +60,9 @@ aligncheck replay runs/mutant/counterexample.json
 aligncheck explain runs/cross
 ```
 
-`make demo` runs the whole story in half a minute: both proofs, the loop edge explained, a mismatch replayed, a proof that fails for lack of coverage, and a recheck without angr. `make report` runs every case and rewrites the [benchmark](docs/benchmark.md). `make mutants` tries to fool the tool, bit by bit, and [keeps the score](docs/mutants.md). `make proofs` makes the two proofs in [`proofs/`](proofs) again.
+`make benchmarks-smoke` runs four cases. `make benchmarks` runs all 91. See the [benchmark instructions](benchmarks/README.md) for platform requirements and options.
 
-The package on its own needs nothing but Python, and with Bitwuzla it can check a saved proof. Each thing more that it can do is an extra: `lift` reads binaries, `emulate` replays counterexamples, `parity` reads the paper's artifact, and `dev` runs the tests. `make extras` installs each one alone, from the locked packages, and has it do its work.
+To check a saved proof, install Python and Bitwuzla. The optional Python packages in `lift` read binaries, those in `emulate` replay differences, and those in `dev` run the tests.
 
 ## What the answers mean
 
@@ -103,7 +103,7 @@ The proof is an induction over the graph. These are its parts:
 
 The graph itself has to pass a few checks that need no solver. The most important ones are that an edge leaves the start of both functions, or the proof would be about no run at all, and that no loop of the graph leaves one function standing still, or the induction would prove nothing about it. Also, every path must exist in the control flow.
 
-Two annotated proofs walk through all of this with the real files: [x86-64 against x86-64](proofs/bitflip-x86.md), and [x86-64 against AArch64](proofs/bitflip-cross.md).
+The [annotated proof](examples/bitflip-cross.md) shows each step for the x86-64 and AArch64 functions.
 
 ## The evidence
 
@@ -138,9 +138,7 @@ A folder names its own question. A flawless proof of an easier one, say for shor
 
 Neither shows that the lifter is right. No check that uses the lifter can. For that there is outside evidence: the tests run 6,631 small functions, with every form of every accepted instruction among them, both as lifted and in the Unicorn emulator, and compare all registers, all memory and the order of all accesses. Where Unicorn is no judge, as with AVX and floating point on x86-64, the processor itself is. It also lists the loads and stores of all 3,765 functions for x86-64, and they are those of the lifted code. That is testing, not proof.
 
-[Libraries](docs/reuse.md) read the machine code, and sometimes they are wrong. [Another page](docs/exceptions.md) has every place where the lifter does not follow one, with an example that anybody can run again.
-
-The same emulator has judged the tool as a whole. `make mutants` flips each bit of the machine code of `flip_pairs` in turn and asks for a verdict. Of the 744 mutants, the tool proved 72 equivalent and 137 different, and the emulator [agreed every time](docs/mutants.md). The others ended in `UNKNOWN`. Only nine of those still work, and each of the nine has an instruction that the lifter refuses.
+The [library exceptions](docs/exceptions.md) explain where the tool disagrees with a library. Each entry gives an example you can run.
 
 `--second-solver z3` asks every final question a second time. A contradiction blocks the verdict. Z3's answers never count towards a proof.
 
@@ -174,7 +172,7 @@ inputs = { X = 32, Y = 32 }
 returns = 32
 ```
 
-[`cases/bitflip-cross.toml`](cases/bitflip-cross.toml) adds a buffer and a second ISA (`isa = "aarch64"`, `abi = "aapcs64"`). With `schema = 2` there can be more memory than one buffer, as in [`parity/cases/s000-gcc.toml`](parity/cases/s000-gcc.toml), where five arrays lie at fixed addresses. The rest is optional:
+[`cases/bitflip-cross.toml`](cases/bitflip-cross.toml) adds a buffer and a second ISA (`isa = "aarch64"`, `abi = "aapcs64"`). With `schema = 2` there can be more memory than one buffer, as in [`benchmarks/pldi19/s000-gcc.toml`](benchmarks/pldi19/s000-gcc.toml), where six arrays lie at fixed addresses. The rest is optional:
 
 | Setting | Meaning | Default |
 | --- | --- | --- |
