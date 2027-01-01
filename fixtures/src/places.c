@@ -1,6 +1,6 @@
 /* Small functions that take and leave things where no C compiler would put them.
  *
- * The case files of tests/test_places.py say what is in which register or condition flag. Every
+ * The case files of tests/integration/test_places.py say what is in which register or condition flag. Every
  * function but the ones about a stack frame is a few instructions long and has no memory of its own.
  */
 

@@ -56,4 +56,4 @@ jobs:
       - name: Recheck the saved proof
         env:
           PYTHONPATH: src
-        run: python3 -m invexalign.cli recheck examples/bitflip-cross --case cases/bitflip-cross.toml
+        run: python3 -S -m invexalign.cli recheck examples/bitflip-cross --case cases/bitflip-cross.toml

@@ -1,7 +1,7 @@
 /* Small functions that the processor stops for some inputs.
  *
  * An operand of 16 bytes may have to lie at a multiple of 16, and a division may have no result.
- * tests/test_faults.py says which two functions end alike. AArch64 loads and stores 16 bytes anywhere.
+ * tests/integration/test_faults.py says which two functions end alike. AArch64 loads and stores 16 bytes anywhere.
  */
 
 #define FUNCTION(name, body) __asm__(".globl " #name "\n.type " #name ", %function\n" #name ":\n" body "\n.size " #name ", . - " #name)

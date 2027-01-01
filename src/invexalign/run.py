@@ -10,12 +10,12 @@ import time
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 
-from .case import Case
-from .engines import replay_on
-from .lift import IMAGE_BASES, lift_symbol, open_binary
-from .outcome import Outcome, Settings
-from .solver import Budget, Solver
-from .verify import verify
+from .alignment.verify import verify
+from .execution.engines import replay_on
+from .lifting.lift import IMAGE_BASES, lift_symbol, open_binary
+from .model.case import Case
+from .proof.outcome import Outcome, Settings
+from .smt.solver import Budget, Solver
 
 
 def run(

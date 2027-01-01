@@ -1,6 +1,6 @@
 /* A loop with 256 ways through it: for each bit of a byte, one branch.
  *
- * The largest graph in the paper has 254 edges. tests/test_large.py proves these two equal with one that has more.
+ * The largest graph in the paper has 254 edges. tests/integration/test_large.py proves these two equal with one that has more.
  */
 #include <stdint.h>
 

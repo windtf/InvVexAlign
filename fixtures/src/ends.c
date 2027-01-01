@@ -2,7 +2,7 @@
  *
  * Some of these lose their stack pointer or their return address, or write above their own frame.
  * The original compares such pieces, too, because its claim ends just before the return.
- * tests/test_endings.py says which of them are equal, and under which contract.
+ * tests/integration/test_endings.py says which of them are equal, and under which contract.
  */
 
 #define FUNCTION(name, body) __asm__(".globl " #name "\n.type " #name ", %function\n" #name ":\n" body "\n.size " #name ", . - " #name)
