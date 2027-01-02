@@ -7,15 +7,15 @@ import toy
 from toy import DONE, EVEN, LOOP, ODD
 
 from invexalign.alignment import loops
-from invexalign.alignment.learn import Value, Vocabulary, candidate_facts, states_at_nodes
-from invexalign.alignment.search import Predicate, candidates, matches, predicates
-from invexalign.model.case import Limits
+from invexalign.alignment.learn import Value, Vocabulary, candidate_facts, stack_slots, states_at_nodes
+from invexalign.alignment.search import LoopByLoop, Predicate, candidates, cuts, matches, predicates
+from invexalign.model.case import Given, Limits
 from invexalign.model.contract import Party, Problem
-from invexalign.model.graph import END, START, Edge, align, components, explore, find_cycle, make_graph, simplify, structural_problems
+from invexalign.model.graph import END, START, Edge, Graph, align, components, explore, find_cycle, make_graph, simplify, structural_problems
 from invexalign.model.isa import TOY
-from invexalign.model.machine import EXIT, Block, Path
+from invexalign.model.machine import EXIT, STACK, Block, Load, Path, Store
 from invexalign.model.traces import HELD_OUT, TRAINING, Sample, TestPlan, observe, plan_samples
-from invexalign.smt.terms import add, bv, eq, extract, shl, var
+from invexalign.smt.terms import add, bv, eq, extract, read, shl, sub, ule, var
 
 
 def fresh_paper_runs():
@@ -52,6 +52,67 @@ def test_the_length_five_trace_of_figure_4(paper):
     found = {(left[i], right[j]) for i, j in [(0, 0), *matches(problem, POINTER, pair)] if i in left and j in right}
     # Exactly the lines e00 to e74 of the figure. The brief singles out (2,1'), (4,2') and (6,3').
     assert found == {(0, 0), (1, 0), (2, 1), (4, 2), (6, 3), (6, 4), (7, 3), (7, 4)}
+
+
+def test_only_live_registers_can_match_in_a_loop():
+    temp = var("t", 64)
+    function = toy.function(
+        "overwrite",
+        Block("+0", exits=toy.go("+1", i=bv(0, 64), t=bv(0, 64))),
+        Block("+1", exits=toy.branch(eq(add(toy.I, temp), bv(4, 64)), "+3", "+2", t=toy.I)),
+        Block("+2", exits=toy.go("+1", i=add(toy.I, bv(1, 64)), t=bv(0, 64))),
+        Block("+3", exits=toy.go(EXIT, pc=toy.RA)),
+    )
+    problem = toy.problem(function, function)
+    pair = observe(problem, Sample("live", TRAINING, {"B": 0x100000, "N": 0}, {"buffer": b""}), 100)
+    locations = frozenset({"+1", "+2"})
+    left, right = (Value(f"{p.label}.t", p.now("t")) for p in problem.parties)
+    temp_equal = Predicate(left, right, 1, 1, 0, False)
+    given = Given(temp_equal.text, eq(left.term, right.term))
+    counter = Predicate(Value("L.i", var("L.i", 64)), Value("R.i", var("R.i", 64)), 1, 1, 0, False)
+    nested = LoopByLoop(((locations, locations, (temp_equal, counter)),))
+    live = {i for i, at in enumerate(pair.paths[0]) if at == "+1"}
+    dead = {i for i, at in enumerate(pair.paths[0]) if at == "+2"}
+    assert dead and all((i, i) in set(matches(problem, temp_equal, pair)) for i in dead)
+    for rule in (temp_equal, given, nested):
+        points = set(cuts(problem, rule, pair, locations, locations))
+        assert points and all(i in live and j in live for i, j in points)
+    assert {(i, i) for i in live | dead} <= set(cuts(problem, counter, pair, locations, locations))
+    ranked = [p for _, p in predicates(problem, [pair], False)]
+    assert counter in ranked and all(".t" not in p.text for p in ranked)
+
+
+def test_stack_slots_keep_fixed_loads_and_requested_stores():
+    sp = var("sp", 64)
+    buffer = sub(sp, bv(64, 64))
+    fixed = sub(sp, bv(72, 64))
+    function = toy.function(
+        "stack",
+        Block("+0", events=(Store("+0", buffer, bv(0, 512), STACK),), exits=toy.go("+1", after=1, i=bv(0, 64))),
+        Block(
+            "+1",
+            events=(Load("+1", add(buffer, toy.I), 8, var("item", 64), STACK), Load("+1", fixed, 8, var("saved", 64), STACK)),
+            exits=toy.branch(eq(toy.I, bv(16, 64)), "+3", "+1", after=2, i=add(toy.I, bv(8, 64))),
+        ),
+        Block("+3", exits=toy.go(EXIT, pc=toy.RA)),
+    )
+    problem = toy.problem(function)
+    pair = observe(problem, Sample("stack", TRAINING, {"B": 0x100000, "N": 0}, {"buffer": b""}), 100)
+    assert [v.text for v in stack_slots(problem, 0, [pair])] == ["L.stack[-72]"]
+    stored = read(var("L.stack", "Heap"), sub(var("L.sp", 64), bv(64, 64)), 8)
+    asked = toy.problem(function, ensure=(("saved", eq(stored, bv(0, 64))),))
+    assert [v.text for v in stack_slots(asked, 0, [pair])] == [f"L.stack[{offset}]" for offset in range(-72, 0, 8)]
+
+
+def test_frame_pointer_distance_can_vary_with_stack_alignment():
+    problem = toy.problem()
+    party = problem.parties[0]
+    pair = observe(problem, Sample("frame", TRAINING, {"B": 0x100000, "N": 2}, {"buffer": bytes(8)}), 100)
+    state = pair.environment(("L", "R"), 2, 2)
+    states = [state | {"L.i": state[party.stack0.param] - distance} for distance in (1832, 1848)]
+    facts = candidate_facts(problem, Vocabulary(problem, [pair], data=False), Graph(()), ("+1", "+2"), states)
+    distance = sub(party.stack0, party.now("i"))
+    assert {ule(bv(1832, 64), distance), ule(distance, bv(1848, 64))} <= {fact.term for fact in facts if fact.kind == "range"}
 
 
 def test_the_paper_model_gives_one_reusable_two_to_one_loop(paper):

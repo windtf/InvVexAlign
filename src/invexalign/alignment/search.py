@@ -28,7 +28,7 @@ from ..model.graph import END, START, Edge, Exploration, Graph, Node, Position, 
 from ..model.machine import ENTRY, EXIT, PUBLIC, Function, Path, Snapshot, Store
 from ..model.traces import Pair
 from ..proof.outcome import CHOICES, EDGES, PATHS, PREDICATES
-from ..smt.terms import evaluate, low, signed, sub, var, zext
+from ..smt.terms import Term, evaluate, low, signed, sub, var, variables, zext
 from .learn import Value, live_registers, loop_addresses, loose_bits, stack_slots
 from .loops import loop_by_loop, loop_locations, loops, nesting
 
@@ -136,6 +136,14 @@ class Candidate:
 # ---------------------------------------------------------------- quantities
 
 
+Live = Mapping[str, frozenset[str]]
+
+
+def _registers(party: Party, term: Term) -> frozenset[str]:
+    prefix = f"{party.label}."
+    return frozenset(name.removeprefix(prefix) for name in variables(term) if name.startswith(prefix) and name.removeprefix(prefix) in party.abi.registers)
+
+
 def quantities(problem: Problem, index: int, pairs: Sequence[Pair] = ()) -> list[Value]:
     """What one side offers for matching, simplest first. The runs show which pieces of its stack frame it uses, and what its loops start with."""
     party = problem.parties[index]
@@ -194,13 +202,13 @@ Hits = list[tuple[int, list[int]]]
 class _Table:
     """The value of each quantity at each position of one trace."""
 
-    columns: list[list[int]]
+    columns: list[list[int | None]]
     #: Positions inside a loop.
     looping: list[int]
     #: Whether the trace comes to one of them twice.
     round: bool
     #: For each position what has to be the same on the other side, whatever predicate comes on top.
-    marks: Sequence[Hashable] = ()
+    marks: Sequence[Hashable | None] = ()
     _grouped: dict[tuple[int, int], Groups] = field(default_factory=dict)
 
     def grouped(self, column: int, factor: int) -> Groups:
@@ -208,7 +216,9 @@ class _Table:
         if (column, factor) not in self._grouped:
             found: Groups = {}
             for i in self.looping:
-                found.setdefault(self.marks[i], {}).setdefault(factor * self.columns[column][i] % WORD, []).append(i)
+                value, mark = self.columns[column][i], self.marks[i]
+                if value is not None and mark is not None:
+                    found.setdefault(mark, {}).setdefault(factor * value % WORD, []).append(i)
             self._grouped[column, factor] = found
         return self._grouped[column, factor]
 
@@ -216,11 +226,18 @@ class _Table:
 def _tabulate(problem: Problem, index: int, items: Sequence[Value], pair: Pair, loops: frozenset[str]) -> _Table:
     party = problem.parties[index]
     trace = (pair.left, pair.right)[index]
-    columns: list[list[int]] = [[] for _ in items]
+    columns: list[list[int | None]] = [[] for _ in items]
+    live = live_registers(party, problem.contract)
+    required = [_registers(party, item.term) for item in items]
     for here in trace.snapshots:
         environment, known = _environment(party, pair, here), {}
-        for column, item in zip(columns, items, strict=True):
-            column.append(evaluate(item.term, environment, known))  # type: ignore[arg-type]
+        for column, item, registers in zip(columns, items, required, strict=True):
+            if registers <= live[here.location]:
+                value = evaluate(item.term, environment, known)
+                assert isinstance(value, int)
+                column.append(value)
+            else:
+                column.append(None)
     visits = [s.location for s in trace.snapshots if s.location in loops]
     return _Table(columns, [i for i, s in enumerate(trace.snapshots) if s.location in loops], len(set(visits)) < len(visits))
 
@@ -267,8 +284,9 @@ def predicates(problem: Problem, pairs: Sequence[Pair], memory: bool, inside: _I
         return -round(score, 6), distance, p.a * p.b, order[p.left.text] + order[p.right.text], p.text
 
     left, right = _useful(items[0], [t[1] for t in tables]), _useful(items[1], [t[2] for t in tables])
+    live = [live_registers(party, problem.contract) for party in problem.parties]
     for pair, ours, theirs in tables:
-        ours.marks, theirs.marks = _marks(problem, inside.needed if inside else (), pair, memory)
+        ours.marks, theirs.marks = _marks(problem, inside.needed if inside else (), pair, memory, live)
     found = []
     for x, y, (a, b) in product(left, right, COEFFICIENTS):
         for offset, hits in _hits([(ours.grouped(x, a), theirs.grouped(y, b)) for _, ours, theirs in tables]).items():
@@ -329,9 +347,11 @@ def _useful(items: Sequence[Value], tables: Sequence[_Table]) -> list[int]:
     kept = []
     for n in range(len(items)):
         values = [[t.columns[n][i] for i in t.looping] for t in tables]
-        first = values[0][0]
-        shape = tuple(tuple((v - first) % WORD for v in here) for here in values)
-        if any(len(set(here)) > 1 for here in values) and shape not in seen:
+        if not any(len(set(here) - {None}) > 1 for here in values):
+            continue
+        first = next(v for here in values for v in here if v is not None)
+        shape = tuple(tuple((v - first) % WORD if v is not None else None for v in here) for here in values)
+        if shape not in seen:
             seen.add(shape)
             kept.append(n)
     return kept
@@ -369,14 +389,20 @@ def _longest_chain(rows: Hits) -> int:
 # -------------------------------------------------------------------- graphs
 
 
-def _marks(problem: Problem, needed: Sequence[Predicate], pair: Pair, memory: bool = False) -> tuple[list[Hashable], list[Hashable]]:
+def _marks(
+    problem: Problem, needed: Sequence[Predicate], pair: Pair, memory: bool = False, live: Sequence[Live] | None = None
+) -> tuple[list[Hashable | None], list[Hashable | None]]:
     """For each position of each trace what has to be the same on both sides for all of some predicates to hold there."""
-    sides: list[list[Hashable]] = []
+    sides: list[list[Hashable | None]] = []
     heap = memory or any(p.heap for p in needed)
     for index, (party, trace) in enumerate(zip(problem.parties, (pair.left, pair.right), strict=True)):
         terms = [(p.right, p.b, p.offset) if index else (p.left, p.a, 0) for p in needed if p.left is not None]
-        marks: list[Hashable] = []
+        required = frozenset().union(*(_registers(party, q.term) for q, _, _ in terms if q is not None))
+        marks: list[Hashable | None] = []
         for at, here in enumerate(trace.snapshots):
+            if live is not None and not required <= live[index][here.location]:
+                marks.append(None)
+                continue
             environment = _environment(party, pair, here) if terms else {}
             values = [(factor * evaluate(quantity.term, environment) + offset) % WORD for quantity, factor, offset in terms]  # type: ignore[operator, union-attr]
             marks.append((pair.memories[index][at] if heap else 0, *values))
@@ -402,12 +428,13 @@ def places(problem: Problem, outer: bool) -> tuple[frozenset[str], frozenset[str
     return left, right
 
 
-def _agreed(problem: Problem, needed: Sequence[Predicate], pair: Pair) -> Iterator[Position]:
+def _agreed(problem: Problem, needed: Sequence[Predicate], pair: Pair, live: Sequence[Live] | None = None) -> Iterator[Position]:
     """Every pair of trace positions where all of some predicates hold."""
-    ours, theirs = _marks(problem, needed, pair)
+    ours, theirs = _marks(problem, needed, pair, live=live)
     where: dict[Hashable, list[int]] = {}
     for j, mark in enumerate(theirs):
-        where.setdefault(mark, []).append(j)
+        if mark is not None:
+            where.setdefault(mark, []).append(j)
     return ((i, j) for i, mark in enumerate(ours) for j in where.get(mark, ()))
 
 
@@ -417,20 +444,23 @@ def cuts(problem: Problem, predicate: Predicate | LoopByLoop | Given, pair: Pair
     A graph has to cut loops, and both sides have to move in each of them. So no other position is
     of use. There a register may still hold anything, and a match would only be an accident.
     """
+    live = [live_registers(party, problem.contract) for party in problem.parties]
     if isinstance(predicate, Given):
-        yield from _where_it_holds(problem, predicate, pair, left, right)
+        yield from _where_it_holds(problem, predicate, pair, left, right, live)
         return
     for ours, theirs, needed in predicate.parts if isinstance(predicate, LoopByLoop) else ((left, right, (predicate,)),):
-        for i, j in _agreed(problem, needed, pair):
+        for i, j in _agreed(problem, needed, pair, live):
             if pair.left.snapshots[i].location in ours and pair.right.snapshots[j].location in theirs:
                 yield i, j
 
 
-def _where_it_holds(problem: Problem, given: Given, pair: Pair, left: Collection[str], right: Collection[str]) -> Iterator[Position]:
+def _where_it_holds(problem: Problem, given: Given, pair: Pair, left: Collection[str], right: Collection[str], live: Sequence[Live]) -> Iterator[Position]:
     """The pairs of positions in loops where a condition that somebody supplied is true."""
     states = []
-    for party, trace, where in zip(problem.parties, (pair.left, pair.right), (left, right), strict=True):
-        states.append([(at, _environment(party, pair, here)) for at, here in enumerate(trace.snapshots) if here.location in where])
+    for party, trace, where, side in zip(problem.parties, (pair.left, pair.right), (left, right), live, strict=True):
+        required = _registers(party, given.term)
+        valid = {at for at in where if required <= side[at]}
+        states.append([(at, _environment(party, pair, here)) for at, here in enumerate(trace.snapshots) if here.location in valid])
     for (i, ours), (j, theirs) in product(*states):
         if (not given.heap or pair.memories[0][i] == pair.memories[1][j]) and evaluate(given.term, {**ours, **theirs}):
             yield i, j
