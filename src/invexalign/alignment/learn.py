@@ -28,16 +28,19 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from functools import cache, reduce
-from itertools import product
+from itertools import count, product
 from operator import or_ as or_bits
+from typing import Never, cast
 
 from ..model.contract import MEMORY, Contract, Fact, Input, Party, Problem, Region
 from ..model.graph import END, START, Exploration, Graph, Node
 from ..model.isa import FLAG_WORD, FLAGS
-from ..model.machine import ENTRY, EXIT, PUBLIC, STACK, Load, Store, was_open
+from ..model.machine import ENTRY, EXIT, PUBLIC, STACK, Access, Call, Layout, Load, Path, Runner, State, Store, was_open
 from ..model.traces import Pair
 from ..smt.terms import (
+    HEAP,
     TRUE,
+    HeapValue,
     Term,
     add,
     bv,
@@ -188,30 +191,67 @@ def loop_addresses(problem: Problem, index: int, *, plain: bool = False) -> list
     return list(found.values())
 
 
+class _FreshCalls:
+    def __init__(self) -> None:
+        self._numbers = count()
+
+    def symbolic(self, runner: Runner, path: Path, call: Call, state: State) -> Mapping[str, Term]:
+        prefix = f"open.call.{next(self._numbers)}"
+        sorts = {name: result.sort for name, result in call.results.items()}
+        sorts.update(dict.fromkeys(call.forgets, HEAP))
+        return {name: runner.symbol(f"{prefix}.{name}", sort) for name, sort in sorts.items()}
+
+    def concrete(self, call: Call, number: int, registers: Mapping[str, int], memory: Mapping[str, HeapValue], layout: Layout) -> Never:
+        raise NotImplementedError("Stack slot inspection only runs on symbols.")
+
+
+def _stack_accesses(problem: Problem, index: int) -> dict[str, list[Access]]:
+    party = problem.parties[index]
+    runner = problem.runners[index] if party.calls is None else Runner(party.function, party.label, party.abi.registers, _FreshCalls())
+    outputs = STACK in problem.contract.asked(party.label)
+    wanted = (Load, Store) if outputs else Load
+    available = {f"{party.label}.{name}" for name in (*party.abi.registers, *party.function.memories)}
+    accesses: dict[str, list[Access]] = defaultdict(list)
+    for at, block in party.function.blocks.items():
+        if not any(isinstance(event, wanted) and event.region == STACK for event in block.events):
+            continue
+        for access in runner.visit((at,)).accesses:
+            if access.region == STACK and (access.kind == "load" or outputs) and available.issuperset(variables(access.condition, access.address)):
+                accesses[at].append(access)
+    return accesses
+
+
 def stack_slots(problem: Problem, index: int, pairs: Sequence[Pair]) -> list[Value]:
-    """The pieces of its stack frame that one function reads or writes in some run, and the return address."""
+    """Fixed stack loads, any stack outputs and the return address."""
     party = problem.parties[index]
     base, heap = party.stack0, var(f"{party.label}.{STACK}", "Heap")
     if heap.param not in party.moving:
         return []
-    registers = set(party.abi.registers)
-    accesses = {
-        location: [
-            (e.address, e.size) for e in block.events if isinstance(e, Load | Store) and e.region == STACK and registers.issuperset(variables(e.address))
-        ]
-        for location, block in party.function.blocks.items()
-    }
     places = {(0, party.abi.return_slot)} if party.abi.return_slot and not problem.contract.before_return else set()
+    accesses = _stack_accesses(problem, index)
+    loads: dict[tuple[str, int, int], int | None] = {}
     for pair in pairs:
-        top, seen = pair.ghosts[base.param], set()  # type: ignore[index]
+        top = cast(int, pair.ghosts[str(base.param)])
         for here in (pair.left, pair.right)[index].snapshots:
-            if here.location not in seen:
-                seen.add(here.location)
-                for address, size in accesses.get(here.location, ()):
-                    first = signed((evaluate(address, here.registers) - top) % 2**64, 64)  # type: ignore[operator]
-                    places |= {(first + i, min(size - i, 8)) for i in range(0, size, 8)}
+            if here.location not in accesses:
+                continue
+            state = {f"{party.label}.{name}": value for name, value in (*here.registers.items(), *here.memory.items())}
+            known: dict[int, object] = {}
+            for access in accesses[here.location]:
+                if not evaluate(access.condition, state, known):
+                    continue
+                address = cast(int, evaluate(access.address, state, known))
+                offset = signed((address - top) % 2**64, 64)
+                if access.kind == "store":
+                    places.add((offset, access.size))
+                else:
+                    site = here.location, access.event, access.size
+                    if loads.setdefault(site, offset) != offset:
+                        loads[site] = None
+    places.update((offset, size) for (_, _, size), offset in loads.items() if offset is not None)
+    words = {(start + i, min(size - i, 8)) for start, size in places for i in range(0, size, 8)}
     found = []
-    for offset, size in sorted(places):
+    for offset, size in sorted(words):
         text = f"{heap.param}[{offset}]" if size == 8 else f"{heap.param}[{offset}, {size} bytes]"
         found.append(Value(text, zext(read(heap, add(base, bv(offset, 64)), size), 64)))
     return found
@@ -367,6 +407,9 @@ def candidate_facts(problem: Problem, vocabulary: Vocabulary, graph: Graph, node
     wide = {i for i in new if any(row[i] >> 32 for row in table)}  # type: ignore[operator]
     places = [(n, i) for n, i in enumerate(numbers) if i in new]
     facts += _single(values, kinds, table, new)
+    for column in new:
+        if kinds[column] == FRAME:
+            facts += _frame_bounds(problem, values[column], states, [cast(int, row[column]) for row in table])
     facts += _single(halves, [NUMBER] * len(halves), half_table, [n for n, i in places if i in wide])
     facts += _order(values, kinds, table, [(i, j) for i in new for j in new])
     facts += _order(halves, [NUMBER] * len(halves), half_table, [(n, m) for n, i in places for m, j in places if i in wide or j in wide])
@@ -644,6 +687,21 @@ def _kinds(problem: Problem, values: Sequence[Value], states: Sequence[Mapping[s
         else:
             kinds.append(NUMBER)
     return kinds
+
+
+def _frame_bounds(problem: Problem, value: Value, states: Sequence[Mapping[str, object]], addresses: Sequence[int]) -> Iterator[Fact]:
+    for party in problem.parties:
+        top = party.stack0
+        distances = [signed((cast(int, state[str(top.param)]) - address) % 2**64, 64) for state, address in zip(states, addresses, strict=True)]
+        lo, hi = min(distances), max(distances)
+        below, above = problem.frame(party)
+        if below <= -hi < -lo <= above:
+            distance = sub(top, value.term)
+            text = f"{top.param} - {value.text}"
+            compare = ule if lo >= 0 else sle
+            yield Fact("range", compare(bv(lo, 64), distance), f"{lo} <= {text}")
+            yield Fact("range", compare(distance, bv(hi, 64)), f"{text} <= {hi}")
+            return
 
 
 def _linear(values: Sequence[Value], table: Sequence[Sequence[object]], width: int) -> list[Fact]:
