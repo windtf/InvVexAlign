@@ -45,15 +45,21 @@ optimized = lift(opt_path, opt_name, opt_abi, base=IMAGE_BASES[1], contract=cont
 
 For x86-64 System V code with a private stack, pass `calls=True` to `lift` or `lift_symbol`. Pass a handler that implements `model.machine.Calls` to each `Party` as `calls=handler`. By default the lifter refuses calls. You cannot save a function that contains a `Call` in a proof.
 
-Each call has its own block. In `symbolic(runner, path, call)`, read the registers before the call from `runner.after(path)[1].registers`. Return a formula for each register in `call.results` and each memory region in `call.forgets`, keyed by name.
+Each call has its own block. The lifter supports calls to the function itself and direct tail calls. A tail call jumps to another function that returns directly to the original caller. The lifter refuses tail calls when `before_return=True`. If an ordinary call is the last instruction, a return from that call leads to `!call-falls-off`. Within one caller, each called name must identify a single address.
+
+Both methods receive the caller's registers and memory at the call. An ordinary call has already stored the return address at `rsp - 8`. A tail call has already read it from `rsp`. In both cases, `rsp` still holds the caller's stack pointer.
+
+In `symbolic(runner, path, call, state)`, read `state.registers` and `state.memory`. Return a formula for each register in `call.results` and each memory region in `call.forgets`, keyed by name.
 
 `call.frame` lists argument registers that may directly hold values derived from the caller's stack pointer. The lifter checks the usual integer argument registers, `r10`, and `ymm0` through `ymm7`. If `STACK in call.forgets`, the list may be incomplete. For example, the caller can pass a stack address in memory even when `call.frame` is empty. When `STACK` is not in `call.forgets`, the caller assumes the callee does not overwrite stack-passed arguments at or above the call's `rsp`.
 
-In `concrete(call, number)`, return an integer for each register in `call.results`. Calls in each run are numbered from zero. The block stores the return address. The handler leaves memory unchanged, and the run treats the contents of each region in `call.forgets` as uncertain.
+In `concrete(call, number, registers, memory, layout)`, return `model.machine.CallResult(registers, writes)`. Calls in each run are numbered from zero. Supply an integer for each register in `call.results`. To leave memory unchanged, omit `writes`.
+
+To change memory, supply a tuple of `(region, address, data)` entries in write order. Each `region` must appear in `call.forgets`. The bytes in `data` must fit in a writable range in `layout`. The run treats each region in `call.forgets` as uncertain, even if the handler wrote only a few bytes. The caller's `Trace.touches` excludes these writes.
 
 ## Collect runs
 
-Use `plan_samples(problem, plan)` from `model.traces` to choose inputs. For each sample, call `observe(problem, sample, plan.limit)`. A `Pair` holds the two runs. `Trace.snapshots` shows the blocks in order and the state at each block. `Trace.touches` lists the address and size of each read and write.
+Use `plan_samples(problem, plan)` from `model.traces` to choose inputs. For each sample, call `observe(problem, sample, plan.limit)`. A `Pair` holds the two runs. `Trace.snapshots` shows the blocks in order and the state at each block. `Trace.touches` lists the address and size of each read and write by the lifted function.
 
 **Check for missing samples.** If the contract excludes a sample, `observe` can return `None` without a warning. The default `TestPlan(residues=(0, 4))` tries addresses with remainders 0 and 4 when divided by 8. If a buffer needs alignment of 8 bytes or more, use `TestPlan(residues=(0,))`. Stop if no pairs remain.
 

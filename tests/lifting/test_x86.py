@@ -11,8 +11,26 @@ from invexalign.model import traces
 from invexalign.model.case import CaseError
 from invexalign.model.contract import Contract, Party, Problem
 from invexalign.model.isa import AAPCS64, SYSV
-from invexalign.model.machine import ENTRY, EXIT, PUBLIC, RETURNED, STACK, Call, Exit, Function, Load, Runner, Store, Unsupported, run
-from invexalign.smt.terms import HEAP, TRUE, HeapValue, add, bv, sub, var
+from invexalign.model.machine import (
+    ENTRY,
+    EXIT,
+    PUBLIC,
+    RETURNED,
+    STACK,
+    UNSAFE,
+    UNSUPPORTED,
+    Call,
+    CallResult,
+    Exit,
+    Function,
+    Load,
+    Runner,
+    Store,
+    Touch,
+    Unsupported,
+    run,
+)
+from invexalign.smt.terms import HEAP, TRUE, HeapValue, add, bv, sub, var, write
 
 
 def assemble(folder, *units):
@@ -271,19 +289,21 @@ def test_frame_escape_applies_to_every_call(callers, name, frames, escapes):
 
 
 class Stub:
-    def __init__(self):
-        self.arguments = []
+    def __init__(self, writes=()):
+        self.writes = writes
+        self.states = []
+        self.inputs = []
         self.numbers = []
 
-    def symbolic(self, runner, path, call):
-        before = runner.after(path)[1]
-        self.arguments.append({name: before.registers[name] for name in call.frame})
+    def symbolic(self, runner, path, call, state):
+        self.states.append(state)
         registers = {name: runner.symbol(f"result_{name}", term.sort) for name, term in call.results.items()}
         return registers | {region: runner.symbol(f"after_{region}", HEAP) for region in call.forgets}
 
-    def concrete(self, call, number):
+    def concrete(self, call, number, registers, memory, layout):
         self.numbers.append(number)
-        return dict.fromkeys(call.results, 42 + number)
+        self.inputs.append((registers, dict(memory), layout))
+        return CallResult(dict.fromkeys(call.results, 42 + number), self.writes)
 
 
 def test_calls_require_a_handler_and_cannot_enter_saved_proofs(callers):
@@ -310,9 +330,13 @@ def test_call_handlers_see_inputs_before_results_replace_them(callers):
     [call] = calls_in(function)
     path = (ENTRY, "+0x0", call.at)
     visit = runner.visit(path)
-    assert handler.arguments == [{"rdi": sub(runner.symbol("rsp"), bv(16, 64))}]
+    [before] = handler.states
+    assert before.registers["rdi"] is sub(runner.symbol("rsp"), bv(16, 64))
+    assert before.registers == runner.after(path)[1].registers
     [access] = visit.accesses
     assert access.region == STACK and access.address is sub(runner.symbol("rsp"), bv(8, 64))
+    saved = function.blocks[call.at].events[0]
+    assert before.memory[STACK] is write(runner.symbol(STACK, HEAP), access.address, saved.value)
     [(_, state)] = visit.exits.values()
     assert state.memory == {region: runner.symbol(f"after_{region}", HEAP) for region in call.forgets}
     assert all(state.registers[name] is runner.symbol(f"result_{name}", term.sort) for name, term in call.results.items())
@@ -326,6 +350,51 @@ def test_call_handlers_see_inputs_before_results_replace_them(callers):
     assert all(trace.last.registers[name] == 42 for name in call.results)
     assert trace.guesses.registers >= set(call.results)
     assert all(12345 in trace.guesses.memory[region] for region in call.forgets)
+
+
+def test_concrete_call_writes_change_memory_without_adding_caller_accesses(callers):
+    function = lift(callers, "direct", SYSV, calls=True)
+    layout = {STACK: ((0, 24, True),), PUBLIC: ((32, 36, True),)}
+    memory = {STACK: HeapValue(), PUBLIC: HeapValue()}
+    handler = Stub(((PUBLIC, 32, b"abc"), (PUBLIC, 34, b"de"), (PUBLIC, 99, b"")))
+    trace = run(function, {"rsp": 16, "rdi": 32}, memory, layout, 10, calls=handler)
+    assert trace.status == RETURNED
+    [(registers, before, bounds)] = handler.inputs
+    assert registers == {"rsp": 16, "rdi": 32} and bounds == layout
+    assert bytes(before[STACK][8 + i] for i in range(8)) == (function.address + 5).to_bytes(8, "little")
+    assert before[PUBLIC] is memory[PUBLIC]
+    assert bytes(trace.last.memory[PUBLIC][32 + i] for i in range(4)) == b"abde"
+    assert trace.touches == [Touch("+0x0", STACK, True, 8, 8), Touch("+0x5", STACK, False, 16, 8)]
+
+
+def test_tail_call_loads_the_return_address_before_calling_the_handler(callers):
+    function = lift(callers, "tail_arg", SYSV, calls=True)
+    handler = Stub(((STACK, 16, b"x"),))
+    trace = run(function, {"rsp": 16}, {STACK: HeapValue({16: 42})}, {STACK: ((0, 24, True),)}, 10, 42, calls=handler)
+    assert trace.status == RETURNED and trace.last.registers["rsp"] == 24
+    assert trace.last.memory[STACK][16] == ord("x")
+    assert handler.inputs[0][0] == {"rsp": 16, "rdi": 16}
+
+
+def test_concrete_call_cannot_write_a_region_it_preserves(callers):
+    function = lift(callers, "direct", SYSV, calls=True)
+    with pytest.raises(ValueError, match="stack"):
+        run(function, {"rsp": 16}, {STACK: HeapValue()}, {STACK: ((0, 24, True),)}, 10, calls=Stub(((STACK, 8, b"x"),)))
+
+
+@pytest.mark.parametrize(("address", "writable"), [(35, True), (32, False)])
+def test_concrete_call_cannot_write_outside_writable_memory(callers, address, writable):
+    function = lift(callers, "direct", SYSV, calls=True)
+    layout = {STACK: ((0, 24, True),), PUBLIC: ((32, 36, writable),)}
+    trace = run(function, {"rsp": 16}, {STACK: HeapValue(), PUBLIC: HeapValue()}, layout, 10, calls=Stub(((PUBLIC, address, b"ab"),)))
+    assert trace.status == UNSAFE and trace.strayed == PUBLIC and "+0x0" in trace.detail
+
+
+def test_concrete_call_cannot_overwrite_the_caller_code(callers):
+    function = lift(callers, "direct", SYSV, calls=True)
+    layout = {STACK: ((0, 24, True),), PUBLIC: ((0, 2**64, True),)}
+    trace = run(function, {"rsp": 16}, {STACK: HeapValue(), PUBLIC: HeapValue()}, layout, 10, calls=Stub(((PUBLIC, function.address, b"x"),)))
+    assert trace.status == UNSUPPORTED and trace.detail == "store-to-its-own-code at +0x0"
 
 
 def test_each_call_has_its_own_number(callers):
