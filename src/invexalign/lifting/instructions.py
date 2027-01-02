@@ -95,6 +95,8 @@ _X86_OPCODE_EXTENSION = 0x38
 _X86_REFUSED_WIDTH = {"cmpxchg": 4, "bswap": 2}
 _X86_FLOAT_TO_INT = ("cvtss2si", "cvttss2si", "cvtsd2si", "cvttsd2si")
 _X86_REP_STOS = {"rep stosb": 1, "rep stosw": 2, "rep stosd": 4, "rep stosq": 8}
+_X86_REP_MOVS = {"rep movsb": 1, "rep movsw": 2, "rep movsd": 4, "rep movsq": 8}
+_X86_REPEATED = _X86_REP_STOS | _X86_REP_MOVS
 _X86_STRINGS = frozenset((0x6C, 0x6D, 0x6E, 0x6F, 0xA4, 0xA5, 0xA6, 0xA7, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF))
 _X86_SHIFTS = ("shl", "sal", "shr", "sar", "rol", "ror", "rcl", "rcr", "shld", "shrd")
 #: Their memory operand is only an address (X26).
@@ -200,8 +202,8 @@ def _x86_has_stray_prefix(instruction: Instruction) -> bool:
 
 def _x86_uses_selectors(instruction: Instruction, selectors: list[int]) -> bool:
     name = instruction.mnemonic
-    if name in _X86_REP_STOS:
-        expected = [_X86_SHORT, _X86_REP] if name == "rep stosw" else [_X86_REP]
+    if name in _X86_REPEATED:
+        expected = [_X86_SHORT, _X86_REP] if _X86_REPEATED[name] == 2 else [_X86_REP]
         return sorted(selectors) == expected and not instruction.prefix[1] and not instruction.prefix[3]
     if name == "repz ret":
         return instruction.bytes == b"\xf3\xc3"
@@ -219,21 +221,30 @@ def _x86_uses_selectors(instruction: Instruction, selectors: list[int]) -> bool:
 
 
 def x86_call_target(instruction: Instruction) -> int | None:
-    if instruction.mnemonic != "call" or _x86_has_stray_prefix(instruction) or _x86_kinds(instruction) != ["i"]:
+    return _x86_direct_target(instruction, "call")
+
+
+def x86_tail_call_target(instruction: Instruction) -> int | None:
+    return _x86_direct_target(instruction, "jmp")
+
+
+def _x86_direct_target(instruction: Instruction, mnemonic: str) -> int | None:
+    if instruction.mnemonic != mnemonic or _x86_has_stray_prefix(instruction) or _x86_kinds(instruction) != ["i"]:
         return None
     return instruction.operands[0].imm
 
 
 def _x86_trap(instruction: Instruction) -> str | None:
     name = instruction.mnemonic
-    if " " in name and name != "repz ret" and name not in _X86_REP_STOS:
+    if " " in name and name != "repz ret" and name not in _X86_REPEATED:
         return name.replace(" ", "-")
     if _x86_has_stray_prefix(instruction):
         return f"{name}-with-prefix"
     kinds = _x86_kinds(instruction)
-    if name in _X86_REP_STOS:
-        bits = 8 * _X86_REP_STOS[name]
-        return None if kinds == [f"m{bits}", f"r{bits}"] else name.replace(" ", "-")
+    if name in _X86_REPEATED:
+        bits = 8 * _X86_REPEATED[name]
+        source = f"m{bits}" if name in _X86_REP_MOVS else f"r{bits}"
+        return None if kinds == [f"m{bits}", source] else name.replace(" ", "-")
     if "special" in kinds:
         return f"{name}-with-special-register"
     if name == "jmp" and kinds != ["i"]:
@@ -300,7 +311,9 @@ def x86_places(instruction: Instruction) -> list[tuple[Any, int, bool, bool]]:
         if operand.type != _MEMORY:
             continue
         access, size = _X86_ACCESS.get(name, operand.access), _X86_SIZE.get(name, operand.size)
-        if name.startswith("set") or (position == 0 and _moves_a_vector(instruction)):  # X24
+        if name in _X86_REP_MOVS:
+            access = _WRITE if position == 0 else _READ
+        elif name.startswith("set") or (position == 0 and _moves_a_vector(instruction)):  # X24
             access = _WRITE
         found.append((operand.mem, size, bool(access & _READ), bool(access & _WRITE)))
     pops, pushes = _X86_STACK.get(name, (0, 0))

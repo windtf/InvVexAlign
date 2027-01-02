@@ -25,7 +25,7 @@ from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass, field
 from functools import cached_property
 from signal import SIGFPE, SIGSEGV, Signals
-from typing import NamedTuple, Protocol
+from typing import NamedTuple, Protocol, cast
 
 from ..smt.floats import estimates, makes_an_estimate, meets_two_nans
 from ..smt.smtlib import Printer, Reader, parse
@@ -163,9 +163,15 @@ class Call:
         return self.reached, *(var(name, 256 if name.startswith("ymm") else 64) for name in self.frame)
 
 
+@dataclass(frozen=True)
+class CallResult:
+    registers: Mapping[str, int]
+    writes: tuple[tuple[str, int, bytes], ...] = ()
+
+
 class Calls(Protocol):
-    def symbolic(self, runner: Runner, path: Path, call: Call) -> Mapping[str, Term]: ...
-    def concrete(self, call: Call, number: int) -> Mapping[str, int]: ...
+    def symbolic(self, runner: Runner, path: Path, call: Call, state: State) -> Mapping[str, Term]: ...
+    def concrete(self, call: Call, number: int, registers: Mapping[str, int], memory: Mapping[str, HeapValue], layout: Layout) -> CallResult: ...
 
 
 Event = Load | Store | Check | Open | Call
@@ -561,7 +567,8 @@ def visit(block: Block, state: State, fresh: Callable[[int, Open], Term], runner
         if isinstance(event, Call):
             if runner is None or runner.calls is None:
                 raise Unsupported(f"call to {event.callee} at {event.at}")
-            values = runner.calls.symbolic(runner, path, event)
+            before = State({name: environment[name] for name in state.registers}, dict(memory))
+            values = runner.calls.symbolic(runner, path, event, before)
             environment.update({str(result.param): values[name] for name, result in event.results.items()})
             memory.update({region: values[region] for region in event.forgets})
             versions.append(dict(memory))
@@ -851,24 +858,32 @@ def run(
             if isinstance(event, Call):
                 if calls is None:
                     raise Unsupported(f"call to {event.callee} at {event.at}")
-                values = calls.concrete(event, call_number)
+                inputs = {name: cast(int, environment[name]) for name in here.registers}
+                outcome = calls.concrete(event, call_number, inputs, dict(heaps), layout)
                 call_number += 1
-                environment.update({str(result.param): values[name] for name, result in event.results.items()})
-                versions.append(versions[-1])
+                for name, result in event.results.items():
+                    value = outcome.registers[name]
+                    width = cast(int, result.sort)
+                    if not isinstance(value, int) or isinstance(value, bool) or not 0 <= value < (1 << width):
+                        raise ValueError(f"call to {event.callee} at {event.at} must return {name} as an unsigned {width}-bit integer")
+                    environment[str(result.param)] = value
+                for region, address, data in outcome.writes:
+                    if region not in event.forgets:
+                        raise ValueError(f"call to {event.callee} at {event.at} must preserve the {region} region")
+                    if data:
+                        if not _check_access(function, layout, trace, Touch(event.at, region, True, address, len(data))):
+                            return trace
+                        heaps[region] = heaps[region].stored(address, *data)
+                versions.append(dict(heaps))
                 continue
             address = evaluate(event.address, environment, known)
             active = evaluate(event.guard, environment, known)
             assert isinstance(address, int)
-            if active and not _permitted(layout, event, address):
-                kind = "load" if isinstance(event, Load) else "store"
-                trace.status, trace.strayed = UNSAFE, event.region
-                trace.detail = f"{kind} of {event.size} bytes at {event.at} touches {_outside(layout, event, address):#x}, outside the {event.region} region"
-                return trace
-            if active and event.region == PUBLIC and isinstance(event, Store) and (own := function.overwritten(address, event.size)):
-                trace.status, trace.detail = UNSUPPORTED, f"store-to-its-own-{own} at {event.at}"
-                return trace
             if active:
-                trace.touches.append(Touch(event.at, event.region, isinstance(event, Store), address, event.size))
+                touch = Touch(event.at, event.region, isinstance(event, Store), address, event.size)
+                if not _check_access(function, layout, trace, touch):
+                    return trace
+                trace.touches.append(touch)
             heap = heaps[event.region]
             if isinstance(event, Load):
                 if active or event.otherwise is None:
@@ -901,20 +916,23 @@ def run(
     return trace
 
 
-def _permitted(layout: Layout, event: Load | Store, address: int) -> bool:
-    end = address + event.size
-    writes = isinstance(event, Store)
-    return any(first <= address and end <= last and (writable or not writes) for first, last, writable in layout[event.region])
-
-
-def _outside(layout: Layout, event: Load | Store, address: int) -> int:
-    """The first byte of a forbidden access that lies outside. It can start where everything is fine and reach too far."""
-    writes = isinstance(event, Store)
-    return next((last for first, last, writable in layout[event.region] if first <= address < last and (writable or not writes)), address)
+def _check_access(function: Function, layout: Layout, trace: Trace, touch: Touch) -> bool:
+    at, region, writes, address, size = touch
+    ranges = layout.get(region, ())
+    if not any(first <= address and address + size <= end and (writable or not writes) for first, end, writable in ranges):
+        outside = next((end for first, end, writable in ranges if first <= address < end and (writable or not writes)), address)
+        kind = "store" if writes else "load"
+        trace.status, trace.strayed = UNSAFE, region
+        trace.detail = f"{kind} of {size} bytes at {at} touches {outside:#x}, outside the {region} region"
+        return False
+    if writes and region == PUBLIC and (own := function.overwritten(address, size)):
+        trace.status, trace.detail = UNSUPPORTED, f"store-to-its-own-{own} at {at}"
+        return False
+    return True
 
 
 __all__ = [
     "BOOL", "CONSTANTS", "ENTRY", "EXIT", "FALSE", "FAULTED", "PUBLIC", "RETURNED", "STACK", "UNFINISHED", "UNSAFE", "UNSUPPORTED",
-    "Access", "Block", "Call", "Calls", "Check", "Event", "Exit", "Fault", "Function", "Hazard", "Layout", "Load", "Open", "Path", "Refusal", "Runner",
-    "Snapshot", "State", "Store", "Touch", "Trace", "Unsupported", "Visit", "entry_block", "merge_exits", "run", "visit", "was_open",
+    "Access", "Block", "Call", "CallResult", "Calls", "Check", "Event", "Exit", "Fault", "Function", "Hazard", "Layout", "Load", "Open", "Path", "Refusal",
+    "Runner", "Snapshot", "State", "Store", "Touch", "Trace", "Unsupported", "Visit", "entry_block", "merge_exits", "run", "visit", "was_open",
 ]  # fmt: skip

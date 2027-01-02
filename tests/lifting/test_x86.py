@@ -11,8 +11,26 @@ from invexalign.model import traces
 from invexalign.model.case import CaseError
 from invexalign.model.contract import Contract, Party, Problem
 from invexalign.model.isa import AAPCS64, SYSV
-from invexalign.model.machine import ENTRY, PUBLIC, RETURNED, STACK, Call, Exit, Function, Runner, Store, Unsupported, run
-from invexalign.smt.terms import HEAP, TRUE, HeapValue, bv, sub, var
+from invexalign.model.machine import (
+    ENTRY,
+    EXIT,
+    PUBLIC,
+    RETURNED,
+    STACK,
+    UNSAFE,
+    UNSUPPORTED,
+    Call,
+    CallResult,
+    Exit,
+    Function,
+    Load,
+    Runner,
+    Store,
+    Touch,
+    Unsupported,
+    run,
+)
+from invexalign.smt.terms import HEAP, TRUE, HeapValue, add, bv, sub, var, write
 
 
 def assemble(folder, *units):
@@ -32,23 +50,28 @@ def assemble(folder, *units):
 @pytest.fixture(scope="module")
 def strings(tmp_path_factory):
     functions = {f"store{suffix}": f"rep stos{suffix}\nret" for suffix in "bwlq"}
-    functions.update(mov="rep movsq", scan="repne scasb", short=".byte 0x67, 0xf3, 0x48, 0xab", bare="stosb", reverse="repne stosb", equal="repe scasb")
+    functions.update({f"move{suffix}": f"rep movs{suffix}\nret" for suffix in "bwlq"})
+    functions.update(scan="repne scasb", short=".byte 0x67, 0xf3, 0x48, 0xab", bare="stosb", reverse="repne stosb", equal="repe scasb")
+    functions.update(ne_mov="repne movsb", short_mov=".byte 0x67, 0xf3, 0x48, 0xa5", bare_mov="movsb", segment_mov=".byte 0x64, 0xf3, 0xa4")
     return assemble(tmp_path_factory.mktemp("strings"), functions)
 
 
-@pytest.mark.parametrize("name", ["mov", "scan", "short", "bare", "reverse", "equal"])
+@pytest.mark.parametrize("name", ["scan", "short", "bare", "reverse", "equal", "ne_mov", "short_mov", "bare_mov", "segment_mov"])
 def test_other_string_instructions_are_refused(strings, name):
     assert lift(strings, name, SYSV).refusals
 
 
 @pytest.mark.parametrize(("suffix", "width"), [("b", 1), ("w", 2), ("l", 4), ("q", 8)])
 @pytest.mark.parametrize("count", [0, 1, 10])
-def test_repeated_stores_match_unicorn(strings, suffix, width, count):
-    function = lift(strings, f"store{suffix}", SYSV)
+@pytest.mark.parametrize("operation", ["store", "move"])
+def test_repeated_stores_and_moves_match_unicorn(strings, operation, suffix, width, count):
+    function = lift(strings, f"{operation}{suffix}", SYSV)
     assert not function.refusals and not function.features
     buffer, stack, back = 0x100000, 0x200000, 0x300000
     registers = {"rax": 0x123456789ABCDEF0, "rcx": count, "rdi": buffer, "rsp": stack}
-    data = {buffer: bytes(range(96)), stack: back.to_bytes(8, "little")}
+    if operation == "move":
+        registers["rsi"] = buffer + 96
+    data = {buffer: bytes(range(192)), stack: back.to_bytes(8, "little")}
     emulator = Emulator(SYSV.isa, strings.read_bytes(), IMAGE_BASES[0], tuple(registers))
     for address in (buffer, stack, back):
         emulator.map(address, 4096)
@@ -61,6 +84,7 @@ def test_repeated_stores_match_unicorn(strings, suffix, width, count):
     assert trace.status == RETURNED
     assert {name: trace.last.registers[name] for name in registers} == real.registers
     assert bytes(trace.last.memory[PUBLIC][buffer + i] for i in range(len(data[buffer]))) == real.memory[buffer]
+    assert [(t.writes, t.address + i) for t in trace.touches for i in range(t.size)] == real.touched
     assert [(t.address, t.size) for t in trace.touches if t.writes] == [(buffer + i * width, width) for i in range(count)]
 
 
@@ -73,7 +97,15 @@ def callers(tmp_path_factory):
         "indirect": "call *%rax; ret",
         "through_memory": "call *(%rip); ret",
         "recursive": "call recursive; ret",
+        "middle": "call inner; ret\n.type inner, @function\ninner: ret",
+        "trailing": "call callee",
         "tail": "jmp callee",
+        "tail_arg": "mov %rsp,%rdi; jmp callee",
+        "tail_only": "mov -8(%rsp),%rax; jmp callee",
+        "after_call": "sub $16,%rsp; call callee; mov (%rsp),%rax; add $16,%rsp; jmp callee",
+        "jump_back": "jmp jump_back",
+        "conditional": "test %rax,%rax; je callee; ret",
+        "indirect_jump": "jmp *%rax",
         "unknown": "call direct+1; ret",
         "alias": ".type second, @function\nsecond: ret",
         "ambiguous": "call alias; ret",
@@ -116,6 +148,13 @@ def calls_in(function):
     return [event for block in function.blocks.values() for event in block.events if isinstance(event, Call)]
 
 
+def test_refusal_after_a_call_preserves_the_call_block(tmp_path):
+    binary = assemble(tmp_path, {"callee": "ret", "caller": "nop; call callee; cpuid; ret; .space 400"})
+    function = lift(binary, "caller", SYSV, calls=True)
+    assert function.unsupported == ("cpuid at +0x6",)
+    assert isinstance(function.blocks["+0x1"].events[-1], Call)
+
+
 def test_calls_are_opt_in(callers):
     project = open_binary(callers, SYSV, IMAGE_BASES[0])
     for name in ("callee", "direct"):
@@ -134,14 +173,33 @@ def test_calls_require_x86_64():
         lift(BUILD / ARM / "bitflip.so", "flip_words", AAPCS64, calls=True)
 
 
-def test_same_name_at_different_addresses_is_refused(tmp_path):
-    binary = assemble(tmp_path, {"caller": "call helper; ret", "helper": "ret"}, {"helper": "ret"})
-    function = lift(binary, "caller", SYSV, calls=True)
+def test_each_caller_can_call_its_own_local_helper(tmp_path):
+    binary = assemble(tmp_path, {"first": "call helper; ret", "helper": "ret"}, {"second": "call helper; ret", "helper": "ret"})
+    for name in ("first", "second"):
+        [call] = calls_in(lift(binary, name, SYSV, calls=True))
+        assert call.callee == "helper"
+
+
+@pytest.mark.parametrize("body", ["call other; ret", "jmp other"])
+def test_caller_cannot_call_another_function_with_its_own_name(tmp_path, body):
+    binary = assemble(tmp_path, {"helper": ".globl other\n.hidden other\nother: ret"}, {"helper": body})
+    function = lift(binary, "helper", SYSV, calls=True)
     assert function.unsupported == ("call at +0x0",)
     assert function.refusals[0].detail == "more than one function has this name"
 
 
-@pytest.mark.parametrize(("name", "callee"), [("direct", "callee"), ("external", "other")])
+def test_one_caller_cannot_call_two_helpers_with_the_same_name(tmp_path):
+    binary = assemble(
+        tmp_path,
+        {"caller": "call helper; call other; ret", "helper": "ret"},
+        {"helper": ".globl other\n.hidden other\nother: ret"},
+    )
+    function = lift(binary, "caller", SYSV, calls=True)
+    assert function.unsupported == ("call at +0x5",)
+    assert function.refusals[0].detail == "more than one function has this name"
+
+
+@pytest.mark.parametrize(("name", "callee"), [("direct", "callee"), ("external", "other"), ("recursive", "recursive")])
 def test_direct_call_block(callers, name, callee):
     function = lift(callers, name, SYSV, calls=True)
     [call] = calls_in(function)
@@ -155,13 +213,42 @@ def test_direct_call_block(callers, name, callee):
     assert function.written() >= {PUBLIC, STACK, *names}
 
 
-@pytest.mark.parametrize("name", ["indirect", "through_memory", "recursive", "unknown", "ambiguous", "isra", "constprop", "part", "cold"])
+@pytest.mark.parametrize("name", ["indirect", "through_memory", "middle", "unknown", "ambiguous", "isra", "constprop", "part", "cold"])
 def test_calls_without_a_unique_supported_target_are_refused(callers, name):
     assert lift(callers, name, SYSV, calls=True).unsupported == ("call at +0x0",)
 
 
-def test_tail_jumps_and_undefined_flags_stay_refused(callers):
-    assert lift(callers, "tail", SYSV, calls=True).unsupported == ("leaves-the-function at +0x0",)
+def test_tail_call_returns_to_the_original_caller(callers):
+    function = lift(callers, "tail", SYSV, calls=True)
+    [call] = calls_in(function)
+    block = function.blocks["+0x0"]
+    saved, _ = block.events
+    rsp = var("rsp", 64)
+    assert saved == Load(call.at, rsp, 8, saved.result, STACK)
+    assert call.callee == "callee" and call.forgets == (PUBLIC,)
+    assert block.exits == (Exit(TRUE, EXIT, {**call.results, "pc": saved.result, "rsp": add(rsp, bv(8, 64))}, 2),)
+
+
+def test_only_direct_jumps_out_of_the_function_are_tail_calls(callers):
+    assert lift(callers, "tail", SYSV).unsupported == ("leaves-the-function at +0x0",)
+    assert lift(callers, "tail", SYSV, contract=Contract((), before_return=True), calls=True).unsupported == ("call at +0x0",)
+    assert lift(callers, "indirect_jump", SYSV, calls=True).unsupported == ("indirect-jump at +0x0",)
+    assert lift(callers, "conditional", SYSV, calls=True).unsupported == ("leaves-the-function at +0x3",)
+    loop = lift(callers, "jump_back", SYSV, calls=True)
+    assert not calls_in(loop) and loop.successors("+0x0") == ("+0x0",)
+
+
+def test_trailing_call_has_no_return_path_in_the_function(callers):
+    function = lift(callers, "trailing", SYSV, calls=True)
+    block = function.blocks["+0x0"]
+    saved, call = block.events
+    assert isinstance(call, Call) and call.callee == "callee"
+    assert saved == Store(call.at, sub(var("rsp", 64), bv(8, 64)), bv(function.address + 5, 64), STACK)
+    assert block.exits == (Exit(TRUE, "!call-falls-off@+0x0", call.results, 2),)
+
+
+def test_calls_leave_flags_undefined(callers):
+    assert lift(callers, "tail", SYSV.changed((), (), ("zf",)), calls=True).unsupported == ("undefined-flag-ZF at +0x0",)
     assert lift(callers, "flags", SYSV, calls=True).unsupported == ("undefined-flag-ZF at +0x8",)
     assert calls_in(lift(callers, "reset", SYSV, calls=True))
 
@@ -170,6 +257,9 @@ def test_tail_jumps_and_undefined_flags_stay_refused(callers):
     ("name", "frames", "escapes"),
     [
         ("argument", [("rdi",)], True),
+        ("tail_arg", [("rdi",)], True),
+        ("tail_only", [()], False),
+        ("after_call", [(), ()], False),
         ("bits", [("rsi",)], True),
         ("spill", [()], True),
         ("backlink", [()], True),
@@ -207,19 +297,21 @@ def test_frame_escape_applies_to_every_call(callers, name, frames, escapes):
 
 
 class Stub:
-    def __init__(self):
-        self.arguments = []
+    def __init__(self, writes=()):
+        self.writes = writes
+        self.states = []
+        self.inputs = []
         self.numbers = []
 
-    def symbolic(self, runner, path, call):
-        before = runner.after(path)[1]
-        self.arguments.append({name: before.registers[name] for name in call.frame})
+    def symbolic(self, runner, path, call, state):
+        self.states.append(state)
         registers = {name: runner.symbol(f"result_{name}", term.sort) for name, term in call.results.items()}
         return registers | {region: runner.symbol(f"after_{region}", HEAP) for region in call.forgets}
 
-    def concrete(self, call, number):
+    def concrete(self, call, number, registers, memory, layout):
         self.numbers.append(number)
-        return dict.fromkeys(call.results, 42 + number)
+        self.inputs.append((registers, memory, layout))
+        return CallResult(dict.fromkeys(call.results, 42 + number), self.writes)
 
 
 def test_calls_require_a_handler_and_cannot_enter_saved_proofs(callers):
@@ -246,9 +338,13 @@ def test_call_handlers_see_inputs_before_results_replace_them(callers):
     [call] = calls_in(function)
     path = (ENTRY, "+0x0", call.at)
     visit = runner.visit(path)
-    assert handler.arguments == [{"rdi": sub(runner.symbol("rsp"), bv(16, 64))}]
+    [before] = handler.states
+    assert before.registers["rdi"] is sub(runner.symbol("rsp"), bv(16, 64))
+    assert before.registers == runner.after(path)[1].registers
     [access] = visit.accesses
     assert access.region == STACK and access.address is sub(runner.symbol("rsp"), bv(8, 64))
+    saved = function.blocks[call.at].events[0]
+    assert before.memory[STACK] is write(runner.symbol(STACK, HEAP), access.address, saved.value)
     [(_, state)] = visit.exits.values()
     assert state.memory == {region: runner.symbol(f"after_{region}", HEAP) for region in call.forgets}
     assert all(state.registers[name] is runner.symbol(f"result_{name}", term.sort) for name, term in call.results.items())
@@ -262,6 +358,78 @@ def test_call_handlers_see_inputs_before_results_replace_them(callers):
     assert all(trace.last.registers[name] == 42 for name in call.results)
     assert trace.guesses.registers >= set(call.results)
     assert all(12345 in trace.guesses.memory[region] for region in call.forgets)
+
+
+def test_concrete_call_writes_change_memory_without_adding_caller_accesses(callers):
+    function = lift(callers, "direct", SYSV, calls=True)
+    layout = {STACK: ((0, 24, True),), PUBLIC: ((32, 36, True),)}
+    memory = {STACK: HeapValue(), PUBLIC: HeapValue()}
+    handler = Stub(((PUBLIC, 32, b"abc"), (PUBLIC, 34, b"de"), (PUBLIC, 99, b"")))
+    trace = run(function, {"rsp": 16, "rdi": 32}, memory, layout, 10, calls=handler)
+    assert trace.status == RETURNED
+    [(registers, before, bounds)] = handler.inputs
+    assert registers == {"rsp": 16, "rdi": 32} and bounds == layout
+    assert bytes(before[STACK][8 + i] for i in range(8)) == (function.address + 5).to_bytes(8, "little")
+    assert before[PUBLIC] is memory[PUBLIC]
+    assert bytes(trace.last.memory[PUBLIC][32 + i] for i in range(4)) == b"abde"
+    assert trace.touches == [Touch("+0x0", STACK, True, 8, 8), Touch("+0x5", STACK, False, 16, 8)]
+
+
+def test_concrete_call_cannot_change_memory_by_replacing_heaps(callers):
+    class MutatingStub(Stub):
+        def concrete(self, call, number, registers, memory, layout):
+            memory[STACK] = memory[STACK].stored(0, 99)
+            memory[PUBLIC] = memory[PUBLIC].stored(32, 99)
+            return super().concrete(call, number, registers, memory, layout)
+
+    function = lift(callers, "direct", SYSV, calls=True)
+    layout = {STACK: ((0, 24, True),), PUBLIC: ((32, 36, False),)}
+    memory = {STACK: HeapValue(), PUBLIC: HeapValue()}
+    trace = run(function, {"rsp": 16}, memory, layout, 10, calls=MutatingStub())
+    assert trace.status == RETURNED
+    assert trace.last.memory[STACK][0] == 0
+    assert trace.last.memory[PUBLIC] is memory[PUBLIC]
+
+
+@pytest.mark.parametrize("value", [-1, 1 << 64, True])
+def test_concrete_call_rejects_invalid_register_values(callers, value):
+    class InvalidResult(Stub):
+        def concrete(self, call, number, registers, memory, layout):
+            return CallResult(dict.fromkeys(call.results, 0) | {"rax": value})
+
+    function = lift(callers, "direct", SYSV, calls=True)
+    with pytest.raises(ValueError, match=r"callee.*rax.*64"):
+        run(function, {"rsp": 16}, {STACK: HeapValue()}, {STACK: ((0, 24, True),)}, 10, calls=InvalidResult())
+
+
+def test_tail_call_loads_the_return_address_before_calling_the_handler(callers):
+    function = lift(callers, "tail_arg", SYSV, calls=True)
+    handler = Stub(((STACK, 16, b"x"),))
+    trace = run(function, {"rsp": 16}, {STACK: HeapValue({16: 42})}, {STACK: ((0, 24, True),)}, 10, 42, calls=handler)
+    assert trace.status == RETURNED and trace.last.registers["rsp"] == 24
+    assert trace.last.memory[STACK][16] == ord("x")
+    assert handler.inputs[0][0] == {"rsp": 16, "rdi": 16}
+
+
+def test_concrete_call_cannot_write_a_region_it_preserves(callers):
+    function = lift(callers, "direct", SYSV, calls=True)
+    with pytest.raises(ValueError, match="stack"):
+        run(function, {"rsp": 16}, {STACK: HeapValue()}, {STACK: ((0, 24, True),)}, 10, calls=Stub(((STACK, 8, b"x"),)))
+
+
+@pytest.mark.parametrize(("address", "writable"), [(35, True), (32, False)])
+def test_concrete_call_cannot_write_outside_writable_memory(callers, address, writable):
+    function = lift(callers, "direct", SYSV, calls=True)
+    layout = {STACK: ((0, 24, True),), PUBLIC: ((32, 36, writable),)}
+    trace = run(function, {"rsp": 16}, {STACK: HeapValue(), PUBLIC: HeapValue()}, layout, 10, calls=Stub(((PUBLIC, address, b"ab"),)))
+    assert trace.status == UNSAFE and trace.strayed == PUBLIC and "+0x0" in trace.detail
+
+
+def test_concrete_call_cannot_overwrite_the_caller_code(callers):
+    function = lift(callers, "direct", SYSV, calls=True)
+    layout = {STACK: ((0, 24, True),), PUBLIC: ((0, 2**64, True),)}
+    trace = run(function, {"rsp": 16}, {STACK: HeapValue(), PUBLIC: HeapValue()}, layout, 10, calls=Stub(((PUBLIC, function.address, b"x"),)))
+    assert trace.status == UNSUPPORTED and trace.detail == "store-to-its-own-code at +0x0"
 
 
 def test_each_call_has_its_own_number(callers):
