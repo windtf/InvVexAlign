@@ -111,7 +111,7 @@ def open_binary(binary: pathlib.Path, abi: Abi, base: int) -> angr.Project:
     movable = kind == LIBRARY
     logging.getLogger("cle").setLevel(logging.ERROR)
     undecoded.install()
-    project = angr.Project(str(binary), auto_load_libs=False, main_opts={"base_addr": base} if movable else {})
+    project = angr.Project(str(binary), auto_load_libs=False, translation_cache=False, main_opts={"base_addr": base} if movable else {})
     if project.arch.name != _ARCHITECTURES[abi.isa]:
         raise CaseError(f"{binary} holds {project.arch.name} code, not {abi.isa}")
     check_registers(project.arch, abi)

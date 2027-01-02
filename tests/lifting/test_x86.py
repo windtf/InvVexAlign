@@ -116,6 +116,13 @@ def calls_in(function):
     return [event for block in function.blocks.values() for event in block.events if isinstance(event, Call)]
 
 
+def test_refusal_after_a_call_preserves_the_call_block(tmp_path):
+    binary = assemble(tmp_path, {"callee": "ret", "caller": "nop; call callee; cpuid; ret; .space 400"})
+    function = lift(binary, "caller", SYSV, calls=True)
+    assert function.unsupported == ("cpuid at +0x6",)
+    assert isinstance(function.blocks["+0x1"].events[-1], Call)
+
+
 def test_calls_are_opt_in(callers):
     project = open_binary(callers, SYSV, IMAGE_BASES[0])
     for name in ("callee", "direct"):
