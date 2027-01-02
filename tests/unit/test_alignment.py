@@ -14,7 +14,7 @@ from invexalign.model.case import Given, Limits
 from invexalign.model.contract import Contract, Party, Problem
 from invexalign.model.graph import END, START, Edge, Graph, align, components, explore, find_cycle, make_graph, simplify, structural_problems
 from invexalign.model.isa import SYSV, TOY
-from invexalign.model.machine import EXIT, PUBLIC, STACK, Block, Load, Path, Store
+from invexalign.model.machine import EXIT, PUBLIC, RETURNED, STACK, Block, Call, CallResult, Load, Path, Store
 from invexalign.model.traces import HELD_OUT, TRAINING, Sample, TestPlan, observe, plan_samples
 from invexalign.proof.outcome import CHOICES, PREDICATES
 from invexalign.smt.terms import add, bv, eq, extract, low, read, shl, sle, sub, ule, var, zext
@@ -136,6 +136,36 @@ def test_stack_slots_keep_fixed_loads_and_requested_stores():
     stored = read(var("L.stack", "Heap"), sub(var("L.sp", 64), bv(64, 64)), 8)
     asked = toy.problem(function, ensure=(("saved", eq(stored, bv(0, 64))),))
     assert [v.text for v in stack_slots(asked, 0, [pair])] == [f"L.stack[{offset}]" for offset in range(-72, 0, 8)]
+
+
+@pytest.mark.parametrize("outputs", [False, True])
+def test_stack_slots_do_not_call_symbolic_handlers(outputs):
+    class Calls:
+        def symbolic(self, runner, path, call, state):
+            pytest.fail(f"stack slot inspection invoked the call handler for {path}")
+
+        def concrete(self, call, number, registers, memory, layout):
+            return CallResult({"r": registers["sp"] - 24})
+
+    sp, result = var("sp", 64), var("call_result", 64)
+    stored = sub(sp, bv(16, 64))
+    events = (
+        Load("+0", sub(sp, bv(8, 64)), 8, var("saved", 64), STACK),
+        Store("+0", stored, bv(0, 64), STACK),
+        Call("+0", "callee", (), {"r": result}, (STACK,)),
+        Load("+0", result, 8, var("after_call", 64), STACK),
+    )
+    function = toy.function("stack_call", Block("+0", events=events, exits=toy.go(EXIT, after=len(events), pc=toy.RA)))
+    stored_word = read(var("L.stack", "Heap"), sub(var("L.sp", 64), bv(16, 64)), 8)
+    ensure = (("stored", eq(stored_word, bv(0, 64))),) if outputs else ()
+    base = toy.problem(function, ensure=ensure, shared_stack=False)
+    left, right = base.parties
+    problem = Problem(base.contract, replace(left, calls=Calls()), right)
+    pair = observe(problem, Sample("stack-call", TRAINING, {"B": 0x100000, "N": 0}, {"buffer": b""}), 100)
+    assert pair is not None
+    assert pair.left.status == RETURNED
+    expected = ["L.stack[-16]", "L.stack[-8]"] if outputs else ["L.stack[-8]"]
+    assert [slot.text for slot in stack_slots(problem, 0, [pair])] == expected
 
 
 def test_stack_slots_compare_load_offsets_across_runs_and_skip_guarded_loads():

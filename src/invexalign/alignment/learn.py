@@ -28,17 +28,19 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from functools import cache, reduce
-from itertools import product
+from itertools import count, product
 from operator import or_ as or_bits
-from typing import cast
+from typing import Never, cast
 
 from ..model.contract import MEMORY, Contract, Fact, Input, Party, Problem, Region
 from ..model.graph import END, START, Exploration, Graph, Node
 from ..model.isa import FLAG_WORD, FLAGS
-from ..model.machine import ENTRY, EXIT, PUBLIC, STACK, Access, Load, Store, was_open
+from ..model.machine import ENTRY, EXIT, PUBLIC, STACK, Access, Call, Layout, Load, Path, Runner, State, Store, was_open
 from ..model.traces import Pair
 from ..smt.terms import (
+    HEAP,
     TRUE,
+    HeapValue,
     Term,
     add,
     bv,
@@ -189,13 +191,29 @@ def loop_addresses(problem: Problem, index: int, *, plain: bool = False) -> list
     return list(found.values())
 
 
+class _FreshCalls:
+    def __init__(self) -> None:
+        self._numbers = count()
+
+    def symbolic(self, runner: Runner, path: Path, call: Call, state: State) -> Mapping[str, Term]:
+        prefix = f"open.call.{next(self._numbers)}"
+        sorts = {name: result.sort for name, result in call.results.items()}
+        sorts.update(dict.fromkeys(call.forgets, HEAP))
+        return {name: runner.symbol(f"{prefix}.{name}", sort) for name, sort in sorts.items()}
+
+    def concrete(self, call: Call, number: int, registers: Mapping[str, int], memory: Mapping[str, HeapValue], layout: Layout) -> Never:
+        raise NotImplementedError("Stack slot inspection only runs on symbols.")
+
+
 def _stack_accesses(problem: Problem, index: int) -> dict[str, list[Access]]:
-    party, runner = problem.parties[index], problem.runners[index]
+    party = problem.parties[index]
+    runner = problem.runners[index] if party.calls is None else Runner(party.function, party.label, party.abi.registers, _FreshCalls())
     outputs = STACK in problem.contract.asked(party.label)
+    wanted = (Load, Store) if outputs else Load
     available = {f"{party.label}.{name}" for name in (*party.abi.registers, *party.function.memories)}
     accesses: dict[str, list[Access]] = defaultdict(list)
     for at, block in party.function.blocks.items():
-        if not any(isinstance(event, Load | Store) and event.region == STACK for event in block.events):
+        if not any(isinstance(event, wanted) and event.region == STACK for event in block.events):
             continue
         for access in runner.visit((at,)).accesses:
             if access.region == STACK and (access.kind == "load" or outputs) and available.issuperset(variables(access.condition, access.address)):
