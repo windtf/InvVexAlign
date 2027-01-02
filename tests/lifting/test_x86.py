@@ -11,8 +11,8 @@ from invexalign.model import traces
 from invexalign.model.case import CaseError
 from invexalign.model.contract import Contract, Party, Problem
 from invexalign.model.isa import AAPCS64, SYSV
-from invexalign.model.machine import ENTRY, PUBLIC, RETURNED, STACK, Call, Exit, Function, Runner, Store, Unsupported, run
-from invexalign.smt.terms import HEAP, TRUE, HeapValue, bv, sub, var
+from invexalign.model.machine import ENTRY, EXIT, PUBLIC, RETURNED, STACK, Call, Exit, Function, Load, Runner, Store, Unsupported, run
+from invexalign.smt.terms import HEAP, TRUE, HeapValue, add, bv, sub, var
 
 
 def assemble(folder, *units):
@@ -73,7 +73,15 @@ def callers(tmp_path_factory):
         "indirect": "call *%rax; ret",
         "through_memory": "call *(%rip); ret",
         "recursive": "call recursive; ret",
+        "middle": "call inner; ret\n.type inner, @function\ninner: ret",
+        "trailing": "call callee",
         "tail": "jmp callee",
+        "tail_arg": "mov %rsp,%rdi; jmp callee",
+        "tail_only": "mov -8(%rsp),%rax; jmp callee",
+        "after_call": "sub $16,%rsp; call callee; mov (%rsp),%rax; add $16,%rsp; jmp callee",
+        "jump_back": "jmp jump_back",
+        "conditional": "test %rax,%rax; je callee; ret",
+        "indirect_jump": "jmp *%rax",
         "unknown": "call direct+1; ret",
         "alias": ".type second, @function\nsecond: ret",
         "ambiguous": "call alias; ret",
@@ -141,14 +149,25 @@ def test_calls_require_x86_64():
         lift(BUILD / ARM / "bitflip.so", "flip_words", AAPCS64, calls=True)
 
 
-def test_same_name_at_different_addresses_is_refused(tmp_path):
-    binary = assemble(tmp_path, {"caller": "call helper; ret", "helper": "ret"}, {"helper": "ret"})
+def test_each_caller_can_call_its_own_local_helper(tmp_path):
+    binary = assemble(tmp_path, {"first": "call helper; ret", "helper": "ret"}, {"second": "call helper; ret", "helper": "ret"})
+    for name in ("first", "second"):
+        [call] = calls_in(lift(binary, name, SYSV, calls=True))
+        assert call.callee == "helper"
+
+
+def test_one_caller_cannot_call_two_helpers_with_the_same_name(tmp_path):
+    binary = assemble(
+        tmp_path,
+        {"caller": "call helper; call other; ret", "helper": "ret"},
+        {"helper": ".globl other\n.hidden other\nother: ret"},
+    )
     function = lift(binary, "caller", SYSV, calls=True)
-    assert function.unsupported == ("call at +0x0",)
+    assert function.unsupported == ("call at +0x5",)
     assert function.refusals[0].detail == "more than one function has this name"
 
 
-@pytest.mark.parametrize(("name", "callee"), [("direct", "callee"), ("external", "other")])
+@pytest.mark.parametrize(("name", "callee"), [("direct", "callee"), ("external", "other"), ("recursive", "recursive")])
 def test_direct_call_block(callers, name, callee):
     function = lift(callers, name, SYSV, calls=True)
     [call] = calls_in(function)
@@ -162,13 +181,42 @@ def test_direct_call_block(callers, name, callee):
     assert function.written() >= {PUBLIC, STACK, *names}
 
 
-@pytest.mark.parametrize("name", ["indirect", "through_memory", "recursive", "unknown", "ambiguous", "isra", "constprop", "part", "cold"])
+@pytest.mark.parametrize("name", ["indirect", "through_memory", "middle", "unknown", "ambiguous", "isra", "constprop", "part", "cold"])
 def test_calls_without_a_unique_supported_target_are_refused(callers, name):
     assert lift(callers, name, SYSV, calls=True).unsupported == ("call at +0x0",)
 
 
-def test_tail_jumps_and_undefined_flags_stay_refused(callers):
-    assert lift(callers, "tail", SYSV, calls=True).unsupported == ("leaves-the-function at +0x0",)
+def test_tail_call_returns_to_the_original_caller(callers):
+    function = lift(callers, "tail", SYSV, calls=True)
+    [call] = calls_in(function)
+    block = function.blocks["+0x0"]
+    saved, _ = block.events
+    rsp = var("rsp", 64)
+    assert saved == Load(call.at, rsp, 8, saved.result, STACK)
+    assert call.callee == "callee" and call.forgets == (PUBLIC,)
+    assert block.exits == (Exit(TRUE, EXIT, {**call.results, "pc": saved.result, "rsp": add(rsp, bv(8, 64))}, 2),)
+
+
+def test_only_direct_jumps_out_of_the_function_are_tail_calls(callers):
+    assert lift(callers, "tail", SYSV).unsupported == ("leaves-the-function at +0x0",)
+    assert lift(callers, "tail", SYSV, contract=Contract((), before_return=True), calls=True).unsupported == ("call at +0x0",)
+    assert lift(callers, "indirect_jump", SYSV, calls=True).unsupported == ("indirect-jump at +0x0",)
+    assert lift(callers, "conditional", SYSV, calls=True).unsupported == ("leaves-the-function at +0x3",)
+    loop = lift(callers, "jump_back", SYSV, calls=True)
+    assert not calls_in(loop) and loop.successors("+0x0") == ("+0x0",)
+
+
+def test_trailing_call_has_no_return_path_in_the_function(callers):
+    function = lift(callers, "trailing", SYSV, calls=True)
+    block = function.blocks["+0x0"]
+    saved, call = block.events
+    assert isinstance(call, Call) and call.callee == "callee"
+    assert saved == Store(call.at, sub(var("rsp", 64), bv(8, 64)), bv(function.address + 5, 64), STACK)
+    assert block.exits == (Exit(TRUE, "!call-falls-off@+0x0", call.results, 2),)
+
+
+def test_calls_leave_flags_undefined(callers):
+    assert lift(callers, "tail", SYSV.changed((), (), ("zf",)), calls=True).unsupported == ("undefined-flag-ZF at +0x0",)
     assert lift(callers, "flags", SYSV, calls=True).unsupported == ("undefined-flag-ZF at +0x8",)
     assert calls_in(lift(callers, "reset", SYSV, calls=True))
 
@@ -177,6 +225,9 @@ def test_tail_jumps_and_undefined_flags_stay_refused(callers):
     ("name", "frames", "escapes"),
     [
         ("argument", [("rdi",)], True),
+        ("tail_arg", [("rdi",)], True),
+        ("tail_only", [()], False),
+        ("after_call", [(), ()], False),
         ("bits", [("rsi",)], True),
         ("spill", [()], True),
         ("backlink", [()], True),

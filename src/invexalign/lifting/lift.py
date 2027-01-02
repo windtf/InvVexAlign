@@ -26,8 +26,8 @@ from cle.backends.symbol import SymbolType
 from ..model.case import CaseError
 from ..model.contract import HISTORICAL, Contract
 from ..model.isa import FLAGS_AS_THEY_ARE, SYSV, Abi, place
-from ..model.machine import ENTRY, PUBLIC, STACK, Block, Call, Exit, Function, Load, Refusal, Store, entry_block, note_on_constant
-from ..smt.terms import TRUE, Term, bv, signed, sub, var, variables
+from ..model.machine import ENTRY, EXIT, PUBLIC, STACK, Block, Call, Exit, Function, Load, Refusal, Store, entry_block, note_on_constant
+from ..smt.terms import TRUE, Term, add, bv, signed, sub, var, variables
 from . import instructions as listing
 from . import undecoded
 from .semantics import Effect, Refused, execute, location
@@ -133,6 +133,8 @@ class _Code:
     irsb: Any = None
     targets: tuple[int, ...] = ()
     callee: str | None = None
+    tail: bool = False
+    call_target: int | None = None
 
 
 class _Lifter:
@@ -174,6 +176,8 @@ class _Lifter:
         while True:
             try:
                 blocks = self._control_flow()
+                if self.calls:
+                    self._check_call_targets(blocks)
                 self._check_flags(blocks)
                 effects = self._effects(blocks)
             except Refused as problem:
@@ -186,7 +190,7 @@ class _Lifter:
                 continue
             break
         if self.calls and any(block.callee for block in blocks.values()):
-            self._call_frames(effects)
+            self._call_frames(blocks, effects)
         first = self._name(self.code.start)
         return Function(
             isa=self.abi.isa,
@@ -268,11 +272,16 @@ class _Lifter:
             # Two decoders have to agree on where every instruction begins.
             if line is None or at is None or line.address != at:
                 raise Refused("undecodable", at or line.address)
-            if self.calls and (target := listing.x86_call_target(line)) is not None:
-                if at != address:
-                    leaders.add(at)
-                    return self._decode(address, leaders)
-                return self._call(line, target)
+            if self.calls:
+                target = listing.x86_tail_call_target(line)
+                tail = target is not None and target not in self.code
+                if not tail:
+                    target = listing.x86_call_target(line)
+                if target is not None:
+                    if at != address:
+                        leaders.add(at)
+                        return self._decode(address, leaders)
+                    return self._call(line, target, tail=tail)
             if reason := listing.refusal(self.abi.isa, line):
                 raise Refused(reason, at)
             code_of_line = irsb.statements[marks[number] : marks[number + 1] if number + 1 < len(marks) else None]
@@ -287,9 +296,8 @@ class _Lifter:
             return self._decode(address, leaders)
         return _Code(lines, irsb, tuple(dict.fromkeys(target for target in _ways_out(irsb) if target in self.code)))
 
-    def _call(self, line: listing.Instruction, target: int) -> _Code:
-        following = line.address + line.size
-        if target in self.code or following not in self.code:
+    def _call(self, line: listing.Instruction, target: int, *, tail: bool) -> _Code:
+        if (tail and self.before_return) or (target in self.code and target != self.code.start):
             raise Refused("call", line.address)
         offset = target - self.image.mapped_base
         symbols = self.image.symbols.irange_key(offset, offset)
@@ -297,14 +305,17 @@ class _Lifter:
         if len(names) > 1:
             raise Refused("call", line.address, "more than one function has this address")
         callee = names.pop() if names else self.image.reverse_plt.get(target)
-        if not callee or callee == self.symbol or any(suffix in callee for suffix in _CLONES):
+        if not callee or any(suffix in callee for suffix in _CLONES):
             raise Refused("call", line.address)
-        same = [s for s in self.image.symbols if s.name == callee and s.subtype == ELFSymbolType.STT_FUNC]
-        defined = [s for s in same if not s.is_import]
-        has_external = any(s.is_import for s in same) or callee in self.image.plt
-        if len({s.rebased_addr for s in defined}) > 1 or (any(s.is_local for s in defined) and has_external):
-            raise Refused("call", line.address, "more than one function has this name")
-        return _Code((line,), targets=(following,), callee=callee)
+        following = line.address + line.size
+        targets = (following,) if not tail and following in self.code else ()
+        return _Code((line,), targets=targets, callee=callee, tail=tail, call_target=target)
+
+    def _check_call_targets(self, blocks: dict[int, _Code]) -> None:
+        targets = {}
+        for address, block in blocks.items():
+            if block.callee and targets.setdefault(block.callee, block.call_target) != block.call_target:
+                raise Refused("call", address, "more than one function has this name")
 
     def _nothing(self, line: listing.Instruction) -> pyvex.IRSB:
         """What a return instruction does if the contract is only about what comes before it."""
@@ -335,6 +346,8 @@ class _Lifter:
             block = blocks[address]
             if block.callee:
                 now = listing.FLAGS[self.abi.isa]
+                if block.tail and returned:
+                    raise Refused(f"undefined-flag-{min(returned)}", address)
             elif block.irsb is None:
                 continue
             else:
@@ -364,7 +377,10 @@ class _Lifter:
             address = waiting.pop()
             block = blocks[address]
             if block.callee:
-                effect = self._call_effect(address, block.callee, block.targets[0])
+                if block.tail:
+                    effect = self._tail_call_effect(address, block.callee)
+                else:
+                    effect = self._call_effect(address, block.callee, address + block.instructions[0].size)
             elif block.irsb is None:
                 continue
             else:
@@ -400,14 +416,26 @@ class _Lifter:
         return effects
 
     def _call_effect(self, address: int, callee: str, following: int) -> Effect:
-        at, target = self._name(address), self._name(following)
+        at = self._name(address)
+        target = self._name(following) if following in self.code else f"!call-falls-off@{at}"
         slot = sub(var(self.abi.stack_pointer, 64), bv(8, 64))
         saved = Store(at, slot, bv(following, 64), STACK)
-        results = {name: var(f"call_reg_{name}", bits) for name, bits in self.abi.registers.items() if name in _CALLER_SAVED}
-        call = Call(at, callee, (), results, (PUBLIC,))
-        return Effect((saved, call), (Exit(TRUE, target, results, 2),), {target: frozenset({None})})
+        call = self._call_event(at, callee)
+        return Effect((saved, call), (Exit(TRUE, target, call.results, 2),), {target: frozenset({None})})
 
-    def _call_frames(self, effects: dict[int, Effect]) -> None:
+    def _tail_call_effect(self, address: int, callee: str) -> Effect:
+        at, sp = self._name(address), self.abi.stack_pointer
+        ret_pc = var("load0", 64)
+        saved = Load(at, var(sp, 64), 8, ret_pc, STACK)
+        call = self._call_event(at, callee)
+        results = {**call.results, "pc": ret_pc, sp: add(var(sp, 64), bv(8, 64))}
+        return Effect((saved, call), (Exit(TRUE, EXIT, results, 2),), {EXIT: frozenset({None})})
+
+    def _call_event(self, at: str, callee: str) -> Call:
+        results = {name: var(f"call_reg_{name}", bits) for name, bits in self.abi.registers.items() if name in _CALLER_SAVED}
+        return Call(at, callee, (), results, (PUBLIC,))
+
+    def _call_frames(self, blocks: dict[int, _Code], effects: dict[int, Effect]) -> None:
         addresses = {self._name(address): address for address in effects}
         frames = {self.code.start: {self.abi.stack_pointer}}
         waiting = [self.code.start]
@@ -437,15 +465,18 @@ class _Lifter:
 
         if not arguments:
             return
-        forget_stack = escapes or any(arguments.values()) or self._may_read_below_call_rsp(effects, addresses, arguments)
+        non_tail = {address for address in arguments if not blocks[address].tail}
+        forget_stack = escapes or any(arguments.values()) or self._may_read_below_call_rsp(effects, addresses, non_tail)
         forgets = (PUBLIC, STACK) if forget_stack else (PUBLIC,)
         for address, frame in arguments.items():
             effect = effects[address]
-            saved, call = effect.events
+            return_address, call = effect.events
             assert isinstance(call, Call)
-            effects[address] = replace(effect, events=(saved, replace(call, frame=frame, forgets=forgets)))
+            effects[address] = replace(effect, events=(return_address, replace(call, frame=frame, forgets=forgets)))
 
     def _may_read_below_call_rsp(self, effects: dict[int, Effect], addresses: dict[str, int], calls: Collection[int]) -> bool:
+        if not calls:
+            return False
         sp = self.abi.stack_pointer
         offsets = {self.code.start: 0}
         waiting = [self.code.start]

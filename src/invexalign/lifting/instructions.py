@@ -219,7 +219,15 @@ def _x86_uses_selectors(instruction: Instruction, selectors: list[int]) -> bool:
 
 
 def x86_call_target(instruction: Instruction) -> int | None:
-    if instruction.mnemonic != "call" or _x86_has_stray_prefix(instruction) or _x86_kinds(instruction) != ["i"]:
+    return _x86_direct_target(instruction, "call")
+
+
+def x86_tail_call_target(instruction: Instruction) -> int | None:
+    return _x86_direct_target(instruction, "jmp")
+
+
+def _x86_direct_target(instruction: Instruction, mnemonic: str) -> int | None:
+    if instruction.mnemonic != mnemonic or _x86_has_stray_prefix(instruction) or _x86_kinds(instruction) != ["i"]:
         return None
     return instruction.operands[0].imm
 
