@@ -1,12 +1,13 @@
 """T03 and T08: finding the alignment, and refusing graphs that miss something."""
 
+from collections import Counter
 from dataclasses import replace
 
 import pytest
 import toy
 from toy import DONE, EVEN, LOOP, ODD
 
-from invexalign.alignment import loops
+from invexalign.alignment import loops, search
 from invexalign.alignment.learn import Value, Vocabulary, candidate_facts, stack_slots, states_at_nodes
 from invexalign.alignment.search import LoopByLoop, Predicate, candidates, cuts, matches, predicates
 from invexalign.model.case import Given, Limits
@@ -15,6 +16,7 @@ from invexalign.model.graph import END, START, Edge, Graph, align, components, e
 from invexalign.model.isa import TOY
 from invexalign.model.machine import EXIT, STACK, Block, Load, Path, Store
 from invexalign.model.traces import HELD_OUT, TRAINING, Sample, TestPlan, observe, plan_samples
+from invexalign.proof.outcome import CHOICES, PREDICATES
 from invexalign.smt.terms import add, bv, eq, extract, read, shl, sub, ule, var
 
 
@@ -142,15 +144,79 @@ def test_search_can_try_public_memory_last_and_reuse_the_first_search():
     limits = Limits(predicates=12)
     memory = {}
     first = list(candidates(problem, training, held_out, limits, memory=memory, heap=False))
-    ranking = memory[False, None]
+    ranking = memory[False, None, limits.predicates]
     assert first and all(not c.predicate.heap for c in first)
-    assert (True, None) not in memory
+    assert (True, None, limits.predicates) not in memory
 
     second = list(candidates(problem, training, held_out, limits, memory=memory))
     assert any(c.predicate.heap for c in second)
-    assert memory[False, None] is ranking
+    assert memory[False, None, limits.predicates] is ranking
     repeated = {c.predicate: c for c in second if not c.predicate.heap}
     assert all(repeated[c.predicate] is c for c in first)
+
+
+def test_bounded_rankings_agree_with_exhaustive_search():
+    import random
+
+    draw = random.Random(17)
+    problem = toy.problem(toy.paper_f(), toy.paper_g())
+    for lengths in [(5,), (3, 5), (4, 7, 10)]:
+        pairs = []
+        for n in lengths:
+            pair = observe(problem, Sample(str(n), TRAINING, {"B": 0x100000, "N": n}, {"buffer": draw.randbytes(n * 4)}), 100)
+            for trace, name in ((pair.left, "i"), (pair.right, "r")):
+                trace.snapshots = [replace(s, registers={**s.registers, name: draw.randrange(4)}) for s in trace.snapshots]
+            pairs.append(pair)
+        for memory in (False, True):
+            full = predicates(problem, pairs, memory, limit=None)
+            assert full and len({round(score, 6) for score, _ in full}) < len(full)
+            for limit in (0, 1, 3, 17, len(full), len(full) + 1):
+                assert predicates(problem, pairs, memory, limit=limit) == full[:limit]
+
+
+def test_bounded_search_skips_chains_and_counts_omitted_predicates(paper, monkeypatch):
+    problem, training, _ = paper
+    original = search._longest_chain
+    chains = []
+
+    def counted(rows):
+        chains.append(len(rows))
+        return original(rows)
+
+    monkeypatch.setattr(search, "_longest_chain", counted)
+    full = predicates(problem, training, False)
+    exhaustive = len(chains)
+    chains.clear()
+    memory, left_out = {}, Counter()
+    for limit in (1, 3):
+        left_out.clear()
+        found = list(candidates(problem, training, [], Limits(predicates=limit), left_out=left_out, memory=memory, heap=False))
+        assert {candidate.predicate for candidate in found} == {p for _, p in full[:limit]}
+        assert left_out[PREDICATES] == len(full) - limit
+        assert 0 < len(chains) < exhaustive
+        chains.clear()
+
+
+def test_candidates_share_liveness_and_trace_values(paper, monkeypatch):
+    problem, training, _ = paper
+    pair = max(training, key=lambda p: len(p.left.snapshots))
+    live_registers, evaluate = search.live_registers, search.evaluate
+    calls = Counter()
+
+    def live(party, contract):
+        calls[party.label] += 1
+        return live_registers(party, contract)
+
+    def evaluated(term, environment, known=None):
+        calls[term] += 1
+        return evaluate(term, environment, known)
+
+    monkeypatch.setattr(search, "live_registers", live)
+    monkeypatch.setattr(search, "evaluate", evaluated)
+    found = list(candidates(problem, [pair], [], Limits(predicates=12)))
+    assert len(found) > 1
+    assert calls["L"] == calls["R"] == 1
+    assert calls[var("L.i", 64)] == pair.paths[0].count("q2")
 
 
 def test_learning_without_data_keeps_loop_counters_and_addresses(paper):
@@ -296,3 +362,41 @@ def test_loop_pairs_at_each_depth(monkeypatch, left, right, parents, expected_pa
     pairs = list(loops.loop_by_loop(left, right))
     assert tuple(parent for _, _, parent in pairs) == parents
     assert [(a, b) for a, b, _ in pairs] == [({str(a)}, {str(b)}) for a, b in expected_pairs]
+
+
+def test_loop_pairing_skips_only_unvisited_loops(monkeypatch):
+    nested = [loops.Loop(frozenset({"outer", "inner"}), None), loops.Loop(frozenset({"inner"}), 0)]
+    in_a_row = [loops.Loop(frozenset({name}), None) for name in ("first", "second")]
+    extra = [loops.Loop(frozenset({"unused"}), None), *in_a_row]
+    monkeypatch.setattr(loops, "loops", lambda party: party)
+    visited = {"first", "second"}
+    assert not list(loops.loop_by_loop(extra, in_a_row))
+    assert list(loops.loop_by_loop(extra, in_a_row, visited=(visited, visited))) == list(loops.loop_by_loop(in_a_row, in_a_row))
+    assert not list(loops.loop_by_loop(nested, in_a_row, visited=({"outer", "inner"}, visited)))
+    assert list(loops.loop_by_loop(nested, in_a_row, visited=({"outer"}, {"second"}))) == [({"outer"}, {"second"}, None)]
+    assert list(loops.loop_by_loop(nested, in_a_row, visited=({"inner"}, {"first"}))) == [({"inner"}, {"first"}, None)]
+
+
+def test_loop_search_uses_training_visits_and_counts_choices():
+    def function(extra):
+        start = toy.branch(eq(toy.COUNT, bv(0, 32)), "unused", "first", i=bv(0, 64)) if extra else toy.go("first", i=bv(0, 64))
+        unused = Block("unused", exits=toy.branch(eq(toy.I, bv(1, 64)), "first", "unused", i=bv(1, 64)))
+        return toy.function(
+            "loops",
+            Block("+0", exits=start),
+            *([unused] if extra else []),
+            Block("first", exits=toy.branch(eq(toy.I, bv(3, 64)), "second", "first", i=add(toy.I, bv(1, 64)), r=bv(0, 64))),
+            Block("second", exits=toy.branch(eq(toy.R, bv(2, 64)), "done", "second", r=add(toy.R, bv(1, 64)))),
+            Block("done", exits=toy.go(EXIT, pc=toy.RA)),
+        )
+
+    problem = toy.problem(function(True), function(False))
+    pair = observe(problem, Sample("loops", TRAINING, {"B": 0x100000, "N": 1}, {"buffer": bytes(4)}), 100)
+    limits = Limits(predicates=1, choices=2)
+    left_out = Counter()
+    found = list(candidates(problem, [pair], [], limits, left_out=left_out, heap=False))
+    nested = [c.predicate for c in found if isinstance(c.predicate, LoopByLoop)]
+    assert len(nested) == 2
+    assert all([ours for ours, _, _ in p.parts] == [{"first"}, {"second"}] for p in nested)
+    assert left_out[PREDICATES] == len(predicates(problem, [pair], False)) - limits.predicates + 1
+    assert left_out[CHOICES] > 0

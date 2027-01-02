@@ -7,7 +7,7 @@ that they refuse.
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Collection, Iterator, Sequence
 from itertools import product
 from typing import NamedTuple
 
@@ -62,7 +62,23 @@ def nesting(party: Party) -> dict[str, int]:
     return depths
 
 
-def loop_by_loop(left: Party, right: Party) -> Iterator[tuple[frozenset[str], frozenset[str], int | None]]:
+def _parts(found: Sequence[Loop], visited: Collection[str] | None) -> list[Loop]:
+    kept = []
+    parents: dict[int | None, int | None] = {None: None}
+    for n, loop in enumerate(found):
+        around = parents[loop.around]
+        own = _alone(found, n)
+        if visited is not None and own.isdisjoint(visited):
+            parents[n] = around
+        else:
+            parents[n] = len(kept)
+            kept.append(Loop(own, around))
+    return kept
+
+
+def loop_by_loop(
+    left: Party, right: Party, visited: tuple[Collection[str], Collection[str]] | None = None
+) -> Iterator[tuple[frozenset[str], frozenset[str], int | None]]:
     """The loops of both functions in pairs, each with the number of the pair around it.
 
     At each depth, pair siblings in order. A single loop on one side can also pair with
@@ -70,7 +86,8 @@ def loop_by_loop(left: Party, right: Party) -> Iterator[tuple[frozenset[str], fr
 
     Of each loop, only the locations count that lie in no loop inside it.
     """
-    ours, theirs = loops(left), loops(right)
+    ours = _parts(loops(left), visited[0] if visited is not None else None)
+    theirs = _parts(loops(right), visited[1] if visited is not None else None)
     found: list[tuple[frozenset[str], frozenset[str], int | None]] = []
 
     def pair(mine: int | None, yours: int | None, around: int | None) -> bool:
@@ -82,7 +99,7 @@ def loop_by_loop(left: Party, right: Party) -> Iterator[tuple[frozenset[str], fr
         else:
             return False
         for a, b in siblings:
-            found.append((_alone(ours, a), _alone(theirs, b), around))
+            found.append((ours[a].locations, theirs[b].locations, around))
             if not pair(a, b, len(found) - 1):
                 return False
         return True
