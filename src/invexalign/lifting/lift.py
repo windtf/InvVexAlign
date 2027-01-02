@@ -312,9 +312,13 @@ class _Lifter:
         return _Code((line,), targets=targets, callee=callee, tail=tail, call_target=target)
 
     def _check_call_targets(self, blocks: dict[int, _Code]) -> None:
-        targets = {}
-        for address, block in blocks.items():
-            if block.callee and targets.setdefault(block.callee, block.call_target) != block.call_target:
+        targets: dict[str, int] = {self.symbol: self.code.start}
+        for address in sorted(blocks):
+            block = blocks[address]
+            if not block.callee:
+                continue
+            assert block.call_target is not None
+            if targets.setdefault(block.callee, block.call_target) != block.call_target:
                 raise Refused("call", address, "more than one function has this name")
 
     def _nothing(self, line: listing.Instruction) -> pyvex.IRSB:

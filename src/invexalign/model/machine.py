@@ -859,9 +859,14 @@ def run(
                 if calls is None:
                     raise Unsupported(f"call to {event.callee} at {event.at}")
                 inputs = {name: cast(int, environment[name]) for name in here.registers}
-                outcome = calls.concrete(event, call_number, inputs, heaps, layout)
+                outcome = calls.concrete(event, call_number, inputs, dict(heaps), layout)
                 call_number += 1
-                environment.update({str(result.param): outcome.registers[name] for name, result in event.results.items()})
+                for name, result in event.results.items():
+                    value = outcome.registers[name]
+                    width = cast(int, result.sort)
+                    if not isinstance(value, int) or isinstance(value, bool) or not 0 <= value < (1 << width):
+                        raise ValueError(f"call to {event.callee} at {event.at} must return {name} as an unsigned {width}-bit integer")
+                    environment[str(result.param)] = value
                 for region, address, data in outcome.writes:
                     if region not in event.forgets:
                         raise ValueError(f"call to {event.callee} at {event.at} must preserve the {region} region")

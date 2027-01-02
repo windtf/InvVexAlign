@@ -180,6 +180,14 @@ def test_each_caller_can_call_its_own_local_helper(tmp_path):
         assert call.callee == "helper"
 
 
+@pytest.mark.parametrize("body", ["call other; ret", "jmp other"])
+def test_caller_cannot_call_another_function_with_its_own_name(tmp_path, body):
+    binary = assemble(tmp_path, {"helper": ".globl other\n.hidden other\nother: ret"}, {"helper": body})
+    function = lift(binary, "helper", SYSV, calls=True)
+    assert function.unsupported == ("call at +0x0",)
+    assert function.refusals[0].detail == "more than one function has this name"
+
+
 def test_one_caller_cannot_call_two_helpers_with_the_same_name(tmp_path):
     binary = assemble(
         tmp_path,
@@ -302,7 +310,7 @@ class Stub:
 
     def concrete(self, call, number, registers, memory, layout):
         self.numbers.append(number)
-        self.inputs.append((registers, dict(memory), layout))
+        self.inputs.append((registers, memory, layout))
         return CallResult(dict.fromkeys(call.results, 42 + number), self.writes)
 
 
@@ -365,6 +373,33 @@ def test_concrete_call_writes_change_memory_without_adding_caller_accesses(calle
     assert before[PUBLIC] is memory[PUBLIC]
     assert bytes(trace.last.memory[PUBLIC][32 + i] for i in range(4)) == b"abde"
     assert trace.touches == [Touch("+0x0", STACK, True, 8, 8), Touch("+0x5", STACK, False, 16, 8)]
+
+
+def test_concrete_call_cannot_change_memory_by_replacing_heaps(callers):
+    class MutatingStub(Stub):
+        def concrete(self, call, number, registers, memory, layout):
+            memory[STACK] = memory[STACK].stored(0, 99)
+            memory[PUBLIC] = memory[PUBLIC].stored(32, 99)
+            return super().concrete(call, number, registers, memory, layout)
+
+    function = lift(callers, "direct", SYSV, calls=True)
+    layout = {STACK: ((0, 24, True),), PUBLIC: ((32, 36, False),)}
+    memory = {STACK: HeapValue(), PUBLIC: HeapValue()}
+    trace = run(function, {"rsp": 16}, memory, layout, 10, calls=MutatingStub())
+    assert trace.status == RETURNED
+    assert trace.last.memory[STACK][0] == 0
+    assert trace.last.memory[PUBLIC] is memory[PUBLIC]
+
+
+@pytest.mark.parametrize("value", [-1, 1 << 64, True])
+def test_concrete_call_rejects_invalid_register_values(callers, value):
+    class InvalidResult(Stub):
+        def concrete(self, call, number, registers, memory, layout):
+            return CallResult(dict.fromkeys(call.results, 0) | {"rax": value})
+
+    function = lift(callers, "direct", SYSV, calls=True)
+    with pytest.raises(ValueError, match=r"callee.*rax.*64"):
+        run(function, {"rsp": 16}, {STACK: HeapValue()}, {STACK: ((0, 24, True),)}, 10, calls=InvalidResult())
 
 
 def test_tail_call_loads_the_return_address_before_calling_the_handler(callers):
