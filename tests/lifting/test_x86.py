@@ -32,23 +32,28 @@ def assemble(folder, *units):
 @pytest.fixture(scope="module")
 def strings(tmp_path_factory):
     functions = {f"store{suffix}": f"rep stos{suffix}\nret" for suffix in "bwlq"}
-    functions.update(mov="rep movsq", scan="repne scasb", short=".byte 0x67, 0xf3, 0x48, 0xab", bare="stosb", reverse="repne stosb", equal="repe scasb")
+    functions.update({f"move{suffix}": f"rep movs{suffix}\nret" for suffix in "bwlq"})
+    functions.update(scan="repne scasb", short=".byte 0x67, 0xf3, 0x48, 0xab", bare="stosb", reverse="repne stosb", equal="repe scasb")
+    functions.update(ne_mov="repne movsb", short_mov=".byte 0x67, 0xf3, 0x48, 0xa5", bare_mov="movsb", segment_mov=".byte 0x64, 0xf3, 0xa4")
     return assemble(tmp_path_factory.mktemp("strings"), functions)
 
 
-@pytest.mark.parametrize("name", ["mov", "scan", "short", "bare", "reverse", "equal"])
+@pytest.mark.parametrize("name", ["scan", "short", "bare", "reverse", "equal", "ne_mov", "short_mov", "bare_mov", "segment_mov"])
 def test_other_string_instructions_are_refused(strings, name):
     assert lift(strings, name, SYSV).refusals
 
 
 @pytest.mark.parametrize(("suffix", "width"), [("b", 1), ("w", 2), ("l", 4), ("q", 8)])
 @pytest.mark.parametrize("count", [0, 1, 10])
-def test_repeated_stores_match_unicorn(strings, suffix, width, count):
-    function = lift(strings, f"store{suffix}", SYSV)
+@pytest.mark.parametrize("operation", ["store", "move"])
+def test_repeated_stores_and_moves_match_unicorn(strings, operation, suffix, width, count):
+    function = lift(strings, f"{operation}{suffix}", SYSV)
     assert not function.refusals and not function.features
     buffer, stack, back = 0x100000, 0x200000, 0x300000
     registers = {"rax": 0x123456789ABCDEF0, "rcx": count, "rdi": buffer, "rsp": stack}
-    data = {buffer: bytes(range(96)), stack: back.to_bytes(8, "little")}
+    if operation == "move":
+        registers["rsi"] = buffer + 96
+    data = {buffer: bytes(range(192)), stack: back.to_bytes(8, "little")}
     emulator = Emulator(SYSV.isa, strings.read_bytes(), IMAGE_BASES[0], tuple(registers))
     for address in (buffer, stack, back):
         emulator.map(address, 4096)
@@ -61,6 +66,7 @@ def test_repeated_stores_match_unicorn(strings, suffix, width, count):
     assert trace.status == RETURNED
     assert {name: trace.last.registers[name] for name in registers} == real.registers
     assert bytes(trace.last.memory[PUBLIC][buffer + i] for i in range(len(data[buffer]))) == real.memory[buffer]
+    assert [(t.writes, t.address + i) for t in trace.touches for i in range(t.size)] == real.touched
     assert [(t.address, t.size) for t in trace.touches if t.writes] == [(buffer + i * width, width) for i in range(count)]
 
 
