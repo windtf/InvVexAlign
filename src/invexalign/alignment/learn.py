@@ -207,6 +207,8 @@ def stack_slots(problem: Problem, index: int, pairs: Sequence[Pair]) -> list[Val
     """Fixed stack loads, any stack outputs and the return address."""
     party = problem.parties[index]
     base, heap = party.stack0, var(f"{party.label}.{STACK}", "Heap")
+    if heap.param not in party.moving:
+        return []
     places = {(0, party.abi.return_slot)} if party.abi.return_slot and not problem.contract.before_return else set()
     accesses = _stack_accesses(problem, index)
     loads: dict[tuple[str, int, int], int | None] = {}

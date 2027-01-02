@@ -8,16 +8,16 @@ import toy
 from toy import DONE, EVEN, LOOP, ODD
 
 from invexalign.alignment import loops, search
-from invexalign.alignment.learn import Value, Vocabulary, candidate_facts, stack_slots, states_at_nodes
+from invexalign.alignment.learn import Value, Vocabulary, _frame_bounds, candidate_facts, stack_slots, states_at_nodes
 from invexalign.alignment.search import LoopByLoop, Predicate, candidates, cuts, matches, predicates
 from invexalign.model.case import Given, Limits
-from invexalign.model.contract import Party, Problem
+from invexalign.model.contract import Contract, Party, Problem
 from invexalign.model.graph import END, START, Edge, Graph, align, components, explore, find_cycle, make_graph, simplify, structural_problems
-from invexalign.model.isa import TOY
-from invexalign.model.machine import EXIT, STACK, Block, Load, Path, Store
+from invexalign.model.isa import SYSV, TOY
+from invexalign.model.machine import EXIT, PUBLIC, STACK, Block, Load, Path, Store
 from invexalign.model.traces import HELD_OUT, TRAINING, Sample, TestPlan, observe, plan_samples
 from invexalign.proof.outcome import CHOICES, PREDICATES
-from invexalign.smt.terms import add, bv, eq, extract, read, shl, sub, ule, var
+from invexalign.smt.terms import add, bv, eq, extract, low, read, shl, sle, sub, ule, var, zext
 
 
 def fresh_paper_runs():
@@ -84,6 +84,38 @@ def test_only_live_registers_can_match_in_a_loop():
     assert counter in ranked and all(".t" not in p.text for p in ranked)
 
 
+def test_given_predicate_can_use_an_unmodified_register_dead_in_a_loop():
+    problem = toy.problem()
+    left, right = problem.parties
+    remaining = sub(zext(low(right.now("n"), 32), 64), left.now("i"))
+    given = Given("R.r = zext(low(R.n)) - L.i", eq(right.now("r"), remaining))
+    assert "R.n" not in right.moving
+    assert "n" not in search.live_registers(right, problem.contract)["+2"]
+
+    def run(n, split):
+        return observe(problem, Sample(str(n), split, {"B": 0x100000, "N": n}, {"buffer": bytes(n * 4)}), 100)
+
+    training = [run(n, TRAINING) for n in (4, 5)]
+    held_out = [run(n, HELD_OUT) for n in (6, 7)]
+    candidate = next(candidates(problem, training, held_out, Limits(), given=given))
+    assert candidate.usable and not candidate.uncut
+    assert {pair.sample.id for pair, walk in candidate.explored if walk.accepted} == {"4", "5", "6", "7"}
+
+
+@pytest.mark.parametrize(
+    ("store_region", "shared_stack", "expected"),
+    [(None, False, []), (PUBLIC, True, []), (STACK, False, ["L.stack[0]"])],
+    ids=["leaf", "shared-stack", "private-stack-write"],
+)
+def test_sysv_return_slot_requires_a_private_stack_write(store_region, shared_stack, expected):
+    sp, address = var("rsp", 64), var("return_address", 64)
+    stores = () if store_region is None else (Store("+0", sub(sp, bv(8, 64)), bv(0, 64), store_region),)
+    events = (*stores, Load("+0", sp, 8, address, PUBLIC if shared_stack else STACK))
+    function = replace(toy.function("return", Block("+0", events=events, exits=toy.go(EXIT, after=len(events), pc=address))), isa=SYSV.isa)
+    problem = Problem(Contract((), shared_stack=shared_stack), Party("L", function, SYSV, {}), Party("R", function, SYSV, {}))
+    assert [slot.text for slot in stack_slots(problem, 0, [])] == expected
+
+
 def test_stack_slots_keep_fixed_loads_and_requested_stores():
     sp = var("sp", 64)
     buffer = sub(sp, bv(64, 64))
@@ -104,6 +136,36 @@ def test_stack_slots_keep_fixed_loads_and_requested_stores():
     stored = read(var("L.stack", "Heap"), sub(var("L.sp", 64), bv(64, 64)), 8)
     asked = toy.problem(function, ensure=(("saved", eq(stored, bv(0, 64))),))
     assert [v.text for v in stack_slots(asked, 0, [pair])] == [f"L.stack[{offset}]" for offset in range(-72, 0, 8)]
+
+
+def test_stack_slots_compare_load_offsets_across_runs_and_skip_guarded_loads():
+    sp = var("sp", 64)
+    varying = add(sub(sp, bv(64, 64)), zext(toy.COUNT, 64))
+    guarded = Load("+0", sub(sp, bv(72, 64)), 8, var("skipped", 64), STACK, guard=eq(toy.COUNT, bv(16, 32)), otherwise=bv(0, 64))
+    events = (Store("+0", sub(sp, bv(64, 64)), bv(0, 64), STACK), Load("+0", varying, 8, var("item", 64), STACK), guarded)
+    function = toy.function("stack", Block("+0", events=events, exits=toy.go(EXIT, after=len(events), pc=toy.RA)))
+    problem = toy.problem(function)
+    pairs = [observe(problem, Sample(str(n), TRAINING, {"B": 0x100000, "N": n}, {"buffer": bytes(n * 4)}), 100) for n in (0, 8)]
+    for pair, offset in zip(pairs, (-64, -56), strict=True):
+        assert [slot.text for slot in stack_slots(problem, 0, [pair])] == [f"L.stack[{offset}]"]
+    assert stack_slots(problem, 0, pairs) == []
+
+
+@pytest.mark.parametrize(
+    ("offsets", "signed_bounds"),
+    [((-8, 16), True), ((-65, 16), False), ((-8, 33), False), ((16, 16), False)],
+    ids=["inside-frame", "below-frame", "above-frame", "constant-distance"],
+)
+def test_frame_bounds_require_varying_addresses_inside_the_frame(offsets, signed_bounds):
+    problem = toy.problem(stack=64, stack_above=32)
+    left, right = problem.parties
+    address = Value("L.i", left.now("i"))
+    tops = (0x1000, 0x2000)
+    states = [{left.stack0.param: top, right.stack0.param: 0x3000} for top in tops]
+    addresses = [top + offset for top, offset in zip(tops, offsets, strict=True)]
+    facts = list(_frame_bounds(problem, address, states, addresses))
+    distance = sub(left.stack0, address.term)
+    assert [fact.term for fact in facts] == ([sle(bv(-16, 64), distance), sle(distance, bv(8, 64))] if signed_bounds else [])
 
 
 def test_frame_pointer_distance_can_vary_with_stack_alignment():
@@ -155,16 +217,19 @@ def test_search_can_try_public_memory_last_and_reuse_the_first_search():
     assert all(repeated[c.predicate] is c for c in first)
 
 
-def test_bounded_rankings_agree_with_exhaustive_search():
+@pytest.mark.parametrize("reverse", [False, True])
+def test_bounded_rankings_agree_with_exhaustive_search(reverse):
     import random
 
     draw = random.Random(17)
-    problem = toy.problem(toy.paper_f(), toy.paper_g())
+    functions = toy.paper_f(), toy.paper_g()
+    problem = toy.problem(*(functions[::-1] if reverse else functions))
     for lengths in [(5,), (3, 5), (4, 7, 10)]:
         pairs = []
         for n in lengths:
             pair = observe(problem, Sample(str(n), TRAINING, {"B": 0x100000, "N": n}, {"buffer": draw.randbytes(n * 4)}), 100)
-            for trace, name in ((pair.left, "i"), (pair.right, "r")):
+            names = ("r", "i") if reverse else ("i", "r")
+            for trace, name in zip((pair.left, pair.right), names, strict=True):
                 trace.snapshots = [replace(s, registers={**s.registers, name: draw.randrange(4)}) for s in trace.snapshots]
             pairs.append(pair)
         for memory in (False, True):

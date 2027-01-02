@@ -143,7 +143,10 @@ Live = Mapping[str, frozenset[str]]
 
 def _registers(party: Party, term: Term) -> frozenset[str]:
     prefix = f"{party.label}."
-    return frozenset(name.removeprefix(prefix) for name in variables(term) if name.startswith(prefix) and name.removeprefix(prefix) in party.abi.registers)
+    moving = party.moving
+    return frozenset(
+        name.removeprefix(prefix) for name in variables(term) if name.startswith(prefix) and name in moving and name.removeprefix(prefix) in party.abi.registers
+    )
 
 
 @dataclass
@@ -254,7 +257,7 @@ def _columns(problem: Problem, index: int, pair: Pair, terms: Sequence[Term], se
         for here in (pair.left, pair.right)[index].snapshots:
             environment, known = _environment(party, pair, here), {}
             for term, registers in required.items():
-                if live is None or registers <= live[here.location]:
+                if live is None or registers <= live.get(here.location, frozenset()):
                     value = evaluate(term, environment, known)
                     assert isinstance(value, int)
                     columns[term].append(value)
